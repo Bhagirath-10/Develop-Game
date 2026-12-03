@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Characters</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<img src="{{image}}" alt="{{imageAlt}}" style="position: absolute; left: 0; top: 0; width: 450px; height: 720px; object-fit: cover">
+<div aria-hidden="true" style="position: absolute; left: 330px; top: 0; width: 120px; height: 720px; background: linear-gradient(90deg, rgba(11, 13, 16, 0), #0B0D10)"></div>
+
+<div style="position: absolute; left: 500px; top: 44px; width: 724px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">Characters</div>
+<h1 style="margin: 10px 0 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 46px; line-height: 54px; letter-spacing: 4px">{{ name }}</h1>
+<div style="margin-top: 6px; font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">{{ role }}</div>
+<p style="margin: 18px 0 0; max-width: 640px; font-size: 17px; line-height: 27px; color: #E4DFD5">{{ about }}</p>
+<div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 640px">
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Weapon</div>
+<div style="margin-top: 4px; font-size: 16px; font-weight: 500">{{ weapon }}</div>
+</div>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">First appears</div>
+<div style="margin-top: 4px; font-size: 16px; font-weight: 500">{{ first }}</div>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 500px; bottom: 36px; display: flex; gap: 12px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+<button onClick="{{ p.pick }}" aria-pressed="{{ p.pressed }}" style="width: 108px; padding: 0; border-radius: 4px; border: {{ p.border }}; background: #14171C; color: #F2EEE6; overflow: hidden; display: flex; flex-direction: column">
+<img src="{{ p.image }}" alt="" style="width: 108px; height: 132px; object-fit: cover; object-position: 50% 12%; display: block">
+<span style="height: 34px; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: {{ p.color }}">{{ p.short }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var st = this.state || {};
+var sel = st.who || 'hero';
+var self = this;
+var P = [
+{ id: 'hero', short: 'The Hero', name: 'THE HERO', role: 'Player · Sainik of Hastinapura', image: '/_blob/8aeda1bf0e057b9d06d2fb0fce48895a',
+about: 'A young soldier of unknown birth who serves at the school of arms and rises through the Kuru army. The player chooses the name, the look and the path: dharma or adharma.',
+weapon: 'Bow and sword', first: 'Chapter 1 · The School of Arms', alt: 'a bearded young warrior in a white dhoti with a bow on his back' },
+{ id: 'queen', short: 'Draupadi', name: 'DRAUPADI', role: 'Princess of Panchala', image: '/_blob/2974e6dc5322aa1c0febd5777bcc5385',
+about: 'Sharp-minded and fearless. Daughter of King Drupada. Her story line opens at the bow contest in Kampilya and changes how the court treats the hero.',
+weapon: 'None', first: 'Chapter 5 · The Bride of Panchala', alt: 'a woman with long black hair, a gold tiara, a rose blouse, gold belt and a green silk skirt' },
+{ id: 'prince', short: 'Duryodhana', name: 'DURYODHANA', role: 'Kuru prince · rival', image: '/_blob/57e5ed58927b3b430e088249d24204a1',
+about: 'Proud, strong and generous to his friends. He offers wealth and rank for loyalty. Taking his missions lowers the Dharma meter.',
+weapon: 'Mace (gada)', first: 'Chapter 2 · The Display of Arms', alt: 'a muscular prince with a gold crown, gold bracers and a mace' },
+{ id: 'guru', short: 'Drona', name: 'DRONACHARYA', role: 'Teacher of arms', image: '/_blob/fc23a53d1e99a357e1d4d4551124f07e',
+about: 'Master of the school of arms. He teaches the bow and the sword and sets the training missions that open the game.',
+weapon: 'Bow', first: 'Chapter 1 · The School of Arms', alt: 'an older teacher with a grey beard, white turban and a bow' },
+{ id: 'minister', short: 'Vidura', name: 'VIDURA', role: 'Chamberlain (kshattri) of the Kurus', image: '/_blob/8ba7e8456ed640c37c24e8c0c20f9d6e',
+about: 'The wisest voice in the court. He gives the hero quiet missions and is the first to suspect the new palace at Varanavata.',
+weapon: 'None · counsel', first: 'Chapter 4 · The House of Lac', alt: 'an old minister with a grey beard, saffron turban and white shoulder cloth' },
+{ id: 'guard', short: 'City guard', name: 'NAGAR RAKSHAK', role: 'City guard', image: '/_blob/1525139d731cd6b98e8a1cc2314c2bda',
+about: 'Patrols the streets and palace gates. Guards follow the alert level: first they question, then they chase, then they fight.',
+weapon: 'Spear', first: 'Every city', alt: 'a guard with a red turban, moustache and a spear' }
+];
+var cur = P.filter(function (p) { return p.id === sel; })[0];
+return {
+image: cur.image, imageAlt: '3D render: ' + cur.alt, name: cur.name, role: cur.role, about: cur.about, weapon: cur.weapon, first: cur.first,
+people: P.map(function (p) {
+var on = p.id === sel;
+return { short: p.short, image: p.image, pressed: on ? 'true' : 'false',
+border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.35)',
+color: on ? '#E6BE6A' : '#F2EEE6',
+pick: function () { self.setState({ who: p.id }); } };
+})
+};
+}
+}
+</script>
+</body>
+</html>
