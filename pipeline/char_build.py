@@ -48,7 +48,8 @@ def plan(c):
                 body=fem_p if female else male_p, pheno=c.get('phenotype', 'phenotype_south_asian'), age=meta_age, mass=mass, tone=tone,
                 pose='standing_basic', hairstyle='back1' if female and head == 'own' else '', head=head, beard=beard, skin=skin,
                 hair_col=hair_col, height=height, style=c.get('style', 'queen' if female else 'warrior'), style_spec=c.get('style_spec'),
-                turban_col=tuple(c['turban_col']) if c.get('turban_col') else None, crown=head == 'crown' or bool(c.get('crown')))
+                turban_col=tuple(c['turban_col']) if c.get('turban_col') else None, crown=head == 'crown' or bool(c.get('crown')),
+                props=[str(x) for x in (c.get('props') or [])])
 
 def style_for(p, W):
     """Clothing style: a known one of wardrobe.STYLES, or the roster's own style_spec laid over a safe base."""
@@ -122,6 +123,7 @@ def build(p, out):
     if p['hair_col']: spec['hair_col'] = p['hair_col']
     if p['turban_col']: spec['turban_col'] = p['turban_col']
     if p['crown']: spec['crown'] = True
+    if any('blindfold' in x.lower() for x in p.get('props', [])): spec['blindfold'] = True
     if p['age'] > 0.5: spec['age'] = min(1.0, p['age'])
     W.build(body, rig, spec, sim=E('CLOTH_SIM', '1') == '1')
     root = O.root_all('Root_' + p['id'])

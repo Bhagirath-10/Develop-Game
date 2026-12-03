@@ -609,7 +609,11 @@
      0.62,
      0.55
     ],
-    "utt": null,
+    "utt": [
+     0.72,
+     0.7,
+     0.64
+    ],
     "metal": null,
     "bracer": null,
     "belt": false,
@@ -619,7 +623,8 @@
     "necklace": false,
     "gear": null,
     "hem": 0.05,
-    "silk": false
+    "silk": false,
+    "uttw": 0.085
    },
    "props": [
     "none (widow: no jewels)"
@@ -678,7 +683,11 @@
      0.62,
      0.55
     ],
-    "utt": null,
+    "utt": [
+     0.72,
+     0.7,
+     0.64
+    ],
     "metal": null,
     "bracer": null,
     "belt": false,
@@ -688,7 +697,8 @@
     "necklace": false,
     "gear": null,
     "hem": 0.05,
-    "silk": false
+    "silk": false,
+    "uttw": 0.085
    },
    "props": [
     "ferry oar (flashback only)"
@@ -7616,7 +7626,11 @@
      0.62,
      0.55
     ],
-    "utt": null,
+    "utt": [
+     0.72,
+     0.7,
+     0.64
+    ],
     "metal": null,
     "bracer": null,
     "belt": false,
@@ -7626,7 +7640,8 @@
     "necklace": false,
     "gear": null,
     "hem": 0.05,
-    "silk": false
+    "silk": false,
+    "uttw": 0.085
    },
    "props": [
     "cattle staff"

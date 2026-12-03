@@ -82,6 +82,59 @@ def macros(p):
     m['race'] = {'caucasian': 0.55, 'african': 0.30, 'asian': 0.15}
     return m
 
+# ---------------------------------------------------------------- face
+# (folder, name, negative end, positive end, largest weight); l-/r- pairs get the same value so faces stay symmetric
+FACE_AXES = [
+    ('nose', 'nose-scale-horiz', 'decr', 'incr', 0.5), ('nose', 'nose-scale-vert', 'decr', 'incr', 0.45),
+    ('nose', 'nose-hump', 'decr', 'incr', 0.5), ('nose', 'nose-point-width', 'decr', 'incr', 0.5),
+    ('nose', 'nose-nostrils-width', 'decr', 'incr', 0.5), ('nose', 'nose-trans', 'down', 'up', 0.3),
+    ('nose', 'nose-volume', 'decr', 'incr', 0.4), ('nose', 'nose-greek', 'decr', 'incr', 0.4),
+    ('chin', 'chin-width', 'decr', 'incr', 0.5), ('chin', 'chin-height', 'decr', 'incr', 0.45),
+    ('chin', 'chin-prominent', 'decr', 'incr', 0.45), ('chin', 'chin-bones', 'decr', 'incr', 0.45),
+    ('mouth', 'mouth-scale-horiz', 'decr', 'incr', 0.45), ('mouth', 'mouth-lowerlip-volume', 'decr', 'incr', 0.5),
+    ('mouth', 'mouth-upperlip-volume', 'decr', 'incr', 0.5), ('mouth', 'mouth-angles', 'down', 'up', 0.3),
+    ('eyes', '%s-eye-scale', 'decr', 'incr', 0.35), ('eyes', '%s-eye-trans', 'down', 'up', 0.3),
+    ('eyes', '%s-eye-height2', 'decr', 'incr', 0.4), ('eyes', '%s-eye-bag', 'decr', 'incr', 0.4),
+    ('cheek', '%s-cheek-bones', 'decr', 'incr', 0.5), ('cheek', '%s-cheek-volume', 'decr', 'incr', 0.5),
+    ('forehead', 'forehead-scale-vert', 'decr', 'incr', 0.45), ('forehead', 'forehead-temple', 'decr', 'incr', 0.4),
+    ('eyebrows', 'eyebrows-angle', 'down', 'up', 0.4), ('ears', '%s-ear-scale', 'decr', 'incr', 0.4),
+    ('head', 'head-scale-horiz', 'decr', 'incr', 0.3),
+]
+HEAD_SHAPES = ('head-oval', 'head-round', 'head-square', 'head-rectangular', 'head-diamond', 'head-triangular', 'head-invertedtriangular')
+
+def face_targets(p):
+    """Seeded face shape for one character: a list of (target path relative to MPFB's data/targets, weight).
+    The same id always gives the same face; different ids give clearly different noses, chins, lips, eyes and cheeks.
+    Men lean to wider chins and stronger brows, women to finer noses and fuller lips."""
+    import hashlib
+    rng = np.random.default_rng(int(hashlib.md5(('face:' + p['id']).encode()).hexdigest()[:12], 16))
+    fem = p['female']; out = []
+    lean = {'chin-width': -0.25 if fem else 0.2, 'chin-bones': -0.2 if fem else 0.2, 'nose-scale-horiz': -0.2 if fem else 0.1,
+            'mouth-lowerlip-volume': 0.2 if fem else 0.0, 'mouth-upperlip-volume': 0.15 if fem else 0.0, 'nose-hump': -0.2 if fem else 0.0}
+    for folder, name, neg, pos, mx in FACE_AXES:
+        base = name.replace('%s-', '')
+        v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx
+        if abs(v) < 0.04: continue
+        end = pos if v > 0 else neg
+        for side in (('l', 'r') if '%s' in name else (None,)):
+            nm = (name % side) if side else name
+            out.append(('%s/%s-%s.target.gz' % (folder, nm, end), round(abs(v), 3)))
+    if fem:          # women are always dressed: a flat nipple keeps the blouse front smooth, as real cloth falls
+        out += [('breast/nipple-point-decr.target.gz', 1.0), ('breast/nipple-size-decr.target.gz', 1.0)]
+    shape = HEAD_SHAPES[int(rng.integers(len(HEAD_SHAPES)))]
+    out.append(('head/%s.target.gz' % shape, round(float(rng.uniform(0.2, 0.55)), 3)))
+    return out
+
+def apply_face(body, p):
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    root = os.path.join(os.path.dirname(sys.modules[EXT].__file__), 'data', 'targets'); n = 0
+    for rel, w in face_targets(p):
+        if E('FACE_VARIETY', '1') != '1' and not rel.startswith('breast/'): continue
+        fp = os.path.join(root, rel)
+        if not os.path.exists(fp): print('face target missing', rel); continue
+        TargetService.load_target(body, fp, weight=w); n += 1
+    print('face: %d targets' % n)
+
 # ---------------------------------------------------------------- body
 def _remove_helpers(body):
     """Bake the MPFB shape keys into the mesh and delete the helper geometry (what the 'Hide helpers' mask hides),
@@ -129,8 +182,27 @@ def relaxed_pose(rig, down=26.0, elbow=10.0, shoulder=7.0):
                 hinge = fa.cross(mathutils.Vector((0, -1, 0))).normalized()
                 R = mathutils.Matrix.Rotation(math.radians(ang), 4, hinge)
             pb.matrix = mathutils.Matrix.Translation(hd) @ R @ mathutils.Matrix.Translation(-hd) @ M
+    curl_fingers(rig)
     bpy.ops.object.mode_set(mode='OBJECT')
     bpy.context.view_layer.update()
+
+FINGER_CURL = {'index': (10, 16, 10), 'middle': (13, 19, 12), 'ring': (16, 22, 14), 'pinky': (19, 25, 16)}
+
+def curl_fingers(rig, k=1.0):
+    """Relaxed hands: fingers bend a little more from index to little finger, the thumb a little towards the palm
+    (a flat, spread hand looks like a mannequin).  Rotates the Rigify finger controls about their own X axis."""
+    import mathutils
+    n = 0
+    for s in ('L', 'R'):
+        for f, angs in FINGER_CURL.items():
+            for i, a in enumerate(angs):
+                pb = rig.pose.bones.get('f_%s.%02d.%s' % (f, i + 1, s)) or (rig.pose.bones.get('ORG-f_%s.%02d.%s' % (f, i + 1, s)) if i == 0 else None)
+                if pb is None: continue
+                pb.rotation_mode = 'XYZ'; pb.rotation_euler = mathutils.Euler((math.radians(a * k), 0, 0)); n += 1
+        for i, a in enumerate((0, 8, 8)):
+            pb = rig.pose.bones.get('thumb.%02d.%s' % (i + 1, s))
+            if pb is not None and a: pb.rotation_mode = 'XYZ'; pb.rotation_euler = mathutils.Euler((math.radians(a * k), 0, 0)); n += 1
+    print('fingers: %d controls bent' % n)
 
 def _neck_like_charmorph(meta, above=0.035):
     """MPFB's rigify.human starts the neck (spine.004) about 11 cm below the shoulder joints, CharMorph's a little above
@@ -165,6 +237,7 @@ def make_body(p):
     print('MPFB macros', mm)
     body = HumanService.create_human(macro_detail_dict=mi)
     body['body_backend'] = 'mpfb'
+    apply_face(body, p)                                  # FACE_VARIETY=0 keeps the default face
     HumanService.set_character_skin(os.path.join(MH, 'skins', 'default.mhmat'), body, skin_type='LAYERED')
     meta = HumanService.add_builtin_rig(body, 'rigify.human')
     _neck_like_charmorph(meta)
