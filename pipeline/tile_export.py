@@ -7,13 +7,19 @@ gives, Blender's bmesh in tile_build.py):
 
   <id>_static.glb      what you see.  One node per (group, material): groups 'buildings' (walls, gates, palace,
                        houses, huts, tents, yards), 'roads', 'water' (the river ribbons, cut at the tile edge),
-                       'fields', 'reeds'.  Every mesh is merged per material (one draw call each, about 15-20 per
-                       tile).  Attributes: POSITION, TEXCOORD_0 (box projected, 1 unit =
+                       'fields', 'reeds'.  Every other mesh is merged per material (one draw call each).  Attributes: POSITION, TEXCOORD_0 (box projected, 1 unit =
                        1 m), COLOR_0 (the per-object colour variation); faceted meshes have their corners split per
                        face and no NORMAL (glTF: the client computes flat normals; Unity's RecalculateNormals gives
                        the same), round small things (pots, gold, goods) and the water share corners and carry NORMAL.  Materials carry real
                        base colours: final colour = baseColorFactor x COLOR_0, so any glTF viewer shows the Blender
                        look in flat colours; the game remaps the material by name (brick, timber, thatch, water ...).
+                       Shared meshes (a town tile repeats the same small shapes thousands of times): a shape used
+                       often (beam end, baluster, door leaf, post, pot, hut roof of one size class ...) is stored
+                       once, in local metres with float positions, in a node '<group>_<material>_sharedNNN' that
+                       places it by EXT_mesh_gpu_instancing (per instance TRANSLATION, ROTATION about the vertical,
+                       SCALE within +-12 %; node extras: shared, instances).  glTFast and Blender read it; read_glb
+                       below gives every instance as plain triangles.  This keeps the capital tile at ~5.5 MB
+                       instead of ~16 MB.  Normals of smooth meshes are signed bytes (KHR_mesh_quantization).
   <id>_collision.glb   simplified colliders: one oriented box per house, hut, tent or cow; one convex hull per wall
                        run; gates and the palace as convex hulls of their large pieces (so the gate passage and the
                        pillared verandas stay walkable).  One node per kind (collision_walls, collision_palace, collision_houses), no
@@ -155,7 +161,7 @@ def hull2d(P):
     return np.array(lo[:-1] + hi[:-1])
 
 # ---------------------------------------------------------------- GLB writing and reading (no libraries)
-COMP = {np.dtype(np.float32): 5126, np.dtype(np.uint16): 5123, np.dtype(np.uint8): 5121, np.dtype(np.uint32): 5125}
+COMP = {np.dtype(np.float32): 5126, np.dtype(np.uint16): 5123, np.dtype(np.uint8): 5121, np.dtype(np.uint32): 5125, np.dtype(np.int16): 5122, np.dtype(np.int8): 5120}
 DT = {5126: np.float32, 5123: np.uint16, 5121: np.uint8, 5125: np.uint32, 5122: np.int16, 5120: np.int8}
 NCOMP = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
@@ -168,7 +174,9 @@ class GLB:
     def acc(s, arr, target, norm=False, minmax=False):
         arr = np.ascontiguousarray(arr); off = len(s.blob); s.blob.extend(arr.tobytes())
         while len(s.blob) % 4: s.blob.append(0)
-        s.J['bufferViews'].append(dict(buffer=0, byteOffset=off, byteLength=arr.nbytes, target=target))
+        bv = dict(buffer=0, byteOffset=off, byteLength=arr.nbytes)
+        if target: bv['target'] = target                                                 # (instance data: no target)
+        s.J['bufferViews'].append(bv)
         typ = 'SCALAR' if arr.ndim == 1 else {2: 'VEC2', 3: 'VEC3', 4: 'VEC4'}[arr.shape[1]]
         a = dict(bufferView=len(s.J['bufferViews']) - 1, componentType=COMP[arr.dtype], count=int(arr.shape[0]), type=typ)
         if norm: a['normalized'] = True
@@ -197,7 +205,7 @@ class GLB:
             if ext not in s.J.setdefault(k, []): s.J[k].append(ext)
     def indices(s, I, nverts):
         return s.acc(np.asarray(I).astype(np.uint16 if nverts < 65536 else np.uint32), 34963)
-    def node(s, name, prims, extras=None, translation=None, scale=None):
+    def node(s, name, prims, extras=None, translation=None, scale=None, extensions=None):
         """prims: list of dict(attrs={glTF name: accessor}, indices=accessor, material=index or None)."""
         out = []
         for p in prims:
@@ -208,6 +216,7 @@ class GLB:
         if translation is not None: nd['translation'] = [float(x) for x in translation]
         if scale is not None: nd['scale'] = [float(x) for x in scale]
         if extras: nd['extras'] = extras
+        if extensions: nd['extensions'] = extensions
         s.J['nodes'].append(nd); s.J['scenes'][0]['nodes'].append(len(s.J['nodes']) - 1)
     def write(s, path):
         s.J['buffers'] = [dict(byteLength=len(s.blob))] if s.blob else []
@@ -232,28 +241,48 @@ def read_glb(path):
         off = bv.get('byteOffset', 0) + a.get('byteOffset', 0); stride = bv.get('byteStride', dt.itemsize * k)
         raw = np.frombuffer(BIN, dtype=np.uint8, count=(a['count'] - 1) * stride + dt.itemsize * k, offset=off)
         arr = np.lib.stride_tricks.as_strided(raw, shape=(a['count'], dt.itemsize * k), strides=(stride, 1)).copy().view(dt).reshape(a['count'], k)
-        if a.get('normalized'): arr = arr.astype(np.float64) / np.iinfo(dt).max
+        if a.get('normalized'): arr = np.maximum(arr.astype(np.float64) / np.iinfo(dt).max, -1.0)
         return arr if k > 1 else arr.reshape(-1)
     out = []
     for nd in J.get('nodes', []):
         if 'mesh' not in nd: continue
-        me = J['meshes'][nd['mesh']]
+        me = J['meshes'][nd['mesh']]; inst = (nd.get('extensions') or {}).get('EXT_mesh_gpu_instancing')
+        if inst:                                                                         # instances: translation, rotation, scale
+            ia = inst['attributes']; m = J['accessors'][next(iter(ia.values()))]['count']
+            iT = get(ia['TRANSLATION']).astype(np.float64) if 'TRANSLATION' in ia else np.zeros((m, 3))
+            iR = quat_matrix(get(ia['ROTATION']).astype(np.float64)) if 'ROTATION' in ia else np.repeat(np.eye(3)[None], m, axis=0)
+            iS = get(ia['SCALE']).astype(np.float64) if 'SCALE' in ia else np.ones((m, 3))
         for p in me['primitives']:
             mat = J['materials'][p['material']] if 'material' in p else {}
-            attrs = {k: get(v) for k, v in p['attributes'].items()}
+            attrs = {k: get(v) for k, v in p['attributes'].items()}; I = get(p['indices']) if 'indices' in p else None
+            if inst:                                                                     # expanded: one copy per instance
+                nv = len(attrs['POSITION']); P = attrs['POSITION'].astype(np.float64)
+                attrs['POSITION'] = (np.einsum('mij,mnj->mni', iR, P[None] * iS[:, None]) + iT[:, None]).reshape(-1, 3)
+                if 'NORMAL' in attrs:
+                    Nn = np.einsum('mij,mnj->mni', iR, attrs['NORMAL'][None] / iS[:, None]); Nn /= np.maximum(np.linalg.norm(Nn, axis=2, keepdims=True), 1e-12)
+                    attrs['NORMAL'] = Nn.reshape(-1, 3)
+                for k in [k for k in attrs if k not in ('POSITION', 'NORMAL')]: attrs[k] = np.tile(attrs[k], (m, 1) if attrs[k].ndim > 1 else m)
+                if I is not None: I = (I[None].astype(np.int64) + (np.arange(m) * nv)[:, None]).reshape(-1)
             if 'POSITION' in attrs:                                                      # quantized: node scale and translation
                 attrs['POSITION'] = attrs['POSITION'].astype(np.float64) * np.array(nd.get('scale', [1, 1, 1])) + np.array(nd.get('translation', [0, 0, 0]))
             out.append(dict(node=nd.get('name'), mesh=me.get('name'), extras=nd.get('extras', {}), material=mat.get('name'),
                             base_colour=mat.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1]),
-                            attrs=attrs, indices=get(p['indices']) if 'indices' in p else None))
+                            attrs=attrs, indices=I))
     return J, out
+
+def quat_matrix(q):
+    """3 x 3 rotation matrices of unit quaternions (x, y, z, w), m x 4 -> m x 3 x 3."""
+    q = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-12); x, y, z, w = q.T
+    return np.stack([np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], 1),
+                     np.stack([2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], 1),
+                     np.stack([2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], 1)], 1)
 
 # ---------------------------------------------------------------- the two files
 QSTEP = 65535
 def write_prims(G, M, name):
     """Writes one mesh's arrays: POSITION as unsigned 16-bit normalized (KHR_mesh_quantization; the node's scale and
     translation give metres back: steps of size/65535, ~1.6 cm across a tile, ~0.5 mm in height), NORMAL (smooth meshes
-    only), TEXCOORD_0 float, COLOR_0 RGBA bytes; cut into primitives of at most 65,535 corners so indices are 16-bit
+    only; signed bytes, KHR_mesh_quantization), TEXCOORD_0 float, COLOR_0 RGBA bytes; cut into primitives of at most 65,535 corners so indices are 16-bit
     (same material, one after another).  Returns (primitives, translation, scale)."""
     P = M['P']; lo = P.min(axis=0); ext = np.maximum(P.max(axis=0) - lo, 1e-6)
     q = np.zeros((len(P), 4), np.uint16); q[:, :3] = np.clip(np.round((P - lo) / ext * QSTEP), 0, QSTEP)
@@ -261,7 +290,7 @@ def write_prims(G, M, name):
     c8 = np.clip(np.round(M['C'] / np.maximum(base_colour(name), 1e-6) * 255), 0, 255).astype(np.uint8)
     c8 = np.concatenate([c8, np.full((len(c8), 1), 255, np.uint8)], axis=1)
     vp = G.view(q, 34962, stride=8); vu = G.view(M['UV'].astype(np.float32), 34962); vc = G.view(c8, 34962)
-    vn = G.view(M['N'].astype(np.float32), 34962) if 'N' in M else None
+    vn = G.view(normals8(M['N']), 34962, stride=4) if 'N' in M else None
     T = M['I'].reshape(-1, 3); n = len(P)
     if n <= 65535: chunks = [(0, n, T)]
     elif 'N' in M: chunks = None                                                              # shared corners: keep 32-bit indices
@@ -274,33 +303,118 @@ def write_prims(G, M, name):
     for b0, b1, Tc in (chunks or [(0, n, T)]):
         cnt = b1 - b0; qq = q[b0:b1, :3]
         at = {'POSITION': G.acc_on(vp, 5123, 'VEC3', b0, cnt, 8, norm=True, mn=[int(x) for x in qq.min(axis=0)], mx=[int(x) for x in qq.max(axis=0)])}
-        if vn is not None: at['NORMAL'] = G.acc_on(vn, 5126, 'VEC3', b0, cnt, 12)
+        if vn is not None: at['NORMAL'] = G.acc_on(vn, 5120, 'VEC3', b0, cnt, 4, norm=True)
         at['TEXCOORD_0'] = G.acc_on(vu, 5126, 'VEC2', b0, cnt, 8); at['COLOR_0'] = G.acc_on(vc, 5121, 'VEC4', b0, cnt, 4, norm=True)
         prims.append(dict(attrs=at, indices=G.indices(Tc.reshape(-1), cnt if chunks else n), material=mat))
     return prims, lo, ext
 
-def export_static(path, data, tags, parts, extras=None, shore=None):
+def normals8(N):
+    """Unit normals as signed normalized bytes, padded to 4 bytes per corner (KHR_mesh_quantization)."""
+    q = np.zeros((len(N), 4), np.int8); q[:, :3] = np.clip(np.round(np.asarray(N) * 127), -127, 127); return q
+
+def write_plain(G, M, name):
+    """One primitive of a shared (instanced) mesh: POSITION float (the instance transforms come first, so no node
+    dequantization), NORMAL bytes (smooth meshes), TEXCOORD_0 float, COLOR_0 RGBA bytes."""
+    c8 = np.clip(np.round(M['C'] / np.maximum(base_colour(name), 1e-6) * 255), 0, 255).astype(np.uint8)
+    c8 = np.concatenate([c8, np.full((len(c8), 1), 255, np.uint8)], axis=1); n = len(M['P'])
+    at = {'POSITION': G.acc(M['P'].astype(np.float32), 34962, minmax=True)}
+    if 'N' in M: at['NORMAL'] = G.acc_on(G.view(normals8(M['N']), 34962, stride=4), 5120, 'VEC3', 0, n, 4, norm=True); G.require('KHR_mesh_quantization')
+    at['TEXCOORD_0'] = G.acc(M['UV'].astype(np.float32), 34962); at['COLOR_0'] = G.acc(c8, 34962, norm=True)
+    return [dict(attrs=at, indices=G.indices(M['I'], n), material=G.material(name))]
+
+# ---------------------------------------------------------------- shared meshes (instancing)
+# A town repeats the same small shapes thousands of times (beam ends, balusters, door leaves, posts, pots, cows' legs,
+# merlons ...).  Each such shape is stored once and placed by instances (EXT_mesh_gpu_instancing: translation,
+# rotation about the vertical, scale) instead of being copied into the merged mesh.  Shapes are matched from the
+# builder's own corners before they were set on the ground (raw): same faces, same corner layout, sizes within
+# INSTANCE_STEP per axis (the instance scale makes up the rest, so the size is exact and box UVs stay within
+# +-12 % of 1 unit = 1 m), and the tint rounded to one of TINT_LEVELS shades (a colour step too small to see).  A piece
+# is placed level: at the mean of the ground heights under its corners, or, if it stands on the ground, at the lowest
+# of them (sunk a little on the uphill side, never floating).  It is shared only if every corner lands within
+# INSTANCE_TOL across and INSTANCE_VTOL up or down of where the builder put it (it set each corner on the ground); a
+# big piece on sloping ground stays in the merged mesh.
+INSTANCE_MIN = 12             # a shape used at least this often in a group and material is shared
+INSTANCE_STEP = 1.25          # size classes per axis (factor)
+INSTANCE_TOL = 0.015          # metres, across
+INSTANCE_VTOL = 0.05          # metres, up and down: a whole piece stands level (the builder set each corner on the ground)
+TINT_LEVELS = 3
+NOT_SHARED = ('water', 'road', 'yard', 'street', 'crop', 'sand', 'moat', 'reed', 'ground')
+
+def shared_shapes(V, raw, faces, tints, sel_ix, calls):
+    """Splits the faces sel_ix (indices into faces) into shared shapes and the rest.  calls: the piece (builder call)
+    of every face.  Returns ([dict(M=canonical corners, faces, tint, inst=[(translation, angle, scale)])], rest face
+    indices)."""
+    pieces = {}
+    for fi in sel_ix: pieces.setdefault(calls[fi], []).append(fi)
+    groups, rest = {}, []
+    lg = math.log(INSTANCE_STEP)
+    for call, fis in pieces.items():
+        fs = [faces[i] for i in fis]; ix = sorted({i for f in fs for i in f}); n0, k = ix[0], ix[-1] - ix[0] + 1
+        t = tints[n0] if len(tints) else 0.0
+        if len(ix) != k or k < 4 or k > 96 or any(tints[i] != t for i in ix): rest += fis; continue
+        P = raw[n0:n0 + k]; d = P[:, :2] - P[0, :2]; j = int(np.argmax(np.hypot(d[:, 0], d[:, 1]) > 1e-3))
+        if not np.hypot(*d[j]) > 1e-3: rest += fis; continue
+        a = math.atan2(d[j, 1], d[j, 0]); c, s_ = math.cos(a), math.sin(a)
+        L = np.stack([d[:, 0] * c + d[:, 1] * s_, -d[:, 0] * s_ + d[:, 1] * c, P[:, 2]], 1); lo = L.min(axis=0); E = L.max(axis=0) - lo
+        b = tuple(int(round(math.log(x) / lg)) if x > 1e-4 else None for x in E)
+        En = np.array([INSTANCE_STEP ** bi if bi is not None else 1.0 for bi in b]); Sc = np.where(E > 1e-4, E / En, 1.0)
+        Ln = (L - lo) / Sc; tb = min(TINT_LEVELS - 1, int(t * TINT_LEVELS))
+        key = (tuple(tuple(i - n0 for i in f) for f in fs), b, tuple(np.round(Ln / 0.01).astype(np.int64).reshape(-1)), tb)
+        g = V[n0:n0 + k, 2] - P[:, 2]                                                    # how far it was set onto the ground
+        groups.setdefault(key, []).append((fis, n0, k, a, lo, Sc, Ln, g))
+    out = []
+    for key, lst in groups.items():
+        if len(lst) < INSTANCE_MIN: rest += [i for it in lst for i in it[0]]; continue
+        M = lst[0][6]; keep = []
+        for fis, n0, k, a, lo, Sc, Ln, g in lst:
+            c, s_ = math.cos(a), math.sin(a); Lr = M * Sc + lo
+            base = lo[2] < 0.01; z = float(g.min() if base else g.mean())                # standing on the ground: never above it
+            W_ = np.stack([raw[n0, 0] + Lr[:, 0] * c - Lr[:, 1] * s_, raw[n0, 1] + Lr[:, 0] * s_ + Lr[:, 1] * c, Lr[:, 2] + z], 1)
+            dz = W_[:, 2] - V[n0:n0 + k, 2]
+            if np.abs(W_[:, :2] - V[n0:n0 + k, :2]).max() <= INSTANCE_TOL and np.abs(dz).max() <= INSTANCE_VTOL and (not base or dz.max() <= INSTANCE_TOL):
+                keep.append(((raw[n0, 0] + lo[0] * c - lo[1] * s_, raw[n0, 1] + lo[0] * s_ + lo[1] * c, lo[2] + z), a, Sc))
+            else: rest += fis
+        if len(keep) < INSTANCE_MIN: rest += [i for it in lst for i in it[0]]; continue   # (rest may then hold some twice)
+        out.append(dict(M=M, faces=list(key[0]), tint=(key[3] + 0.5) / TINT_LEVELS, inst=keep))
+    return out, sorted(set(rest))
+
+def export_static(path, data, tags, parts, extras=None, shore=None, raw=None):
     """data: {MB key: (V N x 3 final Blender coords, faces, tints)}; tags: {MB key: [(part, call)] per face};
-    parts: {part: (kind, mode)}; shore: per-vertex 0..1 of the 'river' key (water colour deep .. shallow).
-    Writes <id>_static.glb; returns a summary {group_material: dict(vertices, triangles)}."""
+    parts: {part: (kind, mode)}; shore: per-vertex 0..1 of the 'river' key (water colour deep .. shallow); raw: {MB key:
+    the corners before they were set on the ground} (turns on shared meshes, see shared_shapes).
+    Writes <id>_static.glb; returns a summary {node name: dict(vertices, triangles, primitives[, instances])} (for a
+    shared mesh: triangles drawn, all instances together)."""
     G = GLB(extras); summary = {}
     for grp in GROUPS:
         for key in sorted(data):
             V, faces, tints = data[key]; T = tags.get(key, [])
-            sel = [f for f, (pt, _) in zip(faces, T) if GROUP_OF.get(parts[pt][0], 'buildings') == grp]
+            sel = [i for i, (pt, _) in enumerate(T) if GROUP_OF.get(parts[pt][0], 'buildings') == grp]
             if not sel: continue
-            name = RENAME.get(key, key)
+            name = RENAME.get(key, key); smooth = name in SMOOTH; shapes = []
             if key == 'river' and shore is not None and len(shore) == len(V):
                 col = palette_colours('water', np.clip(np.asarray(shore) * 0.75, 0, 1))
             else: col = palette_colours(name, tints)
-            M = flat_mesh(V, sel, col, smooth=name in SMOOTH, water=name == 'water')
-            if M is None: continue
-            prims, tr, sc = write_prims(G, M, name)
+            if raw is not None and key in raw and name not in NOT_SHARED:
+                shapes, sel = shared_shapes(np.asarray(V, dtype=np.float64), np.asarray(raw[key], dtype=np.float64), faces, tints, sel, [c for _, c in T])
             nm = grp + '_' + name
-            ex = dict(group=grp, material=name, solid=SOLID[grp], shading='smooth' if 'N' in M else 'flat')
-            if name == 'water': ex.update(water=True, surface_y=round(float(M['P'][:, 1].max()), 3))
-            G.node(nm, prims, ex, translation=tr, scale=sc)
-            summary[nm] = dict(vertices=int(len(M['P'])), triangles=int(len(M['I']) // 3), primitives=len(prims))
+            ex = dict(group=grp, material=name, solid=SOLID[grp], shading='smooth' if smooth else 'flat')
+            M = flat_mesh(V, [faces[i] for i in sel], col, smooth=smooth, water=name == 'water') if sel else None
+            if M is not None:
+                prims, tr, sc = write_prims(G, M, name)
+                if name == 'water': ex.update(water=True, surface_y=round(float(M['P'][:, 1].max()), 3))
+                G.node(nm, prims, ex, translation=tr, scale=sc)
+                summary[nm] = dict(vertices=int(len(M['P'])), triangles=int(len(M['I']) // 3), primitives=len(prims))
+            for j, sh in enumerate(shapes):
+                k = len(sh['M']); Ms = flat_mesh(sh['M'], sh['faces'], palette_colours(name, [sh['tint']] * k), smooth=smooth)
+                if Ms is None: continue
+                tr_ = to_gltf(np.array([i[0] for i in sh['inst']])).astype(np.float32); ang = np.array([i[1] for i in sh['inst']])
+                q = np.zeros((len(ang), 4)); q[:, 1] = np.sin(ang / 2); q[:, 3] = np.cos(ang / 2)  # about the vertical (glTF +y)
+                q16 = np.round(q * 32767).astype(np.int16); S = np.array([i[2] for i in sh['inst']]); S = S[:, [0, 2, 1]].astype(np.float32)
+                G.require('EXT_mesh_gpu_instancing')
+                inst = dict(attributes=dict(TRANSLATION=G.acc(tr_, None), ROTATION=G.acc(q16, None, norm=True), SCALE=G.acc(S, None)))
+                nmj = '%s_shared%03d' % (nm, j)
+                G.node(nmj, write_plain(G, Ms, name), dict(ex, shared=True, instances=len(ang)), extensions=dict(EXT_mesh_gpu_instancing=inst))
+                summary[nmj] = dict(vertices=int(len(Ms['P'])), triangles=int(len(Ms['I']) // 3) * len(ang), primitives=1, instances=len(ang))
     G.write(path); return summary
 
 def colliders(data, tags, parts, hull):

@@ -4,7 +4,7 @@
 - rivers and roads: at least two points, inside the world
 - settlements: inside their region's map, a layout from settlement_plan, and every item built by exactly one tile
 - world_plan: the request in world.txt and the standard requests work; no matrix over 256 jobs"""
-import json, math, os, sys
+import glob, json, math, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(REPO, 'pipeline'))
 import tile_build as T, world_plan as P
 
@@ -128,6 +128,66 @@ walled = [s for s in S if str(s.get('kind')) in T.WALLED]
 gaps = [g for s in walled for g in wall_gaps(s, ())] + [g for s in walled for g in wall_gaps(s, RV)]
 check(walled and not gaps, '%d walled towns: walls + gatehouses + corner towers close every side (no gap over 0.5 m beside any gate or at any corner; only river channels cut walls)' % len(walled)
       + ('' if not gaps else ': ' + '; '.join(gaps[:6])))
+# ---- no gate, wall or road in water (doc 04 C4): rivers bend round walled towns, gates are only placed on dry ground,
+#      and every city tile lays its town out the same way (each tile sees all rivers near the town)
+close = []
+for s in walled:
+    cx, cy = s['pos_km']; h = T.settlement_radius_m(s) * WS.WALL_K / 1000.0
+    for rid, pts, ws in RV:
+        d = min((WS.square_out(p, (cx, cy), h) * 1000 - w / 2, k) for k, (p, w) in enumerate(zip(pts, ws)))
+        if d[0] < WS.TOWN_CLEAR_KM * 1000 - 10: close.append('%s: %s water %.0f m from the wall' % (s['id'], rid, d[0]))
+check(not close, 'rivers bend round walled towns: water stays %.0f m (less 10) outside every town wall' % (WS.TOWN_CLEAR_KM * 1000) + ('' if not close else ': ' + '; '.join(close[:5])))
+city_tiles = {}
+for tl in tiles:
+    b = T.tile_box(W, tl)
+    for s in walled:
+        cx, cy = s['pos_km']; h = T.settlement_radius_m(s) * 0.82 / 1000.0 + T.GATE_APPROACH_M / 1000.0
+        if cx - h < b[2] and cx + h > b[0] and cy - h < b[3] and cy + h > b[1]: city_tiles.setdefault(tl['id'], []).append(s)
+wet_items, gate_err, n_items = [], [], 0
+for tid, towns in sorted(city_tiles.items()):
+    b = boxes[tid]; RVn = T.near_lines(RV, b, 1.0)                                 # what one tile's job sees of the rivers
+    for s in towns:
+        G = T.gates_of(s, RV)
+        if len(G) != 4: gate_err.append('%s: %d gates' % (s['id'], len(G)))
+        if T.gates_of(s, RVn) != G: gate_err.append('%s: tile %s would place other gates' % (s['id'], tid))
+        for it in T.settlement_plan(s, RV):
+            a = T.anchor(it)
+            if not T.inside((a[0] / 1000, a[1] / 1000), b): continue
+            n_items += 1; what = '%s %s %s at %.0f,%.0f' % (tid, s['id'], it[0], a[0], a[1])
+            if it[0] == 'gate':
+                f = T.forward(it[2]); ap = (it[1][0] + f[0] * T.GATE_APPROACH_M, it[1][1] + f[1] * T.GATE_APPROACH_M)
+                if (it[1][0], it[1][1], it[2]) not in G: gate_err.append(what + ' (not one of gates_of)')
+                if T.wet_m(it[1][0], it[1][1], T.GATE_HALF_M + 5, RV) or T.wet_m(ap[0], ap[1], 5, RV): wet_items.append(what + ' (gate or its approach)')
+            elif it[0] == 'wall':
+                if any(T.wet_m(q[0], q[1], T.WALL_BASE_M / 2, RV) for q in (it[1], it[2], a)): wet_items.append(what)
+            elif it[0] == 'tower' and T.wet_m(it[1][0], it[1][1], it[3] / 2, RV): wet_items.append(what)
+check(city_tiles and not wet_items and not gate_err, '%d city tiles (%d items of their walled towns): no gate, gate approach, wall or tower in a river; 4 gates per town, the same from every tile'
+      % (len(city_tiles), n_items) + ('' if not wet_items + gate_err else ': ' + '; '.join((wet_items + gate_err)[:5])))
+road_err = []
+for rid, pts, wid, cls in RD:
+    for s in walled:
+        cx, cy = s['pos_km']; h = T.settlement_radius_m(s) * 0.82 / 1000.0; sq = (cx - h, cy - h, cx + h, cy + h)
+        if not any(T.inside(p, sq) for p in pts) and not any(T.clip_t(a, c, sq) for a, c in zip(pts, pts[1:])): continue
+        G = T.gates_of(s, RV); gk = {(round(g[0] / 1000, 6), round(g[1] / 1000, 6)) for g in G}
+        hits = [p for p in pts if (round(p[0], 6), round(p[1], 6)) in gk]
+        if not hits: road_err.append('%s enters %s not through a gate' % (rid, s['id'])); continue
+        near = [p for p in pts if WS.square_out(p, (cx, cy), h) < T.GATE_APPROACH_M / 1000 + 1e-6 and T.wet_m(p[0] * 1000, p[1] * 1000, 2, RV)]
+        if near: road_err.append('%s: a point at %s gate in water' % (rid, s['id']))
+check(not road_err, 'roads into walled towns run through a gate and its dry approach (no road ends in water at a town)' + ('' if not road_err else ': ' + '; '.join(road_err[:5])))
+# the rule itself, on a made-up river through the north gate of a made-up town, and one along its whole east side
+town = dict(id='test_town', kind='town', pos_km=[50.0, 50.0], size=0.5); hx = T.settlement_radius_m(town) * 0.82 / 1000
+gx0 = T.gate_slots(town)[2][3][0] / 1000.0                                         # a stream from the north through the north gate
+north = [(gx0 + 0.01 * math.sin(k / 3.0), 50.8 - k * 0.04) for k in range(0, 41)]
+east = [(50.0 + hx + 0.005, 49.0 + k * 0.05) for k in range(0, 41)]
+for name, river, side in (('north gate', north, 2), ('east side', east, 1)):
+    RVt = WS.RiverSet([('test', river, [30.0] * len(river))], {}); slots = T.gate_slots(town, RVt); plan = T.settlement_plan(town, RVt, clear=[])
+    gk = slots[side]; wet_plan = [it[0] for it in plan if it[0] in ('gate', 'wall', 'tower') and T.wet_m(*T.anchor(it), 1.0, RVt)]
+    if name == 'north gate':
+        ok = gk[1] not in (None, gk[2] // 2) and not T.wet_m(gk[3][0], gk[3][1], T.GATE_HALF_M, RVt)
+        rd = T.through_gates([(gx0 + 0.03, 50.6), (gx0 + 0.03, 49.4)], [town], RV=RVt); ok = ok and (round(gk[3][0] / 1000, 6), round(gk[3][1] / 1000, 6)) in {(round(p[0], 6), round(p[1], 6)) for p in rd}
+        check(ok and not wet_plan, 'gate rule: a river over the middle of the north wall moves that gate to the nearest dry place on the wall, and the road follows it')
+    else:
+        check(gk[1] is None and sum(1 for it in plan if it[0] == 'gate') == 3 and not wet_plan, 'gate rule: a side whose whole length is river gets no gate, and no wall or tower stands in the water')
 try:
     import numpy as np, types
     for _n in ('bpy', 'bmesh'): sys.modules.setdefault(_n, types.ModuleType(_n))
@@ -189,8 +249,31 @@ try:
         check([p['node'] for p in cp] == ['collision_houses'] and len(cp[0]['indices']) == 2 * 36, 'collision glb: one box per house, water and roads not solid')
         TX.export_collision(os.path.join(tmp, 'e.glb'), {}, {'tile': 'empty'}); Je, pe = TX.read_glb(os.path.join(tmp, 'e.glb'))
         check(pe == [] and 'meshes' not in Je and 'buffers' not in Je, 'a tile with nothing built writes a valid empty glb (no empty arrays)')
+        # shared meshes: 30 beams of 3 sizes (within one size class), turned and set on gently sloping ground, plus
+        # 2 odd pieces; the beams are stored once and placed by instances, read back where they were built
+        Vs, Vr, Fs, Ts, tg = [], [], [], [], []
+        for k in range(32):
+            a = 0.37 * k; c, s_ = math.cos(a), math.sin(a); L_ = (2.0, 2.05, 2.1)[k % 3] if k < 30 else 5.0 + k
+            loc = [(x * L_, y * 0.16, z * 0.3) for x, y, z in [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]]
+            raw_ = [(40.0 + 9 * (k % 8) + x * c - y * s_, 60.0 + 9 * (k // 8) + x * s_ + y * c, z + 2.0) for x, y, z in loc]
+            n0 = len(Vr); Vr += raw_; Vs += [(x, y, z + 3.0 + 0.002 * x) for x, y, z in raw_]
+            Fs += [tuple(i + n0 for i in f) for f in box_f]; Ts += [0.4] * 8; tg += [(1, 100 + k)] * 5
+        dataS = {'timber': (np.array(Vs), Fs, Ts)}; partsS = {0: ('misc', 'none'), 1: ('house', 'hull')}
+        sm = TX.export_static(os.path.join(tmp, 'i.glb'), dataS, {'timber': tg}, partsS, {'tile': 'test'}, raw={'timber': np.array(Vr)})
+        Ji, pi_ = TX.read_glb(os.path.join(tmp, 'i.glb')); shared = [k for k, v in sm.items() if v.get('instances')]
+        back = np.concatenate([p['attrs']['POSITION'] for p in pi_]); want = np.concatenate([TX.to_gltf(np.array(Vs)[list(f)]) for f in Fs])
+        far = max(np.min(np.linalg.norm(back[:, None] - w[None], axis=2), axis=0).max() for w in np.array_split(want, 40))
+        check(len(shared) == 1 and sm[shared[0]]['instances'] == 30 and 'EXT_mesh_gpu_instancing' in Ji.get('extensionsRequired', [])
+              and sum(len(p['indices']) for p in pi_) == 32 * 5 * 6 and far < 0.02,
+              'static glb: a shape used 30 times is stored once and placed by 30 instances (EXT_mesh_gpu_instancing); read back, every corner is where it was built (%.3f m)' % far)
 except ImportError as e:
     print('skip  rotation geometry and static export checks (%s)' % e)
+# ---- static glb size: a tile must stream in quickly (the capital tile was 15.7 MB before shared meshes)
+STATIC_MAX_MB = 8.0
+built = sorted(glob.glob(os.path.join(REPO, 'pipeline', 'out', 'world', '*', '*_static.glb')))
+big = ['%s %.1f MB' % (os.path.basename(f), os.path.getsize(f) / 1e6) for f in built if os.path.getsize(f) > STATIC_MAX_MB * 1e6]
+if built: check(not big, '%d built tiles: every _static.glb under %.0f MB (largest %.1f MB)' % (len(built), STATIC_MAX_MB, max(os.path.getsize(f) for f in built) / 1e6) + ('' if not big else ': ' + ', '.join(big)))
+else: print('skip  static glb size (no tiles built in pipeline/out/world)')
 import nightly_plan as N
 try:
     cfg = N.read(); N.check(cfg); check(True, 'nightly.txt: parts %s, world %r, characters %r' % (','.join(cfg['parts']), cfg['world'], cfg['characters']))
