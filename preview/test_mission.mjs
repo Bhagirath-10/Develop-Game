@@ -62,6 +62,16 @@ try {
   // skip a conversation that is playing (Space), wait until it is gone
   const skipConv = async (id) => { await until(`conversation ${id} playing`, (s) => s.conversation === id); await key('Space'); await until(`conversation ${id} over`, (s) => s.conversation !== id); };
 
+  // ---- 0. the mission's places stand where game/world/locations.json puts them
+  const places = await G('places');
+  report.places = places;
+  const onDesign = places.filter((p) => p.known !== false && p.clear_m && p.from_poi_m <= p.clear_m);
+  check('places on the ground the layout keeps clear stand on their designed spot (not moved)', onDesign.length > 0 && onDesign.every((p) => p.moved_m === 0),
+    onDesign.map((p) => `${p.id} ${p.moved_m} m`));
+  const moved = places.filter((p) => p.moved_m > 0);
+  if (moved.length) console.log('  note: designed spots outside the clear ground and under a house, moved:', moved.map((p) => `${p.id} (${p.from_poi_m} m from ${p.poi}, moved ${p.moved_m} m)`).join(', '));
+  const walkerLabels = () => page.evaluate(() => [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && !e.classList.contains('g-tag') && !e.classList.contains('g-place')).map((e) => e.textContent));
+
   // ---- 1. the start blip
   step('start: the giver blip of the armoury master');
   let s = await S();
@@ -119,13 +129,31 @@ try {
   check('bows delivered and taken', !s.items.item_bow_bundle && s.items.item_wooden_bird === 1, s.items);
   await until('Drona speaks', (x) => x.conversation === 'c_secret_order' && x.subtitle);
   await G('face', 'drona');
+  await until('the mission people loaded', (x) => x.npcs.length >= 7 && x.npcs.every((n) => n.loaded));
+  s = await S();
+  const built = await page.evaluate(() => window.__preview.game._game.manifest.characters.map((c) => c.id));
+  report.people = s.npcs.map((n) => ({ npc: n.npc, want: n.want, char: n.char, standIn: n.standIn }));
+  check('mission people are their own built characters (a stand-in only where the .glb is missing)',
+    s.npcs.every((n) => n.standIn === !built.includes(n.want) && (n.standIn || n.char === n.want)), report.people);
+  const missing = s.npcs.filter((n) => n.standIn).map((n) => n.want);
+  if (missing.length) console.log('  note: not built, played by stand-ins:', missing.join(', '));
+  check('walker labels (names, places) hidden in the mission', (await walkerLabels()).length === 0, await walkerLabels());
   await shot('m07_secret_order.png', 'at the range: Drona gives the wooden bird; princes train on the line');
+  // collision of the mission's people: against each other, the player and the houses (then put back)
+  const wPeople = await G('walkTest', 'kripa', 'drona', 20);
+  check('a person walking at another stops before him (no walking through people)', wPeople && wPeople.minDist >= 0.55, wPeople);
+  const wHero = await G('walkTest', 'duryodhana', 'hero', 40);
+  check('a person walking at the player stops before him', wHero && wHero.minDist >= 0.55, wHero);
+  const wHouse = await G('walkTest', 'npc_o_armoury_master', 'house', 90);
+  check('a person walking at a house does not go through its walls (stops outside)', wHouse && (wHouse.none || (!wHouse.through && wHouse.endFromGoal > 1.5)), wHouse);
   await key('Space');
 
   // ---- 5. place the bird unseen
   step('place the bird on the tree');
   await G('teleport', 'tree', 0, 4); await G('face', 'tree');
-  await shot('m08_tree.png', 'the target tree, the objective marker, the bird in hand');
+  s = await S();
+  check('the objective place has its label (the tree), no walker labels', /tree/i.test(s.placeLabel || '') && (await walkerLabels()).length === 0, { placeLabel: s.placeLabel, shown: s.placeLabelShown, labels: s.labels });
+  await shot('m08_tree.png', 'the target tree, the objective marker and its place label, the bird in hand');
   await G('teleport', 'tree', 0);
   s = await until('stage the_test', (x) => x.stage === 'the_test');
   check('bird placed without being seen', s.birdPlaced && !s.flags['ch01.seen_placing'], { half_seen: !!s.flags['ch01.half_seen'] });

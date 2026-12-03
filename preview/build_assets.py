@@ -370,7 +370,9 @@ def main():
     for r in W.get('regions', []):
         for p in r.get('poi', []) or []:
             if p.get('pos_km') and any(tl['x'] == int(p['pos_km'][0]) and tl['y'] == int(p['pos_km'][1]) for tl in tiles):
-                pois.append(dict(id=p.get('id'), name=p.get('name'), kind=p.get('kind'), pos_km=p['pos_km']))
+                # clear_m: ground the world layout keeps free of houses round the POI (tile_build.clear_spots, doc 14 B4.2 P3)
+                clear = float(p.get('clear_radius_m', getattr(TB, 'CLEAR_M', {}).get(p.get('id'), 0)) or 0)
+                pois.append(dict(id=p.get('id'), name=p.get('name'), kind=p.get('kind'), pos_km=p['pos_km'], clear_m=clear))
     M = dict(generated=time.strftime('%Y-%m-%d %H:%M:%S'), note='Review preview of pipeline outputs, not the game.',
              tile_km=TB.tile_km(W), origin_rule='floating origin: whole km under the player, shifts when more than 2000 m away (doc 14 B3)',
              start=start, hero=hero, trees=trees, tiles=tiles, characters=chars, pois=pois,

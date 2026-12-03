@@ -2,11 +2,14 @@ name: Review preview
 
 # The browser review preview (preview/, a viewer and walker of the pipeline outputs, NOT the game) built and
 # screenshot-tested on GitHub:
-#   1. plan:    checks the tile and character lists with the farms' own planners (world_plan.py, char_plan.py)
+#   1. plan:    checks the tile and character lists with the farms' own planners (world_plan.py, char_plan.py); the
+#               characters of the mission the page plays (PEOPLE in preview/src/game/game.js: Arjuna, Bhima, Drona,
+#               Kripa, Yudhishthira, Duryodhana, the armoury master, o_bahu as the Kaurava retainer) are always added
 #   2. tiles:   one job per world tile (tile_build.py, as world.yml; 10 m ground grid like world.yml, few render samples)
 #      chars:   one job per character (char_build.py, as characters.yml: MPFB2 + MakeHuman data at the pinned SHAs)
 #      (called from the nightly farm with from_run: true, both are skipped and the tiles and characters that
-#       world.yml and characters.yml built earlier in the same run are used instead)
+#       world.yml and characters.yml built earlier in the same run are used instead; only the mission's characters that
+#       the farm's request in nightly.txt does not build are built here)
 #   3. preview: build_assets.py, npm ci + esbuild, then test_preview.mjs in headless Chromium (Playwright, software
 #               WebGL): screenshots, walk check, people on the ground, tile seam; then screenshots, report.json and
 #               the built page go to the branch "results-preview" (one commit that replaces what was there)
@@ -26,7 +29,7 @@ on:
         required: false
         default: 't_08_09,t_09_09,t_08_10,t_09_10'
       chars:
-        description: 'characters (the first one built of p_sainik or the list is the hero)'
+        description: 'characters (the first one built of p_sainik or the list is the hero; the mission characters are always added)'
         required: false
         default: 'p_sainik,p_vasanti,p_bhanu,bhishma'
   workflow_call:
@@ -69,18 +72,33 @@ jobs:
     outputs:
       tiles: ${{ steps.list.outputs.tiles }}
       chars: ${{ steps.list.outputs.chars }}
+      build_chars: ${{ steps.list.outputs.build_chars }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - id: list
+        env:
+          FROM_RUN: ${{ inputs.from_run && 'true' || 'false' }}
         run: |
           set -e
           python pipeline/world_plan.py "tiles $TILES" > plan.json
           echo "tiles=$(python -c 'import json;p=json.load(open("plan.json"));print(json.dumps(p["heartland"]+p["far"]))')" >> "$GITHUB_OUTPUT"
-          echo "chars=$(python pipeline/char_plan.py "ids $CHARS")" >> "$GITHUB_OUTPUT"
-          echo "Tiles: $TILES, characters: $CHARS (from this run: ${{ inputs.from_run && 'yes' || 'no' }})" >> "$GITHUB_STEP_SUMMARY"
+          # the people of the mission the page plays (the roster ids in PEOPLE of preview/src/game/game.js)
+          MISSION=$(python -c 'import re;print(",".join(dict.fromkeys(re.findall(r"^\s*npc_\w+: \{ char: .(\w+).", open("preview/src/game/game.js").read(), re.M))))')
+          ALL=$(python -c 'import sys;print(",".join(dict.fromkeys(x for x in ",".join(sys.argv[1:]).split(",") if x.strip())))' "$CHARS" "$MISSION")
+          python pipeline/char_plan.py "ids $ALL" > chars.json
+          echo "chars=$(cat chars.json)" >> "$GITHUB_OUTPUT"
+          if [ "$FROM_RUN" = "true" ]; then
+            # the farm of this run built what nightly.txt asks for: build here only the characters it leaves out
+            FARM=$(python pipeline/nightly_plan.py | sed -n 's/^characters=//p')
+            python pipeline/char_plan.py "$FARM" > farm.json
+            echo "build_chars=$(python -c 'import json;f=set(json.load(open("farm.json")));print(json.dumps([c for c in json.load(open("chars.json")) if c not in f]))')" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_chars=$(cat chars.json)" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Tiles: $TILES, characters: $ALL (mission: $MISSION; from this run: ${{ inputs.from_run && 'yes' || 'no' }})" >> "$GITHUB_STEP_SUMMARY"
 
   tiles:
     name: Tile ${{ matrix.tile }}
@@ -119,13 +137,13 @@ jobs:
   chars:
     name: Character ${{ matrix.id }}
     needs: plan
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!inputs.from_run && needs.plan.outputs.chars != '[]') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.plan.outputs.build_chars != '[]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        id: ${{ fromJSON(needs.plan.outputs.chars) }}
+        id: ${{ fromJSON(needs.plan.outputs.build_chars) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -205,6 +223,11 @@ jobs:
         if: ${{ inputs.from_run }}
         with:
           pattern: char-*
+          path: dl
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.from_run && needs.plan.outputs.build_chars != '[]' }}
+        with:
+          pattern: preview-char-*
           path: dl
       - name: Put the built tiles and characters where build_assets.py looks (pipeline/out/)
         env:

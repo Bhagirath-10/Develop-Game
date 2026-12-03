@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { World } from './world.js';
 import { loadCharacter, pose, Labels } from './people.js';
-import { startGame } from './game/game.js';
+import { startGame, MISSION_CHARS } from './game/game.js';
 
 const P = new URLSearchParams(location.search);
 // ?q=low: no shadows and 1 pixel per screen pixel (slow computers, software WebGL); ?shadows=0 only drops the shadows
@@ -128,8 +128,8 @@ async function boot() {
   const heroC = manifest.characters.find((c) => c.id === heroId) || manifest.characters[0];
   progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'}) and people…`);
   const GAME = P.get('mission') !== '0';
-  // with the mission on, the people it brings (Arjuna, Bhima ...) are not also standing at the start
-  const others = manifest.characters.filter((c) => c !== heroC && !(GAME && ['arjuna', 'bhima'].includes(c.id))).slice(0, 6);
+  // with the mission on, the people it brings (Arjuna, Drona, the armoury master ...) are not also standing at the start
+  const others = manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
   const [heroRig, ...npcRigs] = await Promise.all([heroC, ...others].map((c) => loadCharacter(BASE + c.glb, c.colours)));
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
   hero.obj.add(heroRig.root); heroRig.root.position.y = -heroRig.footY;
@@ -162,9 +162,13 @@ async function boot() {
   if (GAME) {
     progress(0.95, 'Loading the mission…');
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
+      wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
     api.game = game.testApi();
+    // in the mission the walker's labels (people's names, place names) are hidden: they stood over the mission's people;
+    // the mission shows the label of the objective's place itself (game.js updatePlaceLabel)
+    labels.filter = () => false;
   }
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
@@ -278,10 +282,14 @@ function wallAhead(p, dir, dist) {
 function bumpInto(p) {
   const g = game && game.bump(p); if (g) return g;
   for (const n of npcs) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
+  return treeAt(p);
+}
+// a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
+function treeAt(p, pad = 0) {
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
   for (const t of e.place.trees || []) {
-    const r = 0.3 + 0.25 * t.size;
+    const r = 0.3 + 0.25 * t.size + pad;
     if ((t.pos[0] - lx) ** 2 + (t.pos[1] - ly) ** 2 < r * r) return 'tree';
   }
   return null;

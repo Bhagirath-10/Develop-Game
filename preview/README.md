@@ -88,10 +88,22 @@ medals, rewards and the outcome.
 | English / Hindi | `H` | — |
 | mission debug panel | `I` | — |
 
-Arrows fly with gravity and a little wind (fixed 1/120 s steps). The characters that have not been built
-yet (Drona, Kripa, the armoury master, Yudhishthira, Duryodhana, the retainer) are stand-ins on a built
-body with other clothes colours, marked "stand-in" over their heads. The Hindi text is a preview
-translation (`src/game/text.js`), not reviewed.
+Arrows fly with gravity and a little wind (fixed 1/120 s steps). The mission's people are the built characters
+of `game/characters/roster.json` (`PEOPLE` in `src/game/game.js`): Arjuna `arjuna`, Bhima `bhima`, Drona `drona`,
+Kripa `kripa`, Yudhishthira `yudhishthira`, Duryodhana `duryodhana`, the armoury master `o_armoury_master` (Shanku),
+and the Kaurava retainer, who has no roster entry of his own, is played by `o_bahu` (a Kaurava-side man at arms).
+Build them like any character (`python pipeline/char_build.py drona` ...). Only a person whose `.glb` is missing
+becomes a stand-in: another built body with other clothes colours, marked "stand-in" over the head.
+`.github/workflows/preview.yml` always adds these characters to the ones it builds.
+
+The people walk with collision: against the houses, walls and other solid parts of the town (the same tile collider
+the hero walks against), tree trunks, the target tree, each other and the hero; they slide along a wall or step
+round an obstacle. Places stand on the spot `game/world/locations.json` designs (POI + `offset_m`, as the engine's
+LocationDb). The world layout keeps the ground round the school of arms free of houses (`clear_m` of the POI in
+`manifest.json`, from `tile_build.CLEAR_M`); a place whose designed spot still lies under a house is moved to the
+nearest open ground and listed in the mission test report (`places`). During the mission the walker's labels (names
+of the standing people, place names) are hidden; only the objective's place shows its name over the waypoint.
+The Hindi text is a preview translation (`src/game/text.js`), not reviewed.
 
 ## Automatic test
 
@@ -113,7 +125,10 @@ cd preview && npm run build && npm run test:mission      # node test_mission.mjs
 The mission test plays ch01 from start to end with keys and the mouse: start blip and prompt, the start
 card, dialogue (also in Hindi), carrying (and a deliberate drop: fail and retry), the stealth part, the
 test cutscene (the bird's head must come off), the arrow timer (a deliberate timeout: fail and retry),
-picking up the arrows, five shots in the archery lesson, the report and the choice. It fails unless the
+picking up the arrows, five shots in the archery lesson, the report and the choice. It also checks that the
+places on the school's clear ground stand on their designed spots, that the people are their own built characters
+(a stand-in only where the `.glb` is missing), that the walker's labels are hidden, and that people walking at each
+other, at the hero and at a house stop or go round (`walkTest`). It fails unless the
 mission ends "passed" with the honest outcome, the rewards, two medals or more, and no page errors.
 To keep the run short with software WebGL it uses test hooks in `window.__preview.game`: `teleport`
 (walk distances), `aimAt` (the mouse aim at a target; drawing and letting go still use the mouse) and
