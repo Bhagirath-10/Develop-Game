@@ -1,0 +1,611 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_deed_tunnel_scout",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch04_deed_tunnel_scout.title",
+    "en": "The Tunnel: Scouting",
+    "hi": "सुरंग: टोह"
+  },
+  "summary": {
+    "key": "m.ch04_deed_tunnel_scout.summary",
+    "en": "Deed: The Tunnel. The miner needs to know where the ground is soft, where Purochana's men walk at night and where the tunnel can come up. Scout outside as the Sainik and inside as Vasanti, then choose how the tunnel will be dug.",
+    "hi": "कारनामा: सुरंग। खनिक को जानना है कि ज़मीन कहाँ नरम है, पुरोचन के आदमी रात में कहाँ घूमते हैं, और सुरंग कहाँ निकल सकती है। सैनिक बनकर बाहर और वसंती बनकर भीतर टोह लो, फिर तय करो कि सुरंग कैसे खुदेगी।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "deed",
+    "scouting",
+    "switch",
+    "stealth",
+    "the_tunnel"
+  ],
+  "giver": {
+    "npc": "npc_khanaka",
+    "location": "loc_miner_hut",
+    "blip": {
+      "icon": "deed",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_escort_to_varanavata.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 20,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_miner_hut",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [
+      "npc_p_vasanti"
+    ],
+    "outfit": "night",
+    "loadout": [
+      "item_shuttered_lamp"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "plan",
+  "stages": [
+    {
+      "id": "plan",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "miner",
+          "npc": "npc_khanaka",
+          "model": "artisan",
+          "location": "loc_miner_hut"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "townsman",
+          "location": "loc_miner_hut"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_plan"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_plan",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.watch_plan",
+            "en": "Hear the miner.",
+            "hi": "खनिक की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_plan"
+          }
+        }
+      ],
+      "next": "outside"
+    },
+    {
+      "id": "outside",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "purochana_men",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_purochana_post"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "purochana_men",
+          "task": "stand_guard"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_tunnel_scout.marks",
+            "en": "Press the action button at each place to leave a scratch mark only the miner will know.",
+            "hi": "हर जगह क्रिया बटन दबाकर ऐसा खरोंच-निशान छोड़ो जिसे केवल खनिक पहचाने।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mark_thicket",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.mark_thicket",
+            "en": "Mark the thicket beyond the wall, where a tunnel could come up.",
+            "hi": "दीवार के पार की झाड़ियों पर निशान लगाओ, जहाँ सुरंग निकल सकती है।"
+          },
+          "location": "loc_tunnel_mouth",
+          "radius_m": 4
+        },
+        {
+          "id": "mark_bank",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.mark_bank",
+            "en": "Mark the river bank at the Hindon ford.",
+            "hi": "हिंडन घाट पर नदी के किनारे निशान लगाओ।"
+          },
+          "location": "loc_hindon_ford",
+          "radius_m": 6
+        },
+        {
+          "id": "count_post",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.count_post",
+            "en": "Creep close to Purochana's guard post and count the men.",
+            "hi": "पुरोचन की चौकी के पास रेंगकर आदमी गिनो।"
+          },
+          "location": "loc_purochana_post",
+          "radius_m": 10,
+          "params": {
+            "watchers": [
+              "purochana_men"
+            ],
+            "cover": [
+              "hedge",
+              "cart",
+              "woodpile"
+            ],
+            "detect_meter_s": 1.5
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_outside",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.scout_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_tunnel_scout.f.seen_outside",
+            "en": "Purochana's men saw a guard prowling at night. The plan is spoiled."
+          }
+        }
+      ],
+      "next": "inside"
+    },
+    {
+      "id": "inside",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "elder_queen",
+          "location": "loc_lac_house_inner"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "servants",
+          "npc": "npc_s_attendant",
+          "model": "servant",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_tunnel_scout.switch",
+            "en": "Switch to Vasanti. She is already inside the house as the queen's sairandhri.",
+            "hi": "वसंती पर जाओ। वह रानी की सैरंध्री के रूप में पहले से घर के भीतर है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "switch",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.switch",
+            "en": "Switch to Vasanti.",
+            "hi": "वसंती पर जाओ।"
+          },
+          "params": {
+            "switch_to": "p_vasanti"
+          }
+        },
+        {
+          "id": "floor",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.floor",
+            "en": "As Vasanti, reach the inner room and test the floor under the mats.",
+            "hi": "वसंती बनकर भीतरी कक्ष तक पहुँचो और चटाइयों के नीचे फ़र्श जाँचो।"
+          },
+          "location": "loc_lac_house_inner",
+          "radius_m": 2,
+          "params": {
+            "watchers": [
+              "servants"
+            ],
+            "detect_meter_s": 2.0,
+            "cover_story": "comb"
+          }
+        },
+        {
+          "id": "kunti_talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.kunti_talk",
+            "en": "The queen is awake.",
+            "hi": "रानी जाग रही हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_inside"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_inside",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.vasanti_seen_inner",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_tunnel_scout.f.seen_inside",
+            "en": "Purochana's servant saw Vasanti at the floor of the inner room."
+          }
+        }
+      ],
+      "next": "choose_way"
+    },
+    {
+      "id": "choose_way",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_tunnel_scout.back",
+            "en": "Switch back to the Sainik and return to the miner's hut.",
+            "hi": "सैनिक पर लौटो और खनिक की झोंपड़ी पर वापस जाओ।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_hut",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.back_hut",
+            "en": "Return to the miner's hut.",
+            "hi": "खनिक की झोंपड़ी लौटो।"
+          },
+          "location": "loc_miner_hut",
+          "radius_m": 3
+        },
+        {
+          "id": "choose",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_deed_tunnel_scout.o.choose",
+            "en": "Choose how the tunnel will be dug.",
+            "hi": "तय करो कि सुरंग कैसे खुदेगी।"
+          },
+          "params": {
+            "conversation": "c_choose_way"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "alarm",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 1
+      },
+      "reason": {
+        "key": "m.ch04_deed_tunnel_scout.f.alarm",
+        "en": "The town watch is roused. No digging tonight."
+      }
+    },
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_khanaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sumukha"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_deed_tunnel_scout.f.hurt_family",
+        "en": "You struck one of your own."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_deed_tunnel_scout.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_plan",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.1",
+            "en": "I dig from inside. Under the floor of the inner room: a mouth no wider than a man, closed with boards.",
+            "hi": "मैं भीतर से खोदूँगा। भीतरी कक्ष के फ़र्श के नीचे: एक आदमी जितना चौड़ा मुँह, तख्तों से ढका।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.2",
+            "en": "But I must know three things. Where the ground is soft. Where Purochana's men walk at night. And where the hole comes up.",
+            "hi": "पर मुझे तीन बातें जाननी हैं। ज़मीन कहाँ नरम है। पुरोचन के आदमी रात में कहाँ घूमते हैं। और सुरंग कहाँ निकलेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.3",
+            "en": "The soldier looks outside. The sairandhri looks inside; she already combs the queen's hair in that house.",
+            "hi": "सैनिक बाहर देखेगा। सैरंध्री भीतर देखेगी; वह पहले से उस घर में रानी के केश सँवारती है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.4",
+            "en": "And if Purochana's men see me walking about at night?",
+            "hi": "और अगर पुरोचन के आदमियों ने मुझे रात में घूमते देख लिया?"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.5",
+            "en": "Then you were looking for a quiet place to drink. Guards do that.",
+            "hi": "तो तुम चुपके से पीने की जगह ढूँढ रहे थे। रक्षक ऐसा करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_plan.6",
+            "en": "Go. Before the moon rises.",
+            "hi": "जाओ। चाँद निकलने से पहले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_inside",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_inside.1",
+            "en": "The inner room. Packed earth under the mats. Soft enough.",
+            "hi": "भीतरी कक्ष। चटाइयों के नीचे दबाई हुई मिट्टी। काफ़ी नरम।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_inside.2",
+            "en": "Sairandhri? You are up late.",
+            "hi": "सैरंध्री? इतनी रात तक जाग रही हो?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_inside.3",
+            "en": "Your comb, lady. I left it here.",
+            "hi": "आपकी कंघी, देवी। यहीं छूट गई थी।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_inside.4",
+            "en": "Then take it, and sleep. The days here are long.",
+            "hi": "तो ले लो, और सो जाओ। यहाँ के दिन लंबे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choose_way",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_choose_way.1",
+            "en": "Two ways. A long tunnel to the thicket past the wall: much earth to carry out, unseen, for many nights.",
+            "hi": "दो रास्ते। दीवार के पार झाड़ियों तक लंबी सुरंग: बहुत मिट्टी बाहर ढोनी होगी, छिपकर, कई रातों तक।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_choose_way.2",
+            "en": "Or a short one to the river bank, and a boat waiting in the reeds. Less earth. But a boat can be seen.",
+            "hi": "या नदी के किनारे तक छोटी सुरंग, और सरकंडों में प्रतीक्षा करती एक नाव। कम मिट्टी। पर नाव दिख सकती है।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_choose_way.3",
+            "en": "Choose, soldier. You will be the one carrying it.",
+            "hi": "चुनो, सैनिक। ढोना तुम्हीं को है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "under_earth",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_choose_way.choice.under_earth",
+            "en": "Under the earth. We dig long, and nobody sees a boat.",
+            "hi": "धरती के नीचे। लंबी खुदाई करेंगे, और किसी को नाव नहीं दिखेगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.tunnel_plan",
+              "value": "under_earth"
+            }
+          ]
+        },
+        {
+          "id": "by_river",
+          "text": {
+            "key": "d.ch04_deed_tunnel_scout.c_choose_way.choice.by_river",
+            "en": "By the river. Dig short, and let the water carry them.",
+            "hi": "नदी के रास्ते। छोटी खुदाई, और पानी उन्हें ले जाए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.tunnel_plan",
+              "value": "by_river"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch04_deed_tunnel_scout.medal.ghost",
+        "en": "Scout without any detect meter filling halfway."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.scout_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 100,
+    "skill_xp": {
+      "gudha": 30,
+      "mriga": 10
+    },
+    "unlocks": [
+      "mission:ch04_prep_guard_watches",
+      "mission:ch04_prep_digging_tools",
+      "mission:ch04_prep_hide_the_boat"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "planned",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_deed_tunnel_scout.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Vidura sends a skilled miner who digs a tunnel from the middle of the house, its mouth hidden by boards level with the floor; he works unseen while Purochana watches the door. Adi Parva, Jatugriha sub-parva (Ganguli). [CHECK] details.",
+      "url": "https://sacred-texts.com/hin/m01/m01150.htm"
+    },
+    {
+      "kind": "design",
+      "note": "The scouting, the marks, the two ways (approaches of doc 02, B3) and the switch between the Sainik and Vasanti are our own invention."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/save.schema.json",
+  "title": "RATHAYUGA save file",
+  "description": "One saved game. See docs/design/11-hud-save-controls.md part C11. On disk the file is UTF-8 JSON compressed with gzip (extension .rysave). The 'header' is small and is read alone for the load screen. 'checksum.body_sha256' is the SHA-256 of the canonical JSON of 'body' (keys sorted, separators ',' and ':', UTF-8, no ASCII escaping). Settings are NOT in the save; they live in settings.json per device.",
+  "type": "object",
+  "required": ["format", "format_version", "game_version", "header", "checksum", "body"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "rathayuga.save" },
+    "format_version": { "type": "integer", "minimum": 1, "description": "Raised when the body layout changes; old saves go through migrators v1 -> v2 -> ..." },
+    "game_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "header": {
+      "type": "object", "additionalProperties": false,
+      "required": ["slot", "kind", "saved_at", "play_time_s", "chapter", "active_hero", "place", "region", "percent", "difficulty", "platform"],
+      "properties": {
+        "slot": { "type": "string", "pattern": "^(manual_(0[1-9]|1[0-6])|auto_[1-3]|checkpoint|suspend)$" },
+        "kind": { "enum": ["manual", "auto", "checkpoint", "suspend"] },
+        "saved_at": { "type": "string", "format": "date-time" },
+        "play_time_s": { "type": "integer", "minimum": 0 },
+        "chapter": { "$ref": "#/$defs/chapter" },
+        "active_hero": { "$ref": "#/$defs/hero" },
+        "place": { "type": "string", "description": "Settlement or POI id of regions.json nearest to the active hero (for the load screen)." },
+        "region": { "type": "string" },
+        "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "difficulty": { "enum": ["katha", "yoddha", "maharathi"] },
+        "platform": { "enum": ["pc", "android", "ios"] },
+        "thumbnail": { "type": "string", "description": "File name of the 320x180 WebP picture saved next to the save." }
+      }
+    },
+    "checksum": {
+      "type": "object", "additionalProperties": false, "required": ["body_sha256"],
+      "properties": { "body_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+    },
+    "body": {
+      "type": "object", "additionalProperties": false,
+      "required": ["world", "heroes", "missions", "messages", "holdings", "collectibles", "journal", "stats"],
+      "properties": {
+        "world": {
+          "type": "object", "additionalProperties": false,
+          "required": ["day", "minute", "season", "weather", "chapter", "side", "areas_open", "flags", "counters", "fog"],
+          "properties": {
+            "day": { "type": "integer", "minimum": 1, "description": "Game day number since the start." },
+            "minute": { "type": "integer", "minimum": 0, "maximum": 1439, "description": "Minute of the game day (0 = midnight)." },
+            "season": { "enum": ["vasanta", "grishma", "varsha", "sharad", "hemanta", "shishira"] },
+            "weather": { "type": "string" },
+            "chapter": { "$ref": "#/$defs/chapter" },
+            "side": { "enum": [null, "pandava", "kaurava"], "description": "The Sainik's choice in chapter 10; null before it." },
+            "areas_open": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "flags": { "type": "object", "additionalProperties": { "type": "boolean" } },
+            "counters": { "type": "object", "additionalProperties": { "type": "integer" } },
+            "fog": {
+              "type": "object", "additionalProperties": false,
+              "required": ["cell_m", "cols", "rows", "bits_b64"],
+              "properties": {
+                "cell_m": { "type": "integer" },
+                "cols": { "type": "integer", "minimum": 1 },
+                "rows": { "type": "integer", "minimum": 1 },
+                "bits_b64": { "type": "string", "description": "One bit per cell, row by row from the south-west corner, 1 = seen. Base64 of ceil(cols*rows/8) bytes." }
+              }
+            }
+          }
+        },
+        "heroes": {
+          "type": "object", "additionalProperties": false,
+          "required": ["p_sainik", "p_bhanu", "p_vasanti"],
+          "properties": {
+            "p_sainik": { "$ref": "#/$defs/hero_state" },
+            "p_bhanu": { "$ref": "#/$defs/hero_state" },
+            "p_vasanti": { "$ref": "#/$defs/hero_state" }
+          }
+        },
+        "missions": {
+          "type": "object", "additionalProperties": false,
+          "required": ["passed", "fails", "active"],
+          "properties": {
+            "passed": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "hero", "day"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "hero": { "$ref": "#/$defs/hero" },
+                  "day": { "type": "integer", "minimum": 1 },
+                  "medals": { "type": "array", "items": { "type": "string" } },
+                  "best_time_s": { "type": "integer", "minimum": 0 },
+                  "outcome": { "type": "string" },
+                  "times": { "type": "integer", "minimum": 1, "description": "For repeatable jobs: how many times passed." }
+                }
+              }
+            },
+            "fails": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "mission_id:stage -> fails at that checkpoint (for the skip offer)." },
+            "active": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object", "additionalProperties": false, "required": ["id", "checkpoint_stage"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "checkpoint_stage": { "type": "string" },
+                    "timers": { "type": "object", "additionalProperties": { "type": "number" } },
+                    "counters": { "type": "object", "additionalProperties": { "type": "integer" } },
+                    "flags": { "type": "object", "additionalProperties": { "type": "boolean" } }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "from", "to_hero", "state", "sent_minute"],
+            "properties": {
+              "id": { "type": "string" },
+              "from": { "type": "string", "description": "npc_<roster id> or an office id." },
+              "to_hero": { "$ref": "#/$defs/hero" },
+              "state": { "enum": ["on_the_way", "waiting_at_home", "heard", "expired"] },
+              "sent_minute": { "type": "integer", "minimum": 0, "description": "Absolute game minute (day*1440 + minute)." },
+              "arrive_minute": { "type": "integer", "minimum": 0 },
+              "mission": { "type": "string", "description": "Mission that a message_received trigger starts." },
+              "by_player": { "type": "boolean", "description": "true = the hero sent this runner." }
+            }
+          }
+        },
+        "holdings": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "hero", "bought_day"],
+            "properties": { "id": { "type": "string" }, "hero": { "$ref": "#/$defs/hero" }, "bought_day": { "type": "integer" }, "unpaid_income_nishka": { "type": "number", "minimum": 0 } }
+          }
+        },
+        "collectibles": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" }, "uniqueItems": true } },
+        "journal": {
+          "type": "object", "additionalProperties": false,
+          "required": ["people_met", "places_seen", "codex", "hints_seen"],
+          "properties": {
+            "people_met": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "places_seen": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "codex": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "hints_seen": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          }
+        },
+        "stats": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    }
+  },
+  "$defs": {
+    "hero": { "enum": ["p_sainik", "p_bhanu", "p_vasanti"] },
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "skill": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "core": { "type": "number", "minimum": 0, "maximum": 100 },
+    "hero_state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["unlocked", "position", "home", "cores", "prana_max", "skills", "xp", "level", "grade", "dharma", "purse", "cattle", "grain", "inventory", "outfit", "mounts", "kings_men", "standing", "dhyana_rank", "wounds"],
+      "properties": {
+        "unlocked": { "type": "boolean" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 16, "description": "Only the Sainik: the name the player gave him." },
+        "position": {
+          "type": "object", "additionalProperties": false, "required": ["region", "x_km", "y_km", "z_m", "heading_deg"],
+          "properties": {
+            "region": { "type": "string" },
+            "x_km": { "type": "number", "minimum": 0, "maximum": 22 },
+            "y_km": { "type": "number", "minimum": 0, "maximum": 16 },
+            "z_m": { "type": "number" },
+            "heading_deg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 }
+          }
+        },
+        "home": { "type": "string", "pattern": "^(home|rest)_[a-z0-9_]+$", "description": "Id from game/ui/ui.json homes: where he wakes." },
+        "cores": {
+          "type": "object", "additionalProperties": false, "required": ["prana", "bala", "dhyana"],
+          "properties": { "prana": { "$ref": "#/$defs/core" }, "bala": { "$ref": "#/$defs/core" }, "dhyana": { "$ref": "#/$defs/core" } }
+        },
+        "prana_max": { "type": "integer", "minimum": 100, "maximum": 150 },
+        "skills": {
+          "type": "object", "additionalProperties": false,
+          "required": ["dhanus", "gada", "khadga", "shakti", "malla", "ratha", "ashva", "bala", "gudha", "vak", "mriga", "aksha"],
+          "properties": {
+            "dhanus": { "$ref": "#/$defs/skill" }, "gada": { "$ref": "#/$defs/skill" }, "khadga": { "$ref": "#/$defs/skill" },
+            "shakti": { "$ref": "#/$defs/skill" }, "malla": { "$ref": "#/$defs/skill" }, "ratha": { "$ref": "#/$defs/skill" },
+            "ashva": { "$ref": "#/$defs/skill" }, "bala": { "$ref": "#/$defs/skill" }, "gudha": { "$ref": "#/$defs/skill" },
+            "vak": { "$ref": "#/$defs/skill" }, "mriga": { "$ref": "#/$defs/skill" }, "aksha": { "$ref": "#/$defs/skill" }
+          }
+        },
+        "xp": { "type": "integer", "minimum": 0 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "grade": { "enum": ["padati", "ardharathi", "rathi", "atirathi", "maharathi"] },
+        "dharma": { "type": "integer", "minimum": -100, "maximum": 100 },
+        "purse": {
+          "type": "object", "additionalProperties": false, "required": ["nishka", "krishnala"],
+          "properties": { "nishka": { "type": "integer", "minimum": 0 }, "krishnala": { "type": "integer", "minimum": 0, "maximum": 99 } }
+        },
+        "cattle": { "type": "integer", "minimum": 0 },
+        "grain": { "type": "integer", "minimum": 0 },
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["item", "count"],
+            "properties": { "item": { "type": "string", "pattern": "^item_[a-z0-9_]+$" }, "count": { "type": "integer", "minimum": 1 }, "condition": { "type": "number", "minimum": 0, "maximum": 100 } }
+          }
+        },
+        "outfit": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Slot name (doc 01 2.2) -> drawable id." },
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["kind", "name", "bond_xp", "health", "cores", "dirt", "stable", "stolen_from"],
+            "description": "Fields of doc 09 C14.",
+            "properties": {
+              "kind": { "type": "string", "pattern": "^(mount|veh)_[a-z0-9_]+$" },
+              "name": { "type": "string", "maxLength": 16 },
+              "coat": { "type": "string" },
+              "bond_xp": { "type": "integer", "minimum": 0 },
+              "health": { "type": "number", "minimum": 0 },
+              "cores": { "type": "object", "additionalProperties": { "$ref": "#/$defs/core" } },
+              "dirt": { "type": "number", "minimum": 0, "maximum": 100 },
+              "upgrades": { "type": "array", "items": { "type": "string" } },
+              "stable": { "type": "string" },
+              "stolen_from": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "kings_men": {
+          "type": "object",
+          "description": "Kingdom (org id) -> record. Each kingdom keeps its own level and bounty (doc 02 B6).",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["level", "bounty_nishka", "known_look"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "bounty_nishka": { "type": "integer", "minimum": 0 },
+              "known_look": { "type": "number", "minimum": 0, "maximum": 1, "description": "How well this kingdom knows his look (0-1)." }
+            }
+          }
+        },
+        "standing": { "type": "object", "additionalProperties": { "type": "integer", "minimum": -100, "maximum": 100 } },
+        "dhyana_rank": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "wounds": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

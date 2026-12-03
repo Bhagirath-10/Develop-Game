@@ -1,0 +1,1343 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_deed_the_tunnel",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch04_deed_the_tunnel.title",
+    "en": "The Tunnel",
+    "hi": "सुरंग"
+  },
+  "summary": {
+    "key": "m.ch04_deed_the_tunnel.summary",
+    "en": "Deed finale. The night of the feast. Finish the work under the earth or ready the boat, see the queen's attendants out of the house as Vasanti, and when the house of lac burns, lead the sons of Pandu and their mother out of the tunnel to Vidura's boatman.",
+    "hi": "कारनामे का अंत। भोज की रात। धरती के नीचे का काम पूरा करो या नाव तैयार करो, वसंती बनकर रानी की सेविकाओं को घर से बाहर ले जाओ, और जब लाख का घर जले, पांडु के पुत्रों और उनकी माता को सुरंग से निकालकर विदुर के नाविक तक ले चलो।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "deed",
+    "finale",
+    "switch",
+    "stealth",
+    "escort",
+    "the_tunnel",
+    "house_of_lac"
+  ],
+  "giver": {
+    "npc": "npc_khanaka",
+    "location": "loc_miner_hut",
+    "blip": {
+      "icon": "deed",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_deed_tunnel_scout.done",
+        "equals": true
+      },
+      {
+        "type": "mission_passed",
+        "mission": "ch04_prep_guard_watches"
+      }
+    ],
+    "hours": {
+      "from": 18,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_miner_hut",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [
+      "npc_p_vasanti"
+    ],
+    "outfit": "night",
+    "loadout": [
+      "item_shuttered_lamp",
+      "item_levy_spear"
+    ],
+    "keep_loadout_after": true
+  },
+  "approaches": [
+    {
+      "id": "under_earth",
+      "title": {
+        "key": "m.ch04_deed_the_tunnel.a.under_earth",
+        "en": "Under the earth"
+      },
+      "description": {
+        "key": "m.ch04_deed_the_tunnel.a.under_earth.d",
+        "en": "A long tunnel to the thicket past the wall. Carry the last earth out unseen, then lead the family through the dark wood to the Ganga."
+      },
+      "prep_missions": [
+        "ch04_prep_digging_tools",
+        "ch04_prep_guard_watches"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch04.tunnel_plan",
+          "equals": "under_earth"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch04_prep_digging_tools"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch04_prep_guard_watches"
+        }
+      ]
+    },
+    {
+      "id": "by_river",
+      "title": {
+        "key": "m.ch04_deed_the_tunnel.a.by_river",
+        "en": "By the river"
+      },
+      "description": {
+        "key": "m.ch04_deed_the_tunnel.a.by_river.d",
+        "en": "A short tunnel to the bank of the Hindon. The hidden boat carries the family down to the Ganga, past the river watch."
+      },
+      "prep_missions": [
+        "ch04_prep_hide_the_boat",
+        "ch04_prep_guard_watches"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch04.tunnel_plan",
+          "equals": "by_river"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch04_prep_hide_the_boat"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch04_prep_guard_watches"
+        }
+      ]
+    }
+  ],
+  "crew": [
+    {
+      "role": "miner",
+      "candidates": [
+        {
+          "npc": "npc_khanaka",
+          "skill": 90,
+          "cut_percent": 0
+        },
+        {
+          "npc": "npc_a_farmer",
+          "skill": 45,
+          "cut_percent": 15
+        }
+      ]
+    },
+    {
+      "role": "boatman",
+      "candidates": [
+        {
+          "npc": "npc_vidura_boatman",
+          "skill": 85,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_navika",
+          "skill": 50,
+          "cut_percent": 20
+        }
+      ]
+    },
+    {
+      "role": "scout",
+      "candidates": [
+        {
+          "npc": "npc_o_kshema",
+          "skill": 45,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_spy",
+          "skill": 70,
+          "cut_percent": 25
+        }
+      ]
+    }
+  ],
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "the_plan",
+  "stages": [
+    {
+      "id": "the_plan",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "miner",
+          "npc": "npc_khanaka",
+          "model": "artisan",
+          "location": "loc_miner_hut"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "townsman",
+          "location": "loc_miner_hut"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_last_night"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_plan",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.watch_plan",
+            "en": "Tonight.",
+            "hi": "आज रात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_last_night"
+          }
+        },
+        {
+          "id": "approach",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.approach",
+            "en": "Choose the way out.",
+            "hi": "निकलने का रास्ता चुनो।"
+          },
+          "params": {
+            "from": "approaches"
+          }
+        },
+        {
+          "id": "crew",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.crew",
+            "en": "Choose the crew.",
+            "hi": "साथी चुनो।"
+          },
+          "params": {
+            "from": "crew"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "by_river"
+          },
+          "goto": "boat_ready"
+        },
+        {
+          "goto": "last_earth"
+        }
+      ]
+    },
+    {
+      "id": "last_earth",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_earth_baskets",
+          "model": "basket_earth_full_x8",
+          "location": "loc_lac_house_inner"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dig"
+        },
+        {
+          "do": "start_timer",
+          "timer": "earth",
+          "seconds": 240
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_earth",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.carry_earth",
+            "en": "Carry the last baskets of earth from the tunnel to the ditch, unseen (8).",
+            "hi": "सुरंग की आखिरी टोकरियाँ बिना दिखे खाई तक ढोओ (8)।"
+          },
+          "target": "obj_earth_baskets",
+          "count": 8,
+          "location": "loc_earth_ditch",
+          "radius_m": 4,
+          "time_limit_s": 240,
+          "params": {
+            "watchers": [
+              "purochana_men"
+            ],
+            "walk_only": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "earth_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.earth_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.earth_seen",
+            "en": "Purochana's man saw fresh earth in the ditch."
+          }
+        },
+        {
+          "id": "earth_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "earth"
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.earth_slow",
+            "en": "The feast is starting and the earth is still in the house."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "earth"
+        }
+      ],
+      "next": "feast"
+    },
+    {
+      "id": "boat_ready",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_vidura_boat",
+          "model": "boat_sail_small",
+          "location": "loc_reed_bed_hindon"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_boat_check"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "check_boat",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.check_boat",
+            "en": "Check the hidden boat in the reeds.",
+            "hi": "सरकंडों में छिपी नाव जाँचो।"
+          },
+          "location": "loc_reed_bed_hindon",
+          "radius_m": 5
+        },
+        {
+          "id": "lamp",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.lamp",
+            "en": "Leave the shuttered lamp in the bow for the signal.",
+            "hi": "संकेत के लिए ढका दीया नाव के अगले हिस्से में रखो।"
+          },
+          "target": "item_shuttered_lamp",
+          "location": "loc_reed_bed_hindon",
+          "radius_m": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "boat_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.boat_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.boat_seen",
+            "en": "Purochana's river watch found the boat."
+          }
+        }
+      ],
+      "next": "feast"
+    },
+    {
+      "id": "feast",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "elder_queen",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "purochana",
+          "npc": "npc_purochana",
+          "model": "minister",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "priests",
+          "npc": "npc_a_priest",
+          "model": "brahmin",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nishada_family",
+          "npc": "npc_a_nishada",
+          "model": "nishada_family",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_captain",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendant",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_the_tunnel.switch",
+            "en": "Switch to Vasanti. She serves at the feast.",
+            "hi": "वसंती पर जाओ। वह भोज में सेवा कर रही है।"
+          }
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_feast"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "switch",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.switch",
+            "en": "Switch to Vasanti.",
+            "hi": "वसंती पर जाओ।"
+          },
+          "params": {
+            "switch_to": "p_vasanti"
+          }
+        },
+        {
+          "id": "watch_feast",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.watch_feast",
+            "en": "The feast.",
+            "hi": "भोज।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_feast"
+          }
+        },
+        {
+          "id": "lure",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.lure",
+            "en": "On your way out, draw the guard captain away from the inner wall.",
+            "hi": "बाहर जाते हुए पहरे के नायक को भीतरी दीवार से दूर ले चलो।"
+          },
+          "target": "npc_s_palace_guard",
+          "location": "loc_lac_house",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_lure"
+        }
+      ],
+      "next": "the_fire"
+    },
+    {
+      "id": "the_fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 0
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_deed_the_tunnel.back",
+            "en": "Switch back to the Sainik at the tunnel's end.",
+            "hi": "सुरंग के छोर पर सैनिक पर लौटो।"
+          }
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "switch_back",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.switch_back",
+            "en": "Switch to the Sainik.",
+            "hi": "सैनिक पर जाओ।"
+          },
+          "params": {
+            "switch_to": "p_sainik"
+          }
+        },
+        {
+          "id": "watch_fire",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.watch_fire",
+            "en": "The house of lac burns.",
+            "hi": "लाख का घर जल रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fire"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "by_river"
+          },
+          "goto": "river_run"
+        },
+        {
+          "goto": "forest_path"
+        }
+      ]
+    },
+    {
+      "id": "forest_path",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_pandava_family",
+          "model": "group_pandavas_kunti",
+          "location": "loc_tunnel_mouth"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fire_runners",
+          "npc": "npc_a_townsman",
+          "model": "townsman_torch",
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_vidura_boat_landing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_wood",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.lead_wood",
+            "en": "Lead the family through the dark wood to the Ganga. The town is running to the fire with torches: keep off the paths.",
+            "hi": "परिवार को अँधेरे जंगल से गंगा तक ले चलो। नगर मशालें लेकर आग की ओर दौड़ रहा है: रास्तों से दूर रहो।"
+          },
+          "target": "obj_pandava_family",
+          "location": "loc_vidura_boat_landing",
+          "radius_m": 12,
+          "params": {
+            "max_gap_m": 20,
+            "watchers": [
+              "fire_runners"
+            ],
+            "detect_meter_s": 2.0
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "family_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.family_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.family_seen",
+            "en": "Someone saw the sons of Pandu alive in the wood. The whole plan is undone."
+          }
+        }
+      ],
+      "next": "boatman"
+    },
+    {
+      "id": "river_run",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_pandava_family",
+          "model": "group_pandavas_kunti",
+          "location": "loc_reed_bed_hindon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "river_watch",
+          "npc": "npc_s_padati",
+          "model": "guard_night",
+          "location": "loc_hindon_ford"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_vidura_boat_landing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run_river",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.run_river",
+            "en": "Take the boat down the Hindon to the Ganga landing. The river watch is staring at the fire; do not give it a reason to turn.",
+            "hi": "नाव को हिंडन से नीचे गंगा के घाट तक ले चलो। नदी का पहरा आग की ओर देख रहा है; उसे मुड़ने का कारण मत दो।"
+          },
+          "location": "loc_vidura_boat_landing",
+          "radius_m": 12,
+          "params": {
+            "vehicle": "obj_vidura_boat",
+            "passengers": "obj_pandava_family",
+            "watchers": [
+              "river_watch"
+            ],
+            "noise_meter": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "family_seen_river",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.family_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.family_seen_river",
+            "en": "The river watch saw the boat full of people. The whole plan is undone."
+          }
+        },
+        {
+          "id": "boat_lost",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_vidura_boat"
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.boat_lost",
+            "en": "The boat is holed."
+          }
+        }
+      ],
+      "next": "boatman"
+    },
+    {
+      "id": "boatman",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boatman",
+          "npc": "npc_vidura_boatman",
+          "model": "boatman",
+          "location": "loc_vidura_boat_landing"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_boatman"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_boatman",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.watch_boatman",
+            "en": "Vidura's boatman.",
+            "hi": "विदुर का नाविक।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_boatman"
+          }
+        }
+      ],
+      "next": "be_seen"
+    },
+    {
+      "id": "be_seen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "dawn",
+          "seconds": 180
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_water_jars",
+          "model": "water_jar_x3",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_lac_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_to_fire",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.back_to_fire",
+            "en": "Get back to the burning house before dawn, by another path.",
+            "hi": "भोर से पहले दूसरे रास्ते से जलते घर तक लौटो।"
+          },
+          "location": "loc_lac_house",
+          "radius_m": 30,
+          "time_limit_s": 180
+        },
+        {
+          "id": "carry_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_deed_the_tunnel.o.carry_water",
+            "en": "Carry water to the fire with the townsfolk, where everyone can see you (3).",
+            "hi": "नगरवासियों के साथ आग पर पानी ढोओ, जहाँ सब तुम्हें देख सकें (3)।"
+          },
+          "target": "obj_water_jars",
+          "count": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "missing",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn"
+          },
+          "reason": {
+            "key": "m.ch04_deed_the_tunnel.f.missing",
+            "en": "At dawn the escort counts its men, and you are missing."
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_khanaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura_boatman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_deed_the_tunnel.f.hurt_family",
+        "en": "You struck one of the people you came to save."
+      }
+    },
+    {
+      "id": "alarm",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.ch04_deed_the_tunnel.f.alarm",
+        "en": "The whole town is hunting a guard who ran in the night."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_deed_the_tunnel.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_last_night",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.1",
+            "en": "Tonight the queen gives a feast for the brahmins of the town. Purochana will eat, and drink, and sleep at his door.",
+            "hi": "आज रात रानी नगर के ब्राह्मणों को भोज दे रही हैं। पुरोचन खाएगा, पिएगा, और अपने द्वार पर सोएगा।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.2",
+            "en": "The tunnel is ready but for the last earth. When the boards lift, the family comes out to you.",
+            "hi": "सुरंग तैयार है, बस आखिरी मिट्टी बाकी है। जब तख्ते उठेंगे, परिवार तुम्हारे पास निकल आएगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.3",
+            "en": "And the house?",
+            "hi": "और घर?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.4",
+            "en": "That is for the sons of Pandu to decide, not for us. You do not go back inside. Whatever you see.",
+            "hi": "वह पांडु के पुत्रों को तय करना है, हमें नहीं। तुम भीतर वापस नहीं जाओगे। चाहे जो देखो।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.5",
+            "en": "Your share is from my master's own purse. Spend it far from Varanavata.",
+            "hi": "तुम्हारा हिस्सा मेरे स्वामी की अपनी थैली से है। इसे वारणावत से दूर खर्च करना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_last_night.6",
+            "en": "Then let us earn it.",
+            "hi": "तो चलो, इसे कमाएँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dig",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_dig.1",
+            "en": "Small baskets. Many trips. A big basket spills, and spilled earth talks.",
+            "hi": "छोटी टोकरियाँ। कई चक्कर। बड़ी टोकरी छलकती है, और छलकी मिट्टी बोलती है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_dig.2",
+            "en": "You have done this before.",
+            "hi": "आपने यह पहले भी किया है।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_dig.3",
+            "en": "Wells, granaries, a drain under a king's kitchen. Never a road out of a fire. There is always a first time.",
+            "hi": "कुएँ, अन्न-भंडार, एक राजा की रसोई के नीचे नाली। आग से बाहर का रास्ता कभी नहीं। हर बात की पहली बार होती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boat_check",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_vidura_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boat_check.1",
+            "en": "She is dry and the oars are muffled with cloth. The reeds have hidden her well.",
+            "hi": "नाव सूखी है और चप्पू कपड़े से लिपटे हैं। सरकंडों ने उसे अच्छे से छिपाया है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boat_check.2",
+            "en": "When you see the lamp open and shut three times, come in close.",
+            "hi": "जब दीया तीन बार खुलता-बंद होता दिखे, पास आ जाना।"
+          }
+        },
+        {
+          "speaker": "npc_vidura_boatman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boat_check.3",
+            "en": "Three times. And if I see it four times, I go.",
+            "hi": "तीन बार। और अगर चार बार दिखा, तो मैं चला जाऊँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_feast",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.1",
+            "en": "Eat, all of you. Tonight this house feeds the brahmins of Varanavata.",
+            "hi": "खाइए, आप सब। आज रात यह घर वारणावत के ब्राह्मणों को भोजन कराता है।"
+          }
+        },
+        {
+          "speaker": "npc_a_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.2",
+            "en": "May the house of Pandu prosper, lady.",
+            "hi": "पांडु का घर समृद्ध हो, देवी।"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.3",
+            "en": "A fine feast. I will sleep well tonight, at my post by the door.",
+            "hi": "बढ़िया भोज। आज रात मैं द्वार के पास अपनी जगह पर अच्छी नींद सोऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.4",
+            "en": "A Nishada woman has come in with her five sons. They eat at the far end of the hall. No one asks their names.",
+            "hi": "एक निषाद स्त्री अपने पाँच बेटों के साथ आई है। वे कक्ष के दूर वाले छोर पर खा रहे हैं। कोई उनके नाम नहीं पूछता।"
+          }
+        },
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.5",
+            "en": "Come, girl. The attendants sleep in the town tonight. The queen wants the house quiet.",
+            "hi": "चलो, लड़की। आज रात सेविकाएँ नगर में सोएँगी। रानी घर में शांति चाहती हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_feast.6",
+            "en": "I am coming.",
+            "hi": "आ रही हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_lure",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_lure.1",
+            "en": "Captain, the cook has left a pot of sweet rice by the gate fire. It will be cold in a moment.",
+            "hi": "नायक, रसोइया द्वार की आग के पास मीठे चावल की हाँडी छोड़ गया है। अभी ठंडी हो जाएगी।"
+          }
+        },
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_lure.2",
+            "en": "Sweet rice? At this hour? ... Well. A watch is long.",
+            "hi": "मीठे चावल? इस समय? ... ठीक है। पहरा लंबा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.1",
+            "en": "Listen. The boards are moving. They are in the tunnel.",
+            "hi": "सुनो। तख्ते हिल रहे हैं। वे सुरंग में हैं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.2",
+            "en": "Go, all of you. I come last.",
+            "hi": "चलो, सब। मैं सबसे पीछे आऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.3",
+            "en": "Smoke. The whole sky over Varanavata is red.",
+            "hi": "धुआँ। वारणावत के ऊपर सारा आसमान लाल है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.4",
+            "en": "Soldier. You are Vidura's man?",
+            "hi": "सैनिक। तुम विदुर के आदमी हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.5",
+            "en": "The hole is deeper than the fire, lord.",
+            "hi": "बिल आग से गहरा है, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.6",
+            "en": "Then lead. We follow.",
+            "hi": "तो आगे चलो। हम पीछे आते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.7",
+            "en": "I cannot run, my son.",
+            "hi": "मैं दौड़ नहीं सकती, पुत्र।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_fire.8",
+            "en": "Then you will not run, mother. I will carry you.",
+            "hi": "तो आप दौड़ेंगी नहीं, माँ। मैं आपको उठा लूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boatman",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.1",
+            "en": "I was sent by Vidura. He told me to say the words he spoke at the gate, so that you will know me.",
+            "hi": "मुझे विदुर ने भेजा है। उन्होंने कहा कि द्वार पर कहे गए उनके शब्द आपसे कहूँ, ताकि आप मुझे पहचान लें।"
+          }
+        },
+        {
+          "speaker": "npc_vidura_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.2",
+            "en": "The fire that burns the forest does not reach the one who lives in the earth.",
+            "hi": "जो आग वन को जलाती है, वह धरती में रहने वाले तक नहीं पहुँचती।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.3",
+            "en": "We know you, friend. Take us across.",
+            "hi": "हम तुम्हें पहचानते हैं, मित्र। हमें पार ले चलो।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.4",
+            "en": "And you, soldier? You stay on this bank?",
+            "hi": "और तुम, सैनिक? तुम इसी तट पर रहोगे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.5",
+            "en": "Someone must be seen fighting the fire, lady. Go.",
+            "hi": "किसी को आग बुझाते हुए दिखना चाहिए, देवी। आप जाइए।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_deed_the_tunnel.c_boatman.6",
+            "en": "Go back safely. We will not forget this night.",
+            "hi": "सुरक्षित लौटो। हम यह रात नहीं भूलेंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_alarm",
+      "text": {
+        "key": "m.ch04_deed_the_tunnel.medal.alarm",
+        "en": "Finish the deed without any watcher's meter filling halfway."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.tunnel_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "before_light",
+      "text": {
+        "key": "m.ch04_deed_the_tunnel.medal.dawn",
+        "en": "Be back at the fire with an hour of dark to spare."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "dawn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "best_crew",
+      "text": {
+        "key": "m.ch04_deed_the_tunnel.medal.crew",
+        "en": "Use Vidura's own miner and boatman."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.crew_hired_outside",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 80,
+    "xp": 400,
+    "dharma": 10,
+    "skill_xp": {
+      "gudha": 60,
+      "bala": 40,
+      "vak": 20
+    },
+    "standing": {
+      "pandava": 2
+    },
+    "unlocks": [
+      "mission:ch04_ashes_of_varanavata",
+      "area:hidimba_forest"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "unseen",
+      "when": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.tunnel_half_seen",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "nishka": 20,
+        "standing": {
+          "kuru": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_deed_the_tunnel.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "close_call",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_deed_the_tunnel.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Kunti gives a feast to brahmins; a Nishada woman and her five sons come, eat and drink, and sleep in the house. At night Bhima sets fire first to the place where Purochana sleeps, then to the house; the Pandavas and Kunti escape through the tunnel; Bhima carries his mother and brothers. A man sent by Vidura takes them over the Ganga and proves himself by Vidura's words. Adi Parva, Jatugriha sub-parva (Ganguli). [CHECK] details; the boat is unverified in docs/research/story.txt.",
+      "url": "https://sacred-texts.com/hin/m01/m01150.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "The Nishada woman and her five sons die in the fire; their bodies make the town think the Pandavas are dead. The game shows them with respect and never lets the player use or mock their death."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik and Vasanti in the escape, the approaches, the crew and the shares, the lamp signal, and the Sainik going back to be seen at the fire are our own invention. Vasanti leaves the house before the fire with the other attendants. The player never sets the fire: it is Bhima's act in the epic."
+    }
+  ]
+}
