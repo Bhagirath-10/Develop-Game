@@ -6,7 +6,7 @@ name: Tests
 #      mission matches game/schema/mission.schema.json and its stages and talks are whole;
 #      every roster character can be planned for the character farm; the world map data and
 #      its tile plan are whole (test_world.py)
-#   2. Blender check: builds the whole city and renders three small pictures (from the air,
+#   2. Blender checks: one world tile (tile_build.py, coarse), and the whole city and renders three small pictures (from the air,
 #      top-down map, street), then checks their pixels (not blank, not black, sky above)
 # The three small pictures are kept with the run as the artifact "smoke-pictures".
 # Build and render only: nothing is published and no secret is used.
@@ -74,5 +74,49 @@ jobs:
         with:
           name: smoke-pictures
           path: pipeline/out/smoke_*.jpg
+          if-no-files-found: ignore
+          retention-days: 14
+
+  tile-smoke:
+    name: Blender check (one world tile)
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build a farmland tile with a village and a river, coarse and fast
+        env:
+          GRID_M: "50"
+          SPP: "8"
+          TREE_K: "0.3"
+        run: |
+          python pipeline/tile_build.py t_06_04 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -20
+          python - <<'PY'
+          import json, os, sys
+          from PIL import Image, ImageStat
+          d = 'pipeline/out/world/t_06_04'
+          for f in ('t_06_04.json', 't_06_04_placements.json', 't_06_04_terrain.glb', 't_06_04_map.jpg', 't_06_04_view.jpg'):
+              assert os.path.getsize(os.path.join(d, f)) > 200, 'missing or tiny: ' + f
+          s = ImageStat.Stat(Image.open(os.path.join(d, 't_06_04_map.jpg')).convert('L'))
+          print('map brightness %.1f, contrast %.1f' % (s.mean[0], s.stddev[0]))
+          assert 25 < s.mean[0] < 230 and s.stddev[0] > 4, 'map picture is blank'
+          e = json.load(open(os.path.join(d, 't_06_04_placements.json')))['edges']
+          assert all(len(v) == len(e['south']) for v in e.values()), 'edge lists differ'
+          print('tile ok')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tile-smoke
+          path: pipeline/out/world/t_06_04/*.jpg
           if-no-files-found: ignore
           retention-days: 14
