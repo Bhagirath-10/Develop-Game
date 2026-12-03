@@ -246,7 +246,7 @@ namespace Rathayuga.Tests.Save
             Assert.Equal("suspend", s.Kind);
             Assert.Equal(1245, (int)s.Body.World["minute"]);
             Assert.Equal(1000, (int)s.Body.Stats["arrows_shot"]);
-            Assert.Equal("rain_light", (string)s.Body.World["weather"]); // a field the clock does not know stays
+            Assert.Equal("drizzle", (string)s.Body.World["weather"]); // a field the clock does not know stays (example_save.json)
             Assert.Throws<ArgumentException>(() => svc.Register(new DelegateSaveable("clock", null, null)));
         }
 

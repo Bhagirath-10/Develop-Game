@@ -42,7 +42,8 @@ namespace Rathayuga.Missions
     /// complete the on_exit actions run and the runner goes to "next" (a stage, "pass", "fail",
     /// or the first branch whose "if" is true).
     ///
-    /// Call Tick(realSeconds) every frame (the Unity glue does it from Update).
+    /// Call Tick(realSeconds) every frame (the Unity glue does it from Update), also when no
+    /// mission runs: the conversations a passed mission started last still play out.
     /// </summary>
     public sealed class MissionRunner : ISaveable, IDisposable
     {
@@ -218,7 +219,12 @@ namespace Rathayuga.Missions
         /// <summary>Moves the mission on by real seconds: timers, talk, actions, objectives, fail checks.</summary>
         public void Tick(float realDt)
         {
-            if (State != MissionState.Stage || Ctx == null) return;
+            if (State != MissionState.Stage || Ctx == null)
+            {
+                // After a pass the last conversations (final stage on_exit, outcome actions) play out.
+                if (State == MissionState.Idle) Dialogue.Tick(realDt);
+                return;
+            }
             MissionCtx ctx = Ctx;
             ctx.ElapsedSeconds += realDt;
             ctx.TickTimers(realDt);
@@ -533,7 +539,10 @@ namespace Rathayuga.Missions
             MissionCtx ctx = Ctx;
             State = MissionState.Cleanup;
             Tracker.Stop();
-            Dialogue.StopAll();
+            // A pass lets the conversations it started finish (the final stage's on_exit and the
+            // outcome actions play them right before the pass; stopping them here cut them off
+            // after their first line). Quit / abort stop them.
+            if (!passed) Dialogue.StopAll();
             _queue.Clear();
             _warnLeft.Clear();
             HideHudTimers();
