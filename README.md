@@ -1,4 +1,8 @@
-# Develop-Game
+# Mahabharat-Game
+
+> **Branches:** `main` = finished, tested work (ready to use).  `dev` = work in progress; parts are
+> merged into `main` when they pass the tests.  (Moved here from the earlier repository `Develop-Game`;
+> the full history came along.)
 
 **RATHAYUGA — Rise of a Maharathi** (working title; before, "Maharathi — Path of Dharma"):
 an open-world game in the world of the Mahabharata, planned like GTA V / RDR2 / GTA VI.

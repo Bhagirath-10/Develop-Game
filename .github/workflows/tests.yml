@@ -1,0 +1,140 @@
+name: Tests
+
+# Runs on every push and pull request:
+#   1. fast checks (no Blender): every script compiles, render.txt is valid, every texture
+#      and its licence line is in the repository, the design screens are written; every
+#      mission matches game/schema/mission.schema.json and its stages and talks are whole;
+#      every roster character can be planned for the character farm; the world map data and
+#      its tile plan are whole (test_world.py)
+#   1b. engine core (no Blender, no Unity): the plain C# game code in unity/Assets/Rathayuga/Code/Runtime
+#      is built for .NET 8 and for .NET Standard 2.1 / C# 9 (what Unity uses) and tested with xunit
+#      against the real game/ JSON files (dotnet test engine-tests)
+#   2. Blender checks: one world tile (tile_build.py, coarse), and the whole city and renders three small pictures (from the air,
+#      top-down map, street), then checks their pixels (not blank, not black, sky above)
+# The three small pictures are kept with the run as the artifact "smoke-pictures".
+# Build and render only: nothing is published and no secret is used.
+
+on:
+  push:
+    branches-ignore: [results, "wip-*"]     # wip-* = backups of unfinished agent work
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - render.txt
+      - characters.txt
+      - world.txt
+      - nightly.txt
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Fast checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fast checks
+        run: python tests/test_static.py
+      - name: Game data (missions, roster, world)
+        run: |
+          pip install -q jsonschema==4.26.0
+          python tests/test_game_data.py
+          if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
+          if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+
+  engine-core:
+    name: Engine core (C# tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and test the game code (net8.0 + netstandard2.1 check)
+        env:
+          DOTNET_NOLOGO: "1"
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        run: dotnet test engine-tests
+
+  smoke:
+    name: Blender check (small pictures)
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build the city and render three small pictures
+        run: python tests/test_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-pictures
+          path: pipeline/out/smoke_*.jpg
+          if-no-files-found: ignore
+          retention-days: 14
+
+  tile-smoke:
+    name: Blender check (one world tile)
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build a farmland tile with a village and a river, coarse and fast
+        env:
+          GRID_M: "50"
+          SPP: "8"
+          TREE_K: "0.3"
+        run: |
+          python pipeline/tile_build.py t_06_04 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -20
+          python - <<'PY'
+          import json, os, sys
+          from PIL import Image, ImageStat
+          d = 'pipeline/out/world/t_06_04'
+          for f in ('t_06_04.json', 't_06_04_placements.json', 't_06_04_terrain.glb', 't_06_04_map.jpg', 't_06_04_view.jpg'):
+              assert os.path.getsize(os.path.join(d, f)) > 200, 'missing or tiny: ' + f
+          s = ImageStat.Stat(Image.open(os.path.join(d, 't_06_04_map.jpg')).convert('L'))
+          print('map brightness %.1f, contrast %.1f' % (s.mean[0], s.stddev[0]))
+          assert 25 < s.mean[0] < 230 and s.stddev[0] > 4, 'map picture is blank'
+          e = json.load(open(os.path.join(d, 't_06_04_placements.json')))['edges']
+          assert all(len(v) == len(e['south']) for v in e.values()), 'edge lists differ'
+          print('tile ok')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tile-smoke
+          path: pipeline/out/world/t_06_04/*.jpg
+          if-no-files-found: ignore
+          retention-days: 14
