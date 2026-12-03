@@ -361,7 +361,14 @@
     "elder (ch1-13)",
     "war (armour, white)",
     "on the bed of arrows (ch14-17)"
-   ]
+   ],
+   "outfit": {
+    "thread": true,
+    "armlet": "silver",
+    "earrings": "ring",
+    "ear_metal": "silver",
+    "utt_style": "L"
+   }
   },
   {
    "id": "dhritarashtra",
@@ -415,7 +422,13 @@
     "king (ch1-13)",
     "old king listening to Sanjaya (ch14-16)",
     "forest hermit (ch18)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "crimson",
+    "sash": "gold",
+    "utt": "ivory",
+    "utt_style": "shawl"
+   }
   },
   {
    "id": "gandhari",
@@ -506,7 +519,14 @@
     "queen with blindfold (all)",
     "mourning white (ch17)",
     "forest hermit (ch18)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "palegold",
+    "blouse": "woolrust",
+    "utt": "ivory",
+    "utt_style": "shawl",
+    "necklace": "pearl"
+   }
   },
   {
    "id": "vidura",
@@ -819,7 +839,15 @@
     "teacher, age 60 (ch1-5)",
     "old teacher (ch10-13)",
     "war commander (ch14-15)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "white",
+    "utt": "saffron",
+    "utt_style": "R",
+    "sash": "kashaya",
+    "necklace": "mala",
+    "thread": true
+   }
   },
   {
    "id": "kripi",
@@ -1356,7 +1384,19 @@
     "crown prince (ch4-13)",
     "war commander-king (ch14-16)",
     "broken on the lake shore (ch17)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "crimson",
+    "border": "gold",
+    "pattern": "wide",
+    "sash": "gold",
+    "utt": "palegold",
+    "utt_style": "L",
+    "crown": "mukuta",
+    "necklace": "heavy",
+    "earrings": "kundala",
+    "bracer": "gold"
+   }
   },
   {
    "id": "duhshasana",
@@ -1623,7 +1663,14 @@
     "young challenger with golden armour, age 20 (ch2-5)",
     "king of Anga (ch9-11)",
     "without armour, scar on the chest (ch13-16)"
-   ]
+   ],
+   "outfit": {
+    "kavacha": true,
+    "earrings": "kundala",
+    "necklace": null,
+    "utt_style": "waist",
+    "pattern": "wide"
+   }
   },
   {
    "id": "adhiratha",
@@ -2072,7 +2119,19 @@
     "Kanka the brahmin (ch12)",
     "war (ch14-16)",
     "old king (ch18)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "white",
+    "border": "sky",
+    "pattern": "border",
+    "sash": "sky",
+    "utt": "ivory",
+    "utt_style": "R",
+    "necklace": "pearl",
+    "thread": true,
+    "earrings": "ring",
+    "bracer": null
+   }
   },
   {
    "id": "bhima",
@@ -2138,7 +2197,13 @@
     "exile (ch11)",
     "Vallabha the cook (ch12)",
     "war, blood-marked (ch14-17)"
-   ]
+   ],
+   "outfit": {
+    "armlet": "bronze",
+    "armlet_style": "band",
+    "bracer": "leather",
+    "necklace": null
+   }
   },
   {
    "id": "arjuna",
@@ -2209,7 +2274,14 @@
     "Brihannala, woman's dress and bangles (ch12)",
     "war (ch14-16)",
     "horse escort (ch18)"
-   ]
+   ],
+   "outfit": {
+    "armlet": "gold",
+    "armlet_style": "double",
+    "bracer": "leather",
+    "utt": "sky",
+    "utt_style": "L"
+   }
   },
   {
    "id": "nakula",
@@ -2396,7 +2468,18 @@
     "Malini the sairandhri (ch12)",
     "war camp (ch13-16)",
     "mourning (ch17)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "green",
+    "blouse": "saffron",
+    "border": "gold",
+    "pattern": "wide",
+    "blouse_cut": "short",
+    "utt": "palegold",
+    "utt_style": "L",
+    "necklace": "double",
+    "crown": null
+   }
   },
   {
    "id": "prativindhya",
@@ -2722,7 +2805,12 @@
     "young bride (ch6)",
     "queen (ch9-13)",
     "mourning (ch15-17)"
-   ]
+   ],
+   "outfit": {
+    "dhoti": "peacock",
+    "blouse": "turmeric",
+    "border": "gold"
+   }
   },
   {
    "id": "hidimbi",
@@ -3700,7 +3788,14 @@
     "envoy (ch13)",
     "charioteer (ch14-16)",
     "old chief (ch18)"
-   ]
+   ],
+   "outfit": {
+    "feather": "peacock",
+    "necklace": "garland",
+    "earrings": "kundala",
+    "pattern": "wide",
+    "utt_style": "L"
+   }
   },
   {
    "id": "balarama",
@@ -3788,7 +3883,13 @@
     "pilgrim (ch13)",
     "judge at the duel (ch16)",
     "old (ch18)"
-   ]
+   ],
+   "outfit": {
+    "earrings": "kundala",
+    "necklace": "heavy",
+    "pattern": "wide",
+    "utt_style": "L"
+   }
   },
   {
    "id": "satyaki",
@@ -5319,7 +5420,12 @@
    "looks": [
     "youth (ch1)",
     "adult king without a thumb, age 35 (ch8-9)"
-   ]
+   ],
+   "outfit": {
+    "feather": "forest",
+    "feather_n": 2,
+    "necklace": "bone"
+   }
   },
   {
    "id": "hiranyadhanus",

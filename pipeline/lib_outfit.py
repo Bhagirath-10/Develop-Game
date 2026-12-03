@@ -6,9 +6,81 @@ def _pr(name):
     m = bpy.data.materials.new(name); m.use_nodes = True
     return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
 
-def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, border=None, fold=0.35):
+# hem borders woven into the cloth: (from, to, which border colour) along the cloth's height (UV v, 0 = hem)
+BORDERS = {
+    'border': ((0.0, 0.035, 0), (0.035, 0.085, 1), (0.085, 0.10, 0)),                 # a band with dark edges (the old look)
+    'wide': ((0.0, 0.02, 0), (0.02, 0.16, 1), (0.16, 0.18, 0)),                       # a broad band of gold or colour
+    'double': ((0.0, 0.04, 1), (0.04, 0.055, 0), (0.10, 0.125, 1)),                   # two bands with plain cloth between
+    'bands': ((0.0, 0.03, 0), (0.05, 0.06, 1), (0.08, 0.09, 1), (0.11, 0.12, 1)),      # a hem and three thin woven lines
+    'stripes': ((0.0, 0.03, 0), (0.03, 0.07, 1), (0.07, 0.08, 0)),
+    'checks': ((0.0, 0.04, 0),),
+}
+
+def _cloth_pattern(nt, tc, col_out, pattern, pattern_col, border, freq=6.0, width=0.22):
+    """Woven pattern over the base colour: 'stripes' (warp stripes running down the cloth), 'checks' (stripes both ways),
+    then the hem border of BORDERS[pattern] in the two border colours.  Needs the cloth's UVs (u round, v up)."""
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['UV'], sep.inputs[0])
+    if pattern in ('stripes', 'checks') and pattern_col is not None:
+        def lines(src, f):
+            mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = f; nt.links.new(src, mu.inputs[0])
+            fr = nt.nodes.new('ShaderNodeMath'); fr.operation = 'FRACT'; nt.links.new(mu.outputs[0], fr.inputs[0])
+            lt = nt.nodes.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = width; nt.links.new(fr.outputs[0], lt.inputs[0])
+            return lt.outputs[0]
+        fac = lines(sep.outputs['X'], freq)
+        if pattern == 'checks':
+            mx_ = nt.nodes.new('ShaderNodeMath'); mx_.operation = 'MAXIMUM'
+            nt.links.new(fac, mx_.inputs[0]); nt.links.new(lines(sep.outputs['Y'], freq * 5.5), mx_.inputs[1]); fac = mx_.outputs[0]
+        st = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(fac, st.inputs[0]); nt.links.new(col_out, st.inputs[1])
+        st.inputs[2].default_value = (*pattern_col, 1); col_out = st.outputs[0]
+    segs = BORDERS.get(pattern or 'border') if border else None
+    if segs:
+        ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+        e = ramp.color_ramp.elements; pos = []
+        for a, b, k in segs: pos += [(a, (*border[k], 1.0)), (b, (1, 1, 1, 0.0))]
+        clean = []
+        for q, c in pos:                                   # a band's end and the next band's start at the same place
+            if clean and abs(clean[-1][0] - q) < 1e-6: clean[-1] = (q, c)
+            else: clean.append((q, c))
+        e[0].position = clean[0][0]; e[0].color = clean[0][1]; e[1].position = clean[1][0]; e[1].color = clean[1][1]
+        for q, c in clean[2:]:
+            el = e.new(q); el.color = c
+        nt.links.new(sep.outputs['Y'], ramp.inputs[0])
+        sel = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(ramp.outputs['Alpha'], sel.inputs[0])
+        nt.links.new(col_out, sel.inputs[1]); nt.links.new(ramp.outputs['Color'], sel.inputs[2]); col_out = sel.outputs[0]
+    return col_out
+
+def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, border=None, fold=0.35, pattern=None, pattern_col=None,
+              stripe_freq=6.0, stripe_width=0.22):
+    """Cloth: a fine weave (bump), soft dye and fold shading, and optionally a woven hem border (border = two colours)
+    and a pattern (see _cloth_pattern; pattern=None keeps the old single border)."""
     m, nt, p = _pr(name)
     tc = nt.nodes.new('ShaderNodeTexCoord')
+    if pattern is not None:
+        uvw = 'UV' if (border or pattern in ('stripes', 'checks')) else 'Object'
+        nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 6
+        nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+        base = nt.nodes.new('ShaderNodeMixRGB'); base.blend_type = 'MULTIPLY'; base.inputs[0].default_value = fold
+        base.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], base.inputs[2])
+        w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.bands_direction = 'X'; w1.inputs['Scale'].default_value = weave
+        w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.bands_direction = 'Y' if uvw == 'UV' else 'Z'; w2.inputs['Scale'].default_value = weave
+        for w in (w1, w2):
+            w.inputs['Distortion'].default_value = 1.5; w.inputs['Detail'].default_value = 1.0
+            nt.links.new(tc.outputs[uvw], w.inputs['Vector'])
+        mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
+        nt.links.new(w1.outputs['Color'], mx.inputs[1]); nt.links.new(w2.outputs['Color'], mx.inputs[2])
+        col_out = base.outputs[0]
+        if uvw == 'UV':
+            col_out = _cloth_pattern(nt, tc, col_out, pattern, pattern_col, border, stripe_freq, stripe_width)
+            # the pattern's fold shading: multiply the patterned colour again by the noise (the base mix shaded the plain colour)
+        nt.links.new(col_out, p.inputs['Base Color'])
+        m['cm_color'] = tuple(c * (1 - 0.5 * fold) for c in color)
+        p.inputs['Roughness'].default_value = rough
+        try:
+            p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
+        except Exception: pass
+        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.0006
+        nt.links.new(mx.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+        return m
     uvw = 'UV' if border else 'Object'
     # weave: two crossing wave textures
     w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.bands_direction = 'X'; w1.inputs['Scale'].default_value = weave
@@ -70,6 +142,22 @@ def mat_leather(name='Leather', color=(0.11, 0.055, 0.028), rough=0.55):
     m['cm_color'] = tuple(c * 0.75 for c in color)
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; bp.inputs['Distance'].default_value = 0.0008
     nt.links.new(vo.outputs['Distance'], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    return m
+
+def mat_scales(name='Kavacha', color=(0.83, 0.56, 0.18), rough=0.28, scale=55.0):
+    """Metal armour of small overlapping plates (Karna's golden kavacha): gold with a cell bump and darker seams."""
+    m, nt, p = _pr(name)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = scale
+    nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeMapRange'); ramp.inputs[1].default_value = 0.0; ramp.inputs[2].default_value = 0.12
+    nt.links.new(vo.outputs['Distance'], ramp.inputs[0])
+    mix = nt.nodes.new('ShaderNodeMixRGB'); mix.inputs[1].default_value = (color[0] * 0.35, color[1] * 0.3, color[2] * 0.25, 1)
+    mix.inputs[2].default_value = (*color, 1); nt.links.new(ramp.outputs[0], mix.inputs[0])
+    nt.links.new(mix.outputs[0], p.inputs['Base Color']); p.inputs['Metallic'].default_value = 1.0; p.inputs['Roughness'].default_value = rough
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; bp.inputs['Distance'].default_value = 0.002
+    nt.links.new(ramp.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    m['cm_color'] = tuple(color)
     return m
 
 def mat_wood(name='Wood', color=(0.16, 0.075, 0.03)):
@@ -420,7 +508,8 @@ def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl'):
     for _ in range(2): R0 = (np.roll(R0, 1, 1) + 2 * R0 + np.roll(R0, -1, 1)) / 4
     return _loft(list(R0), [1 - i / (len(zs) - 1) for i in range(len(zs))], name, mat, True, 0.003, 2, 0.008, 0.05, ulen=5.0)
 
-def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L'):
+def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L', margin=None, n=6, thick=0.003, disp=0.005):
+    """A cloth band (or with a small width and margin, a cord) from one shoulder across the chest and back to the other hip."""
     co = posed_co(body)
     arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
     torso = co[arm < 0.35]
@@ -430,9 +519,10 @@ def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L'):
     d = b - a; d[1] = 0; d /= np.linalg.norm(d); nrm = np.array([d[2], 0, -d[0]])
     _, nk_h, _ = bone_world(rig, 'DEF-spine.004')
     tors2 = torso[torso[:, 2] < nk_h.z + 0.035]
-    n = 6; offs = np.linspace(-width, width, n)
-    mg = [0.004 + 0.007 * math.sin(math.pi * (j + 0.5) / n) for j in range(n)]
-    return wrap_band(tors2, (a + b) / 2, nrm, d, offs, mg, mat, name, jitter=0.002, wave=(0.001, 7), disp=0.005, disp_scale=0.025, thick=0.003, slab=0.014)
+    offs = np.linspace(-width, width, n)
+    mg = margin if margin is not None else [0.004 + 0.007 * math.sin(math.pi * (j + 0.5) / n) for j in range(n)]
+    return wrap_band(tors2, (a + b) / 2, nrm, d, offs, mg, mat, name, jitter=0.002 if disp else 0.0, wave=(0.001, 7) if disp else None,
+                     disp=disp, disp_scale=0.025, thick=thick, slab=0.014)
 
 def dress_minister(body, rig):
     white = mat_cloth('ShawlWhite', (0.50, 0.45, 0.36), weave=1300, fold=0.4)

@@ -209,6 +209,7 @@ def tile_mesh_data(W, tid, place, hz):
             elif k == 'hut': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], it[3], it[4])
             elif k == 'round_hut': p = loc(it[1]); city.round_hut(mb, p[0], p[1], it[2])
             elif k == 'tent': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], 4.0, 3.0, roof='gable')
+            elif k == 'tower': p = loc(it[1]); city.tower(mb, p[0], p[1], it[2], w=it[3], H=it[4], roof='hip')
     R = random.Random(TB.seed_of('preview', tid))                                    # fields from the placements (4 x 4 grid plots)
     for fl in place.get('fields', []):
         (cx, cy), (pw, pd), a = fl['pos'], fl['size'], fl['rot']; c, s_ = math.cos(a), math.sin(a); vs, fs, q = [], [], 4
@@ -300,6 +301,7 @@ def char_colours(c):
         sys.modules['mathutils'].Vector = lambda *a: a
         import char_build as CB, wardrobe as WD
         p = CB.plan(c); _, st = CB.style_for(p, WD)
+        if hasattr(WD, 'outfit_style') and WD.roster_entry(c.get('id')) is not None: st = WD.outfit_style(c, st)
     except Exception as e:
         print('  colours for %s: %s' % (c.get('id'), e)); p, st = dict(skin=(0.29, 0.125, 0.065)), {}
     sash = st.get('sash') or (0.3, 0.05, 0.03)
