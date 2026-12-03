@@ -226,10 +226,17 @@ def clear_spots(W=None):
                            for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('pos_km') and (p.get('clear_radius_m') or p.get('id') in CLEAR_M)])
     return _CLEAR[key][1]
 
+# city.py sizes the town walls need (copied: this file runs without Blender; tests/test_world.py checks they match)
+GATE_HALF_M = 11.25          # city.gate_half_width(): half the gatehouse width along the wall, at the ground
+GATE_TUCK_M = 1.0            # city.GATE_TUCK: a wall beside a gate ends this far inside the gate tower
+WALL_BASE_M = 13.0           # city.WALL_BASE: rampart width at the ground; walls run on this far past a corner
+
 def settlement_plan(s, RV=(), clear=None):
     """Layout of one settlement in world metres, made only from its id (doc 04 C4: city_plan).  Items:
-    ('wall', p0, p1, H), ('gate', p, rot), ('palace', p), ('lot', (x0, y0, x1, y1), rich), ('hut', p, rot, w, d),
-    ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed."""
+    ('wall', p0, p1, H), ('gate', p, rot), ('tower', p, rot, w, H), ('palace', p), ('lot', (x0, y0, x1, y1), rich),
+    ('hut', p, rot, w, d), ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed.
+    Town walls are closed: beside a gate they run into its towers, at a corner they cross under a corner tower (only a
+    river cuts them)."""
     sid = s.get('id', 'x'); R = random.Random(seed_of('settlement', sid)); kind = str(s.get('kind', 'village'))
     cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; rad = settlement_radius_m(s); items = []
     CL = [c for c in (clear_spots() if clear is None else clear) if math.hypot(c[0] - cx, c[1] - cy) < rad + c[2]]
@@ -238,15 +245,24 @@ def settlement_plan(s, RV=(), clear=None):
     def wet(x, y, pad):
         if not RV: return False
         d, w = river_at(x / 1000.0, y / 1000.0, RV); return d * 1000.0 < w / 2 + pad
+    extra = []                                                                         # items added later: own seeds, so the others keep theirs
     if kind in WALLED:
         half = rad * 0.82; H = 7.0 if kind == 'capital' else 5.0
         corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
+        def dry_wall(p0, p1, key):
+            if not wet((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 5): extra.append((('wall', p0, p1, H), key))
         for k in range(4):
-            a, b = corners[k], corners[(k + 1) % 4]; n = max(1, int(math.dist(a, b) / 60.0))
+            a, b = corners[k], corners[(k + 1) % 4]; L = math.dist(a, b); n = max(1, int(L / 60.0)); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            at = lambda d: (a[0] + u[0] * d, a[1] + u[1] * d)                         # point d metres along the side from corner a
             for i in range(n):
-                p0 = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); p1 = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
-                if i == n // 2: items.append(('gate', ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), math.atan2(b[1] - a[1], b[0] - a[0])))
-                elif not wet((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 5): items.append(('wall', p0, p1, H))
+                d0, d1 = L * i / n, L * (i + 1) / n
+                d0, d1 = d0 - (WALL_BASE_M / 2 if i == 0 else 0), d1 + (WALL_BASE_M / 2 if i == n - 1 else 0)   # walls cross at the corners
+                if i == n // 2:                                                        # gate: walls run on into its towers (no gap beside it)
+                    gm = L * (i + 0.5) / n; g = GATE_HALF_M - GATE_TUCK_M
+                    items.append(('gate', at(gm), math.atan2(b[1] - a[1], b[0] - a[0])))
+                    dry_wall(at(d0), at(gm - g), ('gate_wall', k, 0)); dry_wall(at(gm + g), at(d1), ('gate_wall', k, 1))
+                elif not wet(*at((d0 + d1) / 2), 5): items.append(('wall', at(d0), at(d1), H))
+            if not wet(a[0], a[1], 5): extra.append((('tower', a, math.atan2(b[1] - a[1], b[0] - a[0]), WALL_BASE_M + 1, H + 6.0), ('corner', k)))
         pal = None
         if kind == 'capital': pal = (cx, cy + half * 0.25); items.append(('palace', pal))
         g = 64.0; street = 9.0; n = int(2 * half // g)
@@ -272,7 +288,7 @@ def settlement_plan(s, RV=(), clear=None):
             if R.random() < 0.45: items.append(('round_hut', p, R.uniform(1.8, 2.6)))
             else: items.append(('hut', p, R.uniform(0, 6.28), R.uniform(4, 7), R.uniform(3.5, 5)))
         items.append(('tree', (cx + 6, cy + 4), 2.3))
-    return [it + (seed_of(sid, k),) for k, it in enumerate(items)]
+    return [it + (seed_of(sid, k),) for k, it in enumerate(items)] + [it + (seed_of(sid, *key),) for it, key in extra]
 
 def anchor(it):
     """World metre point that decides which tile builds an item."""
@@ -531,8 +547,9 @@ def build(tid):
             ax_, ay_ = anchor(it)
             if not inside((ax_ / 1000, ay_ / 1000), box): continue
             city.R.seed(it[-1]); k = it[0]; built += 1
-            mb.begin({'wall': 'wall', 'gate': 'gate', 'palace': 'palace', 'tent': 'tent'}.get(k, 'house'), 'pieces' if k in ('gate', 'palace') else 'hull')
+            mb.begin({'wall': 'wall', 'tower': 'wall', 'gate': 'gate', 'palace': 'palace', 'tent': 'tent'}.get(k, 'house'), 'pieces' if k in ('gate', 'palace') else 'hull')
             if k == 'wall': city.wall_run(mb, loc(it[1]), loc(it[2]), H=it[3])
+            elif k == 'tower': p = loc(it[1]); city.tower(mb, p[0], p[1], it[2], w=it[3], H=it[4], roof='hip')
             elif k == 'gate': p = loc(it[1]); city.gate(mb, p[0], p[1], it[2]); place['buildings'].append(dict(kind='gate', pos=[round(p[0], 1), round(p[1], 1)], rot=round(it[2], 3)))
             elif k == 'palace': p = loc(it[1]); city.palace(mb, p[0], p[1]); place['buildings'].append(dict(kind='palace', pos=[round(p[0], 1), round(p[1], 1)]))
             elif k == 'lot':

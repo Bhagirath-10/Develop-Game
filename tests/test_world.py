@@ -97,6 +97,37 @@ for s in S:
         ngates += 1; f = T.forward(it[2]); d = (it[1][0] - cx, it[1][1] - cy); half = T.settlement_radius_m(s) * 0.82
         if abs(f[0] * d[0] + f[1] * d[1] - half) > 0.5: gates_out.append(s['id'])          # on the wall whose outside is forward
 check(ngates and not gates_out, '%d town gates: each one stands in the wall whose outside is forward(rot)' % ngates + ('' if not gates_out else ': ' + ', '.join(gates_out[:5])))
+# ---- closed town walls: along every side the walls, the gatehouse and the corner towers leave no gap over 0.5 m
+#      (beside a gate the walls run into its towers; the passage is inside the gatehouse); only a river may cut a wall
+def wall_gaps(s, RV):
+    cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000; half = T.settlement_radius_m(s) * 0.82; e = T.WALL_BASE_M / 2
+    corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
+    plan = T.settlement_plan(s, RV); bad = []
+    for k in range(4):
+        a, b = corners[k], corners[(k + 1) % 4]; L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        along = lambda p: (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]
+        off = lambda p: abs(-(p[0] - a[0]) * u[1] + (p[1] - a[1]) * u[0])            # distance from this side's wall line
+        cover, gate = [], None
+        for it in plan:
+            if it[0] == 'wall' and off(it[1]) < 0.05 and off(it[2]) < 0.05: cover.append(tuple(sorted((along(it[1]), along(it[2])))))
+            elif it[0] == 'gate' and off(it[1]) < 0.05: gate = along(it[1]); cover.append((gate - T.GATE_HALF_M, gate + T.GATE_HALF_M))
+            elif it[0] == 'tower' and off(it[1]) < 0.05: cover.append((along(it[1]) - it[3] / 2, along(it[1]) + it[3] / 2))
+        if gate is None: bad.append('%s side %d: no gate' % (s['id'], k)); continue
+        reach = -e
+        for lo, hi in sorted(cover) + [(L + e, L + e)]:
+            if lo - reach > 0.5:
+                gm = (reach + lo) / 2; q = (a[0] + u[0] * gm, a[1] + u[1] * gm)
+                near_gate = reach > gate - T.GATE_HALF_M - 60 and lo < gate + T.GATE_HALF_M + 60
+                d, w = T.river_at(q[0] / 1000, q[1] / 1000, RV) if RV else (1e9, 0)
+                what = '%s side %d: %.1f m open at %.0f m%s' % (s['id'], k, lo - reach, gm, ' (beside the gate)' if near_gate else '')
+                if d * 1000 >= w / 2 + 5: bad.append(what)
+                elif near_gate: print('note  river through the wall beside a gate: ' + what)
+            reach = max(reach, hi)
+    return bad
+walled = [s for s in S if str(s.get('kind')) in T.WALLED]
+gaps = [g for s in walled for g in wall_gaps(s, ())] + [g for s in walled for g in wall_gaps(s, RV)]
+check(walled and not gaps, '%d walled towns: walls + gatehouses + corner towers close every side (no gap over 0.5 m beside any gate or at any corner; only river channels cut walls)' % len(walled)
+      + ('' if not gaps else ': ' + '; '.join(gaps[:6])))
 try:
     import numpy as np, types
     for _n in ('bpy', 'bmesh'): sys.modules.setdefault(_n, types.ModuleType(_n))
@@ -108,6 +139,22 @@ try:
             P = np.concatenate([np.array(v)[:, :2] for v, f, t in mb.d.values()]); m = P.mean(axis=0) - (100.0, 200.0); m /= np.linalg.norm(m)
             if float(m @ np.array(T.forward(r))) < 0.94: wrong.append(round(r, 2))
         check(not wrong, 'city.%s built with rot: its front (%s) lies along forward(rot)' % (name, 'torana' if name == 'gate' else 'door, veranda') + ('' if not wrong else ': wrong at ' + str(wrong)))
+    # ---- the wall sizes tile_build lays towns out with are the ones city.py builds, and a wall run that ends beside a
+    #      gate (GATE_TUCK inside it) is hidden in the gate tower at every height (so neither mesh nor hull has a gap)
+    check((T.GATE_HALF_M, T.GATE_TUCK_M, T.WALL_BASE_M) == (city.gate_half_width(), city.GATE_TUCK, city.WALL_BASE),
+          'tile_build wall sizes match city.py (gate half width %.2f m, tuck %.1f m, wall base %.1f m)' % (T.GATE_HALF_M, T.GATE_TUCK_M, T.WALL_BASE_M))
+    mb = city.MB(); city.gate(mb, 0.0, 0.0, 0.0); G = np.array(mb.d['brick'][0]); G0 = G[np.abs(G[:, 2]) < 1e-6]
+    check(abs(np.abs(G0[:, 0]).max() - T.GATE_HALF_M) < 0.01, 'city.gate is %.2f m wide at the ground (2 x GATE_HALF_M)' % (2 * np.abs(G0[:, 0]).max()))
+    tw = G[G[:, 0] > 0]; z_top = tw[:, 2].max(); bot, top = tw[tw[:, 2] < 1e-6], tw[tw[:, 2] > z_top - 1e-6]
+    def in_tower(p):                                                                 # inside the east tower's tapered brick block
+        f = p[2] / z_top; lo = lambda i: bot[:, i].min() * (1 - f) + top[:, i].min() * f; hi = lambda i: bot[:, i].max() * (1 - f) + top[:, i].max() * f
+        return 0 <= p[2] <= z_top and lo(0) < p[0] < hi(0) and lo(1) < p[1] < hi(1)
+    hidden = []
+    for H in (5.0, 7.0):
+        end = T.GATE_HALF_M - T.GATE_TUCK_M; mb = city.MB(); city.wall_run(mb, (end, 0.0), (end + 50.0, 0.0), H=H)
+        Wv = np.concatenate([np.array(v) for v, f, t in mb.d.values()]); ends = Wv[np.abs(Wv[:, 0] - end) < 1e-6]
+        hidden.append(len(ends) >= 8 and all(in_tower(p) for p in ends))
+    check(all(hidden), 'the end of a wall beside a gate (5 m and 7 m walls) lies inside the gate tower')
     # ---- static export (pipeline/tile_export.py): faces, quantized positions, colours, colliders, read back
     import tempfile, tile_export as TX
     box_v = [(0, 0, 0), (4, 0, 0), (4, 3, 0), (0, 3, 0), (0, 0, 2), (4, 0, 2), (4, 3, 2), (0, 3, 2)]
