@@ -43,7 +43,7 @@ try {
   if (loadErr.length) throw new Error('load failed');
   await page.waitForFunction(() => window.__preview.frames > 5, null, { timeout: 60000 });
 
-  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f }); report.screenshots.push({ file: path.relative(HERE, f), note }); };
+  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); };
   const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 60000 }); };
 
   // 1. overview from above, and a low flight over the start like the tile renders
