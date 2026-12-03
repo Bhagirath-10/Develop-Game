@@ -47,7 +47,7 @@
             "chapter": { "$ref": "#/$defs/chapter" },
             "side": { "enum": [null, "pandava", "kaurava"], "description": "The Sainik's choice in chapter 10; null before it." },
             "areas_open": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-            "flags": { "type": "object", "additionalProperties": { "type": "boolean" } },
+            "flags": { "type": "object", "additionalProperties": { "type": ["boolean", "string", "number"] }, "description": "mission flags: true/false, or a text or number value, e.g. dharma.side = pandava" },
             "counters": { "type": "object", "additionalProperties": { "type": "integer" } },
             "fog": {
               "type": "object", "additionalProperties": false,
@@ -100,7 +100,7 @@
                     "checkpoint_stage": { "type": "string" },
                     "timers": { "type": "object", "additionalProperties": { "type": "number" } },
                     "counters": { "type": "object", "additionalProperties": { "type": "integer" } },
-                    "flags": { "type": "object", "additionalProperties": { "type": "boolean" } }
+                    "flags": { "type": "object", "additionalProperties": { "type": ["boolean", "string", "number"] }, "description": "mission flags: true/false, or a text or number value, e.g. dharma.side = pandava" }
                   }
                 }
               ]
