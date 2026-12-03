@@ -23,7 +23,8 @@
     "matsya",
     "pandava_side",
     "kaurava_side",
-    "sainik"
+    "sainik",
+    "complication"
   ],
   "giver": {
     "npc": "npc_sahadeva",
@@ -527,11 +528,6 @@
           "item": "item_conch"
         },
         {
-          "do": "start_timer",
-          "timer": "first_light",
-          "seconds": 300
-        },
-        {
           "do": "spawn_npc",
           "id": "gopas",
           "npc": "npc_s_gopa",
@@ -565,8 +561,7 @@
             "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
           },
           "location": "loc_raiders_pass",
-          "radius_m": 60,
-          "time_limit_s": 300
+          "radius_m": 60
         },
         {
           "id": "signal_still",
@@ -580,26 +575,6 @@
             "seconds": 30,
             "conch": "long"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "first_light"
-          },
-          "reason": {
-            "key": "m.ch12_deed_herds_of_matsya.f.late",
-            "en": "The sun is up before you reach the bends. The herd is already through.",
-            "hi": "मोड़ों तक पहुँचने से पहले सूरज निकल आया। झुंड पहले ही निकल चुका है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "first_light"
         }
       ],
       "next": [
@@ -680,7 +655,6 @@
           },
           "target": "obj_beacon",
           "count": 3,
-          "time_limit_s": 40,
           "params": {
             "conch": "short_short"
           }
@@ -913,21 +887,6 @@
             "max_lost": 15,
             "lost_counter": "cows_lost",
             "waves": 3
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "herd_lost",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "cows_lost",
-            "value": 25
-          },
-          "reason": {
-            "key": "m.ch12_deed_herds_of_matsya.f.herd_lost",
-            "en": "Too many cattle are gone into the dark with the raiders.",
-            "hi": "बहुत से पशु सवारों के साथ अँधेरे में चले गए।"
           }
         }
       ],
@@ -1764,6 +1723,7 @@
     {
       "kind": "design",
       "note": "Places: loc_virata_palace = palace and parade ground of Viratanagara; loc_matsya_ghosha_1 = poi matsya_ghosha_1 (south herd station and the plain before it); loc_raiders_pass = poi raiders_pass; loc_banganga_ford = poi banganga_ford."
-    }
+    },
+    { "kind": "design", "note": "Planned complication (doc 16 M11): stage they_knew. The Trigartas were warned and come round the side; the plan breaks and the flank must be held." }
   ]
 }

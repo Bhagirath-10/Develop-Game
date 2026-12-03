@@ -187,13 +187,6 @@
     },
     {
       "id": "wait_sleep",
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "sleep",
-          "seconds": 45
-        }
-      ],
       "objectives": [
         {
           "id": "hide_wait",
@@ -240,11 +233,6 @@
           "id": "obj_baskets",
           "model": "basket_earth_x2",
           "location": "loc_builders_yard"
-        },
-        {
-          "do": "start_timer",
-          "timer": "tools",
-          "seconds": 120
         }
       ],
       "objectives": [
@@ -257,8 +245,7 @@
             "hi": "तीन लोहे के फावड़े लो।"
           },
           "target": "obj_iron_spades",
-          "count": 3,
-          "time_limit_s": 120
+          "count": 3
         },
         {
           "id": "take_baskets",
@@ -285,24 +272,7 @@
           "optional": true
         }
       ],
-      "fail": [
-        {
-          "id": "dawn_near",
-          "when": {
-            "type": "timer_expired",
-            "timer": "tools"
-          },
-          "reason": {
-            "key": "m.ch04_prep_digging_tools.f.dawn_near",
-            "en": "The workmen are coming for the morning plaster."
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "tools"
-        },
         {
           "do": "give_item",
           "item": "item_spade_bundle"
@@ -331,20 +301,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "seen_carry",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.seen_carrying",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_prep_digging_tools.f.seen_carry",
-            "en": "Someone saw a guard carrying iron spades at night."
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "take_item",
@@ -355,17 +311,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "alarm",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch04_prep_digging_tools.f.alarm",
-        "en": "The town watch is after you. The miner will not risk the tools now."
-      }
-    },
     {
       "id": "killed_watchman",
       "when": {

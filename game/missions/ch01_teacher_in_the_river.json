@@ -66,29 +66,16 @@
         { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_of_arms" },
         { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_of_arms" },
         { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_hastina_steps" },
-        { "do": "start_timer", "timer": "dawn", "seconds": 120 },
         { "do": "play_dialogue", "conversation": "c_walk" }
       ],
       "objectives": [
         {
           "id": "bring_things", "type": "deliver",
           "hud": { "key": "m.ch01r.o.carry", "en": "Bring the teacher's bathing things to the river steps before the sun rises.", "hi": "सूरज उगने से पहले गुरु के स्नान का सामान घाट तक पहुँचाओ।" },
-          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5, "time_limit_s": 120
+          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5
         }
       ],
-      "fail": [
-        {
-          "id": "late",
-          "when": { "type": "timer_expired", "timer": "dawn" },
-          "reason": { "key": "m.ch01r.f.late", "en": "The sun rose before the teacher had his cloth and water pot.", "hi": "गुरु को वस्त्र और कमंडल मिलने से पहले ही सूरज उग आया।" }
-        },
-        {
-          "id": "dropped",
-          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_drona_kamandalu" } ] },
-          "reason": { "key": "m.ch01r.f.dropped", "en": "You dropped the teacher's water pot on the road.", "hi": "तुमने रास्ते में गुरु का कमंडल गिरा दिया।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "dawn" }, { "do": "take_item", "item": "item_bathing_things" } ],
+      "on_exit": [ { "do": "take_item", "item": "item_bathing_things" } ],
       "next": "wait_bath"
     },
     {
@@ -111,7 +98,7 @@
           "when": { "type": "distance_greater", "location": "loc_hastina_steps", "meters": 30 },
           "reason": { "key": "m.ch01r.f.wander", "en": "You left the teacher's things on the steps.", "hi": "तुम गुरु का सामान सीढ़ियों पर छोड़कर चले गए।" },
           "warn_first": { "key": "m.ch01r.w.wander", "en": "Go back to the steps.", "hi": "सीढ़ियों पर लौटो।" },
-          "warn_seconds": 8
+          "warn_seconds": 10
         }
       ],
       "next": "the_crocodile"
@@ -142,7 +129,7 @@
         {
           "id": "save_bather", "type": "escort",
           "hud": { "key": "m.ch01r.o.save", "en": "A bather was knocked into the current. Pull him back to the steps.", "hi": "एक नहाने वाला धक्का खाकर धारा में चला गया। उसे खींचकर सीढ़ियों तक लाओ।" },
-          "target": "npc_a_bather", "location": "loc_hastina_steps", "radius_m": 4, "time_limit_s": 60
+          "target": "npc_a_bather", "location": "loc_hastina_steps", "radius_m": 4
         }
       ],
       "fail": [
@@ -161,7 +148,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_floating_pot", "model": "kamandalu_floating", "location": "loc_hastina_current" },
         { "do": "start_timer", "timer": "pot_gone", "seconds": 90 },
-        { "do": "start_timer", "timer": "pot_fast", "seconds": 45 },
+        { "do": "start_timer", "timer": "pot_fast", "seconds": 65 },
         { "do": "play_dialogue", "conversation": "c_pot" }
       ],
       "objectives": [
@@ -216,21 +203,6 @@
   ],
 
   "global_fail": [
-    {
-      "id": "hurt_school",
-      "when": {
-        "type": "any",
-        "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
-          { "type": "npc_hurt_by_player", "npc": "npc_kripi" },
-          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
-          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
-          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
-          { "type": "npc_hurt_by_player", "npc": "npc_ashvatthama" }
-        ]
-      },
-      "reason": { "key": "m.f.hurt_teacher", "en": "You raised your hand against the school. The guards throw you out.", "hi": "तुमने विद्यालय के लोगों पर हाथ उठाया। पहरेदारों ने तुम्हें बाहर निकाल दिया।" }
-    },
     {
       "id": "died",
       "when": { "type": "player_dead" },
@@ -328,7 +300,16 @@
             { "do": "add_dharma", "amount": -8 },
             { "do": "add_standing", "org": "kuru", "amount": 1 },
             { "do": "add_standing", "org": "pandava", "amount": -1 },
-            { "do": "set_flag", "flag": "ch01_river.spread_lie", "value": true }
+            { "do": "set_flag", "flag": "ch01_river.spread_lie", "value": true },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch01_teacher_in_the_river.prayaschitta.c_rumour.lie",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
           ],
           "then": "c_rumour_lie"
         }

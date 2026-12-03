@@ -122,11 +122,6 @@
           "location": "loc_forest_edge_herbs"
         },
         {
-          "do": "start_timer",
-          "timer": "dew",
-          "seconds": 300
-        },
-        {
           "do": "set_blip",
           "id": "loc_forest_edge_herbs"
         }
@@ -177,18 +172,6 @@
       ],
       "fail": [
         {
-          "id": "dew_gone",
-          "when": {
-            "type": "timer_expired",
-            "timer": "dew"
-          },
-          "reason": {
-            "key": "m.side_w_physician.f.dew_gone",
-            "en": "The sun burned off the dew. The leaves are no good now.",
-            "hi": "धूप ने ओस सुखा दी। अब पत्तियाँ किसी काम की नहीं।"
-          }
-        },
-        {
           "id": "mauled",
           "when": {
             "type": "all",
@@ -209,14 +192,12 @@
             "key": "m.side_w_physician.f.mauled",
             "en": "The bear caught you. Bhishak finds you himself, and now he has two patients.",
             "hi": "भालू ने तुम्हें पकड़ लिया। भिषक तुम्हें खुद ढूँढता है, और अब उसके पास दो रोगी हैं।"
-          }
+          },
+          "warn_first": { "key": "m.side_w_physician.w.mauled", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "dew"
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_runner"
@@ -243,7 +224,7 @@
         {
           "do": "start_timer",
           "timer": "bleed",
-          "seconds": 150
+          "seconds": 210
         }
       ],
       "objectives": [
@@ -328,21 +309,6 @@
           "params": {
             "jolt_counter": "jolts",
             "max_gap_m": 10
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "slipped",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "slips",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.side_w_physician.f.slipped",
-            "en": "Your hands slipped. The bone will set crooked.",
-            "hi": "तुम्हारे हाथ फिसल गए। हड्डी टेढ़ी जुड़ेगी।"
           }
         }
       ],
@@ -454,42 +420,7 @@
       "next": "pass"
     }
   ],
-  "global_fail": [
-    {
-      "id": "hurt_patient",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_porter_nanda"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_w_physician"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.side_w_physician.f.hurt_patient",
-        "en": "You hurt the very man you came to help.",
-        "hi": "तुमने उसी को चोट पहुँचाई जिसकी मदद करने आई थीं।"
-      }
-    },
-    {
-      "id": "bad_cart",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "jolts",
-        "value": 5
-      },
-      "reason": {
-        "key": "m.side_w_physician.f.bad_cart",
-        "en": "The cart jolted too hard. The bone has slipped again.",
-        "hi": "गाड़ी को बहुत झटके लगे। हड्डी फिर खिसक गई।"
-      }
-    }
-  ],
+  "global_fail": [],
   "dialogue": [
     {
       "id": "c_meet",

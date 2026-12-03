@@ -230,25 +230,6 @@
             "en": "Bhima turned and looked at you. A garland seller who follows a brahmin home is no garland seller.",
             "hi": "भीम ने मुड़कर तुम्हें देख लिया। जो मालिन किसी ब्राह्मण के पीछे घर तक जाए, वह मालिन नहीं।"
           }
-        },
-        {
-          "id": "lost",
-          "when": {
-            "type": "distance_greater",
-            "npc": "npc_bhima",
-            "meters": 70
-          },
-          "reason": {
-            "key": "m.ch05_the_potters_guests.f.lost",
-            "en": "You lost him in the lanes.",
-            "hi": "तुमने उसे गलियों में खो दिया।"
-          },
-          "warn_first": {
-            "key": "m.ch05_the_potters_guests.w.lost",
-            "en": "You are losing him.",
-            "hi": "वह तुमसे छूट रहा है।"
-          },
-          "warn_seconds": 10
         }
       ],
       "next": "at_the_wall"
@@ -461,21 +442,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "led_kanaka",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.led_kanaka",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_potters_guests.f.led_kanaka",
-            "en": "You led Shakuni's watcher straight to Vidura's steward.",
-            "hi": "तुम शकुनि के जासूस को सीधे विदुर के कारिंदे तक ले आईं।"
-          }
-        }
-      ],
       "next": "report"
     },
     {
@@ -504,74 +470,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_guests",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_nakula"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sahadeva"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch05_the_potters_guests.f.hurt_guests",
-        "en": "You raised your hand against the guests you were sent to protect.",
-        "hi": "तुमने उन्हीं अतिथियों पर हाथ उठाया जिनकी रक्षा के लिए भेजी गई थीं।"
-      }
-    },
-    {
-      "id": "knife_out",
-      "when": {
-        "type": "flag",
-        "flag": "ch05.vasanti_drew_knife",
-        "equals": true
-      },
-      "reason": {
-        "key": "m.ch05_the_potters_guests.f.knife_out",
-        "en": "A garland seller with a knife in her hand. Every eye in the lane is on you now.",
-        "hi": "हाथ में चाकू लिए मालिन। अब गली की हर आँख तुम पर है।"
-      }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch05_the_potters_guests.f.wanted",
-        "en": "The watch has noticed you. A secret watcher who is noticed is no use.",
-        "hi": "पहरे ने तुम्हें देख लिया। जो गुप्तचर पहचान ली जाए, वह किसी काम की नहीं।"
-      },
-      "warn_first": {
-        "key": "m.ch05_the_potters_guests.w.wanted",
-        "en": "Get out of the watchman's sight.",
-        "hi": "पहरेदार की नज़र से हट जाओ।"
-      },
-      "warn_seconds": 20
-    },
     {
       "id": "died",
       "when": {
@@ -914,6 +812,15 @@
               "do": "set_flag",
               "flag": "ch05.sold_to_kanaka",
               "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch05_the_potters_guests.prayaschitta.c_kanaka.sell",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_kanaka_sold"

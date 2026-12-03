@@ -200,11 +200,6 @@
         {
           "do": "give_item",
           "item": "item_gift_cloth"
-        },
-        {
-          "do": "start_timer",
-          "timer": "noon",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -250,12 +245,6 @@
             "en": "An old man is pushed into the river and the current takes him. The worship is broken off.",
             "hi": "एक बूढ़ा धक्के से नदी में गिरा और धारा उसे बहा ले गई। उपासना टूट गई।"
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "noon"
         }
       ],
       "next": "the_brahmin"
@@ -391,21 +380,6 @@
           "radius_m": 5,
           "params": {
             "pickup_at": "loc_physician_lane"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "rough",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "jolts",
-            "value": 4
-          },
-          "reason": {
-            "key": "m.ch11_the_armour_and_the_earrings.f.rough",
-            "en": "You threw him about like a load of bricks. Radha takes the reins out of your hands.",
-            "hi": "तुमने उन्हें ईंटों के बोझ जैसा उछाला। राधा तुम्हारे हाथ से रास छीन लेती हैं।"
           }
         }
       ],

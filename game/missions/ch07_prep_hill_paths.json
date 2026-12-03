@@ -50,7 +50,6 @@
         { "do": "set_time", "hour": 22 },
         { "do": "set_weather", "value": "clear_no_moon" },
         { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "nishada_tracker", "location": "loc_magadha_grama" },
-        { "do": "start_timer", "timer": "dawn", "seconds": 900 },
         { "do": "play_dialogue", "conversation": "c_set_out" }
       ],
       "objectives": [
@@ -70,9 +69,6 @@
       ],
       "objectives": [
         { "id": "build_cairns", "type": "collect", "hud": { "key": "m.ch07_prep_hill_paths.o.cairns", "en": "Build the small cairns at the turns of the goat path (5).", "hi": "बकरी की पगडंडी के मोड़ों पर छोटे पत्थर-ढेर बनाओ (5)।" }, "target": "obj_cairn_spots", "count": 5, "params": { "action": "stack_stones", "quiet": true, "count_noise_in": "loose_stones" } }
-      ],
-      "fail": [
-        { "id": "too_loud", "when": { "type": "counter_at_least", "counter": "loose_stones", "value": 4 }, "reason": { "key": "m.ch07_prep_hill_paths.f.loud", "en": "Too many stones rolled down the slope. Dogs are barking in the city.", "hi": "ढलान से बहुत पत्थर लुढ़क गए। नगर में कुत्ते भौंक रहे हैं।" } }
       ],
       "next": "drum_fire"
     },
@@ -114,14 +110,12 @@
       "objectives": [
         { "id": "get_down", "type": "go_to", "hud": { "key": "m.ch07_prep_hill_paths.o.down", "en": "Get back down to the valley village before the dawn watch.", "hi": "भोर के पहरे से पहले घाटी के गाँव लौटो।" }, "location": "loc_magadha_grama", "radius_m": 8 }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "dawn" }, { "do": "play_dialogue", "conversation": "c_done" } ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_done" } ],
       "next": "pass"
     }
   ],
 
   "global_fail": [
-    { "id": "dawn", "when": { "type": "timer_expired", "timer": "dawn" }, "reason": { "key": "m.ch07_prep_hill_paths.f.dawn", "en": "The sun came up with you still on the hill.", "hi": "सूरज निकल आया और तुम अभी पहाड़ी पर ही थे।" } },
-    { "id": "hurt_nila", "when": { "type": "npc_hurt_by_player", "npc": "npc_o_nila" }, "reason": { "key": "m.ch07_prep_hill_paths.f.hurt_nila", "en": "You struck your guide.", "hi": "तुमने अपने पथ-प्रदर्शक पर वार किया।" } },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 

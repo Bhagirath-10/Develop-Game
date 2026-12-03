@@ -10,7 +10,7 @@
   },
   "chapter": 7,
   "kingdom": "magadha",
-  "tags": ["deed", "finale", "switch", "stealth", "fight", "escort", "the_captive_kings", "girivraja", "jarasandha"],
+  "tags": ["deed", "finale", "switch", "stealth", "fight", "escort", "the_captive_kings", "girivraja", "jarasandha", "complication"],
 
   "giver": {
     "npc": "npc_o_shona",
@@ -119,17 +119,11 @@
       "on_enter": [
         { "do": "set_time", "hour": 1 },
         { "do": "spawn_npc", "id": "drum_keepers", "npc": "npc_s_drummer", "model": "drum_keeper", "location": "loc_chaityaka_peak" },
-        { "do": "start_timer", "timer": "night", "seconds": 480 },
         { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.hills", "en": "Follow the cairns you built. They point the way down; the drum keepers' fire is on your left.", "hi": "अपने बनाए पत्थर-ढेरों के पीछे चलो। वे नीचे का रास्ता दिखाते हैं; नगाड़े वालों की आग तुम्हारे बाएँ है।" } }
       ],
       "objectives": [
-        { "id": "climb_in", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.climb", "en": "Climb over Chaityaka along the cairns and down the goat path behind the pit.", "hi": "पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" }, "location": "loc_prison_grate", "radius_m": 6, "time_limit_s": 480, "params": { "watchers": ["drum_keepers"], "path": "loc_chaityaka_goat_path", "detect_meter_s": 1.5 } }
+        { "id": "climb_in", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.climb", "en": "Climb over Chaityaka along the cairns and down the goat path behind the pit.", "hi": "पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" }, "location": "loc_prison_grate", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "path": "loc_chaityaka_goat_path", "detect_meter_s": 1.5, "seen_flag": "ch07.drums_alarm" } }
       ],
-      "fail": [
-        { "id": "drums", "when": { "type": "flag", "flag": "ch07.drums_alarm", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.drums", "en": "The drum keepers saw you. The valley shuts its gates.", "hi": "नगाड़े वालों ने तुम्हें देख लिया। घाटी ने अपने द्वार बंद कर लिए।" } },
-        { "id": "daylight", "when": { "type": "timer_expired", "timer": "night" }, "reason": { "key": "m.ch07_deed_captive_kings.f.day", "en": "Dawn found the crew on the open hillside.", "hi": "भोर ने टोली को खुली ढलान पर पकड़ लिया।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "night" } ],
       "next": "the_challenge"
     },
     {
@@ -174,10 +168,7 @@
         { "do": "spawn_prop", "id": "obj_key_ring", "model": "bronze_key_ring", "location": "loc_captive_kings" }
       ],
       "objectives": [
-        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys" } }
-      ],
-      "fail": [
-        { "id": "jailer_woke", "when": { "type": "flag", "flag": "ch07.jailer_woke", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.woke", "en": "The old jailer woke with your hand on his keys.", "hi": "बूढ़ा जेलर जाग गया, और तुम्हारा हाथ उसकी चाबियों पर था।" } }
+        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys", "seen_flag": "ch07.jailer_woke" } }
       ],
       "on_exit": [ { "do": "give_item", "item": "item_prison_keys" } ],
       "next": "the_fall"
@@ -203,10 +194,6 @@
       "objectives": [
         { "id": "stop_jailers", "type": "defeat", "hud": { "key": "m.ch07_deed_captive_kings.o.jailers", "en": "The jailers are panicking. Stop them before they reach the cells (4). A staff and bare hands are enough.", "hi": "जेलर घबरा गए हैं। उन्हें कोठरियों तक पहुँचने से पहले रोको (4)। दंड और खाली हाथ काफ़ी हैं।" }, "target": "obj_jailers", "count": 4, "params": { "down_or_fled": true, "count_kills_in": "jailers_killed" } },
         { "id": "hold", "type": "defend", "hud": { "key": "m.ch07_deed_captive_kings.o.hold", "en": "Hold the prison door until Krishna comes.", "hi": "कृष्ण के आने तक कारागार का द्वार थामे रखो।" }, "target": "loc_prison_door", "time_limit_s": 90, "params": { "until": "krishna_arrives" } }
-      ],
-      "fail": [
-        { "id": "king_harmed", "when": { "type": "flag", "flag": "ch07.captive_harmed", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.harmed", "en": "A jailer reached the cells. One of the captive kings is hurt.", "hi": "एक जेलर कोठरियों तक पहुँच गया। एक बंदी राजा घायल हो गया।" } },
-        { "id": "keys_lost", "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_prison_keys" } ] }, "reason": { "key": "m.ch07_deed_captive_kings.f.keys", "en": "The jailers took back the keys.", "hi": "जेलरों ने चाबियाँ वापस छीन लीं।" } }
       ],
       "next": "open_the_cells"
     },
@@ -238,10 +225,6 @@
       "objectives": [
         { "id": "switch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings.o.switch", "en": "Switch to Bhanu.", "hi": "भानु पर जाओ।" }, "params": { "switch_to": "p_bhanu" } },
         { "id": "drive_springs", "type": "drive_chariot", "hud": { "key": "m.ch07_deed_captive_kings.o.drive", "en": "Drive the cart of weak kings gently to the healers at the hot springs.", "hi": "कमज़ोर राजाओं की गाड़ी धीरे-धीरे गर्म सोतों पर वैद्यों तक ले चलो।" }, "target": "obj_kings_cart", "location": "loc_hot_springs", "radius_m": 15, "params": { "cargo": "wounded", "count_jolts_in": "cart_jolts", "crowd_in_streets": true } }
-      ],
-      "fail": [
-        { "id": "rough_drive", "when": { "type": "counter_at_least", "counter": "cart_jolts", "value": 6 }, "reason": { "key": "m.ch07_deed_captive_kings.f.rough", "en": "The ride was too rough for men who have not seen the sun in years.", "hi": "बरसों से सूरज न देखने वालों के लिए यह सफ़र बहुत कठोर था।" } },
-        { "id": "cart_wrecked", "when": { "type": "entity_destroyed", "entity": "obj_kings_cart" }, "reason": { "key": "m.ch07_deed_captive_kings.f.wrecked", "en": "The cart overturned in the crowded street.", "hi": "भीड़ भरी गली में गाड़ी उलट गई।" } }
       ],
       "next": "freedom"
     },
@@ -393,6 +376,7 @@
     { "kind": "fact", "note": "Krishna, Bhima and Arjuna enter Girivraja as snatakas over the Chaityaka peak, breaking its drums; Jarasandha notes the bowstring marks and the refused honours; Krishna answers that a friend's house is entered by the gate and an enemy's by another way, names himself and the two Pandavas, and demands the release of the kings. Jarasandha chooses Bhima, installs his son Sahadeva as king, and the wrestling duel goes on from the first day of Kartika for thirteen days and nights; on the fourteenth night Jarasandha tires and Bhima kills him. Krishna frees the kings, who offer service; he asks them to support the rajasuya; Sahadeva of Magadha submits with gifts. Sabha Parva (Ganguli sections 20-24; from memory, to be checked). Dialogue is our paraphrase." },
     { "kind": "fact", "note": "docs/design/02 B3: the deed The Captive Kings, its two approaches (as snatakas / over the hills) and its prep missions." },
     { "kind": "guess", "note": "The killing is shown restrained and reported by Shona, not dwelt on, as doc 03 Part 8 asks. Tellings differ on how Bhima kills him (breaking his back, or splitting him in two); we keep the plainest image." },
-    { "kind": "design", "note": "The crew, the vigil by the prison, the keys, the panicking jailers, the cart to the hot springs and the share-out are our invention. In our telling the crew only keeps the captives safe; it is Krishna who frees them, as in the epic." }
+    { "kind": "design", "note": "The crew, the vigil by the prison, the keys, the panicking jailers, the cart to the hot springs and the share-out are our invention. In our telling the crew only keeps the captives safe; it is Krishna who frees them, as in the epic." },
+    { "kind": "design", "note": "Planned complication (doc 16 M11): stage hold_the_door. When Jarasandha falls the old jailers panic and run for the cells; the crew must hold the prison door until Krishna comes." }
   ]
 }

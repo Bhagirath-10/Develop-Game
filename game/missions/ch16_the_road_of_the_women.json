@@ -140,11 +140,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "looters_come",
-          "seconds": 300
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_gather"
         },
@@ -228,26 +223,6 @@
           "params": {
             "seen_flag": "ch16.rw_seen_stores"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "looters_come"
-          },
-          "reason": {
-            "key": "m.ch16_the_road_of_the_women.f.too_slow",
-            "en": "The looters reached the women's tents before the carts were ready.",
-            "hi": "गाड़ियाँ तैयार होने से पहले लुटेरे स्त्रियों के तंबुओं तक पहुँच गए।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "looters_come"
         }
       ],
       "next": "yuyutsu"
@@ -365,27 +340,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_lost",
-          "when": {
-            "type": "distance_greater",
-            "entity": "obj_ox_carts",
-            "meters": 150
-          },
-          "reason": {
-            "key": "m.ch16_the_road_of_the_women.f.cart_lost",
-            "en": "A cart fell behind and was lost on the road.",
-            "hi": "एक गाड़ी पीछे छूट गई और मार्ग पर खो गई।"
-          },
-          "warn_first": {
-            "key": "m.ch16_the_road_of_the_women.f.cart_lost.warn",
-            "en": "Bring the carts together!",
-            "hi": "गाड़ियों को साथ लाओ!"
-          },
-          "warn_seconds": 30
-        }
-      ],
       "next": "deserters"
     },
     {
@@ -459,7 +413,9 @@
             "key": "m.ch16_the_road_of_the_women.f.cart_lost_2",
             "en": "A cart fell behind and was lost on the road.",
             "hi": "एक गाड़ी पीछे छूट गई और मार्ग पर खो गई।"
-          }
+          },
+          "warn_first": { "key": "m.ch16_the_road_of_the_women.w.cart_lost_2", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_seconds": 10
         },
         {
           "id": "seen_hiding",
@@ -627,39 +583,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_household",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhanumati"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yuyutsu"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_gandhari"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_queen_attendants"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch16_the_road_of_the_women.f.hurt_household",
-        "en": "You raised a hand against those you came to save.",
-        "hi": "तुमने उन्हीं पर हाथ उठाया जिन्हें बचाने आई थीं।"
-      }
-    },
     {
       "id": "queen_lost",
       "when": {
@@ -1017,6 +940,16 @@
               "amount": 20
             }
           ]
+        },
+        {
+          "id": "name_villages",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.choice.name_villages",
+            "en": "(Step out in front of the carts.) Tell me your villages, each of you. I will send word to your mothers that you are alive. Then go home to them.",
+            "hi": "(गाड़ियों के आगे आओ।) हर कोई मुझे अपना गाँव बताओ। मैं तुम्हारी माताओं को संदेश भेजूँगी कि तुम जीवित हो। फिर उनके पास घर जाओ।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "set_flag", "flag": "ch16.rw_deserters", "value": "sent_home" }, { "do": "set_flag", "flag": "ch16.rw_named_villages", "value": true }, { "do": "add_dharma", "amount": 4 }, { "do": "add_skill_xp", "skill": "vak", "amount": 15 } ]
         }
       ]
     },

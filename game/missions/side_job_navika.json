@@ -204,21 +204,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "smashed",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "pots_broken",
-            "value": 4
-          },
-          "reason": {
-            "key": "m.side_job_navika.f.smashed",
-            "en": "Half the pots are in pieces. The potter wants the price of all of them from you.",
-            "hi": "आधे घड़े टुकड़े-टुकड़े हैं। कुम्हार तुमसे सबका दाम माँगता है।"
-          }
-        }
-      ],
       "next": "goats"
     },
     {

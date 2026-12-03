@@ -175,28 +175,15 @@
     {
       "id": "return_spear",
       "checkpoint": true,
-      "on_enter": [
-        { "do": "set_time", "hour": 4 },
-        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
-        { "do": "start_timer", "timer": "count", "seconds": 180 },
-        { "do": "start_timer", "timer": "count_fast", "seconds": 100 },
-        { "do": "play_dialogue", "conversation": "c_kshema" }
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 4 }, { "do": "set_npc_task", "id": "kshema", "task": "follow_player" }, { "do": "start_timer", "timer": "count_fast", "seconds": 140 }, { "do": "play_dialogue", "conversation": "c_kshema" } ],
       "objectives": [
         {
           "id": "spear_back", "type": "deliver",
           "hud": { "key": "m.ch02d.o.return", "en": "Put the spear back on the rack before the dawn count.", "hi": "भोर की गिनती से पहले भाला खूँटी पर वापस रखो।" },
-          "target": "item_school_spear", "location": "loc_school_armoury", "radius_m": 3, "time_limit_s": 180
+          "target": "item_school_spear", "location": "loc_school_armoury", "radius_m": 3
         }
       ],
-      "fail": [
-        {
-          "id": "counted",
-          "when": { "type": "timer_expired", "timer": "count" },
-          "reason": { "key": "m.ch02d.f.count", "en": "The armoury master counted the spears and found one missing.", "hi": "शस्त्रागार के स्वामी ने भाले गिने और एक कम निकला।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "count" }, { "do": "stop_timer", "timer": "count_fast" }, { "do": "take_item", "item": "item_school_spear" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "count_fast" }, { "do": "take_item", "item": "item_school_spear" } ],
       "next": "news"
     },
     {
@@ -287,7 +274,16 @@
           "effects": [
             { "do": "add_dharma", "amount": -10 },
             { "do": "add_skill_xp", "skill": "aksha", "amount": 20 },
-            { "do": "set_flag", "flag": "ch02_dice.cheated", "value": true }
+            { "do": "set_flag", "flag": "ch02_dice.cheated", "value": true },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch02_the_dice_hall.prayaschitta.c_hand.palm_nut",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
           ],
           "then": "c_cheated"
         },

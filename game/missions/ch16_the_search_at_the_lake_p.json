@@ -542,38 +542,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_sahadeva"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" }
         ]
       },
       "reason": {
         "key": "m.ch16_the_search_at_the_lake_p.f.hurt_lords",
         "en": "You raised a hand against those you should not.",
         "hi": "तुमने उन पर हाथ उठाया जिन पर नहीं उठाना चाहिए।"
-      }
-    },
-    {
-      "id": "hurt_fallen",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_duryodhana"
-      },
-      "reason": {
-        "key": "m.ch16_the_search_at_the_lake_p.f.hurt_fallen",
-        "en": "You struck a fallen man.",
-        "hi": "तुमने एक गिरे हुए व्यक्ति पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch16_the_search_at_the_lake_p.f.bad_war",
-        "en": "You broke the rules of war again and again.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े।"
       }
     },
     {
@@ -940,6 +916,15 @@
             {
               "do": "add_dharma",
               "amount": -8
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch16_the_search_at_the_lake_p.prayaschitta.c_jeer.join",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

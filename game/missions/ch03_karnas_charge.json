@@ -153,11 +153,6 @@
           "amount": 3
         },
         {
-          "do": "start_timer",
-          "timer": "beat_ashu",
-          "seconds": 140
-        },
-        {
           "do": "show_hint",
           "text": {
             "key": "hint.ch03_karnas_charge.follow",
@@ -253,11 +248,6 @@
         {
           "do": "play_dialogue",
           "conversation": "c_streets"
-        },
-        {
-          "do": "start_timer",
-          "timer": "rout",
-          "seconds": 100
         }
       ],
       "objectives": [
@@ -290,17 +280,6 @@
       ],
       "fail": [
         {
-          "id": "chariot_broken",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_bhanu_chariot"
-          },
-          "reason": {
-            "key": "m.ch03_karnas_charge.f.chariot_broken",
-            "en": "Your chariot broke in the streets of Kampilya."
-          }
-        },
-        {
           "id": "hurt_citizen_child",
           "when": {
             "type": "flag",
@@ -311,12 +290,6 @@
             "key": "m.ch03_karnas_charge.f.hurt_citizen_child",
             "en": "You drove into a child. A suta who does that is no suta."
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "rout"
         }
       ],
       "next": "fallen_driver"
@@ -331,11 +304,6 @@
           "npc": "npc_s_sarathi",
           "model": "suta_wounded",
           "location": "loc_kampilya_well"
-        },
-        {
-          "do": "start_timer",
-          "timer": "gate_closing",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -363,22 +331,10 @@
             "hi": "द्वार बंद होने से पहले बाहर निकलो।"
           },
           "location": "loc_kampilya_gate",
-          "radius_m": 15,
-          "time_limit_s": 90
+          "radius_m": 15
         }
       ],
       "fail": [
-        {
-          "id": "gate_shut",
-          "when": {
-            "type": "timer_expired",
-            "timer": "gate_closing"
-          },
-          "reason": {
-            "key": "m.ch03_karnas_charge.f.gate_shut",
-            "en": "The Panchalas shut the gate behind you."
-          }
-        },
         {
           "id": "driver_died",
           "when": {
@@ -389,23 +345,6 @@
             "key": "m.ch03_karnas_charge.f.driver_died",
             "en": "The fallen driver died before you reached him."
           }
-        },
-        {
-          "id": "chariot_broken2",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_bhanu_chariot"
-          },
-          "reason": {
-            "key": "m.ch03_karnas_charge.f.chariot_broken2",
-            "en": "Your chariot broke in the streets of Kampilya."
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "gate_closing"
         }
       ],
       "next": "chase"
@@ -443,19 +382,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "caught",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_bhanu_chariot"
-          },
-          "reason": {
-            "key": "m.ch03_karnas_charge.f.caught",
-            "en": "The Panchala chariots caught you on the road."
-          }
-        }
-      ],
       "next": "blame"
     },
     {
@@ -484,34 +410,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_own",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duryodhana"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duhshasana"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_dyuman"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch03_karnas_charge.f.hurt_own",
-        "en": "You struck your own masters."
-      }
-    },
     {
       "id": "died",
       "when": {

@@ -578,20 +578,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "struck_groom",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_panchala_groom"
-          },
-          "reason": {
-            "key": "m.ch17_the_owl_and_the_crows.f.struck_groom",
-            "en": "A suta holds the horses. He does not take part in the killing.",
-            "hi": "सूत घोड़े थामता है। वह हत्या में भाग नहीं लेता।"
-          }
-        }
-      ],
       "next": "the_dawn"
     },
     {
@@ -626,7 +612,6 @@
           },
           "location": "loc_samantapanchaka",
           "radius_m": 20,
-          "time_limit_s": 240,
           "params": {
             "lights": false
           }
@@ -655,47 +640,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_lords",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kripa"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kritavarma"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_ashvatthama"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duryodhana"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch17_the_owl_and_the_crows.f.hurt_lords",
-        "en": "You raised a hand against the men you were driving.",
-        "hi": "तुमने उन्हीं पर हाथ उठाया जिन्हें तुम ले जा रहे थे।"
-      }
-    },
-    {
-      "id": "lost_chariot",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "chariot"
-      },
-      "reason": {
-        "key": "m.ch17_the_owl_and_the_crows.f.lost_chariot",
-        "en": "Karna's last chariot is broken.",
-        "hi": "कर्ण का अंतिम रथ टूट गया।"
-      }
-    },
     {
       "id": "left_horses",
       "when": {
@@ -1260,6 +1204,15 @@
               "do": "set_flag",
               "flag": "ch17.bhanu_groom",
               "value": "called"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_the_owl_and_the_crows.prayaschitta.c_runner.call",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_called"

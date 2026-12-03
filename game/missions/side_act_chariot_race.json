@@ -215,19 +215,6 @@
             "en": "Your wheel came off at the post. You are out of the race.",
             "hi": "खंभे पर तुम्हारा पहिया निकल गया। तुम दौड़ से बाहर हो।"
           }
-        },
-        {
-          "id": "cruel",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "whips",
-            "value": 40
-          },
-          "reason": {
-            "key": "m.side_act_chariot_race.f.cruel",
-            "en": "Vegavat stops the race: no horse is flogged like that on his road.",
-            "hi": "वेगवत दौड़ रोक देता है: उसकी सड़क पर किसी घोड़े को ऐसे नहीं पीटा जाता।"
-          }
         }
       ],
       "next": "results"

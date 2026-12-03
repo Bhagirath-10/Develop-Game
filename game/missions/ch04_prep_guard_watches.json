@@ -149,23 +149,6 @@
       ],
       "fail": [
         {
-          "id": "lost_captain",
-          "when": {
-            "type": "distance_greater",
-            "npc": "npc_s_palace_guard",
-            "meters": 80
-          },
-          "reason": {
-            "key": "m.ch04_prep_guard_watches.f.lost_captain",
-            "en": "You lost the captain in the dark."
-          },
-          "warn_first": {
-            "key": "m.ch04_prep_guard_watches.w.lost_captain",
-            "en": "Do not lose the captain."
-          },
-          "warn_seconds": 10
-        },
-        {
           "id": "spotted",
           "when": {
             "type": "flag",
@@ -251,18 +234,6 @@
             "key": "m.ch04_prep_guard_watches.f.seen_by_kanaka",
             "en": "Kanaka saw the queen's sairandhri at the guards' fire."
           }
-        },
-        {
-          "id": "left_ring",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.left_listening_ring",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_prep_guard_watches.f.left_ring",
-            "en": "You moved away and missed the words."
-          }
         }
       ],
       "next": "report"
@@ -304,29 +275,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "forgot",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "mistakes",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch04_prep_guard_watches.f.forgot",
-        "en": "You mixed up the watches. The steward cannot trust the count."
-      }
-    },
-    {
-      "id": "alarm",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch04_prep_guard_watches.f.alarm",
-        "en": "The watch is roused."
-      }
-    },
     {
       "id": "died",
       "when": {

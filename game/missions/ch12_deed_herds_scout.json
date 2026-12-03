@@ -38,7 +38,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch12_the_night_watch.done",
+        "flag": "ch12_the_spies_return.done",
         "equals": true
       }
     ],
@@ -374,11 +374,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "moonset",
-          "seconds": 600
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_way_home"
         }
@@ -393,28 +388,7 @@
             "hi": "चाँद डूबने से पहले गोशाला लौटो।"
           },
           "location": "loc_matsya_ghosha_1",
-          "radius_m": 20,
-          "time_limit_s": 600
-        }
-      ],
-      "fail": [
-        {
-          "id": "late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "moonset"
-          },
-          "reason": {
-            "key": "m.ch12_deed_herds_scout.f.late",
-            "en": "The moon is down and you are still in the hills. The report comes too late.",
-            "hi": "चाँद डूब गया और तुम अभी पहाड़ियों में हो। सूचना बहुत देर से पहुँचती है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "moonset"
+          "radius_m": 20
         }
       ],
       "next": [
@@ -524,31 +498,6 @@
   ],
   "global_fail": [
     {
-      "id": "hurt_friends",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_nila"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sahadeva"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_gopa_dhenuka"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch12_deed_herds_scout.f.hurt_friends",
-        "en": "You struck a friend in the dark.",
-        "hi": "अँधेरे में तुमने एक मित्र पर वार किया।"
-      }
-    },
-    {
       "id": "nila_dead",
       "when": {
         "type": "npc_dead",
@@ -558,19 +507,6 @@
         "key": "m.ch12_deed_herds_scout.f.nila_dead",
         "en": "Nila is dead.",
         "hi": "नीला मर गया।"
-      }
-    },
-    {
-      "id": "fought",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "trigartas_hurt",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch12_deed_herds_scout.f.fought",
-        "en": "You started a fight in their camp. A scout who fights has stopped being a scout.",
-        "hi": "तुमने उनके डेरे में लड़ाई छेड़ दी। जो भेदिया लड़ता है वह भेदिया नहीं रहता।"
       }
     },
     {

@@ -67,8 +67,7 @@
         { "do": "spawn_npc", "id": "steward", "npc": "npc_s_attendant", "model": "attendant", "location": "loc_arena_suta_benches" },
         { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_arena_gate" },
         { "do": "spawn_prop", "id": "obj_consecration_things", "model": "gold_jar_grain_garlands", "location": "loc_palace_store" },
-        { "do": "start_timer", "timer": "rites", "seconds": 240 },
-        { "do": "start_timer", "timer": "rites_fast", "seconds": 150 },
+        { "do": "start_timer", "timer": "rites_fast", "seconds": 210 },
         { "do": "play_dialogue", "conversation": "c_steward" },
         { "do": "show_hint", "text": { "key": "hint.ch02k.streets", "en": "The streets are full of people walking to the arena. Shout to clear the way, and slow down at corners.", "hi": "सड़कें रंगभूमि जाते लोगों से भरी हैं। रास्ता साफ़ करने के लिए आवाज़ लगाओ, और मोड़ों पर धीमे चलो।" } }
       ],
@@ -86,22 +85,17 @@
         {
           "id": "bring_things", "type": "deliver",
           "hud": { "key": "m.ch02k.o.bring", "en": "Bring the consecration things to the arena before the light fails.", "hi": "रोशनी ढलने से पहले अभिषेक का सामान रंगभूमि पहुँचाओ।" },
-          "target": "item_consecration_things", "location": "loc_arena", "radius_m": 15, "time_limit_s": 240
+          "target": "item_consecration_things", "location": "loc_arena", "radius_m": 15
         }
       ],
       "fail": [
-        {
-          "id": "too_late",
-          "when": { "type": "timer_expired", "timer": "rites" },
-          "reason": { "key": "m.ch02k.f.late", "en": "The light failed. The rite could not be done today.", "hi": "रोशनी ढल गई। आज अभिषेक नहीं हो सका।" }
-        },
         {
           "id": "ran_down",
           "when": { "type": "npc_dead", "npc": "npc_a_townsman" },
           "reason": { "key": "m.ch02k.f.randown", "en": "You ran down a man in the street.", "hi": "तुमने सड़क पर एक आदमी को कुचल दिया।" }
         }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "rites" }, { "do": "stop_timer", "timer": "rites_fast" }, { "do": "take_item", "item": "item_consecration_things" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "rites_fast" }, { "do": "take_item", "item": "item_consecration_things" } ],
       "next": "consecration"
     },
     {
@@ -190,11 +184,6 @@
   ],
 
   "global_fail": [
-    {
-      "id": "chariot_broken",
-      "when": { "type": "entity_destroyed", "entity": "obj_bhanu_chariot" },
-      "reason": { "key": "m.ch02k.f.chariot", "en": "You broke the chariot.", "hi": "तुमने रथ तोड़ दिया।" }
-    },
     {
       "id": "hurt_people",
       "when": {

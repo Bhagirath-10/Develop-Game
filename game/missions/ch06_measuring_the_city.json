@@ -226,33 +226,6 @@
         }
       ],
       "complete_when": "any",
-      "fail": [
-        {
-          "id": "carts_looted",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_settler_carts"
-          },
-          "reason": {
-            "key": "m.ch06_measuring_the_city.f.carts_looted",
-            "en": "The robbers took the settlers' carts.",
-            "hi": "लुटेरे बसने वालों की गाड़ियाँ ले गए।"
-          }
-        },
-        {
-          "id": "settler_killed",
-          "when": {
-            "type": "flag",
-            "flag": "ch06.settler_killed",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch06_measuring_the_city.f.settler_killed",
-            "en": "A settler died at the ford.",
-            "hi": "घाट पर एक बसने वाला मारा गया।"
-          }
-        }
-      ],
       "next": "arrive"
     },
     {
@@ -334,28 +307,7 @@
     {
       "id": "walk_the_cord",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_measuring_cord"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_wall_pegs",
-          "model": "boundary_peg_set_8",
-          "location": "loc_indraprastha"
-        },
-        {
-          "do": "start_timer",
-          "timer": "pegs",
-          "seconds": 300
-        },
-        {
-          "do": "start_timer",
-          "timer": "pegs_fast",
-          "seconds": 180
-        }
-      ],
+      "on_enter": [ { "do": "give_item", "item": "item_measuring_cord" }, { "do": "spawn_prop", "id": "obj_wall_pegs", "model": "boundary_peg_set_8", "location": "loc_indraprastha" }, { "do": "start_timer", "timer": "pegs_fast", "seconds": 255 } ],
       "objectives": [
         {
           "id": "pegs",
@@ -368,32 +320,13 @@
           "target": "obj_wall_pegs",
           "count": 8,
           "location": "loc_indraprastha",
-          "time_limit_s": 300,
           "params": {
             "cord_item": "item_measuring_cord",
             "keep_cord_straight": true
           }
         }
       ],
-      "fail": [
-        {
-          "id": "pegs_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "pegs"
-          },
-          "reason": {
-            "key": "m.ch06_measuring_the_city.f.pegs_late",
-            "en": "The sun went down on a city with no walls marked.",
-            "hi": "सूरज ढल गया और नगर की दीवारें चिह्नित नहीं हुईं।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "pegs"
-        },
         {
           "do": "stop_timer",
           "timer": "pegs_fast"
@@ -559,19 +492,6 @@
         "key": "m.ch06_measuring_the_city.f.hurt_people",
         "en": "You struck the people you came to build with.",
         "hi": "तुमने उन्हीं पर हाथ उठाया जिनके साथ बनाने आए थे।"
-      }
-    },
-    {
-      "id": "nishada_killed",
-      "when": {
-        "type": "flag",
-        "flag": "ch06.nishada_killed",
-        "equals": true
-      },
-      "reason": {
-        "key": "m.ch06_measuring_the_city.f.nishada_killed",
-        "en": "A Nishada lies dead at the forest edge. There will be no peace on this border now.",
-        "hi": "वन के किनारे एक निषाद मरा पड़ा है। अब इस सीमा पर शांति नहीं होगी।"
       }
     },
     {
@@ -914,6 +834,17 @@
             }
           ],
           "then": "c_quarrel_drive"
+        },
+        {
+          "id": "walk_together",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.choice.walk_together",
+            "en": "Walk the stream with me, both of you, and set the boundary stones with your own hands. Then nobody can say Vishvaka moved them.",
+            "hi": "तुम दोनों मेरे साथ धारा के किनारे चलो, और सीमा के पत्थर अपने हाथों से रखो। फिर कोई नहीं कह सकेगा कि विश्वक ने उन्हें खिसकाया।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "add_dharma", "amount": 6 }, { "do": "add_standing", "org": "forest", "amount": 2 }, { "do": "set_flag", "flag": "ch06.kept_boundary", "value": true }, { "do": "set_flag", "flag": "ch06.walked_line", "value": true } ],
+          "then": "c_quarrel_boundary"
         }
       ]
     },

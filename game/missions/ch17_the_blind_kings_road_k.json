@@ -369,7 +369,7 @@
         {
           "do": "start_timer",
           "timer": "haul",
-          "seconds": 300
+          "seconds": 420
         }
       ],
       "objectives": [
@@ -557,34 +557,15 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_p_vasanti"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_townsman" }
         ]
       },
       "reason": {
         "key": "m.ch17_the_blind_kings_road_k.f.hurt_lords",
         "en": "You raised your spear at the meeting of two families in mourning.",
         "hi": "तुमने शोक में डूबे दो परिवारों के मिलन पर भाला उठाया।"
-      }
-    },
-    {
-      "id": "hurt_widow",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_widow"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_townsman"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch17_the_blind_kings_road_k.f.hurt_widow",
-        "en": "You struck a mourner.",
-        "hi": "तुमने एक शोक करने वाले पर प्रहार किया।"
       }
     },
     {

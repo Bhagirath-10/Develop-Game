@@ -393,18 +393,6 @@
             "en": "The herdsman saw you and shouted for the watch. Now you are the cattle thief.",
             "hi": "चरवाहे ने तुम्हें देख लिया और पहरे को पुकारा। अब गाय-चोर तुम हो।"
           }
-        },
-        {
-          "id": "hurt_watch",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_gopa"
-          },
-          "reason": {
-            "key": "m.side_w_gambler.f.hurt_watch",
-            "en": "You struck a herdsman doing his duty.",
-            "hi": "तुमने अपना काम करते चरवाहे को मारा।"
-          }
         }
       ],
       "on_exit": [
@@ -469,21 +457,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "lost_cows",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "cows_lost",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.side_w_gambler.f.lost_cows",
-            "en": "The cows scattered into the fields. Kitava sits down in the road and laughs like a madman.",
-            "hi": "गायें खेतों में बिखर गईं। कितव सड़क पर बैठकर पागलों की तरह हँसता है।"
-          }
-        }
-      ],
       "next": "the_wife"
     },
     {
@@ -544,24 +517,6 @@
         "en": "You raised your hand to settle a dice debt. The keeper of the dice sends for the king's men.",
         "hi": "तुमने पासे का कर्ज़ चुकाने को हाथ उठाया। पासों का रक्षक राजा के सिपाहियों को बुलाता है।"
       }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.side_w_gambler.f.wanted",
-        "en": "The king's men are looking for you.",
-        "hi": "राजा के सिपाही तुम्हें ढूँढ रहे हैं।"
-      },
-      "warn_first": {
-        "key": "m.side_w_gambler.w.wanted",
-        "en": "Lose the king's men.",
-        "hi": "राजा के सिपाहियों से पीछा छुड़ाओ।"
-      },
-      "warn_seconds": 40
     }
   ],
   "dialogue": [

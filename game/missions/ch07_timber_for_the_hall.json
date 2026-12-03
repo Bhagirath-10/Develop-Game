@@ -63,7 +63,7 @@
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_stone_blocks", "model": "dressed_stone_block_x6", "location": "loc_ridge_quarry_camp" },
         { "do": "spawn_prop", "id": "obj_stone_cart", "model": "ox_cart_heavy", "location": "loc_ridge_quarry_camp" },
-        { "do": "start_timer", "timer": "load_fast", "seconds": 120 },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 170 },
         { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "Lift with your legs. Heavy loads drain strength (bala); rest a moment when the bar is low.", "hi": "पैरों के ज़ोर से उठाओ। भारी बोझ से बल घटता है; पट्टी कम हो तो पल भर रुको।" } }
       ],
       "objectives": [
@@ -81,10 +81,6 @@
       ],
       "objectives": [
         { "id": "bring_cart", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down the ridge to the hall site.", "hi": "बैलगाड़ी को पहाड़ी से उतारकर सभा-स्थल तक ले चलो।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "vehicle": "ox_cart", "count_jolts_in": "cracked_stones" } }
-      ],
-      "fail": [
-        { "id": "cart_lost", "when": { "type": "entity_destroyed", "entity": "obj_stone_cart" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.cart_lost", "en": "The cart ran away down the ridge and broke apart.", "hi": "गाड़ी ढलान पर बेकाबू होकर टूट गई।" } },
-        { "id": "stones_broken", "when": { "type": "counter_at_least", "counter": "cracked_stones", "value": 3 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.stones_broken", "en": "Half the stones are cracked. The builder will not set cracked stone in a king's hall.", "hi": "आधे पत्थर चटक गए। राजा की सभा में चटका पत्थर नहीं लगेगा।" } }
       ],
       "next": "the_beam"
     },
@@ -120,9 +116,6 @@
         { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Take a pole of the litter and carry the mace to Bhima with three porters. Keep in step.", "hi": "डोली का एक डंडा थामो और तीन कहारों के साथ गदा भीम तक ले चलो। कदम मिलाकर चलो।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "count_misses_in": "missteps" } },
         { "id": "watch_mace", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_mace", "en": "Maya's gifts.", "hi": "मय के उपहार।" }, "show_blip": false, "params": { "conversation": "c_gifts" } }
       ],
-      "fail": [
-        { "id": "mace_dropped", "when": { "type": "counter_at_least", "counter": "missteps", "value": 4 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.mace_dropped", "en": "The litter tipped and the mace fell in the dust before the prince.", "hi": "डोली झुक गई और गदा राजकुमार के सामने धूल में गिर पड़ी।" } }
-      ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_gifts" } ],
       "next": "the_merchant"
     },
@@ -141,7 +134,6 @@
   ],
 
   "global_fail": [
-    { "id": "hurt_princes", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_bhima" }, { "type": "npc_hurt_by_player", "npc": "npc_arjuna" }, { "type": "npc_hurt_by_player", "npc": "npc_maya" }, { "type": "npc_hurt_by_player", "npc": "npc_o_vishvaka" } ] }, "reason": { "key": "m.ch07_timber_for_the_hall.f.hurt", "en": "You raised your hand on the building site. The builders throw you out.", "hi": "तुमने निर्माण-स्थल पर हाथ उठाया। कारीगरों ने तुम्हें निकाल दिया।" } },
     { "id": "left_site", "when": { "type": "distance_greater", "location": "loc_indraprastha", "meters": 2500 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.left", "en": "You left the work.", "hi": "तुम काम छोड़कर चले गए।" }, "warn_first": { "key": "m.ch07_timber_for_the_hall.w.left", "en": "Go back to Indraprastha.", "hi": "इंद्रप्रस्थ लौटो।" }, "warn_seconds": 15 },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],

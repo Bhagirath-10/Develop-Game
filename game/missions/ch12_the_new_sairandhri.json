@@ -369,19 +369,6 @@
             "en": "Kanaka saw you following and turned back into the city. Now he is curious.",
             "hi": "कनक ने तुम्हें पीछा करते देख लिया और नगर में लौट गया। अब उसे जिज्ञासा है।"
           }
-        },
-        {
-          "id": "kanaka_stays",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.v_kanaka_stays",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_the_new_sairandhri.f.kanaka_stays",
-            "en": "Kanaka laughs at your story and takes a room in the city for the month.",
-            "hi": "कनक तुम्हारी कहानी पर हँसता है और महीने भर के लिए नगर में कमरा ले लेता है।"
-          }
         }
       ],
       "next": "night"
@@ -459,19 +446,6 @@
         "key": "m.ch12_the_new_sairandhri.f.violence",
         "en": "A sairandhri who strikes someone is thrown out of the palace on the same day.",
         "hi": "जो सैरंध्री किसी पर हाथ उठाए, उसे उसी दिन महल से निकाल दिया जाता है।"
-      }
-    },
-    {
-      "id": "reveal",
-      "when": {
-        "type": "flag",
-        "flag": "ch12.secret_told",
-        "equals": true
-      },
-      "reason": {
-        "key": "m.ch12_the_new_sairandhri.f.reveal",
-        "en": "You said a name aloud. In the thirteenth year a name is enough to send five men back to the forest.",
-        "hi": "तुमने एक नाम ज़ोर से ले लिया। तेरहवें वर्ष में एक नाम पाँच लोगों को फिर वन भेजने के लिए काफ़ी है।"
       }
     },
     {

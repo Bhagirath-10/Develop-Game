@@ -96,7 +96,6 @@
   ],
 
   "global_fail": [
-    { "id": "hurt_town", "when": { "type": "kings_men_at_least", "value": 2 }, "reason": { "key": "m.ch07_prep_snataka_garb.f.alarm", "en": "The king's men of Magadha are after you. No snataka will pass the gate now.", "hi": "मगध के राजपुरुष तुम्हारे पीछे हैं। अब कोई स्नातक द्वार से नहीं निकलेगा।" } },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 

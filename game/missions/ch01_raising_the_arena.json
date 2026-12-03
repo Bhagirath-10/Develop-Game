@@ -66,14 +66,13 @@
         { "do": "set_npc_task", "id": "workers", "task": "work" },
         { "do": "spawn_prop", "id": "obj_arena_stones", "model": "field_stone_group_12", "location": "loc_arena" },
         { "do": "spawn_prop", "id": "obj_thorn_bushes", "model": "thorn_bush_group_4", "location": "loc_arena" },
-        { "do": "start_timer", "timer": "clearing", "seconds": 240 },
         { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Carry the stones to the heap at the edge. Big stones are slow; small ones you can carry two at a time.", "hi": "पत्थर किनारे के ढेर तक ले जाओ। बड़े पत्थर धीमे चलते हैं; छोटे दो-दो उठा सकते हो।" } }
       ],
       "objectives": [
         {
           "id": "carry_stones", "type": "collect",
           "hud": { "key": "m.ch01a.o.stones", "en": "Clear the stones from the arena ground (12).", "hi": "रंगभूमि की ज़मीन से पत्थर हटाओ (12)।" },
-          "target": "obj_arena_stones", "count": 12, "time_limit_s": 240
+          "target": "obj_arena_stones", "count": 12
         },
         {
           "id": "pull_thorns", "type": "collect", "optional": true,
@@ -81,14 +80,6 @@
           "target": "obj_thorn_bushes", "count": 4
         }
       ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": { "type": "timer_expired", "timer": "clearing" },
-          "reason": { "key": "m.ch01a.f.slow", "en": "The teacher came to measure and found the ground still full of stones.", "hi": "गुरुजी नापने आए और ज़मीन अब भी पत्थरों से भरी मिली।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "clearing" } ],
       "next": "measure"
     },
     {
@@ -105,13 +96,6 @@
           "hud": { "key": "m.ch01a.o.cord", "en": "Hold the end of the measuring cord and follow the teacher around the ground.", "hi": "नापने की डोरी का सिरा थामो और गुरु के पीछे मैदान का चक्कर लगाओ।" },
           "target": "npc_drona", "location": "loc_arena_boundary", "radius_m": 6,
           "params": { "keep_between_m": [8, 14], "slack_counter": "slack" }
-        }
-      ],
-      "fail": [
-        {
-          "id": "cord_dropped",
-          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_measuring_cord" } ] },
-          "reason": { "key": "m.ch01a.f.cord", "en": "You let go of the cord. The measure must start again.", "hi": "तुमने डोरी छोड़ दी। नाप फिर से शुरू करनी होगी।" }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_measuring_cord" } ],
@@ -140,7 +124,7 @@
           "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 80 },
           "reason": { "key": "m.ch01a.f.rite", "en": "You walked off in the middle of the offering.", "hi": "तुम आहुति के बीच में ही चले गए।" },
           "warn_first": { "key": "m.ch01a.w.rite", "en": "Go back and stand with the workers.", "hi": "लौटकर मज़दूरों के साथ खड़े हो।" },
-          "warn_seconds": 8
+          "warn_seconds": 10
         }
       ],
       "on_exit": [ { "do": "set_npc_task", "id": "workers", "task": "work" } ],
@@ -165,13 +149,6 @@
           "target": "item_timber_load", "location": "loc_arena", "radius_m": 15, "params": { "vehicle": "obj_timber_cart" }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_broke",
-          "when": { "type": "entity_destroyed", "entity": "obj_timber_cart" },
-          "reason": { "key": "m.ch01a.f.cart", "en": "The cart overturned and the axle broke.", "hi": "गाड़ी पलट गई और धुरी टूट गई।" }
-        }
-      ],
       "on_exit": [
         { "do": "take_item", "item": "item_timber_load" },
         { "do": "add_counter", "counter": "loads", "amount": 1 }
@@ -193,7 +170,7 @@
         {
           "id": "grab_ropes", "type": "collect",
           "hud": { "key": "m.ch01a.o.ropes", "en": "The great post of the ladies' pavilion is slipping. Grab a guy rope.", "hi": "स्त्रियों के मंडप का बड़ा खंभा फिसल रहा है। एक रस्सी पकड़ो।" },
-          "target": "obj_pole_rope", "count": 1, "time_limit_s": 10
+          "target": "obj_pole_rope", "count": 1
         },
         {
           "id": "hold_post", "type": "defend",
@@ -234,7 +211,7 @@
         {
           "id": "find_vidura", "type": "talk_to",
           "hud": { "key": "m.ch01a.o.vidura", "en": "Run to the arena gate and bring Vidura.", "hi": "रंगभूमि के द्वार तक दौड़ो और विदुर को बुला लाओ।" },
-          "target": "npc_vidura", "location": "loc_arena_gate", "radius_m": 4, "time_limit_s": 60
+          "target": "npc_vidura", "location": "loc_arena_gate", "radius_m": 4
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_vidura" } ],
@@ -298,15 +275,11 @@
           { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
           { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" },
           { "type": "npc_hurt_by_player", "npc": "npc_s_takshan" },
-          { "type": "npc_hurt_by_player", "npc": "npc_o_gauri" }
+          { "type": "npc_hurt_by_player", "npc": "npc_o_gauri" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_kaurava_retainer" }
         ]
       },
       "reason": { "key": "m.ch01a.f.hurt", "en": "You struck someone at the works. You are sent away.", "hi": "तुमने काम पर किसी को मारा। तुम्हें निकाल दिया गया।" }
-    },
-    {
-      "id": "fight_retainer",
-      "when": { "type": "npc_hurt_by_player", "npc": "npc_x_kaurava_retainer" },
-      "reason": { "key": "m.ch01a.f.retainer", "en": "You struck a prince's man. The guards drag you to the court.", "hi": "तुमने राजकुमार के आदमी को मारा। पहरेदार तुम्हें घसीटकर सभा में ले गए।" }
     },
     {
       "id": "died",

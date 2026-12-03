@@ -334,19 +334,6 @@
       ],
       "fail": [
         {
-          "id": "trampled",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "own_trampled",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch16_shalya_takes_the_reins.f.trampled",
-            "en": "Your chariot ran down your own fleeing men.",
-            "hi": "तुम्हारे रथ ने अपने ही भागते सैनिकों को कुचल दिया।"
-          }
-        },
-        {
           "id": "bolted",
           "when": {
             "type": "distance_greater",
@@ -357,7 +344,9 @@
             "key": "m.ch16_shalya_takes_the_reins.f.bolted",
             "en": "The horses bolted with the crowd and you lost Karna.",
             "hi": "घोड़े भीड़ के साथ भाग गए और तुमने कर्ण को खो दिया।"
-          }
+          },
+          "warn_first": { "key": "m.ch16_shalya_takes_the_reins.w.bolted", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_seconds": 10
         }
       ],
       "next": "vrishasena"
@@ -438,21 +427,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "rough",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "hard_bumps",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch16_shalya_takes_the_reins.f.rough",
-            "en": "You drove too fast with the dead prince on your chariot.",
-            "hi": "मृत राजकुमार को रथ पर लिए तुमने बहुत तेज़ चलाया।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -510,55 +484,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_own",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_shalya"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vrishasena"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch16_shalya_takes_the_reins.f.hurt_own",
-        "en": "You struck your own side.",
-        "hi": "तुमने अपने ही पक्ष पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_bhima",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_bhima"
-      },
-      "reason": {
-        "key": "m.ch16_shalya_takes_the_reins.f.hurt_bhima",
-        "en": "A driver does not attack Bhima. That is not your part in this story.",
-        "hi": "सारथी भीम पर आक्रमण नहीं करता। इस कथा में यह तुम्हारा भाग नहीं।"
-      }
-    },
-    {
-      "id": "wrecked",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "obj_reserve_chariot"
-      },
-      "reason": {
-        "key": "m.ch16_shalya_takes_the_reins.f.wrecked",
-        "en": "The reserve chariot is wrecked.",
-        "hi": "सुरक्षित रथ नष्ट हो गया।"
-      }
-    },
     {
       "id": "died",
       "when": {

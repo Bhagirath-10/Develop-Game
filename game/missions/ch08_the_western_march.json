@@ -64,17 +64,12 @@
       "on_enter": [
         { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.ride", "en": "There are no stirrups. Grip with your knees, sit back on the slopes, and let the horse pick its own way through the grass.", "hi": "रकाब नहीं हैं। घुटनों से पकड़ो, ढलानों पर पीछे झुककर बैठो, और घोड़े को घास में अपना रास्ता स्वयं चुनने दो।" } },
         { "do": "set_npc_task", "id": "nakula", "task": "walk_to" },
-        { "do": "start_timer", "timer": "ride", "seconds": 300 },
         { "do": "play_dialogue", "conversation": "c_ride" }
       ],
       "objectives": [
         { "id": "mount", "type": "go_to", "hud": { "key": "m.ch08_the_western_march.o.mount", "en": "Mount the bay horse Nakula has chosen for you.", "hi": "नकुल का तुम्हारे लिए चुना कुमैत घोड़ा सँभालो।" }, "target": "obj_your_horse", "location": "loc_kshetra_grama", "radius_m": 3 },
         { "id": "follow_nakula", "type": "follow", "hud": { "key": "m.ch08_the_western_march.o.follow", "en": "Ride with Nakula's horsemen west across Kurukshetra to the Sarasvati.", "hi": "नकुल के घुड़सवारों के साथ कुरुक्षेत्र पार कर पश्चिम में सरस्वती तक चलो।" }, "target": "npc_nakula", "location": "loc_sarasvati_tirtha_1", "radius_m": 30, "params": { "mount": "horse_riding", "keep_within_m": 60, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"] } }
       ],
-      "fail": [
-        { "id": "too_slow", "when": { "type": "timer_expired", "timer": "ride" }, "reason": { "key": "m.ch08_the_western_march.f.slow", "en": "Nakula's horsemen reached the river without you.", "hi": "नकुल के घुड़सवार तुम्हारे बिना नदी तक पहुँच गए।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "ride" } ],
       "next": "abhira_camp"
     },
     {
@@ -102,13 +97,12 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x6", "location": "loc_sarasvati_tirtha_1" },
-        { "do": "set_npc_task", "id": "kshema", "task": "work" },
-        { "do": "start_timer", "timer": "haul", "seconds": 240 }
+        { "do": "set_npc_task", "id": "kshema", "task": "work" }
       ],
       "objectives": [
         { "id": "haul", "type": "collect", "hud": { "key": "m.ch08_the_western_march.o.haul", "en": "Carry river water to the herds while Kshema's men dig out the well (6 jars).", "hi": "जब तक क्षेम के आदमी कुआँ साफ़ करते हैं, झुंडों के लिए नदी से पानी लाओ (6 घड़े)।" }, "target": "obj_water_jars", "count": 6, "params": { "carry_to": "loc_abhira_ghosha", "walk_only": true, "spill_on_run": true, "count_spills_in": "jars_spilled" } }
       ],
-      "on_exit": [ { "do": "stop_timer", "timer": "haul" }, { "do": "add_skill_xp", "skill": "bala", "amount": 20 } ],
+      "on_exit": [ { "do": "add_skill_xp", "skill": "bala", "amount": 20 } ],
       "next": "dust_storm"
     },
     {
@@ -119,16 +113,12 @@
         { "do": "set_weather", "value": "dust_storm" },
         { "do": "spawn_prop", "id": "obj_scattered_calves", "model": "calf_scattered_x5", "location": "loc_abhira_ghosha" },
         { "do": "spawn_npc", "id": "herd_boy", "npc": "npc_a_abhira", "model": "abhira_boy", "location": "loc_abhira_ghosha" },
-        { "do": "start_timer", "timer": "storm", "seconds": 210 },
         { "do": "play_dialogue", "conversation": "c_storm" }
       ],
       "objectives": [
         { "id": "find_calves", "type": "collect", "hud": { "key": "m.ch08_the_western_march.o.calves", "en": "The storm has scattered the calves into the dunes. Find them by their bleating and lead them back on the rope (5).", "hi": "आँधी ने बछड़ों को टीलों में बिखेर दिया है। उनकी पुकार से उन्हें खोजो और रस्सी से वापस लाओ (5)।" }, "target": "obj_scattered_calves", "count": 5, "params": { "lead_by_rope": "item_rope", "deliver_to": "loc_abhira_ghosha", "sound_cue": "calf_bleat", "visibility_m": 15 } }
       ],
-      "fail": [
-        { "id": "storm_won", "when": { "type": "timer_expired", "timer": "storm" }, "reason": { "key": "m.ch08_the_western_march.f.storm", "en": "Night fell in the storm and the calves were lost in the sand.", "hi": "आँधी में रात हो गई और बछड़े रेत में खो गए।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "storm" }, { "do": "set_weather", "value": "clear" } ],
+      "on_exit": [ { "do": "set_weather", "value": "clear" } ],
       "next": "abhira_tribute"
     },
     {
@@ -180,9 +170,6 @@
       "objectives": [
         { "id": "hold_gate", "type": "defend", "hud": { "key": "m.ch08_the_western_march.o.hold", "en": "Hold the open gate until Nakula's horsemen are through.", "hi": "जब तक नकुल के घुड़सवार भीतर न आ जाएँ, खुला द्वार थामे रहो।" }, "target": "obj_side_gate", "time_limit_s": 90, "params": { "enemy_waves": 2 } }
       ],
-      "fail": [
-        { "id": "gate_shut", "when": { "type": "entity_destroyed", "entity": "obj_side_gate" }, "reason": { "key": "m.ch08_the_western_march.f.gate", "en": "The Trigartas forced the gate shut.", "hi": "त्रिगर्तों ने ज़ोर लगाकर द्वार बंद कर दिया।" } }
-      ],
       "next": "the_young_trigarta"
     },
     {
@@ -214,17 +201,12 @@
         { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost" } },
         { "id": "report_bhadra", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kshetra_grama", "radius_m": 4 }
       ],
-      "fail": [
-        { "id": "herd_lost", "when": { "type": "counter_at_least", "counter": "ponies_lost", "value": 4 }, "reason": { "key": "m.ch08_the_western_march.f.herd", "en": "Half the ponies ran back into the hills.", "hi": "आधे टट्टू भागकर पहाड़ियों में लौट गए।" } }
-      ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
       "next": "pass"
     }
   ],
 
   "global_fail": [
-    { "id": "hurt_own", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_nakula" }, { "type": "npc_hurt_by_player", "npc": "npc_o_bhadra" }, { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" } ] }, "reason": { "key": "m.ch08_the_western_march.f.own", "en": "You struck one of your own.", "hi": "तुमने अपने ही किसी पर वार किया।" } },
-    { "id": "hurt_herders", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder" }, { "type": "npc_hurt_by_player", "npc": "npc_a_abhira" } ] }, "reason": { "key": "m.ch08_the_western_march.f.herders", "en": "You struck a herder who had not raised a hand against the king.", "hi": "तुमने ऐसे चरवाहे पर वार किया जिसने राजा के विरुद्ध हाथ नहीं उठाया था।" } },
     { "id": "left_column", "when": { "type": "distance_greater", "location": "loc_kshetra_grama", "meters": 9000 }, "reason": { "key": "m.ch08_the_western_march.f.left", "en": "You left the western march.", "hi": "तुमने पश्चिमी कूच छोड़ दिया।" }, "warn_first": { "key": "m.ch08_the_western_march.w.left", "en": "Go back to the march.", "hi": "कूच में लौटो।" }, "warn_seconds": 20 },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],

@@ -78,7 +78,6 @@
         {"do": "spawn_npc", "id": "obj_city_crowd", "npc": "npc_a_townsman", "model": "crowd_city", "location": "loc_hastinapura_palace_gate"},
         {"do": "set_npc_task", "id": "obj_city_crowd", "task": "walk_to"},
         {"do": "play_dialogue", "conversation": "c_stakes"},
-        {"do": "start_timer", "timer": "crowd", "seconds": 120},
         {
           "do": "show_hint",
           "text": {
@@ -100,27 +99,6 @@
           "params": {"breach_counter": "breaches", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
         }
       ],
-      "fail": [
-        {
-          "id": "breached",
-          "when": {"type": "counter_at_least", "counter": "breaches", "value": 5},
-          "reason": {
-            "key": "m.ch10_the_doorkeeper.f.breached",
-            "en": "The crowd poured into the hall. The king has you thrown out.",
-            "hi": "भीड़ सभा में घुस आई। राजा तुम्हें बाहर फिंकवा देते हैं।"
-          }
-        },
-        {
-          "id": "cruel",
-          "when": {"type": "counter_at_least", "counter": "townsfolk_hurt", "value": 3},
-          "reason": {
-            "key": "m.ch10_the_doorkeeper.f.cruel",
-            "en": "You beat the townsfolk bloody at the king's door.",
-            "hi": "तुमने राजा के द्वार पर नगरवासियों को लहूलुहान कर दिया।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "crowd"}],
       "next": "the_brothers"
     },
     {

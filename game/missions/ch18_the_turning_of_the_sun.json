@@ -467,42 +467,17 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_gandhari"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_townsman" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_road_widow" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_pilgrim" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_ascetic" }
         ]
       },
       "reason": {
         "key": "m.ch18_the_turning_of_the_sun.f.hurt_lords",
         "en": "You struck one of the royal family.",
         "hi": "तुमने राजपरिवार के किसी व्यक्ति पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_crowd",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_townsman"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_road_widow"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_pilgrim"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_ascetic"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch18_the_turning_of_the_sun.f.hurt_crowd",
-        "en": "A guard of the new king struck a citizen.",
-        "hi": "नए राजा के एक पहरेदार ने एक नागरिक पर प्रहार किया।"
       }
     },
     {

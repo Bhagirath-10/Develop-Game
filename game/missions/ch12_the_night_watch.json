@@ -164,11 +164,6 @@
           "npc": "npc_draupadi",
           "model": "attendant",
           "location": "loc_dance_hall"
-        },
-        {
-          "do": "start_timer",
-          "timer": "noise",
-          "seconds": 60
         }
       ],
       "objectives": [
@@ -182,7 +177,6 @@
           },
           "location": "loc_dance_hall",
           "radius_m": 6,
-          "time_limit_s": 60,
           "params": {
             "late_after_s": 30,
             "late_flag": "ch12.slow_to_hall"
@@ -202,25 +196,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "noise"
-          },
-          "reason": {
-            "key": "m.ch12_the_night_watch.f.slow",
-            "en": "By the time you get there the whole palace is awake and the chamberlain asks where the watch was.",
-            "hi": "तुम्हारे पहुँचने तक पूरा महल जाग चुका है और कंचुकी पूछते हैं पहरा कहाँ था।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "noise"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_body"
@@ -341,13 +317,6 @@
     },
     {
       "id": "wake_cook",
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "kitchen",
-          "seconds": 40
-        }
-      ],
       "objectives": [
         {
           "id": "kitchen",
@@ -358,8 +327,7 @@
             "hi": "रसोई के आँगन तक दौड़ो और बड़े रसोइए को जगाओ। वह महल का सबसे बलवान आदमी है।"
           },
           "location": "loc_virata_kitchen",
-          "radius_m": 8,
-          "time_limit_s": 40
+          "radius_m": 8
         },
         {
           "id": "empty_bed",
@@ -376,10 +344,6 @@
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "kitchen"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_wake"
@@ -692,19 +656,6 @@
         "key": "m.ch12_the_night_watch.f.hurt_her",
         "en": "You struck the wrong person in the dark.",
         "hi": "अँधेरे में तुमने ग़लत आदमी पर वार कर दिया।"
-      }
-    },
-    {
-      "id": "killed_kinsman",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "kinsmen_killed",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch12_the_night_watch.f.killed_kinsman",
-        "en": "You killed one of Kichaka's kinsmen inside the palace. You are taken for the murderer.",
-        "hi": "तुमने महल के भीतर कीचक के एक संबंधी को मार डाला। तुम्हें हत्यारा समझ लिया जाता है।"
       }
     },
     {

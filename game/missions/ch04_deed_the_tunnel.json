@@ -21,7 +21,8 @@
     "stealth",
     "escort",
     "the_tunnel",
-    "house_of_lac"
+    "house_of_lac",
+    "complication"
   ],
   "giver": {
     "npc": "npc_khanaka",
@@ -282,11 +283,6 @@
         {
           "do": "play_dialogue",
           "conversation": "c_dig"
-        },
-        {
-          "do": "start_timer",
-          "timer": "earth",
-          "seconds": 240
         }
       ],
       "objectives": [
@@ -302,7 +298,6 @@
           "count": 8,
           "location": "loc_earth_ditch",
           "radius_m": 4,
-          "time_limit_s": 240,
           "params": {
             "watchers": [
               "purochana_men"
@@ -323,23 +318,6 @@
             "key": "m.ch04_deed_the_tunnel.f.earth_seen",
             "en": "Purochana's man saw fresh earth in the ditch."
           }
-        },
-        {
-          "id": "earth_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "earth"
-          },
-          "reason": {
-            "key": "m.ch04_deed_the_tunnel.f.earth_slow",
-            "en": "The feast is starting and the earth is still in the house."
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "earth"
         }
       ],
       "next": "feast"
@@ -382,20 +360,6 @@
           "target": "item_shuttered_lamp",
           "location": "loc_reed_bed_hindon",
           "radius_m": 3
-        }
-      ],
-      "fail": [
-        {
-          "id": "boat_seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.boat_seen",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_deed_the_tunnel.f.boat_seen",
-            "en": "Purochana's river watch found the boat."
-          }
         }
       ],
       "next": "feast"
@@ -683,32 +647,8 @@
             "watchers": [
               "river_watch"
             ],
-            "noise_meter": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "family_seen_river",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.family_seen",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_deed_the_tunnel.f.family_seen_river",
-            "en": "The river watch saw the boat full of people. The whole plan is undone."
-          }
-        },
-        {
-          "id": "boat_lost",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_vidura_boat"
-          },
-          "reason": {
-            "key": "m.ch04_deed_the_tunnel.f.boat_lost",
-            "en": "The boat is holed."
+            "noise_meter": true,
+            "seen_flag": "ch04.family_seen"
           }
         }
       ],
@@ -753,7 +693,7 @@
         {
           "do": "start_timer",
           "timer": "dawn",
-          "seconds": 180
+          "seconds": 255
         },
         {
           "do": "spawn_prop",
@@ -776,8 +716,7 @@
             "hi": "भोर से पहले दूसरे रास्ते से जलते घर तक लौटो।"
           },
           "location": "loc_lac_house",
-          "radius_m": 30,
-          "time_limit_s": 180
+          "radius_m": 30
         },
         {
           "id": "carry_water",
@@ -791,66 +730,10 @@
           "count": 3
         }
       ],
-      "fail": [
-        {
-          "id": "missing",
-          "when": {
-            "type": "timer_expired",
-            "timer": "dawn"
-          },
-          "reason": {
-            "key": "m.ch04_deed_the_tunnel.f.missing",
-            "en": "At dawn the escort counts its men, and you are missing."
-          }
-        }
-      ],
       "next": "pass"
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_family",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_khanaka"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_vidura_boatman"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch04_deed_the_tunnel.f.hurt_family",
-        "en": "You struck one of the people you came to save."
-      }
-    },
-    {
-      "id": "alarm",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch04_deed_the_tunnel.f.alarm",
-        "en": "The whole town is hunting a guard who ran in the night."
-      }
-    },
     {
       "id": "died",
       "when": {
@@ -1338,6 +1221,7 @@
     {
       "kind": "design",
       "note": "The Sainik and Vasanti in the escape, the approaches, the crew and the shares, the lamp signal, and the Sainik going back to be seen at the fire are our own invention. Vasanti leaves the house before the fire with the other attendants. The player never sets the fire: it is Bhima's act in the epic."
-    }
+    },
+    { "kind": "design", "note": "Planned complication (doc 16 M11): stage feast. At the feast the guard captain stands at the inner door; Vasanti must draw him away before the family can reach the tunnel. On the river approach the river watch is out as well." }
   ]
 }

@@ -150,7 +150,9 @@
             "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
             "en": "You walked in on a private farewell. Karna sends you back to the camp.",
             "hi": "तुम एक निजी विदा के बीच में चले गए। कर्ण तुम्हें शिविर लौटा देते हैं।"
-          }
+          },
+          "warn_first": { "key": "m.ch15_karna_takes_the_field.w.blessing_disturbed", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
         }
       ],
       "next": "blessing"
@@ -190,7 +192,9 @@
             "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
             "en": "You walked in on a private farewell. Karna sends you back to the camp.",
             "hi": "तुम एक निजी विदा के बीच में चले गए। कर्ण तुम्हें शिविर लौटा देते हैं।"
-          }
+          },
+          "warn_first": { "key": "m.ch15_karna_takes_the_field.w.blessing_disturbed", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
         }
       ],
       "next": "council"
@@ -357,18 +361,6 @@
             "hi": "कर्ण के रथ के पास पहुँचो!"
           },
           "warn_seconds": 25
-        },
-        {
-          "id": "wrecked",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_reserve_chariot"
-          },
-          "reason": {
-            "key": "m.ch15_karna_takes_the_field.f.wrecked",
-            "en": "The reserve chariot broke an axle on the wrecks.",
-            "hi": "सुरक्षित रथ की धुरी मलबे पर टूट गई।"
-          }
         }
       ],
       "next": "resupply"
@@ -376,30 +368,7 @@
     {
       "id": "resupply",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "resupply",
-          "seconds": 240
-        },
-        {
-          "do": "start_timer",
-          "timer": "resupply_gold",
-          "seconds": 150
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_quiver"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "panchala_archers",
-          "npc": "npc_s_archer",
-          "model": "panchala_archers_x8",
-          "location": "loc_field_pandava_front",
-          "task": "fight_player"
-        }
-      ],
+      "on_enter": [ { "do": "start_timer", "timer": "resupply_gold", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_quiver" }, { "do": "spawn_npc", "id": "panchala_archers", "npc": "npc_s_archer", "model": "panchala_archers_x8", "location": "loc_field_pandava_front", "task": "fight_player" } ],
       "objectives": [
         {
           "id": "bundles",
@@ -413,7 +382,6 @@
           "count": 3,
           "location": "loc_field_middle",
           "radius_m": 8,
-          "time_limit_s": 240,
           "params": {
             "deliver_to": "karna",
             "reload_at": "loc_field_arrow_carts_k"
@@ -433,25 +401,7 @@
           "optional": true
         }
       ],
-      "fail": [
-        {
-          "id": "resupply_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "resupply"
-          },
-          "reason": {
-            "key": "m.ch15_karna_takes_the_field.f.resupply_slow",
-            "en": "Karna stood with an empty quiver too long and had to turn back.",
-            "hi": "कर्ण बहुत देर खाली तरकश के साथ खड़े रहे और उन्हें लौटना पड़ा।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "resupply"
-        },
         {
           "do": "stop_timer",
           "timer": "resupply_gold"
@@ -528,20 +478,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "struck_driver",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_panchala_driver"
-          },
-          "reason": {
-            "key": "m.ch15_karna_takes_the_field.f.struck_driver",
-            "en": "You struck a driver lying in the dust. Even Karna will not ride with you after this.",
-            "hi": "तुमने धूल में पड़े एक सारथी पर प्रहार किया। इसके बाद कर्ण भी तुम्हारे साथ नहीं चलेंगे।"
-          }
-        }
-      ],
       "next": "yudhishthira_push"
     },
     {
@@ -602,20 +538,6 @@
           "show_blip": false,
           "params": {
             "conversation": "c_arjuna"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "hurt_yudhishthira",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          "reason": {
-            "key": "m.ch15_karna_takes_the_field.f.hurt_yudhishthira",
-            "en": "The teacher wanted the king alive and untouched. You put an arrow near him.",
-            "hi": "आचार्य राजा को जीवित और अछूता चाहते थे। तुमने उनके पास बाण चला दिया।"
           }
         }
       ],
@@ -692,48 +614,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_own",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duryodhana"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_drona"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_sarathi"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch15_karna_takes_the_field.f.hurt_own",
-        "en": "You struck your own side.",
-        "hi": "तुमने अपने ही पक्ष पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_karna_takes_the_field.f.bad_war",
-        "en": "You broke the rules of war again and again. Karna sends you off the field.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। कर्ण तुम्हें रणभूमि से भेज देते हैं।"
-      }
-    },
     {
       "id": "died",
       "when": {
@@ -1096,8 +976,28 @@
             {
               "do": "add_nishka",
               "amount": 6
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_karna_takes_the_field.prayaschitta.c_driver.spoil",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
+        },
+        {
+          "id": "carry_both",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.choice.carry_both",
+            "en": "(Lift him onto the reserve chariot, and tie his horses behind it.) Drivers are not struck, and a driver's horses are not spoil.",
+            "hi": "(उसे सुरक्षित रथ पर उठाओ, और उसके घोड़े पीछे बाँध लो।) सारथियों पर वार नहीं होता, और सारथी के घोड़े लूट का माल नहीं।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "set_flag", "flag": "ch15.kf_driver", "value": "carried" }, { "do": "set_flag", "flag": "ch15.kf_horses_spared", "value": true }, { "do": "add_dharma", "amount": 6 }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ],
+          "then": "c_driver_carry"
         }
       ]
     },

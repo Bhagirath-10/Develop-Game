@@ -80,14 +80,13 @@
       "id": "travel_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "start_timer", "timer": "go", "seconds": 360 },
         { "do": "set_blip", "id": "loc_ganga_eastern_steps" }
       ],
       "objectives": [
         {
           "id": "reach_steps", "type": "go_to",
           "hud": { "key": "m.courier.o.reach", "en": "Go to the eastern steps on the Ganga." },
-          "location": "loc_ganga_eastern_steps", "radius_m": 8, "time_limit_s": 360
+          "location": "loc_ganga_eastern_steps", "radius_m": 8
         }
       ],
       "next": "at_the_steps"
@@ -96,7 +95,6 @@
       "id": "travel_forest",
       "checkpoint": true,
       "on_enter": [
-        { "do": "start_timer", "timer": "go", "seconds": 240 },
         { "do": "set_blip", "id": "loc_ganga_eastern_steps" },
         { "do": "spawn_npc", "id": "robber_1", "npc": "npc_a_bandit", "model": "forest", "location": "loc_forest_stream_crossing" },
         { "do": "spawn_npc", "id": "robber_2", "npc": "npc_a_bandit", "model": "forest", "location": "loc_forest_stream_crossing" },
@@ -107,7 +105,7 @@
         {
           "id": "reach_steps", "type": "go_to",
           "hud": { "key": "m.courier.o.reach", "en": "Go to the eastern steps on the Ganga." },
-          "location": "loc_ganga_eastern_steps", "radius_m": 8, "time_limit_s": 240
+          "location": "loc_ganga_eastern_steps", "radius_m": 8
         },
         {
           "id": "beat_robbers", "type": "defeat", "optional": true,
@@ -120,7 +118,6 @@
     {
       "id": "at_the_steps",
       "on_enter": [
-        { "do": "stop_timer", "timer": "go" },
         { "do": "spawn_npc", "id": "merchant", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_ganga_eastern_steps" },
         { "do": "play_dialogue", "conversation": "c_tempter" }
       ],
@@ -142,8 +139,7 @@
         }
       ],
       "on_exit": [
-        { "do": "play_dialogue", "conversation": "c_reply" },
-        { "do": "start_timer", "timer": "back", "seconds": 300 }
+        { "do": "play_dialogue", "conversation": "c_reply" }
       ],
       "next": "return"
     },
@@ -154,7 +150,7 @@
         {
           "id": "back_to_gate", "type": "go_to",
           "hud": { "key": "m.courier.o.back", "en": "Take the answer back to the palace gate before it closes." },
-          "location": "loc_hastinapura_palace_gate", "radius_m": 4, "time_limit_s": 300
+          "location": "loc_hastinapura_palace_gate", "radius_m": 4
         },
         {
           "id": "say_reply", "type": "recite",
@@ -163,34 +159,15 @@
           "params": { "message_text": "boats|ready|but|river|high|send|herds|at|second|watch", "mistakes_counter": "mistakes", "show_words_s": 0 }
         }
       ],
-      "fail": [
-        {
-          "id": "late_back",
-          "when": { "type": "timer_expired", "timer": "back" },
-          "reason": { "key": "m.courier.f.gate", "en": "The gate closed for the night. The answer came too late." }
-        }
-      ],
       "next": "pass"
     }
   ],
 
   "global_fail": [
     {
-      "id": "too_slow",
-      "when": { "type": "timer_expired", "timer": "go" },
-      "reason": { "key": "m.courier.f.slow", "en": "The herds reached the river before your message did." }
-    },
-    {
       "id": "forgot",
       "when": { "type": "counter_at_least", "counter": "mistakes", "value": 3 },
       "reason": { "key": "m.courier.f.forgot", "en": "You forgot the message. A courier who forgets is no courier." }
-    },
-    {
-      "id": "wanted",
-      "when": { "type": "kings_men_at_least", "value": 2 },
-      "reason": { "key": "m.courier.f.wanted", "en": "The king's men are hunting you. No one takes a message from a hunted man." },
-      "warn_first": { "key": "m.courier.w.wanted", "en": "Lose the king's men quickly." },
-      "warn_seconds": 30
     }
   ],
 
@@ -225,7 +202,16 @@
             { "do": "add_nishka", "amount": 3 },
             { "do": "add_dharma", "amount": -15 },
             { "do": "set_flag", "flag": "courier.message_altered", "value": "chamberlain|asks|head_boatman|ten|boats|at|eastern_steps|before|dawn|king's_herds|cross" },
-            { "do": "set_flag", "flag": "courier.lied", "value": true }
+            { "do": "set_flag", "flag": "courier.lied", "value": true },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.side_courier_palace.prayaschitta.c_tempter.accept",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
           ]
         },
         {
@@ -256,6 +242,12 @@
       "id": "no_mistakes",
       "text": { "key": "m.courier.medal.perfect", "en": "Say both messages with no mistakes." },
       "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    },
+    { "id": "robbers", "text": { "key": "m.side_courier_palace.medal.robbers", "en": "Drive off the robbers on the forest path.", "hi": "वन के रास्ते पर लुटेरों को भगा दो।" }, "check": { "type": "objective_done", "objective": "beat_robbers" } },
+    {
+      "id": "true_word",
+      "text": { "key": "m.side_courier_palace.medal.true_word", "en": "Carry the message as it was given, with no bribe taken.", "hi": "संदेश वैसा ही पहुँचाओ जैसा दिया गया था, बिना कोई घूस लिए।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "courier.lied", "equals": true } ] }
     }
   ],
 

@@ -574,6 +574,18 @@ Travel times use real distances from `docs/research/story.txt` (for example Hast
 - Every passed mission can be **replayed** from the journal.
 - **100% list:** all story missions, all deeds, 20 wanderer missions, 40 activities, 15 random events, all collectibles. **[DESIGN]**
 
+### Tuning from player feedback (doc 16, items 5, 7, 16-19) **[DESIGN]**
+
+Rules that every file in `game/missions/` now follows:
+
+- **Fails:** at most **2 non-death fail conditions** per mission, global and stage fails together. All "you hurt an ally" checks count as one, and a death (`player_dead`, `npc_dead`) does not count. A leaving-the-area fail always has `warn_first` and `warn_seconds` of at least 10. The one exception is `ch01_school_of_arms`, whose fails the engine tests check one by one.
+- **Timers:** a `start_timer`/`timer_expired` fail only for a real race, chase or rescue (14 are left: for example the drowning bather, the runaway bull and the second summons). There is no timed travel. `time_limit_s` stays only where it is a duration (wait, defend, survive) or where the stage keeps its timer. Medal par times are generous (1.4 times the old ones).
+- **Medals:** every mission has 2 to 4 medals.
+- **Deeds:** 2 or 3 preps, at least 2 approaches, a crew, and a planned complication (tag `complication`, with a source note naming the stage).
+- **Dharma with teeth:** every chapter has at least one choice that is only offered at Righteous (`dharma_at_least` 21) or at Cruel (`dharma_at_most` -21). Every choice worth -8 Dharma or less also unlocks the activity `side_act_prayaschitta` (atonement): an old priest on the Hastinapura steps offers a tirtha (bath and gift) or seva (a day at the cow pen), repeatable once a day while the hero's Dharma is -21 or lower.
+- **Replay:** the mission schema has no `replay` field yet (`additionalProperties` is false), so replay settings cannot be written into the files until the schema adds one.
+- **Hero balance:** nine Bhanu and Vasanti story missions were added in ch4, 10, 11, 12, 13, 14 and 18. Doc 16 item 5 asks for Vasanti in ch7 and ch8, but doc 03 does not list her there, so we kept doc 03.
+
 ## B12. Dialogue
 
 ### Layers

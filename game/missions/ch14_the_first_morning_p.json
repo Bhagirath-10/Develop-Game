@@ -405,21 +405,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "deserted_slot",
-          "when": {
-            "type": "flag",
-            "flag": "ch14.d1_left_slot",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch14_the_first_morning_p.f.deserted_slot",
-            "en": "You left your place in the line for too long. Deserted the ranks.",
-            "hi": "तुमने बहुत देर तक पंक्ति में अपना स्थान छोड़े रखा। पंक्ति छोड़ भागे।"
-          }
-        }
-      ],
       "next": "the_turn"
     },
     {
@@ -568,19 +553,6 @@
   ],
   "global_fail": [
     {
-      "id": "broke_rules",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "rule_breaks",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch14_the_first_morning_p.f.broke_rules",
-        "en": "Three great breaks of the rules in one day. Your captain sends you back to the camp.",
-        "hi": "एक दिन में नियमों की तीन बड़ी भूलें। तुम्हारा नायक तुम्हें शिविर वापस भेज देता है।"
-      }
-    },
-    {
       "id": "hurt_own",
       "when": {
         "type": "any",
@@ -592,34 +564,15 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_suketu"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_yuyutsu" }
         ]
       },
       "reason": {
         "key": "m.ch14_the_first_morning_p.f.hurt_own",
         "en": "You struck a man of your own side.",
         "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
-      }
-    },
-    {
-      "id": "hurt_unarmed",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yuyutsu"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch14_the_first_morning_p.f.hurt_unarmed",
-        "en": "You struck a man who walked unarmed under the rules.",
-        "hi": "तुमने नियमों के अधीन निहत्थे चलते व्यक्ति पर वार किया।"
       }
     },
     {

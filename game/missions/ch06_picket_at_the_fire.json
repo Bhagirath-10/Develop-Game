@@ -131,28 +131,7 @@
     {
       "id": "firebreak",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_axe"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_firebreak_brush",
-          "model": "brush_stretch_8",
-          "location": "loc_khandava_firebreak"
-        },
-        {
-          "do": "start_timer",
-          "timer": "brush",
-          "seconds": 240
-        },
-        {
-          "do": "start_timer",
-          "timer": "brush_fast",
-          "seconds": 160
-        }
-      ],
+      "on_enter": [ { "do": "give_item", "item": "item_axe" }, { "do": "spawn_prop", "id": "obj_firebreak_brush", "model": "brush_stretch_8", "location": "loc_khandava_firebreak" }, { "do": "start_timer", "timer": "brush_fast", "seconds": 225 } ],
       "objectives": [
         {
           "id": "cut_brush",
@@ -164,29 +143,10 @@
           },
           "target": "obj_firebreak_brush",
           "count": 8,
-          "location": "loc_khandava_firebreak",
-          "time_limit_s": 240
-        }
-      ],
-      "fail": [
-        {
-          "id": "brush_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "brush"
-          },
-          "reason": {
-            "key": "m.ch06_picket_at_the_fire.f.brush_late",
-            "en": "The fire reached the line before the break was cut.",
-            "hi": "पट्टी कटने से पहले आग रेखा तक पहुँच गई।"
-          }
+          "location": "loc_khandava_firebreak"
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "brush"
-        },
         {
           "do": "stop_timer",
           "timer": "brush_fast"
@@ -223,20 +183,6 @@
           "params": {
             "tool": "item_wet_blanket",
             "singe_flag": "ch06.field_singed"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "fields_burned",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_settlers_fields"
-          },
-          "reason": {
-            "key": "m.ch06_picket_at_the_fire.f.fields_burned",
-            "en": "The fire jumped the break. The settlers' barley is burning.",
-            "hi": "आग पट्टी लाँघ गई। बसने वालों का जौ जल रहा है।"
           }
         }
       ],
@@ -451,21 +397,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "lost_at_pool",
-          "when": {
-            "type": "flag",
-            "flag": "ch06.family_lost_at_pool",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch06_picket_at_the_fire.f.lost_at_pool",
-            "en": "The wind turned and the fire cut the path.",
-            "hi": "हवा मुड़ी और आग ने रास्ता काट दिया।"
-          }
-        }
-      ],
       "next": "the_rain"
     },
     {
@@ -540,44 +471,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "deserted",
-      "when": {
-        "type": "distance_greater",
-        "location": "loc_khandava_firebreak",
-        "meters": 4500
-      },
-      "reason": {
-        "key": "m.ch06_picket_at_the_fire.f.deserted",
-        "en": "You left the picket line.",
-        "hi": "तुमने पहरे की पंक्ति छोड़ दी।"
-      },
-      "warn_first": {
-        "key": "m.ch06_picket_at_the_fire.w.deserted",
-        "en": "Go back to your post.",
-        "hi": "अपनी चौकी पर लौटो।"
-      },
-      "warn_seconds": 15
-    },
-    {
-      "id": "into_fire",
-      "when": {
-        "type": "distance_less",
-        "location": "loc_fire_start",
-        "meters": 200
-      },
-      "reason": {
-        "key": "m.ch06_picket_at_the_fire.f.into_fire",
-        "en": "You went into the burning forest.",
-        "hi": "तुम जलते वन में चले गए।"
-      },
-      "warn_first": {
-        "key": "m.ch06_picket_at_the_fire.w.into_fire",
-        "en": "Turn back from the fire.",
-        "hi": "आग से पीछे मुड़ो।"
-      },
-      "warn_seconds": 6
-    },
     {
       "id": "hurt_people",
       "when": {
@@ -884,6 +777,15 @@
               "do": "set_flag",
               "flag": "ch06.family_turned_back",
               "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch06_picket_at_the_fire.prayaschitta.c_family.obey",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_family_obey"

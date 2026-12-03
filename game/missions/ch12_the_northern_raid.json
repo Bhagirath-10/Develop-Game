@@ -37,7 +37,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch12_the_night_watch.done",
+        "flag": "ch12_the_spies_return.done",
         "equals": true
       },
       {
@@ -213,21 +213,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "hurt_gopa",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.bhanu_hurt_gopa",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_the_northern_raid.f.hurt_gopa",
-            "en": "You struck a cowherd. Karna sends you back to the camp in shame.",
-            "hi": "तुमने एक ग्वाले पर वार किया। कर्ण तुम्हें लज्जा के साथ डेरे में वापस भेज देते हैं।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -392,11 +377,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "back",
-          "seconds": 90
-        },
-        {
           "do": "spawn_npc",
           "id": "drona",
           "npc": "npc_drona",
@@ -449,8 +429,7 @@
             "hi": "तेज़ी से कुरु पंक्ति तक लौटो।"
           },
           "location": "loc_matsya_north_pastures",
-          "radius_m": 40,
-          "time_limit_s": 90
+          "radius_m": 40
         },
         {
           "id": "elders",
@@ -478,25 +457,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "back"
-          },
-          "reason": {
-            "key": "m.ch12_the_northern_raid.f.slow",
-            "en": "By the time you are back, the chariot is already on the field and you have told nobody anything.",
-            "hi": "जब तक तुम लौटे, रथ मैदान पर आ चुका है और तुमने किसी को कुछ नहीं बताया।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "back"
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_after"
@@ -547,21 +508,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "bolted",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.team_bolted",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_the_northern_raid.f.bolted",
-            "en": "The team bolts with the chariot. Karna goes into the fight on foot, and does not forgive it.",
-            "hi": "जोड़ी रथ लेकर भाग जाती है। कर्ण पैदल युद्ध में जाते हैं, और यह क्षमा नहीं करते।"
-          }
-        }
-      ],
       "next": "karna_fight"
     },
     {
@@ -581,11 +527,6 @@
           "npc": "npc_uttara",
           "model": "prince_charioteer",
           "location": "loc_matsya_north_pastures"
-        },
-        {
-          "do": "start_timer",
-          "timer": "escape",
-          "seconds": 60
         },
         {
           "do": "play_dialogue",
@@ -635,44 +576,10 @@
           },
           "location": "loc_kuru_camp_matsya",
           "radius_m": 40,
-          "time_limit_s": 60,
           "params": {
             "under_fire": true,
             "damage_counter": "chariot_hits"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "caught_field",
-          "when": {
-            "type": "timer_expired",
-            "timer": "escape"
-          },
-          "reason": {
-            "key": "m.ch12_the_northern_raid.f.caught_field",
-            "en": "You did not get him out in time.",
-            "hi": "तुम उन्हें समय पर बाहर नहीं निकाल पाए।"
-          }
-        },
-        {
-          "id": "wrecked",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "chariot_hits",
-            "value": 12
-          },
-          "reason": {
-            "key": "m.ch12_the_northern_raid.f.wrecked",
-            "en": "The chariot comes apart under the arrows.",
-            "hi": "तीरों के नीचे रथ बिखर जाता है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "escape"
         }
       ],
       "next": "the_sleep"
@@ -791,60 +698,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_kurus",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vrishasena"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhishma"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_drona"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kripa"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch12_the_northern_raid.f.hurt_kurus",
-        "en": "You struck one of your own.",
-        "hi": "तुमने अपने ही किसी पर वार किया।"
-      }
-    },
-    {
-      "id": "hurt_prince",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_uttara"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch12_the_northern_raid.f.hurt_prince",
-        "en": "You were sent to watch, not to fight that chariot.",
-        "hi": "तुम्हें देखने भेजा गया था, उस रथ से लड़ने नहीं।"
-      }
-    },
     {
       "id": "karna_dead",
       "when": {

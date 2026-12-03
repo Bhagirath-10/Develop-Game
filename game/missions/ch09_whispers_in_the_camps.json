@@ -243,15 +243,6 @@
       }
     },
     {
-      "id": "dawn",
-      "when": {"type": "time_between", "from": 3, "to": 6},
-      "reason": {
-        "key": "m.ch09_whispers_in_the_camps.f.dawn",
-        "en": "The night is over and Vidura heard nothing.",
-        "hi": "रात बीत गई और विदुर ने कुछ नहीं सुना।"
-      }
-    },
-    {
       "id": "died",
       "when": {"type": "player_dead"},
       "reason": {"key": "m.ch09_whispers_in_the_camps.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}

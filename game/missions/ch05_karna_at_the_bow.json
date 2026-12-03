@@ -148,22 +148,7 @@
     {
       "id": "drive_to_field",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "drive",
-          "seconds": 240
-        },
-        {
-          "do": "start_timer",
-          "timer": "drive_fast",
-          "seconds": 150
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_drive"
-        }
-      ],
+      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
       "objectives": [
         {
           "id": "drive",
@@ -176,7 +161,6 @@
           "target": "obj_karna_chariot",
           "location": "loc_svayamvara_field",
           "radius_m": 15,
-          "time_limit_s": 240,
           "params": {
             "passenger": "npc_karna",
             "crowd": "festival",
@@ -185,50 +169,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "hit_crowd",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.bhanu_hit_crowd",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.hit_crowd",
-            "en": "You ran down a man of the crowd. Karna will not ride behind a driver who does that.",
-            "hi": "तुमने भीड़ के एक आदमी को कुचल दिया। कर्ण ऐसे सारथी के पीछे नहीं बैठेंगे।"
-          }
-        },
-        {
-          "id": "late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "drive"
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.late",
-            "en": "The contest began without Karna.",
-            "hi": "कर्ण के बिना ही प्रतियोगिता शुरू हो गई।"
-          }
-        },
-        {
-          "id": "wrecked",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_karna_chariot"
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.wrecked",
-            "en": "The chariot is wrecked.",
-            "hi": "रथ टूट गया।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "drive"
-        },
         {
           "do": "stop_timer",
           "timer": "drive_fast"
@@ -364,40 +305,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "trampled",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.bhanu_trampled_brahmin",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.trampled",
-            "en": "Your horses trampled a brahmin. Karna told you: not one step into the brahmins.",
-            "hi": "तुम्हारे घोड़ों ने एक ब्राह्मण को कुचल दिया। कर्ण ने कहा था: ब्राह्मणों में एक कदम भी नहीं।"
-          }
-        },
-        {
-          "id": "too_far",
-          "when": {
-            "type": "distance_greater",
-            "npc": "npc_karna",
-            "meters": 60
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.too_far",
-            "en": "Karna turned for his chariot and it was not there.",
-            "hi": "कर्ण ने रथ के लिए मुड़कर देखा, और रथ वहाँ नहीं था।"
-          },
-          "warn_first": {
-            "key": "m.ch05_karna_at_the_bow.w.too_far",
-            "en": "Get back behind Karna.",
-            "hi": "कर्ण के पीछे लौटो।"
-          },
-          "warn_seconds": 10
-        }
-      ],
       "next": "withdraw"
     },
     {
@@ -436,21 +343,6 @@
           "params": {
             "passenger": "npc_karna",
             "crowd": "panic"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "hit_on_way_out",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.bhanu_hit_crowd",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_karna_at_the_bow.f.hit_on_way_out",
-            "en": "You ran down a man on the way out.",
-            "hi": "बाहर निकलते समय तुमने एक आदमी को कुचल दिया।"
           }
         }
       ],

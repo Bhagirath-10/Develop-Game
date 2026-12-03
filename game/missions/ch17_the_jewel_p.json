@@ -429,20 +429,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "struck_drona_son",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_ashvatthama"
-          },
-          "reason": {
-            "key": "m.ch17_the_jewel_p.f.struck_drona_son",
-            "en": "It is not your hand that ends this. Bhima, Arjuna and Krishna are there.",
-            "hi": "इसे समाप्त करना तुम्हारा हाथ नहीं। भीम, अर्जुन और कृष्ण वहाँ हैं।"
-          }
-        }
-      ],
       "next": "the_jewel"
     },
     {
@@ -561,38 +547,16 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_nila"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_brahmin_student" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" },
+          { "type": "npc_hurt_by_player", "npc": "npc_cow" }
         ]
       },
       "reason": {
         "key": "m.ch17_the_jewel_p.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "hurt_student",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_brahmin_student"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_farmer"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_cow"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch17_the_jewel_p.f.hurt_student",
-        "en": "You struck someone at a hermitage.",
-        "hi": "तुमने आश्रम पर किसी को चोट पहुँचाई।"
       }
     },
     {

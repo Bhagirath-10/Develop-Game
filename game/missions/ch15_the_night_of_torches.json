@@ -237,21 +237,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "garbled",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "nt_mistakes",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch15_the_night_of_torches.f.garbled",
-            "en": "You garbled the news. The prince sends a horseman instead.",
-            "hi": "तुमने समाचार गड़बड़ा दिया। राजकुमार उसके स्थान पर एक घुड़सवार भेजते हैं।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_dialogue",
@@ -298,7 +283,6 @@
           },
           "location": "loc_jayadratha_rear",
           "radius_m": 25,
-          "time_limit_s": 180,
           "params": {
             "obstacles": "broken_lotus"
           }
@@ -451,19 +435,6 @@
       ],
       "fail": [
         {
-          "id": "dark",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "torches_out",
-            "value": 4
-          },
-          "reason": {
-            "key": "m.ch15_the_night_of_torches.f.dark",
-            "en": "All your torches went out. In the dark Karna could not find his arrows.",
-            "hi": "तुम्हारी सारी मशालें बुझ गईं। अँधेरे में कर्ण अपने बाण न पा सके।"
-          }
-        },
-        {
           "id": "lost_karna",
           "when": {
             "type": "distance_greater",
@@ -601,60 +572,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_own",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_duryodhana"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_drona"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_jayadratha"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch15_the_night_of_torches.f.hurt_own",
-        "en": "You struck your own side.",
-        "hi": "तुमने अपने ही पक्ष पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "wrecked",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "obj_reserve_chariot"
-      },
-      "reason": {
-        "key": "m.ch15_the_night_of_torches.f.wrecked",
-        "en": "The reserve chariot is wrecked.",
-        "hi": "सुरक्षित रथ नष्ट हो गया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_the_night_of_torches.f.bad_war",
-        "en": "You broke the rules of war again and again. Karna sends you off the field.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। कर्ण तुम्हें रणभूमि से भेज देते हैं।"
-      }
-    },
     {
       "id": "died",
       "when": {

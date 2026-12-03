@@ -202,11 +202,6 @@
           "location": "loc_pandava_camp_ditch"
         },
         {
-          "do": "start_timer",
-          "timer": "dig",
-          "seconds": 300
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_dig"
         }
@@ -244,8 +239,7 @@
           "target": "obj_earth_baskets",
           "count": 10,
           "location": "loc_pandava_camp_ditch",
-          "radius_m": 6,
-          "time_limit_s": 300
+          "radius_m": 6
         },
         {
           "id": "stakes",
@@ -260,26 +254,6 @@
           "location": "loc_pandava_camp_ditch",
           "radius_m": 20,
           "optional": true
-        }
-      ],
-      "fail": [
-        {
-          "id": "dig_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "dig"
-          },
-          "reason": {
-            "key": "m.ch13_the_camp_ditches_p.f.dig_slow",
-            "en": "The ditch is not done by sunset. Suketu gives your stretch to another patti.",
-            "hi": "सूर्यास्त तक खाई नहीं बनी। सुकेतु तुम्हारा हिस्सा दूसरी पत्ति को दे देते हैं।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "dig"
         }
       ],
       "next": "water"
@@ -333,29 +307,6 @@
           },
           "params": {
             "conversation": "c_water"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "water_brawl",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_matsya_water_carrier"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_panchala_water_carrier"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch13_the_camp_ditches_p.f.water_brawl",
-            "en": "You struck an ally at the water. Suketu will hear of it before you are back.",
-            "hi": "तुमने जल पर एक मित्र-सैनिक को मारा। तुम्हारे लौटने से पहले सुकेतु को पता चल जाएगा।"
           }
         }
       ],
@@ -473,20 +424,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "uluka_hurt",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_uluka"
-          },
-          "reason": {
-            "key": "m.ch13_the_camp_ditches_p.f.uluka_hurt",
-            "en": "You struck the envoy. Words are answered with words.",
-            "hi": "तुमने दूत पर हाथ उठाया। शब्दों का उत्तर शब्दों से दिया जाता है।"
-          }
-        }
-      ],
       "next": "night_ditch"
     },
     {
@@ -579,7 +516,9 @@
             "key": "m.ch13_the_camp_ditches_p.f.boy_escaped",
             "en": "He got away with his count.",
             "hi": "वह अपनी गिनती लेकर भाग गया।"
-          }
+          },
+          "warn_first": { "key": "m.ch13_the_camp_ditches_p.w.boy_escaped", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_seconds": 10
         }
       ],
       "next": "dawn"
@@ -704,25 +643,6 @@
         "en": "You raised a hand against your own lords.",
         "hi": "तुमने अपने ही स्वामियों पर हाथ उठाया।"
       }
-    },
-    {
-      "id": "deserted",
-      "when": {
-        "type": "distance_greater",
-        "entity": "patti",
-        "meters": 500
-      },
-      "reason": {
-        "key": "m.ch13_the_camp_ditches_p.f.deserted",
-        "en": "You left your patti. A leader who walks away is not a leader.",
-        "hi": "तुमने अपनी पत्ति छोड़ दी। जो नेता चला जाए, वह नेता नहीं।"
-      },
-      "warn_first": {
-        "key": "m.ch13_the_camp_ditches_p.f.deserted.warn",
-        "en": "Go back to your men.",
-        "hi": "अपने आदमियों के पास लौटो।"
-      },
-      "warn_seconds": 40
     },
     {
       "id": "died",

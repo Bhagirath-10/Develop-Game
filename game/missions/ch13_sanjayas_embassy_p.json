@@ -264,34 +264,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "too_many_insults",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "insults",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_p.f.too_many_insults",
-            "en": "Dung and stones hit the envoy's chariot. The camp has shamed itself, and you let it.",
-            "hi": "दूत के रथ पर गोबर और पत्थर पड़े। शिविर ने स्वयं को लज्जित किया, और तुमने होने दिया।"
-          }
-        },
-        {
-          "id": "blade_drawn",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "soldiers_hurt",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_p.f.blade_drawn",
-            "en": "You wounded men of your own camp. Suketu takes your spear.",
-            "hi": "तुमने अपने ही शिविर के आदमियों को घायल किया। सुकेतु तुम्हारा भाला ले लेते हैं।"
-          }
-        }
-      ],
       "next": "hall_door"
     },
     {
@@ -497,18 +469,6 @@
       ],
       "fail": [
         {
-          "id": "chariot_lost",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_sanjaya_chariot"
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_p.f.chariot_lost",
-            "en": "The dasyus reached the envoy's chariot.",
-            "hi": "दस्यु दूत के रथ तक पहुँच गए।"
-          }
-        },
-        {
           "id": "sanjaya_dead",
           "when": {
             "type": "npc_dead",
@@ -577,42 +537,17 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_dridha"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_krishna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" }
         ]
       },
       "reason": {
         "key": "m.ch13_sanjayas_embassy_p.f.hurt_envoy",
         "en": "You struck the envoy or his captain. Yudhishthira's word is broken by your hand.",
         "hi": "तुमने दूत या उनके कप्तान पर हाथ उठाया। युधिष्ठिर का वचन तुम्हारे हाथ से टूट गया।"
-      }
-    },
-    {
-      "id": "hurt_lords",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_krishna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch13_sanjayas_embassy_p.f.hurt_lords",
-        "en": "You raised a hand in the king's hall.",
-        "hi": "तुमने राजा की सभा में हाथ उठाया।"
       }
     },
     {

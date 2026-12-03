@@ -21,7 +21,8 @@
     "sainik",
     "branching",
     "survival",
-    "dharma_choice"
+    "dharma_choice",
+    "complication"
   ],
   "giver": {
     "npc": "npc_o_nila",
@@ -572,27 +573,6 @@
             "counter": "saved"
           },
           "optional": true
-        }
-      ],
-      "fail": [
-        {
-          "id": "near_drona_son",
-          "when": {
-            "type": "distance_less",
-            "entity": "ashvatthama",
-            "meters": 10
-          },
-          "reason": {
-            "key": "m.ch17_deed_night_raid.f.near_drona_son",
-            "en": "No man stood in front of Drona's son that night and lived. Keep away from him.",
-            "hi": "उस रात द्रोणपुत्र के सामने खड़ा कोई जीवित न बचा। उससे दूर रहो।"
-          },
-          "warn_first": {
-            "key": "m.ch17_deed_night_raid.f.near_drona_son.warn",
-            "en": "Get away from Drona's son!",
-            "hi": "द्रोणपुत्र से दूर हटो!"
-          },
-          "warn_seconds": 5
         }
       ],
       "next": "p_charioteer"
@@ -1579,6 +1559,15 @@
               "do": "set_flag",
               "flag": "ch17.night_choice",
               "value": "stood_by"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.stand_by",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_p_away"
@@ -1604,9 +1593,29 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_p_prisoner.strike",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_p_blood"
+        },
+        {
+          "id": "give_water",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.give_water",
+            "en": "(Untie him and give him water from your own skin, in front of them all.) Who of you will strike a man I have given water?",
+            "hi": "(उसे खोलो और सबके सामने अपनी मशक से पानी पिलाओ।) तुममें से कौन उस आदमी पर वार करेगा जिसे मैंने पानी दिया है?"
+          },
+          "requires": { "type": "dharma_at_least", "value": 61 },
+          "effects": [ { "do": "add_dharma", "amount": 12 }, { "do": "set_flag", "flag": "ch17.night_choice", "value": "mercy" }, { "do": "set_flag", "flag": "ch17.gave_water", "value": true }, { "do": "add_standing", "org": "pandava", "amount": -1 } ],
+          "then": "c_p_mercy"
         }
       ]
     },
@@ -1831,6 +1840,15 @@
               "do": "set_flag",
               "flag": "ch17.night_choice",
               "value": "stood_by"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.stand_by",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_k_aside"
@@ -1856,9 +1874,25 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_gate.strike",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_k_blood"
+        },
+        {
+          "id": "shield_him",
+          "text": { "key": "d.ch17_deed_night_raid.c_k_gate.choice.shield_him", "en": "(Put your shield in front of the unarmed man, and face Kritavarma.) Then strike me first, son of Hridika.", "hi": "(निहत्थे आदमी के आगे अपनी ढाल लगाओ, और कृतवर्मा का सामना करो।) तो पहले मुझ पर वार करो, हृदिक के पुत्र।" },
+          "requires": { "type": "dharma_at_least", "value": 61 },
+          "effects": [ { "do": "add_dharma", "amount": 12 }, { "do": "set_flag", "flag": "ch17.night_choice", "value": "mercy" }, { "do": "set_flag", "flag": "ch17.shielded_archer", "value": true }, { "do": "add_standing", "org": "kuru", "amount": -2 } ],
+          "then": "c_k_refuse"
         }
       ]
     },
@@ -1990,6 +2024,15 @@
               "do": "set_flag",
               "flag": "ch17.night_choice",
               "value": "stood_by"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.turn_back",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         },
@@ -2014,6 +2057,15 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_ditch.strike",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }
@@ -2089,6 +2141,15 @@
               "do": "set_flag",
               "flag": "ch17.night_choice",
               "value": "stood_by"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_deed_night_raid.prayaschitta.c_k_staked.stand",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }
@@ -2333,6 +2394,7 @@
     {
       "kind": "design",
       "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
-    }
+    },
+    { "kind": "design", "note": "Planned complication (doc 16 M11): stage p_fire. The camp burns and the gate is held by Kripa and Kritavarma (Pandava side: wake the sleepers and lead them out by the drain; Kaurava side: the staked drain, k_ditch_staked)." }
   ]
 }

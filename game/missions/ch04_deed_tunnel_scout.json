@@ -185,7 +185,8 @@
               "cart",
               "woodpile"
             ],
-            "detect_meter_s": 1.5
+            "detect_meter_s": 1.5,
+            "half_seen_flag": "ch04.scout_half_seen"
           }
         }
       ],
@@ -260,7 +261,8 @@
               "servants"
             ],
             "detect_meter_s": 2.0,
-            "cover_story": "comb"
+            "cover_story": "comb",
+            "half_seen_flag": "ch04.vasanti_half_seen"
           }
         },
         {
@@ -335,41 +337,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "alarm",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch04_deed_tunnel_scout.f.alarm",
-        "en": "The town watch is roused. No digging tonight."
-      }
-    },
-    {
-      "id": "hurt_family",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_khanaka"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_sumukha"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch04_deed_tunnel_scout.f.hurt_family",
-        "en": "You struck one of your own."
-      }
-    },
     {
       "id": "died",
       "when": {
@@ -567,6 +534,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "soft_step",
+      "text": { "key": "m.ch04_deed_tunnel_scout.medal.soft_step", "en": "As Vasanti, test the floor of the inner room without a servant even glancing your way.", "hi": "वसंती बनकर भीतरी कक्ष का फ़र्श ऐसे परखो कि कोई सेवक तुम्हारी ओर देखे तक नहीं।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch04.vasanti_half_seen", "equals": true } ] }
     }
   ],
   "rewards": {

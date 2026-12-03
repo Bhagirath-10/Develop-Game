@@ -334,7 +334,7 @@
         {
           "do": "start_timer",
           "timer": "runaway_fast",
-          "seconds": 60
+          "seconds": 85
         }
       ],
       "objectives": [
@@ -348,7 +348,6 @@
           },
           "location": "loc_manipura_river_ford",
           "radius_m": 25,
-          "time_limit_s": 150,
           "params": {
             "chase_target": "obj_runaway_chariot"
           }
@@ -488,37 +487,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_x_vrishaketu"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_horse_ashvamedha" }
         ]
       },
       "reason": {
         "key": "m.ch18_the_son_at_manipura.f.hurt_family",
         "en": "You struck one of the family.",
         "hi": "तुमने परिवार के किसी व्यक्ति पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_horse",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_horse_ashvamedha"
-      },
-      "reason": {
-        "key": "m.ch18_the_son_at_manipura.f.hurt_horse",
-        "en": "You hurt the horse of the sacrifice.",
-        "hi": "तुमने यज्ञ के घोड़े को चोट पहुँचाई।"
-      }
-    },
-    {
-      "id": "chariot_broken",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "obj_reserve_chariot"
-      },
-      "reason": {
-        "key": "m.ch18_the_son_at_manipura.f.chariot_broken",
-        "en": "The reserve chariot is broken.",
-        "hi": "आरक्षित रथ टूट गया।"
       }
     },
     {

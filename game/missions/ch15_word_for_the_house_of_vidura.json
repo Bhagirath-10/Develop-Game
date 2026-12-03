@@ -148,31 +148,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "dropped_jar",
-          "when": {
-            "type": "not",
-            "of": [
-              {
-                "type": "has_item",
-                "item": "item_water_jar"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch15_word_for_the_house_of_vidura.f.dropped_jar",
-            "en": "You dropped the king's water. The steward sends you back to the kitchens for the night.",
-            "hi": "तुमने राजा का जल गिरा दिया। प्रबंधक तुम्हें रात भर के लिए रसोई लौटा देता है।"
-          },
-          "warn_first": {
-            "key": "m.ch15_word_for_the_house_of_vidura.f.dropped_jar.warn",
-            "en": "Pick up the jar.",
-            "hi": "घड़ा उठाओ।"
-          },
-          "warn_seconds": 15
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -320,20 +295,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "caught",
-          "when": {
-            "type": "kings_men_at_least",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.ch15_word_for_the_house_of_vidura.f.caught",
-            "en": "The night watch chased you through the city. You cannot lead them to Vidura's door.",
-            "hi": "रात का पहरा नगर भर में तुम्हारे पीछे पड़ा। तुम उन्हें विदुर के द्वार तक नहीं ला सकतीं।"
-          }
-        }
-      ],
       "next": "kunti"
     },
     {
@@ -420,21 +381,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "garbled",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "wv_mistakes",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch15_word_for_the_house_of_vidura.f.garbled",
-            "en": "You garbled the report. Vidura cannot trust a message that changes in the mouth.",
-            "hi": "तुमने समाचार गड़बड़ा दिया। विदुर ऐसे संदेश पर भरोसा नहीं कर सकते जो मुँह में बदल जाए।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -446,22 +392,7 @@
     {
       "id": "return",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 3.5
-        },
-        {
-          "do": "start_timer",
-          "timer": "dawn",
-          "seconds": 240
-        },
-        {
-          "do": "start_timer",
-          "timer": "dawn_gold",
-          "seconds": 150
-        }
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 3.5 }, { "do": "start_timer", "timer": "dawn_gold", "seconds": 210 } ],
       "objectives": [
         {
           "id": "back_in",
@@ -480,18 +411,6 @@
       ],
       "fail": [
         {
-          "id": "dawn_came",
-          "when": {
-            "type": "timer_expired",
-            "timer": "dawn"
-          },
-          "reason": {
-            "key": "m.ch15_word_for_the_house_of_vidura.f.dawn_came",
-            "en": "The dawn conch sounded and your mat was empty.",
-            "hi": "भोर का शंख बजा और तुम्हारी चटाई खाली थी।"
-          }
-        },
-        {
           "id": "seen_back",
           "when": {
             "type": "flag",
@@ -508,10 +427,6 @@
       "on_exit": [
         {
           "do": "stop_timer",
-          "timer": "dawn"
-        },
-        {
-          "do": "stop_timer",
           "timer": "dawn_gold"
         }
       ],
@@ -519,47 +434,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_household",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhritarashtra"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sanjaya"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch15_word_for_the_house_of_vidura.f.hurt_household",
-        "en": "You raised a hand in the king's household.",
-        "hi": "तुमने राज-परिवार पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "hurt_guard",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_s_palace_guard"
-      },
-      "reason": {
-        "key": "m.ch15_word_for_the_house_of_vidura.f.hurt_guard",
-        "en": "You struck a palace guard. A watcher who fights is a watcher who has been found.",
-        "hi": "तुमने महल के पहरेदार पर प्रहार किया। जो गुप्तचर लड़े, वह पकड़ा जा चुका है।"
-      }
-    },
     {
       "id": "died",
       "when": {

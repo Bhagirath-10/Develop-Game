@@ -99,8 +99,7 @@
         { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
       ],
       "fail": [
-        { "id": "lost_race", "when": { "type": "flag", "flag": "ch08.kanaka_first", "equals": true }, "reason": { "key": "m.ch08_word_from_anga.f.lost", "en": "Shakuni's man reached the palace first. Duryodhana heard the news from his uncle's spy.", "hi": "शकुनि का आदमी पहले महल पहुँच गया। दुर्योधन ने समाचार अपने मामा के जासूस से सुना।" } },
-        { "id": "chariot_broken", "when": { "type": "entity_destroyed", "entity": "obj_light_chariot" }, "reason": { "key": "m.ch08_word_from_anga.f.broken", "en": "The chariot broke on the road.", "hi": "रथ रास्ते में टूट गया।" } }
+        { "id": "lost_race", "when": { "type": "flag", "flag": "ch08.kanaka_first", "equals": true }, "reason": { "key": "m.ch08_word_from_anga.f.lost", "en": "Shakuni's man reached the palace first. Duryodhana heard the news from his uncle's spy.", "hi": "शकुनि का आदमी पहले महल पहुँच गया। दुर्योधन ने समाचार अपने मामा के जासूस से सुना।" } }
       ],
       "next": "report"
     },

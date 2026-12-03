@@ -571,11 +571,6 @@
           "task": "follow_player"
         },
         {
-          "do": "start_timer",
-          "timer": "herd",
-          "seconds": 180
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_k_herd"
         }
@@ -593,7 +588,6 @@
           "count": 3,
           "location": "loc_dvaita_pastures",
           "radius_m": 500,
-          "time_limit_s": 180,
           "params": {
             "turn_herd": true,
             "loss_counter": "cattle_lost"
@@ -610,27 +604,6 @@
           "target": "obj_stuck_calf",
           "count": 3,
           "optional": true
-        }
-      ],
-      "fail": [
-        {
-          "id": "herd_lost",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "cattle_lost",
-            "value": 300
-          },
-          "reason": {
-            "key": "m.ch11_the_gandharva_grove.f.herd_lost",
-            "en": "Three hundred head are drowned in the marsh.",
-            "hi": "तीन सौ पशु दलदल में डूब गए।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "herd"
         }
       ],
       "next": "k_rescue"
@@ -805,19 +778,6 @@
         "key": "m.ch11_the_gandharva_grove.f.hurt_royals",
         "en": "You struck the wrong man in the confusion. Both camps will remember it.",
         "hi": "उलझन में तुमने ग़लत आदमी पर वार कर दिया। दोनों शिविर इसे याद रखेंगे।"
-      }
-    },
-    {
-      "id": "rude_to_ladies",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "rude",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch11_the_gandharva_grove.f.rude_to_ladies",
-        "en": "You kept pushing close to the ladies' carts. Arjuna sends you away.",
-        "hi": "तुम बार-बार स्त्रियों की गाड़ियों के पास जाते रहे। अर्जुन तुम्हें लौटा देते हैं।"
       }
     },
     {

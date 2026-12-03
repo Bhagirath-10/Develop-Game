@@ -60,9 +60,6 @@
       "objectives": [
         { "id": "bring_string", "type": "deliver", "hud": { "key": "m.ch07_prep_gate_servant.o.string", "en": "Lead the string of six horses up the valley road to the royal stable yard. Do not let them bolt at the carts.", "hi": "छह घोड़ों की क़तार को घाटी की सड़क से शाही अस्तबल के आँगन तक ले चलो। गाड़ियों से भड़ककर भागने न देना।" }, "target": "obj_horse_string", "location": "loc_girivraja_stable_yard", "radius_m": 10, "params": { "road": "road_magadha", "mount": "horse_riding", "count_bolts_in": "bolted" } }
       ],
-      "fail": [
-        { "id": "horses_lost", "when": { "type": "counter_at_least", "counter": "bolted", "value": 3 }, "reason": { "key": "m.ch07_prep_gate_servant.f.bolted", "en": "Half the string has bolted into the hills. No horse-boy loses half his horses and keeps his name.", "hi": "आधी क़तार भागकर पहाड़ियों में चली गई। जो आधे घोड़े खो दे, उसका नाम नहीं रहता।" } }
-      ],
       "next": "the_pit"
     },
     {
@@ -112,9 +109,6 @@
         { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "location": "loc_magadha_grama", "radius_m": 6 },
         { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three", "jailers", "first", "watch", "keys", "with", "the", "old", "one", "who", "sleeps", "after", "the", "drums"], "mistakes_counter": "watch_mistakes" } }
       ],
-      "fail": [
-        { "id": "garbled", "when": { "type": "counter_at_least", "counter": "watch_mistakes", "value": 3 }, "reason": { "key": "m.ch07_prep_gate_servant.f.garbled", "en": "You garbled the watch. Shona cannot plan on half a message.", "hi": "तुमने पहरे की बात उलझा दी। आधे संदेश पर शोण योजना नहीं बना सकता।" } }
-      ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_paid" } ],
       "next": "pass"
     }
@@ -122,7 +116,6 @@
 
   "global_fail": [
     { "id": "hurt_servant", "when": { "type": "npc_hurt_by_player", "npc": "npc_x_gate_servant" }, "reason": { "key": "m.ch07_prep_gate_servant.f.hurt", "en": "You hurt the man you came to befriend.", "hi": "जिससे दोस्ती करने आए थे, उसी को चोट पहुँचा दी।" } },
-    { "id": "alarm", "when": { "type": "kings_men_at_least", "value": 2 }, "reason": { "key": "m.ch07_prep_gate_servant.f.alarm", "en": "The king's men are hunting a suta from Anga. The stable yard is closed to you.", "hi": "राजपुरुष अंग के एक सूत को खोज रहे हैं। अस्तबल तुम्हारे लिए बंद है।" } },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 

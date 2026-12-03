@@ -184,11 +184,6 @@
           "location": "loc_ekachakra"
         },
         {
-          "do": "start_timer",
-          "timer": "sunset",
-          "seconds": 150
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_load"
         }
@@ -204,7 +199,6 @@
           },
           "target": "obj_rice_pots",
           "count": 6,
-          "time_limit_s": 150,
           "params": {
             "carry_to": "obj_baka_cart"
           }
@@ -219,25 +213,6 @@
           },
           "target": "obj_buffaloes",
           "count": 2
-        }
-      ],
-      "fail": [
-        {
-          "id": "sunset",
-          "when": {
-            "type": "timer_expired",
-            "timer": "sunset"
-          },
-          "reason": {
-            "key": "m.ch04_the_cart_for_baka.f.sunset",
-            "en": "The sun set before the cart was loaded. The village fears what Baka will do."
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "sunset"
         }
       ],
       "next": "push"
@@ -271,19 +246,6 @@
           "params": {
             "push_points": 2,
             "max_gap_m": 15
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "cart_broken",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_baka_cart"
-          },
-          "reason": {
-            "key": "m.ch04_the_cart_for_baka.f.cart_broken",
-            "en": "The cart rolled back down the ravine and broke."
           }
         }
       ],
@@ -372,20 +334,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "killed_lookout",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.lookout_killed",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_the_cart_for_baka.f.killed_lookout",
-            "en": "You killed a man of the forest clan. That was not your fight."
-          }
-        }
-      ],
       "next": "the_fight"
     },
     {
@@ -436,11 +384,6 @@
           "hour": 4
         },
         {
-          "do": "start_timer",
-          "timer": "dawn",
-          "seconds": 180
-        },
-        {
           "do": "set_blip",
           "id": "loc_ekachakra"
         },
@@ -462,8 +405,7 @@
             "hi": "खेतों की पगडंडियों से भोर से पहले गाँव लौटो।"
           },
           "location": "loc_ekachakra",
-          "radius_m": 30,
-          "time_limit_s": 180
+          "radius_m": 30
         },
         {
           "id": "at_well",
@@ -475,19 +417,6 @@
           },
           "params": {
             "conversation": "c_secret"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "seen_return",
-          "when": {
-            "type": "timer_expired",
-            "timer": "dawn"
-          },
-          "reason": {
-            "key": "m.ch04_the_cart_for_baka.f.seen_return",
-            "en": "You came back in daylight from the forest. Everyone saw."
           }
         }
       ],

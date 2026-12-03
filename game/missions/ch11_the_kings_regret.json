@@ -166,11 +166,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "run",
-          "seconds": 150
-        },
-        {
           "do": "spawn_npc",
           "id": "kunti",
           "npc": "npc_kunti",
@@ -188,8 +183,7 @@
             "hi": "विदुर के नगर छोड़ने से पहले उनके घर पहुँचो।"
           },
           "location": "loc_vidura_house",
-          "radius_m": 6,
-          "time_limit_s": 150
+          "radius_m": 6
         },
         {
           "id": "farewell",
@@ -205,25 +199,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "missed",
-          "when": {
-            "type": "timer_expired",
-            "timer": "run"
-          },
-          "reason": {
-            "key": "m.ch11_the_kings_regret.f.missed",
-            "en": "Vidura's chariot is already past the west gate.",
-            "hi": "विदुर का रथ पश्चिमी द्वार पार कर चुका है।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "run"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_farewell"
@@ -501,21 +477,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "garbled",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "mistakes",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch11_the_kings_regret.f.garbled",
-            "en": "The message came out wrong. Vidura cannot go to the king with half a story.",
-            "hi": "संदेश ग़लत निकला। आधी बात लेकर विदुर राजा के पास नहीं जा सकते।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_dialogue",
@@ -592,21 +553,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "groom_alarm",
-          "when": {
-            "type": "flag",
-            "flag": "ch11.v_seen_in_stables",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch11_the_kings_regret.f.groom_alarm",
-            "en": "The grooms shout \"thief!\" and the whole yard wakes.",
-            "hi": "साईस \"चोर!\" चिल्लाते हैं और सारा आँगन जाग उठता है।"
-          }
-        }
-      ],
       "next": "the_sage"
     },
     {
@@ -674,35 +620,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "violence",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_kanaka"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_palace_guard"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_p_bhanu"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_ashvapala"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch11_the_kings_regret.f.violence",
-        "en": "A watcher who draws blood is no longer a watcher. Vidura cannot use you now.",
-        "hi": "जो गुप्तचर ख़ून बहाए, वह गुप्तचर नहीं रहता। विदुर अब तुम्हें काम नहीं दे सकते।"
-      }
-    },
     {
       "id": "died",
       "when": {

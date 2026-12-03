@@ -86,11 +86,6 @@
       ],
       "fail": [
         {
-          "id": "lost_leash",
-          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_dog_leash" } ] },
-          "reason": { "key": "m.ch01e.f.leash", "en": "You let go of the dog on the road.", "hi": "रास्ते में तुमने कुत्ते की रस्सी छोड़ दी।" }
-        },
-        {
           "id": "fell_behind",
           "when": { "type": "distance_greater", "npc": "npc_arjuna", "meters": 250 },
           "reason": { "key": "m.ch01e.f.behind", "en": "The princes rode on without their nets.", "hi": "राजकुमार अपने जालों के बिना आगे निकल गए।" },
@@ -129,26 +124,18 @@
       "on_enter": [
         { "do": "take_item", "item": "item_dog_leash" },
         { "do": "set_npc_task", "id": "dog", "task": "flee" },
-        { "do": "start_timer", "timer": "dog_lost", "seconds": 180 },
-        { "do": "start_timer", "timer": "dog_fast", "seconds": 90 },
+        { "do": "start_timer", "timer": "dog_fast", "seconds": 130 },
         { "do": "show_hint", "text": { "key": "hint.ch01e.track", "en": "The dog has slipped the rope. Follow its paw prints and broken grass. Listen for barking.", "hi": "कुत्ता रस्सी छुड़ाकर भाग गया। उसके पंजों के निशान और टूटी घास देखो। भौंकने की आवाज़ सुनो।" } }
       ],
       "objectives": [
         {
           "id": "track_dog", "type": "minigame",
           "hud": { "key": "m.ch01e.o.track_dog", "en": "Track the runaway dog into the forest.", "hi": "भागे हुए कुत्ते को वन में खोजो।" },
-          "target": "npc_dog_hunting", "location": "loc_ekalavya_ground", "minigame": "tracking", "time_limit_s": 180,
+          "target": "npc_dog_hunting", "location": "loc_ekalavya_ground", "minigame": "tracking",
           "params": { "difficulty": 2, "trail_start": "loc_deer_meadow", "bark_cues": true }
         }
       ],
-      "fail": [
-        {
-          "id": "dog_gone",
-          "when": { "type": "timer_expired", "timer": "dog_lost" },
-          "reason": { "key": "m.ch01e.f.dog", "en": "The dog is lost in the forest. The princes go home without it.", "hi": "कुत्ता वन में खो गया। राजकुमार उसके बिना लौट गए।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "dog_lost" }, { "do": "stop_timer", "timer": "dog_fast" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "dog_fast" } ],
       "next": "seven_arrows"
     },
     {
@@ -203,20 +190,6 @@
           "id": "walk_before", "type": "follow",
           "hud": { "key": "m.ch01e.o.teacher", "en": "Carry the teacher's water pot and show him the way to the clearing.", "hi": "गुरु का कमंडल उठाओ और उन्हें उस जगह का रास्ता दिखाओ।" },
           "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10
-        }
-      ],
-      "fail": [
-        {
-          "id": "left_teacher",
-          "when": { "type": "distance_greater", "npc": "npc_drona", "meters": 60 },
-          "reason": { "key": "m.ch01e.f.teacher", "en": "You left the teacher alone on the forest path.", "hi": "तुमने गुरु को वन के रास्ते में अकेला छोड़ दिया।" },
-          "warn_first": { "key": "m.ch01e.w.teacher", "en": "Stay near the teacher.", "hi": "गुरु के पास रहो।" },
-          "warn_seconds": 10
-        },
-        {
-          "id": "dropped_pot",
-          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_drona_kamandalu" } ] },
-          "reason": { "key": "m.ch01e.f.pot", "en": "You dropped the teacher's water pot.", "hi": "तुमने गुरु का कमंडल गिरा दिया।" }
         }
       ],
       "next": "the_fee"

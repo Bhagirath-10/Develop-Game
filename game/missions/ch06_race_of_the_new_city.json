@@ -294,31 +294,6 @@
             "en": "Ashu crossed the line first.",
             "hi": "आशु पहले रेखा पार कर गया।"
           }
-        },
-        {
-          "id": "wrecked",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_bhanu_chariot"
-          },
-          "reason": {
-            "key": "m.ch06_race_of_the_new_city.f.wrecked",
-            "en": "Your chariot broke on Indraprastha's new stones.",
-            "hi": "इंद्रप्रस्थ के नए पत्थरों पर तुम्हारा रथ टूट गया।"
-          }
-        },
-        {
-          "id": "crowd_hit",
-          "when": {
-            "type": "flag",
-            "flag": "ch06.bhanu_hit_crowd",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch06_race_of_the_new_city.f.crowd_hit",
-            "en": "You ran into the crowd at the turning post.",
-            "hi": "मोड़ के स्तंभ पर तुम भीड़ में घुस गए।"
-          }
         }
       ],
       "next": "the_prize"

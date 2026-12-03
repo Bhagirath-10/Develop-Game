@@ -260,20 +260,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "killed_ferryman",
-          "when": {
-            "type": "flag",
-            "flag": "ch03.ferryman_killed",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch03_the_new_border.f.killed_ferryman",
-            "en": "You killed a ferryman. Bhadra will not have murder on the teacher's road."
-          }
-        }
-      ],
       "next": "crossing"
     },
     {
@@ -328,7 +314,7 @@
         {
           "do": "start_timer",
           "timer": "ambush_fast",
-          "seconds": 60
+          "seconds": 85
         },
         {
           "do": "show_hint",
@@ -382,17 +368,6 @@
           "reason": {
             "key": "m.ch03_the_new_border.f.kripi_hurt",
             "en": "The teacher's wife was hurt on your watch."
-          }
-        },
-        {
-          "id": "carts_lost",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_drona_carts"
-          },
-          "reason": {
-            "key": "m.ch03_the_new_border.f.carts_lost",
-            "en": "The carts were overturned and burned."
           }
         }
       ],

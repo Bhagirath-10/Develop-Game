@@ -231,39 +231,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "legs_cut",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "supratika_leg"
-          },
-          "reason": {
-            "key": "m.ch15_the_elephant_screen_k.f.legs_cut",
-            "en": "A Pandava axe found the elephant's leg. Supratika goes down.",
-            "hi": "एक पांडव कुल्हाड़ी हाथी की टाँग तक पहुँच गई। सुप्रतीक गिर पड़ती है।"
-          }
-        },
-        {
-          "id": "left_screen",
-          "when": {
-            "type": "distance_greater",
-            "entity": "supratika",
-            "meters": 60
-          },
-          "reason": {
-            "key": "m.ch15_the_elephant_screen_k.f.left_screen",
-            "en": "You left the elephant's legs unguarded.",
-            "hi": "तुमने हाथी की टाँगें अरक्षित छोड़ दीं।"
-          },
-          "warn_first": {
-            "key": "m.ch15_the_elephant_screen_k.f.left_screen.warn",
-            "en": "Back to the legs!",
-            "hi": "टाँगों के पास लौटो!"
-          },
-          "warn_seconds": 15
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -338,18 +305,6 @@
             "key": "m.ch15_the_elephant_screen_k.f.mahout_dead",
             "en": "The mahout fell. Without him Supratika is a frightened animal in a crowd.",
             "hi": "महावत गिर पड़ा। उसके बिना सुप्रतीक भीड़ में एक डरा हुआ जानवर है।"
-          }
-        },
-        {
-          "id": "struck_bhima",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          "reason": {
-            "key": "m.ch15_the_elephant_screen_k.f.struck_bhima",
-            "en": "Bhima is for the old king, not for a foot soldier's spear. Your strike was against the rules of war: equals fight equals.",
-            "hi": "भीम वृद्ध राजा के लिए हैं, किसी पैदल सैनिक के भाले के लिए नहीं। तुम्हारा प्रहार युद्ध के नियमों के विरुद्ध था: समान समान से लड़ते हैं।"
           }
         }
       ],
@@ -553,19 +508,6 @@
         "key": "m.ch15_the_elephant_screen_k.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_the_elephant_screen_k.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
       }
     },
     {
@@ -830,6 +772,15 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_the_elephant_screen_k.prayaschitta.c_mercy.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

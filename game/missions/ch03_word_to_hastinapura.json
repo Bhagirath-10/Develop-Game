@@ -185,11 +185,6 @@
           "location": "loc_levy_camp"
         },
         {
-          "do": "start_timer",
-          "timer": "road",
-          "seconds": 840
-        },
-        {
           "do": "set_blip",
           "id": "loc_doab_relay"
         }
@@ -291,29 +286,12 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "wrecked2",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_bhanu_chariot"
-          },
-          "reason": {
-            "key": "m.ch03_word_to_hastinapura.f.wrecked2",
-            "en": "The chariot is wrecked on the road."
-          }
-        }
-      ],
       "next": "say_it"
     },
     {
       "id": "say_it",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "stop_timer",
-          "timer": "road"
-        },
         {
           "do": "spawn_npc",
           "id": "herald",
@@ -352,17 +330,6 @@
   ],
   "global_fail": [
     {
-      "id": "too_slow",
-      "when": {
-        "type": "timer_expired",
-        "timer": "road"
-      },
-      "reason": {
-        "key": "m.ch03_word_to_hastinapura.f.too_slow",
-        "en": "Ashu and the rumours of the market reached the city before you."
-      }
-    },
-    {
       "id": "forgot",
       "when": {
         "type": "counter_at_least",
@@ -373,22 +340,6 @@
         "key": "m.ch03_word_to_hastinapura.f.forgot",
         "en": "You forgot the message. A suta who forgets is no suta."
       }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch03_word_to_hastinapura.f.wanted",
-        "en": "The king's men are after you. No herald takes news from a hunted man."
-      },
-      "warn_first": {
-        "key": "m.ch03_word_to_hastinapura.w.wanted",
-        "en": "Lose the king's men quickly."
-      },
-      "warn_seconds": 30
     },
     {
       "id": "died",
@@ -605,6 +556,15 @@
               "do": "add_standing",
               "org": "gandhara",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch03_word_to_hastinapura.prayaschitta.c_trade.sell_word",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }
