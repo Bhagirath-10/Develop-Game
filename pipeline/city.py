@@ -227,13 +227,15 @@ def round_hut(mb, cx, cy, r, tint=None):
     a = R.uniform(0, 6.28); mb.add('timber', *box(0.9, 0.12, 1.6, 0, x=0, y=-r - 0.01), frame=(cx, cy, a))
 
 def house2(mb, cx, cy, a, w, d, rich=False):
-    """Two-storey town house: mud-brick ground floor, timber upper floor with a balcony, barrel or gable roof."""
+    """Two-storey town house: mud-plastered (or lime-washed) walls of mud brick on both floors, the floor beams showing
+    only as a thin band and a row of beam ends, a timber veranda and balcony in front, barrel or gable roof (as on the
+    Sanchi / Bharhut reliefs; no framed timber walls)."""
     fr = (cx, cy, a); h1 = R.uniform(2.8, 3.3); h2 = R.uniform(2.4, 2.8); wall = 'lime' if rich else 'mud'; t = R.random()
     mb.add(wall, *box(w, d, h1, 0, taper=0.05), tint=t, frame=fr)
-    mb.add('timber', *box(w + 0.5, d + 0.5, 0.22, h1), frame=fr)                       # floor beams
+    mb.add(wall, *box(w + 0.1, d + 0.1, 0.22, h1), tint=t, frame=fr)                   # plastered floor band
     mb.add(wall, *box(w - 0.5, d - 0.5, h2, h1 + 0.22), tint=t, frame=fr)
-    for px in np.linspace(-w / 2 + 0.2, w / 2 - 0.2, max(3, int(w / 2.2))):                # corner + mid posts
-        mb.add('timber', *box(0.2, 0.2, h1 + h2 + 0.2, 0, x=px, y=-d / 2 - 0.02), frame=fr)
+    for px in np.linspace(-w / 2 + 0.4, w / 2 - 0.4, max(3, int(w / 1.1))):                # beam ends under the band
+        mb.add('timber', *box(0.16, 0.3, 0.16, h1 - 0.12, x=px, y=-d / 2 - 0.1), frame=fr)
     bz = h1 + 0.22; bd = 1.2                                                              # balcony
     mb.add('timber', *box(w * 0.8, bd, 0.14, bz - 0.14, y=-d / 2 - bd / 2), frame=fr)
     mb.add('timber', *box(w * 0.8, 0.08, 0.1, bz + 0.85, y=-d / 2 - bd + 0.05), frame=fr)
@@ -328,8 +330,9 @@ def tower(mb, x, y, a, w=6.0, H=11.5, roof='barrel'):
         for py in (-w / 2 - 0.3, w / 2 + 0.3): mb.add('timber', *box(0.2, 0.2, 2.4, H - 2.4, x=px, y=py), frame=fr)
     mb.add('thatch', *(barrel(w + 2.0, w + 1.6, 2.4, H, 8) if roof == 'barrel' else hip(w, w, 2.6, H, 1.0)), frame=fr)
 
-def gate(mb, x, y, a, opening=6.5):
-    """Gatehouse: two brick-and-timber towers, a chamber over the passage with a barrel roof, torana in front, bridge over the moat."""
+def gate(mb, x, y, a, opening=6.5, bridge=False):
+    """Gatehouse: two brick-and-timber towers, a chamber over the passage with a barrel roof, torana in front; with
+    bridge=True (only where a moat is built, as in fortifications) a bridge over the moat."""
     fr = (x, y, a)
     for sx in (-1, 1):
         mb.add('brick', *box(8, 15, 9.0, 0, taper=0.6, x=sx * (opening / 2 + 4)), frame=fr)
@@ -347,6 +350,7 @@ def gate(mb, x, y, a, opening=6.5):
         mb.add('timber', *box(opening + 4.2 - k * 0.5, 0.45, 0.42, z, y=-13), frame=fr)
         for sx in (-1, 1): mb.add('timber', *box(0.9, 0.5, 0.5, z + 0.08, x=sx * (opening / 2 + 2.3 - k * 0.25), y=-13), frame=fr)
     mb.add('gold', *cyl(0.5, 0.12, 8.5, 12, y=-13), frame=fr)
+    if not bridge: return
     mb.add('timber', *box(opening + 1.5, 24, 0.35, 0.25, y=-21), frame=fr)                                    # bridge deck
     for k in np.linspace(-31, -11, 8):
         for sx in (-1, 1): mb.add('timber', *box(0.22, 0.22, 1.5, -0.6, x=sx * (opening / 2 + 0.6), y=k), frame=fr)
@@ -364,7 +368,7 @@ def fortifications(mb):
             n = max(1, int((s1 - s0) / 55))
             for i in range(1, n + 1):
                 s = s0 + (s1 - s0) * i / (n + 1); tower(mb, pa[0] + ux * s + uy * 2.5, pa[1] + uy * s - ux * 2.5, math.atan2(uy, ux), roof=R.choice(['barrel', 'hip']))
-        gate(mb, *gt)
+        gate(mb, *gt, bridge=True)
     for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): tower(mb, cx, cy, 0, w=9, H=13, roof='hip')
     m = 9; W = 16   # moat ring (water) and its outer bank
     for k_, (ax, ay, bx, by) in enumerate(((x0 - m - W, y0 - m - W, x1 + m + W, y0 - m), (x0 - m - W, y1 + m, x1 + m + W, y1 + m + W), (x0 - m - W, y0 - m, x0 - m, y1 + m), (x1 + m, y0 - m, x1 + m + W, y1 + m))):

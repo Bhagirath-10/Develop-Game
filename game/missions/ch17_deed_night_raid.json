@@ -1,0 +1,2338 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_deed_night_raid",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch17_deed_night_raid.title",
+    "en": "The Night Raid",
+    "hi": "रात्रि-आक्रमण"
+  },
+  "summary": {
+    "key": "m.ch17_deed_night_raid.summary",
+    "en": "Deed finale, and the last great Dharma choice. Midnight. Drona's son goes into the sleeping camp, and Kripa and Kritavarma stand at the gate. You cannot stop what the epic tells. You can only choose where you stand, and what you do with the men who run. On the Pandava side, wake who you can, lead them out away from the gate, carry Dhrishtadyumna's charioteer to the princes, and at dawn decide what happens to a bound Kaurava prisoner. On the Kaurava side, stand at the gate or at the ditch while men run out of the fire, and choose.",
+    "hi": "अभियान का अंत, और अंतिम महान धर्म-निर्णय। आधी रात। द्रोणपुत्र सोते शिविर में जाता है, और कृप और कृतवर्मा फाटक पर खड़े होते हैं। महाकाव्य जो कहता है उसे तुम नहीं रोक सकते। तुम केवल चुन सकते हो कि कहाँ खड़े हो, और भागते लोगों के साथ क्या करते हो। पांडव पक्ष में, जिसे जगा सको जगाओ, उन्हें फाटक से दूर बाहर ले जाओ, धृष्टद्युम्न के सारथी को राजकुमारों तक पहुँचाओ, और भोर में एक बँधे कौरव बंदी का भाग्य तय करो। कौरव पक्ष में, फाटक या खाई पर खड़े रहो जब लोग आग से भागते हैं, और चुनो।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "deed",
+    "night_raid",
+    "sauptika_parva",
+    "sainik",
+    "branching",
+    "survival",
+    "dharma_choice"
+  ],
+  "giver": {
+    "npc": "npc_o_nila",
+    "office": "huntsman",
+    "location": "loc_kshetra_grama",
+    "blip": {
+      "icon": "deed",
+      "color": "red"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_deed_night_raid_scout.done",
+        "equals": true
+      },
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "mission_passed",
+            "mission": "ch17_prep_the_ditch_gap"
+          },
+          {
+            "type": "mission_passed",
+            "mission": "ch17_prep_the_sleeping_watch"
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 23,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kshetra_grama",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "night",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_light",
+      "item_arrow_reed",
+      "item_torch",
+      "item_water_skin",
+      "item_bandage"
+    ],
+    "keep_loadout_after": true
+  },
+  "approaches": [
+    {
+      "id": "p_gate",
+      "title": {
+        "key": "m.ch17_deed_night_raid.a.p_gate",
+        "en": "The gate watch",
+        "hi": "फाटक का पहरा"
+      },
+      "description": {
+        "key": "m.ch17_deed_night_raid.a.p_gate.d",
+        "en": "Spend the night at the gate with the four watchmen and the conch. You will be the first to see what comes, and the closest to the two old warriors who hold it.",
+        "hi": "रात फाटक पर चार पहरेदारों और शंख के साथ बिताओ। जो आएगा उसे तुम पहले देखोगे, और उसे थामने वाले दो वृद्ध योद्धाओं के सबसे पास रहोगे।"
+      },
+      "prep_missions": [
+        "ch17_prep_the_sleeping_watch"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "dharma.side",
+          "equals": "pandava"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch17_prep_the_sleeping_watch"
+        }
+      ]
+    },
+    {
+      "id": "p_lines",
+      "title": {
+        "key": "m.ch17_deed_night_raid.a.p_lines",
+        "en": "The tent lines",
+        "hi": "तंबुओं की पंक्ति"
+      },
+      "description": {
+        "key": "m.ch17_deed_night_raid.a.p_lines.d",
+        "en": "Sleep by the horse lines, near the drain you opened. If anything happens, you are among the sleepers and next to the only other way out.",
+        "hi": "अश्व-पंक्तियों के पास, खोली हुई नाली के निकट सोओ। यदि कुछ हुआ, तो तुम सोने वालों के बीच और बाहर के एकमात्र दूसरे रास्ते के पास हो।"
+      },
+      "prep_missions": [
+        "ch17_prep_the_ditch_gap"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "dharma.side",
+          "equals": "pandava"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch17_prep_the_ditch_gap"
+        }
+      ]
+    },
+    {
+      "id": "k_gate",
+      "title": {
+        "key": "m.ch17_deed_night_raid.a.k_gate",
+        "en": "At the gate with Kritavarma",
+        "hi": "कृतवर्मा के साथ फाटक पर"
+      },
+      "description": {
+        "key": "m.ch17_deed_night_raid.a.k_gate.d",
+        "en": "Stand beside Kripa and Kritavarma at the gate, as you were ordered.",
+        "hi": "आदेश के अनुसार कृप और कृतवर्मा के बगल में फाटक पर खड़े रहो।"
+      },
+      "prep_missions": [
+        "ch17_prep_the_sleeping_watch"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "dharma.side",
+          "equals": "kaurava"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch17_prep_the_sleeping_watch"
+        }
+      ],
+      "dharma": -3
+    },
+    {
+      "id": "k_ditch",
+      "title": {
+        "key": "m.ch17_deed_night_raid.a.k_ditch",
+        "en": "At the ditch, alone",
+        "hi": "खाई पर, अकेले"
+      },
+      "description": {
+        "key": "m.ch17_deed_night_raid.a.k_ditch.d",
+        "en": "Ask to watch the drain under the ditch. No one else will be there.",
+        "hi": "खाई के नीचे की नाली पर पहरा माँगो। वहाँ और कोई नहीं होगा।"
+      },
+      "prep_missions": [
+        "ch17_prep_the_ditch_gap"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "dharma.side",
+          "equals": "kaurava"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch17_prep_the_ditch_gap"
+        }
+      ]
+    }
+  ],
+  "crew": [
+    {
+      "role": "scout",
+      "candidates": [
+        {
+          "npc": "npc_o_nila",
+          "skill": 80,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_hunter",
+          "skill": 45,
+          "cut_percent": 5
+        }
+      ]
+    },
+    {
+      "role": "spearman",
+      "candidates": [
+        {
+          "npc": "npc_s_padati",
+          "skill": 50,
+          "cut_percent": 8
+        },
+        {
+          "npc": "npc_x_gate_watchman",
+          "skill": 62,
+          "cut_percent": 12
+        }
+      ]
+    },
+    {
+      "role": "archer",
+      "candidates": [
+        {
+          "npc": "npc_s_archer",
+          "skill": 55,
+          "cut_percent": 10
+        }
+      ]
+    }
+  ],
+  "start_stage": "post",
+  "stages": [
+    {
+      "id": "post",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "nishada_tracker",
+          "location": "loc_kshetra_grama",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_post"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "choose_post",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.choose_post",
+            "en": "Where will you be at midnight?",
+            "hi": "आधी रात को तुम कहाँ रहोगे?"
+          },
+          "params": {
+            "conversation": "c_post"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "p_gate"
+          },
+          "goto": "p_gate_watch"
+        },
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "p_lines"
+          },
+          "goto": "p_lines_sleep"
+        },
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "k_gate"
+          },
+          "goto": "k_gate_hold"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch17.gap_open",
+            "equals": true
+          },
+          "goto": "k_ditch_hold"
+        },
+        {
+          "goto": "k_ditch_staked"
+        }
+      ]
+    },
+    {
+      "id": "p_gate_watch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "watch",
+          "npc": "npc_x_gate_watchman",
+          "model": "panchala_veteran",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "old_acharya_warrior",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "yadava_warrior",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin_night",
+          "location": "loc_pandava_camp_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "midnight",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.midnight",
+            "en": "Keep the watch. The fire burns low.",
+            "hi": "पहरा दो। आग धीमी जलती है।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 12,
+          "params": {
+            "seconds": 60,
+            "time_skip_to": 0
+          }
+        },
+        {
+          "id": "the_light",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_light",
+            "en": "A light at the gate.",
+            "hi": "फाटक पर एक प्रकाश।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_light"
+          }
+        },
+        {
+          "id": "blow",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.blow",
+            "en": "Blow the conch. Blow it until the camp hears.",
+            "hi": "शंख बजाओ। तब तक बजाओ जब तक शिविर न सुन ले।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "mode": "conch_breath",
+            "requires_flag": "ch17.watch_set"
+          }
+        },
+        {
+          "id": "pushed",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.pushed",
+            "en": "Two old warriors hold the gate. You cannot stand against them. Fall back alive.",
+            "hi": "दो वृद्ध योद्धा फाटक थामे हैं। तुम उनके सामने नहीं टिक सकते। जीवित पीछे हटो।"
+          },
+          "params": {
+            "seconds": 45,
+            "scripted_unbreakable": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_light"
+        }
+      ],
+      "next": "p_fire"
+    },
+    {
+      "id": "p_lines_sleep",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin_night",
+          "location": "loc_dhrishtadyumna_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sleep",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.sleep",
+            "en": "Lie down by the horse lines.",
+            "hi": "अश्व-पंक्तियों के पास लेट जाओ।"
+          },
+          "location": "loc_pandava_horse_lines",
+          "radius_m": 10,
+          "params": {
+            "seconds": 20,
+            "time_skip_to": 0
+          }
+        },
+        {
+          "id": "wake",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.wake",
+            "en": "A scream from Dhrishtadyumna's tent.",
+            "hi": "धृष्टद्युम्न के तंबू से एक चीख।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_scream"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_scream"
+        }
+      ],
+      "next": "p_fire"
+    },
+    {
+      "id": "p_fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers",
+          "npc": "npc_s_camp_follower",
+          "model": "camp_people_x20",
+          "location": "loc_pandava_cook_lines"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "grooms_x6",
+          "location": "loc_pandava_horse_lines"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "loose_horses",
+          "npc": "npc_horse_chariot",
+          "model": "horses_panicked_x10",
+          "location": "loc_pandava_horse_lines"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_healer_fire",
+          "model": "tent_fire_x4",
+          "location": "loc_pandava_healers"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_camp_fires",
+          "model": "camp_fire_three_places",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_fire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wake_men",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.wake_men",
+            "en": "Wake the sleepers in the horse lines and the cook lines (12).",
+            "hi": "अश्व-पंक्तियों और रसोई-पंक्तियों के सोने वालों को जगाओ (12)।"
+          },
+          "target": "npc_s_camp_follower",
+          "count": 12,
+          "params": {
+            "shake": true,
+            "counter": "saved"
+          }
+        },
+        {
+          "id": "lead_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.lead_out",
+            "en": "Lead them out through the drain, not the gate (the gate is death).",
+            "hi": "उन्हें नाली से बाहर ले चलो, फाटक से नहीं (फाटक मृत्यु है)।"
+          },
+          "target": "npc_s_camp_follower",
+          "count": 8,
+          "location": "loc_hiranvati",
+          "radius_m": 20,
+          "params": {
+            "via": "loc_ditch_drain",
+            "fallback_if_closed": "palisade_climb",
+            "counter": "saved",
+            "bad_route": "loc_pandava_camp_gate",
+            "bad_counter": "led_to_gate"
+          }
+        },
+        {
+          "id": "healers",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.healers",
+            "en": "Throw water on the fire at the healers' tents (4).",
+            "hi": "चिकित्सकों के तंबुओं की आग पर पानी डालो (4)।"
+          },
+          "target": "obj_healer_fire",
+          "count": 4,
+          "location": "loc_pandava_healers",
+          "params": {
+            "item": "item_water_jar"
+          },
+          "optional": true
+        },
+        {
+          "id": "wounded",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.wounded",
+            "en": "Carry out two wounded men who cannot walk (2).",
+            "hi": "दो घायलों को बाहर ले जाओ जो चल नहीं सकते (2)।"
+          },
+          "target": "npc_s_padati",
+          "count": 2,
+          "location": "loc_hiranvati",
+          "radius_m": 20,
+          "params": {
+            "carry": true,
+            "counter": "saved"
+          },
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "near_drona_son",
+          "when": {
+            "type": "distance_less",
+            "entity": "ashvatthama",
+            "meters": 10
+          },
+          "reason": {
+            "key": "m.ch17_deed_night_raid.f.near_drona_son",
+            "en": "No man stood in front of Drona's son that night and lived. Keep away from him.",
+            "hi": "उस रात द्रोणपुत्र के सामने खड़ा कोई जीवित न बचा। उससे दूर रहो।"
+          },
+          "warn_first": {
+            "key": "m.ch17_deed_night_raid.f.near_drona_son.warn",
+            "en": "Get away from Drona's son!",
+            "hi": "द्रोणपुत्र से दूर हटो!"
+          },
+          "warn_seconds": 5
+        }
+      ],
+      "next": "p_charioteer"
+    },
+    {
+      "id": "p_charioteer",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "charioteer",
+          "npc": "npc_x_dd_charioteer",
+          "model": "suta_wounded",
+          "location": "loc_pandava_gate_reeds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.find",
+            "en": "A man calls from the reeds by the stream.",
+            "hi": "धारा के किनारे सरकंडों से एक आदमी पुकारता है।"
+          },
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 12
+        },
+        {
+          "id": "bind",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.bind",
+            "en": "Bind his wounds.",
+            "hi": "उसके घाव बाँधो।"
+          },
+          "target": "npc_x_dd_charioteer",
+          "params": {
+            "item": "item_bandage"
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.hear",
+            "en": "Dhrishtadyumna's charioteer.",
+            "hi": "धृष्टद्युम्न का सारथी।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_charioteer"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_charioteer"
+        }
+      ],
+      "next": "p_dawn"
+    },
+    {
+      "id": "p_dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "survivors",
+          "npc": "npc_s_padati",
+          "model": "survivors_burned_x8",
+          "location": "loc_hiranvati",
+          "task": "idle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "prisoner",
+          "npc": "npc_x_kaurava_prisoner",
+          "model": "kaurava_soldier_bound",
+          "location": "loc_hiranvati"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_prisoner"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "prisoner",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.prisoner",
+            "en": "At first light the survivors drag out a bound Kaurava prisoner.",
+            "hi": "पहली रोशनी में बचे हुए लोग एक बँधे कौरव बंदी को घसीट लाते हैं।"
+          },
+          "params": {
+            "conversation": "c_p_prisoner"
+          }
+        }
+      ],
+      "next": "p_news"
+    },
+    {
+      "id": "p_news",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_travel",
+          "location": "loc_oghavati_bank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_oghavati_bank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior_prince",
+          "location": "loc_oghavati_bank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_travel",
+          "location": "loc_oghavati_bank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "yadava_warrior",
+          "location": "loc_oghavati_bank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.ride",
+            "en": "Bring the charioteer to the princes at the Oghavati.",
+            "hi": "सारथी को ओघवती पर राजकुमारों तक पहुँचाओ।"
+          },
+          "target": "npc_x_dd_charioteer",
+          "location": "loc_oghavati_bank",
+          "radius_m": 15,
+          "params": {
+            "on_horse": true
+          }
+        },
+        {
+          "id": "tell",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.tell",
+            "en": "The news.",
+            "hi": "समाचार।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_news"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_news"
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "k_gate_hold",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 0
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "old_acharya_warrior",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "yadava_warrior",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin_night",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fleeing",
+          "npc": "npc_s_camp_follower",
+          "model": "fleeing_people_waves",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "archer",
+          "npc": "npc_x_panchala_archer",
+          "model": "archer_wounded_unarmed",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "lock_area",
+          "id": "loc_pandava_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_light"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_light",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_light",
+            "en": "Drona's son goes in.",
+            "hi": "द्रोणपुत्र भीतर जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_light"
+          }
+        },
+        {
+          "id": "the_running",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_running",
+            "en": "Men run out of the fire towards the gate. Strike them, or stand aside in the dark and let them pass.",
+            "hi": "लोग आग से फाटक की ओर भागते हैं। उन पर प्रहार करो, या अँधेरे में हटकर उन्हें जाने दो।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 20,
+          "params": {
+            "seconds": 150,
+            "fleeing_waves": 4,
+            "strike_counter": "struck_fleeing",
+            "pass_counter": "saved",
+            "seen_counter": "seen_letting_pass"
+          }
+        },
+        {
+          "id": "the_archer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_archer",
+            "en": "A wounded archer crawls out of the gate and holds up his empty hands.",
+            "hi": "एक घायल धनुर्धर फाटक से रेंगकर निकलता है और अपने खाली हाथ उठाता है।"
+          },
+          "params": {
+            "conversation": "c_k_gate"
+          }
+        }
+      ],
+      "next": "k_dawn"
+    },
+    {
+      "id": "k_ditch_hold",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "fleeing",
+          "npc": "npc_s_camp_follower",
+          "model": "fleeing_people_drain",
+          "location": "loc_ditch_drain"
+        },
+        {
+          "do": "lock_area",
+          "id": "loc_pandava_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_glow",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_glow",
+            "en": "Wait at the drain. The fires start in three places.",
+            "hi": "नाली पर प्रतीक्षा करो। तीन स्थानों पर आग लगती है।"
+          },
+          "location": "loc_ditch_drain",
+          "radius_m": 8,
+          "params": {
+            "seconds": 40,
+            "time_skip_to": 0
+          }
+        },
+        {
+          "id": "the_drain",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_drain",
+            "en": "Someone is coming through the drain.",
+            "hi": "नाली से कोई आ रहा है।"
+          },
+          "params": {
+            "conversation": "c_k_ditch"
+          }
+        },
+        {
+          "id": "the_running",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_running",
+            "en": "More come. Strike them, or show them the way to the stream.",
+            "hi": "और आते हैं। उन पर प्रहार करो, या उन्हें धारा का रास्ता दिखाओ।"
+          },
+          "location": "loc_ditch_drain",
+          "radius_m": 15,
+          "params": {
+            "seconds": 120,
+            "fleeing_waves": 3,
+            "only_if_flag": "ch17.gap_open",
+            "strike_counter": "struck_fleeing",
+            "pass_counter": "saved"
+          }
+        }
+      ],
+      "next": "k_dawn"
+    },
+    {
+      "id": "k_ditch_staked",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "trapped",
+          "npc": "npc_s_camp_follower",
+          "model": "trapped_people_drain",
+          "location": "loc_ditch_drain"
+        },
+        {
+          "do": "lock_area",
+          "id": "loc_pandava_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_glow",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_glow",
+            "en": "Wait at the drain you staked. The fires start in three places.",
+            "hi": "खूँटों से बंद की नाली पर प्रतीक्षा करो। तीन स्थानों पर आग लगती है।"
+          },
+          "location": "loc_ditch_drain",
+          "radius_m": 8,
+          "params": {
+            "seconds": 40,
+            "time_skip_to": 0
+          }
+        },
+        {
+          "id": "the_stakes",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.the_stakes",
+            "en": "Hands are tearing at the stakes from the inside.",
+            "hi": "भीतर से हाथ खूँटों को नोच रहे हैं।"
+          },
+          "params": {
+            "conversation": "c_k_staked"
+          }
+        }
+      ],
+      "next": "k_dawn"
+    },
+    {
+      "id": "k_dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4
+        },
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta_with_chariot",
+          "location": "loc_pandava_gate_reeds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "leave",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.leave",
+            "en": "The three come out. Walk away from the gate into the grey light.",
+            "hi": "तीनों बाहर आते हैं। फाटक से दूर धूसर रोशनी में चले जाओ।"
+          },
+          "location": "loc_kshetra_grama",
+          "radius_m": 20
+        },
+        {
+          "id": "last",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid.o.last",
+            "en": "Kripa speaks to you.",
+            "hi": "कृप तुमसे बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_dawn"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_dawn"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyaki"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_bhanu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_deed_night_raid.f.hurt_lords",
+        "en": "You struck one of the great, or your own companion. That is not your part in this night.",
+        "hi": "तुमने किसी महान व्यक्ति या अपने ही साथी पर प्रहार किया। इस रात में यह तुम्हारा भाग नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_deed_night_raid.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    },
+    {
+      "id": "left_post",
+      "when": {
+        "type": "distance_greater",
+        "entity": "nila",
+        "meters": 600
+      },
+      "reason": {
+        "key": "m.ch17_deed_night_raid.f.left_post",
+        "en": "You ran from the night entirely. Nila could not find you.",
+        "hi": "तुम इस रात से पूरी तरह भाग गए। नील तुम्हें खोज न सका।"
+      },
+      "warn_first": {
+        "key": "m.ch17_deed_night_raid.f.left_post.warn",
+        "en": "Go back. Whatever you do tonight, do it here.",
+        "hi": "लौटो। आज रात जो भी करो, यहीं करो।"
+      },
+      "warn_seconds": 30
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_post",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_post.1",
+            "en": "The moon will not rise tonight. Where will you be when the tiger comes?",
+            "hi": "आज रात चाँद नहीं निकलेगा। जब बाघ आएगा तब तुम कहाँ रहोगे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "p_gate",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_post.choice.p_gate",
+            "en": "At the gate, with the watch and the conch.",
+            "hi": "फाटक पर, पहरे और शंख के साथ।"
+          },
+          "requires": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "pandava"
+              },
+              {
+                "type": "mission_passed",
+                "mission": "ch17_prep_the_sleeping_watch"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "approach",
+              "value": "p_gate"
+            }
+          ]
+        },
+        {
+          "id": "p_lines",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_post.choice.p_lines",
+            "en": "In the tent lines, by the drain.",
+            "hi": "तंबुओं की पंक्ति में, नाली के पास।"
+          },
+          "requires": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "pandava"
+              },
+              {
+                "type": "mission_passed",
+                "mission": "ch17_prep_the_ditch_gap"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "approach",
+              "value": "p_lines"
+            }
+          ]
+        },
+        {
+          "id": "k_gate",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_post.choice.k_gate",
+            "en": "At the gate, where Kritavarma told me to stand.",
+            "hi": "फाटक पर, जहाँ कृतवर्मा ने खड़े होने को कहा।"
+          },
+          "requires": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "kaurava"
+              },
+              {
+                "type": "mission_passed",
+                "mission": "ch17_prep_the_sleeping_watch"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "approach",
+              "value": "k_gate"
+            }
+          ]
+        },
+        {
+          "id": "k_ditch",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_post.choice.k_ditch",
+            "en": "At the drain, alone.",
+            "hi": "नाली पर, अकेले।"
+          },
+          "requires": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "kaurava"
+              },
+              {
+                "type": "mission_passed",
+                "mission": "ch17_prep_the_ditch_gap"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "approach",
+              "value": "k_ditch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_p_light",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.1",
+            "en": "Out of the dark a man walks up to the gate. Behind him, two more stop and wait. There is a light around the first, as if he carried a fire inside him.",
+            "hi": "अँधेरे से एक आदमी फाटक तक आता है। उसके पीछे दो और रुककर प्रतीक्षा करते हैं। पहले के चारों ओर एक प्रकाश है, मानो वह भीतर आग लिए हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_gate_watchman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.2",
+            "en": "Who goes there? Name yourself!",
+            "hi": "कौन है वहाँ? अपना नाम बताओ!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.3",
+            "en": "Do not wait to see. Blow!",
+            "hi": "देखने का इंतज़ार मत करो। बजाओ!"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.4",
+            "en": "The conch sounded once over the sleeping camp. By the time the first men sat up, Drona's son was already inside, and Kripa and Kritavarma stood in the gate with their bows drawn.",
+            "hi": "सोते शिविर पर शंख एक बार गूँजा। जब तक पहले लोग उठ बैठे, द्रोणपुत्र भीतर पहुँच चुका था, और कृप और कृतवर्मा धनुष ताने फाटक में खड़े थे।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.5",
+            "en": "Back, soldier. You have no part in this. Go back and live.",
+            "hi": "पीछे हटो, सैनिक। इसमें तुम्हारा कोई भाग नहीं। लौटो और जियो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.6",
+            "en": "Acharya! You taught us the rules of war yourself!",
+            "hi": "आचार्य! युद्ध के नियम आपने ही हमें सिखाए थे!"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_light.7",
+            "en": "I did. Go.",
+            "hi": "सिखाए थे। जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_scream",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_scream.1",
+            "en": "A scream from Dhrishtadyumna's tent, cut short. Then another, from the tents of Draupadi's sons.",
+            "hi": "धृष्टद्युम्न के तंबू से एक चीख, बीच में कटी हुई। फिर एक और, द्रौपदी के पुत्रों के तंबुओं से।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_scream.2",
+            "en": "It is in the camp! Up! Up! Do not go towards it. Wake the others. Get them out.",
+            "hi": "वह शिविर में है! उठो! उठो! उसकी ओर मत जाओ। दूसरों को जगाओ। उन्हें बाहर निकालो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_scream.3",
+            "en": "The prince...",
+            "hi": "राजकुमार..."
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_scream.4",
+            "en": "The prince is beyond your spear. These men are not.",
+            "hi": "राजकुमार तुम्हारे भाले की पहुँच से परे हैं। ये लोग नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_fire",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_fire.1",
+            "en": "They have set fire in three places! The horses are loose!",
+            "hi": "उन्होंने तीन जगह आग लगा दी है! घोड़े खुल गए हैं!"
+          }
+        },
+        {
+          "speaker": "npc_s_camp_follower",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_fire.2",
+            "en": "The gate! Run for the gate!",
+            "hi": "फाटक! फाटक की ओर भागो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_fire.3",
+            "en": "Not the gate! They are waiting at the gate! Follow me, to the ditch!",
+            "hi": "फाटक नहीं! वे फाटक पर प्रतीक्षा कर रहे हैं! मेरे पीछे आओ, खाई की ओर!"
+          }
+        },
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_fire.4",
+            "en": "The drain! He showed us the drain!",
+            "hi": "नाली! उसने हमें नाली दिखाई थी!"
+          }
+        }
+      ],
+      "interrupt": "next_line",
+      "max_distance_m": 25
+    },
+    {
+      "id": "c_p_charioteer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_dd_charioteer",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_charioteer.1",
+            "en": "I drove for Dhrishtadyumna. He... he did not let my lord die by a weapon. He would not give him even that.",
+            "hi": "मैं धृष्टद्युम्न का सारथी था। उसने... उसने मेरे स्वामी को शस्त्र से मरने भी नहीं दिया। उसने उन्हें इतना भी नहीं दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_dd_charioteer",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_charioteer.2",
+            "en": "The sons of Draupadi. Shikhandi. Uttamaujas. Yudhamanyu. I saw them fall in the light of their own tents.",
+            "hi": "द्रौपदी के पुत्र। शिखंडी। उत्तमौजा। युधामन्यु। मैंने उन्हें अपने ही तंबुओं की रोशनी में गिरते देखा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_charioteer.3",
+            "en": "Can you sit a horse?",
+            "hi": "क्या तुम घोड़े पर बैठ सकते हो?"
+          }
+        },
+        {
+          "speaker": "npc_x_dd_charioteer",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_charioteer.4",
+            "en": "I must. Someone has to tell the king. It has to be me.",
+            "hi": "बैठना होगा। किसी को राजा को बताना है। वह मैं ही होऊँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_prisoner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.1",
+            "en": "A Kaurava! We held him since the lake. His people did this. His people burned us in our sleep!",
+            "hi": "एक कौरव! सरोवर से हमने इसे बंदी रखा था। इसके लोगों ने यह किया। इसके लोगों ने हमें नींद में जला दिया!"
+          }
+        },
+        {
+          "speaker": "npc_x_kaurava_prisoner",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.2",
+            "en": "I was tied to a cart wheel all night. I did nothing. I saw nothing.",
+            "hi": "मैं पूरी रात गाड़ी के पहिये से बँधा था। मैंने कुछ नहीं किया। कुछ नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.3",
+            "en": "Captain. Give him to us.",
+            "hi": "नायक। इसे हमें दे दो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "protect",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.protect",
+            "en": "Stand in front of him. \"He was bound. What they did, we will not do.\"",
+            "hi": "उसके सामने खड़े हो जाओ। \"वह बँधा था। जो उन्होंने किया, वह हम नहीं करेंगे।\""
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            }
+          ],
+          "then": "c_p_mercy"
+        },
+        {
+          "id": "stand_by",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.stand_by",
+            "en": "Turn away. You have nothing left to say to anyone.",
+            "hi": "मुँह फेर लो। तुम्हारे पास किसी से कहने को कुछ नहीं बचा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "stood_by"
+            }
+          ],
+          "then": "c_p_away"
+        },
+        {
+          "id": "strike",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.strike",
+            "en": "Take the spear yourself.",
+            "hi": "भाला स्वयं उठा लो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -25
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "blood"
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ],
+          "then": "c_p_blood"
+        }
+      ]
+    },
+    {
+      "id": "c_p_mercy",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_mercy.1",
+            "en": "You protect them? After this?",
+            "hi": "तुम उनकी रक्षा करते हो? इसके बाद?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_mercy.2",
+            "en": "After this most of all. Untie him and give him water. When the king comes, the king will judge.",
+            "hi": "इसके बाद तो सबसे अधिक। उसे खोलो और पानी दो। जब राजा आएँगे, राजा न्याय करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_mercy.3",
+            "en": "The fire is not cold yet. But you did not feed it.",
+            "hi": "आग अभी ठंडी नहीं हुई। पर तुमने उसे भड़काया नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_away",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_away.1",
+            "en": "The Sainik turned his face to the river. Behind him the men did what grief told them, and the night took one more.",
+            "hi": "सैनिक ने नदी की ओर मुँह फेर लिया। उसके पीछे लोगों ने वही किया जो शोक ने कहा, और रात ने एक और को ले लिया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_blood",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_blood.1",
+            "en": "A bound man, at dawn, by the water. It was the kind of killing the Sainik had sworn on the first morning of the war never to do. The men cheered. Nila did not look at him.",
+            "hi": "एक बँधा आदमी, भोर में, पानी के किनारे। यह वैसी ही हत्या थी जिसे न करने की शपथ सैनिक ने युद्ध की पहली सुबह ली थी। लोगों ने जय-जयकार की। नील ने उसकी ओर नहीं देखा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_news",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_dd_charioteer",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.1",
+            "en": "King. Drona's son came in the night with Kripa and Kritavarma. Dhrishtadyumna is dead. The sons of Draupadi are dead. Shikhandi is dead. The camp is burned. Only a few of us came out.",
+            "hi": "राजन्। रात में द्रोणपुत्र कृप और कृतवर्मा के साथ आया। धृष्टद्युम्न मर गए। द्रौपदी के पुत्र मर गए। शिखंडी मर गए। शिविर जल गया। हम में से कुछ ही बाहर निकले।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.2",
+            "en": "Yudhishthira fell to the ground as if he had been struck. His brothers caught him.",
+            "hi": "युधिष्ठिर ऐसे भूमि पर गिरे मानो उन पर प्रहार हुआ हो। उनके भाइयों ने उन्हें थामा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.3",
+            "en": "We crossed the sea of Bhishma and Drona and Karna, and we drowned in a puddle by the road.",
+            "hi": "हमने भीष्म, द्रोण और कर्ण का सागर पार किया, और रास्ते के एक गड्ढे में डूब गए।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.4",
+            "en": "Nakula. Go to Upaplavya. Bring the queen. She must hear it from us.",
+            "hi": "नकुल। उपप्लव्य जाओ। रानी को लाओ। उन्हें यह हमसे सुनना चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.5",
+            "en": "(to the Sainik) You brought him here. You did what one man could. Rest now.",
+            "hi": "(सैनिक से) तुम उसे यहाँ लाए। एक मनुष्य जो कर सकता था, तुमने किया। अब विश्राम करो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_p_news.6",
+            "en": "Where did he go? Which way did Drona's son go?",
+            "hi": "वह कहाँ गया? द्रोणपुत्र किस ओर गया?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_light",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_light.1",
+            "en": "Drona's son went in. Kripa and Kritavarma drew their bows in the gate. Then the screaming began, and three fires rose over the camp.",
+            "hi": "द्रोणपुत्र भीतर गया। कृप और कृतवर्मा ने फाटक में धनुष ताने। फिर चीखें शुरू हुईं, और शिविर पर तीन आगें उठीं।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_light.2",
+            "en": "Soldier. Anyone who comes out of that gate, you strike. No one leaves.",
+            "hi": "सैनिक। उस फाटक से जो भी निकले, उस पर प्रहार करो। कोई नहीं जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_light.3",
+            "en": "(not looking at you) Do what you can live with.",
+            "hi": "(तुम्हारी ओर देखे बिना) वही करो जिसके साथ जी सको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_gate",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_panchala_archer",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.1",
+            "en": "I have no bow. Look. No bow. I am asking you. Let me go.",
+            "hi": "मेरे पास धनुष नहीं। देखो। धनुष नहीं। मैं तुमसे माँगता हूँ। मुझे जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.2",
+            "en": "Kill him!",
+            "hi": "मार दो उसे!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.choice.refuse",
+            "en": "Lower your spear. \"He asks for his life. The rules of war give it to him.\"",
+            "hi": "भाला नीचे करो। \"वह प्राण माँगता है। युद्ध के नियम उसे यह देते हैं।\""
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -2
+            }
+          ],
+          "then": "c_k_refuse"
+        },
+        {
+          "id": "stand_by",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.choice.stand_by",
+            "en": "Step aside, and let Kritavarma do it.",
+            "hi": "हट जाओ, और कृतवर्मा को करने दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "stood_by"
+            }
+          ],
+          "then": "c_k_aside"
+        },
+        {
+          "id": "strike",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_gate.choice.strike",
+            "en": "Strike, as you were told.",
+            "hi": "प्रहार करो, जैसा कहा गया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -25
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "blood"
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ],
+          "then": "c_k_blood"
+        }
+      ]
+    },
+    {
+      "id": "c_k_refuse",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_refuse.1",
+            "en": "Then you are no soldier of the king!",
+            "hi": "तो तुम राजा के सैनिक नहीं!"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_refuse.2",
+            "en": "Let him be, Kritavarma. Let one of us keep his hands clean tonight.",
+            "hi": "उसे रहने दो, कृतवर्मा। आज रात हम में से एक के हाथ तो साफ़ रहें।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_refuse.3",
+            "en": "(to the archer) Go. The stream. Do not stop.",
+            "hi": "(धनुर्धर से) जाओ। धारा। रुकना मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_aside",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_aside.1",
+            "en": "The Sainik stepped aside, and Kritavarma did it. Afterwards the Sainik told himself it had not been his spear. He told himself that for many years.",
+            "hi": "सैनिक हट गया, और कृतवर्मा ने कर दिया। बाद में सैनिक ने स्वयं से कहा कि वह उसका भाला नहीं था। उसने कई वर्षों तक स्वयं से यही कहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_blood",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_blood.1",
+            "en": "An unarmed man, asking for his life, at a burning gate. Kritavarma nodded. Kripa looked at the ground.",
+            "hi": "एक निहत्था आदमी, प्राणों की भीख माँगता, एक जलते फाटक पर। कृतवर्मा ने सिर हिलाया। कृप ज़मीन की ओर देखते रहे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_ditch",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_ditch.1",
+            "en": "A woman of the cook lines comes through the drain on her belly, with an old cook behind her. They see your spear and stop.",
+            "hi": "रसोई-पंक्ति की एक स्त्री पेट के बल नाली से निकलती है, पीछे एक बूढ़ा रसोइया। वे तुम्हारा भाला देखकर रुक जाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_ditch.2",
+            "en": "No one is watching. Only you.",
+            "hi": "कोई नहीं देख रहा। केवल तुम।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_ditch.choice.let_go",
+            "en": "Point to the stream. \"That way. Keep low.\"",
+            "hi": "धारा की ओर इशारा करो। \"उधर। झुके रहो।\""
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "add_counter",
+              "counter": "saved",
+              "amount": 2
+            }
+          ],
+          "then": "c_k_let_go"
+        },
+        {
+          "id": "turn_back",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_ditch.choice.turn_back",
+            "en": "Block the drain and send them back into the camp.",
+            "hi": "नाली रोक दो और उन्हें वापस शिविर में भेज दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "stood_by"
+            }
+          ]
+        },
+        {
+          "id": "strike",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_ditch.choice.strike",
+            "en": "Strike them, as the order was.",
+            "hi": "आदेश के अनुसार उन पर प्रहार करो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -25
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "blood"
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_k_staked",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_staked.1",
+            "en": "The stakes you drove in hold. On the other side, people who found the only other way out are pulling at them with burned hands.",
+            "hi": "तुम्हारे गाड़े खूँटे टिके हैं। दूसरी ओर, बाहर का एकमात्र दूसरा रास्ता पाने वाले लोग जले हाथों से उन्हें खींच रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_staked.2",
+            "en": "You put them there. You can take them out.",
+            "hi": "तुमने उन्हें वहाँ गाड़ा। तुम उन्हें निकाल सकते हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pull",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_staked.choice.pull",
+            "en": "Tear the stakes out with your own hands.",
+            "hi": "अपने हाथों से खूँटे उखाड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 8
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "mercy"
+            },
+            {
+              "do": "add_counter",
+              "counter": "saved",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "bala",
+              "amount": 20
+            }
+          ],
+          "then": "c_k_let_go"
+        },
+        {
+          "id": "stand",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_staked.choice.stand",
+            "en": "Stand where you were told to stand.",
+            "hi": "वहीं खड़े रहो जहाँ खड़े होने को कहा गया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.night_choice",
+              "value": "stood_by"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_k_let_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_cook_woman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_let_go.1",
+            "en": "You are... a Kuru?",
+            "hi": "तुम... एक कुरु हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_let_go.2",
+            "en": "Tonight I am a man at a drain. Go.",
+            "hi": "आज रात मैं नाली पर खड़ा एक आदमी हूँ। जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_dawn.1",
+            "en": "It is done. We go back to the king while he can still hear.",
+            "hi": "हो गया। हम राजा के पास लौटते हैं जब तक वे सुन सकते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_dawn.2",
+            "en": "Soldier. There is no army any more for you to serve. Go home. Forget this night, if you can.",
+            "hi": "सैनिक। अब कोई सेना नहीं जिसकी तुम सेवा करो। घर जाओ। यह रात भूल जाना, यदि भूल सको।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_dawn.3",
+            "en": "Can you, Acharya?",
+            "hi": "क्या आप भूल सकेंगे, आचार्य?"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_dawn.4",
+            "en": "No.",
+            "hi": "नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid.c_k_dawn.5",
+            "en": "Down by the reeds, a suta with two grey horses was waiting for them. Bhanu did not look up as they climbed into the chariot.",
+            "hi": "सरकंडों के पास, दो धूसर घोड़ों के साथ एक सूत उनकी प्रतीक्षा कर रहा था। जब वे रथ पर चढ़े तो भानु ने ऊपर नहीं देखा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "many",
+      "text": {
+        "key": "m.ch17_deed_night_raid.medal.many",
+        "en": "Bring twenty people out of the night alive.",
+        "hi": "बीस लोगों को रात से जीवित निकालो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "saved",
+        "value": 20
+      }
+    },
+    {
+      "id": "never_gate",
+      "text": {
+        "key": "m.ch17_deed_night_raid.medal.never_gate",
+        "en": "Lead no one towards the gate.",
+        "hi": "किसी को फाटक की ओर मत ले जाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "led_to_gate",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean",
+      "text": {
+        "key": "m.ch17_deed_night_raid.medal.clean",
+        "en": "End the night without breaking a rule of fair war.",
+        "hi": "युद्ध का कोई नियम तोड़े बिना रात समाप्त करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "fair_war_broken",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 50,
+    "xp": 900,
+    "skill_xp": {
+      "bala": 30,
+      "shakti": 20,
+      "vak": 20,
+      "gudha": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "mercy",
+      "when": {
+        "type": "flag",
+        "flag": "ch17.night_choice",
+        "equals": "mercy"
+      },
+      "rewards": {
+        "xp": 200,
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_deed_night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.last_choice",
+          "value": "mercy"
+        }
+      ]
+    },
+    {
+      "id": "blood",
+      "when": {
+        "type": "flag",
+        "flag": "ch17.night_choice",
+        "equals": "blood"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_deed_night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.last_choice",
+          "value": "blood"
+        }
+      ]
+    },
+    {
+      "id": "stood_by",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_deed_night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.night_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.last_choice",
+          "value": "stood_by"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sauptika Parva 8-9 (Ganguli): Ashvatthama enters the sleeping camp; he kills Dhrishtadyumna by trampling, refusing him death by a weapon; he kills Uttamaujas, Yudhamanyu, Shikhandi, the five sons of Draupadi and many Panchalas and Prabhadrakas; Kripa and Kritavarma set the camp on fire in three places and kill those who flee from the gate. Dhrishtadyumna's charioteer escapes and brings the news to Yudhishthira, who falls to the ground; Nakula is sent to bring Draupadi from Upaplavya. Yudhishthira's image of crossing the ocean and drowning in a puddle is a paraphrase of his lament (Sauptika 10).",
+      "url": "https://sacred-texts.com/hin/m10/index.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 56: player role \"sentry survivor\". Doc 02 B3: The Night Raid - survive, save who you can; B7: ch17 is the last great Dharma choice, used for the endings of ch18."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik, Nila, the conch, the drain, the approaches, the crew, the prisoner, the archer, the cook woman and all choices are our invention. The player can never reach, stop or strike Ashvatthama, Kripa or Kritavarma, and the princes the epic names die whatever the player does. The killing is told, heard and seen from a distance, never shown close or with relish (doc 03 Part 8). On the Kaurava side the camp is locked: the Sainik never goes in."
+    },
+    {
+      "kind": "design",
+      "note": "Places, all in region kurukshetra: loc_kshetra_grama = settlement kshetra_grama (the emptied field village between the camps); loc_pandava_camp = settlement pandava_camp; loc_pandava_camp_gate = its main gate on the east side; loc_dhrishtadyumna_tent = Dhrishtadyumna's tent near the middle of pandava_camp; loc_draupadeya_tents = the tents of the five sons of Draupadi beside it; loc_pandava_horse_lines = horse lines on the north side of pandava_camp; loc_pandava_cook_lines = cook fires and thatch sheds on the south side; loc_pandava_healers = the healers' tents; loc_pandava_camp_ditch = the ditch dug in chapter 13; loc_ditch_drain = an old water drain under that ditch on the side facing poi hiranvati; loc_hiranvati = poi hiranvati; loc_pandava_gate_reeds = reed bed on the Hiranvati 150 m south of the gate; loc_oghavati_bank = the bank of the Oghavati stream about 1.5 km west of pandava_camp where the Pandavas spend the night; loc_raiders_banyan = a lone banyan about 1 km north-east of poi dvaipayana_lake; loc_kaurava_camp = settlement kaurava_camp."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

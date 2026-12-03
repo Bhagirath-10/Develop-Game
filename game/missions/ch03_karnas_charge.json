@@ -149,7 +149,8 @@
         },
         {
           "do": "give_item",
-          "item": "item_arrow_bundles_6"
+          "item": "item_arrow_bundles_6",
+          "amount": 3
         },
         {
           "do": "start_timer",

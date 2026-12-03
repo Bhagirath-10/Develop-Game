@@ -1,0 +1,893 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_ascetic",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_ascetic.title",
+    "en": "Questions at the Well",
+    "hi": "कुएँ पर प्रश्न"
+  },
+  "summary": {
+    "key": "m.side_w_ascetic.summary",
+    "en": "An old ascetic sits by a dry well on the Doab road and a hundred carts pass him by. Bring a rope, draw him water, answer his questions, and walk him to the river steps of Hastinapura.",
+    "hi": "दोआब की सड़क पर एक बूढ़ा तपस्वी सूखे कुएँ के पास बैठा है और सौ गाड़ियाँ उसके पास से गुज़र जाती हैं। रस्सी लाओ, उसे पानी पिलाओ, उसके प्रश्नों के उत्तर दो, और उसे हस्तिनापुर के घाट तक ले चलो।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "riddles",
+    "dharma",
+    "escort",
+    "doab",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_ascetic",
+    "office": "wanderer",
+    "location": "loc_doab_station_well",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 3
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 14
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_area",
+    "location": "loc_doab_station_well",
+    "radius_m": 25,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "ascetic",
+          "npc": "npc_o_w_ascetic",
+          "model": "ascetic",
+          "location": "loc_doab_station_well"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ascetic",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "greet",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_ascetic.o.greet",
+            "en": "Greet the old ascetic sitting by the dry well.",
+            "hi": "सूखे कुएँ के पास बैठे बूढ़े तपस्वी को प्रणाम करो।"
+          },
+          "target": "npc_o_w_ascetic",
+          "radius_m": 3,
+          "params": {
+            "verb": "namaskara",
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "next": "fetch_rope"
+    },
+    {
+      "id": "fetch_rope",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_water_pot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "farmer",
+          "npc": "npc_a_farmer",
+          "model": "farmer",
+          "location": "loc_doab_grama_2"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_doab_grama_2"
+        },
+        {
+          "do": "start_timer",
+          "timer": "thirst",
+          "seconds": 420
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rope",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_ascetic.o.rope",
+            "en": "The well rope has rotted through. Get a new rope from the well-tank village.",
+            "hi": "कुएँ की रस्सी सड़ गई है। कुंड वाले गाँव से नई रस्सी लाओ।"
+          },
+          "target": "item_rope",
+          "count": 1,
+          "location": "loc_doab_grama_2",
+          "radius_m": 40,
+          "params": {
+            "giver": "npc_a_farmer",
+            "price_krishnala": 10
+          }
+        },
+        {
+          "id": "draw",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_w_ascetic.o.draw",
+            "en": "Draw water at the well and bring it to the ascetic.",
+            "hi": "कुएँ से पानी निकालो और तपस्वी के पास लाओ।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_doab_station_well",
+          "radius_m": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_long",
+          "when": {
+            "type": "timer_expired",
+            "timer": "thirst"
+          },
+          "reason": {
+            "key": "m.side_w_ascetic.f.too_long",
+            "en": "The sun climbed and you did not come back. A carter gave him water and he went on.",
+            "hi": "सूरज चढ़ गया और तुम नहीं लौटे। एक गाड़ीवान ने उसे पानी दिया और वह आगे चला गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thirst"
+        },
+        {
+          "do": "take_item",
+          "item": "item_water_pot"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_drink"
+        }
+      ],
+      "next": "questions"
+    },
+    {
+      "id": "questions",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_q1"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "q1",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_ascetic.o.q1",
+            "en": "Answer the ascetic.",
+            "hi": "तपस्वी को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_q1"
+          }
+        },
+        {
+          "id": "q2",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_ascetic.o.q2",
+            "en": "Answer the ascetic.",
+            "hi": "तपस्वी को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_q2"
+          }
+        },
+        {
+          "id": "q3",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_ascetic.o.q3",
+            "en": "Answer the ascetic.",
+            "hi": "तपस्वी को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_q3"
+          }
+        },
+        {
+          "id": "q4",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_ascetic.o.q4",
+            "en": "The last question has no easy answer.",
+            "hi": "आख़िरी प्रश्न का कोई आसान उत्तर नहीं।"
+          },
+          "params": {
+            "conversation": "c_q4"
+          }
+        }
+      ],
+      "next": "lead"
+    },
+    {
+      "id": "lead",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "ascetic",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cobra",
+          "npc": "npc_cobra",
+          "model": "cobra",
+          "location": "loc_doab_cobra_path"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_ascetic.o.walk",
+            "en": "He wishes to bathe at the river steps of Hastinapura. Walk with him; he is slow.",
+            "hi": "वह हस्तिनापुर के घाट पर स्नान करना चाहता है। उसके साथ चलो; वह धीरे चलता है।"
+          },
+          "target": "npc_o_w_ascetic",
+          "location": "loc_hastina_steps",
+          "radius_m": 10,
+          "params": {
+            "speed": "slow_old",
+            "max_gap_m": 25
+          }
+        },
+        {
+          "id": "snake",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_w_ascetic.o.snake",
+            "en": "A cobra lies across the path in the sun. Wait for it to go.",
+            "hi": "रास्ते पर धूप में एक नाग पड़ा है। उसके जाने की प्रतीक्षा करो।"
+          },
+          "time_limit_s": 20,
+          "show_blip": false,
+          "location": "loc_doab_cobra_path",
+          "radius_m": 10
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_snake",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_cobra"
+          },
+          "reason": {
+            "key": "m.side_w_ascetic.f.killed_snake",
+            "en": "You killed the cobra that was only sleeping in the sun. The ascetic walks on without you.",
+            "hi": "तुमने धूप में सोते नाग को मार दिया। तपस्वी तुम्हारे बिना आगे चल देता है।"
+          }
+        }
+      ],
+      "next": "parting"
+    },
+    {
+      "id": "parting",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_parting"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bless",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_ascetic.o.bless",
+            "en": "The ascetic goes down into the river.",
+            "hi": "तपस्वी नदी में उतरते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_parting"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "rude",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_o_w_ascetic"
+      },
+      "reason": {
+        "key": "m.side_w_ascetic.f.rude",
+        "en": "You raised your hand against an ascetic.",
+        "hi": "तुमने एक तपस्वी पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "left",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_doab_station_well",
+        "meters": 4000
+      },
+      "reason": {
+        "key": "m.side_w_ascetic.f.left",
+        "en": "You left the old man on the road.",
+        "hi": "तुमने बूढ़े को रास्ते में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.side_w_ascetic.w.left",
+        "en": "Go back to the ascetic.",
+        "hi": "तपस्वी के पास लौटो।"
+      },
+      "warn_seconds": 30
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.1",
+            "en": "Pranam, revered one. You have been sitting here since I passed this morning.",
+            "hi": "प्रणाम, पूज्यवर। सुबह जब मैं गुज़रा था तब से आप यहीं बैठे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.2",
+            "en": "Since before that. A hundred carts have passed this well. Each driver looked at the rope, looked at me, and remembered he was late.",
+            "hi": "उससे भी पहले से। इस कुएँ से सौ गाड़ियाँ गुज़रीं। हर गाड़ीवान ने रस्सी देखी, मुझे देखा, और उसे याद आया कि उसे देर हो रही है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.3",
+            "en": "The rope is rotten through. I will bring one from the village.",
+            "hi": "रस्सी पूरी सड़ गई है। मैं गाँव से एक ले आता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.4",
+            "en": "You are not late for anything?",
+            "hi": "तुम्हें किसी चीज़ की देर नहीं हो रही?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.5",
+            "en": "I am always late for something, revered one. One more thing will not change it.",
+            "hi": "मुझे हमेशा किसी न किसी चीज़ की देर होती है, पूज्यवर। एक और से कुछ नहीं बदलेगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_meet.6",
+            "en": "Then I will wait, as the well waits. Neither of us is in a hurry.",
+            "hi": "तब मैं प्रतीक्षा करूँगा, जैसे कुआँ करता है। हम दोनों में से कोई जल्दी में नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drink",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_drink.1",
+            "en": "Sweet water. You may sit. A man who brings water has earned a question; that is the custom of the road.",
+            "hi": "मीठा पानी। बैठ सकते हो। जो पानी लाता है वह एक प्रश्न का अधिकारी है; यह रास्ते की रीत है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_drink.2",
+            "en": "I thought the custom was a blessing.",
+            "hi": "मैंने सोचा था रीत आशीर्वाद की है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_drink.3",
+            "en": "The question is the blessing. Most men never get one.",
+            "hi": "प्रश्न ही आशीर्वाद है। ज़्यादातर लोगों को कभी नहीं मिलता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_q1",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_q1.1",
+            "en": "These are old questions. The wise have answered them before you. What is swifter than the wind?",
+            "hi": "ये पुराने प्रश्न हैं। तुमसे पहले ज्ञानियों ने इनके उत्तर दिए हैं। वायु से भी तेज़ क्या है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_mind",
+          "text": {
+            "key": "d.side_w_ascetic.c_q1.a_mind",
+            "en": "The mind.",
+            "hi": "मन।"
+          },
+          "effects": [
+            {
+              "do": "add_counter",
+              "counter": "wise",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "a_horse",
+          "text": {
+            "key": "d.side_w_ascetic.c_q1.a_horse",
+            "en": "A horse from the north-west.",
+            "hi": "उत्तर-पश्चिम का घोड़ा।"
+          }
+        },
+        {
+          "id": "a_arrow",
+          "text": {
+            "key": "d.side_w_ascetic.c_q1.a_arrow",
+            "en": "An arrow from a great bow.",
+            "hi": "बड़े धनुष का बाण।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_q2",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_ascetic.c_q2.1",
+            "en": "What is more numerous than the grass?",
+            "hi": "घास से भी अधिक संख्या में क्या है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_thoughts",
+          "text": {
+            "key": "d.side_w_ascetic.c_q2.a_thoughts",
+            "en": "Thoughts.",
+            "hi": "विचार।"
+          },
+          "effects": [
+            {
+              "do": "add_counter",
+              "counter": "wise",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "a_stars",
+          "text": {
+            "key": "d.side_w_ascetic.c_q2.a_stars",
+            "en": "The stars.",
+            "hi": "तारे।"
+          }
+        },
+        {
+          "id": "a_debts",
+          "text": {
+            "key": "d.side_w_ascetic.c_q2.a_debts",
+            "en": "A gambler's debts.",
+            "hi": "जुआरी के कर्ज़।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_q3",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_ascetic.c_q3.1",
+            "en": "What is weightier than the earth?",
+            "hi": "पृथ्वी से भी भारी क्या है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "a_mother",
+          "text": {
+            "key": "d.side_w_ascetic.c_q3.a_mother",
+            "en": "A mother.",
+            "hi": "माता।"
+          },
+          "effects": [
+            {
+              "do": "add_counter",
+              "counter": "wise",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "a_mountain",
+          "text": {
+            "key": "d.side_w_ascetic.c_q3.a_mountain",
+            "en": "The Himavat mountains.",
+            "hi": "हिमवान पर्वत।"
+          }
+        },
+        {
+          "id": "a_oath",
+          "text": {
+            "key": "d.side_w_ascetic.c_q3.a_oath",
+            "en": "A broken oath.",
+            "hi": "टूटी हुई शपथ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_q4",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_ascetic.c_q4.1",
+            "en": "Now my own question, which no sage has answered for me. A soldier is ordered to guard a gate. A woman runs to it, chased. Opening means leaving his post. What is his dharma?",
+            "hi": "अब मेरा अपना प्रश्न, जिसका उत्तर किसी ऋषि ने मुझे नहीं दिया। एक सैनिक को द्वार की रक्षा का आदेश है। एक स्त्री भागती हुई आती है, कोई उसका पीछा कर रहा है। द्वार खोलना यानी चौकी छोड़ना। उसका धर्म क्या है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "open",
+          "text": {
+            "key": "d.side_w_ascetic.c_q4.open",
+            "en": "To open the gate. An order is given to protect people, not to shut them out.",
+            "hi": "द्वार खोलना। आदेश लोगों की रक्षा के लिए दिया जाता है, उन्हें बाहर रखने के लिए नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.answer",
+              "value": "open"
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "text": {
+            "key": "d.side_w_ascetic.c_q4.hold",
+            "en": "To hold the gate. If every guard judges his orders, the city falls.",
+            "hi": "द्वार पर डटे रहना। अगर हर पहरेदार अपने आदेश को परखे, तो नगर गिर जाएगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.answer",
+              "value": "hold"
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "text": {
+            "key": "d.side_w_ascetic.c_q4.both",
+            "en": "To open it, and then stand in it himself, so the gate is still guarded.",
+            "hi": "खोलना, और फिर खुद उसमें खड़े हो जाना, ताकि द्वार फिर भी सुरक्षित रहे।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_counter",
+              "counter": "wise",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.answer",
+              "value": "both"
+            }
+          ]
+        },
+        {
+          "id": "dont_know",
+          "text": {
+            "key": "d.side_w_ascetic.c_q4.dont_know",
+            "en": "I do not know.",
+            "hi": "मैं नहीं जानता।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.ascetic.answer",
+              "value": "unknown"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_road.1",
+            "en": "You keep looking at the road ahead. Look at the road under your feet; it is the only one you can walk.",
+            "hi": "तुम आगे की सड़क देखते रहते हो। पैरों के नीचे की सड़क देखो; बस उसी पर चल सकते हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_ascetic.c_road.2",
+            "en": "There is a cobra on it, revered one.",
+            "hi": "उस पर एक नाग है, पूज्यवर।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_road.3",
+            "en": "Then it is his road for now. We are not in a hurry, remember? Wait.",
+            "hi": "तब अभी वह उसकी सड़क है। हम जल्दी में नहीं, याद है? रुको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_parting",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_parting.1",
+            "en": "This is far enough. The Ganga will carry me the rest of the way.",
+            "hi": "इतना काफ़ी है। आगे का रास्ता गंगा ले जाएगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_ascetic.c_parting.2",
+            "en": "Will I see you again?",
+            "hi": "क्या मैं आपसे फिर मिलूँगा?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_ascetic.c_parting.3",
+            "en": "The road is long and the questions are many. Keep your answers; one day you will need to change them.",
+            "hi": "रास्ता लंबा है और प्रश्न बहुत। अपने उत्तर सँभालकर रखो; एक दिन तुम्हें उन्हें बदलना पड़ेगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_ascetic",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_ascetic.c_parting.4",
+            "en": "May your water always be sweet, soldier.",
+            "hi": "तुम्हारा जल सदा मीठा रहे, सैनिक।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "wise",
+      "text": {
+        "key": "m.side_w_ascetic.medal.wise",
+        "en": "Give a wise answer to every question.",
+        "hi": "हर प्रश्न का ज्ञानपूर्ण उत्तर दो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "wise",
+        "value": 4
+      }
+    },
+    {
+      "id": "quick_water",
+      "text": {
+        "key": "m.side_w_ascetic.medal.quick_water",
+        "en": "Bring the water before the sun is high.",
+        "hi": "सूरज ऊँचा होने से पहले पानी ले आओ।"
+      },
+      "check": {
+        "type": "time_between",
+        "from": 6,
+        "to": 10
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 90,
+    "dharma": 3,
+    "skill_xp": {
+      "vak": 30,
+      "bala": 10
+    },
+    "items": [
+      "item_gift_kusha"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "all_wise",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "wise",
+        "value": 4
+      },
+      "rewards": {
+        "dharma": 2,
+        "flags": {
+          "side_w_ascetic.done": true,
+          "wan.ascetic.part": 1,
+          "wan.ascetic.wisdom": "high"
+        }
+      }
+    },
+    {
+      "id": "some_wise",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "wise",
+        "value": 2
+      },
+      "rewards": {
+        "flags": {
+          "side_w_ascetic.done": true,
+          "wan.ascetic.part": 1,
+          "wan.ascetic.wisdom": "middle"
+        }
+      }
+    },
+    {
+      "id": "few",
+      "rewards": {
+        "flags": {
+          "side_w_ascetic.done": true,
+          "wan.ascetic.part": 1,
+          "wan.ascetic.wisdom": "low"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The three old questions echo the Yaksha's questions to Yudhishthira at the lake (Vana Parva, Aranya sub-parva): the mind is swifter than the wind, thoughts are more numerous than grass, the mother is weightier than the earth. Wording is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Tirthas are bathing places on the rivers, not temples (docs/research/story.txt part 4)."
+    },
+    {
+      "kind": "design",
+      "note": "The ascetic (o_w_ascetic), the dry well, the cobra and the gate question are our invention (doc 02 B4.1). The ascetic is treated with respect; the player cannot win by force."
+    },
+    {
+      "kind": "design",
+      "note": "New places: loc_doab_station_well = well at settlement doab_waystation (Road station, Doab); loc_doab_grama_2 = settlement doab_grama_2 (Well-tank village); loc_doab_cobra_path = footpath about 1 km north of doab_waystation on the way to poi hastina_steps."
+    }
+  ]
+}

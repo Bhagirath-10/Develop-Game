@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_tribute_column",
+  "kind": "story",
+  "title": { "key": "m.ch08_the_tribute_column.title", "en": "The Tribute Column", "hi": "कर का काफ़िला" },
+  "summary": {
+    "key": "m.ch08_the_tribute_column.summary",
+    "en": "The four younger Pandavas march out to the four quarters. Bhadra's column will follow them and bring the tribute home. Learn the queen's tally of stores by heart, load the carts, find oxen at the cattle fair, and take the column across the upper Yamuna ford.",
+    "hi": "चारों छोटे पांडव चारों दिशाओं में निकलते हैं। भद्र का काफ़िला उनके पीछे जाकर कर घर लाएगा। रानी की भंडार-सूची याद करो, गाड़ियाँ लादो, पशु-मेले में बैल खोजो, और काफ़िले को ऊपरी यमुना के घाट से पार ले जाओ।"
+  },
+  "chapter": 8,
+  "kingdom": "pandava",
+  "tags": ["muster", "memory", "convoy", "river", "digvijaya", "indraprastha"],
+
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_indraprastha",
+    "blip": { "icon": "story", "letter": "S", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch07.done", "equals": true } ],
+    "hours": { "from": 5, "to": 11 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_indraprastha", "radius_m": 30, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [ "item_levy_spear", "item_bow_bamboo", "item_reed_arrows_20" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "muster",
+
+  "stages": [
+    {
+      "id": "muster",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "troops", "npc": "npc_s_padati", "model": "soldier", "location": "loc_indraprastha" },
+        { "do": "play_cutscene", "conversation": "c_muster" }
+      ],
+      "objectives": [
+        { "id": "watch_muster", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_tribute_column.o.muster", "en": "The muster before the hall.", "hi": "सभा के सामने सेना का जमाव।" }, "show_blip": false, "params": { "conversation": "c_muster" } }
+      ],
+      "next": "the_tally"
+    },
+    {
+      "id": "the_tally",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "cart_masters", "npc": "npc_s_cart_driver", "model": "carter", "location": "loc_settlers_grama" },
+        { "do": "play_cutscene", "conversation": "c_tally" }
+      ],
+      "objectives": [
+        { "id": "hear_tally", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_tribute_column.o.hear", "en": "Hear the queen's tally of stores.", "hi": "रानी की भंडार-सूची सुनो।" }, "show_blip": false, "params": { "conversation": "c_tally" } },
+        { "id": "go_carts", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.carts", "en": "Go to the cart masters at the settlers' village.", "hi": "बसने वालों के गाँव में गाड़ीवानों के पास जाओ।" }, "location": "loc_settlers_grama", "radius_m": 15 },
+        { "id": "say_tally", "type": "recite", "hud": { "key": "m.ch08_the_tribute_column.o.recite", "en": "Tell the cart masters the queen's tally, word for word.", "hi": "गाड़ीवानों को रानी की सूची शब्दशः बताओ।" }, "target": "npc_s_cart_driver", "minigame": "recite_message", "params": { "words": ["twelve", "carts", "barley", "four", "carts", "ghee", "and", "oil", "two", "of", "hides", "one", "of", "arrows", "every", "cart", "counted", "going", "and", "coming"], "mistakes_counter": "tally_mistakes" } }
+      ],
+      "fail": [
+        { "id": "wrong_tally", "when": { "type": "counter_at_least", "counter": "tally_mistakes", "value": 3 }, "reason": { "key": "m.ch08_the_tribute_column.f.tally", "en": "You garbled the queen's tally. The carts are loaded wrong and the column cannot leave.", "hi": "तुमने रानी की सूची उलझा दी। गाड़ियाँ ग़लत लदीं और काफ़िला नहीं निकल सकता।" } }
+      ],
+      "next": "load_carts"
+    },
+    {
+      "id": "load_carts",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_store_sacks", "model": "barley_sack_x8", "location": "loc_settlers_grama" },
+        { "do": "spawn_prop", "id": "obj_column_carts", "model": "ox_cart_column_x6", "location": "loc_settlers_grama" },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 150 }
+      ],
+      "objectives": [
+        { "id": "load", "type": "collect", "hud": { "key": "m.ch08_the_tribute_column.o.load", "en": "Load the last sacks of barley onto the carts (8).", "hi": "जौ की आख़िरी बोरियाँ गाड़ियों पर लादो (8)।" }, "target": "obj_store_sacks", "count": 8, "params": { "carry_to": "obj_column_carts", "walk_only": true } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "load_fast" } ],
+      "next": "cattle_fair"
+    },
+    {
+      "id": "cattle_fair",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 13 },
+        { "do": "spawn_npc", "id": "herdsman", "npc": "npc_s_gopa", "model": "herdsman", "location": "loc_cattle_fair" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_cattle_fair" },
+        { "do": "play_dialogue", "conversation": "c_short_oxen" }
+      ],
+      "objectives": [
+        { "id": "ride_fair", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.fair", "en": "Ride ahead to the cattle fair of the Kurujangala. The column is four oxen short.", "hi": "आगे कुरुजांगल के पशु-मेले तक जाओ। काफ़िले में चार बैल कम हैं।" }, "location": "loc_cattle_fair", "radius_m": 20 },
+        { "id": "oxen_deal", "type": "choose", "hud": { "key": "m.ch08_the_tribute_column.o.oxen", "en": "Get four oxen from the herdsman.", "hi": "चरवाहे से चार बैल लो।" }, "target": "npc_s_gopa", "params": { "conversation": "c_oxen" } }
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 16 },
+        { "do": "spawn_prop", "id": "obj_ford_stakes", "model": "ford_stake_line", "location": "loc_yamuna_upper_ford" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_tribute_column.ford", "en": "Keep the lead cart between the stakes. Off the line the water is deep and the current takes carts.", "hi": "आगे वाली गाड़ी को खूँटों के बीच रखो। रेखा से हटते ही पानी गहरा है और धारा गाड़ियाँ बहा ले जाती है।" } }
+      ],
+      "objectives": [
+        { "id": "lead_column", "type": "escort", "hud": { "key": "m.ch08_the_tribute_column.o.ford", "en": "Lead the column across the upper Yamuna ford along the stakes.", "hi": "खूँटों के सहारे काफ़िले को ऊपरी यमुना के घाट से पार ले चलो।" }, "target": "obj_column_carts", "location": "loc_yamuna_upper_ford", "radius_m": 30, "params": { "path": "obj_ford_stakes", "count_drift_in": "carts_drifting" } }
+      ],
+      "fail": [
+        { "id": "cart_swept", "when": { "type": "counter_at_least", "counter": "carts_drifting", "value": 3 }, "reason": { "key": "m.ch08_the_tribute_column.f.swept", "en": "A cart was swept away with the barley. The column turns back to count its losses.", "hi": "एक गाड़ी जौ समेत बह गई। काफ़िला नुक़सान गिनने वापस मुड़ता है।" } }
+      ],
+      "next": "camp_fire"
+    },
+    {
+      "id": "camp_fire",
+      "on_enter": [
+        { "do": "set_time", "hour": 21 },
+        { "do": "spawn_prop", "id": "obj_campfire", "model": "campfire_column", "location": "loc_ghosha_1" }
+      ],
+      "objectives": [
+        { "id": "to_camp", "type": "go_to", "hud": { "key": "m.ch08_the_tribute_column.o.camp", "en": "Make camp at the herders' camp of the Yamuna.", "hi": "यमुना के चरवाहों के डेरे पर पड़ाव डालो।" }, "location": "loc_ghosha_1", "radius_m": 20 },
+        { "id": "which_road", "type": "choose", "hud": { "key": "m.ch08_the_tribute_column.o.road", "en": "Talk with Kshema by the fire.", "hi": "आग के पास क्षेम से बात करो।" }, "target": "npc_o_kshema", "params": { "conversation": "c_fire" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_court", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" }, { "type": "npc_hurt_by_player", "npc": "npc_draupadi" }, { "type": "npc_hurt_by_player", "npc": "npc_o_bhadra" }, { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" } ] }, "reason": { "key": "m.ch08_the_tribute_column.f.hurt", "en": "You struck one of your own.", "hi": "तुमने अपने ही किसी पर वार किया।" } },
+    { "id": "carts_destroyed", "when": { "type": "entity_destroyed", "entity": "obj_column_carts" }, "reason": { "key": "m.ch08_the_tribute_column.f.carts", "en": "The column's carts are lost.", "hi": "काफ़िले की गाड़ियाँ खो गईं।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_muster",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_muster.1", "en": "My brothers. Before the rajasuya, the kings of the earth must know us. Arjuna, take the north. Bhima, the east. Sahadeva, the south. Nakula, the west.", "hi": "मेरे भाइयों। राजसूय से पहले धरती के राजाओं को हमें जानना होगा। अर्जुन, उत्तर लो। भीम, पूर्व। सहदेव, दक्षिण। नकुल, पश्चिम।" } },
+        { "speaker": "npc_yudhishthira", "mood": "stern", "text": { "key": "d.ch08_the_tribute_column.c_muster.2", "en": "Where a king bows, ask no more than tribute. Where a king is a friend, ask only friendship.", "hi": "जहाँ कोई राजा झुके, कर से अधिक मत माँगना। जहाँ कोई राजा मित्र हो, केवल मित्रता माँगना।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch08_the_tribute_column.c_muster.3", "en": "And where a king is neither?", "hi": "और जहाँ राजा न झुके, न मित्र हो?" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_muster.4", "en": "Then he will be both by the end of the day, brother.", "hi": "तो दिन ढलते तक वह दोनों हो जाएगा, भैया।" } },
+        { "speaker": "npc_o_bhadra", "mood": "stern", "text": { "key": "d.ch08_the_tribute_column.c_muster.5", "en": "Soldier. You were my levy boy at Kampilya, and now you serve two houses. Good. I have a column, and the column is the dull part of glory.", "hi": "सैनिक। तुम कांपिल्य में मेरे फ़ौजी लड़के थे, और अब दो घरों की सेवा करते हो। अच्छा है। मेरे पास एक काफ़िला है, और काफ़िला यश का उबाऊ हिस्सा है।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_muster.6", "en": "The dull part, captain?", "hi": "उबाऊ हिस्सा, नायक?" } },
+        { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_tribute_column.c_muster.7", "en": "The princes win it. We carry it home. Gold, horses, elephants, cloth, every piece counted twice. If a single bead goes missing, the queen will know.", "hi": "राजकुमार जीतते हैं। हम घर ढोते हैं। सोना, घोड़े, हाथी, वस्त्र, हर चीज़ दो बार गिनी हुई। एक मनका भी कम हुआ, तो रानी को पता चल जाएगा।" } }
+      ]
+    },
+    {
+      "id": "c_tally",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_tally.1", "en": "Captain Bhadra. Your column takes twelve carts of barley, four of ghee and oil, two of hides and one of arrows. Every cart is counted going and coming.", "hi": "नायक भद्र। तुम्हारा काफ़िला बारह गाड़ी जौ, चार गाड़ी घी और तेल, दो गाड़ी खालें और एक गाड़ी बाण ले जाएगा। हर गाड़ी जाते और आते गिनी जाएगी।" } },
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_tribute_column.c_tally.2", "en": "It shall be so, queen.", "hi": "ऐसा ही होगा, महारानी।" } },
+        { "speaker": "npc_draupadi", "mood": "stern", "text": { "key": "d.ch08_the_tribute_column.c_tally.3", "en": "And what comes back is not ours to waste. It belongs to the rajasuya, and the rajasuya belongs to every guest who comes. Who carries my words to the cart masters?", "hi": "और जो लौटेगा, उसे बर्बाद करने का हमें अधिकार नहीं। वह राजसूय का है, और राजसूय हर आने वाले अतिथि का है। गाड़ीवानों तक मेरी बात कौन ले जाएगा?" } },
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_tribute_column.c_tally.4", "en": "This one has a good memory, queen. He carried messages in the levy.", "hi": "इसकी स्मृति अच्छी है, महारानी। यह फ़ौज में संदेश ले जाता था।" } },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_tally.5", "en": "Then go, and say it as I said it.", "hi": "तो जाओ, और वैसे ही कहना जैसे मैंने कहा।" } }
+      ]
+    },
+    {
+      "id": "c_short_oxen",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch08_the_tribute_column.c_short_oxen.1", "en": "Two oxen lame before the first day is out, and two more that will not pull. Bhadra says find four at the fair, and fast.", "hi": "पहला दिन पूरा होने से पहले दो बैल लंगड़े, और दो जो खींचते ही नहीं। भद्र कहता है मेले में चार खोजो, और जल्दी।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_tribute_column.c_short_oxen.2", "en": "With what? The column's purse is for the road.", "hi": "किससे? काफ़िले का धन तो रास्ते के लिए है।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_tribute_column.c_short_oxen.3", "en": "Bhadra says, and I quote, 'with your head'.", "hi": "भद्र कहता है, उसी के शब्दों में, 'अपने दिमाग़ से'।" } }
+      ]
+    },
+    {
+      "id": "c_oxen",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_s_gopa", "mood": "neutral", "text": { "key": "d.ch08_the_tribute_column.c_oxen.1", "en": "Four oxen for the king's column? These are ploughing oxen. The rains come in four months and I need them.", "hi": "राजा के काफ़िले के लिए चार बैल? ये हल के बैल हैं। चार महीने में बारिश आएगी और मुझे इनकी ज़रूरत है।" } }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": { "key": "d.ch08_the_tribute_column.c_oxen.pay", "en": "Then I will pay you from my own pay, the fair price, and you can buy others.", "hi": "तो मैं अपनी तनख़्वाह से तुम्हें उचित मोल दूँगा, तुम दूसरे ख़रीद लेना।" },
+          "effects": [ { "do": "add_nishka", "amount": -8 }, { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch08.oxen_paid", "value": true } ]
+        },
+        {
+          "id": "lend",
+          "text": { "key": "d.ch08_the_tribute_column.c_oxen.lend", "en": "Lend them. They come back before the rains, fed on royal barley, and the captain's word on it.", "hi": "उधार दे दो। बारिश से पहले लौट आएँगे, शाही जौ खाकर, और इस पर नायक का वचन।" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 25 },
+          "effects": [ { "do": "add_dharma", "amount": 2 }, { "do": "add_standing", "org": "pandava", "amount": 1 }, { "do": "set_flag", "flag": "ch08.oxen_lent", "value": true } ]
+        },
+        {
+          "id": "seize",
+          "text": { "key": "d.ch08_the_tribute_column.c_oxen.seize", "en": "In the name of the king of Indraprastha. Unyoke them.", "hi": "इंद्रप्रस्थ के राजा के नाम पर। इन्हें खोलो।" },
+          "effects": [ { "do": "add_dharma", "amount": -8 }, { "do": "add_standing", "org": "city", "amount": -1 }, { "do": "set_flag", "flag": "ch08.oxen_seized", "value": true } ],
+          "then": "c_oxen_seized"
+        }
+      ]
+    },
+    {
+      "id": "c_oxen_seized",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_s_gopa", "mood": "angry", "text": { "key": "d.ch08_the_tribute_column.c_oxen_seized.1", "en": "So this is how Indraprastha treats a Kuru herdsman. The old king at Hastinapura at least sends a collector who counts.", "hi": "तो इंद्रप्रस्थ कुरु चरवाहे से ऐसा बर्ताव करता है। हस्तिनापुर का बूढ़ा राजा कम से कम गिनने वाला कर-संग्राहक तो भेजता है।" } },
+        { "speaker": "npc_o_kshema", "mood": "sad", "text": { "key": "d.ch08_the_tribute_column.c_oxen_seized.2", "en": "The queen said every piece counted twice. I wonder how she counts this.", "hi": "रानी ने कहा था हर चीज़ दो बार गिनी जाएगी। सोचता हूँ यह वह कैसे गिनेंगी।" } }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "calm", "text": { "key": "d.ch08_the_tribute_column.c_fire.1", "en": "Four brothers, four roads. If you could march with one of them instead of behind the carts, which would it be?", "hi": "चार भाई, चार रास्ते। अगर तुम गाड़ियों के पीछे के बजाय उनमें से किसी एक के साथ चल सकते, तो किसके साथ?" } }
+      ],
+      "choices": [
+        { "id": "north", "text": { "key": "d.ch08_the_tribute_column.c_fire.north", "en": "North, with Arjuna. Mountains and a bow like that.", "hi": "उत्तर, अर्जुन के साथ। पहाड़ और वैसा धनुष।" }, "effects": [ { "do": "set_flag", "flag": "ch08.favourite_road", "value": "north" } ], "then": "c_fire_end" },
+        { "id": "east", "text": { "key": "d.ch08_the_tribute_column.c_fire.east", "en": "East, with Bhima. I want to see who is fool enough to wrestle him.", "hi": "पूर्व, भीम के साथ। देखना चाहता हूँ कौन इतना मूर्ख है जो उनसे कुश्ती लड़े।" }, "effects": [ { "do": "set_flag", "flag": "ch08.favourite_road", "value": "east" } ], "then": "c_fire_end" },
+        { "id": "south", "text": { "key": "d.ch08_the_tribute_column.c_fire.south", "en": "South, with Sahadeva. They say he knows what will happen before it does.", "hi": "दक्षिण, सहदेव के साथ। कहते हैं वे होने से पहले जान लेते हैं कि क्या होगा।" }, "effects": [ { "do": "set_flag", "flag": "ch08.favourite_road", "value": "south" } ], "then": "c_fire_end" },
+        { "id": "west", "text": { "key": "d.ch08_the_tribute_column.c_fire.west", "en": "West, with Nakula. Horse country.", "hi": "पश्चिम, नकुल के साथ। घोड़ों का देश।" }, "effects": [ { "do": "set_flag", "flag": "ch08.favourite_road", "value": "west" } ], "then": "c_fire_end" }
+      ]
+    },
+    {
+      "id": "c_fire_end",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_tribute_column.c_fire_end.1", "en": "Dreaming, you two? Then dream of the north. Arjuna has met a king with elephants, and has been fighting him for a week. We march at dawn.", "hi": "सपने देख रहे हो, दोनों? तो उत्तर के सपने देखो। अर्जुन का सामना हाथियों वाले एक राजा से हुआ है, और एक हफ़्ते से लड़ाई चल रही है। भोर में कूच है।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "word_perfect", "text": { "key": "m.ch08_the_tribute_column.medal.word", "en": "Recite the queen's tally without a mistake.", "hi": "रानी की सूची बिना एक भी भूल के दोहराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "tally_mistakes", "value": 1 } ] } },
+    { "id": "fast_load", "text": { "key": "m.ch08_the_tribute_column.medal.load", "en": "Load the barley in under two and a half minutes.", "hi": "ढाई मिनट से कम में जौ लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "dry_ford", "text": { "key": "m.ch08_the_tribute_column.medal.ford", "en": "Cross the ford without a cart leaving the stakes.", "hi": "किसी गाड़ी के खूँटों से हटे बिना घाट पार करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "carts_drifting", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 6,
+    "xp": 240,
+    "skill_xp": { "vak": 30, "bala": 25, "shakti": 10 },
+    "standing": { "pandava": 1 },
+    "unlocks": [ "area:kurujangala", "area:panchala_terai", "area:himavat_foothills" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "fair_dealing",
+      "when": { "type": "any", "of": [ { "type": "flag", "flag": "ch08.oxen_paid", "equals": true }, { "type": "flag", "flag": "ch08.oxen_lent", "equals": true } ] },
+      "rewards": { "standing": { "city": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_tribute_column.done", "value": true } ]
+    },
+    {
+      "id": "oxen_taken",
+      "when": { "type": "flag", "flag": "ch08.oxen_seized", "equals": true },
+      "actions": [
+        { "do": "set_flag", "flag": "ch08_the_tribute_column.done", "value": true },
+        { "do": "send_message", "text": { "key": "m.ch08_the_tribute_column.msg.queen", "en": "A runner from the queen's storehouse: four oxen taken at the Kurujangala fair without payment. The queen asks the captain who gave the order.", "hi": "रानी के भंडार से एक हरकारा: कुरुजांगल मेले में बिना मोल चार बैल ले लिए गए। रानी नायक से पूछती हैं कि आदेश किसने दिया।" } }
+      ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch08_the_tribute_column.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "obj_column_carts" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "Before the rajasuya Yudhishthira sends his brothers to conquer the four quarters (digvijaya): Arjuna north, Bhima east, Sahadeva south, Nakula west. Sabha Parva (docs/research/story.txt, event 13)." },
+    { "kind": "fact", "note": "Draupadi says she alone knew the income and expenditure of the Pandava household (Vana Parva, her talk with Satyabhama; from memory, to be checked). That is why she gives the tally here." },
+    { "kind": "fact", "note": "Messages are spoken, not written (docs/research/story.txt, section 4)." },
+    { "kind": "design", "note": "Bhadra's tribute column, the tally words, the oxen at the cattle fair, the ford stakes and Kshema's question are our invention. The 'choose a road' of docs/design/02 B2 becomes a free choice at the fire (flag ch08.favourite_road) that later missions may echo; the whole map opens in this chapter." }
+  ]
+}

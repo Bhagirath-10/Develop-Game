@@ -1,0 +1,1710 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_deed_envoys_road",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch13_deed_envoys_road.title",
+    "en": "The Envoy's Road",
+    "hi": "दूत का मार्ग"
+  },
+  "summary": {
+    "key": "m.ch13_deed_envoys_road.summary",
+    "en": "Deed finale. Krishna rides from Upaplavya to Hastinapura as the last envoy of peace. Hold the Yamuna ferry against Kanaka's hired men without blood, or slip the embassy over the marked reed ford at night; then, as Bhanu, save the prince's halls at Vrikasthala from a fire meant to blame the Pandavas, and bring the envoy to the elders at the city gate.",
+    "hi": "कारनामे का अंत। कृष्ण शांति के अंतिम दूत बनकर उपप्लव्य से हस्तिनापुर जाते हैं। कनक के भाड़े के लोगों से बिना रक्त बहाए यमुना घाट को थामो, या रात में चिह्नित सरकंडा घाट से दूतमंडल को पार कराओ; फिर भानु बनकर वृकस्थल में राजकुमार के भवनों को उस आग से बचाओ जो पांडवों पर दोष डालने के लिए लगाई गई, और दूत को नगर द्वार पर बड़ों तक पहुँचाओ।"
+  },
+  "chapter": 13,
+  "kingdom": "city",
+  "tags": [
+    "deed",
+    "finale",
+    "switch",
+    "escort",
+    "envoys_road",
+    "sainik",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_dridha",
+    "office": "palagala",
+    "location": "loc_upaplavya_gate",
+    "blip": {
+      "icon": "deed",
+      "letter": "E",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_deed_envoys_road_scout.done",
+        "equals": true
+      },
+      {
+        "type": "mission_passed",
+        "mission": "ch13_prep_fresh_horses"
+      },
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "mission_passed",
+            "mission": "ch13_prep_escort_riders"
+          },
+          {
+            "type": "mission_passed",
+            "mission": "ch13_prep_check_fords"
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 8
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_upaplavya_gate",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [
+      "npc_p_bhanu"
+    ],
+    "outfit": "guard",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_guard_staff"
+    ],
+    "keep_loadout_after": true
+  },
+  "approaches": [
+    {
+      "id": "kings_road",
+      "title": {
+        "key": "m.ch13_deed_envoys_road.a.kings_road",
+        "en": "The king's road",
+        "hi": "राजमार्ग"
+      },
+      "description": {
+        "key": "m.ch13_deed_envoys_road.a.kings_road.d",
+        "en": "Open and guarded. Ride ahead with the chosen riders, hold the Indraprastha ferry in daylight and drive Kanaka's men off the ropes without a massacre.",
+        "hi": "खुला और रक्षित। चुने हुए घुड़सवारों के साथ आगे जाओ, दिन के उजाले में इंद्रप्रस्थ घाट थामो और बिना नरसंहार के कनक के आदमियों को रस्सियों से भगाओ।"
+      },
+      "prep_missions": [
+        "ch13_prep_escort_riders",
+        "ch13_prep_fresh_horses"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch13.road_plan",
+          "equals": "kings_road"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch13_prep_escort_riders"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch13_prep_fresh_horses"
+        }
+      ]
+    },
+    {
+      "id": "hidden_road",
+      "title": {
+        "key": "m.ch13_deed_envoys_road.a.hidden_road",
+        "en": "The hidden road",
+        "hi": "छिपा रास्ता"
+      },
+      "description": {
+        "key": "m.ch13_deed_envoys_road.a.hidden_road.d",
+        "en": "Through the forest. Cross the marked reed ford at night with shuttered lamps, leave Kanaka's men waiting at an empty ferry, and come out of the young Khandava forest at the Hindon.",
+        "hi": "वन से होकर। रात में ढके दीयों के साथ चिह्नित सरकंडा घाट पार करो, कनक के आदमियों को खाली घाट पर प्रतीक्षा करते छोड़ दो, और खांडव के नए वन से हिंडन पर निकलो।"
+      },
+      "prep_missions": [
+        "ch13_prep_check_fords",
+        "ch13_prep_fresh_horses"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch13.road_plan",
+          "equals": "hidden_road"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch13_prep_check_fords"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch13_prep_fresh_horses"
+        }
+      ]
+    }
+  ],
+  "crew": [
+    {
+      "role": "scout",
+      "candidates": [
+        {
+          "npc": "npc_o_kshema",
+          "skill": 50,
+          "cut_percent": 8
+        },
+        {
+          "npc": "npc_s_spy",
+          "skill": 72,
+          "cut_percent": 20
+        }
+      ]
+    },
+    {
+      "role": "suta_driver",
+      "candidates": [
+        {
+          "npc": "npc_o_w_old_charioteer",
+          "skill": 78,
+          "cut_percent": 12
+        },
+        {
+          "npc": "npc_s_sarathi",
+          "skill": 50,
+          "cut_percent": 10
+        }
+      ]
+    },
+    {
+      "role": "boatman",
+      "candidates": [
+        {
+          "npc": "npc_s_navika",
+          "skill": 60,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_fisher",
+          "skill": 35,
+          "cut_percent": 5
+        }
+      ]
+    },
+    {
+      "role": "spearman",
+      "candidates": [
+        {
+          "npc": "npc_s_padati",
+          "skill": 45,
+          "cut_percent": 8
+        },
+        {
+          "npc": "npc_s_palace_guard",
+          "skill": 65,
+          "cut_percent": 15
+        }
+      ]
+    }
+  ],
+  "start_stage": "the_plan",
+  "stages": [
+    {
+      "id": "the_plan",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dridha",
+          "npc": "npc_o_dridha",
+          "model": "captain",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "warrior",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_krishna_chariot",
+          "model": "chariot_four_horse_royal",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_plan"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_plan",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.watch_plan",
+            "en": "Dawn at the gate of Upaplavya. The embassy is ready.",
+            "hi": "उपप्लव्य के द्वार पर भोर। दूतमंडल तैयार है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_plan"
+          }
+        },
+        {
+          "id": "approach",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.approach",
+            "en": "Choose the road.",
+            "hi": "रास्ता चुनो।"
+          },
+          "params": {
+            "from": "approaches"
+          }
+        },
+        {
+          "id": "crew",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.crew",
+            "en": "Choose the crew.",
+            "hi": "साथी चुनो।"
+          },
+          "params": {
+            "from": "crew"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "hidden_road"
+          },
+          "goto": "reed_ford"
+        },
+        {
+          "goto": "ferry_bank"
+        }
+      ]
+    },
+    {
+      "id": "ferry_bank",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_ferry_ropes",
+          "model": "rope_barrier_posts",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hired_men",
+          "npc": "npc_x_hired_ferryhand",
+          "model": "townsman_rough",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hired_leader",
+          "npc": "npc_x_hired_leader",
+          "model": "bandit",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "escort_riders",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suvarna",
+          "npc": "npc_x_rider_suvarna",
+          "model": "horseman",
+          "location": "loc_ip_ferry"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ferry_fight"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_ahead",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.ride_ahead",
+            "en": "Ride ahead with the riders and take the ferry before the embassy arrives.",
+            "hi": "घुड़सवारों के साथ आगे जाओ और दूतमंडल के पहुँचने से पहले घाट पर कब्ज़ा करो।"
+          },
+          "location": "loc_ip_ferry",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "fast_travel_after_km": 3
+          }
+        },
+        {
+          "id": "ropes",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.ropes",
+            "en": "Kanaka's men run for the rope posts. Hold the ropes.",
+            "hi": "कनक के आदमी रस्सी के खंभों की ओर दौड़ते हैं। रस्सियों को बचाओ।"
+          },
+          "target": "obj_ferry_ropes",
+          "params": {
+            "seconds": 90,
+            "cut_counter": "ropes_cut"
+          }
+        },
+        {
+          "id": "hired",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.hired",
+            "en": "Drive the hired men off the bank (8). Men who throw down their knives are not to be struck.",
+            "hi": "भाड़े के आदमियों को किनारे से भगाओ (8)। जो चाकू फेंक दें, उन्हें मारना नहीं।"
+          },
+          "target": "npc_x_hired_ferryhand",
+          "count": 8,
+          "params": {
+            "mercy_allowed": true,
+            "kill_counter": "killed_on_kuru_soil"
+          }
+        },
+        {
+          "id": "traitor",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.traitor",
+            "en": "Suvarna has turned his horse toward the rope posts. Stop him.",
+            "hi": "सुवर्ण ने अपना घोड़ा रस्सी के खंभों की ओर मोड़ दिया है। उसे रोको।"
+          },
+          "target": "npc_x_rider_suvarna",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "only_if_flag": "ch13.spy_in_escort",
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "ropes_gone",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "ropes_cut",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.ropes_gone",
+            "en": "The ropes are cut and the big raft is drifting to Mathura. The embassy waits a day on the bank.",
+            "hi": "रस्सियाँ कट गईं और बड़ा बेड़ा मथुरा की ओर बह रहा है। दूतमंडल एक दिन किनारे पर प्रतीक्षा करेगा।"
+          }
+        },
+        {
+          "id": "bloodbath",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "killed_on_kuru_soil",
+            "value": 4
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.bloodbath",
+            "en": "Too many dead on the Kuru bank. Kanaka has his story: the envoy's escort came killing.",
+            "hi": "कुरु किनारे पर बहुत अधिक मृत। कनक को उसकी कहानी मिल गई: दूत का रक्षक दल मारकाट करता आया।"
+          }
+        }
+      ],
+      "next": "cross"
+    },
+    {
+      "id": "cross",
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_crossing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ferry_over",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.ferry_over",
+            "en": "Take the embassy's chariots over on the raft.",
+            "hi": "दूतमंडल के रथों को बेड़े पर पार कराओ।"
+          },
+          "target": "obj_krishna_chariot",
+          "location": "loc_ip_ghat",
+          "radius_m": 15
+        }
+      ],
+      "next": "vrikasthala_bhanu"
+    },
+    {
+      "id": "reed_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "give_item",
+          "item": "item_shuttered_lamp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ford_watchers",
+          "npc": "npc_x_kanaka_watcher",
+          "model": "townsman_rough",
+          "location": "loc_khandava_far_bank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "boatman",
+          "npc": "npc_x_nishada_boatman",
+          "model": "navika",
+          "location": "loc_khandava_reed_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ford"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_ford",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.lead_ford",
+            "en": "Night. Lead the chariots across the reed ford along the stakes.",
+            "hi": "रात। खूँटों के साथ-साथ रथों को सरकंडा घाट के पार ले चलो।"
+          },
+          "target": "obj_krishna_chariot",
+          "location": "loc_khandava_far_bank",
+          "radius_m": 15,
+          "params": {
+            "follow_stakes": true,
+            "boatman_role": true,
+            "deep_counter": "off_line"
+          }
+        },
+        {
+          "id": "unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.unseen",
+            "en": "Keep the torches shuttered. Kanaka's last watchers are on the high bank.",
+            "hi": "मशालें ढककर रखो। कनक के आख़िरी पहरेदार ऊँचे किनारे पर हैं।"
+          },
+          "location": "loc_khandava_far_bank",
+          "radius_m": 15,
+          "params": {
+            "watchers": [
+              "ford_watchers"
+            ],
+            "fail_flag": "ch13.deed_ford_seen",
+            "half_flag": "ch13.deed_half_seen",
+            "watchers_skipped_if_flag": "ch13.kanaka_thinks_ford_drowned"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "ford_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.deed_ford_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.ford_seen",
+            "en": "A watcher saw the chariots in the river and ran for Kanaka.",
+            "hi": "एक पहरेदार ने नदी में रथ देख लिए और कनक की ओर दौड़ा।"
+          }
+        },
+        {
+          "id": "off_line",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "off_line",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.off_line",
+            "en": "A chariot left the stakes and sank to the axle in the mud.",
+            "hi": "एक रथ खूँटों से हटकर धुरी तक कीचड़ में धँस गया।"
+          }
+        }
+      ],
+      "next": "forest_track"
+    },
+    {
+      "id": "forest_track",
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_forest"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "track",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.track",
+            "en": "Lead the embassy through the young forest of Khandava to the Hindon ford.",
+            "hi": "दूतमंडल को खांडव के नए वन से होकर हिंडन घाट तक ले चलो।"
+          },
+          "target": "obj_krishna_chariot",
+          "location": "loc_hindon_ford",
+          "radius_m": 20,
+          "params": {
+            "road": [
+              "khandava_forest_track"
+            ],
+            "fast_travel_after_km": 2
+          }
+        }
+      ],
+      "next": "vrikasthala_bhanu"
+    },
+    {
+      "id": "vrikasthala_bhanu",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pavilions",
+          "model": "tent_pole_group_6",
+          "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_fire",
+          "model": "campfire_large",
+          "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_planted_spear",
+          "model": "arrow_group_12",
+          "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "firesetter",
+          "npc": "npc_x_firesetter",
+          "model": "townsman_rough",
+          "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "headman",
+          "npc": "npc_x_vrikasthala_headman",
+          "model": "townsman_old",
+          "location": "loc_vrikasthala"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_vrikasthala"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_switch_bhanu"
+        },
+        {
+          "do": "start_timer",
+          "timer": "fire",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "switch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.switch",
+            "en": "Switch to Bhanu at Vrikasthala.",
+            "hi": "वृकस्थल पर भानु पर जाओ।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_switch_bhanu",
+            "switch_to": "npc_p_bhanu"
+          }
+        },
+        {
+          "id": "fire",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.fire",
+            "en": "Fire in the prince's halls! Bring water from the village tank (6 jars).",
+            "hi": "राजकुमार के भवनों में आग! गाँव के तालाब से पानी लाओ (6 घड़े)।"
+          },
+          "target": "item_water_jar",
+          "count": 6,
+          "time_limit_s": 150,
+          "params": {
+            "deliver_to": "loc_vrikasthala_pavilions"
+          }
+        },
+        {
+          "id": "firesetter",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.firesetter",
+            "en": "A man runs from the fire with an empty oil flask. Chase him with the chariot.",
+            "hi": "एक आदमी आग से खाली तेल की कुप्पी लेकर भागता है। रथ से उसका पीछा करो।"
+          },
+          "target": "npc_x_firesetter",
+          "params": {
+            "chase": true,
+            "catch_m": 4
+          }
+        },
+        {
+          "id": "spear",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.spear",
+            "en": "Pick up the Pandava spear he left in the ashes.",
+            "hi": "वह पांडव भाला उठाओ जो वह राख में छोड़ गया।"
+          },
+          "target": "obj_planted_spear",
+          "count": 1
+        }
+      ],
+      "fail": [
+        {
+          "id": "halls_burned",
+          "when": {
+            "type": "timer_expired",
+            "timer": "fire"
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.halls_burned",
+            "en": "The halls burned to the ground with the Pandava spear in the ashes.",
+            "hi": "भवन जलकर राख हो गए, राख में पांडव भाले के साथ।"
+          }
+        },
+        {
+          "id": "firesetter_gone",
+          "when": {
+            "type": "distance_greater",
+            "entity": "firesetter",
+            "meters": 400
+          },
+          "reason": {
+            "key": "m.ch13_deed_envoys_road.f.firesetter_gone",
+            "en": "The fire-setter got away into the fields.",
+            "hi": "आग लगाने वाला खेतों में भाग गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "fire"
+        }
+      ],
+      "next": "night_camp"
+    },
+    {
+      "id": "night_camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna2",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_vrikasthala"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki2",
+          "npc": "npc_satyaki",
+          "model": "warrior",
+          "location": "loc_vrikasthala"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "spy_merchant",
+          "location": "loc_vrikasthala_pavilions"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta",
+          "location": "loc_vrikasthala"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arrival"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.arrive",
+            "en": "The embassy comes into Vrikasthala.",
+            "hi": "दूतमंडल वृकस्थल पहुँचता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arrival",
+            "switch_to": "p_sainik"
+          }
+        },
+        {
+          "id": "kanaka_face",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.kanaka_face",
+            "en": "Kanaka has come to look at the ashes. Face him.",
+            "hi": "कनक राख देखने आया है। उसका सामना करो।"
+          },
+          "target": "npc_o_kanaka"
+        },
+        {
+          "id": "kanaka_choice",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.kanaka_choice",
+            "en": "What do you do with Shakuni's man?",
+            "hi": "शकुनि के आदमी का क्या करोगे?"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        }
+      ],
+      "next": "to_the_city"
+    },
+    {
+      "id": "to_the_city",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "crowd_city",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road_city"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_city",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.escort_city",
+            "en": "Morning. Bring the embassy to the west gate of Hastinapura.",
+            "hi": "सुबह। दूतमंडल को हस्तिनापुर के पश्चिमी द्वार तक लाओ।"
+          },
+          "target": "obj_krishna_chariot",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "crowd_on_road": true,
+            "fast_travel_after_km": 2
+          }
+        },
+        {
+          "id": "greeting",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.greeting",
+            "en": "The elders of the Kurus come out to meet the envoy.",
+            "hi": "कुरुओं के बड़े दूत से मिलने बाहर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gate"
+          }
+        },
+        {
+          "id": "share",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_deed_envoys_road.o.share",
+            "en": "Dridha pays the escort.",
+            "hi": "दृढ़ रक्षक दल को पारिश्रमिक देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_share"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_share"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_embassy",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyaki"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_daruka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dridha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_deed_envoys_road.f.hurt_embassy",
+        "en": "You raised a hand against the embassy or the elders. The road of peace ends with you.",
+        "hi": "तुमने दूतमंडल या बड़ों पर हाथ उठाया। शांति का रास्ता तुम पर ख़त्म होता है।"
+      }
+    },
+    {
+      "id": "chariot_lost",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_krishna_chariot"
+      },
+      "reason": {
+        "key": "m.ch13_deed_envoys_road.f.chariot_lost",
+        "en": "The envoy's chariot was wrecked.",
+        "hi": "दूत का रथ टूट गया।"
+      }
+    },
+    {
+      "id": "killed_kanaka",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_o_kanaka"
+      },
+      "reason": {
+        "key": "m.ch13_deed_envoys_road.f.killed_kanaka",
+        "en": "You killed Shakuni's man in front of the embassy. Now there is blood on the road after all.",
+        "hi": "तुमने दूतमंडल के सामने शकुनि के आदमी को मार दिया। अब आख़िरकार रास्ते पर रक्त है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_deed_envoys_road.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_plan",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.1",
+            "en": "Lord Keshava, the escort rides ahead. Shakuni's man has bought men at the Yamuna. We know where, and we know what for.",
+            "hi": "स्वामी केशव, रक्षक दल आगे चलेगा। शकुनि के आदमी ने यमुना पर लोग ख़रीदे हैं। हम जानते हैं कहाँ, और किसलिए।"
+          }
+        },
+        {
+          "speaker": "npc_satyaki",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.2",
+            "en": "Then let me ride ahead with ten chariots and there will be no men at the Yamuna.",
+            "hi": "तो मुझे दस रथों के साथ आगे जाने दो, फिर यमुना पर कोई आदमी नहीं बचेगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.3",
+            "en": "No, Satyaki. I go to Hastinapura to ask for peace. I will not arrive with blood on the road behind me.",
+            "hi": "नहीं, सात्यकि। मैं हस्तिनापुर शांति माँगने जा रहा हूँ। मैं अपने पीछे रास्ते पर रक्त छोड़कर नहीं पहुँचूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.4",
+            "en": "Captain, take whichever road you judge best. I will be in Hastinapura when I am meant to be.",
+            "hi": "कप्तान, जो रास्ता तुम्हें सबसे अच्छा लगे, वह लो। मुझे जब हस्तिनापुर पहुँचना है, मैं तब पहुँचूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.5",
+            "en": "(to you) He says that before every journey. He is always right. It is very tiring.",
+            "hi": "(तुमसे) वे हर यात्रा से पहले यही कहते हैं। वे हमेशा सही होते हैं। यह बहुत थकाने वाला है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.6",
+            "en": "Is he not afraid?",
+            "hi": "क्या उन्हें डर नहीं लगता?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_plan.7",
+            "en": "Then we will be afraid for him. Mount up.",
+            "hi": "तो उनके लिए हम डरेंगे। घोड़ों पर चढ़ो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ferry_fight",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_hired_leader",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ferry_fight.1",
+            "en": "Riders! Cut the ropes, now, now!",
+            "hi": "घुड़सवार! रस्सियाँ काटो, अभी, अभी!"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ferry_fight.2",
+            "en": "Hold the posts! Spear shafts, not points! Let them run!",
+            "hi": "खंभे थामो! भाले के डंडे, नोक नहीं! उन्हें भागने दो!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ferry_fight.3",
+            "en": "One of them is kneeling, leave him!",
+            "hi": "उनमें से एक घुटनों पर है, उसे छोड़ दो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_crossing",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_daruka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_crossing.1",
+            "en": "Steady the horses on the raft. They do not like water they cannot see the bottom of. Nor do I.",
+            "hi": "बेड़े पर घोड़ों को स्थिर रखो। उन्हें ऐसा पानी पसंद नहीं जिसका तल न दिखे। मुझे भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_satyaki",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_crossing.2",
+            "en": "Not one dead, and the ropes whole. Your captain fights like a merchant, Sainik. Cleverly.",
+            "hi": "एक भी मृत नहीं, और रस्सियाँ पूरी। तुम्हारे कप्तान व्यापारी की तरह लड़ते हैं, सैनिक। चतुराई से।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ford",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_nishada_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ford.1",
+            "en": "Stake to stake. Keep the horses' heads up. Do not let them stop in the deep part.",
+            "hi": "खूँटे से खूँटे। घोड़ों के सिर ऊपर रखो। गहरे हिस्से में उन्हें रुकने मत दो।"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ford.2",
+            "en": "I have crossed the sea with these horses. A river will not frighten them.",
+            "hi": "मैंने इन घोड़ों के साथ समुद्र पार किया है। नदी इन्हें नहीं डराएगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_ford.3",
+            "en": "(whispering) Lights on the high bank. Shutter that lamp!",
+            "hi": "(फुसफुसाते हुए) ऊँचे किनारे पर रोशनी। वह दीया ढको!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_forest",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_forest.1",
+            "en": "This forest burned once. Now see how green it is. The earth forgives more quickly than men.",
+            "hi": "यह वन एक बार जला था। अब देखो कितना हरा है। धरती मनुष्यों से जल्दी क्षमा करती है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_forest.2",
+            "en": "I was a picket at that fire. I still dream of it.",
+            "hi": "मैं उस आग पर पहरे पर था। मुझे अब भी उसके सपने आते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_forest.3",
+            "en": "Then you remember what it cost. Remember it in Hastinapura too.",
+            "hi": "तो तुम्हें याद है उसकी क्या कीमत थी। हस्तिनापुर में भी याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_switch_bhanu",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_switch_bhanu.1",
+            "en": "(at Vrikasthala, waiting with the Kuru welcome party) Lamps of ghee, carpets from the south. The prince does nothing small, not even a welcome.",
+            "hi": "(वृकस्थल पर, कुरु स्वागत दल के साथ प्रतीक्षा करते हुए) घी के दीये, दक्षिण के कालीन। राजकुमार कुछ भी छोटा नहीं करते, स्वागत भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_vrikasthala_headman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_switch_bhanu.2",
+            "en": "Smoke! Smoke from the long hall!",
+            "hi": "धुआँ! लंबे भवन से धुआँ!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_switch_bhanu.3",
+            "en": "Water! Every jar in the village! You, hold my horses!",
+            "hi": "पानी! गाँव का हर घड़ा! तुम, मेरे घोड़े पकड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arrival",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_vrikasthala_headman",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_arrival.1",
+            "en": "Keshava in our village! Come, the halls are, ah, mostly standing...",
+            "hi": "केशव हमारे गाँव में! आइए, भवन, आह, लगभग खड़े हैं..."
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_arrival.2",
+            "en": "I will rest under your trees tonight, friend, as my people do on the road. Give the halls to the travellers who come after me.",
+            "hi": "आज रात मैं तुम्हारे पेड़ों के नीचे विश्राम करूँगा, मित्र, जैसे मेरे लोग रास्ते में करते हैं। भवन उन यात्रियों को देना जो मेरे बाद आएँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_arrival.3",
+            "en": "(to the Sainik, holding up the spear) This was in the ashes. A Pandava mark on the blade.",
+            "hi": "(सैनिक से, भाला दिखाते हुए) यह राख में था। फल पर पांडव चिह्न।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_arrival.4",
+            "en": "Kanaka's second bag of gold. And there is the man who paid it.",
+            "hi": "कनक का दूसरा सोने का थैला। और वह रहा वह आदमी जिसने चुकाया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.1",
+            "en": "A sad accident, the fire. Careless lamps. I came only to see the great Keshava, like everyone.",
+            "hi": "दुखद दुर्घटना, यह आग। लापरवाह दीये। मैं तो बस महान केशव को देखने आया हूँ, सबकी तरह।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.2",
+            "en": "Your fire-setter is tied to my chariot wheel, Kanaka. He talks a lot when the horses move.",
+            "hi": "तुम्हारा आग लगाने वाला मेरे रथ के पहिये से बँधा है, कनक। घोड़े चलें तो वह बहुत बोलता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.3",
+            "en": "And who will believe a ferry rat and a suta against the uncle of the crown prince? Think, soldier.",
+            "hi": "और युवराज के मामा के विरुद्ध एक घाट के चूहे और एक सूत की बात कौन मानेगा? सोचो, सैनिक।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_vidura",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.choice.to_vidura",
+            "en": "Bind him. Vidura will hear the fire-setter and the spear, and the king will hear Vidura.",
+            "hi": "इसे बाँधो। विदुर आग लगाने वाले और भाले की बात सुनेंगे, और राजा विदुर की सुनेंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.kanaka_fate",
+              "value": "to_vidura"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.o_kanaka.hates_sainik",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.choice.let_go",
+            "en": "Go back to your master and tell him his fire went out. Next time it will be his name in the hall.",
+            "hi": "अपने स्वामी के पास लौट जाओ और कहो कि उसकी आग बुझ गई। अगली बार सभा में उसका नाम होगा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.kanaka_fate",
+              "value": "warned"
+            }
+          ]
+        },
+        {
+          "id": "beat",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_kanaka.choice.beat",
+            "en": "(Knock him down in front of the village.)",
+            "hi": "(गाँव के सामने उसे गिरा दो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "malla",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.kanaka_fate",
+              "value": "beaten"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.o_kanaka.hates_sainik",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road_city",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_road_city.1",
+            "en": "Look at them. The whole city is on the road. They climbed the walls to see him.",
+            "hi": "इन्हें देखो। पूरा नगर रास्ते पर है। वे उन्हें देखने दीवारों पर चढ़ गए।"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_road_city.2",
+            "en": "Keep the crowd off the horses. A happy crowd kills more people than an angry one.",
+            "hi": "भीड़ को घोड़ों से दूर रखो। प्रसन्न भीड़ क्रोधित भीड़ से ज़्यादा लोगों को मारती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_gate.1",
+            "en": "Welcome, Janardana. The Kurus come out to meet you: the old, the teachers, and all who still hope.",
+            "hi": "स्वागत है, जनार्दन। कुरु आपसे मिलने बाहर आए हैं: बड़े, गुरु, और वे सब जो अब भी आशा रखते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_gate.2",
+            "en": "I greet you, grandsire, and you, teacher. I go first to the king, then to my aunt Kunti, and I will stay in Vidura's house.",
+            "hi": "मैं आपको प्रणाम करता हूँ, पितामह, और आपको, गुरुदेव। मैं पहले राजा के पास जाऊँगा, फिर अपनी बुआ कुंती के पास, और विदुर के घर रहूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_gate.3",
+            "en": "My house is poor, Keshava, but it is open.",
+            "hi": "मेरा घर निर्धन है, केशव, पर खुला है।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_gate.4",
+            "en": "(to Bhishma, low) Not the prince's palace. He has already said one thing without saying it.",
+            "hi": "(भीष्म से, धीमे) राजकुमार का महल नहीं। उन्होंने बिना कहे एक बात कह दी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_share",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_share.1",
+            "en": "The embassy is in the city, the ropes are whole, the halls still stand, and no envoy's man has blood on him. Here is your share.",
+            "hi": "दूतमंडल नगर में है, रस्सियाँ पूरी हैं, भवन अब भी खड़े हैं, और किसी दूत के आदमी पर रक्त नहीं। यह रहा तुम्हारा हिस्सा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_share.2",
+            "en": "And the peace?",
+            "hi": "और शांति?"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_deed_envoys_road.c_share.3",
+            "en": "That is not ours to carry. We only carried the man who carries it.",
+            "hi": "वह हमारे ढोने की चीज़ नहीं। हमने तो बस उस आदमी को ढोया जो उसे ढोता है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.ch13_deed_envoys_road.medal.no_blood",
+        "en": "Bring the envoys through without killing anyone on Kuru soil.",
+        "hi": "कुरु भूमि पर किसी को मारे बिना दूतों को पार लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "killed_on_kuru_soil",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "ropes_whole",
+      "text": {
+        "key": "m.ch13_deed_envoys_road.medal.ropes_whole",
+        "en": "Let Kanaka's men cut no rope at the ferry.",
+        "hi": "घाट पर कनक के लोगों को एक भी रस्सी मत काटने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "ropes_cut",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "true_line",
+      "text": {
+        "key": "m.ch13_deed_envoys_road.medal.true_line",
+        "en": "Keep the chariots on the ford line all the way across.",
+        "hi": "पूरे रास्ते रथों को घाट की रेखा पर रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "off_line",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 90,
+    "xp": 600,
+    "dharma": 5,
+    "skill_xp": {
+      "ashva": 40,
+      "shakti": 30,
+      "ratha": 30,
+      "gudha": 20,
+      "vak": 15
+    },
+    "standing": {
+      "city": 2,
+      "vrishni": 2
+    },
+    "unlocks": [
+      "mission:ch13_the_plot_in_the_hall",
+      "job:envoy_escort_road"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "bloodless",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "killed_on_kuru_soil",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch13.deed_half_seen",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      },
+      "rewards": {
+        "nishka": 30,
+        "dharma": 3,
+        "standing": {
+          "kuru": 1,
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_deed_envoys_road.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.krishna.knows_sainik",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.saved_the_halls",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_deed_envoys_road.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.saved_the_halls",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Krishna leaves Upaplavya with Satyaki in his chariot driven by Daruka, halts for the night at Vrikasthala, passes the halls Duryodhana had built for him on the road, is met outside Hastinapura by Bhishma, Drona and the Kuru elders, visits Dhritarashtra, then Kunti, and stays in Vidura's house. Udyoga Parva 83-91 (Ganguli, from memory, [CHECK] order and details).",
+      "url": "https://sacred-texts.com/hin/m05/m05084.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Messages are spoken, not written; envoys are not to be harmed (docs/research/story.txt line 78)."
+    },
+    {
+      "kind": "design",
+      "note": "Kanaka's plot, the ferry fight, the reed ford, the fire in the halls, the planted spear, Bhanu at Vrikasthala, Dridha, Kshema and the escort's share are our invention. In the epic Krishna's road is quiet; the attempt to seize him comes in the hall (ch13_the_plot_in_the_hall). Krishna is never in danger in this mission: he chooses the road calmly, and the stakes are the escort's honour and the peace's last chance."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_upaplavya_gate (settlement upaplavya); loc_ip_ferry and loc_ip_ghat (pois of Indraprastha); loc_khandava_reed_ford and loc_khandava_far_bank (see ch13_prep_check_fords); loc_hindon_ford = poi hindon_ford; loc_vrikasthala and loc_vrikasthala_pavilions (see ch13_deed_envoys_road_scout); loc_hastinapura_west_gate (existing)."
+    }
+  ]
+}

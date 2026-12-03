@@ -128,7 +128,7 @@
         },
         {
           "do": "give_item",
-          "item": "item_hunting_bow"
+          "item": "item_bow_bamboo"
         }
       ],
       "objectives": [

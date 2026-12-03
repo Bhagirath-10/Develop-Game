@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace Rathayuga.Tests.Robot
+{
+    /// <summary>Writes the robot's results as Markdown (engine-tests/robot-report.md).</summary>
+    public static class RobotReport
+    {
+        public static string Markdown(IReadOnlyList<RobotMissionResult> results)
+        {
+            var sb = new StringBuilder();
+            int Count(RobotOutcome o) => results.Count(r => r.Outcome == o);
+
+            sb.AppendLine("# Mission robot report");
+            sb.AppendLine();
+            sb.AppendLine("Written by `engine-tests/Robot/MissionRobotTests.cs` on every `dotnet test` run. **Do not edit by hand.**");
+            sb.AppendLine();
+            sb.AppendLine("The robot (`engine-tests/Robot/MissionRobot.cs`) plays every file in `game/missions/` headless in a");
+            sb.AppendLine("`FakeWorld`: it sets up `availability.requires` (flags, passed missions, chapter, hero, hours),");
+            sb.AppendLine("starts the mission, and drives each objective like a player (walks, greets, picks up, knocks down,");
+            sb.AppendLine("escorts, wins minigames and races, waits out timers). Variant *k* takes the *k*-th reply in every");
+            sb.AppendLine("choice conversation (and the *k*-th deed approach); a mission is played once per reply of its widest");
+            sb.AppendLine("choice (at most 4 times). The `loc_` places are laid out on a 12 m grid.");
+            sb.AppendLine();
+            sb.AppendLine("Result of a mission: **exception** if any play threw (the only thing that fails the test), else **stuck** if");
+            sb.AppendLine("any play got stuck, else **passed** if any play passed (a reply may fail a mission on purpose), else **failed**.");
+            sb.AppendLine();
+            sb.AppendLine("## Summary");
+            sb.AppendLine();
+            sb.AppendLine("| result | missions |");
+            sb.AppendLine("|---|---|");
+            sb.AppendLine("| passed | " + Count(RobotOutcome.Passed) + " |");
+            sb.AppendLine("| stuck | " + Count(RobotOutcome.Stuck) + " |");
+            sb.AppendLine("| failed | " + Count(RobotOutcome.Failed) + " |");
+            sb.AppendLine("| exception | " + Count(RobotOutcome.Exception) + " |");
+            sb.AppendLine("| **total** | **" + results.Count + "** |");
+            sb.AppendLine();
+            int plays = results.Sum(r => r.Runs.Count);
+            sb.AppendLine(plays + " plays in all. Plays that did not pass: " + results.Sum(r => r.Runs.Count(x => x.Outcome != RobotOutcome.Passed)) + ".");
+            sb.AppendLine();
+
+            // ---- problems in the mission files
+            var problems = new List<(string mission, RobotProblem p)>();
+            foreach (RobotMissionResult r in results)
+            {
+                var seen = new HashSet<string>();
+                foreach (RobotRun run in r.Runs)
+                {
+                    foreach (RobotProblem p in run.Problems)
+                    {
+                        if (p.Cause != RobotCause.Data || !seen.Add(p.Field + "|" + p.Problem)) continue;
+                        problems.Add((r.MissionId, p));
+                    }
+                }
+            }
+            sb.AppendLine("## Mission-data problems");
+            sb.AppendLine();
+            if (problems.Count == 0) sb.AppendLine("None found.");
+            else
+            {
+                sb.AppendLine("Fix these in `game/missions/<mission>.json` (the robot does not change the files).");
+                sb.AppendLine();
+                sb.AppendLine("| mission | field | problem | suggested fix |");
+                sb.AppendLine("|---|---|---|---|");
+                foreach (var (mission, p) in problems)
+                {
+                    sb.AppendLine("| " + Cell(mission) + " | `" + Cell(p.Field) + "` | " + Cell(p.Problem) + " | " + Cell(p.Fix) + " |");
+                }
+            }
+            sb.AppendLine();
+
+            var loadErr = results.Where(r => r.LoadErrors.Count > 0).ToList();
+            if (loadErr.Count > 0)
+            {
+                sb.AppendLine("## Load errors (MissionDb)");
+                sb.AppendLine();
+                foreach (RobotMissionResult r in loadErr) foreach (string e in r.LoadErrors) sb.AppendLine("- " + Cell(e));
+                sb.AppendLine();
+            }
+
+            // ---- every mission
+            sb.AppendLine("## All missions");
+            sb.AppendLine();
+            sb.AppendLine("| mission | kind | result | stage | detail |");
+            sb.AppendLine("|---|---|---|---|---|");
+            foreach (RobotMissionResult r in results)
+            {
+                RobotRun main = r.Main;
+                sb.AppendLine("| " + Cell(r.MissionId) + " | " + Cell(r.Kind) + " | " + r.Outcome.ToString().ToLowerInvariant() + " | " +
+                              Cell(main?.StageId) + " | " + Cell(Detail(r)) + " |");
+            }
+            sb.AppendLine();
+
+            // ---- notes (assumptions about the world)
+            var notes = results.Where(r => r.Runs.Any(x => x.Notes.Count > 0)).ToList();
+            if (notes.Count > 0)
+            {
+                sb.AppendLine("## Robot assumptions");
+                sb.AppendLine();
+                sb.AppendLine("Things a real world would do that the FakeWorld does not model; the robot did them and noted it.");
+                sb.AppendLine("Look at them when a mission behaves differently in the game.");
+                sb.AppendLine();
+                foreach (RobotMissionResult r in notes)
+                {
+                    var all = r.Runs.SelectMany(x => x.Notes).Distinct().ToList();
+                    sb.AppendLine("- **" + r.MissionId + "**: " + Cell(string.Join("; ", all)));
+                }
+                sb.AppendLine();
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>The detail column: why it failed / got stuck, plus the other plays in short.</summary>
+        public static string Detail(RobotMissionResult r)
+        {
+            RobotRun main = r.Main;
+            if (main == null) return "";
+            var parts = new List<string>();
+            parts.Add(RunDetail(main));
+            if (r.Runs.Count > 1)
+            {
+                var others = r.Runs.Where(x => x != main).Select(x => "v" + x.Variant + " " + Short(x));
+                parts.Add("other plays: " + string.Join("; ", others));
+            }
+            if (r.LoadErrors.Count > 0) parts.Add(r.LoadErrors.Count + " load error(s)");
+            return string.Join(" — ", parts);
+        }
+
+        public static string RunDetail(RobotRun run)
+        {
+            switch (run.Outcome)
+            {
+                case RobotOutcome.Passed:
+                    return "v" + run.Variant + " passed" + (run.OutcomeId != null ? " (outcome " + run.OutcomeId + ")" : "") +
+                           " in " + Math.Round(run.SimSeconds) + " s, " + run.Path.Count + " stages";
+                case RobotOutcome.Failed:
+                    return "v" + run.Variant + " failed `" + run.FailId + "`: " + run.FailReason + (run.FailWhen != null ? " (when " + run.FailWhen + ")" : "") +
+                           (run.Choices.Count > 0 ? "; replies " + string.Join(", ", run.Choices) : "");
+                case RobotOutcome.Stuck:
+                    return "v" + run.Variant + " stuck: " + string.Join("; ", run.StuckObjectives);
+                default:
+                    return "v" + run.Variant + " threw " + run.Exception;
+            }
+        }
+
+        private static string Short(RobotRun run)
+        {
+            switch (run.Outcome)
+            {
+                case RobotOutcome.Passed: return "passed";
+                case RobotOutcome.Failed: return "failed `" + run.FailId + "` at " + run.StageId;
+                case RobotOutcome.Stuck: return "stuck at " + run.StageId + ": " + string.Join("; ", run.StuckObjectives);
+                default: return "threw " + run.Exception;
+            }
+        }
+
+        private static string Cell(string s) => (s ?? "").Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");
+    }
+}

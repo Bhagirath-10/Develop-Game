@@ -1,0 +1,584 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_flood_at_the_ferry",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_flood_at_the_ferry.title",
+    "en": "Flood at the Ferry",
+    "hi": "घाट पर बाढ़"
+  },
+  "summary": {
+    "key": "m.side_re_flood_at_the_ferry.summary",
+    "en": "The Ganga is rising fast in the rains. A family is cut off on the sandbar below the ferry, and the head boatman has more people than boats.",
+    "hi": "बरसात में गंगा तेज़ी से चढ़ रही है। घाट के नीचे रेत के टापू पर एक परिवार फँसा है, और मुख्य नाविक के पास नावों से ज़्यादा लोग हैं।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "blue",
+    "river",
+    "rowing",
+    "weather",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_head_boatman",
+    "location": "loc_hastina_ferry",
+    "blip": {
+      "icon": "random",
+      "color": "blue",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_hastina_ferry",
+    "radius_m": 150,
+    "spawn_chance": 0.3,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "call",
+  "stages": [
+    {
+      "id": "call",
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "monsoon_rain"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "boatman",
+          "npc": "npc_x_head_boatman",
+          "model": "porter",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ferry_boat",
+          "model": "ferry_boat_small",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "family",
+          "npc": "npc_a_farmer",
+          "model": "farm_family_x3",
+          "location": "loc_ganga_sandbar_hastina"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_family_cow",
+          "model": "cow",
+          "location": "loc_ganga_sandbar_hastina"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "boatman",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.boatman",
+            "en": "The head boatman is shouting for anyone who can row.",
+            "hi": "मुख्य नाविक हर उस आदमी को पुकार रहा है जो चप्पू चला सके।"
+          },
+          "target": "npc_x_head_boatman",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_call"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_call"
+        }
+      ],
+      "next": "row_out"
+    },
+    {
+      "id": "row_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "water",
+          "seconds": 240
+        }
+      ],
+      "objectives": [
+        {
+          "id": "row",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.row",
+            "en": "Row across the current to the sandbar. Aim upstream of it.",
+            "hi": "धारा के पार रेत के टापू तक चप्पू चलाओ। उसके ऊपर की ओर निशाना साधो।"
+          },
+          "location": "loc_ganga_sandbar_hastina",
+          "radius_m": 12,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.7,
+            "drift_counter": "drift"
+          }
+        }
+      ],
+      "next": "load"
+    },
+    {
+      "id": "load",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "people",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.people",
+            "en": "Get the three of them into the boat, the old woman first.",
+            "hi": "तीनों को नाव में बिठाओ, बूढ़ी माँ को पहले।"
+          },
+          "target": "npc_a_farmer",
+          "count": 3,
+          "location": "loc_ganga_sandbar_hastina",
+          "radius_m": 6,
+          "params": {
+            "board": "obj_ferry_boat"
+          }
+        },
+        {
+          "id": "cow",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.cow",
+            "en": "Optional: swim the cow across behind the boat on a rope.",
+            "hi": "वैकल्पिक: रस्सी से गाय को नाव के पीछे तैराकर पार ले चलो।"
+          },
+          "target": "obj_family_cow",
+          "optional": true,
+          "location": "loc_hastina_ferry",
+          "radius_m": 12,
+          "params": {
+            "tow_rope": true,
+            "saved_flag": "re.flood.cow_saved"
+          }
+        },
+        {
+          "id": "row_back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.row_back",
+            "en": "Row back to the ferry steps.",
+            "hi": "घाट की सीढ़ियों तक वापस चप्पू चलाओ।"
+          },
+          "location": "loc_hastina_ferry",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.8,
+            "load": "heavy"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "swamped",
+          "when": {
+            "type": "timer_expired",
+            "timer": "water"
+          },
+          "reason": {
+            "key": "m.side_re_flood_at_the_ferry.f.swamped",
+            "en": "The water closed over the sandbar. You were too slow.",
+            "hi": "पानी ने रेत के टापू को ढँक लिया। तुम बहुत धीमे थे।"
+          }
+        },
+        {
+          "id": "capsized",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_ferry_boat"
+          },
+          "reason": {
+            "key": "m.side_re_flood_at_the_ferry.f.capsized",
+            "en": "The boat went over in the current.",
+            "hi": "धारा में नाव पलट गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "water"
+        }
+      ],
+      "next": "landing"
+    },
+    {
+      "id": "landing",
+      "objectives": [
+        {
+          "id": "thanks",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.thanks",
+            "en": "Talk to the head boatman.",
+            "hi": "मुख्य नाविक से बात करो।"
+          },
+          "target": "npc_x_head_boatman",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_landing"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_landing"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "courier.lied",
+            "equals": true
+          },
+          "goto": "old_lie"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "old_lie",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_old_lie"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_flood_at_the_ferry.o.answer",
+            "en": "Ghosha remembers the morning only ten boats came.",
+            "hi": "घोष को वह सुबह याद है जब बस दस नावें आई थीं।"
+          },
+          "params": {
+            "conversation": "c_old_lie"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_head_boatman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_farmer"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_flood_at_the_ferry.f.hurt_people",
+        "en": "You struck someone at the flooded ferry.",
+        "hi": "तुमने बाढ़ वाले घाट पर किसी को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_call",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.1",
+            "en": "You! Can you row? The river came up a hand's width since noon.",
+            "hi": "तुम! चप्पू चला सकते हो? दोपहर से नदी एक हाथ चढ़ आई है।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.2",
+            "en": "Old Sukha and his wife and daughter went out to cut grass on the sandbar. Now the sandbar is going under.",
+            "hi": "बूढ़ा सुखा अपनी पत्नी और बेटी के साथ रेत के टापू पर घास काटने गया था। अब टापू डूब रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.3",
+            "en": "Take the little boat. Point her nose upstream, or the current takes you to Kampilya.",
+            "hi": "छोटी नाव ले लो। उसकी नाक ऊपर की ओर रखना, वरना धारा तुम्हें कांपिल्य ले जाएगी।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.4",
+            "en": "Sukha's daughter cannot swim! Nobody in that family can swim!",
+            "hi": "सुखा की बेटी तैरना नहीं जानती! उस परिवार में कोई तैरना नहीं जानता!"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.5",
+            "en": "Then they will sit still in the boat, which is better. Go! I will bring the big boat when the cattle are off it.",
+            "hi": "तो वे नाव में चुपचाप बैठेंगे, जो अच्छा है। जाओ! मवेशी उतरते ही मैं बड़ी नाव लाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_call.6",
+            "en": "Hurry! The water is at their knees!",
+            "hi": "जल्दी! पानी उनके घुटनों तक है!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_landing",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_landing.1",
+            "en": "Gods bless your arms. The grass is gone, the sickle is gone, but we are here.",
+            "hi": "तुम्हारी बाँहों का भला हो। घास गई, हँसिया गया, पर हम यहाँ हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_landing.2",
+            "en": "Good rowing. Here, a measure of grain from the ferry store. The river pays the ones who cross her well.",
+            "hi": "अच्छा चप्पू चलाया। यह लो, घाट के भंडार से एक माप अनाज। नदी उन्हें देती है जो उसे अच्छे से पार करते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_old_lie",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_old_lie.1",
+            "en": "You know, a palace runner once brought me word: ten boats for the king's herds. The steward swore he said twenty.",
+            "hi": "जानते हो, एक बार महल का एक दूत मेरे पास संदेश लाया: राजा के झुंड के लिए दस नावें। प्रबंधक ने क़सम खाई कि उसने बीस कहा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_old_lie.2",
+            "en": "The herds waited a day on the bank in the rain. A merchant's grain went first. I took the blame. Was it you, runner?",
+            "hi": "झुंड बारिश में एक दिन किनारे पर खड़े रहे। एक व्यापारी का अनाज पहले गया। दोष मैंने लिया। क्या वह तुम थे, दूत?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "confess",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_old_lie.confess",
+            "en": "It was me. The merchant paid me three nishka. Take them.",
+            "hi": "वह मैं था। व्यापारी ने मुझे तीन निष्क दिए थे। ले लो।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -3
+            },
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "courier.lie_confessed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "deny",
+          "text": {
+            "key": "d.side_re_flood_at_the_ferry.c_old_lie.deny",
+            "en": "Not me. Many runners carry the chamberlain's word.",
+            "hi": "मैं नहीं। बहुत से दूत क्षत्ता का संदेश ले जाते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "cow_too",
+      "text": {
+        "key": "m.side_re_flood_at_the_ferry.medal.cow_too",
+        "en": "Bring the family's cow across as well.",
+        "hi": "परिवार की गाय को भी पार ले आओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.flood.cow_saved",
+        "equals": true
+      }
+    },
+    {
+      "id": "true_course",
+      "text": {
+        "key": "m.side_re_flood_at_the_ferry.medal.true_course",
+        "en": "Reach the sandbar without drifting below it.",
+        "hi": "टापू के नीचे बहे बिना वहाँ पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "drift",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "dharma": 3,
+    "grain_measures": 1,
+    "skill_xp": {
+      "bala": 25
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "confessed",
+      "when": {
+        "type": "flag",
+        "flag": "courier.lie_confessed",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "side_re_flood_at_the_ferry.done": true,
+          "npc.head_boatman.trusts_you": true
+        }
+      }
+    },
+    {
+      "id": "cow",
+      "when": {
+        "type": "flag",
+        "flag": "re.flood.cow_saved",
+        "equals": true
+      },
+      "rewards": {
+        "grain_measures": 2,
+        "flags": {
+          "side_re_flood_at_the_ferry.done": true
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "rewards": {
+        "flags": {
+          "side_re_flood_at_the_ferry.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "boatman"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ferry work on the Ganga is part of the epic world: Satyavati rows a ferry (doc 02 B4.3, Navika). Grain measures as pay for river work follow doc 02 B8."
+    },
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"River crossing in a flood: help the ferryman\"). If the player lied in side_courier_palace (flag courier.lied), the head boatman Ghosha asks about it here; this is the follow-up that mission unlocks."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastina_ferry = poi hastina_ferry; new loc_ganga_sandbar_hastina = small sandbar in the Ganga about 300 m downstream of poi hastina_ferry."
+    }
+  ]
+}

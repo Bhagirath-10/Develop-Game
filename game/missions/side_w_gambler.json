@@ -1,0 +1,1083 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_gambler",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_gambler.title",
+    "en": "The Gambler's Lament",
+    "hi": "जुआरी का विलाप"
+  },
+  "summary": {
+    "key": "m.side_w_gambler.summary",
+    "en": "Kitava has lost his wife's last three cows at dice. Win them back at the board, buy them, or take them back by night, then drive them to the potters' village and decide whose hand holds the rope.",
+    "hi": "कितव अपनी पत्नी की आख़िरी तीन गायें पासों में हार गया है। उन्हें बिसात पर वापस जीतो, ख़रीदो, या रात में छुड़ा लाओ, फिर कुम्हारों के गाँव ले जाओ और तय करो कि रस्सी किसके हाथ में हो।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "wanderer",
+    "dice",
+    "cattle",
+    "hastinapura",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_gambler",
+    "office": "wanderer",
+    "location": "loc_dice_hall_lane",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 2
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 17,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_area",
+    "location": "loc_dice_hall_lane",
+    "radius_m": 15,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "approaches": [
+    {
+      "id": "dice",
+      "title": {
+        "key": "m.side_w_gambler.a.dice",
+        "en": "Play for them",
+        "hi": "उनके लिए खेलो"
+      },
+      "description": {
+        "key": "m.side_w_gambler.a.dice.d",
+        "en": "Stake two nishka of your own against the three cows. If the nuts go against you, you can still bargain.",
+        "hi": "तीन गायों के बदले अपने दो निष्क दाँव पर लगाओ। गोटियाँ उलटी पड़ें तो भी सौदा कर सकते हो।"
+      }
+    },
+    {
+      "id": "buy",
+      "title": {
+        "key": "m.side_w_gambler.a.buy",
+        "en": "Buy them back",
+        "hi": "ख़रीद लो"
+      },
+      "description": {
+        "key": "m.side_w_gambler.a.buy.d",
+        "en": "Talk to Dhanaka like a merchant.",
+        "hi": "धनक से व्यापारी की तरह बात करो।"
+      }
+    },
+    {
+      "id": "night_pen",
+      "title": {
+        "key": "m.side_w_gambler.a.night",
+        "en": "Take them back by night",
+        "hi": "रात में छुड़ा लाओ"
+      },
+      "description": {
+        "key": "m.side_w_gambler.a.night.d",
+        "en": "Dhanaka won them fairly. Taking them is theft, whatever Kitava says.",
+        "hi": "धनक ने उन्हें ईमानदारी से जीता। उन्हें ले जाना चोरी है, कितव चाहे जो कहे।"
+      },
+      "dharma": -5
+    }
+  ],
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "thrown_out",
+  "stages": [
+    {
+      "id": "thrown_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kitava",
+          "npc": "npc_o_w_gambler",
+          "model": "townsman_poor",
+          "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "winner",
+          "npc": "npc_x_dhanaka_winner",
+          "model": "merchant",
+          "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_lament"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_gambler.o.hear",
+            "en": "A man is thrown out of the dice hall.",
+            "hi": "एक आदमी को जुआघर से बाहर फेंका जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_lament"
+          }
+        }
+      ],
+      "next": "pick_way"
+    },
+    {
+      "id": "pick_way",
+      "objectives": [
+        {
+          "id": "way",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_gambler.o.way",
+            "en": "Choose how to get Kitava's cows back.",
+            "hi": "कितव की गायें वापस लाने का तरीका चुनो।"
+          },
+          "params": {
+            "from": "approaches"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "dice"
+          },
+          "goto": "play"
+        },
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "night_pen"
+          },
+          "goto": "night_pen"
+        },
+        {
+          "goto": "bargain"
+        }
+      ]
+    },
+    {
+      "id": "play",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "winner",
+          "task": "sit"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_w_gambler.dice",
+            "en": "Take a handful of nuts from the heap. Counted by fours: none left over is krita, the winning throw; one left over is kali.",
+            "hi": "ढेर से मुट्ठी भर गोटियाँ उठाओ। चार-चार गिनी जाती हैं: कुछ न बचे तो कृत, जीत; एक बचे तो कलि।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "throws",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_gambler.o.throws",
+            "en": "Sit at the board with Dhanaka. Three throws; win two.",
+            "hi": "धनक के साथ बिसात पर बैठो। तीन दाँव; दो जीतो।"
+          },
+          "target": "npc_x_dhanaka_winner",
+          "location": "loc_dice_hall",
+          "minigame": "dice",
+          "params": {
+            "rounds": 3,
+            "need_wins": 2,
+            "player_stake_nishka": 2,
+            "stake_for": "kitava_cows",
+            "wins_counter": "dice_wins",
+            "opponent_cheats": false
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after_dice"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "counter_at_least",
+            "counter": "dice_wins",
+            "value": 2
+          },
+          "goto": "herd"
+        },
+        {
+          "goto": "bargain"
+        }
+      ]
+    },
+    {
+      "id": "bargain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bargain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "deal",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_gambler.o.deal",
+            "en": "Make Dhanaka an offer for the three cows.",
+            "hi": "तीन गायों के लिए धनक से सौदा करो।"
+          },
+          "params": {
+            "conversation": "c_bargain"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.gambler.walked_away",
+            "equals": true
+          },
+          "goto": "walk_away"
+        },
+        {
+          "goto": "herd"
+        }
+      ]
+    },
+    {
+      "id": "walk_away",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "kitava",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "leave",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_gambler.o.leave",
+            "en": "Walk Kitava home with nothing.",
+            "hi": "कितव को खाली हाथ घर छोड़ आओ।"
+          },
+          "location": "loc_kumbha_grama",
+          "radius_m": 20
+        }
+      ],
+      "next": "the_wife"
+    },
+    {
+      "id": "night_pen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pen_watch",
+          "npc": "npc_s_gopa",
+          "model": "herdsman",
+          "location": "loc_dhanaka_pen"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pen_watch",
+          "task": "stand_guard"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_kitava_cows",
+          "model": "cow_x3",
+          "location": "loc_dhanaka_pen"
+        },
+        {
+          "do": "add_dharma",
+          "amount": -5
+        },
+        {
+          "do": "set_flag",
+          "flag": "wan.gambler.stole_back",
+          "value": true
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sneak",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_w_gambler.o.sneak",
+            "en": "After dark, slip into Dhanaka's pen at the cattle pens without his herdsman seeing you.",
+            "hi": "अँधेरा होने के बाद, धनक के चरवाहे की नज़र से बचकर बाड़े में घुसो।"
+          },
+          "location": "loc_dhanaka_pen",
+          "radius_m": 6,
+          "params": {
+            "watchers": [
+              "pen_watch"
+            ],
+            "seen_flag": "wan.gambler.seen_at_pen"
+          }
+        },
+        {
+          "id": "untie",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_gambler.o.untie",
+            "en": "Untie the three cows.",
+            "hi": "तीनों गायों को खोलो।"
+          },
+          "target": "obj_kitava_cows",
+          "count": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "wan.gambler.seen_at_pen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_gambler.f.seen",
+            "en": "The herdsman saw you and shouted for the watch. Now you are the cattle thief.",
+            "hi": "चरवाहे ने तुम्हें देख लिया और पहरे को पुकारा। अब गाय-चोर तुम हो।"
+          }
+        },
+        {
+          "id": "hurt_watch",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_gopa"
+          },
+          "reason": {
+            "key": "m.side_w_gambler.f.hurt_watch",
+            "en": "You struck a herdsman doing his duty.",
+            "hi": "तुमने अपना काम करते चरवाहे को मारा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "despawn",
+          "id": "obj_kitava_cows"
+        }
+      ],
+      "next": "herd"
+    },
+    {
+      "id": "herd",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_kitava_cows",
+          "model": "cow_x3",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kitava",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_gambler.o.drive",
+            "en": "Drive the three cows to the potters' village, where Kitava's wife lives with her brothers.",
+            "hi": "तीनों गायों को कुम्हारों के गाँव ले चलो, जहाँ कितव की पत्नी अपने भाइयों के साथ रहती है।"
+          },
+          "target": "obj_kitava_cows",
+          "location": "loc_kumbha_grama",
+          "radius_m": 20,
+          "params": {
+            "herd_size": 3,
+            "lost_counter": "cows_lost",
+            "max_gap_m": 30
+          }
+        },
+        {
+          "id": "stop_him",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_gambler.o.stop_him",
+            "en": "Optional: Kitava is turning back towards the dice hall. Stop him.",
+            "hi": "वैकल्पिक: कितव जुआघर की ओर मुड़ रहा है। उसे रोको।"
+          },
+          "target": "npc_o_w_gambler",
+          "optional": true,
+          "params": {
+            "verb": "calm",
+            "conversation": "c_turn_back"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_cows",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "cows_lost",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.side_w_gambler.f.lost_cows",
+            "en": "The cows scattered into the fields. Kitava sits down in the road and laughs like a madman.",
+            "hi": "गायें खेतों में बिखर गईं। कितव सड़क पर बैठकर पागलों की तरह हँसता है।"
+          }
+        }
+      ],
+      "next": "the_wife"
+    },
+    {
+      "id": "the_wife",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "wife",
+          "npc": "npc_x_kitava_wife",
+          "model": "village_woman",
+          "location": "loc_kumbha_grama"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_wife"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_gambler.o.decide",
+            "en": "Whose hand do you put the rope in?",
+            "hi": "रस्सी किसके हाथ में दोगे?"
+          },
+          "params": {
+            "conversation": "c_wife"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_kitava",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_gambler"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_dhanaka_winner"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_kitava_wife"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_gambler.f.hurt_kitava",
+        "en": "You raised your hand to settle a dice debt. The keeper of the dice sends for the king's men.",
+        "hi": "तुमने पासे का कर्ज़ चुकाने को हाथ उठाया। पासों का रक्षक राजा के सिपाहियों को बुलाता है।"
+      }
+    },
+    {
+      "id": "wanted",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.side_w_gambler.f.wanted",
+        "en": "The king's men are looking for you.",
+        "hi": "राजा के सिपाही तुम्हें ढूँढ रहे हैं।"
+      },
+      "warn_first": {
+        "key": "m.side_w_gambler.w.wanted",
+        "en": "Lose the king's men.",
+        "hi": "राजा के सिपाहियों से पीछा छुड़ाओ।"
+      },
+      "warn_seconds": 40
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_lament",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.1",
+            "en": "Do not look at me like that, soldier. You have never heard the nuts fall. They call like frogs in the rain.",
+            "hi": "ऐसे मत देखो, सैनिक। तुमने कभी गोटियाँ गिरती नहीं सुनीं। बरसात के मेंढकों की तरह पुकारती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.2",
+            "en": "My wife never once spoke a hard word to me. Now her mother will not let me through the door. For a handful of nuts I drove away a faithful wife.",
+            "hi": "मेरी पत्नी ने मुझसे कभी एक कड़वा शब्द नहीं कहा। अब उसकी माँ मुझे दरवाज़े से भीतर नहीं आने देती। मुट्ठी भर गोटियों के लिए मैंने एक वफ़ादार पत्नी को खो दिया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.3",
+            "en": "What did you lose tonight?",
+            "hi": "आज रात क्या हारे?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.4",
+            "en": "The last three cows. Her cows, from her father. Dhanaka there won them on one throw. One throw!",
+            "hi": "आख़िरी तीन गायें। उसकी गायें, उसके पिता से मिलीं। वहाँ खड़े धनक ने एक ही दाँव में जीत लीं। एक दाँव!"
+          }
+        },
+        {
+          "speaker": "npc_x_dhanaka_winner",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.5",
+            "en": "Fairly won, before the keeper of the dice. Ask anyone.",
+            "hi": "पासों के रक्षक के सामने ईमानदारी से जीतीं। किसी से भी पूछ लो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.6",
+            "en": "Help me get them back. Not for me. Take them to her. I swear I will not touch the dice again.",
+            "hi": "उन्हें वापस लाने में मेरी मदद करो। मेरे लिए नहीं। उसके पास ले जाओ। मैं क़सम खाता हूँ, फिर कभी पासे नहीं छूऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_gambler.c_lament.7",
+            "en": "Every man in that hall has sworn that oath.",
+            "hi": "उस हॉल का हर आदमी यह क़सम खा चुका है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after_dice",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_dhanaka_winner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_gambler.c_after_dice.1",
+            "en": "The nuts have spoken. The keeper saw it.",
+            "hi": "गोटियों ने फ़ैसला कर दिया। रक्षक ने देखा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_gambler.c_after_dice.2",
+            "en": "Do not stop! One more throw, soldier. I can feel the next one is krita!",
+            "hi": "रुको मत! एक दाँव और, सैनिक। मुझे लगता है अगला कृत है!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_gambler.c_after_dice.3",
+            "en": "Do you hear yourself? We are done with the board.",
+            "hi": "खुद को सुन रहे हो? बिसात से हमारा काम ख़त्म।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bargain",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_dhanaka_winner",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_gambler.c_bargain.1",
+            "en": "Three good cows. Twelve nishka in any market. For you, a man of the king's levy, eight.",
+            "hi": "तीन अच्छी गायें। किसी भी हाट में बारह निष्क। तुम्हारे लिए, राजा की सेना के आदमी के लिए, आठ।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_bargain.2",
+            "en": "Eight nishka. I have not seen eight nishka since my wedding.",
+            "hi": "आठ निष्क। अपनी शादी के बाद मैंने आठ निष्क नहीं देखे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.side_w_gambler.c_bargain.pay",
+            "en": "Pay eight nishka.",
+            "hi": "आठ निष्क दे दो।"
+          },
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 8
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -8
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.paid",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "shame",
+          "text": {
+            "key": "d.side_w_gambler.c_bargain.shame",
+            "en": "You won a family's milk from a man shaking with fever for the nuts. Would you say so before the keeper?",
+            "hi": "तुमने गोटियों के बुख़ार में काँपते आदमी से एक परिवार का दूध जीता है। क्या रक्षक के सामने यही कहोगे?"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 35
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.shamed_winner",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": {
+            "key": "d.side_w_gambler.c_bargain.leave",
+            "en": "Walk away. Kitava made his throw.",
+            "hi": "चले जाओ। कितव ने अपना दाँव खेला था।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.walked_away",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_gambler.c_road.1",
+            "en": "She was the one who counted the milk pots. I counted throws. Do you know what that makes a man?",
+            "hi": "दूध के घड़े वह गिनती थी। मैं दाँव गिनता था। जानते हो इससे आदमी क्या बन जाता है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_gambler.c_road.2",
+            "en": "Poorer?",
+            "hi": "गरीब?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_gambler.c_road.3",
+            "en": "Lighter. Everything goes. First the gold, then the cows, then the friends. The dice keep only you.",
+            "hi": "हल्का। सब चला जाता है। पहले सोना, फिर गायें, फिर दोस्त। पासे बस तुम्हें रख लेते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_turn_back",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_gambler.c_turn_back.1",
+            "en": "Kitava. The village is that way.",
+            "hi": "कितव। गाँव उस तरफ़ है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_gambler.c_turn_back.2",
+            "en": "Just to watch, only to watch... no. No. You are right. Walk beside me, soldier.",
+            "hi": "बस देखने, बस देखने... नहीं। नहीं। तुम सही हो। मेरे साथ चलो, सैनिक।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wife",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kitava_wife",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.1",
+            "en": "So he sends a soldier now. Is that our cows I hear, or is my mind playing dice with me too?",
+            "hi": "तो अब वह सैनिक भेजता है। ये हमारी गायें हैं जो मैं सुन रही हूँ, या मेरा मन भी मेरे साथ पासे खेल रहा है?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.2",
+            "en": "They are yours. They were always yours.",
+            "hi": "ये तुम्हारी हैं। हमेशा तुम्हारी थीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_kitava_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.3",
+            "en": "And tomorrow? Tomorrow the nuts call again, and you go.",
+            "hi": "और कल? कल गोटियाँ फिर पुकारेंगी, और तुम चले जाओगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.4",
+            "en": "There is an old verse the priests say. Play not with dice. Till your field.",
+            "hi": "पुरोहित एक पुराना मंत्र कहते हैं। पासे मत खेलो। अपना खेत जोतो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_gambler",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.5",
+            "en": "Till your field, and take joy in the wealth you have. I know the verse. I knew it every night.",
+            "hi": "अपना खेत जोतो, और जो धन है उसमें सुख मानो। मैं यह मंत्र जानता हूँ। हर रात जानता था।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_wife",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.to_wife",
+            "en": "Give the ropes to his wife.",
+            "hi": "रस्सियाँ उसकी पत्नी को दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.cows_to",
+              "value": "wife"
+            }
+          ]
+        },
+        {
+          "id": "to_kitava",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.to_kitava",
+            "en": "Give the ropes to Kitava. Let him start again as a husband.",
+            "hi": "रस्सियाँ कितव को दो। उसे पति के रूप में फिर शुरू करने दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.cows_to",
+              "value": "kitava"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "text": {
+            "key": "d.side_w_gambler.c_wife.field",
+            "en": "Give them to her, and ask her brothers to give Kitava a plough and a field to work.",
+            "hi": "उसे दो, और उसके भाइयों से कहो कि कितव को हल और काम करने को खेत दें।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 20
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.cows_to",
+              "value": "wife"
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.gambler.given_field",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_cows",
+      "text": {
+        "key": "m.side_w_gambler.medal.all_cows",
+        "en": "Bring all three cows to the village.",
+        "hi": "तीनों गायें गाँव तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "cows_lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean_win",
+      "text": {
+        "key": "m.side_w_gambler.medal.clean_win",
+        "en": "Win the cows back at the board in two throws.",
+        "hi": "दो दाँव में बिसात पर गायें वापस जीतो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "dice_wins",
+        "value": 2
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 100,
+    "skill_xp": {
+      "aksha": 15,
+      "vak": 15,
+      "bala": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "field",
+      "when": {
+        "type": "flag",
+        "flag": "wan.gambler.given_field",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_gambler.done": true,
+          "wan.gambler.part": 1,
+          "wan.gambler.relapse_risk": "low"
+        }
+      }
+    },
+    {
+      "id": "to_wife",
+      "when": {
+        "type": "flag",
+        "flag": "wan.gambler.cows_to",
+        "equals": "wife"
+      },
+      "rewards": {
+        "flags": {
+          "side_w_gambler.done": true,
+          "wan.gambler.part": 1,
+          "wan.gambler.relapse_risk": "middle"
+        }
+      }
+    },
+    {
+      "id": "to_kitava",
+      "when": {
+        "type": "flag",
+        "flag": "wan.gambler.cows_to",
+        "equals": "kitava"
+      },
+      "rewards": {
+        "flags": {
+          "side_w_gambler.done": true,
+          "wan.gambler.part": 1,
+          "wan.gambler.relapse_risk": "high"
+        }
+      },
+      "actions": [
+        {
+          "do": "send_message",
+          "text": {
+            "key": "msg.side_w_gambler.relapse",
+            "en": "A boy from the potters' village: Kitava was seen at the dice hall lane again, with a cow on a rope.",
+            "hi": "कुम्हारों के गाँव से एक लड़का: कितव फिर जुआघर की गली में दिखा, रस्सी में एक गाय लिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "walked_away",
+      "rewards": {
+        "flags": {
+          "side_w_gambler.done": true,
+          "wan.gambler.part": 1,
+          "wan.gambler.relapse_risk": "high"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "kitava"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The gambler's lament, Rigveda 10.34: the dice of vibhitaka nuts call him; his wife who never quarrelled is driven away; her mother hates him; verse 13: \"Play not with dice: till your field; take joy in the wealth you have.\" Lines here are our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Dice throws krita (winning) and kali (losing) are old names; how the epic game was counted is uncertain (doc 02 B4.3)."
+    },
+    {
+      "kind": "design",
+      "note": "Kitava (o_w_gambler), Dhanaka, the wife and the three cows are our invention (doc 02 B4.1). The night theft costs Dharma (doc 02 B7: steal -5). Flags wan.gambler.* feed later parts of the chain."
+    },
+    {
+      "kind": "design",
+      "note": "New place: loc_dhanaka_pen = one private pen inside settlement kuru_goshtha (the cattle pens of the Kurus, Hastinapura)."
+    }
+  ]
+}

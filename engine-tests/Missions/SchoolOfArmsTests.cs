@@ -99,7 +99,7 @@ namespace Rathayuga.Tests.Missions
 
                 // report: the master's blip, then the retainer's choice.
                 Assert.True(w.Blips.ContainsKey("act:npc_o_armoury_master"));
-                Assert.Contains(w.Npcs.Values, n => n.NpcId == "npc_kaurava_retainer");
+                Assert.Contains(w.Npcs.Values, n => n.NpcId == "npc_x_kaurava_retainer");
                 h.Report("refuse");
 
                 // PASSED

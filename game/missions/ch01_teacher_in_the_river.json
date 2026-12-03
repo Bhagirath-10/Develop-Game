@@ -192,7 +192,7 @@
     {
       "id": "rumour",
       "on_enter": [
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_kaurava_retainer", "model": "guard", "location": "loc_hastina_steps" },
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_hastina_steps" },
         { "do": "play_dialogue", "conversation": "c_rumour" }
       ],
       "objectives": [
@@ -308,7 +308,7 @@
       "id": "c_rumour",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01r.rum.1", "en": "You were in the water. My prince would like the market to hear it was the sons of Dhritarashtra who pulled the teacher out. Two nishka for a good story.", "hi": "तुम पानी में थे। मेरे राजकुमार चाहते हैं कि बाज़ार यह सुने कि गुरु को धृतराष्ट्र के पुत्रों ने बाहर निकाला। अच्छी कहानी के दो निष्क।" } }
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01r.rum.1", "en": "You were in the water. My prince would like the market to hear it was the sons of Dhritarashtra who pulled the teacher out. Two nishka for a good story.", "hi": "तुम पानी में थे। मेरे राजकुमार चाहते हैं कि बाज़ार यह सुने कि गुरु को धृतराष्ट्र के पुत्रों ने बाहर निकाला। अच्छी कहानी के दो निष्क।" } }
       ],
       "choices": [
         {
@@ -337,12 +337,12 @@
     {
       "id": "c_rumour_truth",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01r.rum.t1", "en": "Then keep your story, potter's boy. It will not feed you.", "hi": "तो अपनी कहानी अपने पास रखो, कुम्हार के लड़के। उससे पेट नहीं भरेगा।" } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01r.rum.t1", "en": "Then keep your story, potter's boy. It will not feed you.", "hi": "तो अपनी कहानी अपने पास रखो, कुम्हार के लड़के। उससे पेट नहीं भरेगा।" } } ]
     },
     {
       "id": "c_rumour_lie",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01r.rum.l1", "en": "Tell it at the well and at the sura house. Loud. A story told three times becomes true.", "hi": "कुएँ पर सुनाना और सुरा-घर में भी। ज़ोर से। तीन बार सुनाई गई कहानी सच बन जाती है।" } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01r.rum.l1", "en": "Tell it at the well and at the sura house. Loud. A story told three times becomes true.", "hi": "कुएँ पर सुनाना और सुरा-घर में भी। ज़ोर से। तीन बार सुनाई गई कहानी सच बन जाती है।" } } ]
     },
     {
       "id": "c_kripi",

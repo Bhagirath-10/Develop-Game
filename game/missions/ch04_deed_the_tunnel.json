@@ -151,7 +151,7 @@
       "role": "boatman",
       "candidates": [
         {
-          "npc": "npc_vidura_boatman",
+          "npc": "npc_x_vidura_boatman",
           "skill": 85,
           "cut_percent": 10
         },
@@ -720,7 +720,7 @@
         {
           "do": "spawn_npc",
           "id": "boatman",
-          "npc": "npc_vidura_boatman",
+          "npc": "npc_x_vidura_boatman",
           "model": "boatman",
           "location": "loc_vidura_boat_landing"
         },
@@ -831,7 +831,7 @@
           },
           {
             "type": "npc_hurt_by_player",
-            "npc": "npc_vidura_boatman"
+            "npc": "npc_x_vidura_boatman"
           }
         ]
       },
@@ -963,7 +963,7 @@
       "interrupt": "restart_line",
       "lines": [
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_boat_check.1",
@@ -981,7 +981,7 @@
           }
         },
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "stern",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_boat_check.3",
@@ -1158,7 +1158,7 @@
       "kind": "cutscene",
       "lines": [
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_boatman.1",
@@ -1167,7 +1167,7 @@
           }
         },
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "calm",
           "text": {
             "key": "d.ch04_deed_the_tunnel.c_boatman.2",

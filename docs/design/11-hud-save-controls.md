@@ -571,7 +571,7 @@ D-pad down tap = show objective and big mini-map, hold = hero wheel.
 | `objective_and_expand_map` | Z | DpadDown / Down | btn_objective | doc 11 |
 | `weapon_wheel` | Tab:hold | DpadLeft:hold / Left:hold | btn_weapon:hold | doc 11 |
 | `draw_holster` | R | DpadLeft / Left | btn_weapon | doc 11 |
-| `item_wheel` | C:hold | DpadRight:hold / Right:hold | btn_items | doc 11 |
+| `bag_wheel` | C:hold | DpadRight:hold / Right:hold | btn_items | doc 11 |
 | `whistle` | H | DpadUp / Up | btn_whistle | doc 09 C13 |
 | `call_chariot` | H:hold | DpadUp:hold / Up:hold | btn_whistle:hold | doc 09 C13 |
 | `camera_view` | V | View / Touchpad | via_pause | doc 11 |

@@ -11,7 +11,7 @@
   "tags": ["courier", "palagala", "repeatable", "memory", "hastinapura"],
 
   "giver": {
-    "npc": "npc_chamberlain_steward",
+    "npc": "npc_s_old_chamberlain",
     "office": "kshattri",
     "location": "loc_hastinapura_palace_gate",
     "blip": { "icon": "job", "letter": "P", "color": "white" }
@@ -25,7 +25,7 @@
     "max_kings_men": 0
   },
 
-  "trigger": { "type": "talk_to_npc", "npc": "npc_chamberlain_steward", "location": "loc_hastinapura_palace_gate", "radius_m": 3, "ask_to_start": true },
+  "trigger": { "type": "talk_to_npc", "npc": "npc_s_old_chamberlain", "location": "loc_hastinapura_palace_gate", "radius_m": 3, "ask_to_start": true },
 
   "player": { "start_as": "hero", "outfit": "own" },
 
@@ -60,7 +60,7 @@
         {
           "id": "hear", "type": "recite",
           "hud": { "key": "m.courier.o.hear", "en": "Listen, then say the message back to the steward." },
-          "target": "npc_chamberlain_steward", "minigame": "recite_message",
+          "target": "npc_s_old_chamberlain", "minigame": "recite_message",
           "params": { "message_flag": "courier.message_words", "show_words_s": 6, "mistakes_counter": "mistakes", "practice": true }
         }
       ],
@@ -69,7 +69,7 @@
     {
       "id": "choose_route",
       "objectives": [
-        { "id": "route", "type": "choose", "hud": { "key": "m.courier.o.route", "en": "Choose your way to the river." }, "target": "approaches" }
+        { "id": "route", "type": "choose", "hud": { "key": "m.courier.o.route", "en": "Choose your way to the river." }, "params": { "from": "approaches" } }
       ],
       "next": [
         { "if": { "type": "approach_is", "approach": "forest_track" }, "goto": "travel_forest" },
@@ -98,8 +98,8 @@
       "on_enter": [
         { "do": "start_timer", "timer": "go", "seconds": 240 },
         { "do": "set_blip", "id": "loc_ganga_eastern_steps" },
-        { "do": "spawn_npc", "id": "robber_1", "npc": "npc_robber_generic", "model": "forest", "location": "loc_forest_stream_crossing" },
-        { "do": "spawn_npc", "id": "robber_2", "npc": "npc_robber_generic", "model": "forest", "location": "loc_forest_stream_crossing" },
+        { "do": "spawn_npc", "id": "robber_1", "npc": "npc_a_bandit", "model": "forest", "location": "loc_forest_stream_crossing" },
+        { "do": "spawn_npc", "id": "robber_2", "npc": "npc_a_bandit", "model": "forest", "location": "loc_forest_stream_crossing" },
         { "do": "set_npc_task", "id": "robber_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "robber_2", "task": "fight_player" }
       ],
@@ -112,7 +112,7 @@
         {
           "id": "beat_robbers", "type": "defeat", "optional": true,
           "hud": { "key": "m.courier.o.robbers", "en": "Drive off the robbers, or outrun them." },
-          "target": "robber_group", "count": 2
+          "target": "npc_a_bandit", "count": 2
         }
       ],
       "next": "at_the_steps"
@@ -121,23 +121,23 @@
       "id": "at_the_steps",
       "on_enter": [
         { "do": "stop_timer", "timer": "go" },
-        { "do": "spawn_npc", "id": "merchant", "npc": "npc_grain_merchant", "model": "merchant", "location": "loc_ganga_eastern_steps" },
+        { "do": "spawn_npc", "id": "merchant", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_ganga_eastern_steps" },
         { "do": "play_dialogue", "conversation": "c_tempter" }
       ],
       "objectives": [
-        { "id": "answer_merchant", "type": "choose", "hud": { "key": "m.courier.o.merchant", "en": "A grain merchant stops you." }, "target": "c_tempter" }
+        { "id": "answer_merchant", "type": "choose", "hud": { "key": "m.courier.o.merchant", "en": "A grain merchant stops you." }, "params": { "conversation": "c_tempter" } }
       ],
       "next": "deliver"
     },
     {
       "id": "deliver",
       "checkpoint": true,
-      "on_enter": [ { "do": "spawn_npc", "id": "boatman", "npc": "npc_head_boatman", "model": "porter", "location": "loc_ganga_eastern_steps" } ],
+      "on_enter": [ { "do": "spawn_npc", "id": "boatman", "npc": "npc_x_head_boatman", "model": "porter", "location": "loc_ganga_eastern_steps" } ],
       "objectives": [
         {
           "id": "say_message", "type": "recite",
           "hud": { "key": "m.courier.o.say", "en": "Say the chamberlain's message to the head boatman, word for word." },
-          "target": "npc_head_boatman", "minigame": "recite_message",
+          "target": "npc_x_head_boatman", "minigame": "recite_message",
           "params": { "message_flag": "courier.message_words", "altered_flag": "courier.message_altered", "mistakes_counter": "mistakes", "show_words_s": 0 }
         }
       ],
@@ -159,7 +159,7 @@
         {
           "id": "say_reply", "type": "recite",
           "hud": { "key": "m.courier.o.reply", "en": "Give the boatman's answer to the steward." },
-          "target": "npc_chamberlain_steward", "minigame": "recite_message",
+          "target": "npc_s_old_chamberlain", "minigame": "recite_message",
           "params": { "message_text": "boats|ready|but|river|high|send|herds|at|second|watch", "mistakes_counter": "mistakes", "show_words_s": 0 }
         }
       ],
@@ -200,17 +200,17 @@
       "kind": "scripted",
       "interrupt": "restart_line",
       "lines": [
-        { "speaker": "npc_chamberlain_steward", "mood": "urgent", "text": { "key": "d.courier.msg.1", "en": "Listen well, I say it once more only. From the chamberlain to the head boatman:" } },
-        { "speaker": "npc_chamberlain_steward", "mood": "stern", "text": { "key": "d.courier.msg.2", "en": "Twenty boats at the eastern steps before dawn. The king's herds will cross." } },
-        { "speaker": "npc_chamberlain_steward", "mood": "neutral", "text": { "key": "d.courier.msg.3", "en": "Say it back to me." } }
+        { "speaker": "npc_s_old_chamberlain", "mood": "urgent", "text": { "key": "d.courier.msg.1", "en": "Listen well, I say it once more only. From the chamberlain to the head boatman:", "hi": "ध्यान से सुनो, मैं बस एक बार और कहूँगा। क्षत्ता की ओर से मुख्य नाविक को:" } },
+        { "speaker": "npc_s_old_chamberlain", "mood": "stern", "text": { "key": "d.courier.msg.2", "en": "Twenty boats at the eastern steps before dawn. The king's herds will cross.", "hi": "भोर से पहले पूर्वी घाट पर बीस नावें। राजा के झुंड पार जाएँगे।" } },
+        { "speaker": "npc_s_old_chamberlain", "mood": "neutral", "text": { "key": "d.courier.msg.3", "en": "Say it back to me.", "hi": "मुझे दोहराकर सुनाओ।" } }
       ]
     },
     {
       "id": "c_tempter",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_grain_merchant", "mood": "calm", "text": { "key": "d.courier.tempt.1", "en": "A palace runner! Going to old Ghosha the boatman? I need his boats tomorrow for my grain." } },
-        { "speaker": "npc_grain_merchant", "mood": "amused", "text": { "key": "d.courier.tempt.2", "en": "Tell him the palace wants ten boats, not twenty. Who will know? Three nishka, here, in your hand." } }
+        { "speaker": "npc_a_merchant", "mood": "calm", "text": { "key": "d.courier.tempt.1", "en": "A palace runner! Going to old Ghosha the boatman? I need his boats tomorrow for my grain.", "hi": "महल का दूत! बूढ़े घोष नाविक के पास जा रहे हो? कल मुझे अपने अनाज के लिए उसकी नावें चाहिए।" } },
+        { "speaker": "npc_a_merchant", "mood": "amused", "text": { "key": "d.courier.tempt.2", "en": "Tell him the palace wants ten boats, not twenty. Who will know? Three nishka, here, in your hand.", "hi": "उससे कहना कि महल को बीस नहीं, दस नावें चाहिए। किसे पता चलेगा? तीन निष्क, यह लो, तुम्हारे हाथ में।" } }
       ],
       "choices": [
         {
@@ -245,8 +245,8 @@
       "kind": "scripted",
       "interrupt": "restart_line",
       "lines": [
-        { "speaker": "npc_head_boatman", "mood": "neutral", "text": { "key": "d.courier.reply.1", "en": "Tell the chamberlain: the boats will be ready, but the river is high." } },
-        { "speaker": "npc_head_boatman", "mood": "stern", "text": { "key": "d.courier.reply.2", "en": "Send the herds at the second watch, not before. Go, boy, the gate will not wait for you." } }
+        { "speaker": "npc_x_head_boatman", "mood": "neutral", "text": { "key": "d.courier.reply.1", "en": "Tell the chamberlain: the boats will be ready, but the river is high.", "hi": "क्षत्ता से कहना: नावें तैयार होंगी, पर नदी चढ़ी हुई है।" } },
+        { "speaker": "npc_x_head_boatman", "mood": "stern", "text": { "key": "d.courier.reply.2", "en": "Send the herds at the second watch, not before. Go, boy, the gate will not wait for you.", "hi": "झुंडों को दूसरे पहर में भेजें, उससे पहले नहीं। जाओ, लड़के, फाटक तुम्हारा इंतज़ार नहीं करेगा।" } }
       ]
     }
   ],
@@ -276,7 +276,7 @@
       "when": { "type": "flag", "flag": "courier.lied", "equals": true },
       "rewards": { "standing": { "kuru": -1 } },
       "actions": [
-        { "do": "unlock_mission", "mission": "re_boats_short_at_ford" },
+        { "do": "unlock_mission", "mission": "side_re_flood_at_the_ferry" },
         { "do": "send_message", "text": { "key": "msg.courier.lie_found", "en": "A runner from the palace: the chamberlain wants to know why only ten boats came. Come to the gate." } }
       ]
     },

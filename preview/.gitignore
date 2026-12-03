@@ -1,0 +1,6 @@
+# made by build_assets.py, npm run build and test_preview.mjs
+site/assets/
+site/app.js
+site/app.js.map
+out/
+node_modules/

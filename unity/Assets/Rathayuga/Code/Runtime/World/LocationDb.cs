@@ -31,7 +31,8 @@ namespace Rathayuga.World
     /// The file format is not fixed yet, so the reader accepts these shapes:
     ///   { "locations": [ { "id": "loc_x", "at": "school_of_arms", "offset_m": [east, north, up?] , "radius_m": 3 } ] }
     ///   { "locations": { "loc_x": { ... } } }
-    /// The anchor key may be "at", "anchor", "place", "poi", "settlement" or "of".
+    /// The anchor key may be "at", "anchor", "place", "poi", "settlement" or "of", with the id as a
+    /// string or nested: "at": { "settlement": "x" } / { "poi": "x" } (the shape of the real file).
     /// An entry may give "pos_km": [x, y] instead of an anchor; "z_m" sets the height.
     ///
     /// Entries that cannot be resolved (unknown anchor, loops) are left out and listed in Problems.
@@ -123,7 +124,7 @@ namespace Rathayuga.World
                 var d = new LocationDef
                 {
                     Id = id,
-                    Name = DataJson.Str(o, "name"),
+                    Name = NameOf(o),
                     RadiusM = DataJson.Num(o, "radius_m", 0),
                     Raw = o,
                 };
@@ -183,8 +184,26 @@ namespace Rathayuga.World
             {
                 string v = DataJson.Str(o, k);
                 if (!string.IsNullOrEmpty(v)) return v;
+                // The real file nests it: "at": { "settlement": "hastinapura" } or { "poi": "school_of_arms" }.
+                if (o[k] is JObject inner)
+                {
+                    foreach (string ik in InnerAnchorKeys)
+                    {
+                        string iv = DataJson.Str(inner, ik);
+                        if (!string.IsNullOrEmpty(iv)) return iv;
+                    }
+                }
             }
             return null;
+        }
+
+        private static readonly string[] InnerAnchorKeys = { "settlement", "poi", "place", "loc", "location", "id" };
+
+        // "name" is a plain string or a text object { "en": ..., "hi": ... }.
+        private static string NameOf(JObject o)
+        {
+            if (o["name"] is JObject n) return DataJson.Str(n, "en") ?? DataJson.Str(n, "key");
+            return DataJson.Str(o, "name");
         }
 
         private static void ReadOffset(JObject o, LocationDef d)

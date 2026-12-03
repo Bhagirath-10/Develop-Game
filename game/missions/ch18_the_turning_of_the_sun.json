@@ -1,0 +1,941 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_turning_of_the_sun",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_turning_of_the_sun.title",
+    "en": "The Turning of the Sun",
+    "hi": "सूर्य का उत्तरायण"
+  },
+  "summary": {
+    "key": "m.ch18_the_turning_of_the_sun.summary",
+    "en": "Yudhishthira enters Hastinapura to be crowned, and both armies' survivors line the royal road. Keep the road for the procession, then stand guard for fifty nights around the grandsire's bed of arrows while he teaches the new king. Learn what you can of it. When the sun turns north, Bhishma lets his life go; carry him to the Ganga with the princes, and hear what the new king offers the men who served.",
+    "hi": "युधिष्ठिर राज्याभिषेक के लिए हस्तिनापुर में प्रवेश करते हैं, और दोनों सेनाओं के बचे हुए लोग राजमार्ग पर खड़े हैं। शोभायात्रा के लिए मार्ग संभालो, फिर पचास रातों तक पितामह की शर-शय्या के चारों ओर पहरा दो जब वे नए राजा को सिखाते हैं। जितना सीख सको सीखो। जब सूर्य उत्तर की ओर मुड़े, भीष्म प्राण त्यागते हैं; राजकुमारों के साथ उन्हें गंगा तक ले चलो, और सुनो कि नया राजा सेवा करने वालों को क्या देता है।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": [
+    "shanti_parva",
+    "anushasana_parva",
+    "sainik",
+    "coronation",
+    "bhishma",
+    "escort"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "office": "kshattri",
+    "location": "loc_hastinapura_palace_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_hastinapura_palace_gate",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_guard_staff",
+      "item_water_jar"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "the_road",
+  "stages": [
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_white",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "blind_king_old",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "priest_pandava",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "citizens_coronation_x60",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "road_widow",
+          "npc": "npc_x_road_widow",
+          "model": "widow_kuru_young",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_vidura"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "line",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.line",
+            "en": "Keep the royal road open from the west gate to the hall.",
+            "hi": "पश्चिमी फाटक से सभा तक राजमार्ग खुला रखो।"
+          },
+          "location": "loc_hastina_royal_road",
+          "radius_m": 40,
+          "params": {
+            "seconds": 120,
+            "crowd_control": true
+          }
+        },
+        {
+          "id": "grief",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.grief",
+            "en": "A Kaurava widow steps into the road to face the new king. Ask her gently to let him pass, or stand aside.",
+            "hi": "एक कौरव विधवा नए राजा का सामना करने सड़क पर आती है। उससे धीरे से रास्ता देने को कहो, या हट जाओ।"
+          },
+          "target": "npc_x_road_widow",
+          "params": {
+            "skill": "vak",
+            "either_ok": true
+          }
+        },
+        {
+          "id": "crown",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.crown",
+            "en": "The crowning in the hall.",
+            "hi": "सभा में राज्याभिषेक।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_crown"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_crown"
+        }
+      ],
+      "next": "the_bed"
+    },
+    {
+      "id": "the_bed",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_arrow_bed",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_travel",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandavas",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira2",
+          "npc": "npc_yudhishthira",
+          "model": "king_white",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ascetics",
+          "npc": "npc_a_ascetic",
+          "model": "sages_x6",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrims",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrims_x12",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_listeners",
+          "model": "listeners_mats_x5",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_teach"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ring",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.ring",
+            "en": "Keep the circle around the bed of arrows. Let the sages through; keep the curious back.",
+            "hi": "शर-शय्या के चारों ओर घेरा रखो। ऋषियों को जाने दो; उत्सुक भीड़ को पीछे रखो।"
+          },
+          "location": "loc_bed_of_arrows",
+          "radius_m": 30,
+          "params": {
+            "seconds": 150,
+            "allow": [
+              "npc_a_ascetic",
+              "npc_vyasa"
+            ],
+            "turn_back": [
+              "npc_a_townsman",
+              "npc_a_pilgrim"
+            ]
+          }
+        },
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.water",
+            "en": "Bring water for the princes who sit all day listening (5).",
+            "hi": "दिन भर सुनते बैठे राजकुमारों के लिए जल लाओ (5)।"
+          },
+          "target": "obj_listeners",
+          "count": 5,
+          "params": {
+            "item": "item_water_jar"
+          }
+        },
+        {
+          "id": "learn",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.learn",
+            "en": "In the evening, say back what you heard today. Remember it in order.",
+            "hi": "संध्या को जो आज सुना वह दोहराओ। क्रम से याद रखो।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "verses": [
+              "the_king_is_the_shelter",
+              "protect_the_weak",
+              "dharma_is_subtle",
+              "anger_is_the_enemy",
+              "giving"
+            ],
+            "skill": "vak"
+          }
+        }
+      ],
+      "next": "the_solstice"
+    },
+    {
+      "id": "the_solstice",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_cold"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhishma_bier",
+          "model": "bier_silk_garlands",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother_white",
+          "location": "loc_bed_of_arrows"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_old",
+          "location": "loc_bed_of_arrows"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dawn",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.dawn",
+            "en": "The fifty-eighth night. Keep the last watch.",
+            "hi": "अट्ठावनवीं रात। अंतिम पहरा दो।"
+          },
+          "location": "loc_bed_of_arrows",
+          "radius_m": 20,
+          "params": {
+            "seconds": 60,
+            "time_skip_to": 6
+          }
+        },
+        {
+          "id": "farewell",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.farewell",
+            "en": "The sun turns north.",
+            "hi": "सूर्य उत्तर की ओर मुड़ता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_death"
+          }
+        },
+        {
+          "id": "bier",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.bier",
+            "en": "Carry the grandsire's bier with the princes to the Ganga.",
+            "hi": "राजकुमारों के साथ पितामह की अर्थी गंगा तक ले चलो।"
+          },
+          "target": "obj_bhishma_bier",
+          "location": "loc_ganga_rites_ghat",
+          "radius_m": 20,
+          "params": {
+            "bearer": true,
+            "walk_only": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ganga"
+        }
+      ],
+      "next": "the_offer"
+    },
+    {
+      "id": "the_offer",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira3",
+          "npc": "npc_yudhishthira",
+          "model": "king_white",
+          "location": "loc_ganga_rites_ghat"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_offer"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reward",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_turning_of_the_sun.o.reward",
+            "en": "Yudhishthira speaks to the men who served.",
+            "hi": "युधिष्ठिर सेवा करने वालों से बोलते हैं।"
+          },
+          "params": {
+            "conversation": "c_offer"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhaumya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_turning_of_the_sun.f.hurt_lords",
+        "en": "You struck one of the royal family.",
+        "hi": "तुमने राजपरिवार के किसी व्यक्ति पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "hurt_crowd",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townsman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_road_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_pilgrim"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_ascetic"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_turning_of_the_sun.f.hurt_crowd",
+        "en": "A guard of the new king struck a citizen.",
+        "hi": "नए राजा के एक पहरेदार ने एक नागरिक पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_turning_of_the_sun.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.1",
+            "en": "Today the son of Pandu enters the city of his fathers. Half the people on that road lost a son to him.",
+            "hi": "आज पांडुपुत्र अपने पितरों के नगर में प्रवेश करते हैं। उस सड़क पर आधे लोगों ने उनके कारण एक पुत्र खोया है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.2",
+            "en": "And the other half lost one for him, lord.",
+            "hi": "और बाकी आधों ने उनके लिए खोया, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.3",
+            "en": "Yes. So keep the road with a staff, not a spear. Let them weep, but let him pass.",
+            "hi": "हाँ। इसलिए सड़क लाठी से संभालो, भाले से नहीं। उन्हें रोने दो, पर उन्हें जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.4",
+            "en": "And afterwards go out to the field. The grandsire is still alive on his arrows, waiting for the sun. The king will go to him to learn how to rule. Someone must keep the circle.",
+            "hi": "और बाद में मैदान पर जाओ। पितामह अब भी अपने बाणों पर जीवित हैं, सूर्य की प्रतीक्षा में। राजा उनसे राज करना सीखने जाएँगे। किसी को घेरा संभालना होगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.5",
+            "en": "I will keep it.",
+            "hi": "मैं संभालूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_vidura.6",
+            "en": "I know. You always have.",
+            "hi": "मैं जानता हूँ। तुमने हमेशा संभाला है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_crown",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_crown.1",
+            "en": "With water from the sacred rivers, in the presence of the elders, the son of Pandu is made king.",
+            "hi": "पवित्र नदियों के जल से, बड़ों की उपस्थिति में, पांडुपुत्र को राजा बनाया जाता है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_crown.2",
+            "en": "King Dhritarashtra is still the elder of this house. Whatever he asks, it is to be done as if I asked it.",
+            "hi": "राजा धृतराष्ट्र अब भी इस कुल के बड़े हैं। वे जो भी माँगें, वैसे किया जाए जैसे मैंने माँगा हो।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_crown.3",
+            "en": "You are kinder to me than my sons were to you.",
+            "hi": "तुम मुझ पर उससे अधिक दयालु हो जितने मेरे पुत्र तुम पर थे।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_crown.4",
+            "en": "There was no music. The city had not yet learned how to be glad again.",
+            "hi": "कोई संगीत नहीं था। नगर ने अभी फिर से प्रसन्न होना नहीं सीखा था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_teach",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_teach.1",
+            "en": "A king is the shelter of the weak, as a tree is for birds in the rain. If he only shelters himself, he is no king.",
+            "hi": "राजा निर्बलों का आश्रय है, जैसे वर्षा में पक्षियों के लिए वृक्ष। यदि वह केवल स्वयं को आश्रय दे, तो वह राजा नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_teach.2",
+            "en": "And when dharma says two things at once, grandsire?",
+            "hi": "और जब धर्म एक साथ दो बातें कहे, पितामह?"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_teach.3",
+            "en": "Then it is subtle, child, and you must think, and not hide behind a rule. You know this better than any of us.",
+            "hi": "तब वह सूक्ष्म है, पुत्र, और तुम्हें सोचना होगा, किसी नियम के पीछे छिपना नहीं। तुम यह हम सब से बेहतर जानते हो।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_teach.4",
+            "en": "(to the guards) Let him rest when he tires. He has waited a long time for the sun.",
+            "hi": "(पहरेदारों से) जब वे थकें तो उन्हें विश्राम करने दो। उन्होंने सूर्य की बहुत प्रतीक्षा की है।"
+          }
+        }
+      ],
+      "max_distance_m": 30
+    },
+    {
+      "id": "c_death",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_death.1",
+            "en": "The sun has turned to the north. Fifty-eight nights I have lain here. It is enough.",
+            "hi": "सूर्य उत्तर की ओर मुड़ गया है। अट्ठावन रातें मैं यहाँ लेटा रहा। अब बहुत है।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_death.2",
+            "en": "Krishna, give me leave. Yudhishthira, rule well. Dhritarashtra, do not grieve for what was always going to be.",
+            "hi": "कृष्ण, मुझे आज्ञा दो। युधिष्ठिर, अच्छा राज करना। धृतराष्ट्र, जो सदा होना था उसके लिए शोक मत करो।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_death.3",
+            "en": "Go, grandsire. You have my leave, and the love of all of us.",
+            "hi": "जाइए, पितामह। आपको मेरी आज्ञा है, और हम सबका प्रेम।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_death.4",
+            "en": "The tellers say the old man's life went up out of the crown of his head like a falling star rising, and the arrows that held him did not move.",
+            "hi": "कथाकार कहते हैं कि वृद्ध के प्राण उनके सिर के शिखर से ऐसे ऊपर उठे जैसे कोई तारा उलटा उठ रहा हो, और उन्हें थामे बाण हिले तक नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_death.5",
+            "en": "(to himself) I was a boy at the school when he first walked past me. He did not see me. He never needed to.",
+            "hi": "(मन में) जब वे पहली बार मेरे पास से गुज़रे, मैं विद्यालय में एक बालक था। उन्होंने मुझे नहीं देखा। उन्हें कभी देखने की आवश्यकता नहीं पड़ी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ganga",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_ganga.1",
+            "en": "At the river the princes gave water to the son of Ganga. The tellers say the river herself rose and wept for him, as a mother weeps.",
+            "hi": "नदी पर राजकुमारों ने गंगापुत्र को जल दिया। कथाकार कहते हैं कि नदी स्वयं उठी और उनके लिए रोई, जैसे एक माँ रोती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_offer",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_offer.1",
+            "en": "Soldier. You kept the road, and you kept the circle for fifty-eight nights. The kingdom has villages without men now. Take one. Its grain is yours.",
+            "hi": "सैनिक। तुमने मार्ग संभाला, और अट्ठावन रातों तक घेरा संभाला। राज्य में अब बिना पुरुषों के गाँव हैं। एक ले लो। उसका अन्न तुम्हारा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_offer.choice.keep",
+            "en": "Take the village, and swear to defend it.",
+            "hi": "गाँव ले लो, और उसकी रक्षा की शपथ लो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.grant",
+              "value": "kept"
+            }
+          ]
+        },
+        {
+          "id": "give",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_offer.choice.give",
+            "en": "Give it to the widows of the men of your patti.",
+            "hi": "उसे अपनी पत्ति के पुरुषों की विधवाओं को दे दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.grant",
+              "value": "given"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 8
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            }
+          ],
+          "then": "c_given"
+        }
+      ]
+    },
+    {
+      "id": "c_given",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_turning_of_the_sun.c_given.1",
+            "en": "Then it is theirs, in your name. You have learned more on that circle than I have.",
+            "hi": "तो वह उनका है, तुम्हारे नाम से। उस घेरे पर तुमने मुझसे अधिक सीखा है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "staff",
+      "text": {
+        "key": "m.ch18_the_turning_of_the_sun.medal.staff",
+        "en": "Keep the road without striking anyone, even with the staff.",
+        "hi": "लाठी से भी किसी पर प्रहार किए बिना मार्ग संभालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "crowd_struck",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "teaching",
+      "text": {
+        "key": "m.ch18_the_turning_of_the_sun.medal.teaching",
+        "en": "Say back every teaching without a mistake.",
+        "hi": "हर शिक्षा बिना भूल के दोहराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "verse_mistakes",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 20,
+    "xp": 900,
+    "skill_xp": {
+      "vak": 40,
+      "shakti": 15,
+      "bala": 15
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "kept",
+      "when": {
+        "type": "flag",
+        "flag": "ch18.grant",
+        "equals": "kept"
+      },
+      "rewards": {
+        "grain_measures": 40,
+        "unlocks": [
+          "property:grama_grant"
+        ]
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_turning_of_the_sun.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.bhishma_dead",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.yudhishthira_king",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "given",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_turning_of_the_sun.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.bhishma_dead",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.yudhishthira_king",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Shanti Parva 37-45 (Ganguli): Yudhishthira enters Hastinapura and is crowned by Dhaumya; he honours Dhritarashtra as the elder. Shanti and Anushasana Parvas: with Krishna, the Pandavas go to Bhishma on his bed of arrows, who teaches on kingship and dharma; Anushasana 167-168: when the sun turns north Bhishma gives up his life after fifty-eight nights, with Krishna's leave; his body is covered in silk and garlands and burned; the princes offer water at the Ganga and the river rises lamenting.",
+      "url": "https://sacred-texts.com/hin/m13/m13b168.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Bhishma's teachings here are short paraphrases written for the game, not quotations. The Sainik, the road, the widow, the circle duty, the verses, and the village grant are our invention (doc 02 B4.5: a village grant only as a story reward in ch9 or ch18)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_palace_gate, loc_hastinapura_west_gate, loc_sabha_hall (poi sabha_hall) in settlement hastinapura; loc_hastina_royal_road = the royal road from the west gate to poi raja_nivesana; loc_bed_of_arrows = poi arrow_bed (region kurukshetra); loc_kshetra_grama = settlement kshetra_grama; loc_ganga_rites_ghat = bathing place on the Ganga upstream of poi hastina_steps (region hastinapura)."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

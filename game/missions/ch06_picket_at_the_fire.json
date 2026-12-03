@@ -545,7 +545,7 @@
       "when": {
         "type": "distance_greater",
         "location": "loc_khandava_firebreak",
-        "meters": 2500
+        "meters": 4500
       },
       "reason": {
         "key": "m.ch06_picket_at_the_fire.f.deserted",

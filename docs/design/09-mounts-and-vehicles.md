@@ -703,8 +703,9 @@ numbers of doc 02 and doc 04, the period rules for gear, and that this document 
 1. **Permanent horse death** (RDR2) is our choice. Some players hate it; the owner may want a softer
    rule (the horse survives "badly hurt" and needs 3 game days in the stable).
 2. **Camels and war elephants** are uncertain for the period (B5, `roster.json`). Keep or drop?
-3. **Seasons** drive the river current and ford depth (C9), but the weather system is not designed
-   yet. Who sets the season: the calendar or the chapter?
+3. ~~**Seasons:** who sets the season, the calendar or the chapter?~~ **Answered in doc 13 B2:** both.
+   Each chapter starts in a set season, the calendar runs in free roam, missions can lock it, and the
+   war chapters 14-17 are locked to hemanta. Floods and fords follow doc 13 B6.
 4. **Shooting horses on battle days** costs Dharma (fair war). This is true to the epic but may feel
    harsh in play; test it.
 5. **The racing chariot has one seat.** Do we want two-man racing (driver + a warrior who strikes

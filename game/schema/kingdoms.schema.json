@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/kingdoms.schema.json",
+  "title": "RATHAYUGA kingdoms and peoples",
+  "description": "One list that joins mission org ids, roster faction ids, ambient colour sets, banner colours, capitals, regions held by chapter, rulers by chapter and the side in the war (doc 07 decision 5, doc 00 3.3). Checked by tests/test_locations.py.",
+  "type": "object",
+  "required": ["version", "kingdoms"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "about": { "type": "string" },
+    "kingdoms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/kingdom" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "rgb": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "minItems": 3,
+      "maxItems": 3,
+      "items": false
+    },
+    "colour": {
+      "type": "object",
+      "required": ["name", "rgb"],
+      "additionalProperties": false,
+      "properties": { "name": { "type": "string" }, "rgb": { "$ref": "#/$defs/rgb" } }
+    },
+    "kingdom": {
+      "type": "object",
+      "required": ["id", "kind", "name", "orgs", "factions", "colour_set", "banner", "capital", "regions", "rulers", "war", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["kingdom", "league", "people", "group"] },
+        "name": {
+          "type": "object",
+          "required": ["en", "hi"],
+          "additionalProperties": false,
+          "properties": { "en": { "type": "string" }, "hi": { "type": "string" } }
+        },
+        "aliases": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "orgs": {
+          "description": "Mission org ids (mission.schema.json org_id): standing with these orgs changes how this kingdom's people treat the hero.",
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
+        "factions": {
+          "description": "Roster faction ids (game/characters/roster.json, field faction) that belong to this kingdom. Each roster faction belongs to exactly one kingdom.",
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
+        "roster_ids": {
+          "description": "Extra roster characters of this people whose faction is owned by another entry.",
+          "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }
+        },
+        "colour_set": {
+          "description": "Ambient kingdom colour id used in the roster's ambient regions (doc 03 4.1); null when the people use no set of their own.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }]
+        },
+        "banner": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["primary", "secondary"],
+              "additionalProperties": false,
+              "properties": { "primary": { "$ref": "#/$defs/colour" }, "secondary": { "$ref": "#/$defs/colour" } }
+            }
+          ]
+        },
+        "capital": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }], "description": "Settlement id of regions.json, or null when the capital is not on the map." },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "from", "to"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/chapter" }, "to": { "$ref": "#/$defs/chapter" } }
+          }
+        },
+        "rulers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "from", "to", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "from": { "$ref": "#/$defs/chapter" },
+              "to": { "$ref": "#/$defs/chapter" },
+              "title": { "type": "string" }
+            }
+          }
+        },
+        "war": {
+          "description": "Side in the war of chapters 14-17 and the war camp settlement its men use.",
+          "type": "object",
+          "required": ["side", "camp"],
+          "additionalProperties": false,
+          "properties": {
+            "side": { "enum": ["kaurava", "pandava", "split", "none"] },
+            "camp": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] }
+          }
+        },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

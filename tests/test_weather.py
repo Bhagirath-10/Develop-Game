@@ -9,6 +9,7 @@
 - rivers, ferries and fords exist in regions.json; currents and ford depths agree with doc 09 C9
 - every chapter has a season; the war chapters keep one locked season
 - every set_weather value used by a mission file is a weather kind or a mission preset
+- the example save holds a known weather and flood counters in whole percent
 - docs/design/13-weather-time-audio.md names the file, every weather kind and every season"""
 import glob, json, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -185,6 +186,10 @@ for f in sorted(glob.glob(os.path.join(REPO, 'game', 'missions', '*.json'))):
     for v in actions(m): vals.setdefault(v, os.path.basename(f))
 bad = ['%s (%s)' % (v, f) for v, f in vals.items() if v not in KINDS and v not in PRE]
 check(not bad, 'every set_weather value in game/missions (%d values) is a kind or a preset' % len(vals) + short(bad))
+save = load('game', 'save', 'example_save.json')['body']['world']
+check(save['weather'] in KINDS or save['weather'] in PRE, 'the example save weather (%s) is a kind or a preset' % save['weather'])
+bad = ['%s=%s' % (k, v) for k, v in save['counters'].items() if k.startswith('flood_') and (k[6:] not in RIV or not 0 <= v <= 100)]
+check(not bad, 'flood counters of the example save name a river and hold 0-100 percent' + short(bad))
 
 # --- warmth (doc 10)
 b = sorted(W['warmth']['bands'], key=lambda x: x['from_c'])

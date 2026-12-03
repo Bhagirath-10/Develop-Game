@@ -1,0 +1,1385 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_festival_of_brahma",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_festival_of_brahma.title",
+    "en": "The Festival of Brahma",
+    "hi": "ब्रह्मा का उत्सव"
+  },
+  "summary": {
+    "key": "m.ch12_the_festival_of_brahma.summary",
+    "en": "Take service as a guard in Viratanagara, either to wait out the year honestly or as Bahu's eyes in the city. At the great festival, keep the ring, win a bout, and watch the king's cook step in against the champion Jimuta. You know those feet. What you do with it depends on whom you serve.",
+    "hi": "विराटनगर में रक्षक की नौकरी लो, चाहे ईमानदारी से वर्ष बिताने के लिए या नगर में बाहु की आँख बनकर। महान उत्सव में अखाड़ा सँभालो, एक कुश्ती जीतो, और राजा के रसोइए को चैंपियन जीमूत के सामने उतरते देखो। तुम उन पैरों को पहचानते हो। इसका क्या करते हो, यह इस पर निर्भर है कि तुम किसकी सेवा करते हो।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "branching",
+    "festival",
+    "wrestling",
+    "crowd",
+    "secret",
+    "viratanagara",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_matsya_chamberlain",
+    "location": "loc_virata_arena",
+    "blip": {
+      "icon": "story",
+      "letter": "M",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_new_sairandhri.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 15,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_virata_arena",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_guard_staff",
+      "item_shield_hide"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "start",
+  "stages": [
+    {
+      "id": "start",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arrive"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.arrive",
+            "en": "Viratanagara in the month of the festival.",
+            "hi": "उत्सव के महीने में विराटनगर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arrive"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_ford"
+        },
+        {
+          "goto": "p_hire"
+        }
+      ]
+    },
+    {
+      "id": "p_hire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_hire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_hired",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.p_hired",
+            "en": "The chamberlain is hiring guards for the festival.",
+            "hi": "कंचुकी उत्सव के लिए रक्षक रख रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_hire"
+          }
+        }
+      ],
+      "next": "crowd"
+    },
+    {
+      "id": "k_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "washermen",
+          "npc": "npc_a_washer",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_virata_arena"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.meet",
+            "en": "At dusk, go down to the Banganga ford where Bahu's runner waits. No one from the city may see you meet him.",
+            "hi": "साँझ को बाणगंगा घाट पर जाओ जहाँ बाहु का हरकारा प्रतीक्षा कर रहा है। नगर का कोई तुम्हें उससे मिलते न देखे।"
+          },
+          "location": "loc_banganga_ford",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "washermen"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch12.k_seen_at_ford"
+          }
+        },
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.orders",
+            "en": "The runner keeps his face in his cloth.",
+            "hi": "हरकारा अपना चेहरा कपड़े में छिपाए रखता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_orders"
+          }
+        },
+        {
+          "id": "k_hired",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.k_hired",
+            "en": "Next morning, the chamberlain hires festival guards.",
+            "hi": "अगली सुबह, कंचुकी उत्सव के रक्षक रख रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_hire"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_ford",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.k_seen_at_ford",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.seen_ford",
+            "en": "A washerman saw the new guard meeting a stranger at the ford. By morning the whole river knows.",
+            "hi": "एक धोबी ने नए रक्षक को घाट पर किसी अजनबी से मिलते देख लिया। सुबह तक पूरी नदी जानती है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_orders"
+        },
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_hire"
+        }
+      ],
+      "next": "crowd"
+    },
+    {
+      "id": "crowd",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drinkers",
+          "npc": "npc_a_drinker",
+          "model": "townsman_rough",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "crowd_festival",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cutpurse",
+          "npc": "npc_x_cutpurse",
+          "model": "townsman",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_crowd"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drunks",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.drunks",
+            "en": "Calm the drunk farmers pushing at the ring rope before a fight starts (4).",
+            "hi": "झगड़ा शुरू होने से पहले अखाड़े की रस्सी पर धक्के दे रहे नशे में धुत किसानों को शांत करो (4)।"
+          },
+          "target": "npc_a_drinker",
+          "count": 4,
+          "location": "loc_virata_arena",
+          "radius_m": 60,
+          "params": {
+            "verb": "calm",
+            "count_in": "calmed",
+            "struck_counter": "struck_drunks"
+          }
+        },
+        {
+          "id": "thief",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.thief",
+            "en": "A cutpurse is working the crowd. Chase him down without trampling anyone.",
+            "hi": "एक जेबकतरा भीड़ में हाथ साफ़ कर रहा है। किसी को कुचले बिना उसे पकड़ो।"
+          },
+          "target": "npc_x_cutpurse",
+          "count": 1,
+          "params": {
+            "chase": "on_foot",
+            "tackle": true,
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "brawl",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "struck_drunks",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.brawl",
+            "en": "You started the brawl you were hired to stop.",
+            "hi": "जिस झगड़े को रोकने के लिए रखे गए थे, वही तुमने शुरू कर दिया।"
+          }
+        }
+      ],
+      "next": "my_bout"
+    },
+    {
+      "id": "my_bout",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "opponent",
+          "npc": "npc_s_malla",
+          "model": "wrestler",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bout"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bout",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.bout",
+            "en": "The guards wrestle first, to warm the crowd. Win your bout.",
+            "hi": "भीड़ को गर्माने के लिए पहले रक्षक कुश्ती लड़ते हैं। अपनी कुश्ती जीतो।"
+          },
+          "target": "npc_s_malla",
+          "minigame": "wrestling",
+          "params": {
+            "opponent": "matsya_guard_wrestler",
+            "difficulty": 3,
+            "rounds": 3,
+            "win_flag": "ch12.sainik_won_bout"
+          }
+        }
+      ],
+      "next": "jimuta"
+    },
+    {
+      "id": "jimuta",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "jimuta",
+          "npc": "npc_jimuta",
+          "model": "wrestler",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanka",
+          "npc": "npc_yudhishthira",
+          "model": "brahmin",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ballava",
+          "npc": "npc_bhima",
+          "model": "porter",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_jimuta"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "champion",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.champion",
+            "en": "The champion steps into the ring.",
+            "hi": "चैंपियन अखाड़े में उतरता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_jimuta"
+          }
+        }
+      ],
+      "next": "reward"
+    },
+    {
+      "id": "reward",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_reward"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gifts",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.gifts",
+            "en": "The king gives gifts.",
+            "hi": "राजा उपहार देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_reward"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_report"
+        },
+        {
+          "goto": "p_secret"
+        }
+      ]
+    },
+    {
+      "id": "p_secret",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "trader",
+          "npc": "npc_x_kuru_horse_trader",
+          "model": "gandhara_townsman",
+          "location": "loc_virata_arena"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_loud"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loudmouth",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.loudmouth",
+            "en": "A drunk Kuru horse trader is shouting by the ring.",
+            "hi": "नशे में धुत एक कुरु घोड़ा-व्यापारी अखाड़े के पास चिल्ला रहा है।"
+          },
+          "params": {
+            "conversation": "c_p_loud"
+          }
+        },
+        {
+          "id": "kanka",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.kanka",
+            "en": "The king's dice companion stops beside you.",
+            "hi": "राजा का पासा-साथी तुम्हारे पास आकर रुकता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_kanka"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_kanka"
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "k_report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "night_watch",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_report"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ford_again",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.ford_again",
+            "en": "Night. Back to the ford, unseen.",
+            "hi": "रात। बिना दिखे फिर घाट पर।"
+          },
+          "location": "loc_banganga_ford",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "night_watch"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch12.k_seen_at_ford"
+          }
+        },
+        {
+          "id": "what_to_say",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_festival_of_brahma.o.what_to_say",
+            "en": "Bahu's runner wants news.",
+            "hi": "बाहु का हरकारा समाचार चाहता है।"
+          },
+          "params": {
+            "conversation": "c_k_report"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_night",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.k_seen_at_ford",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_festival_of_brahma.f.seen_night",
+            "en": "The night watch catches the festival guard sneaking out of the city.",
+            "hi": "रात का पहरा उत्सव-रक्षक को नगर से चुपके निकलते पकड़ लेता है।"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_royals",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_virata"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_matsya_chamberlain"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_festival_of_brahma.f.hurt_royals",
+        "en": "You struck someone of the king's household at his own festival.",
+        "hi": "तुमने राजा के अपने उत्सव में उनके घर के किसी व्यक्ति पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "hurt_child",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_a_child"
+      },
+      "reason": {
+        "key": "m.ch12_the_festival_of_brahma.f.hurt_child",
+        "en": "A child was hurt in the crowd because of you. The game will not let that be.",
+        "hi": "तुम्हारे कारण भीड़ में एक बच्चे को चोट लगी। खेल ऐसा नहीं होने देगा।"
+      }
+    },
+    {
+      "id": "reveal",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.secret_told",
+        "equals": true
+      },
+      "reason": {
+        "key": "m.ch12_the_festival_of_brahma.f.reveal",
+        "en": "A name was said aloud by the ring. In the thirteenth year that is enough.",
+        "hi": "अखाड़े के पास एक नाम ज़ोर से बोल दिया गया। तेरहवें वर्ष में इतना ही काफ़ी है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_the_festival_of_brahma.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_arrive",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_arrive.1",
+            "en": "(Matsya. Low red hills, cattle to the horizon, a king who likes festivals. A good place to be no one for a year.)",
+            "hi": "(मत्स्य। नीची लाल पहाड़ियाँ, क्षितिज तक मवेशी, उत्सव पसंद करने वाला राजा। एक वर्ष कोई न होने के लिए अच्छी जगह।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_hire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_hire.1",
+            "en": "Name? Village? Who did you serve before?",
+            "hi": "नाम? गाँव? पहले किसकी सेवा की?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_hire.2",
+            "en": "A potter's son from the Kuru country. I served in a levy, then on the roads. Now I want a roof for a year.",
+            "hi": "कुरु देश के एक कुम्हार का बेटा। एक दल में सेवा की, फिर रास्तों पर। अब एक वर्ष के लिए छत चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_hire.3",
+            "en": "Everyone in this city wants a roof for a year. We have a new cook, a new dance teacher, a new horse master, a new herdsman, and two new sairandhris. Matsya is very popular.",
+            "hi": "इस नगर में हर कोई एक वर्ष की छत चाहता है। हमारे पास नया रसोइया है, नया नृत्य-शिक्षक, नया अश्वपाल, नया ग्वाला, और दो नई सैरंध्रियाँ। मत्स्य बड़ा लोकप्रिय है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_hire.4",
+            "en": "(A cook, a dance teacher, a horse master, a herdsman. Five. And a sairandhri. Do not count, soldier.)",
+            "hi": "(एक रसोइया, एक नृत्य-शिक्षक, एक अश्वपाल, एक ग्वाला। पाँच। और एक सैरंध्री। मत गिनो, सैनिक।)"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_hire.5",
+            "en": "The festival of Brahma starts tomorrow. Wrestlers from every kingdom. Keep the crowd off the ring and you have your roof.",
+            "hi": "कल से ब्रह्मा का उत्सव है। हर राज्य से पहलवान। भीड़ को अखाड़े से दूर रखो और तुम्हारी छत पक्की।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_orders.1",
+            "en": "Bahu says: get yourself hired in the palace guard. Watch every new face in this city. Big men especially.",
+            "hi": "बाहु कहते हैं: महल के रक्षकों में भर्ती हो जाओ। इस नगर के हर नए चेहरे पर नज़र रखो। ख़ासकर बड़े आदमियों पर।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_orders.2",
+            "en": "Half the men in Matsya are big. They drink milk by the pot and wrestle.",
+            "hi": "मत्स्य के आधे आदमी बड़े हैं। घड़ा भर दूध पीते हैं और कुश्ती लड़ते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_orders.3",
+            "en": "Then watch the wrestling. I come to this ford on the night of every new moon.",
+            "hi": "तो कुश्ती देखो। मैं हर अमावस की रात इसी घाट पर आऊँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_hire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_hire.1",
+            "en": "A Kuru soldier who left Kuru service? Why?",
+            "hi": "कुरु सेवा छोड़ने वाला कुरु सैनिक? क्यों?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_hire.2",
+            "en": "The Kurus pay late and fight their cousins. Matsya pays in cows.",
+            "hi": "कुरु देर से पैसे देते हैं और अपने भाइयों से लड़ते हैं। मत्स्य गायों में देता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_hire.3",
+            "en": "Honest, at least about money. Keep the crowd off the ring at the festival and you are hired.",
+            "hi": "कम से कम पैसे के बारे में तो ईमानदार। उत्सव में भीड़ को अखाड़े से दूर रखो और नौकरी पक्की।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_crowd",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_a_drinker",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_crowd.1",
+            "en": "Move, guard! I paid a calf for this place!",
+            "hi": "हटो, रक्षक! इस जगह के लिए मैंने एक बछड़ा दिया है!"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_crowd.2",
+            "en": "My purse! The man in the blue cloth!",
+            "hi": "मेरी थैली! नीले कपड़े वाला आदमी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bout",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_s_malla",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_bout.1",
+            "en": "A Kuru! The Kurus wrestle like dancers. Come, dancer.",
+            "hi": "एक कुरु! कुरु तो नर्तकों की तरह कुश्ती लड़ते हैं। आओ, नर्तक।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_bout.2",
+            "en": "Then watch my feet.",
+            "hi": "तो मेरे पैर देखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jimuta",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_jimuta",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.1",
+            "en": "Jimuta has thrown every man in every kingdom between the hills and the sea. Is there no one in Matsya?",
+            "hi": "जीमूत ने पहाड़ों से समुद्र तक हर राज्य के हर आदमी को पटका है। क्या मत्स्य में कोई नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.2",
+            "en": "No one will go in against him. Our honour... Wait. My cook. Ballava, who carries the pots. They say he has wrestled.",
+            "hi": "कोई उससे लड़ने नहीं जाएगा। हमारी लाज... रुको। मेरा रसोइया। बल्लव, जो पतीले ढोता है। कहते हैं उसने कुश्ती लड़ी है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.3",
+            "en": "(The king's quiet dice companion, Kanka, does not look at the cook. He only nods, very slightly.)",
+            "hi": "(राजा का शांत पासा-साथी, कंक, रसोइए की ओर नहीं देखता। बस बहुत हल्का सा सिर हिलाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.4",
+            "en": "If my king wishes it.",
+            "hi": "अगर मेरे राजा की इच्छा हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.5",
+            "en": "(The cook steps over the rope. The way he sets his feet. You have seen those feet before, in the arena of Hastinapura, in the forest of Kamyaka.)",
+            "hi": "(रसोइया रस्सी लाँघता है। जिस तरह वह पैर जमाता है। तुमने ये पैर पहले देखे हैं, हस्तिनापुर के अखाड़े में, काम्यक के वन में।)"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_jimuta.6",
+            "en": "(It is not long. Two huge men, a roar from the crowd, then the champion does not get up again. The cook stands back and does not raise his arms.)",
+            "hi": "(देर नहीं लगती। दो विशाल आदमी, भीड़ की गर्जना, फिर चैंपियन फिर नहीं उठता। रसोइया पीछे हटता है और हाथ नहीं उठाता।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_reward",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_virata",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_reward.1",
+            "en": "Ballava! A hundred cows and my own gold chain. And the guards who kept the ring, a cow each.",
+            "hi": "बल्लव! सौ गायें और मेरी अपनी सोने की माला। और जिन रक्षकों ने अखाड़ा सँभाला, सबको एक-एक गाय।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_reward.2",
+            "en": "Your cook thanks you. Tonight there will be extra ghee in everything.",
+            "hi": "आपका रसोइया धन्यवाद करता है। आज रात हर चीज़ में घी ज़्यादा होगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_reward.3",
+            "en": "A cow, soldier. Don't eat it.",
+            "hi": "एक गाय, सैनिक। खा मत जाना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_loud",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kuru_horse_trader",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_loud.1",
+            "en": "Did you see him? I have seen one man throw like that in my life. In Hastinapura. That cook could be Bhima's own brother!",
+            "hi": "देखा उसे? मैंने जीवन में बस एक आदमी को ऐसे पटकते देखा है। हस्तिनापुर में। वह रसोइया तो भीम का सगा भाई हो सकता है!"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_loud.2",
+            "en": "Who is Bhima?",
+            "hi": "भीम कौन?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "laugh",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_loud.choice.laugh",
+            "en": "Laugh loudly: \"Bhima is in a forest eating roots. That one eats the king's ghee.\" Buy him a drink.",
+            "hi": "ज़ोर से हँसो: \"भीम किसी वन में कंद-मूल खा रहा है। यह तो राजा का घी खाता है।\" उसे एक पेय पिलाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.p_hid_secret",
+              "value": "laugh"
+            }
+          ]
+        },
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_loud.choice.calm",
+            "en": "Calm him: Defuse, and walk him to the horse lines to sleep it off.",
+            "hi": "उसे शांत करो: समझा-बुझाकर घोड़ों की क़तार तक ले जाओ ताकि वह सो जाए।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 25
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.p_hid_secret",
+              "value": "calm"
+            }
+          ]
+        },
+        {
+          "id": "threat",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_loud.choice.threat",
+            "en": "Take him by the collar and tell him drunk men fall in rivers.",
+            "hi": "उसका गिरेबान पकड़कर कहो कि नशे में धुत लोग नदियों में गिर जाते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.p_hid_secret",
+              "value": "threat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_p_kanka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_kanka.1",
+            "en": "You keep a good crowd, guard. Where did you learn?",
+            "hi": "तुम भीड़ अच्छी सँभालते हो, रक्षक। कहाँ सीखा?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_kanka.2",
+            "en": "(He knows you. You both know you both know.) In a forest, sir. From a good master.",
+            "hi": "(वे तुम्हें पहचानते हैं। तुम दोनों जानते हो कि दोनों जानते हो।) एक वन में, महाशय। एक अच्छे स्वामी से।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_kanka.3",
+            "en": "A good master would tell you that a year is a short time, and a word is a long one.",
+            "hi": "अच्छा स्वामी तुमसे कहता कि एक वर्ष छोटा समय है, और एक शब्द लंबा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_kanka.4",
+            "en": "I have no words, sir. I am a festival guard.",
+            "hi": "मेरे पास कोई शब्द नहीं, महाशय। मैं उत्सव का रक्षक हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_p_kanka.5",
+            "en": "Then guard well. I must go and lose at dice to the king. He likes to win.",
+            "hi": "तो अच्छे से रक्षा करो। मुझे जाकर राजा से पासों में हारना है। उन्हें जीतना अच्छा लगता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_report.1",
+            "en": "The whole river is talking about the cook who killed Jimuta. Well?",
+            "hi": "पूरी नदी उस रसोइए की बात कर रही है जिसने जीमूत को मारा। तो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_report.2",
+            "en": "(You saw his feet. You saw who nodded to him. You know.)",
+            "hi": "(तुमने उसके पैर देखे। तुमने देखा किसने उसे इशारा किया। तुम जानते हो।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "name_him",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_report.choice.name_him",
+            "en": "Tell him: the cook fights like Bhima. Tell Bahu to look hard at Matsya.",
+            "hi": "उससे कहो: रसोइया भीम की तरह लड़ता है। बाहु से कहो मत्स्य पर कड़ी नज़र रखें।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_report",
+              "value": "named"
+            }
+          ]
+        },
+        {
+          "id": "a_cook",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_report.choice.a_cook",
+            "en": "Tell him: a big cook from the south with a big appetite. Wrestlers are common here.",
+            "hi": "उससे कहो: दक्षिण का एक बड़ा रसोइया, बड़ी भूख वाला। यहाँ पहलवान आम हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_report",
+              "value": "hid"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "text": {
+            "key": "d.ch12_the_festival_of_brahma.c_k_report.choice.nothing",
+            "en": "Tell him nothing new, and ask why Bahu wants men sent back to a forest for twelve more years.",
+            "hi": "उसे कुछ नया मत बताओ, और पूछो कि बाहु किसी को बारह और वर्ष वन भेजना क्यों चाहते हैं।"
+          },
+          "requires": {
+            "type": "dharma_at_least",
+            "value": 20
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_report",
+              "value": "questioned"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "kind_hands",
+      "text": {
+        "key": "m.ch12_the_festival_of_brahma.medal.kind_hands",
+        "en": "Calm all four drunks without a blow.",
+        "hi": "बिना एक भी वार के चारों नशेड़ियों को शांत करो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "calmed",
+            "value": 4
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "struck_drunks",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ring_winner",
+      "text": {
+        "key": "m.ch12_the_festival_of_brahma.medal.ring_winner",
+        "en": "Win your own bout in the ring.",
+        "hi": "अखाड़े में अपनी कुश्ती जीतो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.sainik_won_bout",
+        "equals": true
+      }
+    },
+    {
+      "id": "quiet_mouth",
+      "text": {
+        "key": "m.ch12_the_festival_of_brahma.medal.quiet_mouth",
+        "en": "Pandava side: quiet the horse trader with words alone.",
+        "hi": "पांडव पक्ष: घोड़ा-व्यापारी को केवल शब्दों से चुप कराओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.p_hid_secret",
+        "equals": "calm"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "cattle": 1,
+    "xp": 380,
+    "skill_xp": {
+      "malla": 40,
+      "vak": 20,
+      "shakti": 15,
+      "bala": 15
+    },
+    "standing": {
+      "matsya": 1
+    },
+    "unlocks": [
+      "activity:wrestling_virata",
+      "job:virata_night_watch"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kept_secret_p",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch12.p_hid_secret",
+                "equals": "threat"
+              }
+            ]
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_festival_of_brahma.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.trusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "named_the_cook",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.k_report",
+        "equals": "named"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_festival_of_brahma.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.kurus_suspect_matsya",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kept_secret_k",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.k_report",
+        "equals": "hid"
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_festival_of_brahma.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_festival_of_brahma.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In the fourth month of the hidden year a great festival in honour of Brahma is held in Matsya; wrestlers gather; the champion Jimuta challenges all; Virata sends his cook Ballava (Bhima), who kills Jimuta in the ring and is richly rewarded. Virata Parva, Samayapalana sub-parva (section 13, Ganguli; [CHECK] month and details). docs/research/story.txt event 19."
+    },
+    {
+      "kind": "fact",
+      "note": "Yudhishthira lives as Kanka, the king's dice companion. Duryodhana's spies search for the Pandavas through the year (Virata Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik's hire, Vrishabha the chamberlain, Bahu's runner and the ford, the drunk horse trader, the cutpurse, the guards' bouts and the cow for each guard are our invention. Jimuta's death is shown in one line, without close-ups (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_virata_arena = poi virata_arena (festival wrestling ring, Viratanagara); loc_banganga_ford = poi banganga_ford."
+    }
+  ]
+}

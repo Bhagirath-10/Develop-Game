@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rathayuga Preview</title>
+<style>
+  :root { --ink: #f4ead6; --dim: #c9b896; --panel: rgba(28, 20, 12, 0.72); --gold: #d9a441; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c4c9; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  canvas#view:active { cursor: grabbing; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 6px; padding: 8px 10px; pointer-events: none; }
+  #banner { top: 10px; left: 50%; transform: translateX(-50%); font-weight: 600; letter-spacing: 0.04em; color: var(--gold); text-align: center; white-space: nowrap; }
+  #banner small { display: block; font-weight: 400; color: var(--dim); letter-spacing: 0; }
+  #hud { top: 10px; left: 10px; min-width: 190px; font-variant-numeric: tabular-nums; }
+  #hud b { color: var(--gold); font-weight: 600; }
+  #help { bottom: 10px; left: 10px; color: var(--dim); max-width: 330px; }
+  #help kbd { background: rgba(255,255,255,0.12); border-radius: 3px; padding: 0 4px; color: var(--ink); font: inherit; }
+  #minimap { position: fixed; top: 10px; right: 10px; width: 180px; height: 180px; border-radius: 6px; border: 1px solid rgba(217, 164, 65, 0.5); background: #222; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; background: #1b140d; color: var(--ink); font-size: 15px; z-index: 5; }
+  #loading .bar { width: 260px; height: 6px; background: #3a2c1c; border-radius: 3px; overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width 0.2s; }
+  #loading.error { color: #ffb4a0; }
+  .label { position: fixed; transform: translate(-50%, -100%); padding: 2px 7px; border-radius: 10px; background: rgba(28, 20, 12, 0.78); color: var(--ink);
+           font-size: 12px; white-space: nowrap; pointer-events: none; border: 1px solid rgba(217, 164, 65, 0.4); }
+  .label.poi { background: rgba(60, 35, 10, 0.8); color: #ffe3a6; font-size: 11px; }
+  #run { display: none; }
+  @media (max-width: 640px) {
+    #banner { font-size: 11px; top: auto; bottom: 10px; }
+    #help { display: none; }
+    #minimap { width: 110px; height: 110px; }
+    #hud { font-size: 11px; min-width: 0; }
+    #run { display: block; position: fixed; right: 16px; bottom: 60px; width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--gold);
+           background: var(--panel); color: var(--ink); font: 600 12px system-ui; }
+  }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="banner" class="panel">Preview, not the game<small>Rathayuga review walker: pipeline tiles and characters as built</small></div>
+<div id="hud" class="panel">loading…</div>
+<div id="help" class="panel">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows walk · <kbd>Shift</kbd> run · <kbd>F</kbd> fast review travel<br>
+  drag the mouse to look · wheel to zoom · <kbd>O</kbd> overview · <kbd>V</kbd> low flight · <kbd>T</kbd> time of day · <kbd>N</kbd> next person · <kbd>L</kbd> labels<br>
+  phones: drag the left half to walk, the right half to look
+</div>
+<canvas id="minimap" width="360" height="360"></canvas>
+<button id="run" type="button">RUN</button>
+<div id="loading"><div id="loadtext">Loading the world…</div><div class="bar"><i id="loadbar"></i></div></div>
+<div id="labels"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

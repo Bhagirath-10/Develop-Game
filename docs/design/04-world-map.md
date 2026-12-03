@@ -675,7 +675,8 @@ settlement" for city previews, and "one job per chapter state" for the chapter l
 1. Is 256 km² right for phones? Test ring 1 on a mid-range phone before ring 2.
 2. Does the Pandava camp sit west or east at Kurukshetra? (mem; check the Bhishma Parva.)
 3. Should the south road (Chedi, Avanti) become a fourth far realm, or stay an edge scene?
-4. Seasons: should the monsoon flood fords and close ferries (more work per tile: a "flood" layer)?
+4. ~~Seasons: should the monsoon flood fords and close ferries?~~ **Answered in doc 13 B6:** yes. Each
+   river has a flood level 0-1; the tile builder only adds one flood mask per tile, no new terrain.
 5. Are 1,546 modular interiors realistic for the first release, or do we start with about 400 (the
    cities only)?
 6. Bridges: a boat bridge (boats tied together) could appear for armies in chapter 13. Is there

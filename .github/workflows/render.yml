@@ -26,6 +26,8 @@ concurrency:
 
 jobs:
   plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Read render.txt
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,6 +42,8 @@ jobs:
         run: echo "names=$(python pipeline/run_shot.py --list)" >> "$GITHUB_OUTPUT"
 
   render:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Picture ${{ matrix.name }}
     needs: plan
     runs-on: ubuntu-latest
@@ -75,7 +79,7 @@ jobs:
   publish:
     name: Pictures to the branch "results"
     needs: [plan, render]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

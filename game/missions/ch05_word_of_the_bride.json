@@ -57,7 +57,7 @@
     "start_as": "p_vasanti",
     "outfit": "night",
     "loadout": [
-      "item_hidden_knife",
+      "item_dagger",
       "item_clay_lamp"
     ],
     "keep_loadout_after": false

@@ -25,6 +25,7 @@ Short output: `dotnet test engine-tests 2>&1 | tail -n 15`.
 | `Data/` | tests of `Rathayuga.Data`: ItemDb, MountDb, Roster (real `game/items`, `game/characters` files) |
 | `World/` | tests of `Rathayuga.World`: WorldMap, LocationDb, Population, WeatherTable, KingdomDb, TileStreamer |
 | `Missions/` | tests of `Rathayuga.Missions`: every mission file loads, all handler types exist, `ch01_school_of_arms` played to PASSED, fail / retry / skip / quit. `FakeWorld.cs` is the test double for the world, NPCs, inventory, HUD and save |
+| `Robot/` | the **mission robot**: `MissionRobot` plays every mission file headless in a `FakeWorld` like a player (sets up the requirements, walks, greets, picks up, fights, escorts, wins minigames, answers choices — one play per reply) and `MissionRobotTests` writes `robot-report.md` (passed / stuck / failed / exception per mission, with mission-data problems and suggested fixes). That test fails **only** when the engine throws; stuck and failed missions are listed, not test failures. Trace one mission: `ROBOT_MISSION=<id> ROBOT_VARIANT=0 dotnet test --filter RobotDebug --logger "console;verbosity=detailed"`. `ROBOT_REAL_PLACES=1` uses `locations.json` instead of the 12 m grid (noisier: NPC routes and travel are not modelled) |
 | `Save/` | tests of `Rathayuga.Save`: canonical JSON and checksum (equal to Python's), save files, slots, file stores, SaveService write / load / fallback order |
 
 CI runs all of it as the job `engine-core` in `.github/workflows/tests.yml`.

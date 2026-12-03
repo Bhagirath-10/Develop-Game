@@ -86,7 +86,7 @@
         {
           "do": "spawn_npc",
           "id": "boatman",
-          "npc": "npc_vidura_boatman",
+          "npc": "npc_x_vidura_boatman",
           "model": "boatman",
           "location": "loc_vidura_boat_landing"
         },
@@ -121,7 +121,7 @@
             "en": "Give the boatman the words.",
             "hi": "नाविक को वे शब्द कहो।"
           },
-          "target": "npc_vidura_boatman",
+          "target": "npc_x_vidura_boatman",
           "location": "loc_vidura_boat_landing",
           "radius_m": 3
         }
@@ -293,7 +293,7 @@
       "id": "hurt_boatman",
       "when": {
         "type": "npc_hurt_by_player",
-        "npc": "npc_vidura_boatman"
+        "npc": "npc_x_vidura_boatman"
       },
       "reason": {
         "key": "m.ch04_prep_hide_the_boat.f.hurt_boatman",
@@ -318,7 +318,7 @@
       "interrupt": "restart_line",
       "lines": [
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "stern",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_boatman.1",
@@ -336,7 +336,7 @@
           }
         },
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "calm",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_boatman.3",
@@ -345,7 +345,7 @@
           }
         },
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "stern",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_boatman.4",
@@ -363,7 +363,7 @@
           }
         },
         {
-          "speaker": "npc_vidura_boatman",
+          "speaker": "npc_x_vidura_boatman",
           "mood": "amused",
           "text": {
             "key": "d.ch04_prep_hide_the_boat.c_boatman.6",
@@ -425,7 +425,7 @@
     },
     {
       "kind": "design",
-      "note": "Hiding the boat at the Hindon ford, the river watch and the password are our own invention (doc 02, B3: prep 'hide the boat'). The boatman has no name in the text, so he is not in the roster; we use the id npc_vidura_boatman."
+      "note": "Hiding the boat at the Hindon ford, the river watch and the password are our own invention (doc 02, B3: prep 'hide the boat'). The boatman has no name in the text, so he is not in the roster; we use the id npc_x_vidura_boatman."
     }
   ]
 }

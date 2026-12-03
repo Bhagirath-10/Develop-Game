@@ -137,7 +137,7 @@
       "fail": [
         {
           "id": "disturbed",
-          "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 40 },
+          "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 80 },
           "reason": { "key": "m.ch01a.f.rite", "en": "You walked off in the middle of the offering.", "hi": "तुम आहुति के बीच में ही चले गए।" },
           "warn_first": { "key": "m.ch01a.w.rite", "en": "Go back and stand with the workers.", "hi": "लौटकर मज़दूरों के साथ खड़े हो।" },
           "warn_seconds": 8
@@ -215,7 +215,7 @@
       "id": "the_seats",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "retainer", "npc": "npc_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
         { "do": "play_dialogue", "conversation": "c_seats" }
       ],
       "objectives": [
@@ -305,7 +305,7 @@
     },
     {
       "id": "fight_retainer",
-      "when": { "type": "npc_hurt_by_player", "npc": "npc_kaurava_retainer" },
+      "when": { "type": "npc_hurt_by_player", "npc": "npc_x_kaurava_retainer" },
       "reason": { "key": "m.ch01a.f.retainer", "en": "You struck a prince's man. The guards drag you to the court.", "hi": "तुमने राजकुमार के आदमी को मारा। पहरेदार तुम्हें घसीटकर सभा में ले गए।" }
     },
     {
@@ -354,8 +354,8 @@
       "id": "c_seats",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches stand too close to the field. They are for the friends of the sons of Pandu.", "hi": "ये बेंचें मैदान के बहुत पास हैं। ये पाण्डु-पुत्रों के मित्रों के लिए हैं।" } },
-        { "speaker": "npc_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "My prince wants them behind that pillar. Move them, boy. A nishka for your trouble.", "hi": "मेरे राजकुमार चाहते हैं कि ये उस खंभे के पीछे हों। हटाओ इन्हें, लड़के। मेहनत का एक निष्क मिलेगा।" } }
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches stand too close to the field. They are for the friends of the sons of Pandu.", "hi": "ये बेंचें मैदान के बहुत पास हैं। ये पाण्डु-पुत्रों के मित्रों के लिए हैं।" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "My prince wants them behind that pillar. Move them, boy. A nishka for your trouble.", "hi": "मेरे राजकुमार चाहते हैं कि ये उस खंभे के पीछे हों। हटाओ इन्हें, लड़के। मेहनत का एक निष्क मिलेगा।" } }
       ],
       "choices": [
         {
@@ -390,7 +390,7 @@
       "kind": "cutscene",
       "lines": [
         { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.vid.1", "en": "Whose order is this, to move the king's benches?", "hi": "राजा की बेंचें हटाने का यह किसका आदेश है?" } },
-        { "speaker": "npc_kaurava_retainer", "mood": "afraid", "text": { "key": "d.ch01a.vid.2", "en": "The prince only wished, lord chamberlain...", "hi": "राजकुमार की बस इच्छा थी, क्षत्ता जी..." } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "afraid", "text": { "key": "d.ch01a.vid.2", "en": "The prince only wished, lord chamberlain...", "hi": "राजकुमार की बस इच्छा थी, क्षत्ता जी..." } },
         { "speaker": "npc_vidura", "mood": "stern", "text": { "key": "d.ch01a.vid.3", "en": "Tell the prince that on this field every son of the house sits as the king's son. The benches stay.", "hi": "राजकुमार से कहना कि इस मैदान पर कुल का हर पुत्र राजा के पुत्र की तरह बैठता है। बेंचें यहीं रहेंगी।" } },
         { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.vid.4", "en": "You are the boy from the armoury. You came to me instead of to your fists. Remember that way; it is longer, and it is better.", "hi": "तुम शस्त्रागार वाले लड़के हो। तुम मुट्ठी उठाने के बजाय मेरे पास आए। यह रास्ता याद रखना; यह लंबा है, और यही अच्छा है।" } }
       ]

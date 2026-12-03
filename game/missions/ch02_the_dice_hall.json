@@ -60,7 +60,7 @@
       "on_enter": [
         { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "minister", "location": "loc_dice_hall" },
         { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_hall" },
-        { "do": "spawn_npc", "id": "cheat", "npc": "npc_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_x_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
         { "do": "spawn_npc", "id": "players", "npc": "npc_a_dice_player", "model": "townsman", "location": "loc_dice_hall" },
         { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_hall_back" },
         { "do": "set_npc_task", "id": "kshema", "task": "sit" },
@@ -92,13 +92,13 @@
         {
           "id": "watch_hands", "type": "minigame", "optional": true,
           "hud": { "key": "m.ch02d.o.watch", "en": "Optional: before you sit, watch the winner's hands for a few throws.", "hi": "वैकल्पिक: बैठने से पहले कुछ दाँवों तक जीतने वाले के हाथ देखो।" },
-          "target": "npc_dice_cheat", "minigame": "dice",
+          "target": "npc_x_dice_cheat", "minigame": "dice",
           "params": { "mode": "watch_hands", "throws": 3, "success_flag": "ch02_dice.saw_cheat", "skill": "gudha" }
         },
         {
           "id": "play_dice", "type": "minigame",
           "hud": { "key": "m.ch02d.o.play", "en": "Play for the spear. Best of three throws.", "hi": "भाले के लिए खेलो। तीन में से दो दाँव।" },
-          "target": "npc_dice_cheat", "minigame": "dice",
+          "target": "npc_x_dice_cheat", "minigame": "dice",
           "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "opponent_cheats": true }
         }
       ],
@@ -131,8 +131,8 @@
       "id": "outside",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "friend_1", "npc": "npc_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
-        { "do": "spawn_npc", "id": "friend_2", "npc": "npc_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
+        { "do": "spawn_npc", "id": "friend_1", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
+        { "do": "spawn_npc", "id": "friend_2", "npc": "npc_x_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
         { "do": "set_npc_task", "id": "friend_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "friend_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
@@ -142,13 +142,13 @@
         {
           "id": "beat_friends", "type": "defeat",
           "hud": { "key": "m.ch02d.o.lane", "en": "The cheat's friends are waiting in the lane. Put them down.", "hi": "धोखेबाज़ के साथी गली में घात लगाए हैं। उन्हें गिराओ।" },
-          "target": "npc_dice_cheat_friend", "count": 2
+          "target": "npc_x_dice_cheat_friend", "count": 2
         }
       ],
       "fail": [
         {
           "id": "killed",
-          "when": { "type": "npc_dead", "npc": "npc_dice_cheat_friend" },
+          "when": { "type": "npc_dead", "npc": "npc_x_dice_cheat_friend" },
           "reason": { "key": "m.ch02d.f.killed", "en": "A man died in the lane over a game of nuts.", "hi": "गोटियों के एक खेल के लिए गली में एक आदमी मर गया।" }
         },
         {
@@ -259,7 +259,7 @@
       "id": "c_won_fair",
       "kind": "scripted",
       "lines": [
-        { "speaker": "npc_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.won.1", "en": "Krita twice? Take your stick, boy, and do not come back to my table.", "hi": "दो बार कृत? अपनी लकड़ी उठाओ, लड़के, और मेरी मेज़ पर दोबारा मत आना।" } },
+        { "speaker": "npc_x_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.won.1", "en": "Krita twice? Take your stick, boy, and do not come back to my table.", "hi": "दो बार कृत? अपनी लकड़ी उठाओ, लड़के, और मेरी मेज़ पर दोबारा मत आना।" } },
         { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.won.2", "en": "The king's share, if you please. Even from a spear.", "hi": "राजा का भाग, कृपया। भाले से भी।" } }
       ]
     },
@@ -267,7 +267,7 @@
       "id": "c_hand",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.hand.1", "en": "Kali. Kali again. The nuts do not love you, armoury boy. Another nishka, another throw?", "hi": "कलि। फिर कलि। गोटियाँ तुमसे प्यार नहीं करतीं, शस्त्रागार वाले। एक निष्क और, एक दाँव और?" } }
+        { "speaker": "npc_x_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.hand.1", "en": "Kali. Kali again. The nuts do not love you, armoury boy. Another nishka, another throw?", "hi": "कलि। फिर कलि। गोटियाँ तुमसे प्यार नहीं करतीं, शस्त्रागार वाले। एक निष्क और, एक दाँव और?" } }
       ],
       "choices": [
         {
@@ -315,7 +315,7 @@
       "lines": [
         { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.1", "en": "Open your hand. Open it. A nut from outside my heap. In the king's hall.", "hi": "हाथ खोलो। खोलो। मेरे ढेर के बाहर की गोटी। राजा की शाला में।" } },
         { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.2", "en": "Every stake he won tonight goes back. The spear to the boy. And you, out, and never through my door again.", "hi": "आज रात इसने जो भी दाँव जीता, सब लौटेगा। भाला लड़के को। और तुम, बाहर, और मेरे द्वार से फिर कभी नहीं।" } },
-        { "speaker": "npc_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.exp.3", "en": "Outside, armoury boy. My friends would like to meet you.", "hi": "बाहर मिलना, शस्त्रागार वाले। मेरे दोस्त तुमसे मिलना चाहेंगे।" } }
+        { "speaker": "npc_x_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.exp.3", "en": "Outside, armoury boy. My friends would like to meet you.", "hi": "बाहर मिलना, शस्त्रागार वाले। मेरे दोस्त तुमसे मिलना चाहेंगे।" } }
       ]
     },
     {
@@ -329,7 +329,7 @@
       "id": "c_bought",
       "kind": "scripted",
       "lines": [
-        { "speaker": "npc_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.buy.1", "en": "Two nishka for a stick of ash with an iron head. A good trade, for me.", "hi": "लोहे की नोक वाली राख की लकड़ी के दो निष्क। अच्छा सौदा है, मेरे लिए।" } }
+        { "speaker": "npc_x_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.buy.1", "en": "Two nishka for a stick of ash with an iron head. A good trade, for me.", "hi": "लोहे की नोक वाली राख की लकड़ी के दो निष्क। अच्छा सौदा है, मेरे लिए।" } }
       ]
     },
     {
@@ -344,7 +344,7 @@
       "kind": "scripted",
       "interrupt": "drop",
       "lines": [
-        { "speaker": "npc_dice_cheat_friend", "mood": "angry", "text": { "key": "d.ch02d.lane.1", "en": "There he is. The one with the sharp eyes. Let us make them less sharp.", "hi": "वह रहा। तेज़ आँखों वाला। चलो, इन्हें थोड़ा कम तेज़ कर दें।" } },
+        { "speaker": "npc_x_dice_cheat_friend", "mood": "angry", "text": { "key": "d.ch02d.lane.1", "en": "There he is. The one with the sharp eyes. Let us make them less sharp.", "hi": "वह रहा। तेज़ आँखों वाला। चलो, इन्हें थोड़ा कम तेज़ कर दें।" } },
         { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02d.lane.2", "en": "I have your back! This time I have your back!", "hi": "मैं तुम्हारे साथ हूँ! इस बार मैं तुम्हारे साथ हूँ!" } }
       ]
     },

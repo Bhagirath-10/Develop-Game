@@ -2,9 +2,12 @@ name: Nightly farm
 
 # The whole content farm in one chain (doc 06, 4.6), with at most 20 runners busy:
 #   plan -> tests and data checks -> world tiles (10 at a time) and characters (9 at a time) side by side
+#        -> review preview of those tiles and characters (preview.yml, branch "results-preview")
 #        -> pictures of render.txt -> catalogue page on the branch "results-catalogue"
-# Each farm is the same workflow that also runs alone (world.yml, characters.yml, render.yml, catalogue.yml),
-# called here with workflow_call.  What to build is in nightly.txt.
+# Each farm is the same workflow that also runs alone (world.yml, characters.yml, preview.yml, render.yml,
+# catalogue.yml), called here with workflow_call.  What to build is in nightly.txt.  The preview has no line of its
+# own there: it runs whenever both "world" and "characters" are parts, and builds nothing itself (from_run: it walks
+# the tiles and characters built above in the same run).
 # Triggers: every night at 20:41 UTC (only once this file is on the default branch), a change of nightly.txt on
 # any branch (to run the chain on a branch), or by hand.  A second run waits for the first; it never cancels it.
 # Nothing secret is used: only the built-in token, for the publish jobs.
@@ -13,7 +16,7 @@ on:
   schedule:
     - cron: '41 20 * * *'
   push:
-    branches-ignore: [results, results-characters, results-world, results-catalogue, "wip-*"]
+    branches-ignore: [results, results-characters, results-world, results-catalogue, results-preview, "wip-*"]
     paths:
       - nightly.txt
   workflow_dispatch:
@@ -27,6 +30,8 @@ concurrency:
 
 jobs:
   plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Read nightly.txt
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -46,12 +51,12 @@ jobs:
 
   tests:
     needs: plan
-    if: ${{ contains(needs.plan.outputs.parts, 'tests') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (contains(needs.plan.outputs.parts, 'tests')) }}
     uses: ./.github/workflows/tests.yml
 
   world:
     needs: [plan, tests]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'world') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'world')) }}
     uses: ./.github/workflows/world.yml
     permissions:
       contents: write
@@ -61,7 +66,7 @@ jobs:
 
   characters:
     needs: [plan, tests]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'characters') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'characters')) }}
     uses: ./.github/workflows/characters.yml
     permissions:
       contents: write
@@ -69,16 +74,25 @@ jobs:
       request: ${{ needs.plan.outputs.characters }}
       max_parallel: 9
 
+  preview:
+    needs: [plan, world, characters]
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'world') && contains(needs.plan.outputs.parts, 'characters')) }}
+    uses: ./.github/workflows/preview.yml
+    permissions:
+      contents: write
+    with:
+      from_run: true
+
   render:
     needs: [plan, world, characters]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'render') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'render')) }}
     uses: ./.github/workflows/render.yml
     permissions:
       contents: write
 
   catalogue:
     needs: [plan, world, characters, render]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'catalogue') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'catalogue')) }}
     uses: ./.github/workflows/catalogue.yml
     permissions:
       contents: write

@@ -931,7 +931,10 @@ wrong words in names; and that **this document names the file and every zone kin
 4. **Ekachakra and law.** The "no king protects Ekachakra" reading (B2) is from memory; check it in
    the Adi Parva (Baka episode). If wrong, give `doab_villages` Kuru law from ch3.
 5. **Lions** in the Matsya hills and **rhinos** in the terai in this period are guesses (B4).
-6. **Weather system** is not designed yet; only `ev_monsoon_rain` and the river `monsoon_scale` use it.
+6. ~~**Weather system** is not designed yet.~~ **Answered:** doc 13 and `game/world/weather.json` now
+   design it. Still to do: tie `ev_monsoon_rain` (×0.4 in "heavy rain") to doc 13 B8, which says rain
+   ×0.4 but downpour, storm, hail and dust ×0.1-0.2; and let river traffic follow doc 13's flood level
+   (B6) instead of the fixed `monsoon_scale` 0.3.
 7. **Phone budget.** 32 full-AI people and 3 ms are guesses; test on a 2023 mid-range Android phone in
    the Hastinapura market at 10–12.
 8. **Sides in ch10–17.** Should townsfolk of the other side react worse to a hero who chose the

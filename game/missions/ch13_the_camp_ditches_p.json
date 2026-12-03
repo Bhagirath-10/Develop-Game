@@ -1,0 +1,1363 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_the_camp_ditches_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_the_camp_ditches_p.title",
+    "en": "Ditches by the Hiranvati",
+    "hi": "हिरण्वती के किनारे खाइयाँ"
+  },
+  "summary": {
+    "key": "m.ch13_the_camp_ditches_p.summary",
+    "en": "The Pandava armies come to Kurukshetra. Take your first command, a patti of ten, dig the ditch Krishna wants around the camp, settle a quarrel of allies at the water, get the insulting envoy Uluka out of the camp alive, catch a boy counting tents in the night, and stand in the dawn assembly when Dhrishtadyumna is named commander.",
+    "hi": "पांडव सेनाएँ कुरुक्षेत्र आती हैं। अपनी पहली कमान लो, दस की एक पत्ति, शिविर के चारों ओर वह खाई खोदो जो कृष्ण चाहते हैं, जल पर मित्रों का झगड़ा सुलझाओ, अपमान करने वाले दूत उलूक को जीवित शिविर से निकालो, रात में तंबू गिनते एक लड़के को पकड़ो, और भोर की सभा में खड़े रहो जब धृष्टद्युम्न सेनापति बनाए जाते हैं।"
+  },
+  "chapter": 13,
+  "kingdom": "pandava",
+  "tags": [
+    "udyoga",
+    "muster",
+    "camp",
+    "command",
+    "pandava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_mother_at_the_river.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "arrival",
+  "stages": [
+    {
+      "id": "arrival",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti_archers",
+          "npc": "npc_s_archer",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti_horse",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mahout",
+          "npc": "npc_s_mahout",
+          "model": "mahout",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "elephant",
+          "npc": "npc_elephant_war",
+          "model": "war_elephant_group",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_spades",
+          "model": "spade_iron_x3",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_march"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "march_in",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.march_in",
+            "en": "Lead your men to the camp ground by the Hiranvati.",
+            "hi": "अपने आदमियों को हिरण्वती के पास शिविर-भूमि तक ले चलो।"
+          },
+          "location": "loc_pandava_camp",
+          "radius_m": 30,
+          "params": {
+            "lead_unit": "patti",
+            "fast_travel_after_km": 3
+          }
+        },
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.watch_orders",
+            "en": "Suketu gives you your first command.",
+            "hi": "सुकेतु तुम्हें तुम्हारी पहली कमान देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "dig"
+    },
+    {
+      "id": "dig",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_spade_bundle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_earth_baskets",
+          "model": "earth_basket_pile",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_thorn_stakes",
+          "model": "thorn_bush_group_4",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "start_timer",
+          "timer": "dig",
+          "seconds": 300
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dig"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tools",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.tools",
+            "en": "Hand out the digging tools to your foot soldiers.",
+            "hi": "अपने पैदल सैनिकों को खुदाई के औज़ार बाँटो।"
+          },
+          "target": "item_spade_bundle",
+          "count": 1
+        },
+        {
+          "id": "set_men",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.set_men",
+            "en": "Set the foot soldiers to dig and the horsemen to cut thorn for the bank.",
+            "hi": "पैदल सैनिकों को खोदने और घुड़सवारों को किनारे के लिए काँटे काटने में लगाओ।"
+          },
+          "target": "npc_s_padati"
+        },
+        {
+          "id": "earth",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.earth",
+            "en": "Carry earth from the ditch up to the bank yourself (10 baskets). Men dig harder when the leader carries.",
+            "hi": "खाई से किनारे तक स्वयं मिट्टी ढोओ (10 टोकरियाँ)। जब नेता ढोता है तो लोग अधिक मन से खोदते हैं।"
+          },
+          "target": "obj_earth_baskets",
+          "count": 10,
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 6,
+          "time_limit_s": 300
+        },
+        {
+          "id": "stakes",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.stakes",
+            "en": "Optional: plant the thorn stakes along the bank (6).",
+            "hi": "वैकल्पिक: किनारे पर काँटेदार खूँटे गाड़ो (6)।"
+          },
+          "target": "obj_thorn_stakes",
+          "count": 6,
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 20,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "dig_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dig"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.dig_slow",
+            "en": "The ditch is not done by sunset. Suketu gives your stretch to another patti.",
+            "hi": "सूर्यास्त तक खाई नहीं बनी। सुकेतु तुम्हारा हिस्सा दूसरी पत्ति को दे देते हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dig"
+        }
+      ],
+      "next": "water"
+    },
+    {
+      "id": "water",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "spawn_npc",
+          "id": "matsya_men",
+          "npc": "npc_x_matsya_water_carrier",
+          "model": "soldier",
+          "location": "loc_hiranvati"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_men",
+          "npc": "npc_x_panchala_water_carrier",
+          "model": "panchala_guard",
+          "location": "loc_hiranvati"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_water"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_stream",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.to_stream",
+            "en": "Go down to the Hiranvati: two pattis are quarrelling over the water place.",
+            "hi": "हिरण्वती तक जाओ: दो पत्तियाँ जल-स्थान को लेकर झगड़ रही हैं।"
+          },
+          "location": "loc_hiranvati",
+          "radius_m": 15
+        },
+        {
+          "id": "settle",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.settle",
+            "en": "Settle the quarrel.",
+            "hi": "झगड़ा सुलझाओ।"
+          },
+          "params": {
+            "conversation": "c_water"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "water_brawl",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_matsya_water_carrier"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_panchala_water_carrier"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.water_brawl",
+            "en": "You struck an ally at the water. Suketu will hear of it before you are back.",
+            "hi": "तुमने जल पर एक मित्र-सैनिक को मारा। तुम्हारे लौटने से पहले सुकेतु को पता चल जाएगा।"
+          }
+        }
+      ],
+      "next": "uluka"
+    },
+    {
+      "id": "uluka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uluka",
+          "npc": "npc_uluka",
+          "model": "gandhara_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "warrior_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_uluka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_tent",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.guard_tent",
+            "en": "Guard the door of the council tent while the Kaurava envoy speaks.",
+            "hi": "जब कौरव दूत बोलें, परिषद-तंबू के द्वार की रक्षा करो।"
+          },
+          "location": "loc_pandava_council_tent",
+          "radius_m": 6,
+          "params": {
+            "seconds": 50,
+            "stay_in_radius_m": 6
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.hear",
+            "en": "Listen to Uluka's message.",
+            "hi": "उलूक का संदेश सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_uluka"
+          }
+        },
+        {
+          "id": "escort_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.escort_out",
+            "en": "Bhima is on his feet. Get Uluka out of the camp alive.",
+            "hi": "भीम खड़े हो गए हैं। उलूक को जीवित शिविर से बाहर निकालो।"
+          },
+          "target": "npc_uluka",
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 10,
+          "params": {
+            "walk_only": true
+          }
+        },
+        {
+          "id": "words",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.words",
+            "en": "At the ditch, Uluka has a word for you too.",
+            "hi": "खाई पर, उलूक के पास तुम्हारे लिए भी एक बात है।"
+          },
+          "params": {
+            "conversation": "c_uluka_you"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "uluka_hurt",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_uluka"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.uluka_hurt",
+            "en": "You struck the envoy. Words are answered with words.",
+            "hi": "तुमने दूत पर हाथ उठाया। शब्दों का उत्तर शब्दों से दिया जाता है।"
+          }
+        }
+      ],
+      "next": "night_ditch"
+    },
+    {
+      "id": "night_ditch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "counter_boy",
+          "npc": "npc_x_kaurava_counter",
+          "model": "warrior_young",
+          "location": "loc_pandava_camp_ditch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "patrol",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.patrol",
+            "en": "Night. Walk your stretch of the ditch with a torch.",
+            "hi": "रात। मशाल लेकर खाई के अपने हिस्से पर पहरा दो।"
+          },
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 40,
+          "params": {
+            "patrol_points": 4
+          }
+        },
+        {
+          "id": "catch",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.catch",
+            "en": "Someone is crawling over the bank to count the tents. Catch him (no killing: it is not yet war).",
+            "hi": "कोई तंबू गिनने के लिए किनारे पर रेंग रहा है। उसे पकड़ो (मारना नहीं: अभी युद्ध नहीं हुआ)।"
+          },
+          "target": "npc_x_kaurava_counter",
+          "count": 1,
+          "params": {
+            "nonlethal": true
+          }
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.decide",
+            "en": "He is a boy from Hastinapura. You know his father.",
+            "hi": "वह हस्तिनापुर का एक लड़का है। तुम उसके पिता को जानते हो।"
+          },
+          "params": {
+            "conversation": "c_boy"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "boy_killed",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kaurava_counter"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.boy_killed",
+            "en": "You killed a boy on the bank of your own ditch before the war began.",
+            "hi": "तुमने युद्ध शुरू होने से पहले अपनी ही खाई के किनारे एक लड़के को मार दिया।"
+          }
+        },
+        {
+          "id": "boy_escaped",
+          "when": {
+            "type": "distance_greater",
+            "entity": "counter_boy",
+            "meters": 200
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_p.f.boy_escaped",
+            "en": "He got away with his count.",
+            "hi": "वह अपनी गिनती लेकर भाग गया।"
+          }
+        }
+      ],
+      "next": "dawn"
+    },
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhrishtadyumna",
+          "npc": "npc_dhrishtadyumna",
+          "model": "warrior_prince",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drupada",
+          "npc": "npc_drupada",
+          "model": "king",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shikhandi",
+          "npc": "npc_shikhandi",
+          "model": "warrior",
+          "location": "loc_pandava_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "assembly",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.assembly",
+            "en": "Dawn. Bring your patti to the assembly of the army.",
+            "hi": "भोर। अपनी पत्ति को सेना की सभा में ले चलो।"
+          },
+          "location": "loc_pandava_camp",
+          "radius_m": 25,
+          "params": {
+            "lead_unit": "patti"
+          }
+        },
+        {
+          "id": "commander",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_p.o.commander",
+            "en": "The army hears who will lead it.",
+            "hi": "सेना सुनती है कि उसका नेतृत्व कौन करेगा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_commander"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_commander"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_p.f.hurt_lords",
+        "en": "You raised a hand against your own lords.",
+        "hi": "तुमने अपने ही स्वामियों पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 500
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_p.f.deserted",
+        "en": "You left your patti. A leader who walks away is not a leader.",
+        "hi": "तुमने अपनी पत्ति छोड़ दी। जो नेता चला जाए, वह नेता नहीं।"
+      },
+      "warn_first": {
+        "key": "m.ch13_the_camp_ditches_p.f.deserted.warn",
+        "en": "Go back to your men.",
+        "hi": "अपने आदमियों के पास लौटो।"
+      },
+      "warn_seconds": 40
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_march",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_march.1",
+            "en": "Ten men, one chariot, one elephant that hates me. We are an army now.",
+            "hi": "दस आदमी, एक रथ, एक हाथी जो मुझसे नफ़रत करता है। अब हम सेना हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_march.2",
+            "en": "A patti. The smallest piece of an army.",
+            "hi": "एक पत्ति। सेना का सबसे छोटा टुकड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_march.3",
+            "en": "Every army is made of smallest pieces.",
+            "hi": "हर सेना सबसे छोटे टुकड़ों से बनती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_orders.1",
+            "en": "This is the field. The Kurus camp on the far side, past the pools. Keshava wants a ditch around our camp, deep, with thorn on the bank, and guards on every crossing.",
+            "hi": "यह है रणभूमि। कुरु दूर की ओर, तालाबों के पार डेरा डाल रहे हैं। केशव चाहते हैं कि हमारे शिविर के चारों ओर खाई हो, गहरी, किनारे पर काँटों के साथ, और हर पार-स्थान पर पहरेदार।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_orders.2",
+            "en": "You have a patti now: one chariot, one elephant, three horse, five foot. You answer for them. If they dig badly, you dig badly.",
+            "hi": "अब तुम्हारे पास एक पत्ति है: एक रथ, एक हाथी, तीन घोड़े, पाँच पैदल। तुम उनके लिए उत्तरदायी हो। यदि वे बुरा खोदें, तो तुमने बुरा खोदा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_orders.3",
+            "en": "Thirteen years ago I carried bows for the princes. Now I have men.",
+            "hi": "तेरह वर्ष पहले मैं राजकुमारों के धनुष ढोता था। अब मेरे पास आदमी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_orders.4",
+            "en": "And soon you will carry them home, some of them. Dig.",
+            "hi": "और जल्द ही तुम उन्हें घर ढोकर ले जाओगे, उनमें से कुछ को। खोदो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dig",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_dig.1",
+            "en": "Captain, the soil is all sand under the grass. The bank keeps sliding.",
+            "hi": "नायक, घास के नीचे सारी मिट्टी रेत है। किनारा फिसलता रहता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_dig.2",
+            "en": "Then wet it from the stream and beat it with the spade backs. Like a potter's floor.",
+            "hi": "तो धारा से इसे गीला करो और फावड़ों की पीठ से पीटो। कुम्हार के फ़र्श की तरह।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_dig.3",
+            "en": "Listen to him. A potter's son is digging the war.",
+            "hi": "इसकी सुनो। एक कुम्हार का बेटा युद्ध खोद रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_water",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_matsya_water_carrier",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_water.1",
+            "en": "We were here first! Matsya fought for the sons of Pandu when nobody else would!",
+            "hi": "हम पहले यहाँ थे! मत्स्य पांडु-पुत्रों के लिए तब लड़ा जब कोई और नहीं लड़ा!"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_water_carrier",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_water.2",
+            "en": "Panchala gave them a wife and an army! Move your jars!",
+            "hi": "पांचाल ने उन्हें पत्नी और सेना दी! अपने घड़े हटाओ!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "turns",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_water.choice.turns",
+            "en": "Upstream for men, downstream for horses and elephants. Matsya fills at the first watch, Panchala at the second.",
+            "hi": "ऊपर की ओर आदमियों के लिए, नीचे की ओर घोड़ों और हाथियों के लिए। मत्स्य पहले पहर भरे, पांचाल दूसरे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_water",
+              "value": "turns"
+            }
+          ]
+        },
+        {
+          "id": "rank",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_water.choice.rank",
+            "en": "Panchala's king is the father-in-law of our king. Panchala first.",
+            "hi": "पांचाल के राजा हमारे राजा के ससुर हैं। पहले पांचाल।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": 1
+            },
+            {
+              "do": "add_standing",
+              "org": "matsya",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_water",
+              "value": "panchala"
+            }
+          ]
+        },
+        {
+          "id": "joke",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_water.choice.joke",
+            "en": "You will both be thirsty in ten days, and you will share then. Share now and save the trouble.",
+            "hi": "दस दिन में तुम दोनों प्यासे होगे, और तब बाँटोगे। अभी बाँट लो और झंझट बचाओ।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_water",
+              "value": "joke"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_uluka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_uluka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.1",
+            "en": "These are the words of Duryodhana, not mine; the envoy only carries them. Thirteen years you lived in the forest and as servants. Now be men, if you can, and come and fight.",
+            "hi": "ये दुर्योधन के शब्द हैं, मेरे नहीं; दूत तो केवल ले जाता है। तेरह वर्ष तुम वन में और सेवक बनकर रहे। अब, यदि हो सके, पुरुष बनो और आकर लड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_uluka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.2",
+            "en": "And to Bhima: you boasted you would drink Duhshasana's blood. The cook of Virata's kitchen is welcome to try.",
+            "hi": "और भीम से: तुमने डींग मारी थी कि दुःशासन का रक्त पियोगे। विराट की रसोई का रसोइया आज़मा सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.3",
+            "en": "Get out, before I forget what an envoy is!",
+            "hi": "निकल जाओ, इससे पहले कि मैं भूल जाऊँ कि दूत क्या होता है!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.4",
+            "en": "Tell your master: the Gandiva has heard him. It will answer on the field, not in words.",
+            "hi": "अपने स्वामी से कहना: गांडीव ने सुन लिया है। वह रणभूमि में उत्तर देगा, शब्दों में नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.5",
+            "en": "And tell your father Shakuni: I have a promise for him too. He will know which.",
+            "hi": "और अपने पिता शकुनि से कहना: मेरे पास उनके लिए भी एक वचन है। वे जानते हैं कौन सा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka.6",
+            "en": "Take him out safely, soldier. An envoy goes home whole.",
+            "hi": "इन्हें सुरक्षित बाहर ले जाओ, सैनिक। दूत पूरा घर जाता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_uluka_you",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_uluka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka_you.1",
+            "en": "I know your face. Hastinapura. You held the door at the game, and now you dig ditches for the losers. What did they pay you?",
+            "hi": "मैं तुम्हारा चेहरा जानता हूँ। हस्तिनापुर। तुमने खेल के दिन द्वार संभाला था, और अब हारने वालों के लिए खाइयाँ खोदते हो। उन्होंने तुम्हें क्या दिया?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka_you.choice.calm",
+            "en": "Nothing your father could weigh. Go home, envoy. Mind the thorns.",
+            "hi": "ऐसा कुछ नहीं जिसे तुम्हारे पिता तौल सकें। घर जाओ, दूत। काँटों से बचना।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_uluka",
+              "value": "calm"
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka_you.choice.silent",
+            "en": "(Point at the gap in the thorns and say nothing.)",
+            "hi": "(काँटों के बीच की खाली जगह की ओर इशारा करो और कुछ मत कहो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_uluka",
+              "value": "silent"
+            }
+          ]
+        },
+        {
+          "id": "threat",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_uluka_you.choice.threat",
+            "en": "Count the ditch on your way out. You will be lying in one soon enough.",
+            "hi": "बाहर जाते हुए खाई गिन लेना। जल्द ही तुम भी किसी खाई में पड़े होगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_uluka",
+              "value": "threat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_counter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_boy.1",
+            "en": "Don't, don't! I only count tents! My father is Somaka the cart-maker, by the potters' lane, you know him!",
+            "hi": "मत, मत! मैं बस तंबू गिनता हूँ! मेरे पिता सोमक गाड़ी-निर्माता हैं, कुम्हारों की गली के पास, आप उन्हें जानते हैं!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_boy.2",
+            "en": "He is younger than we were at the school.",
+            "hi": "यह उससे भी छोटा है जितने हम पाठशाला में थे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "captive",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_boy.choice.captive",
+            "en": "Bind him. He goes to Suketu as a captive, and he will be treated as one.",
+            "hi": "इसे बाँधो। यह बंदी के रूप में सुकेतु के पास जाएगा, और इसके साथ बंदी जैसा ही व्यवहार होगा।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_boy",
+              "value": "captive"
+            }
+          ]
+        },
+        {
+          "id": "send_home",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_boy.choice.send_home",
+            "en": "Go back over the ditch. Tell your father to keep you at the wheels.",
+            "hi": "खाई पार करके वापस जाओ। अपने पिता से कहना कि तुम्हें पहियों पर ही रखें।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dp_boy",
+              "value": "sent_home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_commander",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.1",
+            "en": "Seven armies have come for us. Who should lead them all? Sahadeva said Virata, Nakula said Drupada. Arjuna said Dhrishtadyumna.",
+            "hi": "हमारे लिए सात सेनाएँ आई हैं। उन सबका नेतृत्व कौन करे? सहदेव ने विराट कहा, नकुल ने द्रुपद। अर्जुन ने धृष्टद्युम्न कहा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.2",
+            "en": "Arjuna is right. Dhrishtadyumna was born from the fire for this war. Let him lead.",
+            "hi": "अर्जुन सही हैं। धृष्टद्युम्न इसी युद्ध के लिए अग्नि से जन्मे। उन्हें नेतृत्व करने दो।"
+          }
+        },
+        {
+          "speaker": "npc_dhrishtadyumna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.3",
+            "en": "Then hear me, all of you. From tomorrow, nobody leaves the ditch without my word, and every patti knows its place in the line.",
+            "hi": "तो सब सुनो। कल से कोई मेरी आज्ञा के बिना खाई नहीं छोड़ेगा, और हर पत्ति पंक्ति में अपना स्थान जानेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.4",
+            "en": "(to you) You heard him. Your place is in the line now. Not at a door.",
+            "hi": "(तुमसे) तुमने सुना। अब तुम्हारा स्थान पंक्ति में है। द्वार पर नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.5",
+            "en": "And on the other side of the field? Whose place is there?",
+            "hi": "और रणभूमि के उस पार? वहाँ किसका स्थान है?"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_p.c_commander.6",
+            "en": "The grandsire's. Your teacher's. Everyone you ever bowed to. Sleep, if you can.",
+            "hi": "पितामह का। तुम्हारे गुरु का। हर उस व्यक्ति का जिसे तुमने कभी प्रणाम किया। सो सको तो सो जाओ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "mercy",
+      "text": {
+        "key": "m.ch13_the_camp_ditches_p.medal.mercy",
+        "en": "Send the Somaka boy home.",
+        "hi": "सोमक लड़के को घर भेजो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch13.dp_boy",
+        "equals": "sent_home"
+      }
+    },
+    {
+      "id": "no_threats",
+      "text": {
+        "key": "m.ch13_the_camp_ditches_p.medal.no_threats",
+        "en": "Hear Uluka's message without a threat.",
+        "hi": "बिना धमकी के उलूक का संदेश सुनो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.dp_uluka",
+            "equals": "threat"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 500,
+    "skill_xp": {
+      "bala": 40,
+      "vak": 25,
+      "shakti": 15
+    },
+    "standing": {
+      "pandava": 2,
+      "panchala": 1
+    },
+    "unlocks": [
+      "area:kurukshetra_camp_p",
+      "job:patti_drill_p",
+      "activity:camp_wrestling_p"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "boy_sent_home",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.dp_boy",
+        "equals": "sent_home"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_camp_ditches_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.has_patti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "home_base",
+          "value": "pandava_camp"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.somaka_boy_alive",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_camp_ditches_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.has_patti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "home_base",
+          "value": "pandava_camp"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Pandavas camp at Kurukshetra by the Hiranvati; Krishna has a moat dug around the camp and posts guards. Dhrishtadyumna is made commander of the seven akshauhinis (Sahadeva proposes Virata, Nakula Drupada, Arjuna Dhrishtadyumna, Krishna agrees). Duryodhana sends Uluka, son of Shakuni, with insulting words; the Pandavas answer and he returns. Udyoga Parva 151-163 (Ganguli, from memory, [CHECK] order of proposals); docs/research/story.txt line 48.",
+      "url": "https://sacred-texts.com/hin/m05/m05152.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "A patti is 1 chariot, 1 elephant, 3 horse and 5 foot (Adi Parva 2); doc 02 B6."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Kshema, the Sainik's patti, the water quarrel, the boy counting tents and the Sainik's walk with Uluka are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_pandava_camp = settlement pandava_camp (region kurukshetra); loc_pandava_camp_ditch = the ditch on the east side of the camp facing the field; loc_pandava_council_tent = Yudhishthira's council tent in the middle of the camp; loc_hiranvati = poi hiranvati."
+    }
+  ]
+}

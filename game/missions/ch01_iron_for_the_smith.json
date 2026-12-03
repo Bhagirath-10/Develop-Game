@@ -114,10 +114,10 @@
       "id": "through_market",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "thief_1", "npc": "npc_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "thief_2", "npc": "npc_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "thief_3", "npc": "npc_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
-        { "do": "spawn_npc", "id": "runner", "npc": "npc_iron_runner", "model": "townsman_rough", "location": "loc_market_lane" }
+        { "do": "spawn_npc", "id": "thief_1", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "thief_2", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "thief_3", "npc": "npc_x_iron_thief", "model": "townsman_rough", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "runner", "npc": "npc_x_iron_runner", "model": "townsman_rough", "location": "loc_market_lane" }
       ],
       "objectives": [
         {
@@ -146,12 +146,12 @@
         {
           "id": "beat_thieves", "type": "defeat",
           "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves at the cart.", "hi": "गाड़ी के पास से चोरों को भगाओ।" },
-          "target": "npc_iron_thief", "count": 3
+          "target": "npc_x_iron_thief", "count": 3
         },
         {
           "id": "catch_runner", "type": "defeat",
           "hud": { "key": "m.ch01i.o.runner", "en": "Catch the thief who ran off with a bar.", "hi": "छड़ लेकर भागे चोर को पकड़ो।" },
-          "target": "npc_iron_runner", "count": 1, "time_limit_s": 75
+          "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75
         },
         {
           "id": "get_bar_back", "type": "collect",
@@ -170,8 +170,8 @@
           "when": {
             "type": "any",
             "of": [
-              { "type": "npc_dead", "npc": "npc_iron_thief" },
-              { "type": "npc_dead", "npc": "npc_iron_runner" }
+              { "type": "npc_dead", "npc": "npc_x_iron_thief" },
+              { "type": "npc_dead", "npc": "npc_x_iron_runner" }
             ]
           },
           "reason": { "key": "m.ch01i.f.killed", "en": "You killed a man in the city lanes over a bar of iron.", "hi": "तुमने लोहे की एक छड़ के लिए नगर की गली में एक आदमी को मार डाला।" }
@@ -310,7 +310,7 @@
       "kind": "scripted",
       "interrupt": "drop",
       "lines": [
-        { "speaker": "npc_iron_thief", "mood": "angry", "text": { "key": "d.ch01i.amb.1", "en": "Leave the cart, boys, and keep your teeth.", "hi": "गाड़ी छोड़ दो, लड़को, और अपने दाँत बचा लो।" } },
+        { "speaker": "npc_x_iron_thief", "mood": "angry", "text": { "key": "d.ch01i.amb.1", "en": "Leave the cart, boys, and keep your teeth.", "hi": "गाड़ी छोड़ दो, लड़को, और अपने दाँत बचा लो।" } },
         { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch01i.amb.2", "en": "One has a bar! He is running for the river lane!", "hi": "एक के पास छड़ है! वह नदी वाली गली की ओर भाग रहा है!" } }
       ]
     },

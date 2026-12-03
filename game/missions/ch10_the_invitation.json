@@ -1,0 +1,633 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_invitation",
+  "kind": "story",
+  "title": {"key": "m.ch10_the_invitation.title", "en": "The Invitation", "hi": "निमंत्रण"},
+  "summary": {
+    "key": "m.ch10_the_invitation.summary",
+    "en": "Dhritarashtra's new hall is finished, and the blind king sends Vidura to Indraprastha to invite Yudhishthira to a friendly game of dice. Vidura asks for the Sainik as his rider. Escort the old minister down the king's road, fit a new wheel at the ford before dark, hear Vidura's fears by the night fire, stand by while Yudhishthira gives his answer, then ride ahead to warn Hastinapura that the Pandavas are coming.",
+    "hi": "धृतराष्ट्र की नई सभा बन गई है, और अंधे राजा विदुर को इंद्रप्रस्थ भेजते हैं कि युधिष्ठिर को पासों के एक मित्रता के खेल के लिए बुलाएँ। विदुर अपने घुड़सवार के रूप में सैनिक को माँगते हैं। वृद्ध मंत्री को राजमार्ग पर ले चलो, अँधेरे से पहले घाट पर नया पहिया लगाओ, रात की आग के पास विदुर का भय सुनो, युधिष्ठिर के उत्तर के समय पास खड़े रहो, फिर आगे घोड़ा दौड़ाकर हस्तिनापुर को बताओ कि पांडव आ रहे हैं।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["dice", "vidura", "escort", "riding", "invitation", "hastinapura", "indraprastha", "sainik"],
+  "giver": {"npc": "npc_o_sumukha", "office": "kshattri", "location": "loc_vidura_house", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
+  "availability": {"requires": [{"type": "flag", "flag": "ch09.done", "equals": true}], "hours": {"from": 5, "to": 9}, "repeatable": false, "max_kings_men": 0},
+  "trigger": {"type": "enter_blip", "location": "loc_vidura_house", "radius_m": 3, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_spare_wheel"], "keep_loadout_after": false},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "summons",
+  "stages": [
+    {
+      "id": "summons",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 6},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"},
+        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "steward", "location": "loc_vidura_house"},
+        {"do": "play_cutscene", "conversation": "c_summons"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_summons",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_invitation.o.watch_summons", "en": "Hear Vidura.", "hi": "विदुर की बात सुनो।"},
+          "show_blip": false,
+          "params": {"conversation": "c_summons"}
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_prop", "id": "obj_vidura_chariot", "model": "chariot_two_horse_covered", "location": "loc_royal_stables"},
+        {"do": "spawn_prop", "id": "obj_riding_horse", "model": "horse_riding_bay", "location": "loc_royal_stables"},
+        {"do": "play_dialogue", "conversation": "c_road"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_invitation.ride",
+            "en": "No saddle and no stirrups: grip with the knees. A trot keeps pace with the chariot; a gallop leaves it behind.",
+            "hi": "न काठी, न रकाब: घुटनों से पकड़ो। दुलकी चाल रथ के साथ चलती है; सरपट उसे पीछे छोड़ देती है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mount",
+          "type": "go_to",
+          "hud": {"key": "m.ch10_the_invitation.o.mount", "en": "Take your horse at the royal stables.", "hi": "शाही अस्तबल से अपना घोड़ा लो।"},
+          "location": "loc_royal_stables",
+          "radius_m": 6
+        },
+        {
+          "id": "escort_vidura",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch10_the_invitation.o.escort_vidura",
+            "en": "Ride beside Vidura's chariot down the king's road to the Hindon ford.",
+            "hi": "राजमार्ग पर हिंडन घाट तक विदुर के रथ के साथ घोड़ा चलाओ।"
+          },
+          "target": "obj_vidura_chariot",
+          "location": "loc_hindon_ford",
+          "radius_m": 25,
+          "params": {
+            "road": ["road_hastina_indraprastha"],
+            "mount": "obj_riding_horse",
+            "leash_m": 60,
+            "lost_flag": "ch10.vidura_left_behind",
+            "fast_travel_after_km": 2
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_vidura",
+          "when": {"type": "flag", "flag": "ch10.vidura_left_behind", "equals": true},
+          "reason": {
+            "key": "m.ch10_the_invitation.f.left_vidura",
+            "en": "You rode off and left Vidura alone on the road.",
+            "hi": "तुम घोड़ा दौड़ाकर चले गए और विदुर को रास्ते में अकेला छोड़ दिया।"
+          }
+        }
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 16},
+        {"do": "play_dialogue", "conversation": "c_wheel"},
+        {"do": "start_timer", "timer": "dusk", "seconds": 240},
+        {"do": "start_timer", "timer": "dusk_fast", "seconds": 120}
+      ],
+      "objectives": [
+        {
+          "id": "fit_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch10_the_invitation.o.fit_wheel",
+            "en": "A wheel cracked on the ford stones. Fit the spare wheel before dusk.",
+            "hi": "घाट के पत्थरों पर एक पहिया चटक गया। साँझ से पहले अतिरिक्त पहिया लगाओ।"
+          },
+          "minigame": "wheel_fitting",
+          "target": "obj_vidura_chariot",
+          "time_limit_s": 240,
+          "params": {"uses_item": "item_spare_wheel", "difficulty": 2}
+        }
+      ],
+      "fail": [
+        {
+          "id": "dark",
+          "when": {
+            "type": "all",
+            "of": [{"type": "timer_expired", "timer": "dusk"}, {"type": "not", "of": [{"type": "objective_done", "objective": "fit_wheel"}]}]
+          },
+          "reason": {"key": "m.ch10_the_invitation.f.dark", "en": "Night fell with the chariot stuck in the ford.", "hi": "रथ घाट में फँसा रहा और रात हो गई।"}
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "dusk"}, {"do": "stop_timer", "timer": "dusk_fast"}, {"do": "take_item", "item": "item_spare_wheel"}],
+      "next": "night_fire"
+    },
+    {
+      "id": "night_fire",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_time", "hour": 20}, {"do": "spawn_prop", "id": "camp_fire", "model": "campfire_small", "location": "loc_varanavata"}],
+      "objectives": [
+        {
+          "id": "to_camp",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch10_the_invitation.o.to_camp",
+            "en": "Bring Vidura to the rest house at Varanavata.",
+            "hi": "विदुर को वारणावत के विश्राम-गृह तक ले चलो।"
+          },
+          "target": "obj_vidura_chariot",
+          "location": "loc_varanavata",
+          "radius_m": 30
+        },
+        {
+          "id": "by_the_fire",
+          "type": "choose",
+          "hud": {"key": "m.ch10_the_invitation.o.by_the_fire", "en": "Sit with Vidura at the fire.", "hi": "आग के पास विदुर के साथ बैठो।"},
+          "target": "npc_vidura",
+          "params": {"conversation": "c_fire"}
+        }
+      ],
+      "next": "the_answer"
+    },
+    {
+      "id": "the_answer",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 10},
+        {"do": "spawn_npc", "id": "sudatta", "npc": "npc_o_sudatta", "model": "steward", "location": "loc_indraprastha"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha"}
+      ],
+      "objectives": [
+        {
+          "id": "to_hall",
+          "type": "escort",
+          "hud": {"key": "m.ch10_the_invitation.o.to_hall", "en": "Bring Vidura to the Hall of Maya.", "hi": "विदुर को मय की सभा तक ले चलो।"},
+          "target": "obj_vidura_chariot",
+          "location": "loc_maya_sabha",
+          "radius_m": 20,
+          "params": {"road": ["road_hastina_indraprastha"]}
+        },
+        {
+          "id": "watch_answer",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_invitation.o.watch_answer", "en": "Yudhishthira's answer.", "hi": "युधिष्ठिर का उत्तर।"},
+          "show_blip": false,
+          "params": {"conversation": "c_answer"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_answer"}],
+      "next": "ride_ahead"
+    },
+    {
+      "id": "ride_ahead",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 13},
+        {"do": "play_dialogue", "conversation": "c_ride"},
+        {"do": "start_timer", "timer": "ride", "seconds": 420},
+        {"do": "start_timer", "timer": "ride_fast", "seconds": 300}
+      ],
+      "objectives": [
+        {
+          "id": "gallop",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_invitation.o.gallop",
+            "en": "Ride ahead to Hastinapura and tell Sumukha the Pandavas are coming.",
+            "hi": "आगे घोड़ा दौड़ाकर हस्तिनापुर जाओ और सुमुख को बताओ कि पांडव आ रहे हैं।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 8,
+          "time_limit_s": 420,
+          "params": {"mount": "obj_riding_horse", "road": ["road_hastina_indraprastha"], "fast_travel_after_km": 4, "horse_stamina": true}
+        },
+        {
+          "id": "tell_sumukha",
+          "type": "talk_to",
+          "hud": {"key": "m.ch10_the_invitation.o.tell_sumukha", "en": "Tell Sumukha.", "hi": "सुमुख को बताओ।"},
+          "target": "npc_o_sumukha",
+          "location": "loc_vidura_house",
+          "radius_m": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_slow",
+          "when": {
+            "type": "all",
+            "of": [{"type": "timer_expired", "timer": "ride"}, {"type": "not", "of": [{"type": "objective_done", "objective": "gallop"}]}]
+          },
+          "reason": {
+            "key": "m.ch10_the_invitation.f.too_slow",
+            "en": "The Pandavas' column reached Hastinapura before your warning.",
+            "hi": "तुम्हारी सूचना से पहले पांडवों का दल हस्तिनापुर पहुँच गया।"
+          }
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "ride"}, {"do": "stop_timer", "timer": "ride_fast"}, {"do": "play_cutscene", "conversation": "c_sumukha"}],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_vidura",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_vidura"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_sumukha"},
+          {"type": "npc_hurt_by_player", "npc": "npc_yudhishthira"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_arjuna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_sudatta"}
+        ]
+      },
+      "reason": {
+        "key": "m.ch10_the_invitation.f.hurt_vidura",
+        "en": "You struck someone you were sent to serve.",
+        "hi": "तुमने उस पर हाथ उठाया जिसकी सेवा के लिए तुम्हें भेजा गया था।"
+      }
+    },
+    {
+      "id": "chariot_lost",
+      "when": {"type": "entity_destroyed", "entity": "obj_vidura_chariot"},
+      "reason": {"key": "m.ch10_the_invitation.f.chariot_lost", "en": "Vidura's chariot was wrecked.", "hi": "विदुर का रथ टूट गया।"}
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch10_the_invitation.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_summons",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_invitation.c_summons.1",
+            "en": "The new hall is finished. A thousand pillars, they say, and doors of crystal. The workmen built it faster than any hall in the city's memory.",
+            "hi": "नई सभा बन गई है। कहते हैं हज़ार खंभे, और स्फटिक के द्वार। कारीगरों ने इसे नगर की याद में किसी भी सभा से तेज़ बनाया।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_summons.2",
+            "en": "And my brother has given me the honour of carrying the invitation. A friendly game, he says. Friends and brothers, a little dice, a little feasting.",
+            "hi": "और मेरे भाई ने मुझे निमंत्रण ले जाने का सम्मान दिया है। मित्रता का खेल, वे कहते हैं। मित्र और भाई, थोड़े पासे, थोड़ी दावत।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {"key": "d.ch10_the_invitation.c_summons.3", "en": "You do not want to go, lord.", "hi": "आप जाना नहीं चाहते, स्वामी।"}
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_invitation.c_summons.4",
+            "en": "I told the king that this game would break the family. He answered that what fate has set, no one turns back. So I go.",
+            "hi": "मैंने राजा से कहा था कि यह खेल कुल को तोड़ देगा। उन्होंने उत्तर दिया कि जो भाग्य ने तय किया है, उसे कोई नहीं लौटाता। इसलिए मैं जाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_summons.5",
+            "en": "You know the road and the men at Yudhishthira's gate know you. Ride beside me.",
+            "hi": "तुम रास्ता जानते हो और युधिष्ठिर के द्वार के लोग तुम्हें जानते हैं। मेरे साथ घोड़ा चलाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_road.1",
+            "en": "Do you know the old hymn of the gambler? The dice are dead nuts, it says, and yet they burn the heart like coals.",
+            "hi": "क्या तुम जुआरी का पुराना सूक्त जानते हो? पासे सूखे बीज हैं, वह कहता है, फिर भी वे हृदय को अंगारों की तरह जलाते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_invitation.c_road.2",
+            "en": "I know a man at the dice hall who lost his cattle and then his house.",
+            "hi": "मैं पासों के घर में एक आदमी को जानता हूँ जिसने अपने पशु खोए और फिर अपना घर।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_road.3",
+            "en": "Then you know the hymn. \"My wife pushes me away, my mother hates me, and the dice still call.\"",
+            "hi": "तो तुम सूक्त जानते हो। \"मेरी पत्नी मुझे दूर धकेलती है, मेरी माँ मुझसे घृणा करती है, और पासे फिर भी बुलाते हैं।\""
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_road.4",
+            "en": "Yudhishthira is the most honest man I know. Honest men lose at dice, because they think the game is honest.",
+            "hi": "युधिष्ठिर सबसे सच्चा मनुष्य है जिसे मैं जानता हूँ। सच्चे लोग पासों में हारते हैं, क्योंकि वे समझते हैं कि खेल सच्चा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_x_vidura_driver",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_invitation.c_wheel.1",
+            "en": "The wheel, lord! It split on the stones. We cannot go on.",
+            "hi": "पहिया, स्वामी! पत्थरों पर फट गया। हम आगे नहीं जा सकते।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_wheel.2",
+            "en": "We carry a spare for a reason. Soldier, your hands are younger than ours.",
+            "hi": "हम अतिरिक्त पहिया किसी कारण से रखते हैं। सैनिक, तुम्हारे हाथ हमसे जवान हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire.1",
+            "en": "Tell me, soldier. If you were Yudhishthira, and your old uncle the king sent for you to play, would you come?",
+            "hi": "बताओ, सैनिक। अगर तुम युधिष्ठिर होते, और तुम्हारे वृद्ध चाचा राजा तुम्हें खेलने के लिए बुलाते, तो क्या तुम आते?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "no",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire.no",
+            "en": "No, lord. I would send gifts and a sick-bed excuse.",
+            "hi": "नहीं, स्वामी। मैं उपहार भेजता और बीमारी का बहाना।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch10.sainik_view", "value": "refuse"}],
+          "then": "c_fire_no"
+        },
+        {
+          "id": "yes",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire.yes",
+            "en": "Yes. An elder calls, a king answers. What else is he?",
+            "hi": "हाँ। बड़े बुलाएँ, तो राजा उत्तर देता है। वह और क्या है?"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch10.sainik_view", "value": "go"}],
+          "then": "c_fire_yes"
+        },
+        {
+          "id": "go_not_play",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire.go_not_play",
+            "en": "I would come, eat the feast, and keep my hands in my lap.",
+            "hi": "मैं आता, दावत खाता, और अपने हाथ गोद में रखता।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch10.sainik_view", "value": "go_not_play"}],
+          "then": "c_fire_mid"
+        }
+      ]
+    },
+    {
+      "id": "c_fire_no",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire_no.1",
+            "en": "That is what I would do. But I am not a king who has just been called king of kings. He will feel he cannot refuse anyone.",
+            "hi": "मैं भी यही करता। पर मैं वह राजा नहीं हूँ जिसे अभी-अभी राजाओं का राजा कहा गया है। उसे लगेगा कि वह किसी को मना नहीं कर सकता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire_yes",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire_yes.1",
+            "en": "Yes. That is how he will think. That is how they counted on him to think.",
+            "hi": "हाँ। वह ऐसे ही सोचेगा। उन्होंने इसी पर भरोसा किया है कि वह ऐसे सोचेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire_mid",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_invitation.c_fire_mid.1",
+            "en": "You would make a good minister. A man who comes to the game and does not play has the only safe seat in the hall.",
+            "hi": "तुम अच्छे मंत्री बनते। जो खेल में आए और न खेले, सभा में केवल उसी का आसन सुरक्षित है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_answer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_answer.1",
+            "en": "The king of the Kurus has built a hall, and invites you and your brothers to see it, and to play a friendly game of dice.",
+            "hi": "कुरुओं के राजा ने एक सभा बनवाई है, और तुम्हें और तुम्हारे भाइयों को उसे देखने और पासों का एक मित्रता का खेल खेलने बुलाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_answer.2",
+            "en": "Dice bring quarrels, uncle. You know it and I know it. Who will be playing there?",
+            "hi": "पासे झगड़े लाते हैं, चाचा। आप भी जानते हैं, मैं भी। वहाँ कौन खेलेगा?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_invitation.c_answer.3",
+            "en": "Shakuni of Gandhara, who is a master of the game, and others of the king's sons. I told the king it was wrong. I was sent all the same. Do what you think right.",
+            "hi": "गांधार का शकुनि, जो इस खेल का स्वामी है, और राजा के कुछ और पुत्र। मैंने राजा से कहा कि यह अनुचित है। फिर भी मुझे भेजा गया। जो तुम्हें उचित लगे, वही करो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {"key": "d.ch10_the_invitation.c_answer.4", "en": "Shakuni. Then it is no game.", "hi": "शकुनि। तो यह खेल नहीं है।"}
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_answer.5",
+            "en": "I would not play against such men if I had the choice. But I do not refuse a challenge, and I do not refuse the king, my father's brother. We will come.",
+            "hi": "अगर मेरे पास विकल्प होता तो मैं ऐसे लोगों के विरुद्ध न खेलता। पर मैं चुनौती से मना नहीं करता, और राजा से, अपने पिता के भाई से, मना नहीं करता। हम आएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {"key": "d.ch10_the_invitation.c_answer.6", "en": "Then we all come, and we come together.", "hi": "तो हम सब आएँगे, और साथ आएँगे।"}
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_answer.7",
+            "en": "Soldier. Ride ahead and tell my steward. Hastinapura should be ready to receive them as guests, at least.",
+            "hi": "सैनिक। आगे जाओ और मेरे कारभारी को बताओ। हस्तिनापुर कम से कम उन्हें अतिथि की तरह स्वागत के लिए तैयार रहे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_invitation.c_ride.1",
+            "en": "Back so soon? And going so fast? I do not like the look of you, Kuru boy.",
+            "hi": "इतनी जल्दी लौटे? और इतनी तेज़ जा रहे हो? मुझे तुम्हारा चेहरा अच्छा नहीं लग रहा, कुरु लड़के।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {"key": "d.ch10_the_invitation.c_ride.2", "en": "Nor do I, steward. Open the gate.", "hi": "मुझे भी नहीं, द्वार-प्रमुख। द्वार खोलो।"}
+        }
+      ]
+    },
+    {
+      "id": "c_sumukha",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_the_invitation.c_sumukha.1",
+            "en": "They are coming. All five, with the queen and their mother. Tomorrow, by noon.",
+            "hi": "वे आ रहे हैं। पाँचों, रानी और अपनी माता के साथ। कल, दोपहर तक।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_invitation.c_sumukha.2",
+            "en": "Then my master failed, and did his duty. Both at once. That is the worst kind of day.",
+            "hi": "तो मेरे स्वामी विफल हुए, और उन्होंने अपना कर्तव्य निभाया। दोनों एक साथ। यह सबसे बुरा दिन होता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_invitation.c_sumukha.3",
+            "en": "Go home to your mother tonight, soldier. Tomorrow I want you at the door of the new hall.",
+            "hi": "आज रात अपनी माँ के पास घर जाओ, सैनिक। कल मुझे तुम नई सभा के द्वार पर चाहिए।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "quick_wheel",
+      "text": {"key": "m.ch10_the_invitation.medal.quick_wheel", "en": "Fit the wheel within 2 minutes.", "hi": "2 मिनट के भीतर पहिया लगाओ।"},
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "dusk_fast"}]}
+    },
+    {
+      "id": "fast_rider",
+      "text": {"key": "m.ch10_the_invitation.medal.fast_rider", "en": "Reach Hastinapura within 5 minutes.", "hi": "5 मिनट के भीतर हस्तिनापुर पहुँचो।"},
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ride_fast"}]}
+    }
+  ],
+  "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"ashva": 45, "bala": 15, "vak": 10}, "standing": {"kuru": 1}},
+  "outcomes": [{"id": "done", "actions": [{"do": "set_flag", "flag": "ch10_the_invitation.done", "value": true}]}],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhritarashtra has a new assembly hall built for the game and sends Vidura to invite Yudhishthira. Vidura tells the king the game will bring ruin; the king answers that it is fate. At Indraprastha Vidura says he opposed it; Yudhishthira asks who will play, hears Shakuni named, and accepts because he will not refuse a challenge or the king's summons. Sabha Parva (Ganguli sections 49-58; from memory, to be checked). Dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "The gambler's lament is Rigveda 10.34: the dice are nuts of the vibhidaka tree, they burn like coals, the gambler's wife and mother turn from him. Vidura quoting it on the road is our design.",
+      "url": "https://en.wikisource.org/wiki/The_Rig_Veda/Mandala_10/Hymn_34"
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik as Vidura's rider, the broken wheel, the fire, the question and the ride ahead are our own design. Reused places: loc_vidura_house, loc_royal_stables, loc_hindon_ford, loc_varanavata, loc_indraprastha, loc_maya_sabha. Extra: npc_x_vidura_driver (s_sarathi)."
+    }
+  ]
+}

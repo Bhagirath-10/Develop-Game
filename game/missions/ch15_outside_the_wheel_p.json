@@ -1,0 +1,1131 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_outside_the_wheel_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_outside_the_wheel_p.title",
+    "en": "Outside the Wheel (Pandava side)",
+    "hi": "चक्र के बाहर (पांडव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch15_outside_the_wheel_p.summary",
+    "en": "Day 13. Drona has drawn the wheel array and Arjuna is far away. Abhimanyu, sixteen, breaks in; you run behind Bhima to follow him, and Jayadratha closes the door in your face. All day you hear the fight inside and cannot reach it. At sunset bring the boy home, with the wheel he fought with, and hear his father's vow.",
+    "hi": "तेरहवाँ दिन। द्रोण ने चक्रव्यूह बनाया है और अर्जुन दूर हैं। सोलह वर्ष के अभिमन्यु भीतर घुसते हैं; तुम उनके पीछे जाने के लिए भीम के पीछे दौड़ते हो, और जयद्रथ तुम्हारे सामने द्वार बंद कर देते हैं। दिन भर तुम भीतर की लड़ाई सुनते हो और वहाँ पहुँच नहीं पाते। सूर्यास्त पर बालक को घर लाओ, उस पहिए के साथ जिससे वह लड़ा, और उसके पिता की प्रतिज्ञा सुनो।"
+  },
+  "chapter": 15,
+  "kingdom": "pandava",
+  "tags": [
+    "drona_parva",
+    "day_13",
+    "battle",
+    "chakravyuha",
+    "abhimanyu",
+    "sainik",
+    "pandava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15_the_elephant_screen_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch15_the_elephant_screen_k.done",
+            "equals": true
+          }
+        ]
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 7
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "dawn",
+  "stages": [
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "abhimanyu",
+          "npc": "npc_abhimanyu",
+          "model": "warrior_young_gold",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumitra",
+          "npc": "npc_x_sumitra",
+          "model": "suta",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wheel_array",
+          "model": "chakravyuha_rings",
+          "location": "loc_chakravyuha_mouth"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_bhima",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.to_bhima",
+            "en": "Bring your patti behind Bhima's chariots.",
+            "hi": "अपनी पत्ति को भीम के रथों के पीछे ले चलो।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 25,
+          "params": {
+            "lead_unit": "patti"
+          }
+        },
+        {
+          "id": "the_boy",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.the_boy",
+            "en": "Yudhishthira speaks to Abhimanyu.",
+            "hi": "युधिष्ठिर अभिमन्यु से बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "next": "charge"
+    },
+    {
+      "id": "charge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_charge"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jayadratha",
+          "npc": "npc_jayadratha",
+          "model": "king_warrior",
+          "location": "loc_chakravyuha_mouth"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_sindhu_wall",
+          "npc": "npc_s_padati",
+          "model": "sindhu_shield_wall_x20",
+          "location": "loc_chakravyuha_mouth",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run_in",
+          "type": "race",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.run_in",
+            "en": "Abhimanyu breaks the wheel. Run with Bhima's men for the gap before it closes.",
+            "hi": "अभिमन्यु चक्र तोड़ते हैं। रास्ता बंद होने से पहले भीम के लोगों के साथ दरार की ओर दौड़ो।"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 20,
+          "time_limit_s": 75,
+          "params": {
+            "checkpoints": 4,
+            "on_foot": true
+          }
+        },
+        {
+          "id": "push",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.push",
+            "en": "Push against the Sindhu shields.",
+            "hi": "सिंधु ढालों पर ज़ोर लगाओ।"
+          },
+          "params": {
+            "seconds": 120,
+            "scripted_unbreakable": true
+          }
+        },
+        {
+          "id": "shields",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.shields",
+            "en": "Pull down Sindhu shield-men.",
+            "hi": "सिंधु ढालधारियों को गिराओ।"
+          },
+          "target": "obj_sindhu_wall",
+          "count": 8
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_jayadratha",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_jayadratha"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_p.f.struck_jayadratha",
+            "en": "Arrows from a foot soldier at a king in his chariot: the rules of war forbid it, and the boon would turn it aside anyway.",
+            "hi": "एक पैदल सैनिक के बाण रथ में बैठे राजा पर: युद्ध के नियम इसकी अनुमति नहीं देते।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_held"
+        }
+      ],
+      "next": "outside"
+    },
+    {
+      "id": "outside",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 13
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sindhu_archers",
+          "npc": "npc_s_archer",
+          "model": "sindhu_archers_x8",
+          "location": "loc_chakravyuha_mouth",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold_mouth",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.hold_mouth",
+            "en": "Hold your ground at the mouth while the chariots try again.",
+            "hi": "जब रथ फिर प्रयास करें, दरार के मुख पर डटे रहो।"
+          },
+          "location": "loc_chakravyuha_mouth",
+          "radius_m": 25,
+          "params": {
+            "seconds": 100
+          }
+        },
+        {
+          "id": "pull_wounded",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.pull_wounded",
+            "en": "Drag your wounded back out of the arrow-fall (2).",
+            "hi": "अपने घायलों को बाणों की बौछार से बाहर खींचो (2)।"
+          },
+          "target": "npc_s_padati",
+          "count": 2,
+          "location": "loc_field_middle",
+          "radius_m": 15
+        },
+        {
+          "id": "hear_inside",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.hear_inside",
+            "en": "Listen to the noise inside the wheel.",
+            "hi": "चक्र के भीतर का शोर सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_inside"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_inside"
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bearers",
+          "npc": "npc_s_stretcher",
+          "model": "stretcher_pair",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jeerer",
+          "npc": "npc_x_kaurava_jeerer",
+          "model": "soldier",
+          "location": "loc_chakravyuha_inner"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_abhimanyu_wheel",
+          "model": "broken_chariot_wheel_gold",
+          "location": "loc_chakravyuha_inner"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_jeer"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.find",
+            "en": "Sunset. The fighting stops. Go into the wheel with the bearers.",
+            "hi": "सूर्यास्त। युद्ध रुकता है। वाहकों के साथ चक्र के भीतर जाओ।"
+          },
+          "location": "loc_chakravyuha_inner",
+          "radius_m": 15
+        },
+        {
+          "id": "wheel",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.wheel",
+            "en": "Lift the broken chariot wheel he fought with.",
+            "hi": "वह टूटा रथ-पहिया उठाओ जिससे वह लड़ा था।"
+          },
+          "target": "obj_abhimanyu_wheel",
+          "count": 1
+        },
+        {
+          "id": "jeer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.jeer",
+            "en": "A Kaurava soldier calls out.",
+            "hi": "एक कौरव सैनिक पुकारता है।"
+          },
+          "params": {
+            "conversation": "c_jeer"
+          }
+        },
+        {
+          "id": "carry_home",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.carry_home",
+            "en": "Walk beside the bearers back to the Pandava camp.",
+            "hi": "वाहकों के साथ पांडव शिविर तक चलो।"
+          },
+          "target": "npc_s_stretcher",
+          "location": "loc_pandava_camp",
+          "radius_m": 20,
+          "params": {
+            "walk_only": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bearers_hurt",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_stretcher"
+          },
+          "reason": {
+            "key": "m.ch15_outside_the_wheel_p.f.bearers_hurt",
+            "en": "The bearers were hurt while you looked away.",
+            "hi": "जब तुमने नज़र फेरी, वाहक घायल हो गए।"
+          }
+        }
+      ],
+      "next": "vow"
+    },
+    {
+      "id": "vow",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira_tent",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_torch_ring",
+          "model": "torch_ring_tent",
+          "location": "loc_pandava_council_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_tent",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.guard_tent",
+            "en": "Stand guard at Yudhishthira's tent when Arjuna returns.",
+            "hi": "जब अर्जुन लौटें, युधिष्ठिर के तंबू पर पहरा दो।"
+          },
+          "location": "loc_pandava_council_tent",
+          "radius_m": 8,
+          "params": {
+            "seconds": 30
+          }
+        },
+        {
+          "id": "hear_vow",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_outside_the_wheel_p.o.hear_vow",
+            "en": "Arjuna's vow.",
+            "hi": "अर्जुन की प्रतिज्ञा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vow"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vow"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_abhimanyu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_sumitra"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch15_outside_the_wheel_p.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_abhimanyu"
+      },
+      "reason": {
+        "key": "m.ch15_outside_the_wheel_p.f.hurt_boy",
+        "en": "The player never strikes Abhimanyu. That is not your part in this story.",
+        "hi": "अभिमन्यु पर प्रहार नहीं। इस कथा में यह तुम्हारा भाग नहीं।"
+      }
+    },
+    {
+      "id": "bad_war",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "fair_war_broken",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch15_outside_the_wheel_p.f.bad_war",
+        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
+        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 400
+      },
+      "reason": {
+        "key": "m.ch15_outside_the_wheel_p.f.deserted",
+        "en": "You left your patti on the field.",
+        "hi": "तुमने अपनी पत्ति को रणभूमि में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch15_outside_the_wheel_p.f.deserted.warn",
+        "en": "Go back to your men.",
+        "hi": "अपने आदमियों के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_outside_the_wheel_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.1",
+            "en": "Arjuna is drawn away again, and the teacher has made the wheel. Only Arjuna, Krishna and Pradyumna know how to break it. And you, child.",
+            "hi": "अर्जुन फिर दूर खींच लिए गए हैं, और आचार्य ने चक्र बना लिया है। केवल अर्जुन, कृष्ण और प्रद्युम्न इसे तोड़ना जानते हैं। और तुम, वत्स।"
+          }
+        },
+        {
+          "speaker": "npc_abhimanyu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.2",
+            "en": "I know how to go in, uncle. My father taught me that. How to come out, he never had time to finish.",
+            "hi": "मैं भीतर जाना जानता हूँ, तात। पिता ने मुझे वह सिखाया था। बाहर आना वे कभी पूरा सिखा नहीं पाए।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.3",
+            "en": "You open the door. We come in behind you, all of us. You will not be alone for one breath.",
+            "hi": "तुम द्वार खोलो। हम सब तुम्हारे पीछे भीतर आएँगे। तुम एक साँस के लिए भी अकेले नहीं रहोगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_sumitra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.4",
+            "en": "My lord, you are sixteen. The teacher has fought for sixty years. Think once more.",
+            "hi": "स्वामी, आप सोलह वर्ष के हैं। आचार्य साठ वर्षों से लड़ रहे हैं। एक बार और सोचिए।"
+          }
+        },
+        {
+          "speaker": "npc_abhimanyu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.5",
+            "en": "Then the teacher is tired, Sumitra. Drive.",
+            "hi": "तो आचार्य थक गए हैं, सुमित्र। चलाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_dawn.6",
+            "en": "Patti! We are behind Bhima. Where the boy goes in, we go in. Nobody stops before the wheel.",
+            "hi": "पत्ति! हम भीम के पीछे हैं। जहाँ से लड़का भीतर जाए, वहीं से हम जाएँगे। चक्र के आगे कोई नहीं रुकेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_charge",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_charge.1",
+            "en": "He is through! He went through them like a needle through cloth!",
+            "hi": "वह भीतर पहुँच गया! वह उनमें से ऐसे निकला जैसे कपड़े में सुई!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_charge.2",
+            "en": "Run! Before the gap closes!",
+            "hi": "दौड़ो! रास्ता बंद होने से पहले!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_charge.3",
+            "en": "Who is that at the mouth... the Sindhu king. Jayadratha.",
+            "hi": "मुख पर वह कौन है... सिंधु राजा। जयद्रथ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_held",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_held.1",
+            "en": "O king, Jayadratha stood at the breach, and one by one he turned them back: Bhima, Satyaki, Dhrishtadyumna, the twins, Yudhishthira himself.",
+            "hi": "हे राजन, जयद्रथ उस दरार पर खड़े रहे, और एक-एक करके उन्होंने सबको लौटा दिया: भीम, सात्यकि, धृष्टद्युम्न, दोनों जुड़वाँ, स्वयं युधिष्ठिर भी।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_held.2",
+            "en": "In the forest, shamed, he had prayed for one thing: to hold back the sons of Pandu for a single day, all but Arjuna. This was that day.",
+            "hi": "वन में, अपमानित होकर, उन्होंने एक ही वरदान माँगा था: एक दिन के लिए पांडु के पुत्रों को रोक सकें, अर्जुन को छोड़कर। यह वही दिन था।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_held.3",
+            "en": "We are outside. He is inside. Alone.",
+            "hi": "हम बाहर हैं। वह भीतर है। अकेला।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_inside",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.1",
+            "en": "Inside the wheel the boy fought like his father. Duryodhana's own son Lakshmana fell before him, and the Kaurava king wept and cried for the boy's death.",
+            "hi": "चक्र के भीतर वह बालक अपने पिता की तरह लड़ा। दुर्योधन का अपना पुत्र लक्ष्मण उसके आगे गिरा, और कौरव राजा रोए और बालक की मृत्यु की पुकार की।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.2",
+            "en": "Then the great ones came at him together. His bow was cut from behind. His horses fell, and Sumitra with them.",
+            "hi": "तब महारथी एक साथ उस पर टूट पड़े। पीछे से उसका धनुष काटा गया। उसके घोड़े गिरे, और सुमित्र उनके साथ।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.3",
+            "en": "He fought with a sword, and when the sword broke he lifted a wheel of his chariot and fought with that.",
+            "hi": "वह तलवार से लड़ा, और जब तलवार टूटी तो उसने अपने रथ का एक पहिया उठाया और उससे लड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.4",
+            "en": "He fell at last as he was rising from the ground. O king, they say the field went quiet, as if it were ashamed.",
+            "hi": "अंत में वह तब गिरा जब वह धरती से उठ रहा था। हे राजन, कहते हैं रणभूमि चुप हो गई, मानो लज्जित हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.5",
+            "en": "Listen. The noise inside has stopped.",
+            "hi": "सुनो। भीतर का शोर रुक गया है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_inside.6",
+            "en": "(He lowers his spear. He does not say anything.)",
+            "hi": "(वह अपना भाला नीचे करता है। कुछ नहीं कहता।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_jeer",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_jeerer",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_jeer.1",
+            "en": "Come for the little lion, have you? Your wheel-breaker. Tell his father to come himself next time.",
+            "hi": "छोटे सिंह को लेने आए हो? तुम्हारा चक्र-भेदक। उसके पिता से कहना अगली बार स्वयं आएँ।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_jeer.choice.silent",
+            "en": "(Say nothing. Keep walking beside the bearers.)",
+            "hi": "(कुछ मत कहो। वाहकों के साथ चलते रहो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ow_jeer",
+              "value": "silent"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_jeer.choice.words",
+            "en": "He fought six of your best at sixteen. Tell that to your sons.",
+            "hi": "सोलह वर्ष में उसने तुम्हारे छह सर्वश्रेष्ठों से युद्ध किया। यह अपने पुत्रों को बताना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ow_jeer",
+              "value": "words"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "strike",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_jeer.choice.strike",
+            "en": "(Drop the stretcher pole and go for him. The sun has set.)",
+            "hi": "(डोली का डंडा छोड़कर उस पर टूट पड़ो। सूर्य अस्त हो चुका है।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ow_jeer",
+              "value": "struck"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_vow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.1",
+            "en": "Who held the door? Who stood at the breach while my son was inside alone?",
+            "hi": "दरवाज़ा किसने रोका? जब मेरा पुत्र भीतर अकेला था तब दरार पर कौन खड़ा था?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.2",
+            "en": "Jayadratha of Sindhu. We could not pass him. Not one of us.",
+            "hi": "सिंधु के जयद्रथ। हम उन्हें पार नहीं कर सके। हममें से एक भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.3",
+            "en": "Then hear me, all of you. If Jayadratha is alive when the sun sets tomorrow, I will enter the fire.",
+            "hi": "तो सब सुनो। यदि कल सूर्यास्त के समय जयद्रथ जीवित रहा, तो मैं अग्नि में प्रवेश करूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.4",
+            "en": "(Krishna blows the conch Panchajanya. Arjuna answers with Devadatta. Across the field the Kaurava camp falls silent.)",
+            "hi": "(कृष्ण पांचजन्य शंख बजाते हैं। अर्जुन देवदत्त से उत्तर देते हैं। मैदान के उस पार कौरव शिविर चुप हो जाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.5",
+            "en": "(quietly, to the Sainik) Put the wheel by the tent. His mother will want to see it, or she will never want to see it. Let her choose.",
+            "hi": "(धीरे से, सैनिक से) पहिया तंबू के पास रख दो। उनकी माता इसे देखना चाहेंगी, या कभी नहीं देखना चाहेंगी। उन्हें चुनने दो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_outside_the_wheel_p.c_vow.6",
+            "en": "Tomorrow we follow Arjuna to the Sindhu king.",
+            "hi": "कल हम अर्जुन के पीछे सिंधु राजा तक जाएँगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "bearers",
+      "text": {
+        "key": "m.ch15_outside_the_wheel_p.medal.bearers",
+        "en": "The boy's body reaches his people with no one hurt and no word answered with a blow.",
+        "hi": "बालक का शरीर बिना किसी को चोट पहुँचे और बिना किसी शब्द का उत्तर प्रहार से दिए उसके लोगों तक पहुँचे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.ow_jeer",
+            "equals": "struck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wounded",
+      "text": {
+        "key": "m.ch15_outside_the_wheel_p.medal.wounded",
+        "en": "Save every wounded man you are asked to carry.",
+        "hi": "जिस भी घायल को ढोने को कहा जाए उसे बचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "wounded_lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "shields",
+      "text": {
+        "key": "m.ch15_outside_the_wheel_p.medal.shields",
+        "en": "Pull down twelve Sindhu shield-men at the door.",
+        "hi": "द्वार पर बारह सिंधु ढालधारियों को गिराओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "shields_down",
+        "value": 12
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 700,
+    "skill_xp": {
+      "shakti": 35,
+      "bala": 30,
+      "vak": 10
+    },
+    "standing": {
+      "pandava": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "kept_peace",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.ow_jeer",
+            "equals": "silent"
+          },
+          {
+            "type": "flag",
+            "flag": "ch15.ow_jeer",
+            "equals": "words"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_outside_the_wheel_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.wheel_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.has_abhimanyu_wheel",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.arjuna.knows_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_outside_the_wheel_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.wheel_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.has_abhimanyu_wheel",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_abhimanyu_wheel"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 13: the Samshaptakas again draw Arjuna away; Drona forms the chakravyuha (wheel array). Yudhishthira asks Abhimanyu, son of Arjuna and Subhadra, to break it; Abhimanyu knows how to enter but not how to come out; the Pandavas promise to follow. His charioteer Sumitra warns him. Jayadratha, by a boon won after his disgrace in the forest, holds back all the Pandavas except Arjuna at the breach. Inside, Abhimanyu kills many, among them Lakshmana son of Duryodhana; several great warriors attack him together (Drona, Kripa, Karna, Ashvatthama, Kritavarma and Brihadbala are named), his bow is cut from behind, his horses and driver are killed; he fights with sword, then a chariot wheel, then a mace, and is killed by the son of Duhshasana. Arjuna returns and vows to kill Jayadratha before sunset the next day or enter the fire. Drona Parva 33-73 (Ganguli, from memory, [CHECK] names and order).",
+      "url": "https://sacred-texts.com/hin/m07/m07048.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 51: D13 Chakravyuha; Abhimanyu enters alone, Jayadratha blocks the rescue, Abhimanyu is killed; player role: soldier shut outside the breach."
+    },
+    {
+      "kind": "fact",
+      "note": "Fighting stops at sunset (except the night of day 14); rules of fair war (Bhishma Parva 1). docs/research/story.txt line 77."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Bhadra, Kshema, the Sainik's patti, the jeering soldier, the runner, the broken wheel kept by the Sainik and all the Sainik's tasks are our invention. Sumitra is the charioteer named in the epic (spawned as a one-mission extra npc_x_sumitra because he has no roster id). The death of Abhimanyu is never shown in close-up: only Sanjaya's words and the distant sound (doc 03 Part 8: violence shown, never gloated over). The player cannot strike Abhimanyu."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_chakravyuha_mouth = the door of the wheel array on day 13, in the middle of the field just east of poi kshetra_view; loc_chakravyuha_inner = the inner ring of the array, a little further east; loc_field_middle = the middle of the field near poi kshetra_view; loc_pandava_council_tent = Yudhishthira's council tent in settlement pandava_camp; loc_pandava_camp = settlement pandava_camp. All in region kurukshetra."
+    }
+  ]
+}

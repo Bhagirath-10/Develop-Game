@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/locations.schema.json",
+  "title": "RATHAYUGA mission places (loc_ ids)",
+  "description": "Every loc_<id> used by game/missions maps to a settlement or a poi of game/world/regions.json plus an offset in metres [east, north] from that place's pos_km (doc 07 decision 5). The engine's LocationDb (doc 14) reads this file. Checked by tests/test_locations.py.",
+  "type": "object",
+  "required": ["version", "locations"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "about": { "type": "string" },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/location" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["en"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "hi": { "type": "string", "minLength": 1 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["id", "name", "at", "offset_m", "kind", "chapters"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^loc_[a-z0-9_]+$" },
+        "name": { "$ref": "#/$defs/text" },
+        "at": {
+          "description": "The anchor: exactly one settlement id or poi id of regions.json.",
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "settlement": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "poi": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          }
+        },
+        "offset_m": {
+          "description": "[east, north] in metres from the anchor's pos_km. Height comes from the terrain.",
+          "type": "array",
+          "prefixItems": [{ "type": "number" }, { "type": "number" }],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": false
+        },
+        "kind": {
+          "description": "ford = any river crossing (ford or ferry landing); other = a whole settlement or a place that fits no other kind.",
+          "enum": ["palace", "gate", "camp", "field", "house", "shop", "forest", "river", "ford", "temple_grove", "hall", "arena", "stable", "road", "other"]
+        },
+        "chapters": {
+          "description": "[first, last] chapter in which a mission uses the place; null when no mission uses it yet.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "array",
+              "prefixItems": [
+                { "type": "integer", "minimum": 1, "maximum": 18 },
+                { "type": "integer", "minimum": 1, "maximum": 18 }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          ]
+        },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

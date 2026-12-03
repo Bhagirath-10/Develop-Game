@@ -20,7 +20,7 @@ budgets), doc 10 C17 (items in Unity), doc 11 C11/C18 (save file, input), doc 12
 |---|---|
 | **[GTA]** | how GTA V, RDR2 or GTA VI does it (from a source; "search extract" = only the search engine's summary could be read) |
 | **[EPIC]** | a fact of the epic or the period (few here; this is a technical document) |
-| **[ARCH]** | a technical fact: checked in **our own repository files**, or in the documentation of Unity, GameCI, GitHub, Google or Apple |
+| **[TECH]** | a technical fact: checked in **our own repository files**, or in the documentation of Unity, GameCI, GitHub, Google or Apple. (It was [ARCH] here before doc 15; the other documents use [ARCH] for archaeology.) |
 | **[GUESS]** | an estimate. It must be measured on real devices or real builds |
 | **[DESIGN]** | our decision. It can change |
 
@@ -45,7 +45,7 @@ Words used often:
 
 | topic | decision [DESIGN] |
 |---|---|
-| Engine version | **Unity 6.3 LTS** (`6000.3.x`), supported until December 2027 [ARCH]. Exact patch pinned in `ProjectVersion.txt` |
+| Engine version | **Unity 6.3 LTS** (`6000.3.x`), supported until December 2027 [TECH]. Exact patch pinned in `ProjectVersion.txt` |
 | Render pipeline | **URP**, **Forward+** path; **GPU Resident Drawer** on PC and Vulkan/Metal phones |
 | Project place | `unity/` folder in this repository; all C# under `unity/Assets/Rathayuga/Code/` in 3 asmdefs |
 | Data | `game/**/*.json` stays the **only source**; an editor step copies it in. Nothing is typed twice |
@@ -59,7 +59,7 @@ Words used often:
 | Addressables | one group per region (26) + far realms + `Core`; one bundle per tile; labels `region:`, `tile:`, `chapter:` |
 | Missions | C# runner exactly as doc 02 B14: database, trigger manager (1 Hz), state machine, condition and action registries |
 | Save | doc 11 C11.5 file; the runner writes the `checkpoint` slot on checkpoint stages; positions saved in **world km**, never Unity units |
-| Phones | 30 fps; use about **65 %** of the 33.3 ms frame (≈ 22 ms) so the phone stays cool [ARCH: Unity guidance] |
+| Phones | 30 fps; use about **65 %** of the 33.3 ms frame (≈ 22 ms) so the phone stays cool [TECH: Unity guidance] |
 | Quality tiers | 5 tiers: Phone Low / Phone Mid (target) / Phone High / PC Mid / PC High |
 | CI build | GameCI `unity-builder` and `unity-test-runner` in a new `unity.yml`; **needs 3 licence secrets**, which conflicts with doc 07 decision 3 ("no secret") — **owner must decide** |
 | First playable | about **220 agent-hours** in 4 lanes, about **3 weeks** of calendar time [GUESS]; step list in Part C |
@@ -102,7 +102,7 @@ Words used often:
   [GamingBolt](https://gamingbolt.com/red-dead-redemption-2-pc-tech-analysis-comparison-with-ps4-pro-and-more/amp),
   DF summary reposted on [NeoGAF](https://www.neogaf.com/threads/red-dead-redemption-2-all-settings-explained-by-df.1510327/); search extracts)
 - **Lesson [DESIGN]:** our forests have up to **3,500 trees per km²** (`BIOMES` in
-  `pipeline/tile_build.py` [ARCH]). Trees get their own instanced renderer with three distances per
+  `pipeline/tile_build.py` [TECH]). Trees get their own instanced renderer with three distances per
   tier (B7). Grass is a separate, cheaper layer that phones can switch off.
 
 ## A4. Streaming speed is limited by the storage (GTA V on Xbox 360)
@@ -155,9 +155,9 @@ Words used often:
 
 | item | choice | why |
 |---|---|---|
-| Editor | **Unity 6.3 LTS** (`6000.3.x`) | the newest LTS; Unity 6.0 LTS support ends in October 2026 [ARCH] |
-| Pipeline | URP, **Forward+** | many small lights (lamps, fires) without extra passes; needed for the GPU Resident Drawer [ARCH] |
-| Graphics APIs | Windows: DX12 then Vulkan; Android: **Vulkan only**; iOS: Metal | the GPU Resident Drawer needs compute shaders and does **not** work on OpenGL ES [ARCH] |
+| Editor | **Unity 6.3 LTS** (`6000.3.x`) | the newest LTS; Unity 6.0 LTS support ends in October 2026 [TECH] |
+| Pipeline | URP, **Forward+** | many small lights (lamps, fires) without extra passes; needed for the GPU Resident Drawer [TECH] |
+| Graphics APIs | Windows: DX12 then Vulkan; Android: **Vulkan only**; iOS: Metal | the GPU Resident Drawer needs compute shaders and does **not** work on OpenGL ES [TECH] |
 | Scripting | IL2CPP on all players, .NET Standard 2.1 | needed for iOS; faster on Android |
 | Serialization | Force Text, visible meta files | scenes and prefabs stay readable YAML for agents (doc 01 4.3) |
 | Packages | URP, Addressables, Input System, AI Navigation, Animation Rigging, Cinemachine 3, Splines, Localization, Newtonsoft JSON, glTFast, Burst, Collections, Mathematics, Adaptive Performance, Test Framework | each is named in docs 09–12 or below; versions are the ones that ship with 6000.3 and are locked in `packages-lock.json` |
@@ -211,8 +211,8 @@ Rules:
 1. **One source.** `game/` JSON is copied into `Data/Generated/` as TextAssets by the menu
    *Rathayuga → Import data* (and by CI). Hand edits there are lost on the next import.
 2. **No big binaries in git.** Tiles, characters, trees and animation clips come from **GitHub
-   Releases** (each file under 2 GiB, no traffic limit [ARCH, doc 06 1.8]). We do **not** use Git
-   LFS: the free plan gives 10 GiB download per month, and every CI clone counts [ARCH, doc 06 1.8].
+   Releases** (each file under 2 GiB, no traffic limit [TECH, doc 06 1.8]). We do **not** use Git
+   LFS: the free plan gives 10 GiB download per month, and every CI clone counts [TECH, doc 06 1.8].
 3. **Hand-made art** (kit textures, UI icons) is small, CC0 or our own, and may go in git if each file is
    under 1 MB; bigger files go to a Release pack too.
 4. **Code boundaries:** Runtime never references Editor; Missions talk to World and Characters only
@@ -225,8 +225,8 @@ Three coordinate systems meet. One table fixes them:
 
 | system | units and axes | used by |
 |---|---|---|
-| **World** | `x_km` east, `y_km` north from the south-west corner; height `z_m` | `regions.json`, `locations.json`, the save file (`position.x_km`, `y_km`, `z_m`) [ARCH] |
-| **Tile-local** | metres from the tile's south-west corner: `pos[0]` east, `pos[1]` north; `rot` in radians, counter-clockwise seen from above (Blender, Z up) | `_placements.json` [ARCH: `tile_build.py`] |
+| **World** | `x_km` east, `y_km` north from the south-west corner; height `z_m` | `regions.json`, `locations.json`, the save file (`position.x_km`, `y_km`, `z_m`) [TECH] |
+| **Tile-local** | metres from the tile's south-west corner: `pos[0]` east, `pos[1]` north; `rot` in radians, counter-clockwise seen from above (Blender, Z up) | `_placements.json` [TECH: `tile_build.py`] |
 | **Unity** | metres; **X east, Z north, Y up**; relative to the current origin `O` (whole km) | everything at run time |
 
 Formulas:
@@ -238,25 +238,25 @@ yaw_deg (Unity, about +Y) = -rot * 57.29578    (Blender turns counter-clockwise,
 ```
 
 - **Start:** `O = (8, 8)` km, so `unity.x = (x_km − 8) × 1000`, exactly the rule in `regions.json`
-  `map.origin.unity` [ARCH]. The heartland centre is Unity (0, 0).
+  `map.origin.unity` [TECH]. The heartland centre is Unity (0, 0).
 - **Shift rule:** when the player is more than **2,000 m** from `O` on X or Z, `O` moves to the
   whole kilometre under the player. Everything at the root of the scene moves by the same whole-km
   amount. At 2 km from the origin a 32-bit float still has steps of about 0.25 mm, so nothing shakes
-  [ARCH: float32 spacing at 2,048 is 2,048 × 2⁻²³ ≈ 0.00024 m].
+  [TECH: float32 spacing at 2,048 is 2,048 × 2⁻²³ ≈ 0.00024 m].
 - **One shift costs one frame.** Budget: ≤ 5 ms on Phone Mid [GUESS]. It runs: move root
   transforms → `Physics.SyncTransforms()` → move world-space particles → re-add each tile's NavMesh
-  data at its new place → send `OriginShifted(delta)` on the event bus. At gallop speed (56 km/h,
+  data at its new place → send `OriginShifted(delta)` on the event bus. At sprint speed (56-60 km/h,
   doc 09 C2) a shift happens about every 2 minutes.
 - **`WorldPos` type:** a struct of two `double` km values + `float` height. Missions, saves and
   locations only ever store `WorldPos`; only `FloatingOrigin.ToUnity()` / `FromUnity()` convert.
-- **Turn check [ARCH, to verify in step B4]:** placements have no "forward" convention written down.
+- **Turn check [TECH, to verify in step B4]:** placements have no "forward" convention written down.
   The importer test places the two gates of `t_08_09` and checks that each gate opening lines up with
   the road pieces of the static mesh. If they are 90° or 180° off, one constant `KitYawOffsetDeg` per
   kit is set; no other code changes.
 
 ## B4. How pipeline outputs come in
 
-### B4.1 What the tile builder makes today [ARCH, read from `pipeline/tile_build.py` and its outputs]
+### B4.1 What the tile builder makes today [TECH, read from `pipeline/tile_build.py` and its outputs]
 
 | file | content (checked on `t_08_09`, `t_09_09`) | problem for the engine |
 |---|---|---|
@@ -267,9 +267,9 @@ yaw_deg (Unity, about +Y) = -rot * 57.29578    (Blender turns counter-clockwise,
 Two more facts:
 
 - `regions.json` `map.heightmap` says **1,025 samples per tile (513 on phones)**, but the builder makes
-  **101** (10 m) [ARCH]. 10 m is enough for the first playable; finer ground needs a pipeline change.
+  **101** (10 m) [TECH]. 10 m is enough for the first playable; finer ground needs a pipeline change.
 - The **school of arms** POI (8.7, 9.3 km) lies inside the city radius, and **four 55 × 55 m town
-  blocks** are built on it (`t_08_09` boxes around local (700, 300)) [ARCH]. The set piece for
+  blocks** are built on it (`t_08_09` boxes around local (700, 300)) [TECH]. The set piece for
   `ch01_school_of_arms` needs that ground cleared.
 
 ### B4.2 Pipeline changes needed (requests to the pipeline owner) [DESIGN]
@@ -288,10 +288,10 @@ Two more facts:
 For each tile folder in `Imported/Tiles/<id>/`:
 
 1. **Terrain:** read the `POSITION` data of `_terrain.glb` **ourselves** (it is a plain 101 × 101 grid:
-   glTF x = east, glTF −z = north [ARCH: bounds x 0…1000, z −1000…0]) into a `float[101,101]` height
+   glTF x = east, glTF −z = north [TECH: bounds x 0…1000, z −1000…0]) into a `float[101,101]` height
    grid. Build the Unity mesh from that grid with UVs, plus a 51 × 51 copy for far use. Reading the
    heights directly avoids any doubt about how a glTF importer turns axes (UnityGLTF flips X
-   [ARCH]; glTFast's rule must be checked).
+   [TECH]; glTFast's rule must be checked).
 2. **Edge check:** compare the grid border with `edges` in the placements (must be equal to 0.001 m).
    Fail the import if not. This is the same check `world_stitch.py` does.
 3. **Static mesh:** import `_static.glb` with glTFast; **remap materials by name** to our URP
@@ -308,7 +308,7 @@ For each tile folder in `Imported/Tiles/<id>/`:
 
 ### B4.4 Characters (`CharacterPostprocessor`, editor) [DESIGN]
 
-Today `char_build.py` exports one `.glb` per character [ARCH]. Checked on `bhima.glb`: **5.3 MB,
+Today `char_build.py` exports one `.glb` per character [TECH]. Checked on `bhima.glb`: **5.3 MB,
 205,476 triangles, one skin with 930 joints** (the whole Rigify control rig), **no textures** (procedural
 Blender materials), **no LODs**. That is far over doc 01 2.6 (phone hero LOD0 20,000–30,000 triangles,
 about 60–70 bones).
@@ -344,7 +344,7 @@ world.yml / characters.yml (doc 06)          nightly "pack" job                 
   (`chars_ch01.zip`), `trees.zip`, `anims_core.zip`.
 - **Pinning:** `content.lock.json` names the Release tag and the sha256 of every pack. A build is
   repeatable; changing content is a one-line pull request.
-- **Why Releases:** artifacts expire (our world workflow keeps them 14 days [ARCH: `world.yml`]), and
+- **Why Releases:** artifacts expire (our world workflow keeps them 14 days [TECH: `world.yml`]), and
   the full tile set (1–3 GB, doc 04 C5) is too big for a git branch.
 
 ## B6. World streaming [DESIGN]
@@ -363,9 +363,11 @@ world.yml / characters.yml (doc 06)          nightly "pack" job                 
 
 ### B6.2 Time to load
 
-The fastest the player moves is a gallop sprint of **56 km/h = 15.6 m/s** (doc 09 C2); a chariot on a
-road is 40 km/h. With a 3 × 3 ring, a new row of tiles starts loading when the player enters a tile,
-and the player needs to cross **1 km** before reaching it: **64 s** at sprint, **90 s** by chariot.
+The fastest the player moves is a gallop sprint on the Gandhara racer: 54 km/h + 12% = **60.5 km/h =
+16.8 m/s** (doc 09 C2-C3; the Sindhu reference horse sprints at 56 km/h); a chariot on a road is
+40 km/h. With a 3 × 3 ring, a new row of tiles starts loading when the player enters a tile, and the
+player needs to cross **1 km** before reaching it: **60 s** at the fastest sprint (64 s on a Sindhu
+horse), **90 s** by chariot. (Fixed by the systems review, doc 15: the text said 56 km/h was the top.)
 
 | rule | value |
 |---|---|
@@ -431,20 +433,20 @@ Distances per tier (where each level ends):
 | phase | how | draw calls per city tile [GUESS] |
 |---|---|---|
 | **1 (first playable)** | `_static.glb` merged by material (P1): the town looks exactly like the Blender pictures | 20–40 |
-| **2** | kit prefabs (wall piece, gate, hut, round hut, tent, house kinds) placed from placements; the **GPU Resident Drawer** batches the same meshes automatically [ARCH: needs Forward+, SRP Batcher, compute; not GLES] | 30–60, with LODs and doors |
+| **2** | kit prefabs (wall piece, gate, hut, round hut, tent, house kinds) placed from placements; the **GPU Resident Drawer** batches the same meshes automatically [TECH: needs Forward+, SRP Batcher, compute; not GLES] | 30–60, with LODs and doors |
 
 Phase 2 is needed for doors, interiors (doc 04 A4), damage and chapter states (burned Khandava), so
 the kit list is designed now: `kit_wall_brick`, `kit_wall_timber`, `kit_gate`, `kit_house_{poor,mid,rich}_{a..d}`,
 `kit_hut`, `kit_round_hut`, `kit_tent`, `kit_palace_*`, `kit_stall`, `kit_well`, `kit_shrine`.
 
 **Phone warning:** the GPU Resident Drawer saves CPU time but adds a little GPU work, more so on
-low-end phones [ARCH]. Phone Low therefore keeps it **off** and uses plain SRP-Batcher drawing.
+low-end phones [TECH]. Phone Low therefore keeps it **off** and uses plain SRP-Batcher drawing.
 
 ## B8. Addressables per region [DESIGN]
 
 | group | contents | packing | delivered |
 |---|---|---|---|
-| `Core` | boot, UI, the 3 heroes, shared materials and kits, tree library, animation clips, all mission JSON (1.5 MB today [ARCH]), localisation tables | together by label | in the app (base) |
+| `Core` | boot, UI, the 3 heroes, shared materials and kits, tree library, animation clips, all mission JSON (1.5 MB today [TECH]), localisation tables | together by label | in the app (base) |
 | `Region_hastinapura` … one per region (26) | the region's tile prefabs, region-only kits and set pieces, region NPC prefabs | **one bundle per tile** + one shared bundle per region | Android: asset packs; PC: on disk |
 | `Far_magadha`, `Far_anarta`, `Far_gandhara` | far-realm tiles | one bundle per tile | on demand |
 | `FarWorld` | far-world chunks and landmark proxies | together | in the app |
@@ -454,15 +456,15 @@ low-end phones [ARCH]. Phone Low therefore keeps it **off** and uses plain SRP-B
 - **Labels:** `region:hastinapura`, `tile`, `chapter:1` … `chapter:18`, `missions`. The game pre-loads
   `chapter:N` + 1 in the background after a chapter starts (doc 04 B9 says which areas open when).
 - **Scenes vs prefabs:** tiles are **prefabs**, not scenes. Addressable scenes always get their own
-  bundle and scene loading has frame spikes [ARCH: Addressables manual]; prefabs can be built in time
+  bundle and scene loading has frame spikes [TECH: Addressables manual]; prefabs can be built in time
   slices.
 - **Sizes [GUESS]:** 304 tiles × about 6 MB ≈ 1.8 GB, characters about 0.4 GB (phone), animations
   0.3 GB, voice and music 1–2 GB → **3–4 GB** for the whole phone game.
 - **Android:** Google Play allows a **200 MB** base module (compressed) and up to **4 GB** of
-  fast-follow and on-demand asset packs [ARCH]. Plan: base = `Core` + `FarWorld`; install-time pack =
+  fast-follow and on-demand asset packs [TECH]. Plan: base = `Core` + `FarWorld`; install-time pack =
   ring 1 (Hastinapura, hunting forest, Nishada forest; chapters 1–2); fast-follow = ring 2; on-demand =
   ring 3 and far realms.
-- **iOS:** downloads over mobile data above **200 MB** ask the user (the user can change it) [ARCH, 2019
+- **iOS:** downloads over mobile data above **200 MB** ask the user (the user can change it) [TECH, 2019
   report]. Plan: the same split with Apple's on-demand resources or our own download screen — open
   question 4.
 - **PC:** everything on disk; no download at run time.
@@ -471,7 +473,7 @@ low-end phones [ARCH]. Phone Low therefore keeps it **off** and uses plain SRP-B
 
 ### B9.1 What it must cover
 
-Counted over the 48 files in `game/missions/` [ARCH]:
+Counted over the 48 files in `game/missions/` [TECH]:
 
 | kind | how many different | all values |
 |---|---|---|
@@ -544,14 +546,14 @@ else the `model` archetype (`guru`, `prince`, `guard`) with a random look. Locat
 
 - Phones choose a tier at first start from a short benchmark (3 s) and the device's RAM; the player
   can change it. **Adaptive Performance** reports heat, and the game lowers render scale first, then
-  grass, then crowd, before the phone slows itself [ARCH: Adaptive Performance reports thermal state].
+  grass, then crowd, before the phone slows itself [TECH: Adaptive Performance reports thermal state].
 - **Lighting:** one real-time sun from the game clock; sky light; no baked lightmaps (the world is
   too big and streams). SSAO and screen-space shadows on PC only.
 
 ### B11.2 Frame budget on Phone Mid (30 fps)
 
 Unity's guidance: use about **65 %** of the frame so the phone can cool — **22 ms** of the 33.3 ms
-[ARCH].
+[TECH].
 
 | CPU slice | ms |
 |---|---|
@@ -562,7 +564,8 @@ Unity's guidance: use about **65 %** of the frame so the phone can cool — **22
 | gameplay: missions, combat, mounts | 2.0 |
 | streaming (B6.2) | 2.0 |
 | UI and audio | 1.5 |
-| spare | 1.5 |
+| weather (doc 13 B10 says ≤ 0.8 on phones; added by doc 15) | 0.8 |
+| spare | 0.7 |
 | **total** | **22.0** |
 
 ### B11.3 Scene budgets [GUESS, to measure in step D2]
@@ -584,16 +587,16 @@ elephants), and battle caps as in doc 08 C12.7 (120 / 32 fighters).
 
 ## B12. Building the Unity project on GitHub Actions
 
-### B12.1 Licence: the open question [ARCH + DESIGN]
+### B12.1 Licence: the open question [TECH + DESIGN]
 
-GameCI's documentation says [ARCH]:
+GameCI's documentation says [TECH]:
 
 | licence | GitHub secrets |
 |---|---|
 | **Personal** (free) | `UNITY_LICENSE` (the whole `.ulf` file made by Unity Hub → Licenses → Add → "Get a free personal license"), `UNITY_EMAIL`, `UNITY_PASSWORD` |
 | **Pro / Plus** | `UNITY_SERIAL`, `UNITY_EMAIL`, `UNITY_PASSWORD`; return the seat in Unity Hub before the first CI run |
 
-More facts [ARCH]: Unity no longer supports *manual* activation of Personal licences (Unity forum,
+More facts [TECH]: Unity no longer supports *manual* activation of Personal licences (Unity forum,
 Unity manual); the `.ulf` file is made by signing in to Unity Hub on a real computer. Personal is free
 while revenue and funding stay under USD 200,000 in 12 months (doc 01 4.2).
 
@@ -621,13 +624,13 @@ jobs:
 
 | rule | value | basis |
 |---|---|---|
-| actions | `game-ci/unity-test-runner`, `game-ci/unity-builder` (v4 or newer) | [ARCH: GameCI docs] |
-| Unity version | `unityVersion: auto` reads `ProjectSettings/ProjectVersion.txt` | [ARCH] |
-| Library cache | `actions/cache` on `unity/Library`, key = platform + hash of `Assets/**`, `Packages/**`, `ProjectSettings/**`; GameCI says this can speed builds by more than 50 % | [ARCH] |
+| actions | `game-ci/unity-test-runner`, `game-ci/unity-builder` (v4 or newer) | [TECH: GameCI docs] |
+| Unity version | `unityVersion: auto` reads `ProjectSettings/ProjectVersion.txt` | [TECH] |
+| Library cache | `actions/cache` on `unity/Library`, key = platform + hash of `Assets/**`, `Packages/**`, `ProjectSettings/**`; GameCI says this can speed builds by more than 50 % | [TECH] |
 | cache size | the repository has **10 GB** of cache for all workflows (doc 06 1.8); one Library is 2–5 GB [GUESS] → cache **Windows and Android only** | [DESIGN] |
-| disk | runners have 14 GB; GameCI's own example frees disk space before Android builds (`jlumbroso/free-disk-space`) | [ARCH] |
-| Android | `androidExportType: androidAppBundle`; keystore as 4 more secrets later (Play upload), a debug key until then | [ARCH: GameCI inputs] |
-| shared memory | Unity 6.6+ needs 1 GiB shared memory in Docker (GameCI sets it); 6.3 does not | [ARCH] |
+| disk | runners have 14 GB; GameCI's own example frees disk space before Android builds (`jlumbroso/free-disk-space`) | [TECH] |
+| Android | `androidExportType: androidAppBundle`; keystore as 4 more secrets later (Play upload), a debug key until then | [TECH: GameCI inputs] |
+| shared memory | Unity 6.6+ needs 1 GiB shared memory in Docker (GameCI sets it); 6.3 does not | [TECH] |
 | share of the 20 runners | `max-parallel: 3` (doc 06 Part 5 shares the 20 runners between farms) | [DESIGN] |
 | results | Windows zip and Android AAB as artifacts (7 days); the weekly release of doc 06 4.7 attaches them | [DESIGN] |
 | time | first build 60–90 min; with a warm cache 20–40 min (doc 06 Part 11 says 30–90) | [GUESS] |
@@ -640,7 +643,7 @@ jobs:
 | `TileImportTests` | edit | grid edges equal `edges`; gate turn check (B3); tree count equals placements |
 | `MissionDbTests` | edit | all 48 missions load; every action, objective, condition and trigger type has a handler (lists of B9.1) |
 | `SaveRoundTripTests` | edit | `example_save.json` → load → save → same canonical body and checksum |
-| `StreamingTests` | play | walk a bot in a straight line at 15.6 m/s across 4 tiles: no frame without ground under the player; tile ready ≤ 30 s |
+| `StreamingTests` | play | walk a bot in a straight line at 16.8 m/s (the fastest sprint) across 4 tiles: no frame without ground under the player; tile ready ≤ 30 s |
 | `Ch01Tests` | play | a bot plays `ch01_school_of_arms` with scripted inputs to PASSED, both choices |
 
 ---
@@ -655,7 +658,7 @@ Done means all of these are true:
 
 1. CI makes a **Windows build** and an **Android build** of `Dev_FirstPlayable` (if the licence secrets
    exist; otherwise local builds by the owner).
-2. The game starts at dawn (06:00) with `prologue.done = true` (the mission needs that flag [ARCH]) near
+2. The game starts at dawn (06:00) with `prologue.done = true` (the mission needs that flag [TECH]) near
    the school of arms (8.68, 9.28 km).
 3. The Sainik walks, runs, sprints and carries; the camera follows. He can walk anywhere on the two
    tiles (2 km × 1 km): the city streets, the walls and gates, the palace (outside), the ghat and the
@@ -672,7 +675,7 @@ Done means all of these are true:
 
 Not in the milestone: combat, mounts, other heroes, interiors, the market, the king's men, voice.
 
-## C2. What is missing today [ARCH]
+## C2. What is missing today [TECH]
 
 | needed by ch01 | state today |
 |---|---|
@@ -781,9 +784,9 @@ Order of the first week: A1, A3, A4, A7, B1, B2 start on day 1 — they need not
    Drawer on those phones.
 6. **Kaurava retainer.** `npc_kaurava_retainer` is used in three chapter-1 missions (`ch01_school_of_arms`,
    `ch01_raising_the_arena`, `ch01_teacher_in_the_river`) and `tests/test_game_data.py` fails on it today
-   [ARCH]. Because he comes back (and turns hostile in an outcome), we propose a **roster entry**, not an
+   [TECH]. Because he comes back (and turns hostile in an outcome), we propose a **roster entry**, not an
    `npc_x_` extra. Who adds it?
-7. **Unity version moves.** Unity 6.7 LTS is "coming soon" [ARCH]. Do we stay on 6.3 LTS until the first
+7. **Unity version moves.** Unity 6.7 LTS is "coming soon" [TECH]. Do we stay on 6.3 LTS until the first
    public build (support to December 2027)?
 8. **Who owns `locations.json`?** It blocks C1/C2 of the milestone; the data team (task 6) or lane A?
 

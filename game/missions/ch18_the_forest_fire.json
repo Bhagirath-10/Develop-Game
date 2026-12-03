@@ -1,0 +1,1159 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_forest_fire",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_forest_fire.title",
+    "en": "The Forest Fire",
+    "hi": "वन की आग"
+  },
+  "summary": {
+    "key": "m.ch18_the_forest_fire.summary",
+    "en": "Fifteen years after the war, the blind king leaves the city for the forest, with Gandhari, Kunti, Vidura and Sanjaya, and Vasanti, grey now, goes with them. Walk them out through a weeping Hastinapura, keep their hermitage, follow Vidura when he walks into the trees for the last time, and two years later, when fire comes through the forest at Gangadvara and the old people choose to stay, carry Kunti's last words and lead Sanjaya out alive.",
+    "hi": "युद्ध के पंद्रह वर्ष बाद, अंधे राजा गांधारी, कुंती, विदुर और संजय के साथ नगर छोड़कर वन जाते हैं, और वसंती, अब सफ़ेद बालों वाली, उनके साथ जाती है। उन्हें रोते हस्तिनापुर से बाहर ले चलो, उनका आश्रम संभालो, विदुर के पीछे चलो जब वे अंतिम बार वृक्षों में चले जाते हैं, और दो वर्ष बाद, जब गंगाद्वार पर वन में आग आती है और वृद्ध रुकना चुनते हैं, कुंती के अंतिम शब्द ले जाओ और संजय को जीवित बाहर निकालो।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": [
+    "ashramavasika_parva",
+    "vasanti",
+    "court",
+    "escort",
+    "fire",
+    "farewell"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_son_at_manipura.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_water_pot",
+      "item_bag_cloth",
+      "item_staff"
+    ],
+    "keep_loadout_after": false
+  },
+  "start_stage": "leaving",
+  "stages": [
+    {
+      "id": "leaving",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_ascetic",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "blind_king_ascetic",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_ascetic",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother_ascetic",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta_minister_old",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_older",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "citizens",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x40",
+          "location": "loc_hastina_royal_road"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.hear",
+            "en": "Vidura tells you.",
+            "hi": "विदुर तुम्हें बताते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vidura"
+          }
+        },
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.lead",
+            "en": "Lead the blind king and queen out through the city. Gandhari holds the king's shoulder; Kunti holds Gandhari's.",
+            "hi": "अंधे राजा और रानी को नगर से बाहर ले चलो। गांधारी राजा का कंधा पकड़ती हैं; कुंती गांधारी का।"
+          },
+          "target": "npc_dhritarashtra",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 15,
+          "params": {
+            "walk_only": true,
+            "chain": [
+              "npc_gandhari",
+              "npc_kunti"
+            ]
+          }
+        },
+        {
+          "id": "crowd",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.crowd",
+            "en": "The citizens block the road weeping. Let them say goodbye, then make a way (3).",
+            "hi": "नागरिक रोते हुए रास्ता रोकते हैं। उन्हें विदा कहने दो, फिर रास्ता बनाओ (3)।"
+          },
+          "target": "npc_a_townsman",
+          "count": 3,
+          "params": {
+            "skill": "vak",
+            "gentle": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kunti_bhima"
+        }
+      ],
+      "next": "hermitage"
+    },
+    {
+      "id": "hermitage",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_hermitage_pots",
+          "model": "water_pots_x3",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_forest_food",
+          "model": "forest_fruit_x8",
+          "location": "loc_gangadvara_forest"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra2",
+          "npc": "npc_dhritarashtra",
+          "model": "blind_king_ascetic",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari2",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_ascetic",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti2",
+          "npc": "npc_kunti",
+          "model": "queen_mother_ascetic",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya2",
+          "npc": "npc_sanjaya",
+          "model": "suta_minister_old",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hermitage"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.water",
+            "en": "Fetch water from the Ganga for the morning rites (3).",
+            "hi": "प्रातः संस्कारों के लिए गंगा से जल लाओ (3)।"
+          },
+          "target": "obj_hermitage_pots",
+          "count": 3,
+          "params": {
+            "item": "item_water_pot"
+          }
+        },
+        {
+          "id": "roots",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.roots",
+            "en": "Gather fruit and roots in the forest (8).",
+            "hi": "वन में फल और कंद इकट्ठा करो (8)।"
+          },
+          "target": "obj_forest_food",
+          "count": 8,
+          "location": "loc_gangadvara_forest",
+          "radius_m": 200
+        },
+        {
+          "id": "fire",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.fire",
+            "en": "Keep the sacred fire through the night.",
+            "hi": "रात भर पवित्र अग्नि जलाए रखो।"
+          },
+          "params": {
+            "seconds": 45,
+            "tend_fire": true,
+            "time_skip_to": 6
+          }
+        }
+      ],
+      "next": "vidura_walks"
+    },
+    {
+      "id": "vidura_walks",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura2",
+          "npc": "npc_vidura",
+          "model": "minister_ascetic_thin",
+          "location": "loc_elders_hermitage"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_older",
+          "location": "loc_vidura_tree"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.follow",
+            "en": "Vidura, thin as a stick, walks into the trees. Follow him. Do not call out.",
+            "hi": "लकड़ी जैसे दुबले विदुर वृक्षों में चले जाते हैं। उनके पीछे चलो। पुकारो मत।"
+          },
+          "target": "npc_vidura",
+          "params": {
+            "min_distance_m": 15,
+            "max_distance_m": 80,
+            "silent": true
+          }
+        },
+        {
+          "id": "the_tree",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.the_tree",
+            "en": "He stops by a tree.",
+            "hi": "वे एक वृक्ष के पास रुकते हैं।"
+          },
+          "location": "loc_vidura_tree",
+          "radius_m": 10
+        },
+        {
+          "id": "last",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.last",
+            "en": "Yudhishthira comes.",
+            "hi": "युधिष्ठिर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vidura_end"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "called_out",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "vidura_disturbed",
+            "value": 1
+          },
+          "reason": {
+            "key": "m.ch18_the_forest_fire.f.called_out",
+            "en": "You called out, and he walked away from you deeper into the forest. You never found him.",
+            "hi": "तुमने पुकारा, और वे तुमसे दूर वन में और गहरे चले गए। तुम उन्हें कभी नहीं पा सकीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura_end"
+        }
+      ],
+      "next": "the_fire"
+    },
+    {
+      "id": "the_fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_fire_line",
+          "model": "forest_fire_front",
+          "location": "loc_gangadvara_forest"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_stay"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "smoke",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.smoke",
+            "en": "Two years later. Smoke in the forest. Run back to the hermitage.",
+            "hi": "दो वर्ष बाद। वन में धुआँ। आश्रम की ओर दौड़ो।"
+          },
+          "location": "loc_elders_hermitage",
+          "radius_m": 10,
+          "time_limit_s": 60,
+          "params": {
+            "on_foot": true
+          }
+        },
+        {
+          "id": "stay",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.stay",
+            "en": "The old ones will not leave.",
+            "hi": "वृद्ध नहीं जाएँगे।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_stay"
+          }
+        },
+        {
+          "id": "message",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.message",
+            "en": "Remember Kunti's words for her sons, exactly.",
+            "hi": "कुंती के पुत्रों के लिए उनके शब्द ठीक-ठीक याद रखो।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "words": [
+              "tell_them_i_was_not_afraid",
+              "tell_yudhishthira_to_be_kind_to_the_suta_people",
+              "tell_bhima_to_eat_less_and_laugh_more",
+              "tell_them_karna_too"
+            ],
+            "skill": "vak"
+          }
+        }
+      ],
+      "next": "escape"
+    },
+    {
+      "id": "escape",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "cow",
+          "npc": "npc_cow",
+          "model": "hermitage_cow",
+          "location": "loc_elders_hermitage"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.lead",
+            "en": "Lead Sanjaya through the burning forest to the river.",
+            "hi": "संजय को जलते वन से नदी तक ले चलो।"
+          },
+          "target": "npc_sanjaya",
+          "location": "loc_gangadvara_ghat",
+          "radius_m": 20,
+          "params": {
+            "fire_spread": true,
+            "smoke_breath": true
+          }
+        },
+        {
+          "id": "cow",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.cow",
+            "en": "The hermitage cow is tied. Cut her loose and drive her ahead.",
+            "hi": "आश्रम की गाय बँधी है। उसे खोलो और आगे हाँको।"
+          },
+          "target": "npc_cow",
+          "location": "loc_gangadvara_ghat",
+          "radius_m": 30,
+          "optional": true
+        },
+        {
+          "id": "river",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.river",
+            "en": "Stand in the river until the fire has passed.",
+            "hi": "जब तक आग न गुज़र जाए, नदी में खड़ी रहो।"
+          },
+          "params": {
+            "seconds": 60,
+            "in_water": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_sanjaya",
+          "when": {
+            "type": "distance_greater",
+            "entity": "sanjaya2",
+            "meters": 40
+          },
+          "reason": {
+            "key": "m.ch18_the_forest_fire.f.lost_sanjaya",
+            "en": "You lost the old suta in the smoke.",
+            "hi": "तुमने वृद्ध सूत को धुएँ में खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch18_the_forest_fire.f.lost_sanjaya.warn",
+            "en": "Go back for Sanjaya!",
+            "hi": "संजय के लिए लौटो!"
+          },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "farewell"
+    },
+    {
+      "id": "farewell",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira2",
+          "npc": "npc_yudhishthira",
+          "model": "king_older",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima2",
+          "npc": "npc_bhima",
+          "model": "prince_older",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "part",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.part",
+            "en": "Sanjaya goes north.",
+            "hi": "संजय उत्तर की ओर जाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sanjaya"
+          }
+        },
+        {
+          "id": "home",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.home",
+            "en": "Go back to Hastinapura.",
+            "hi": "हस्तिनापुर लौटो।"
+          },
+          "location": "loc_raja_nivesana",
+          "radius_m": 15,
+          "params": {
+            "time_skip": true
+          }
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_forest_fire.o.tell",
+            "en": "Give Kunti's words to her sons.",
+            "hi": "कुंती के शब्द उनके पुत्रों को दो।"
+          },
+          "params": {
+            "conversation": "c_tell"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_elders",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_forest_fire.f.hurt_elders",
+        "en": "You struck one of the elders.",
+        "hi": "तुमने वृद्धों में से किसी पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "hurt_citizen",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_a_townsman"
+      },
+      "reason": {
+        "key": "m.ch18_the_forest_fire.f.hurt_citizen",
+        "en": "You struck a weeping citizen.",
+        "hi": "तुमने एक रोते नागरिक पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_forest_fire.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.1",
+            "en": "Vasanti. For forty years you have listened at doors for me. Today I ask something else.",
+            "hi": "वसंती। चालीस वर्ष तक तुमने मेरे लिए द्वारों पर सुना है। आज मैं कुछ और माँगता हूँ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.2",
+            "en": "Ask, lord.",
+            "hi": "माँगिए, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.3",
+            "en": "My brother goes to the forest to end his life as an ascetic. Gandhari goes with him. Kunti will not let them go alone. I go too. Sanjaya will not stay without his king.",
+            "hi": "मेरे भाई तपस्वी के रूप में जीवन समाप्त करने वन जाते हैं। गांधारी उनके साथ जाती हैं। कुंती उन्हें अकेले नहीं जाने देंगी। मैं भी जाता हूँ। संजय अपने राजा के बिना नहीं रहेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.4",
+            "en": "Five old people in a forest. We need someone with young eyes. Younger than ours, at least.",
+            "hi": "वन में पाँच वृद्ध। हमें युवा आँखों वाला कोई चाहिए। कम से कम हमसे युवा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.5",
+            "en": "My eyes are fifty years old, lord.",
+            "hi": "मेरी आँखें पचास वर्ष की हैं, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura.6",
+            "en": "Then they are the youngest we have.",
+            "hi": "तो वे हमारे पास सबसे युवा हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kunti_bhima",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_kunti_bhima.1",
+            "en": "Mother, stay. You lived in the forest for us all those years. Now live in the palace we won.",
+            "hi": "माता, रुक जाइए। आप इतने वर्ष हमारे लिए वन में रहीं। अब उस महल में रहिए जो हमने जीता।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_kunti_bhima.2",
+            "en": "I asked you to fight so that you would have your own, not so that I would have a palace. Now let me serve the ones who have nothing.",
+            "hi": "मैंने तुमसे लड़ने को कहा था ताकि तुम्हें तुम्हारा मिले, इसलिए नहीं कि मुझे महल मिले। अब मुझे उनकी सेवा करने दो जिनके पास कुछ नहीं।"
+          }
+        }
+      ],
+      "max_distance_m": 15
+    },
+    {
+      "id": "c_hermitage",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_hermitage.1",
+            "en": "Vasanti, is that you at the water? Your step is slower than it was.",
+            "hi": "वसंती, क्या वह तुम हो पानी पर? तुम्हारे कदम पहले से धीमे हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_hermitage.2",
+            "en": "Everyone's is, my queen.",
+            "hi": "सबके हैं, महारानी।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_hermitage.3",
+            "en": "Leave the roots, sister will scold me for eating them raw again.",
+            "hi": "कंद रहने दो, बहन फिर मुझे कच्चे खाने के लिए डाँटेंगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura_end.1",
+            "en": "Uncle! It is Yudhishthira. Speak to me.",
+            "hi": "चाचा! मैं युधिष्ठिर हूँ। मुझसे बोलिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura_end.2",
+            "en": "Vidura did not speak. He leaned against the tree and looked at Yudhishthira for a long time, and the tellers say his life went into his nephew, as a river goes into the sea.",
+            "hi": "विदुर नहीं बोले। वे वृक्ष से टिके रहे और बहुत देर तक युधिष्ठिर को देखते रहे, और कथाकार कहते हैं कि उनके प्राण उनके भतीजे में समा गए, जैसे नदी सागर में।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura_end.3",
+            "en": "He is gone. He was always the wisest of us.",
+            "hi": "वे चले गए। वे सदा हम सब में सबसे ज्ञानी थे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_vidura_end.4",
+            "en": "(to herself) He never once raised his voice to me. Not in forty years.",
+            "hi": "(मन में) उन्होंने चालीस वर्षों में एक बार भी मुझ पर आवाज़ नहीं उठाई।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stay",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.1",
+            "en": "King! The fire is on three sides. We must go to the river, now!",
+            "hi": "राजन्! आग तीन ओर है। हमें अभी नदी की ओर जाना होगा!"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.2",
+            "en": "Sanjaya, go. Save yourself. We have walked far enough. We will sit here facing the east, and let the fire come.",
+            "hi": "संजय, जाओ। स्वयं को बचाओ। हम काफ़ी चल चुके। हम यहाँ पूर्व की ओर मुँह करके बैठेंगे, और आग को आने देंगे।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.3",
+            "en": "Vasanti, take him. You are both too young to die in a forest.",
+            "hi": "वसंती, उन्हें ले जाओ। तुम दोनों वन में मरने के लिए बहुत युवा हो।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.4",
+            "en": "Vasanti. Listen. Say this to my sons, exactly as I say it.",
+            "hi": "वसंती। सुनो। मेरे पुत्रों से यह कहना, ठीक जैसा मैं कहती हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.5",
+            "en": "Tell them I was not afraid. Tell Yudhishthira to be kind to the suta people. Tell Bhima to eat less and laugh more. And tell them Karna too. Tell them I said his name.",
+            "hi": "उनसे कहना मैं डरी नहीं थी। युधिष्ठिर से कहना सूत लोगों के प्रति दयालु रहे। भीम से कहना कम खाए और अधिक हँसे। और कर्ण से भी कहना। कहना कि मैंने उसका नाम लिया।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_stay.6",
+            "en": "I will say it exactly, lady.",
+            "hi": "मैं ठीक वैसा ही कहूँगी, देवी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sanjaya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_sanjaya.1",
+            "en": "I told the king everything I saw for eighteen days, Vasanti. I cannot tell this. I will go north, to the mountains, and say nothing ever again.",
+            "hi": "अठारह दिनों तक मैंने राजा को सब कुछ बताया जो मैंने देखा, वसंती। यह मैं नहीं बता सकता। मैं उत्तर की ओर, पहाड़ों पर जाऊँगा, और फिर कभी कुछ नहीं कहूँगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_sanjaya.2",
+            "en": "Then I will tell it, Sanjaya. Somebody has to carry the last word home.",
+            "hi": "तो मैं बताऊँगी, संजय। किसी को अंतिम शब्द घर ले जाना होगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_tell",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_tell.1",
+            "en": "Vasanti. The sage Narada has told us how they died. Did our mother say anything at the end?",
+            "hi": "वसंती। ऋषि नारद ने हमें बताया कि वे कैसे मरे। क्या हमारी माता ने अंत में कुछ कहा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "exact",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_tell.choice.exact",
+            "en": "Say it exactly as she said it, all four things.",
+            "hi": "ठीक वैसा ही कहो जैसा उन्होंने कहा, चारों बातें।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.kunti_words",
+              "value": "exact"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            }
+          ],
+          "then": "c_exact"
+        },
+        {
+          "id": "soft",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_tell.choice.soft",
+            "en": "Leave out Karna. They have grieved enough.",
+            "hi": "कर्ण को छोड़ दो। वे बहुत शोक कर चुके।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.kunti_words",
+              "value": "softened"
+            }
+          ],
+          "then": "c_soft"
+        }
+      ]
+    },
+    {
+      "id": "c_exact",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_exact.1",
+            "en": "She said: tell them I was not afraid. Tell Yudhishthira to be kind to the suta people. Tell Bhima to eat less and laugh more. And tell them Karna too. Tell them I said his name.",
+            "hi": "उन्होंने कहा: उनसे कहना मैं डरी नहीं थी। युधिष्ठिर से कहना सूत लोगों के प्रति दयालु रहे। भीम से कहना कम खाए और अधिक हँसे। और कर्ण से भी कहना। कहना कि मैंने उसका नाम लिया।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_exact.2",
+            "en": "(laughing and weeping) Eat less. Even now.",
+            "hi": "(हँसते और रोते हुए) कम खाओ। अब भी।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_exact.3",
+            "en": "She said his name. Good. Good.",
+            "hi": "उन्होंने उसका नाम लिया। अच्छा। अच्छा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_soft",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_soft.1",
+            "en": "Not afraid. Kind to the sutas. Laugh more. That is her. Thank you.",
+            "hi": "डरी नहीं। सूतों के प्रति दयालु। अधिक हँसो। यही हैं वे। धन्यवाद।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_forest_fire.c_after.1",
+            "en": "(to herself) Forty years a watcher. And the last thing I carried was not a secret.",
+            "hi": "(मन में) चालीस वर्ष एक गुप्तचर। और जो अंतिम चीज़ मैं लाई वह कोई रहस्य नहीं था।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "exact",
+      "text": {
+        "key": "m.ch18_the_forest_fire.medal.exact",
+        "en": "Remember Kunti's words without a single mistake.",
+        "hi": "कुंती के शब्द बिना एक भी भूल के याद रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "verse_mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "cow",
+      "text": {
+        "key": "m.ch18_the_forest_fire.medal.cow",
+        "en": "Bring the hermitage cow out of the fire too.",
+        "hi": "आश्रम की गाय को भी आग से निकालो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "cow"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 900,
+    "skill_xp": {
+      "vak": 40,
+      "gudha": 15,
+      "bala": 25,
+      "mriga": 10
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_forest_fire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.elders_dead",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_vasanti.service_ended",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ashramavasika Parva (Ganguli): fifteen years after the war Dhritarashtra retires to the forest with Gandhari; Kunti goes with them despite her sons' pleas; Vidura and Sanjaya go too; the citizens weep; the Pandavas visit; Vidura, wasted by austerity, dies leaning on a tree and his life enters Yudhishthira; later a forest fire comes near Gangadvara, Dhritarashtra tells Sanjaya to save himself, and the three old people sit in yoga and die in the fire; Sanjaya goes to the Himalaya; Narada tells Yudhishthira. docs/research/story.txt line 19.",
+      "url": "https://sacred-texts.com/hin/m15/index.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti going with them, her tasks, and Kunti's four sentences are our invention; Kunti's last words are not in the epic, and the game never presents them as epic fact. The deaths in the fire are not shown: the camera leaves before the fire reaches them (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_vidura_house, loc_hastinapura_palace_gate, loc_hastina_royal_road, loc_hastinapura_west_gate, loc_raja_nivesana (poi raja_nivesana) in settlement hastinapura; loc_elders_hermitage = the elders' hermitage beside settlement gangadvara_ashrama (region gangadvara); loc_gangadvara_forest = the forest around it; loc_vidura_tree = a lone sal tree 400 m inside that forest; loc_gangadvara_ghat = the Ganga bank at poi gangadvara_tirtha."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

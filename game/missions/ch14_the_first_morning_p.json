@@ -1,0 +1,1282 @@
+{
+  "schema_version": "1.0",
+  "id": "ch14_the_first_morning_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch14_the_first_morning_p.title",
+    "en": "The First Morning (With the Sons of Pandu)",
+    "hi": "पहली सुबह (पांडु-पुत्रों के साथ)"
+  },
+  "summary": {
+    "key": "m.ch14_the_first_morning_p.summary",
+    "en": "Day 1 of the war. Eat in the dark, hear the rules of fair war, take your place in the Vajra, and wait while Arjuna's chariot stands still between the armies. Hold your men while Yudhishthira walks unarmed to the enemy to ask for blessings, then go forward with your prong, and bring the fallen prince of Matsya out of the dust.",
+    "hi": "युद्ध का पहला दिन। अँधेरे में खाओ, धर्मयुद्ध के नियम सुनो, वज्र में अपना स्थान लो, और प्रतीक्षा करो जब अर्जुन का रथ सेनाओं के बीच स्थिर खड़ा रहता है। जब युधिष्ठिर निहत्थे शत्रु से आशीर्वाद माँगने जाएँ, अपने आदमियों को रोके रखो, फिर अपनी नोक के साथ आगे बढ़ो, और मत्स्य के गिरे राजकुमार को धूल से बाहर लाओ।"
+  },
+  "chapter": 14,
+  "kingdom": "pandava",
+  "tags": [
+    "battle",
+    "day_1",
+    "formation",
+    "fair_war",
+    "gita",
+    "pandava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 6
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_helmet_hide",
+      "item_armour_quilt",
+      "item_bandage"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "dawn",
+  "stages": [
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "give_item",
+          "item": "item_meal_odana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herald",
+          "npc": "npc_s_herald",
+          "model": "herald",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_weapon_cart",
+          "model": "ox_cart_heavy",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dawn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "eat",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.eat",
+            "en": "Dawn. Eat with your patti before the conch.",
+            "hi": "भोर। शंख से पहले अपनी पत्ति के साथ खाओ।"
+          },
+          "target": "item_meal_odana",
+          "location": "loc_pandava_camp",
+          "radius_m": 20
+        },
+        {
+          "id": "arm",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.arm",
+            "en": "Take your shield and spear from the weapon cart.",
+            "hi": "शस्त्र-गाड़ी से अपनी ढाल और भाला लो।"
+          },
+          "target": "item_shield_hide",
+          "count": 1
+        },
+        {
+          "id": "rules",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.rules",
+            "en": "The heralds cry the rules of the war through the camp.",
+            "hi": "दूत शिविर में युद्ध के नियमों की घोषणा करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_rules"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_rules"
+        }
+      ],
+      "next": "array"
+    },
+    {
+      "id": "array",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "battle_dust"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_banners",
+          "model": "standard_kuru",
+          "location": "loc_vajra_slot_p"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_slot",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.take_slot",
+            "en": "Take your patti's place in the left prong of the Vajra.",
+            "hi": "वज्र की बाईं नोक में अपनी पत्ति का स्थान लो।"
+          },
+          "location": "loc_vajra_slot_p",
+          "radius_m": 8,
+          "params": {
+            "lead_unit": "patti",
+            "formation": "vajra"
+          }
+        },
+        {
+          "id": "conches",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.conches",
+            "en": "The great warriors blow their conches.",
+            "hi": "महान योद्धा अपने शंख बजाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_conches"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_conches"
+        }
+      ],
+      "next": "stillness"
+    },
+    {
+      "id": "stillness",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_arjuna_chariot",
+          "model": "chariot_horse_pair_white",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_waiting"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.hold",
+            "en": "Arjuna's chariot has driven out between the two armies, and stopped. Hold your place.",
+            "hi": "अर्जुन का रथ दोनों सेनाओं के बीच चला गया है, और रुक गया है। अपना स्थान थामे रहो।"
+          },
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 8
+          }
+        },
+        {
+          "id": "voice",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.voice",
+            "en": "Wait.",
+            "hi": "प्रतीक्षा करो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gita"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gita"
+        }
+      ],
+      "next": "the_walk"
+    },
+    {
+      "id": "the_walk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_bhishma_division_slot_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yuyutsu",
+          "npc": "npc_yuyutsu",
+          "model": "warrior_prince",
+          "location": "loc_bhishma_division_slot_k"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_walk"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_walk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.watch_walk",
+            "en": "Yudhishthira has taken off his armour and is walking towards the Kaurava army.",
+            "hi": "युधिष्ठिर ने अपना कवच उतार दिया है और कौरव सेना की ओर चल रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_walk"
+          }
+        },
+        {
+          "id": "hold_men",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.hold_men",
+            "en": "Your men want to run after the king.",
+            "hi": "तुम्हारे आदमी राजा के पीछे दौड़ना चाहते हैं।"
+          },
+          "params": {
+            "conversation": "c_hold_men"
+          }
+        }
+      ],
+      "next": "clash"
+    },
+    {
+      "id": "clash",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_enemy_foot",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "enemy_chariots",
+          "npc": "npc_s_rathin",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_clash"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch14_the_first_morning_p.hint.rules",
+            "en": "Rules of fair war: do not strike a man who is fleeing, kneeling, disarmed, a driver, a drummer or a weapon carrier. Three great breaks and your captain sends you back.",
+            "hi": "धर्मयुद्ध के नियम: भागते, घुटने टेके, निहत्थे व्यक्ति, सारथी, ढोलवाले या शस्त्र-वाहक पर वार मत करो। तीन बड़ी भूलें और तुम्हारा नायक तुम्हें वापस भेज देगा।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "advance",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.advance",
+            "en": "The conch! The Vajra goes forward. Break the foot soldiers in front of your prong (12).",
+            "hi": "शंख! वज्र आगे बढ़ता है। अपनी नोक के सामने के पैदल सैनिकों को तोड़ो (12)।"
+          },
+          "target": "obj_enemy_foot",
+          "count": 12,
+          "params": {
+            "rule_counter": "rule_breaks",
+            "fair_war": true,
+            "enemy_side": "kuru"
+          }
+        },
+        {
+          "id": "keep_slot",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.keep_slot",
+            "en": "Stay with your prong. Do not chase into the dust.",
+            "hi": "अपनी नोक के साथ रहो। धूल में पीछा मत करो।"
+          },
+          "location": "loc_vajra_slot_p",
+          "radius_m": 40,
+          "params": {
+            "seconds": 120,
+            "slot_leave_warn_s": 30,
+            "fail_flag": "ch14.d1_left_slot"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "deserted_slot",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.d1_left_slot",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_the_first_morning_p.f.deserted_slot",
+            "en": "You left your place in the line for too long. Deserted the ranks.",
+            "hi": "तुमने बहुत देर तक पंक्ति में अपना स्थान छोड़े रखा। पंक्ति छोड़ भागे।"
+          }
+        }
+      ],
+      "next": "the_turn"
+    },
+    {
+      "id": "the_turn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_armoured",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttara",
+          "npc": "npc_uttara",
+          "model": "prince_armoured",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shveta",
+          "npc": "npc_shveta",
+          "model": "prince_armoured",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma2",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stretcher",
+          "model": "litter_with_great_mace",
+          "location": "loc_kurukshetra_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see_turn",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.see_turn",
+            "en": "Through the dust, the day turns.",
+            "hi": "धूल के पार, दिन पलटता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_turn"
+          }
+        },
+        {
+          "id": "prince",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.prince",
+            "en": "Uttara of Matsya has fallen near your prong. Carry the prince's body out of the chariot lane before it is trampled.",
+            "hi": "मत्स्य के उत्तर तुम्हारी नोक के पास गिरे हैं। राजकुमार के शरीर को कुचले जाने से पहले रथ-मार्ग से बाहर ले चलो।"
+          },
+          "target": "obj_stretcher",
+          "location": "loc_vajra_slot_p",
+          "radius_m": 10,
+          "params": {
+            "carry_with": "kshema",
+            "slow": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_turn"
+        }
+      ],
+      "next": "sunset"
+    },
+    {
+      "id": "sunset",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wounded",
+          "model": "suta_wounded",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sunset"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "conch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.conch",
+            "en": "The sunset conch.",
+            "hi": "सूर्यास्त का शंख।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sunset"
+          }
+        },
+        {
+          "id": "wounded",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.wounded",
+            "en": "Carry your wounded back to the camp (3). Men of the other side are carrying theirs beside you.",
+            "hi": "अपने घायलों को शिविर तक ढोओ (3)। दूसरी ओर के लोग तुम्हारे साथ-साथ अपने घायल ढो रहे हैं।"
+          },
+          "target": "obj_wounded",
+          "count": 3,
+          "location": "loc_pandava_camp",
+          "radius_m": 20
+        },
+        {
+          "id": "roll_call",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_first_morning_p.o.roll_call",
+            "en": "Call out your men's names.",
+            "hi": "अपने आदमियों के नाम पुकारो।"
+          },
+          "params": {
+            "conversation": "c_roll"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "broke_rules",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "rule_breaks",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch14_the_first_morning_p.f.broke_rules",
+        "en": "Three great breaks of the rules in one day. Your captain sends you back to the camp.",
+        "hi": "एक दिन में नियमों की तीन बड़ी भूलें। तुम्हारा नायक तुम्हें शिविर वापस भेज देता है।"
+      }
+    },
+    {
+      "id": "hurt_own",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch14_the_first_morning_p.f.hurt_own",
+        "en": "You struck a man of your own side.",
+        "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
+      }
+    },
+    {
+      "id": "hurt_unarmed",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yuyutsu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch14_the_first_morning_p.f.hurt_unarmed",
+        "en": "You struck a man who walked unarmed under the rules.",
+        "hi": "तुमने नियमों के अधीन निहत्थे चलते व्यक्ति पर वार किया।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 500
+      },
+      "reason": {
+        "key": "m.ch14_the_first_morning_p.f.deserted",
+        "en": "You left your patti on the field.",
+        "hi": "तुमने रणभूमि में अपनी पत्ति छोड़ दी।"
+      },
+      "warn_first": {
+        "key": "m.ch14_the_first_morning_p.f.deserted.warn",
+        "en": "Back to your men!",
+        "hi": "अपने आदमियों के पास लौटो!"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_first_morning_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_dawn",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_dawn.1",
+            "en": "Eat. Then eat again. Nobody fights well on an empty belly, and nobody knows when the next meal is.",
+            "hi": "खाओ। फिर दोबारा खाओ। खाली पेट कोई अच्छा नहीं लड़ता, और किसी को नहीं पता अगला भोजन कब है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_dawn.2",
+            "en": "I cannot eat. My hands are shaking.",
+            "hi": "मुझसे खाया नहीं जा रहा। मेरे हाथ काँप रहे हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_dawn.3",
+            "en": "Then eat with shaking hands. Here.",
+            "hi": "तो काँपते हाथों से खाओ। लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rules",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_herald",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.1",
+            "en": "Hear the rules agreed by both armies! Chariot fights chariot, elephant elephant, horse horse, foot foot!",
+            "hi": "दोनों सेनाओं द्वारा माने गए नियम सुनो! रथ रथ से लड़े, हाथी हाथी से, घोड़ा घोड़े से, पैदल पैदल से!"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.2",
+            "en": "Words are answered with words! No man strikes another without warning!",
+            "hi": "शब्दों का उत्तर शब्दों से! कोई बिना चेतावनी के किसी पर वार न करे!"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.3",
+            "en": "No man strikes one who flees, one who begs, one who has no weapon, one who fights another! No man strikes the drivers, the beasts, the drummers, the conch blowers or the carriers of weapons!",
+            "hi": "कोई भागते पर, याचना करते पर, निहत्थे पर, या किसी और से लड़ते पर वार न करे! कोई सारथियों, पशुओं, ढोलवालों, शंख बजाने वालों या शस्त्र-वाहकों पर वार न करे!"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.4",
+            "en": "When the sun sets, the fighting stops!",
+            "hi": "सूर्य अस्त होने पर युद्ध रुकेगा!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.5",
+            "en": "(low) Good rules. Who keeps them when the dust is up?",
+            "hi": "(धीमे) अच्छे नियम। धूल उठने पर उन्हें कौन मानता है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_rules.6",
+            "en": "(low) We do. That is all anyone can say.",
+            "hi": "(धीमे) हम मानते हैं। कोई बस इतना ही कह सकता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_conches",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_conches.1",
+            "en": "(in the line) Their grandsire's conch first, like a lion's roar. Then ours: Keshava's, Arjuna's, Bhima's like thunder.",
+            "hi": "(पंक्ति में) पहले उनके पितामह का शंख, सिंह की गर्जना जैसा। फिर हमारे: केशव का, अर्जुन का, भीम का बादल जैसा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_conches.2",
+            "en": "The ground is shaking. Is the ground shaking, or is it me?",
+            "hi": "धरती काँप रही है। धरती काँप रही है, या मैं?"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_conches.3",
+            "en": "Both, friend. Both.",
+            "hi": "दोनों, मित्र। दोनों।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_waiting",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_waiting.1",
+            "en": "Why has he stopped? The white horses, there, between the armies. Why does nobody move?",
+            "hi": "वे रुक क्यों गए? वे सफ़ेद घोड़े, वहाँ, सेनाओं के बीच। कोई हिलता क्यों नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_waiting.2",
+            "en": "He has put his bow down. I see it. Arjuna has put the Gandiva down.",
+            "hi": "उन्होंने अपना धनुष रख दिया है। मैं देख रहा हूँ। अर्जुन ने गांडीव रख दिया है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_waiting.3",
+            "en": "Hold your places. Whatever is being said out there is not for us.",
+            "hi": "अपने स्थान थामे रहो। वहाँ जो भी कहा जा रहा है, वह हमारे लिए नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gita",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_gita.1",
+            "en": "(far away, in Hastinapura, his voice to the blind king) Seeing his teachers, his grandsire, his cousins and friends standing in both armies, Arjuna's limbs failed him, and he said: I will not fight.",
+            "hi": "(दूर, हस्तिनापुर में, अंधे राजा से उनकी वाणी) दोनों सेनाओं में अपने गुरुओं, पितामह, भाइयों और मित्रों को खड़ा देखकर अर्जुन के अंग शिथिल हो गए, और उन्होंने कहा: मैं नहीं लड़ूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_gita.2",
+            "en": "And Keshava, smiling, between the two armies, spoke to him of what is lasting and what passes, of duty done without hunger for its fruit, of the self that is not slain when the body is slain.",
+            "hi": "और केशव ने, मुस्कुराते हुए, दोनों सेनाओं के बीच, उनसे कहा कि क्या शाश्वत है और क्या नश्वर, फल की लालसा के बिना किए गए कर्तव्य के बारे में, उस आत्मा के बारे में जो शरीर के मारे जाने पर नहीं मरती।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_gita.3",
+            "en": "And Arjuna said: my doubt is gone. I will do as you say. And he took up the Gandiva.",
+            "hi": "और अर्जुन ने कहा: मेरा संदेह मिट गया। मैं वैसा ही करूँगा जैसा आप कहते हैं। और उन्होंने गांडीव उठा लिया।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_gita.4",
+            "en": "He has picked it up again. Look. The bow is up.",
+            "hi": "उन्होंने फिर उठा लिया। देखो। धनुष उठ गया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_walk.1",
+            "en": "The king has taken his armour off! He is walking to them alone!",
+            "hi": "राजा ने कवच उतार दिया है! वे अकेले उनकी ओर चल रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_walk.2",
+            "en": "Grandsire, we must fight you. Give us your leave and your blessing.",
+            "hi": "पितामह, हमें आपसे लड़ना होगा। हमें अपनी अनुमति और आशीर्वाद दीजिए।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_walk.3",
+            "en": "If you had not come to me like this, son, I would have cursed you to defeat. I am bound to the Kurus by their wealth. Fight, and win.",
+            "hi": "यदि तुम इस तरह मेरे पास न आते, पुत्र, तो मैं तुम्हें हार का शाप देता। मैं कुरुओं से उनके धन से बँधा हूँ। लड़ो, और जीतो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_walk.4",
+            "en": "(walking back between the armies) Whoever wishes to come with us, come now.",
+            "hi": "(सेनाओं के बीच लौटते हुए) जो हमारे साथ आना चाहे, अभी आ जाए।"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_walk.5",
+            "en": "I will. I will fight for the sons of Pandu, if they will have me.",
+            "hi": "मैं आऊँगा। यदि पांडु-पुत्र मुझे स्वीकार करें, तो मैं उनके लिए लड़ूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hold_men",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_hold_men.1",
+            "en": "They will kill him! Let us go after the king!",
+            "hi": "वे उन्हें मार डालेंगे! हमें राजा के पीछे जाने दो!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "hold",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_hold_men.choice.hold",
+            "en": "Hold! He walks under the rules. If we run out, we break them first.",
+            "hi": "रुको! वे नियमों के अधीन चल रहे हैं। यदि हम दौड़े, तो पहले हम उन्हें तोड़ेंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_held",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "pray",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_hold_men.choice.pray",
+            "en": "(Kneel in the line and say nothing. Your men kneel with you.)",
+            "hi": "(पंक्ति में घुटनों पर बैठो और कुछ मत कहो। तुम्हारे आदमी तुम्हारे साथ घुटने टेकते हैं।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_held",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_clash",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_clash.1",
+            "en": "Shields up! Together, together!",
+            "hi": "ढालें ऊपर! साथ-साथ, साथ-साथ!"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_clash.2",
+            "en": "Keep the line! A line that holds lives. A man who runs alone dies alone!",
+            "hi": "पंक्ति थामो! जो पंक्ति टिकी रहे, वह जीती है। जो अकेला भागे, वह अकेला मरता है!"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_clash.3",
+            "en": "That one is down! He's kneeling, he dropped his sword!",
+            "hi": "वह गिर गया! वह घुटनों पर है, उसने तलवार गिरा दी!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_clash.4",
+            "en": "Then leave him! Next!",
+            "hi": "तो उसे छोड़ो! अगला!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_turn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_turn.1",
+            "en": "The prince of Matsya! Uttara, on his elephant, there, against the king of Madra!",
+            "hi": "मत्स्य के राजकुमार! उत्तर, अपने हाथी पर, वहाँ, मद्र के राजा के विरुद्ध!"
+          }
+        },
+        {
+          "speaker": "npc_shalya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_turn.2",
+            "en": "Turn back, boy. No? Then take it.",
+            "hi": "लौट जाओ, लड़के। नहीं? तो यह लो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_turn.3",
+            "en": "He fell. The boy who drove for Brihannala. He fell.",
+            "hi": "वे गिर गए। वह लड़का जिसने बृहन्नला के लिए रथ चलाया था। वे गिर गए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_turn.4",
+            "en": "Get the litter. We bring him out. Now.",
+            "hi": "डोली लाओ। हम उन्हें बाहर लाएँगे। अभी।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_turn.5",
+            "en": "(later, in the dust) Shveta, his brother, drove at Bhishma himself for him. The grandsire killed him too. Two sons of Virata in one day.",
+            "hi": "(बाद में, धूल में) उनके भाई श्वेत ने उनके लिए स्वयं भीष्म पर धावा किया। पितामह ने उन्हें भी मार दिया। एक दिन में विराट के दो पुत्र।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sunset",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_sunset.1",
+            "en": "The conch. The sun is down. Put up your weapons, all of you. It is over for today.",
+            "hi": "शंख। सूर्य अस्त हो गया। सब अपने शस्त्र रख दो। आज के लिए समाप्त।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_sunset.2",
+            "en": "Look. Their men are carrying their wounded right beside ours. Nobody strikes. As if it was a festival ground.",
+            "hi": "देखो। उनके लोग हमारे साथ-साथ अपने घायल ढो रहे हैं। कोई वार नहीं करता। जैसे कोई उत्सव का मैदान हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_sunset.3",
+            "en": "Today. Today it is like that.",
+            "hi": "आज। आज ऐसा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_roll",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_roll.1",
+            "en": "Call them. All the names. The way I told you.",
+            "hi": "उन्हें पुकारो। सारे नाम। जैसा मैंने बताया था।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_roll.2",
+            "en": "Dhruva does not answer, leader. He was beside me at the second charge.",
+            "hi": "ध्रुव उत्तर नहीं देता, नायक। दूसरे धावे में वह मेरे पास था।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "search",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_roll.choice.search",
+            "en": "Then we go back out with torches and find him. Under the truce.",
+            "hi": "तो हम मशालें लेकर वापस जाएँगे और उसे ढूँढ़ेंगे। संधि-काल में।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "bala",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_dhruva",
+              "value": "searched"
+            }
+          ]
+        },
+        {
+          "id": "rite",
+          "text": {
+            "key": "d.ch14_the_first_morning_p.c_roll.choice.rite",
+            "en": "Say his name at the fire tonight. All of you. Then sleep.",
+            "hi": "आज रात आग पर उसका नाम लो। सब। फिर सो जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d1_dhruva",
+              "value": "remembered"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean",
+      "text": {
+        "key": "m.ch14_the_first_morning_p.medal.clean",
+        "en": "Fight the first day without breaking a rule of fair war.",
+        "hi": "पहले दिन निष्पक्ष युद्ध का कोई नियम तोड़े बिना लड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "rule_breaks",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "remember",
+      "text": {
+        "key": "m.ch14_the_first_morning_p.medal.remember",
+        "en": "Remember Dhruva at sunset.",
+        "hi": "सूर्यास्त पर ध्रुव को याद करो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14.d1_dhruva",
+            "equals": "remembered"
+          },
+          {
+            "type": "flag",
+            "flag": "ch14.d1_dhruva",
+            "equals": "searched"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 650,
+    "skill_xp": {
+      "shakti": 50,
+      "bala": 30,
+      "vak": 10
+    },
+    "standing": {
+      "pandava": 2
+    },
+    "unlocks": [
+      "activity:battle_camp_p"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_first_morning_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.day",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Rules of war agreed by both sides before the battle (Bhishma Parva 1); doc 08 B3. Bhishma's conch sounds first; then the conches of Krishna, Arjuna and Bhima (Bhagavad Gita 1.12-15). Arjuna lays down his bow between the armies and Krishna teaches him (the Bhagavad Gita, Bhishma Parva 25-42); Sanjaya tells it to Dhritarashtra.",
+      "url": "https://sacred-texts.com/hin/m06/m06001.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Yudhishthira takes off his armour and walks to Bhishma, Drona, Kripa and Shalya to ask leave and blessing; Bhishma says he is bound to the Kurus by wealth; Yudhishthira calls for anyone to join him and Yuyutsu crosses over. Bhishma Parva 43 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "fact",
+      "note": "Day 1: the Pandavas in the Vajra array; Abhimanyu fights Bhishma; Uttara is killed by Shalya and Shveta by Bhishma (docs/research/story.txt line 49; Bhishma Parva 47-49 [CHECK] details such as the banner). The Kaurava array of day 1 is not in our notes, so it is not named (doc 08 C12.3)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik's patti, Suketu, Bhadra, Kshema, the hothead, Dhruva and the roll call are our invention. The Gita is never played as a scene: it is told only in Sanjaya's voice while the soldiers wait (doc 03 Part 8 rule 3)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_pandava_camp / loc_kaurava_camp (settlements, region kurukshetra); loc_vajra_slot_p = the Sainik's slot in the left prong of the Pandava Vajra, 600 m east of settlement pandava_camp; loc_bhishma_division_slot_k = the Sainik's slot in the front of Bhishma's division, 600 m west of settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
+    }
+  ]
+}

@@ -7226,6 +7226,119 @@
    "period": "Evidence in the tunnel preparation (ch04)."
   },
   {
+   "id": "item_lute",
+   "name": "Bhanu's vina",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 5,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "A bow-harp of the suta bards; the vina is named in the epic. Bhanu plays it at the Kuru camp at Kampilya (ch05)."
+  },
+  {
+   "id": "item_wet_blanket",
+   "name": "Wet hide blanket",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 4
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Soaked hide for beating out sparks at the Khandava firebreak (ch06)."
+  },
+  {
+   "id": "item_kanaka_gold",
+   "name": "Bag of Shakuni's gold",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 1
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Gold by weight that Kanaka's rider carries to buy Drupada's ministers; taken to Vidura (ch06 The Half Kingdom). Gold by weight, no coins."
+  },
+  {
+   "id": "item_snataka_bundle",
+   "name": "Snataka bundle",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 5
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 7,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "White cloths, sandal paste, garlands and staffs: the snataka garb in which Krishna, Bhima and Arjuna enter Girivraja (Sabha Parva, Jarasandha episode) (ch07)."
+  },
+  {
+   "id": "item_prison_keys",
+   "name": "Jailer's ring of keys",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 1
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 7,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Keys to the cells of the captive kings in Girivraja (ch07 deed). The epic names the captive kings, not the keys."
+  },
+  {
    "id": "item_reed_arrows_20",
    "name": "Reed arrows (20, mission name)",
    "kind": "arrow",

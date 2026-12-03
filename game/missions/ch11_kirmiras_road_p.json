@@ -1,0 +1,1421 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_kirmiras_road_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_kirmiras_road_p.title",
+    "en": "Kirmira's Road",
+    "hi": "किर्मीर का रास्ता"
+  },
+  "summary": {
+    "key": "m.ch11_kirmiras_road_p.summary",
+    "en": "You chose the sons of Pandu. Walk out of Hastinapura with them, keep the first night by the great banyan on the Ganga, and bring the carts into Kamyaka forest, where a clan chief with an old grudge is waiting on the road.",
+    "hi": "तुमने पांडु के पुत्रों को चुना। उनके साथ हस्तिनापुर से निकलो, गंगा किनारे बड़े बरगद के नीचे पहली रात काटो, और गाड़ियों को काम्यक वन में ले आओ, जहाँ पुरानी शत्रुता वाला एक वंश-प्रमुख रास्ते में प्रतीक्षा कर रहा है।"
+  },
+  "chapter": 11,
+  "kingdom": "pandava",
+  "tags": [
+    "exile",
+    "escort",
+    "night_fight",
+    "kamyaka",
+    "pandava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_vishvaka",
+    "location": "loc_hastinapura_west_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "B",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch10.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_hastinapura_west_gate",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_light",
+      "item_arrow_reed"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "the_gate",
+  "stages": [
+    {
+      "id": "the_gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vishvaka",
+          "npc": "npc_o_vishvaka",
+          "model": "artisan",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gauri",
+          "npc": "npc_o_gauri",
+          "model": "village_woman",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_gate",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.watch_gate",
+            "en": "Say goodbye at the west gate.",
+            "hi": "पश्चिमी द्वार पर विदा लो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gate"
+          }
+        }
+      ],
+      "next": "with_the_exiles"
+    },
+    {
+      "id": "with_the_exiles",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_exile_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "priest",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brahmins",
+          "npc": "npc_a_brahmin_student",
+          "model": "brahmin",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "vishvaka",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk_column",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.walk_column",
+            "en": "Walk beside the exiles' carts to the Ganga bank.",
+            "hi": "निर्वासितों की गाड़ियों के साथ गंगा तट तक चलो।"
+          },
+          "target": "obj_exile_carts",
+          "location": "loc_pramana_banyan",
+          "radius_m": 25,
+          "params": {
+            "max_gap_m": 40,
+            "walk_speed": "slow"
+          }
+        },
+        {
+          "id": "send_home",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.send_home",
+            "en": "Optional: gently turn back the townsfolk who want to follow (4).",
+            "hi": "वैकल्पिक: पीछे आना चाहने वाले नगरवासियों को प्यार से लौटाओ (4)।"
+          },
+          "target": "npc_a_townsman",
+          "count": 4,
+          "optional": true,
+          "params": {
+            "verb": "calm",
+            "count_in": "turned_home"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_mourner",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.p_hit_mourner",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_kirmiras_road_p.f.struck_mourner",
+            "en": "You struck a grieving townsman. The exiles want no such guard.",
+            "hi": "तुमने शोक करते नगरवासी पर हाथ उठाया। निर्वासितों को ऐसा रक्षक नहीं चाहिए।"
+          }
+        }
+      ],
+      "next": "banyan_night"
+    },
+    {
+      "id": "banyan_night",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "give_item",
+          "item": "item_water_jar"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_dry_wood",
+          "model": "deadwood_pile_x6",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch11_kirmiras_road_p.banyan",
+            "en": "Many brahmins have followed the sons of Pandu out of the city. There is not food for all of them.",
+            "hi": "बहुत से ब्राह्मण पांडु के पुत्रों के पीछे नगर से निकल आए हैं। सबके लिए भोजन नहीं है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "firewood",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.firewood",
+            "en": "Gather dry wood for the night fires (6).",
+            "hi": "रात की आग के लिए सूखी लकड़ी इकट्ठा करो (6)।"
+          },
+          "target": "obj_dry_wood",
+          "count": 6,
+          "location": "loc_pramana_banyan",
+          "radius_m": 150
+        },
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.water",
+            "en": "Fill the water jar at the Ganga and bring it to the brahmins' fire.",
+            "hi": "गंगा से घड़ा भरकर ब्राह्मणों की आग तक लाओ।"
+          },
+          "target": "item_water_jar",
+          "location": "loc_pramana_banyan",
+          "radius_m": 5
+        },
+        {
+          "id": "fruit",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.fruit",
+            "en": "Optional: shake down bilva fruit for the hungry followers (5).",
+            "hi": "वैकल्पिक: भूखे साथियों के लिए बेल के फल तोड़ो (5)।"
+          },
+          "target": "item_fruit_bilva",
+          "count": 5,
+          "optional": true
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_jar"
+        }
+      ],
+      "next": "the_vessel"
+    },
+    {
+      "id": "the_vessel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vessel"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_vessel",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.watch_vessel",
+            "en": "Dawn on the river bank.",
+            "hi": "नदी तट पर भोर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vessel"
+          }
+        }
+      ],
+      "next": "forest_road"
+    },
+    {
+      "id": "forest_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart_torch",
+          "model": "cart_torch_x3",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_forest"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_kamyaka",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.to_kamyaka",
+            "en": "Three days' walk west. Bring the carts to the edge of Kamyaka forest.",
+            "hi": "पश्चिम की ओर तीन दिन की यात्रा। गाड़ियों को काम्यक वन के किनारे तक लाओ।"
+          },
+          "target": "obj_exile_carts",
+          "location": "loc_kamyaka_forest_road",
+          "radius_m": 30,
+          "params": {
+            "fast_travel_after_km": 3,
+            "road": "road_hastina_kurukshetra",
+            "arrive_hour": 21
+          }
+        },
+        {
+          "id": "torches",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.torches",
+            "en": "Light the torches on the carts before the trees close in (3).",
+            "hi": "पेड़ घने होने से पहले गाड़ियों पर मशालें जलाओ (3)।"
+          },
+          "target": "obj_cart_torch",
+          "count": 3
+        }
+      ],
+      "next": "kirmira"
+    },
+    {
+      "id": "kirmira",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kirmira",
+          "npc": "npc_kirmira",
+          "model": "rakshasa_chief",
+          "location": "loc_kirmira_glade"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "clan",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "rakshasa_band_x8",
+          "location": "loc_kirmira_glade"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kirmira"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_kirmira",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.watch_kirmira",
+            "en": "Something stands in the road.",
+            "hi": "रास्ते में कोई खड़ा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kirmira"
+          }
+        }
+      ],
+      "next": "hold_the_carts"
+    },
+    {
+      "id": "hold_the_carts",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "fight",
+          "seconds": 90
+        },
+        {
+          "do": "set_npc_task",
+          "id": "clan",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_fight"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "defend_carts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.defend_carts",
+            "en": "Bhima fights the clan chief. Keep his warriors off the carts and the brahmins (90 s).",
+            "hi": "भीम वंश-प्रमुख से लड़ रहे हैं। उसके योद्धाओं को गाड़ियों और ब्राह्मणों से दूर रखो (90 से.)।"
+          },
+          "target": "obj_exile_carts",
+          "time_limit_s": 90,
+          "params": {
+            "attackers": "clan",
+            "waves": 3,
+            "helpers": [
+              "nakula",
+              "sahadeva"
+            ]
+          }
+        },
+        {
+          "id": "keep_light",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.keep_light",
+            "en": "Optional: relight every torch they knock down.",
+            "hi": "वैकल्पिक: जो भी मशाल वे गिराएँ, उसे फिर जलाओ।"
+          },
+          "target": "obj_cart_torch",
+          "count": 3,
+          "optional": true,
+          "params": {
+            "count_in": "torches_relit"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "carts_burned",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "carts_burned",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch11_kirmiras_road_p.f.carts_burned",
+            "en": "The carts burn. The exiles lose the little they carried.",
+            "hi": "गाड़ियाँ जल गईं। निर्वासितों का थोड़ा सा सामान भी चला गया।"
+          }
+        },
+        {
+          "id": "brahmin_hurt",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "followers_hurt",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch11_kirmiras_road_p.f.brahmin_hurt",
+            "en": "The clan warriors cut down the followers you were set to guard.",
+            "hi": "जिन साथियों की रक्षा तुम्हें सौंपी गई थी, वंश के योद्धाओं ने उन्हें मार गिराया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "fight"
+        }
+      ],
+      "next": "after_the_fight"
+    },
+    {
+      "id": "after_the_fight",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_fleeing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.watch_end",
+            "en": "Bhima stands over the fallen chief.",
+            "hi": "भीम गिरे हुए प्रमुख के पास खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        },
+        {
+          "id": "the_fleeing",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.the_fleeing",
+            "en": "A wounded clansman crawls toward the dark.",
+            "hi": "एक घायल वंश-योद्धा अँधेरे की ओर रेंग रहा है।"
+          },
+          "params": {
+            "conversation": "c_fleeing"
+          }
+        }
+      ],
+      "next": "the_hermitage"
+    },
+    {
+      "id": "the_hermitage",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "nishada_tracker",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_kamyaka_pool"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reeds",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.reeds",
+            "en": "Cut reeds at the forest pool for the huts (8).",
+            "hi": "झोंपड़ियों के लिए वन-सरोवर से सरकंडे काटो (8)।"
+          },
+          "target": "item_mat_reed_bundle",
+          "count": 8,
+          "location": "loc_kamyaka_pool",
+          "radius_m": 60
+        },
+        {
+          "id": "build",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.build",
+            "en": "Carry the reeds to Vishvaka at the hermitage.",
+            "hi": "सरकंडे आश्रम में विश्वक के पास ले जाओ।"
+          },
+          "target": "item_mat_reed_bundle",
+          "location": "loc_exile_ashrama",
+          "radius_m": 6
+        },
+        {
+          "id": "meet_nila",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_kirmiras_road_p.o.meet_nila",
+            "en": "A Nishada waits by the huts.",
+            "hi": "झोंपड़ियों के पास एक निषाद प्रतीक्षा कर रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_nila"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_mat_reed_bundle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_nila"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_exiles",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhaumya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_vishvaka"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_kirmiras_road_p.f.hurt_exiles",
+        "en": "You raised your hand against those you swore to serve.",
+        "hi": "जिनकी सेवा की शपथ ली, उन्हीं पर तुमने हाथ उठाया।"
+      }
+    },
+    {
+      "id": "left",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_kamyaka_forest_road",
+        "meters": 9000
+      },
+      "reason": {
+        "key": "m.ch11_kirmiras_road_p.f.left",
+        "en": "You left the exiles on the road.",
+        "hi": "तुमने निर्वासितों को रास्ते में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch11_kirmiras_road_p.w.left",
+        "en": "Go back to the exiles.",
+        "hi": "निर्वासितों के पास लौटो।"
+      },
+      "warn_seconds": 25
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_kirmiras_road_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_gate",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.1",
+            "en": "Take the saktu. And the ghee, it keeps. Twelve years. I will be an old woman.",
+            "hi": "सत्तू ले जा। और घी भी, यह टिकता है। बारह वर्ष। मैं बूढ़ी हो जाऊँगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.2",
+            "en": "You were old when I was born, mother. You told me so every day.",
+            "hi": "माँ, मैं पैदा हुआ तब भी तुम बूढ़ी थीं। रोज़ यही कहती थीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.3",
+            "en": "Go. A soldier who chose his king does not stand in his mother's door.",
+            "hi": "जा। जिस सैनिक ने अपना राजा चुन लिया, वह माँ के द्वार पर खड़ा नहीं रहता।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.4",
+            "en": "I stay. Someone must sell her pots and carry her water. And my spear is still the Kurus' spear.",
+            "hi": "मैं रुकूँगा। किसी को तो इनके बर्तन बेचने और पानी भरने हैं। और मेरा भाला अब भी कुरुओं का भाला है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.5",
+            "en": "Then we will not meet on the same side of a field. Not soon.",
+            "hi": "तो हम किसी मैदान में एक ओर नहीं मिलेंगे। जल्दी तो नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.6",
+            "en": "Twelve years is long. Thirteen is longer. Maybe by then no one will want a field.",
+            "hi": "बारह वर्ष लंबे होते हैं। तेरह और भी लंबे। शायद तब तक किसी को मैदान ही न चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.7",
+            "en": "Enough. The carts are moving. The eldest has told the city not to follow, and the city follows anyway.",
+            "hi": "बस। गाड़ियाँ चल पड़ी हैं। ज्येष्ठ ने नगर से कहा है पीछे न आएँ, फिर भी नगर पीछे आ रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_gate.8",
+            "en": "I built them a city once. Now I will build them huts. Walk with me, soldier.",
+            "hi": "कभी मैंने इनके लिए नगर बनाया था। अब झोंपड़ियाँ बनाऊँगा। मेरे साथ चलो, सैनिक।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_road.1",
+            "en": "Take us with you! What is a city with a gambler on the throne?",
+            "hi": "हमें भी साथ ले चलो! जुआरी जिस गद्दी पर हो, वह नगर किस काम का?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_road.2",
+            "en": "Go back, friends. Serve the elders: Bhishma, Vidura, our mother who stays. That is how you serve us.",
+            "hi": "लौट जाओ, मित्रो। बड़ों की सेवा करो: भीष्म, विदुर, हमारी माता जो यहीं रहती हैं। इसी में हमारी सेवा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_road.3",
+            "en": "He has said that at every crossroads since dawn.",
+            "hi": "भोर से हर चौराहे पर वे यही कह रहे हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_road.4",
+            "en": "And the brahmins? They are not turning back.",
+            "hi": "और ब्राह्मण? वे तो नहीं लौट रहे।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_road.5",
+            "en": "No. And every one of them will want to eat tonight.",
+            "hi": "नहीं। और आज रात उनमें से हर एक को भोजन चाहिए होगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vessel",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.1",
+            "en": "They follow us out of love, and I have nothing to give them. A householder who cannot feed his guests is no householder.",
+            "hi": "वे प्रेम से हमारे पीछे आए हैं, और मेरे पास उन्हें देने को कुछ नहीं। जो गृहस्थ अतिथि को न खिला सके, वह गृहस्थ नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.2",
+            "en": "Then ask the one who feeds all things. All food grows by the Sun. Stand in the river at dawn and praise him.",
+            "hi": "तो उससे माँगो जो सबका पोषण करता है। सारा अन्न सूर्य से उगता है। भोर में नदी में खड़े होकर उसकी स्तुति करो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.3",
+            "en": "(The eldest son of Pandu stands in the Ganga until the Sun is high. You will tell it all your life: the light on the water was very bright that morning.)",
+            "hi": "(पांडु के ज्येष्ठ पुत्र सूर्य ऊपर चढ़ने तक गंगा में खड़े रहे। तुम जीवन भर यही कहोगे: उस सुबह जल पर प्रकाश बहुत तेज़ था।)"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.4",
+            "en": "Panchali. This copper vessel is for your kitchen. They say what is cooked in it will not run out, until you yourself have eaten.",
+            "hi": "पांचाली। यह ताँबे का पात्र तुम्हारी रसोई के लिए है। कहते हैं इसमें पका भोजन तब तक नहीं घटेगा, जब तक तुम स्वयं न खा लो।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.5",
+            "en": "Then I will eat last. As I have always done.",
+            "hi": "तो मैं सबसे अंत में खाऊँगी। जैसे सदा खाती आई हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_vessel.6",
+            "en": "(quietly) Well. That solves my worst problem. Now only the roofs.",
+            "hi": "(धीरे से) अच्छा। मेरी सबसे बड़ी समस्या हल हुई। अब बस छतें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_forest",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_forest.1",
+            "en": "Kamyaka. Good water, deer, and no king's men. Also, people say, a clan who do not like strangers.",
+            "hi": "काम्यक। अच्छा पानी, हिरण, और राजा के आदमी नहीं। लोग यह भी कहते हैं कि यहाँ एक ऐसा वंश है जिसे अजनबी पसंद नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_forest.2",
+            "en": "Then they will like us even less. Light the torches, soldier. I want to see their faces.",
+            "hi": "तो हम उन्हें और भी कम पसंद आएँगे। मशालें जलाओ, सैनिक। मैं उनके चेहरे देखना चाहता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_forest.3",
+            "en": "Bhima. We came to live in this forest, not to win it.",
+            "hi": "भीम। हम इस वन में रहने आए हैं, इसे जीतने नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kirmira",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kirmira",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.1",
+            "en": "Stop. This road is mine, and the forest behind it. Who walks into Kamyaka by night with fire?",
+            "hi": "रुको। यह रास्ता मेरा है, और इसके पीछे का वन भी। रात में आग लेकर काम्यक में कौन घुसता है?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.2",
+            "en": "The sons of Pandu, with our wife and our priest. We come to live here for twelve years, and to harm no one.",
+            "hi": "पांडु के पुत्र, अपनी पत्नी और पुरोहित के साथ। हम यहाँ बारह वर्ष रहने आए हैं, किसी को हानि पहुँचाने नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_kirmira",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.3",
+            "en": "Pandu's sons. Then the big one is Bhima, who killed my brother Baka at Ekachakra. I have waited a long time for this road.",
+            "hi": "पांडु के पुत्र। तो यह बड़ा वाला भीम है, जिसने एकचक्रा में मेरे भाई बक को मारा। इस रास्ते की मैंने बहुत प्रतीक्षा की है।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.4",
+            "en": "(She closes her eyes and holds the cart rail.)",
+            "hi": "(वे आँखें बंद करके गाड़ी की रेलिंग पकड़ लेती हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.5",
+            "en": "(Dhaumya raises his hand and begins the old verses against the terrors of the night. His voice does not shake.)",
+            "hi": "(धौम्य हाथ उठाकर रात के भय के विरुद्ध पुराने मंत्र पढ़ने लगते हैं। उनका स्वर नहीं काँपता।)"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.6",
+            "en": "Brother, stand back. This one has been looking for me. It is rude to make him wait.",
+            "hi": "भैया, पीछे हटिए। यह मुझे ढूँढ रहा था। इसे और प्रतीक्षा कराना अशिष्टता होगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_kirmira.7",
+            "en": "His men are coming round the trees! Soldier, the carts!",
+            "hi": "उसके आदमी पेड़ों के पीछे से आ रहे हैं! सैनिक, गाड़ियाँ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fight",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_nakula",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fight.1",
+            "en": "Left side! They go for the oxen!",
+            "hi": "बाईं ओर! वे बैलों की ओर जा रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fight.2",
+            "en": "Keep the fire between them and the brahmins.",
+            "hi": "आग को उनके और ब्राह्मणों के बीच रखो।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fight.3",
+            "en": "The torch on the last cart is down!",
+            "hi": "आख़िरी गाड़ी की मशाल गिर गई!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.1",
+            "en": "(The fight of the two big men breaks young trees. Then it is quiet. The clan chief does not rise.)",
+            "hi": "(दोनों बलवानों की लड़ाई में नए पेड़ टूट गए। फिर सन्नाटा छा गया। वंश-प्रमुख उठा नहीं।)"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.2",
+            "en": "He wanted his brother avenged. He chose the road and the night. I did not.",
+            "hi": "वह अपने भाई का बदला चाहता था। रास्ता और रात उसने चुनी। मैंने नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.3",
+            "en": "Let his people take him. No one follows them into the trees.",
+            "hi": "उसके लोग उसे ले जाएँ। कोई उनके पीछे पेड़ों में नहीं जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_end.4",
+            "en": "This is how the forest years begin. Let us hope it is not how they go on.",
+            "hi": "वन-वास ऐसे शुरू हुआ है। आशा करें कि आगे ऐसे न चले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fleeing",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_clansman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fleeing.1",
+            "en": "(A young clan warrior with a broken arm drags himself away from the firelight. He sees you and freezes.)",
+            "hi": "(टूटी बाँह वाला एक युवा योद्धा आग की रोशनी से दूर घिसट रहा है। तुम्हें देखकर वह ठिठक जाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fleeing.2",
+            "en": "The eldest said no one follows them. He did not say what to do with one who cannot run.",
+            "hi": "ज्येष्ठ ने कहा कोई उनके पीछे नहीं जाएगा। जो भाग ही न सके, उसका क्या करें, यह नहीं कहा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "bind_arm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fleeing.choice.bind_arm",
+            "en": "Bind his arm with your cloth and point him to his people.",
+            "hi": "अपने कपड़े से उसकी बाँह बाँधो और उसे उसके लोगों की ओर भेज दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.p_spared_clansman",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fleeing.choice.let_go",
+            "en": "Step back and let him crawl away.",
+            "hi": "पीछे हट जाओ और उसे रेंगकर जाने दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "finish",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_fleeing.choice.finish",
+            "en": "He attacked the carts. Finish it.",
+            "hi": "उसने गाड़ियों पर हमला किया था। काम ख़त्म करो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.p_killed_clansman",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_nila",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.1",
+            "en": "You are the soldier who cut reeds like a man who has never cut reeds.",
+            "hi": "तुम वही सैनिक हो जो सरकंडे ऐसे काटता है जैसे कभी काटे ही न हों।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.2",
+            "en": "Nila! The Nishada from the burning of Khandava. What are you doing in this forest?",
+            "hi": "नील! खांडव की आग वाला निषाद। तुम इस वन में क्या कर रहे हो?"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.3",
+            "en": "My cousins live two valleys west. The clan of the dead man will hate you for a year, then forget. I can show you their paths so you never meet.",
+            "hi": "मेरे भाई-बंधु दो घाटी पश्चिम में रहते हैं। मरे हुए प्रमुख का वंश एक वर्ष तुमसे घृणा करेगा, फिर भूल जाएगा। मैं उनके रास्ते दिखा दूँगा ताकि तुम कभी न टकराओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.4",
+            "en": "And the deer paths. Twelve years, Nila. Many mouths.",
+            "hi": "और हिरणों के रास्ते भी। बारह वर्ष, नील। बहुत से मुँह।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.5",
+            "en": "The deer paths too. But you take only what you eat. The forest is not a tribute column.",
+            "hi": "हिरणों के रास्ते भी। पर उतना ही लोगे जितना खाओगे। वन कोई कर का काफ़िला नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_kirmiras_road_p.c_nila.6",
+            "en": "Agreed. Teach me.",
+            "hi": "मंज़ूर। सिखाओ मुझे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "kind_words",
+      "text": {
+        "key": "m.ch11_kirmiras_road_p.medal.kind_words",
+        "en": "Turn four followers home with kind words.",
+        "hi": "चार अनुयायियों को मीठे वचनों से घर लौटाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "turned_home",
+        "value": 4
+      }
+    },
+    {
+      "id": "no_dark",
+      "text": {
+        "key": "m.ch11_kirmiras_road_p.medal.no_dark",
+        "en": "Relight every torch the clan knocks down.",
+        "hi": "वंश के गिराए हर मशाल को फिर जलाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "torches_relit",
+        "value": 3
+      }
+    },
+    {
+      "id": "no_cart_lost",
+      "text": {
+        "key": "m.ch11_kirmiras_road_p.medal.no_cart_lost",
+        "en": "Do not let a single cart catch fire.",
+        "hi": "एक भी गाड़ी में आग न लगने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "carts_burned",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 360,
+    "skill_xp": {
+      "shakti": 30,
+      "bala": 25,
+      "mriga": 15,
+      "vak": 10
+    },
+    "standing": {
+      "pandava": 2,
+      "kuru": -1,
+      "forest": 1
+    },
+    "items": [
+      "item_saktu",
+      "item_ghee_honey"
+    ],
+    "unlocks": [
+      "area:kamyaka",
+      "activity:hunting_kamyaka",
+      "job:exile_hunter"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "spared",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.p_spared_clansman",
+        "equals": true
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_kirmiras_road_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "blood_in_the_dark",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.p_killed_clansman",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_kirmiras_road_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "forest.kamyaka_clan_hostile",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_kirmiras_road_p.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "nila"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The citizens follow the Pandavas out of the city and Yudhishthira sends them back; many brahmins insist on following. The first night is spent under a great banyan (Pramanakoti) on the Ganga bank. Dhaumya advises Yudhishthira to pray to Surya, who gives a copper vessel whose food lasts each day until Draupadi has eaten. Vana Parva, Aranyaka sub-parva, sections 1-3 (Ganguli; from memory, [CHECK] details). The miracle is told as Yudhishthira tells it; the camera shows only light on water (doc 03 Part 8)."
+    },
+    {
+      "kind": "fact",
+      "note": "Kirmira, brother of Baka, blocks the Pandavas' way into Kamyaka at night; Draupadi closes her eyes in fear; Dhaumya recites verses against rakshasas; Bhima kills him after a fight with uprooted trees. Vana Parva, Kirmira-vadha sub-parva (section 11, Ganguli). [CHECK] details."
+    },
+    {
+      "kind": "design",
+      "note": "Kirmira and his clan are shown as a forest people (doc 03 Part 8, rule 1). The Sainik, Gauri, Kshema, Vishvaka and Nila are ours, as are the townsfolk to calm, the cart fight, the wounded clansman and the reed huts."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_west_gate (Hastinapura); loc_pramana_banyan = the great banyan on the Ganga bank north of Hastinapura, near hastina_ghat; loc_kamyaka_forest_road = where the road from Kurukshetra enters Kamyaka, east edge of region kamyaka; loc_kirmira_glade = poi kirmira_glade; loc_kamyaka_pool = poi kamyaka_pool; loc_exile_ashrama = settlement exile_ashrama."
+    }
+  ]
+}

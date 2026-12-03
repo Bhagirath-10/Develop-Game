@@ -1,0 +1,633 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_second_summons",
+  "kind": "story",
+  "title": {"key": "m.ch10_the_second_summons.title", "en": "The Second Summons", "hi": "दूसरा बुलावा"},
+  "summary": {
+    "key": "m.ch10_the_second_summons.summary",
+    "en": "The Pandavas are free and on the road home, and Duryodhana has talked his father into one more game. The usher must catch them before the Hindon ford, and Karna's suta has the fastest horses in Hastinapura. Drive the usher down the king's road through the crowds following the Pandavas, hear Yudhishthira answer the old king's call, lead the brothers back to the hall, and watch one last throw decide twelve years.",
+    "hi": "पांडव स्वतंत्र हैं और घर के रास्ते पर हैं, और दुर्योधन ने अपने पिता को एक और खेल के लिए मना लिया है। प्रातिकामी को उन्हें हिंडन घाट से पहले पकड़ना है, और कर्ण के सूत के पास हस्तिनापुर के सबसे तेज़ घोड़े हैं। पांडवों के पीछे चलती भीड़ के बीच से राजमार्ग पर प्रातिकामी को ले चलो, युधिष्ठिर को वृद्ध राजा के बुलावे का उत्तर देते सुनो, भाइयों को सभा तक वापस ले चलो, और देखो कि अंतिम पासा बारह वर्ष कैसे तय करता है।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["dice", "chariot", "pursuit", "anudyuta", "exile", "no_switch", "hastinapura", "bhanu"],
+  "giver": {"npc": "npc_duryodhana", "location": "loc_royal_stables", "blip": {"icon": "story", "letter": "U", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch10_the_jackal_in_the_fire_house.done", "equals": true}],
+    "hours": {"from": 13, "to": 18},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_royal_stables", "radius_m": 5, "ask_to_start": true},
+  "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad"], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "stable_yard",
+  "stages": [
+    {
+      "id": "stable_yard",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 15},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_royal_stables"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_royal_stables"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_royal_stables"},
+        {"do": "spawn_npc", "id": "usher", "npc": "npc_x_pratikamin", "model": "s_herald", "location": "loc_royal_stables"},
+        {"do": "spawn_prop", "id": "obj_karna_chariot", "model": "chariot_two_horse_light_anga", "location": "loc_royal_stables"},
+        {"do": "play_cutscene", "conversation": "c_yard"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_yard",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_second_summons.o.watch_yard", "en": "In the stable yard.", "hi": "अस्तबल के आँगन में।"},
+          "show_blip": false,
+          "params": {"conversation": "c_yard"}
+        }
+      ],
+      "next": "the_chase"
+    },
+    {
+      "id": "the_chase",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "obj_followers", "npc": "npc_a_townsman", "model": "crowd_road_mourning", "location": "loc_hastinapura_west_gate"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_pandava_column",
+          "npc": "npc_s_sarathi",
+          "model": "chariot_column_pandava",
+          "location": "loc_great_banyan_kuru"
+        },
+        {"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_hindon_ford"},
+        {"do": "play_dialogue", "conversation": "c_drive"},
+        {"do": "start_timer", "timer": "ford", "seconds": 300},
+        {"do": "start_timer", "timer": "ford_fast", "seconds": 200},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_second_summons.crowd",
+            "en": "Half the city is walking after the Pandavas. Slow down through them; call out and ring the chariot bells, and keep the whip still.",
+            "hi": "आधा नगर पांडवों के पीछे चल रहा है। उनके बीच से धीरे निकलो; पुकारो और रथ की घंटियाँ बजाओ, और चाबुक रोके रखो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_column",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.catch_column",
+            "en": "Catch the Pandavas' chariots before they reach the Hindon ford.",
+            "hi": "हिंडन घाट पहुँचने से पहले पांडवों के रथों को पकड़ो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_hindon_ford",
+          "radius_m": 40,
+          "time_limit_s": 300,
+          "params": {
+            "road": ["road_hastina_indraprastha"],
+            "chase": "obj_pandava_column",
+            "catch_m": 30,
+            "walkers": "obj_followers",
+            "hurt_counter": "walkers_hurt",
+            "shortcut": "loc_great_banyan_kuru",
+            "shortcut_flag": "ch10.took_banyan_track"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "all",
+            "of": [{"type": "timer_expired", "timer": "ford"}, {"type": "not", "of": [{"type": "objective_done", "objective": "catch_column"}]}]
+          },
+          "reason": {"key": "m.ch10_the_second_summons.f.too_late", "en": "The Pandavas crossed the ford and were gone.", "hi": "पांडव घाट पार करके चले गए।"}
+        },
+        {
+          "id": "ran_down",
+          "when": {"type": "counter_at_least", "counter": "walkers_hurt", "value": 1},
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.ran_down",
+            "en": "You drove into the people walking after the Pandavas.",
+            "hi": "तुमने पांडवों के पीछे चल रहे लोगों पर रथ चढ़ा दिया।"
+          }
+        },
+        {
+          "id": "wrecked",
+          "when": {"type": "entity_destroyed", "entity": "obj_karna_chariot"},
+          "reason": {"key": "m.ch10_the_second_summons.f.wrecked", "en": "Karna's chariot broke on the road.", "hi": "कर्ण का रथ रास्ते में टूट गया।"}
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "ford"}, {"do": "stop_timer", "timer": "ford_fast"}],
+      "next": "the_message"
+    },
+    {
+      "id": "the_message",
+      "on_enter": [
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_hindon_ford"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hindon_ford"},
+        {"do": "play_cutscene", "conversation": "c_recall"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_recall",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_second_summons.o.watch_recall", "en": "The king's message.", "hi": "राजा का संदेश।"},
+          "show_blip": false,
+          "params": {"conversation": "c_recall"}
+        }
+      ],
+      "next": "lead_back"
+    },
+    {
+      "id": "lead_back",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door"}, {"do": "play_dialogue", "conversation": "c_usher"}],
+      "objectives": [
+        {
+          "id": "lead_column",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.lead_column",
+            "en": "Drive ahead of the Pandavas' chariots back to the hall.",
+            "hi": "पांडवों के रथों के आगे-आगे सभा तक लौटो।"
+          },
+          "target": "obj_pandava_column",
+          "location": "loc_sabha_hall_door",
+          "radius_m": 20,
+          "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "lost_flag": "ch10.lost_column", "fast_travel_after_km": 3}
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost",
+          "when": {"type": "flag", "flag": "ch10.lost_column", "equals": true},
+          "reason": {
+            "key": "m.ch10_the_second_summons.f.lost",
+            "en": "You raced ahead and left the king's guests behind on the road.",
+            "hi": "तुम तेज़ी से आगे निकल गए और राजा के अतिथियों को रास्ते में पीछे छोड़ दिया।"
+          }
+        }
+      ],
+      "next": "the_last_throw"
+    },
+    {
+      "id": "the_last_throw",
+      "on_enter": [
+        {"do": "set_time", "hour": 18},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_dice_board_sabha"},
+        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
+        {"do": "play_cutscene", "conversation": "c_last_throw"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_throw",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_second_summons.o.watch_throw", "en": "One throw.", "hi": "एक पासा।"},
+          "show_blip": false,
+          "params": {"conversation": "c_last_throw"}
+        }
+      ],
+      "next": "the_share"
+    },
+    {
+      "id": "the_share",
+      "checkpoint": true,
+      "on_enter": [{"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_royal_stables"}],
+      "objectives": [
+        {
+          "id": "to_stables",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.to_stables",
+            "en": "Take Karna's horses back to the stables.",
+            "hi": "कर्ण के घोड़ों को अस्तबल में वापस ले चलो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_royal_stables",
+          "radius_m": 10
+        },
+        {
+          "id": "kanaka_share",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch10_the_second_summons.o.kanaka_share",
+            "en": "Kanaka is handing out the drivers' share.",
+            "hi": "कनक सारथियों का हिस्सा बाँट रहा है।"
+          },
+          "target": "npc_o_kanaka",
+          "params": {"conversation": "c_share"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_princes",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_karna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_duhshasana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_yudhishthira"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_arjuna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
+          {"type": "npc_hurt_by_player", "npc": "npc_sahadeva"},
+          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
+          {"type": "npc_hurt_by_player", "npc": "npc_x_pratikamin"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"}
+        ]
+      },
+      "reason": {"key": "m.ch10_the_second_summons.f.hurt_princes", "en": "A suta does not strike princes.", "hi": "सूत राजकुमारों पर हाथ नहीं उठाता।"}
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch10_the_second_summons.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_yard",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {"key": "d.ch10_the_second_summons.c_yard.1", "en": "You said hard words in the hall today.", "hi": "आज सभा में आपने कठोर शब्द कहे।"}
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_yard.2",
+            "en": "I said what I said. A suta harnesses horses, Bhanu. Harness them.",
+            "hi": "मैंने जो कहा, सो कहा। सूत घोड़े जोतता है, भानु। जोतो।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_yard.3",
+            "en": "Karna, your horses. The fastest in the city. My father has agreed: one more game, one throw, and the loser goes to the forest.",
+            "hi": "कर्ण, तुम्हारे घोड़े। नगर के सबसे तेज़। मेरे पिता मान गए हैं: एक और खेल, एक पासा, और हारने वाला वन जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_yard.4",
+            "en": "They will come back for their revenge anyway. Better they come back now, for dice.",
+            "hi": "वे बदला लेने तो वैसे भी लौटेंगे। अच्छा है कि अभी लौटें, पासों के लिए।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_yard.5",
+            "en": "Take them, Bhanu. Take the usher. Do what the prince asks.",
+            "hi": "ले जाओ, भानु। प्रातिकामी को ले जाओ। राजकुमार जो कहते हैं वह करो।"
+          }
+        },
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_yard.6",
+            "en": "Again. They send me again. Drive, brother, before I lose my nerve.",
+            "hi": "फिर से। वे मुझे फिर भेजते हैं। चलाओ, भाई, इससे पहले कि मेरी हिम्मत टूटे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_drive.1",
+            "en": "Look at them all. Half the city is walking after the Pandavas, weeping.",
+            "hi": "इन सबको देखो। आधा नगर रोता हुआ पांडवों के पीछे चल रहा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_drive.2",
+            "en": "Hold on to the rail. If they had any sense they would turn their horses for Indraprastha and never look back.",
+            "hi": "रेलिंग पकड़े रहो। अगर उनमें समझ होती तो वे अपने घोड़े इंद्रप्रस्थ की ओर मोड़ते और कभी मुड़कर न देखते।"
+          }
+        },
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_drive.3",
+            "en": "They will not. The king of dharma does not refuse his elders. That is what they count on.",
+            "hi": "वे ऐसा नहीं करेंगे। धर्मराज अपने बड़ों को मना नहीं करते। इसी पर वे भरोसा कर रहे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_recall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_recall.1",
+            "en": "King, your uncle Dhritarashtra says: the hall is ready again. Come back, son of Pandu, and play once more.",
+            "hi": "राजन्, आपके चाचा धृतराष्ट्र कहते हैं: सभा फिर तैयार है। लौट आओ, पांडु-पुत्र, और एक बार और खेलो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_recall.2",
+            "en": "Again? Brother, there is no game. There is only Shakuni.",
+            "hi": "फिर से? भैया, कोई खेल नहीं है। केवल शकुनि है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_recall.3",
+            "en": "I know it will ruin us. Creatures go to good or evil as the Maker wills. But I cannot refuse the old king's call.",
+            "hi": "मैं जानता हूँ कि इससे हमारा नाश होगा। प्राणी विधाता की इच्छा से भले या बुरे की ओर जाते हैं। पर मैं वृद्ध राजा का बुलावा मना नहीं कर सकता।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {"key": "d.ch10_the_second_summons.c_recall.4", "en": "Then we turn back.", "hi": "तो हम लौटते हैं।"}
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {"key": "d.ch10_the_second_summons.c_recall.5", "en": "We turn back. All of us.", "hi": "हम लौटते हैं। हम सब।"}
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_recall.6",
+            "en": "You are Karna's driver. Drive ahead, suta. We know the way to that hall.",
+            "hi": "तुम कर्ण के सारथी हो। आगे चलो, सूत। हम उस सभा का रास्ता जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_usher",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_usher.1",
+            "en": "We are both sutas, you and I. We carry what kings say. Not what we think.",
+            "hi": "हम दोनों सूत हैं, तुम और मैं। हम वह ढोते हैं जो राजा कहते हैं। वह नहीं जो हम सोचते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {"key": "d.ch10_the_second_summons.c_usher.2", "en": "And what do you think?", "hi": "और तुम क्या सोचते हो?"}
+        },
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_usher.3",
+            "en": "I think I went three times to fetch a queen today, and twice I came back without her. I was proud of those two times.",
+            "hi": "मैं सोचता हूँ कि आज मैं तीन बार एक रानी को लाने गया, और दो बार उसके बिना लौटा। मुझे उन दो बार पर गर्व था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_last_throw",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.1",
+            "en": "One throw, king, and this is the stake. The loser goes to the forest in deerskins for twelve years, and lives the thirteenth year unknown among men. If he is found in that year, twelve years more.",
+            "hi": "एक पासा, राजन्, और यह दाँव है। हारने वाला बारह वर्ष के लिए मृगचर्म पहनकर वन जाएगा, और तेरहवाँ वर्ष मनुष्यों के बीच अज्ञात होकर बिताएगा। यदि उस वर्ष पहचाना गया, तो बारह वर्ष और।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {"key": "d.ch10_the_second_summons.c_last_throw.2", "en": "I accept.", "hi": "मुझे स्वीकार है।"}
+        },
+        {"speaker": "npc_shakuni", "mood": "amused", "text": {"key": "d.ch10_the_second_summons.c_last_throw.3", "en": "Won.", "hi": "जीत लिया।"}},
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.4",
+            "en": "Look at them now! Gone to the forest in skins, the great kings of Indraprastha!",
+            "hi": "अब इन्हें देखो! खालें पहनकर वन को चले, इंद्रप्रस्थ के महान राजा!"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.5",
+            "en": "Laugh now. I have said what I will do to you, and I say it again before the same kings.",
+            "hi": "अभी हँस लो। मैंने कहा है कि तुम्हारे साथ क्या करूँगा, और यही बात इन्हीं राजाओं के सामने फिर कहता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.6",
+            "en": "And I will kill Karna in battle, who spoke as he did in this hall.",
+            "hi": "और मैं युद्ध में कर्ण को मारूँगा, जिसने इस सभा में वैसे बोला।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.7",
+            "en": "And I will kill Shakuni, the gambler of Gandhara.",
+            "hi": "और मैं गांधार के जुआरी शकुनि को मारूँगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_last_throw.8",
+            "en": "He said it looking at Karna. Karna did not look away. Neither did I.",
+            "hi": "उसने यह कर्ण की ओर देखकर कहा। कर्ण ने नज़र नहीं फेरी। मैंने भी नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_share",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share.1",
+            "en": "Bhanu! The prince is generous tonight. Every driver who served today gets a share of the Pandava horses and gold. Here is yours.",
+            "hi": "भानु! आज रात राजकुमार उदार हैं। आज सेवा करने वाले हर सारथी को पांडवों के घोड़ों और सोने में हिस्सा मिलेगा। यह रहा तुम्हारा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share.2",
+            "en": "Fifteen nishka. Do not look at it like that. It spends the same as any other gold.",
+            "hi": "पंद्रह निष्क। इसे ऐसे मत देखो। यह भी किसी और सोने की तरह ख़र्च होता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": {"key": "d.ch10_the_second_summons.c_share.take", "en": "Gold is gold. Give it here.", "hi": "सोना सोना है। इधर दो।"},
+          "effects": [{"do": "add_nishka", "amount": 15}, {"do": "add_dharma", "amount": -8}, {"do": "set_flag", "flag": "ch10.bhanu_took_share", "value": true}],
+          "then": "c_share_take"
+        },
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share.refuse",
+            "en": "Keep it. I was paid to drive, not to win.",
+            "hi": "रख लो। मुझे रथ चलाने का मूल्य मिला था, जीतने का नहीं।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 5}, {"do": "set_flag", "flag": "ch10.bhanu_refused_share", "value": true}],
+          "then": "c_share_refuse"
+        }
+      ]
+    },
+    {
+      "id": "c_share_take",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share_take.1",
+            "en": "Good boy. The uncle likes a suta who knows what gold is for.",
+            "hi": "अच्छा लड़का। मामा को ऐसा सूत पसंद है जो जानता है कि सोना किसलिए है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_share_refuse",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share_refuse.1",
+            "en": "Proud, like your master. Pride is expensive, suta.",
+            "hi": "अपने स्वामी की तरह अभिमानी। अभिमान महँगा होता है, सूत।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_second_summons.c_share_refuse.2",
+            "en": "Leave him, merchant. My suta eats from my hand, not from yours.",
+            "hi": "उसे छोड़ो, व्यापारी। मेरा सूत मेरे हाथ से खाता है, तुम्हारे हाथ से नहीं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_catch",
+      "text": {
+        "key": "m.ch10_the_second_summons.medal.fast_catch",
+        "en": "Catch the Pandavas within 200 seconds.",
+        "hi": "200 सेकंड के भीतर पांडवों को पकड़ो।"
+      },
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "ford_fast"}]}
+    },
+    {
+      "id": "shortcut",
+      "text": {
+        "key": "m.ch10_the_second_summons.medal.shortcut",
+        "en": "Take the banyan track and cut the corner.",
+        "hi": "बरगद वाली पगडंडी लो और मोड़ काटो।"
+      },
+      "check": {"type": "flag", "flag": "ch10.took_banyan_track", "equals": true}
+    }
+  ],
+  "rewards": {"nishka": 8, "xp": 360, "skill_xp": {"ratha": 70, "vak": 5}, "standing": {"kuru": 1}},
+  "outcomes": [
+    {
+      "id": "took",
+      "when": {"type": "flag", "flag": "ch10.bhanu_took_share", "equals": true},
+      "actions": [{"do": "set_flag", "flag": "ch10_the_second_summons.done", "value": true}, {"do": "set_flag", "flag": "npc.shakuni.owns_bhanu", "value": true}]
+    },
+    {
+      "id": "refused",
+      "when": {"type": "flag", "flag": "ch10.bhanu_refused_share", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch10_the_second_summons.done", "value": true},
+        {"do": "set_flag", "flag": "npc.karna.proud_of_bhanu", "value": true}
+      ]
+    },
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch10_the_second_summons.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the Pandavas leave with Draupadi's boons, Duryodhana and Duhshasana persuade Dhritarashtra to call them back for one more game; the usher overtakes them on the road; Yudhishthira returns, saying he cannot refuse the old king's command though he knows it brings ruin. The stake: twelve years in the forest in deerskins and a thirteenth year unrecognised, else twelve more. Shakuni wins. Sabha Parva (anudyuta, Ganguli sections 73-76; from memory, to be checked). docs/research/story.txt line 15."
+    },
+    {
+      "kind": "fact",
+      "note": "Duhshasana mocks the Pandavas as they prepare to leave; Bhima renews his vows, Arjuna vows to kill Karna, Sahadeva vows to kill Shakuni (Sabha Parva, Ganguli section 77; from memory, to be checked). The usher (pratikami) is a suta in the epic."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu driving the usher, the crowds on the road, the talk between two sutas, Karna's short words in the yard, Kanaka's share and the choice are our own design. Karna's inner feelings are not stated; his words in the hall are not explained away. Reused places: loc_royal_stables, loc_hastinapura_west_gate, loc_great_banyan_kuru, loc_hindon_ford, loc_sabha_hall_door, loc_dice_board_sabha, loc_sabha_hall. Extra: npc_x_pratikamin (s_herald)."
+    }
+  ]
+}

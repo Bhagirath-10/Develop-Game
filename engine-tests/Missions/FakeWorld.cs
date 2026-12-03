@@ -114,6 +114,8 @@ namespace Rathayuga.Tests.Missions
             public string Model;
             public WorldPos Pos;
             public string Task;
+            /// <summary>The args of the last SetTask (a walk_to gets x_km / y_km of its place), or null.</summary>
+            public JObject TaskArgs;
             public bool Dead;
             public bool HurtByPlayer;
             public readonly List<string> Tasks = new List<string>();
@@ -152,6 +154,7 @@ namespace Rathayuga.Tests.Missions
             if (entityId != null && Npcs.TryGetValue(entityId, out FakeNpc n))
             {
                 n.Task = task;
+                n.TaskArgs = args;
                 n.Tasks.Add(task);
             }
         }

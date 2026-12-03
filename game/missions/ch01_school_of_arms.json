@@ -181,7 +181,7 @@
     {
       "id": "report",
       "on_enter": [
-        { "do": "spawn_npc", "id": "gossip", "npc": "npc_kaurava_retainer", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_armoury" },
         { "do": "set_blip", "id": "npc_o_armoury_master" }
       ],
       "objectives": [
@@ -290,7 +290,7 @@
       "id": "c_retainer",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "You were near the teacher all morning. My prince wants to know what he whispers to the son of Pandu. A nishka for a good story." } }
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "You were near the teacher all morning. My prince wants to know what he whispers to the son of Pandu. A nishka for a good story." } }
       ],
       "choices": [
         {
@@ -319,12 +319,12 @@
     {
       "id": "c_retainer_refused",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01.ret.r1", "en": "Then carry your bows, nobody. We will remember your face." } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01.ret.r1", "en": "Then carry your bows, nobody. We will remember your face." } } ]
     },
     {
       "id": "c_retainer_sold",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. There will be more gold for more stories. The prince likes boys with open ears." } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. There will be more gold for more stories. The prince likes boys with open ears." } } ]
     }
   ],
 
@@ -360,7 +360,7 @@
       "activity:archery_range_school",
       "area:hastinapura"
     ],
-    "flags": { "ch01.school_of_arms": "passed" }
+    "flags": { "ch01.school_of_arms": "passed", "ch01_school_of_arms.done": true }
   },
 
   "outcomes": [

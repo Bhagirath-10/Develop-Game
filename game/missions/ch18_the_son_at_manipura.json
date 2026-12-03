@@ -1,0 +1,972 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_son_at_manipura",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_son_at_manipura.title",
+    "en": "The Son at Manipura",
+    "hi": "मणिपुर का पुत्र"
+  },
+  "summary": {
+    "key": "m.ch18_the_son_at_manipura.summary",
+    "en": "The horse turns east, all the way to Manipura, where Arjuna's son Babhruvahana is king. Bhanu, a free suta now, drives the escort's reserve chariot for Karna's last son. The boy king comes out with gifts, and his father shames him for it; the Naga princess Ulupi tells him to fight. Drive through the battle of a father and a son, catch Arjuna's frightened horses when he falls, and keep watch while the two mothers try to bring him back.",
+    "hi": "घोड़ा पूर्व की ओर मुड़ता है, मणिपुर तक, जहाँ अर्जुन का पुत्र बभ्रुवाहन राजा है। भानु, अब एक मुक्त सूत, कर्ण के अंतिम पुत्र के लिए रक्षकदल का आरक्षित रथ चलाता है। बालक राजा उपहार लेकर निकलता है, और उसके पिता उसे इसके लिए लज्जित करते हैं; नाग राजकुमारी उलूपी उसे लड़ने को कहती है। पिता और पुत्र के युद्ध में रथ चलाओ, जब अर्जुन गिरें तो उनके डरे घोड़ों को पकड़ो, और पहरा दो जब दोनों माताएँ उन्हें वापस लाने का प्रयास करती हैं।"
+  },
+  "chapter": 18,
+  "kingdom": "pandava",
+  "tags": [
+    "ashvamedhika_parva",
+    "bhanu",
+    "horse_escort",
+    "manipura",
+    "driving",
+    "chase"
+  ],
+  "giver": {
+    "npc": "npc_o_ashvajit",
+    "office": "senani",
+    "location": "loc_east_road_escort_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "H",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_white_horse.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_east_road_escort_camp",
+    "radius_m": 10,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_drivers_dagger",
+      "item_linchpin_kit",
+      "item_horse_salve"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "east_road",
+  "stages": [
+    {
+      "id": "east_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "humid"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvajit",
+          "npc": "npc_o_ashvajit",
+          "model": "captain_horse_escort",
+          "location": "loc_east_road_escort_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishaketu",
+          "npc": "npc_x_vrishaketu",
+          "model": "young_warrior_anga",
+          "location": "loc_east_road_escort_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince_older",
+          "location": "loc_east_road_escort_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "horse",
+          "npc": "npc_horse_ashvamedha",
+          "model": "horse_white_sacrificial",
+          "location": "loc_east_road_escort_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_vrishaketu"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "yoke",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.yoke",
+            "en": "Yoke the reserve chariot for Vrishaketu.",
+            "hi": "वृषकेतु के लिए आरक्षित रथ जोतो।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "mode": "yoke",
+            "difficulty": 1
+          }
+        },
+        {
+          "id": "follow",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.follow",
+            "en": "Follow the escort east along the road to Magadha and beyond.",
+            "hi": "मगध और उससे आगे के मार्ग पर पूर्व की ओर रक्षकदल के पीछे चलो।"
+          },
+          "location": "loc_manipura_river_ford",
+          "radius_m": 30,
+          "params": {
+            "convoy_follow": "escort",
+            "time_skips": 3
+          }
+        },
+        {
+          "id": "ford",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.ford",
+            "en": "Take the chariot through the deep ford without losing a wheel.",
+            "hi": "बिना पहिया खोए रथ को गहरे घाट से पार करो।"
+          },
+          "location": "loc_manipura_gate",
+          "radius_m": 40,
+          "params": {
+            "water_depth": "axle",
+            "wheel_damage": true
+          }
+        }
+      ],
+      "next": "the_gifts"
+    },
+    {
+      "id": "the_gifts",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "babhruvahana",
+          "npc": "npc_babhruvahana",
+          "model": "young_king_manipura",
+          "location": "loc_manipura_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ulupi",
+          "npc": "npc_ulupi",
+          "model": "naga_princess",
+          "location": "loc_manipura_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chitrangada",
+          "npc": "npc_chitrangada",
+          "model": "queen_manipura",
+          "location": "loc_manipura_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "manipuris",
+          "npc": "npc_s_archer",
+          "model": "manipura_archers_x16",
+          "location": "loc_manipura_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.watch",
+            "en": "The king of Manipura comes out to meet his father.",
+            "hi": "मणिपुर का राजा अपने पिता से मिलने निकलता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gifts"
+          }
+        },
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.back",
+            "en": "Draw the reserve chariot back behind the escort line.",
+            "hi": "आरक्षित रथ को रक्षकदल की पंक्ति के पीछे ले जाओ।"
+          },
+          "location": "loc_manipura_field",
+          "radius_m": 20
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gifts"
+        }
+      ],
+      "next": "the_battle"
+    },
+    {
+      "id": "the_battle",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "escort",
+          "npc": "npc_s_cavalry",
+          "model": "horse_escort_x10",
+          "location": "loc_manipura_field"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_battle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "screen",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.screen",
+            "en": "Keep Vrishaketu's chariot on the escort's flank while the arrows fly.",
+            "hi": "बाण चलते समय वृषकेतु के रथ को रक्षकदल के पार्श्व में रखो।"
+          },
+          "location": "loc_manipura_field",
+          "radius_m": 60,
+          "params": {
+            "combat_driving": true,
+            "seconds": 120,
+            "arrow_cover": true
+          }
+        },
+        {
+          "id": "wounded",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.wounded",
+            "en": "Pick up unhorsed escort riders (3).",
+            "hi": "घोड़ों से गिरे रक्षक सवारों को उठाओ (3)।"
+          },
+          "target": "npc_s_cavalry",
+          "count": 3,
+          "params": {
+            "pickup_moving": true
+          }
+        },
+        {
+          "id": "falls",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.falls",
+            "en": "Arjuna falls.",
+            "hi": "अर्जुन गिरते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fall"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_boy_king",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_babhruvahana"
+          },
+          "reason": {
+            "key": "m.ch18_the_son_at_manipura.f.struck_boy_king",
+            "en": "A suta does not shoot at the son of the man he follows.",
+            "hi": "सूत उस व्यक्ति के पुत्र पर बाण नहीं चलाता जिसके पीछे वह चलता है।"
+          }
+        },
+        {
+          "id": "vrishaketu_lost",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_vrishaketu"
+          },
+          "reason": {
+            "key": "m.ch18_the_son_at_manipura.f.vrishaketu_lost",
+            "en": "Karna's last son fell from your chariot.",
+            "hi": "कर्ण का अंतिम पुत्र तुम्हारे रथ से गिर गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fall"
+        }
+      ],
+      "next": "the_horses"
+    },
+    {
+      "id": "the_horses",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_runaway_chariot",
+          "model": "chariot_arjuna_runaway",
+          "location": "loc_manipura_field"
+        },
+        {
+          "do": "start_timer",
+          "timer": "runaway_fast",
+          "seconds": 60
+        }
+      ],
+      "objectives": [
+        {
+          "id": "chase",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.chase",
+            "en": "Arjuna's horses bolt with the empty chariot. Run them down before they reach the river.",
+            "hi": "अर्जुन के घोड़े खाली रथ के साथ भागते हैं। नदी तक पहुँचने से पहले उन्हें पकड़ो।"
+          },
+          "location": "loc_manipura_river_ford",
+          "radius_m": 25,
+          "time_limit_s": 150,
+          "params": {
+            "chase_target": "obj_runaway_chariot"
+          }
+        },
+        {
+          "id": "catch",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.catch",
+            "en": "Jump across and take the reins.",
+            "hi": "कूदकर लगाम पकड़ो।"
+          },
+          "target": "obj_runaway_chariot",
+          "count": 1,
+          "params": {
+            "jump_between_chariots": true,
+            "skill": "ratha"
+          }
+        },
+        {
+          "id": "bring",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.bring",
+            "en": "Bring the chariot back to the field, slowly.",
+            "hi": "रथ को धीरे-धीरे मैदान पर वापस लाओ।"
+          },
+          "location": "loc_manipura_field",
+          "radius_m": 20
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "runaway_fast"
+        }
+      ],
+      "next": "the_gem"
+    },
+    {
+      "id": "the_gem",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gem"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.water",
+            "en": "Bring water for the mothers.",
+            "hi": "माताओं के लिए जल लाओ।"
+          },
+          "target": "npc_chitrangada",
+          "params": {
+            "item": "item_water_skin"
+          }
+        },
+        {
+          "id": "watch",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.watch",
+            "en": "Keep everyone back from the fallen father and son.",
+            "hi": "गिरे पिता और पुत्र से सबको दूर रखो।"
+          },
+          "location": "loc_manipura_field",
+          "radius_m": 12,
+          "params": {
+            "seconds": 45,
+            "crowd_control": true
+          }
+        },
+        {
+          "id": "the_gem",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.the_gem",
+            "en": "Ulupi kneels by Arjuna.",
+            "hi": "उलूपी अर्जुन के पास घुटने टेकती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gem"
+          }
+        },
+        {
+          "id": "song",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_son_at_manipura.o.song",
+            "en": "Babhruvahana asks the suta how this day will be sung.",
+            "hi": "बभ्रुवाहन सूत से पूछता है कि यह दिन कैसे गाया जाएगा।"
+          },
+          "params": {
+            "conversation": "c_song"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ulupi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_chitrangada"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_ashvajit"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_vrishaketu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_son_at_manipura.f.hurt_family",
+        "en": "You struck one of the family.",
+        "hi": "तुमने परिवार के किसी व्यक्ति पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "hurt_horse",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_horse_ashvamedha"
+      },
+      "reason": {
+        "key": "m.ch18_the_son_at_manipura.f.hurt_horse",
+        "en": "You hurt the horse of the sacrifice.",
+        "hi": "तुमने यज्ञ के घोड़े को चोट पहुँचाई।"
+      }
+    },
+    {
+      "id": "chariot_broken",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_reserve_chariot"
+      },
+      "reason": {
+        "key": "m.ch18_the_son_at_manipura.f.chariot_broken",
+        "en": "The reserve chariot is broken.",
+        "hi": "आरक्षित रथ टूट गया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_son_at_manipura.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_vrishaketu",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_vrishaketu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.1",
+            "en": "Bhanu! They say you drove my father on his first day of war. Drive me like that.",
+            "hi": "भानु! कहते हैं तुमने मेरे पिता का युद्ध का पहला दिन चलाया। मुझे भी वैसे ही चलाओ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.2",
+            "en": "Your father had more sense than to stand up in a moving chariot, young lord. Sit down.",
+            "hi": "आपके पिता में चलते रथ में खड़े होने से अधिक समझ थी, युवा स्वामी। बैठ जाइए।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.3",
+            "en": "Karna's son rides at my side. I owe his father that, and more.",
+            "hi": "कर्ण का पुत्र मेरे बगल में चलता है। मैं उसके पिता का इतना, और अधिक, ऋणी हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.4",
+            "en": "Suta. The horse has turned east, and it does not mean to stop. Keep the reserve close.",
+            "hi": "सूत। घोड़ा पूर्व की ओर मुड़ा है, और रुकने का इरादा नहीं रखता। आरक्षित रथ पास रखो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.5",
+            "en": "East is where I was born, captain. Anga. I know how the rivers there run.",
+            "hi": "पूर्व वहीं है जहाँ मैं जन्मा, नायक। अंग। मैं जानता हूँ वहाँ नदियाँ कैसे बहती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_vrishaketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_vrishaketu.6",
+            "en": "Then sing about them on the way.",
+            "hi": "तो रास्ते में उनके बारे में गाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gifts",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_babhruvahana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gifts.1",
+            "en": "Father. Manipura is yours, and I am yours. Here are gifts, and brahmins, and the keys of the city.",
+            "hi": "पिता। मणिपुर आपका है, और मैं आपका हूँ। ये उपहार हैं, और ब्राह्मण, और नगर की कुंजियाँ।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gifts.2",
+            "en": "You meet the horse of a sacrifice with gifts, like a merchant? A son of mine, a king, should meet me with a bow.",
+            "hi": "तुम यज्ञ के घोड़े का स्वागत उपहारों से करते हो, एक व्यापारी की तरह? मेरा पुत्र, एक राजा, मुझसे धनुष के साथ मिले।"
+          }
+        },
+        {
+          "speaker": "npc_ulupi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gifts.3",
+            "en": "(from the river steps) Do as your father says, son of Chitrangada. Fight him. It is your duty, and it is his good.",
+            "hi": "(नदी की सीढ़ियों से) जैसा तुम्हारे पिता कहते हैं वैसा करो, चित्रांगदा के पुत्र। उनसे लड़ो। यह तुम्हारा कर्तव्य है, और इसमें उनका भला है।"
+          }
+        },
+        {
+          "speaker": "npc_chitrangada",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gifts.4",
+            "en": "Ulupi! He is his father!",
+            "hi": "उलूपी! वे उसके पिता हैं!"
+          }
+        },
+        {
+          "speaker": "npc_babhruvahana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gifts.5",
+            "en": "Then, father, take up your bow.",
+            "hi": "तो, पिता, अपना धनुष उठाइए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_battle",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_vrishaketu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_battle.1",
+            "en": "He shoots like Arjuna! He shoots like his father!",
+            "hi": "वह अर्जुन की तरह बाण चलाता है! अपने पिता की तरह!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_battle.2",
+            "en": "Then keep your head down like his father's enemies did!",
+            "hi": "तो सिर नीचे रखिए जैसे उनके पिता के शत्रु रखते थे!"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_battle.3",
+            "en": "Riders down on the left! Suta, get them!",
+            "hi": "बाईं ओर सवार गिरे! सूत, उन्हें उठाओ!"
+          }
+        }
+      ],
+      "interrupt": "next_line",
+      "max_distance_m": 40
+    },
+    {
+      "id": "c_fall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_fall.1",
+            "en": "An arrow from the son struck the father in the chest, and Arjuna fell from his chariot and lay still. Babhruvahana, seeing it, fell too, as if the arrow had gone through both of them.",
+            "hi": "पुत्र का एक बाण पिता की छाती में लगा, और अर्जुन अपने रथ से गिरकर निश्चल पड़े रहे। यह देखकर बभ्रुवाहन भी गिर पड़ा, मानो बाण दोनों के पार हो गया हो।"
+          }
+        },
+        {
+          "speaker": "npc_chitrangada",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_fall.2",
+            "en": "Ulupi, what have you done? You told my son to kill his father!",
+            "hi": "उलूपी, यह तुमने क्या किया? तुमने मेरे पुत्र से उसके पिता को मारने को कहा!"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_fall.3",
+            "en": "His horses! Suta, his horses are bolting!",
+            "hi": "उनके घोड़े! सूत, उनके घोड़े भाग रहे हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gem",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_ulupi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.1",
+            "en": "Do not weep, sister. This was not his death. It was his freedom.",
+            "hi": "मत रोओ, बहन। यह उनकी मृत्यु नहीं थी। यह उनकी मुक्ति थी।"
+          }
+        },
+        {
+          "speaker": "npc_ulupi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.2",
+            "en": "When he struck down the grandsire from behind Shikhandi, the Vasus cursed him. Only a son's arrow could free him of it.",
+            "hi": "जब उन्होंने शिखंडी के पीछे से पितामह को गिराया, वसुओं ने उन्हें शाप दिया। केवल पुत्र का बाण उन्हें उससे मुक्त कर सकता था।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.3",
+            "en": "The tellers say she took a jewel of her people, laid it on his chest, and he breathed again, like a man waking from a long sleep.",
+            "hi": "कथाकार कहते हैं कि उन्होंने अपने लोगों की एक मणि ली, उनकी छाती पर रखी, और वे फिर साँस लेने लगे, जैसे कोई लंबी नींद से जागता है।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.4",
+            "en": "Babhruvahana. You fought well. Come to the sacrifice at Hastinapura, with both your mothers.",
+            "hi": "बभ्रुवाहन। तुम अच्छे से लड़े। अपनी दोनों माताओं के साथ हस्तिनापुर के यज्ञ में आना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.5",
+            "en": "(to Vrishaketu) Breathe, young lord. They are both alive.",
+            "hi": "(वृषकेतु से) साँस लीजिए, युवा स्वामी। दोनों जीवित हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_vrishaketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_gem.6",
+            "en": "My father had no mother to bring him back.",
+            "hi": "मेरे पिता को वापस लाने के लिए कोई माँ नहीं थी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_song",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_babhruvahana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_song.1",
+            "en": "Suta, you are a bard of the old courts. How will they sing this day in Hastinapura?",
+            "hi": "सूत, तुम पुराने दरबारों के चारण हो। हस्तिनापुर में यह दिन कैसे गाया जाएगा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "son",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_song.choice.son",
+            "en": "As the day the son was as great as the father.",
+            "hi": "उस दिन के रूप में जब पुत्र पिता जितना महान था।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.manipura_song",
+              "value": "son"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "mothers",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_song.choice.mothers",
+            "en": "As the day of the two mothers.",
+            "hi": "दो माताओं के दिन के रूप में।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.manipura_song",
+              "value": "mothers"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "karna",
+          "text": {
+            "key": "d.ch18_the_son_at_manipura.c_song.choice.karna",
+            "en": "With one verse for a man who had no one to bring him back.",
+            "hi": "एक छंद के साथ उस मनुष्य के लिए जिसे वापस लाने वाला कोई नहीं था।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.manipura_song",
+              "value": "karna"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_riders",
+      "text": {
+        "key": "m.ch18_the_son_at_manipura.medal.all_riders",
+        "en": "Pick up every unhorsed rider.",
+        "hi": "हर गिरे सवार को उठाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "riders_saved",
+        "value": 5
+      }
+    },
+    {
+      "id": "no_scratch",
+      "text": {
+        "key": "m.ch18_the_son_at_manipura.medal.no_scratch",
+        "en": "Keep Vrishaketu unhurt through the battle.",
+        "hi": "युद्ध भर वृषकेतु को अक्षत रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_vrishaketu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_catch",
+      "text": {
+        "key": "m.ch18_the_son_at_manipura.medal.fast_catch",
+        "en": "Catch the runaway horses within a minute.",
+        "hi": "भागते घोड़ों को एक मिनट में पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "runaway_fast"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 25,
+    "xp": 900,
+    "skill_xp": {
+      "ratha": 60,
+      "ashva": 20,
+      "vak": 10
+    },
+    "standing": {
+      "pandava": 1,
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_son_at_manipura.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.drove_vrishaketu",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ashvamedhika Parva 79-82 (Ganguli): at Manipura, Arjuna's son Babhruvahana (by Chitrangada) comes out with gifts and brahmins; Arjuna rebukes him for not meeting him as a Kshatriya; Ulupi, the Naga princess, urges him to fight; in the battle Arjuna falls struck by his son's arrow and Babhruvahana faints; Chitrangada laments; Ulupi revives Arjuna with a Naga gem and explains that this freed him from the curse of the Vasus for the way Bhishma was struck down; Babhruvahana is invited to the sacrifice. docs/research/story.txt line 34.",
+      "url": "https://sacred-texts.com/hin/m14/m14079.htm"
+    },
+    {
+      "kind": "guess",
+      "note": "Vrishaketu, a son of Karna who survives the war and rides with Arjuna in the horse escort, appears in later and regional tellings (for example the Jaimini Bharata); his place in Vyasa's text is [unverified]. He is spawned as a one-mission extra (npc_x_vrishaketu)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu driving the reserve chariot, the runaway horses, the ford, the riders picked up and the song choice are our invention. The Naga people are shown as river people with snake emblems; the revival is told in words and light (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_east_road_escort_camp = an escort camp on road_east near poi east_gate (region magadha side of the map); loc_manipura_river_ford, loc_manipura_gate and loc_manipura_field = the river ford, city gate and the open field before the gate of Manipura, a far realm beyond the east gate that is NOT on the map yet (open issue for the lead: add a small far realm or play it as a sealed mission area)."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

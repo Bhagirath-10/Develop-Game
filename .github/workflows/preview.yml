@@ -1,0 +1,324 @@
+name: Review preview
+
+# The browser review preview (preview/, a viewer and walker of the pipeline outputs, NOT the game) built and
+# screenshot-tested on GitHub:
+#   1. plan:    checks the tile and character lists with the farms' own planners (world_plan.py, char_plan.py)
+#   2. tiles:   one job per world tile (tile_build.py, as world.yml; 10 m ground grid like world.yml, few render samples)
+#      chars:   one job per character (char_build.py, as characters.yml: MPFB2 + MakeHuman data at the pinned SHAs)
+#      (called from the nightly farm with from_run: true, both are skipped and the tiles and characters that
+#       world.yml and characters.yml built earlier in the same run are used instead)
+#   3. preview: build_assets.py, npm ci + esbuild, then test_preview.mjs in headless Chromium (Playwright, software
+#               WebGL): screenshots, walk check, people on the ground, tile seam; then screenshots, report.json and
+#               the built page go to the branch "results-preview" (one commit that replaces what was there)
+# Runs when preview/ changes on a branch, by hand from the Actions page, or from nightly.yml.  Nothing secret is used:
+# only the built-in token, for the publish step.  Tile and character files stay with the run as artifacts (3 days).
+
+on:
+  push:
+    branches-ignore: ["results*", "wip-*"]
+    paths:
+      - preview/**
+      - .github/workflows/preview.yml
+  workflow_dispatch:
+    inputs:
+      tiles:
+        description: 'world tiles to build and walk (the test starts at the school of arms in t_08_09 and checks the t_08_09 / t_09_09 seam)'
+        required: false
+        default: 't_08_09,t_09_09,t_08_10,t_09_10'
+      chars:
+        description: 'characters (the first one built of p_sainik or the list is the hero)'
+        required: false
+        default: 'p_sainik,p_vasanti,p_bhanu,bhishma'
+  workflow_call:
+    inputs:
+      tiles:
+        type: string
+        required: false
+        default: 't_08_09,t_09_09,t_08_10,t_09_10'
+      chars:
+        type: string
+        required: false
+        default: 'p_sainik,p_vasanti,p_bhanu,bhishma'
+      from_run:
+        description: 'true: do not build; use the tile-* and char-files-* / char-pics-* artifacts of this run (nightly farm)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TILES: ${{ inputs.tiles || 't_08_09,t_09_09,t_08_10,t_09_10' }}
+  CHARS: ${{ inputs.chars || 'p_sainik,p_vasanti,p_bhanu,bhishma' }}
+  MPFB_SHA: d9648f3257a0b9712281d466245f30d656250154
+  MAKEHUMAN_SHA: a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+  PLAYWRIGHT_VERSION: 1.63.0
+
+jobs:
+  plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Check the lists
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tiles: ${{ steps.list.outputs.tiles }}
+      chars: ${{ steps.list.outputs.chars }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - id: list
+        run: |
+          set -e
+          python pipeline/world_plan.py "tiles $TILES" > plan.json
+          echo "tiles=$(python -c 'import json;p=json.load(open("plan.json"));print(json.dumps(p["heartland"]+p["far"]))')" >> "$GITHUB_OUTPUT"
+          echo "chars=$(python pipeline/char_plan.py "ids $CHARS")" >> "$GITHUB_OUTPUT"
+          echo "Tiles: $TILES, characters: $CHARS (from this run: ${{ inputs.from_run && 'yes' || 'no' }})" >> "$GITHUB_STEP_SUMMARY"
+
+  tiles:
+    name: Tile ${{ matrix.tile }}
+    needs: plan
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!inputs.from_run && needs.plan.outputs.tiles != '[]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.tiles) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build (10 m ground grid as world.yml, so neighbour tiles meet; few samples, top-down picture only)
+        env:
+          TILE: ${{ matrix.tile }}
+          GRID_M: "10"
+          SPP: "8"
+          VIEW: "0"
+        run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-tile-${{ matrix.tile }}
+          path: pipeline/out/world/${{ matrix.tile }}/
+          retention-days: 3
+
+  chars:
+    name: Character ${{ matrix.id }}
+    needs: plan
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!inputs.from_run && needs.plan.outputs.chars != '[]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.chars) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - uses: actions/cache@v4
+        id: mp
+        with:
+          path: |
+            vendor/mpfb2
+            vendor/makehuman
+          key: mpfb-${{ env.MPFB_SHA }}-${{ env.MAKEHUMAN_SHA }}
+      - name: MPFB2 and the MakeHuman eyes and skins (CC0 data)
+        if: steps.mp.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          fetch() { mkdir -p "$2"; git -C "$2" init -q; git -C "$2" remote add origin "$1"; git -C "$2" fetch -q --depth 1 origin "$3"; git -C "$2" checkout -q FETCH_HEAD; rm -rf "$2/.git"; }
+          fetch https://github.com/makehumancommunity/mpfb2 vendor/mpfb2 "$MPFB_SHA"
+          mkdir -p vendor/mh && git -C vendor/mh init -q && git -C vendor/mh remote add origin https://github.com/makehumancommunity/makehuman
+          git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
+          git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
+          mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
+          du -sh vendor/mpfb2 vendor/makehuman
+      - name: Build (MPFB2 body, cloth simulation on, fewer samples for the pictures)
+        env:
+          ID: ${{ matrix.id }}
+          BODY_BACKEND: mpfb
+          MPFB_DIR: ${{ github.workspace }}/vendor/mpfb2/src/mpfb
+          CLOTH_SIM: "1"
+          SPP: "16"
+        run: python pipeline/char_build.py "$ID" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -80; test -f "pipeline/out/chars/$ID/$ID.glb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-char-${{ matrix.id }}
+          path: |
+            pipeline/out/chars/${{ matrix.id }}/*.glb
+            pipeline/out/chars/${{ matrix.id }}/*.jpg
+            pipeline/out/chars/${{ matrix.id }}/*.json
+          retention-days: 3
+
+  preview:
+    name: Preview test, pictures to the branch "results-preview"
+    needs: [plan, tiles, chars]
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.from_run }}
+        with:
+          pattern: preview-*
+          path: dl
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.from_run }}
+        with:
+          pattern: tile-*
+          path: dl
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.from_run }}
+        with:
+          pattern: char-*
+          path: dl
+      - name: Put the built tiles and characters where build_assets.py looks (pipeline/out/)
+        env:
+          TILE_LIST: ${{ needs.plan.outputs.tiles }}
+          CHAR_LIST: ${{ needs.plan.outputs.chars }}
+        run: |
+          set -e
+          mkdir -p pipeline/out/world pipeline/out/chars
+          for t in $(python -c 'import json,os;print(" ".join(json.loads(os.environ["TILE_LIST"])))'); do
+            got=0
+            for d in "dl/preview-tile-$t" "dl/tile-$t"; do
+              if [ -d "$d" ]; then mkdir -p "pipeline/out/world/$t"; cp -r "$d"/. "pipeline/out/world/$t/"; got=1; fi
+            done
+            [ "$got" = 1 ] || echo "::warning::tile $t was not built"
+          done
+          for c in $(python -c 'import json,os;print(" ".join(json.loads(os.environ["CHAR_LIST"])))'); do
+            got=0
+            for d in "dl/preview-char-$c" "dl/char-files-$c" "dl/char-pics-$c"; do
+              if [ -d "$d" ]; then mkdir -p "pipeline/out/chars/$c"; cp -r "$d"/. "pipeline/out/chars/$c/"; got=1; fi
+            done
+            [ "$got" = 1 ] || echo "::warning::character $c was not built"
+          done
+          rm -f pipeline/out/chars/*/*.blend
+          du -sh pipeline/out/world/* pipeline/out/chars/* || true
+      - name: Collect the assets (build_assets.py, numpy + Pillow, no Blender)
+        run: |
+          set -e
+          pip install -q "$(grep -i '^numpy' requirements.txt)" "$(grep -i '^pillow' requirements.txt)"
+          python preview/build_assets.py $(echo "$TILES" | tr ',' ' ')
+      - name: Bundle the page (npm ci, esbuild) and install headless Chromium (Playwright)
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+      - name: Screenshot test (test_preview.mjs)
+        id: test
+        working-directory: preview
+        run: |
+          set +e
+          node test_preview.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Results page
+        if: ${{ !cancelled() }}
+        run: |
+          set -e
+          R="$RUNNER_TEMP/res"; mkdir -p "$R/screens"
+          cp preview/out/*.png "$R/screens/" 2>/dev/null || true
+          cp preview/out/report.json "$R/" 2>/dev/null || echo '{"ok": false, "errors": ["the test wrote no report"]}' > "$R/report.json"
+          mkdir -p "$R/site" && cp -r preview/site/. "$R/site/"
+          python - "$R" "${GITHUB_RUN_NUMBER}" "${GITHUB_REF_NAME}" "${GITHUB_SHA}" <<'PY'
+          import json, os, shutil, sys
+          R, run, ref, sha = sys.argv[1:5]
+          # keep the branch under 50 MB: first leave out the characters other than the hero, then whole tiles far from the start
+          # (taken out of manifest.json too, so the page still walks), and only then the largest .glb files that are left
+          LIMIT = 50e6
+          def size(d): return sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(d) for f in fs)
+          A = os.path.join(R, 'site', 'assets'); mf = os.path.join(A, 'manifest.json'); dropped = []; broken = []
+          M = json.load(open(mf)) if os.path.exists(mf) else None
+          if M and size(R) > LIMIT:
+              st = M.get('start') or {}; sx, sy = st.get('x_km', 0), st.get('y_km', 0)
+              far = sorted((t for t in M['tiles'] if not (t['x'] <= sx < t['x'] + 1 and t['y'] <= sy < t['y'] + 1)),
+                           key=lambda t: -((t['x'] + 0.5 - sx) ** 2 + (t['y'] + 0.5 - sy) ** 2))
+              extra = [c for c in M['characters'] if c['id'] != M.get('hero')]
+              for kind, item, d in [('character', c, os.path.join(A, 'chars', c['id'])) for c in extra] + [('tile', t, os.path.join(A, 'tiles', t['id'])) for t in far]:
+                  if size(R) <= LIMIT: break
+                  dropped.append('%s %s (%.1f MB)' % (kind, item['id'], size(d) / 1e6)); shutil.rmtree(d, ignore_errors=True)
+                  (M['tiles'] if kind == 'tile' else M['characters']).remove(item)
+              json.dump(M, open(mf, 'w'), indent=1)
+          glbs = sorted((os.path.join(a, f) for a, _, fs in os.walk(os.path.join(R, 'site')) for f in fs if f.endswith('.glb')), key=os.path.getsize, reverse=True)
+          while size(R) > LIMIT and glbs:
+              f = glbs.pop(0); broken.append('%s (%.1f MB)' % (os.path.relpath(f, R), os.path.getsize(f) / 1e6)); os.remove(f)
+          rep = json.load(open(os.path.join(R, 'report.json')))
+          L = ['# Rathayuga review preview: run %s' % run, '',
+               '**Preview, not the game.** A browser viewer and walker of the pipeline tiles and characters (see `preview/README.md`).', '',
+               'Branch `%s`, commit `%s`. Test: **%s**. Load %s s, %s FPS (software WebGL, no GPU), walked %s m.' % (
+                   ref, sha[:10], 'passed' if rep.get('ok') else 'FAILED', rep.get('load_seconds'), rep.get('fps'), rep.get('walked_m')), '',
+               '| check | result | detail |', '|---|---|---|']
+          for c in rep.get('checks', []):
+              d = json.dumps(c.get('detail'))[:160].replace('|', '/')
+              L.append('| %s | %s | `%s` |' % (c['name'], 'pass' if c['ok'] else '**FAIL**', d))
+          if rep.get('errors'): L += ['', 'Errors:', ''] + ['- `%s`' % str(e)[:300].replace('`', "'") for e in rep['errors'][:10]]
+          L += ['', '## Screenshots', '']
+          for s in rep.get('screenshots', []):
+              f = 'screens/' + os.path.basename(s['file'])
+              if os.path.exists(os.path.join(R, f)): L += ['**%s**' % s.get('note', ''), '', '![%s](%s)' % (os.path.basename(f), f), '']
+          L += ['## Walk it yourself', '', 'The built page is in `site/`. Download this branch, then serve the folder and open it:', '',
+                '```bash', 'git clone --depth 1 -b results-preview https://github.com/%s.git preview-results' % os.environ.get('GITHUB_REPOSITORY', ''),
+                'cd preview-results/site && python3 -m http.server 8765    # then open http://127.0.0.1:8765/', '```', '']
+          if dropped:
+              L += ['To keep this branch under 50 MB, the page here leaves out (the screenshots and the test above had them all;',
+                    'build the preview locally to walk everything, see `preview/README.md`):', ''] + ['- %s' % d for d in dropped] + ['']
+          if broken:
+              L += ['Still over 50 MB, so these files were removed as well: **the page on this branch cannot load them** and will',
+                    'show a load error; use the screenshots, or build the preview locally:', ''] + ['- `%s`' % d for d in broken] + ['']
+          open(os.path.join(R, 'README.md'), 'w').write('\n'.join(L))
+          print('results: %.1f MB; left out: %s; removed files: %s' % (size(R) / 1e6, ', '.join(dropped) or 'nothing', ', '.join(broken) or 'none'))
+          PY
+          cat "$R/README.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pictures to the branch
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/res"
+          git init -q -b results-preview
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Review preview of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-preview
+      - name: Test result
+        if: ${{ steps.test.outputs.code != '0' }}
+        run: |
+          echo "The preview test failed (see report.json and the screenshots on the branch results-preview)."
+          exit 1

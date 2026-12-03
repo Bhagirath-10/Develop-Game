@@ -247,6 +247,15 @@ namespace Rathayuga.Missions
                 ctx.Info("no conversation " + id);
                 return ActionHandle.Done;
             }
+            // A conversation plays once per mission run (Retry puts back the list of heard ones).
+            // Many files have a watch_cutscene objective on X (which starts X at once) AND play X
+            // again in the stage's on_exit: without this the player saw X twice and the next
+            // stage's timers ran out during the replay.
+            if (ctx.FinishedConversations.Contains(id))
+            {
+                ctx.Info("conversation " + id + " was already heard in this mission: not played again");
+                return ActionHandle.Done;
+            }
             if (ctx.Dialogue == null)
             {
                 // Nobody can play it: count it as heard so the mission does not get stuck.

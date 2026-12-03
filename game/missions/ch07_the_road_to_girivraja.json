@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_the_road_to_girivraja",
+  "kind": "story",
+  "title": { "key": "m.ch07_the_road_to_girivraja.title", "en": "The Road to Girivraja", "hi": "गिरिव्रज की राह" },
+  "summary": {
+    "key": "m.ch07_the_road_to_girivraja.summary",
+    "en": "Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any rajasuya, Jarasandha of Magadha and his prison of captive kings must be faced. Shona, a man of Magadha, needs a sword at his side on the long east road. Get him to the valley of the five hills alive.",
+    "hi": "सभा के द्वार पर पहरा देते हुए सैनिक कृष्ण की सलाह सुनता है: किसी भी राजसूय से पहले मगध के जरासंध और बंदी राजाओं के उसके कारागार का सामना करना होगा। मगध के शोण को लंबी पूर्वी राह पर एक तलवार का साथ चाहिए। उसे पाँच पहाड़ियों की घाटी तक जीवित पहुँचाओ।"
+  },
+  "chapter": 7,
+  "kingdom": "pandava",
+  "tags": ["escort", "ride", "night_fight", "east_road", "magadha", "girivraja"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_maya_sabha",
+    "blip": { "icon": "story", "letter": "M", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch07_gifts_for_the_hall.done", "equals": true } ],
+    "hours": { "from": 17, "to": 22 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_maya_sabha", "radius_m": 5, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [ "item_levy_spear", "item_bow_bamboo", "item_reed_arrows_20" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "door_guard",
+
+  "stages": [
+    {
+      "id": "door_guard",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 19 },
+        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_maya_sabha" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.guard", "en": "Stand at the door. A guard hears everything and repeats nothing.", "hi": "द्वार पर खड़े रहो। पहरेदार सब सुनता है और कुछ नहीं दोहराता।" } }
+      ],
+      "objectives": [
+        { "id": "take_post", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.post", "en": "Take your post at the door of the council room.", "hi": "मंत्रणा-कक्ष के द्वार पर अपनी जगह लो।" }, "location": "loc_hall_council_door", "radius_m": 2 },
+        { "id": "watch_council", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.council", "en": "The council.", "hi": "मंत्रणा।" }, "show_blip": false, "params": { "conversation": "c_council" } }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_council" } ],
+      "next": "meet_shona"
+    },
+    {
+      "id": "meet_shona",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_ip_ghat" },
+        { "do": "spawn_prop", "id": "obj_horses", "model": "riding_horse_x2", "location": "loc_ip_ghat" }
+      ],
+      "objectives": [
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.shona", "en": "Meet the man from Magadha at the Yamuna steps.", "hi": "यमुना घाट पर मगध के आदमी से मिलो।" }, "target": "npc_o_shona", "location": "loc_ip_ghat", "radius_m": 3 },
+        { "id": "hear_shona", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.hear", "en": "Hear Shona.", "hi": "शोण की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_shona" } }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_shona" } ],
+      "next": "ride_east"
+    },
+    {
+      "id": "ride_east",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 5 },
+        { "do": "play_dialogue", "conversation": "c_ride" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_road_to_girivraja.ride", "en": "No stirrups, no saddle: a long gallop tires you and the horse. Trot on the long straights.", "hi": "न रकाब, न काठी: लंबी सरपट सवारी तुम्हें और घोड़े दोनों को थकाती है। लंबे सीधे रास्ते पर दुलकी चलो।" } }
+      ],
+      "objectives": [
+        { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride with Shona down the road to Kampilya and on to the east road village.", "hi": "शोण के साथ कांपिल्य की राह और आगे पूर्वी राह के गाँव तक घोड़ा दौड़ाओ।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3 } }
+      ],
+      "fail": [
+        { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
+      ],
+      "next": "night_camp"
+    },
+    {
+      "id": "night_camp",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 22 },
+        { "do": "spawn_prop", "id": "obj_campfire", "model": "campfire_small", "location": "loc_east_grama" },
+        { "do": "spawn_npc", "id": "obj_robbers", "npc": "npc_a_bandit", "model": "bandit", "location": "loc_east_grama" },
+        { "do": "set_npc_task", "id": "obj_robbers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_ambush" }
+      ],
+      "objectives": [
+        { "id": "beat_robbers", "type": "defeat", "hud": { "key": "m.ch07_the_road_to_girivraja.o.robbers", "en": "Robbers at the camp! Drive them off (5).", "hi": "पड़ाव पर लुटेरे! उन्हें भगाओ (5)।" }, "target": "obj_robbers", "count": 5 },
+        { "id": "guard_shona", "type": "defend", "hud": { "key": "m.ch07_the_road_to_girivraja.o.guard", "en": "Keep Shona alive.", "hi": "शोण को जीवित रखो।" }, "target": "npc_o_shona", "params": { "until_objective": "beat_robbers" } }
+      ],
+      "fail": [
+        { "id": "shona_dead", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
+      ],
+      "next": "the_beggar"
+    },
+    {
+      "id": "the_beggar",
+      "on_enter": [ { "do": "spawn_npc", "id": "beaten_robber", "npc": "npc_a_bandit", "model": "bandit_hurt", "location": "loc_east_grama" } ],
+      "objectives": [
+        { "id": "judge", "type": "choose", "hud": { "key": "m.ch07_the_road_to_girivraja.o.judge", "en": "The last robber throws down his knife and begs.", "hi": "आख़िरी लुटेरा अपना चाकू फेंककर गिड़गिड़ाता है।" }, "target": "npc_a_bandit", "params": { "conversation": "c_mercy" } }
+      ],
+      "next": "to_the_gate"
+    },
+    {
+      "id": "to_the_gate",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 6 } ],
+      "objectives": [
+        { "id": "reach_gate", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.gate", "en": "Ride on to the end of the east road.", "hi": "पूर्वी राह के छोर तक बढ़ो।" }, "target": "npc_o_shona", "location": "loc_east_gate", "radius_m": 30, "params": { "mount": "horse_riding", "then_far_map": "magadha" } }
+      ],
+      "fail": [
+        { "id": "shona_dead_road", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.shona_dead", "en": "Shona is dead. No one will lead you into Girivraja now.", "hi": "शोण मारा गया। अब तुम्हें गिरिव्रज में कोई नहीं ले जाएगा।" } }
+      ],
+      "next": "the_valley"
+    },
+    {
+      "id": "the_valley",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 17 },
+        { "do": "open_area", "id": "magadha" },
+        { "do": "fade_in" },
+        { "do": "play_cutscene", "conversation": "c_valley" }
+      ],
+      "objectives": [
+        { "id": "watch_valley", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_road_to_girivraja.o.valley", "en": "The five hills.", "hi": "पाँच पहाड़ियाँ।" }, "show_blip": false, "params": { "conversation": "c_valley" } },
+        { "id": "safe_house", "type": "go_to", "hud": { "key": "m.ch07_the_road_to_girivraja.o.safe_house", "en": "Follow Shona to his cousin's house in the valley village.", "hi": "शोण के पीछे घाटी के गाँव में उसके भाई के घर चलो।" }, "location": "loc_magadha_grama", "radius_m": 10 }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_shona", "when": { "type": "npc_hurt_by_player", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.hurt_shona", "en": "You attacked the man you were sent to guard.", "hi": "तुमने उसी पर हमला किया जिसकी रक्षा के लिए तुम्हें भेजा गया था।" } },
+    { "id": "hurt_lords", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_krishna" }, { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" }, { "type": "npc_hurt_by_player", "npc": "npc_bhima" }, { "type": "npc_hurt_by_player", "npc": "npc_arjuna" } ] }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.hurt_lords", "en": "You raised your weapon in the king's hall.", "hi": "तुमने राजा की सभा में शस्त्र उठाया।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.1", "en": "The sage has spoken of the rajasuya, and my father's wish. You see further than any of us, Krishna. Can it be done?", "hi": "ऋषि ने राजसूय और मेरे पिता की इच्छा की बात कही है। कृष्ण, तुम हम सबसे दूर तक देखते हो। क्या यह हो सकता है?" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.2", "en": "Not while Jarasandha rules Magadha. He holds eighty-six kings in his prison at Girivraja, and means to offer a hundred.", "hi": "जब तक मगध में जरासंध का राज है, तब तक नहीं। वह गिरिव्रज के कारागार में छियासी राजाओं को बंदी रखे हुए है, और सौ की बलि देना चाहता है।" } },
+        { "speaker": "npc_krishna", "mood": "stern", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.3", "en": "My own people left Mathura for the western sea because of him. No army has broken his hills. But he is a kshatriya; he will not refuse a single fight.", "hi": "उसी के कारण मेरे लोग मथुरा छोड़कर पश्चिमी समुद्र तक चले गए। किसी सेना ने उसकी पहाड़ियाँ नहीं तोड़ीं। पर वह क्षत्रिय है; वह द्वंद्व से मना नहीं करेगा।" } },
+        { "speaker": "npc_bhima", "mood": "proud", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.4", "en": "Then give me the fight.", "hi": "तो वह द्वंद्व मुझे दो।" } },
+        { "speaker": "npc_yudhishthira", "mood": "sad", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.5", "en": "You ask me to send my brothers into the house of a man no one has beaten. I would give up the rajasuya first.", "hi": "तुम मुझसे कहते हो कि मैं अपने भाइयों को उस आदमी के घर भेजूँ जिसे कोई नहीं हरा सका। इससे तो मैं राजसूय ही छोड़ दूँ।" } },
+        { "speaker": "npc_arjuna", "mood": "stern", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.6", "en": "Brother, the kings in that prison are waiting to die. Strength that is not used for them is only weight.", "hi": "भैया, उस कारागार के राजा मृत्यु की प्रतीक्षा कर रहे हैं। जो बल उनके काम न आए, वह केवल बोझ है।" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.7", "en": "We three will go, Bhima, Arjuna and I. Quietly, as men of learning on the road. A few trusted men can go ahead and learn the city for us.", "hi": "हम तीन जाएँगे, भीम, अर्जुन और मैं। चुपचाप, विद्या पूरी करके लौटते ब्राह्मणों की तरह। कुछ भरोसेमंद लोग आगे जाकर हमारे लिए नगर को जान सकते हैं।" } },
+        { "speaker": "npc_krishna", "mood": "amused", "text": { "key": "d.ch07_the_road_to_girivraja.c_council.8", "en": "The guard at the door, for one. He has stood very still. Still men listen well.", "hi": "जैसे द्वार का यह पहरेदार। वह बहुत स्थिर खड़ा रहा। स्थिर लोग अच्छा सुनते हैं।" } }
+      ]
+    },
+    {
+      "id": "c_shona",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.1", "en": "You are the one from the door? I am Shona. I sell horses on the east road, and I was born under the five hills.", "hi": "तुम वही द्वार वाले हो? मैं शोण हूँ। पूर्वी राह पर घोड़े बेचता हूँ, और पाँच पहाड़ियों के नीचे पैदा हुआ।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.2", "en": "And you are going home to help strangers break your king's prison. Why?", "hi": "और तुम घर जाकर अनजानों की मदद करोगे अपने ही राजा का कारागार तोड़ने में। क्यों?" } },
+        { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.3", "en": "Because I carried water to those kings for two years. Old men, some of them. They ask you the season, because they do not see the sky.", "hi": "क्योंकि मैंने दो बरस उन राजाओं को पानी पहुँचाया। कुछ तो बूढ़े हैं। वे तुमसे ऋतु पूछते हैं, क्योंकि उन्हें आकाश नहीं दिखता।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.4", "en": "Magadha is my land. Jarasandha is a great king. But a great king who keeps kings like cattle for slaughter is not my dharma.", "hi": "मगध मेरी धरती है। जरासंध महान राजा है। पर जो महान राजा राजाओं को बलि के पशुओं की तरह रखे, वह मेरा धर्म नहीं।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.5", "en": "Then we ride at dawn.", "hi": "तो भोर में चलते हैं।" } },
+        { "speaker": "npc_o_shona", "mood": "amused", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona.6", "en": "At dawn. And leave that Kuru-cut cloth behind; on the east road it says 'rob me'.", "hi": "भोर में। और यह कुरु ढंग का वस्त्र यहीं छोड़ दो; पूर्वी राह पर यह कहता है 'मुझे लूटो'।" } }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_ride.1", "en": "Girivraja sits in a bowl of five hills. The walls are the hills themselves. You do not attack it; you knock and hope.", "hi": "गिरिव्रज पाँच पहाड़ियों के कटोरे में बसा है। पहाड़ियाँ ही उसकी दीवारें हैं। उस पर हमला नहीं होता; दरवाज़ा खटखटाकर आशा की जाती है।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_ride.2", "en": "And the prison?", "hi": "और कारागार?" } },
+        { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_the_road_to_girivraja.c_ride.3", "en": "Under the king's own hill, near the pit where his wrestlers train. He likes to hear them while he eats.", "hi": "राजा की अपनी पहाड़ी के नीचे, उस अखाड़े के पास जहाँ उसके मल्ल अभ्यास करते हैं। खाते समय उसे उनकी आवाज़ सुनना अच्छा लगता है।" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_ride.4", "en": "On the Chaityaka peak there are great drums. When they sound, the whole valley shuts its gates. Remember the drums.", "hi": "चैत्यक शिखर पर बड़े-बड़े नगाड़े हैं। जब वे बजते हैं, सारी घाटी अपने द्वार बंद कर लेती है। नगाड़ों को याद रखना।" } }
+      ]
+    },
+    {
+      "id": "c_ambush",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_a_bandit", "mood": "angry", "text": { "key": "d.ch07_the_road_to_girivraja.c_ambush.1", "en": "Two horses, two men, one fire. Leave the horses and walk home.", "hi": "दो घोड़े, दो आदमी, एक आग। घोड़े छोड़ो और पैदल घर जाओ।" } },
+        { "speaker": "npc_o_shona", "mood": "afraid", "text": { "key": "d.ch07_the_road_to_girivraja.c_ambush.2", "en": "Soldier! Behind the cart!", "hi": "सैनिक! गाड़ी के पीछे!" } }
+      ]
+    },
+    {
+      "id": "c_mercy",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_a_bandit", "mood": "afraid", "text": { "key": "d.ch07_the_road_to_girivraja.c_mercy.1", "en": "Enough, enough! The knife is down. My village has eaten nothing since the rains failed. Let me go.", "hi": "बस, बस! चाकू नीचे है। बारिश न होने से मेरे गाँव ने कुछ नहीं खाया। मुझे जाने दो।" } }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "text": { "key": "d.ch07_the_road_to_girivraja.c_mercy.spare", "en": "Go. And take this grain, so you do not come back to this road.", "hi": "जाओ। और यह अनाज ले जाओ, ताकि इस राह पर लौटकर न आओ।" },
+          "effects": [ { "do": "add_dharma", "amount": 5 }, { "do": "set_flag", "flag": "ch07.spared_robber", "value": true } ]
+        },
+        {
+          "id": "bind",
+          "text": { "key": "d.ch07_the_road_to_girivraja.c_mercy.bind", "en": "Hands. You will walk to the village headman and he will judge you.", "hi": "हाथ आगे करो। तुम गाँव के मुखिया तक चलोगे और वह तुम्हारा न्याय करेगा।" },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "add_standing", "org": "city", "amount": 1 }, { "do": "set_flag", "flag": "ch07.bound_robber", "value": true } ]
+        },
+        {
+          "id": "strike",
+          "text": { "key": "d.ch07_the_road_to_girivraja.c_mercy.strike", "en": "(Strike him down.)", "hi": "(उसे मार गिराओ।)" },
+          "effects": [ { "do": "add_dharma", "amount": -10 }, { "do": "set_flag", "flag": "ch07.killed_beggar", "value": true } ],
+          "then": "c_shona_cold"
+        }
+      ]
+    },
+    {
+      "id": "c_shona_cold",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_the_road_to_girivraja.c_shona_cold.1", "en": "He had thrown down his knife. Jarasandha's men would have done the same. Remember that, when we are in Girivraja.", "hi": "उसने चाकू फेंक दिया था। जरासंध के लोग भी यही करते। गिरिव्रज में यह याद रखना।" } }
+      ]
+    },
+    {
+      "id": "c_valley",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "proud", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.1", "en": "There. Five hills, and the city in their hands. Vaihara, Varaha, Vrishabha, Rishigiri, and Chaityaka with the drums.", "hi": "वह देखो। पाँच पहाड़ियाँ, और उनकी हथेली में नगर। वैहार, वराह, वृषभ, ऋषिगिरि, और नगाड़ों वाला चैत्यक।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.2", "en": "I see one road in, and a gate on it.", "hi": "मुझे भीतर जाने की एक ही राह दिखती है, और उस पर एक द्वार।" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.3", "en": "One road for those who are welcome. Goat paths for the rest. We will learn both before the three come.", "hi": "जिनका स्वागत है उनके लिए एक राह। बाक़ियों के लिए बकरियों की पगडंडियाँ। उन तीनों के आने से पहले हम दोनों सीख लेंगे।" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_the_road_to_girivraja.c_valley.4", "en": "My cousin keeps a house in the valley village. Eat, sleep. Tomorrow you climb.", "hi": "मेरे भाई का घाटी के गाँव में घर है। खाओ, सोओ। कल चढ़ाई है।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "shona_unhurt", "text": { "key": "m.ch07_the_road_to_girivraja.medal.unhurt", "en": "Shona takes no wound in the ambush.", "hi": "घात में शोण को एक भी घाव न लगे।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.shona_wounded", "equals": true } ] } },
+    { "id": "bow_work", "text": { "key": "m.ch07_the_road_to_girivraja.medal.bow", "en": "Drive off three robbers with the bow.", "hi": "धनुष से तीन लुटेरों को भगाओ।" }, "check": { "type": "counter_at_least", "counter": "bow_downs", "value": 3 } }
+  ],
+
+  "rewards": {
+    "nishka": 6,
+    "xp": 260,
+    "skill_xp": { "ashva": 40, "shakti": 25, "dhanus": 15 },
+    "standing": { "pandava": 1, "magadha": 1 },
+    "unlocks": [ "area:magadha", "mission:ch07_deed_captive_kings_scout" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "merciful",
+      "when": { "type": "any", "of": [ { "type": "flag", "flag": "ch07.spared_robber", "equals": true }, { "type": "flag", "flag": "ch07.bound_robber", "equals": true } ] },
+      "actions": [ { "do": "set_flag", "flag": "ch07_the_road_to_girivraja.done", "value": true } ]
+    },
+    {
+      "id": "cold_hand",
+      "when": { "type": "flag", "flag": "ch07.killed_beggar", "equals": true },
+      "rewards": { "standing": { "magadha": -1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch07_the_road_to_girivraja.done", "value": true }, { "do": "set_flag", "flag": "npc.o_shona.wary", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_the_road_to_girivraja.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "shona" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "Narada's visit leads Yudhishthira to think of the rajasuya; Krishna tells him that Jarasandha must first be overcome, that he holds eighty-six kings captive and wants a hundred to offer in sacrifice, and that the Yadavas left Mathura for Dwaraka because of him. Bhima, Arjuna and Krishna go to Girivraja. Sabha Parva (Ganguli sections 13-20; from memory, to be checked)." },
+    { "kind": "fact", "note": "Girivraja (modern Rajgir) lies in a valley ringed by five hills; the Sabha Parva names hills including Vaihara, Varaha, Vrishabha, Rishigiri and Chaityaka, and drums on the Chaityaka peak (names from memory; spellings vary)." },
+    { "kind": "fact", "note": "Hastinapura to Girivraja is about 865 km in a straight line (docs/research/story.txt); the ride is shortened by a fade." },
+    { "kind": "fact", "note": "No stirrups or built saddles in this period (docs/research/story.txt, section 4)." },
+    { "kind": "design", "note": "Shona, his reasons, the Sainik at the council door, Krishna's remark about the guard, the robbers and the mercy choice are our invention. The council's words are our paraphrase, not quotes." }
+  ]
+}

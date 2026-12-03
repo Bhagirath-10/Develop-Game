@@ -17,14 +17,14 @@
   "thumbnail": "manual_03.webp"
  },
  "checksum": {
-  "body_sha256": "c60da46420946a4fb3f5646af3cb8bc38a65c8467fa97e31ffddbd0b069dd96f"
+  "body_sha256": "52c28488517e380690f8261244bb8b2fafd432cba861042323c61456af5c0fa5"
  },
  "body": {
   "world": {
    "day": 61,
    "minute": 1215,
    "season": "varsha",
-   "weather": "rain_light",
+   "weather": "drizzle",
    "chapter": 4,
    "side": null,
    "areas_open": [
@@ -45,7 +45,8 @@
    },
    "counters": {
     "arena_races_won": 2,
-    "verses_heard": 3
+    "verses_heard": 3,
+    "flood_ganga": 35
    },
    "fog": {
     "cell_m": 100,

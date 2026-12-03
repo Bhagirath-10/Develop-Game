@@ -1,0 +1,1060 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_the_guest_by_night",
+  "kind": "story",
+  "title": {
+    "key": "m.ch17_the_guest_by_night.title",
+    "en": "The Guest by Night",
+    "hi": "रात का अतिथि"
+  },
+  "summary": {
+    "key": "m.ch17_the_guest_by_night.summary",
+    "en": "Hastinapura, the night after the last battle. The palace is full of widows. Krishna himself comes from Kurukshetra to comfort Gandhari. Light the queen's rooms, bring the guest through the grieving corridors, listen at the door, and when Krishna rises in the middle of a word with a warning about Drona's son, get his chariot out of the dark city before the gates are barred.",
+    "hi": "हस्तिनापुर, अंतिम युद्ध के बाद की रात। महल विधवाओं से भरा है। कृष्ण स्वयं कुरुक्षेत्र से गांधारी को सांत्वना देने आते हैं। रानी के कक्ष में दीप जलाओ, अतिथि को शोकाकुल गलियारों से लाओ, द्वार पर सुनो, और जब कृष्ण द्रोणपुत्र की चेतावनी के साथ एक शब्द के बीच उठ खड़े हों, तो फाटक बंद होने से पहले उनका रथ अँधेरे नगर से बाहर निकालो।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "shalya_parva",
+    "night_raid",
+    "vasanti",
+    "court",
+    "stealth",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_o_sharada",
+    "office": "kshattri",
+    "location": "loc_maids_hall",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_owl_and_the_crows.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_maids_hall",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_clay_lamp",
+      "item_water_jar",
+      "item_torch"
+    ],
+    "keep_loadout_after": false
+  },
+  "start_stage": "lamps",
+  "stages": [
+    {
+      "id": "lamps",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "head_attendant_old",
+          "location": "loc_maids_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "kuru_widows_x8",
+          "location": "loc_palace_corridor_women"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_mourning",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "blind_king_mourning",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_queen_lamps",
+          "model": "clay_lamps_x6",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sharada"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "light",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.light",
+            "en": "Light the lamps in Gandhari's rooms (6).",
+            "hi": "गांधारी के कक्ष में दीप जलाओ (6)।"
+          },
+          "target": "obj_queen_lamps",
+          "count": 6,
+          "location": "loc_gandhari_quarters",
+          "radius_m": 15
+        },
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.water",
+            "en": "Bring water to the blind king's chamber.",
+            "hi": "अंधे राजा के कक्ष में जल ले जाओ।"
+          },
+          "target": "npc_dhritarashtra",
+          "location": "loc_kings_chamber",
+          "params": {
+            "item": "item_water_jar"
+          }
+        },
+        {
+          "id": "calm",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.calm",
+            "en": "Quiet the wailing women in the corridor so the guest can pass (3).",
+            "hi": "गलियारे में विलाप करती स्त्रियों को शांत करो ताकि अतिथि गुज़र सकें (3)।"
+          },
+          "target": "npc_a_widow",
+          "count": 3,
+          "params": {
+            "skill": "vak",
+            "gentle": true
+          }
+        }
+      ],
+      "next": "the_guest"
+    },
+    {
+      "id": "the_guest",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_travel",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vyasa",
+          "npc": "npc_vyasa",
+          "model": "sage_vyasa",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_corridor"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.gate",
+            "en": "Go down to the palace gate with Vidura.",
+            "hi": "विदुर के साथ महल के फाटक तक जाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8
+        },
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.lead",
+            "en": "Lead Krishna through the corridors to the queen. Keep the lamp high.",
+            "hi": "दीप ऊँचा रखकर कृष्ण को गलियारों से रानी तक ले चलो।"
+          },
+          "target": "npc_krishna",
+          "location": "loc_gandhari_quarters",
+          "radius_m": 6,
+          "params": {
+            "walk_only": true,
+            "lamp": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_guest",
+          "when": {
+            "type": "distance_greater",
+            "entity": "krishna",
+            "meters": 30
+          },
+          "reason": {
+            "key": "m.ch17_the_guest_by_night.f.lost_guest",
+            "en": "You left the guest alone in a palace of strangers.",
+            "hi": "तुमने अतिथि को अजनबियों के महल में अकेला छोड़ दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch17_the_guest_by_night.f.lost_guest.warn",
+            "en": "Wait for the guest.",
+            "hi": "अतिथि की प्रतीक्षा करो।"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "the_door"
+    },
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.listen",
+            "en": "Stand by the curtain. Hear, and be not seen.",
+            "hi": "पर्दे के पास खड़ी रहो। सुनो, और दिखो मत।"
+          },
+          "location": "loc_gandhari_quarters",
+          "radius_m": 4,
+          "params": {
+            "seconds": 40,
+            "stealth_listen": true
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.hear",
+            "en": "Krishna speaks with the queen.",
+            "hi": "कृष्ण रानी से बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gandhari"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "barged_in",
+          "when": {
+            "type": "player_in_area",
+            "location": "loc_gandhari_inner_room",
+            "meters": 6
+          },
+          "reason": {
+            "key": "m.ch17_the_guest_by_night.f.barged_in",
+            "en": "A servant does not walk in on the queen's grief.",
+            "hi": "सेविका रानी के शोक में भीतर नहीं जाती।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gandhari"
+        }
+      ],
+      "next": "the_stables"
+    },
+    {
+      "id": "the_stables",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta_vrishni",
+          "location": "loc_royal_stables",
+          "task": "sleep"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_krishna_horses",
+          "npc": "npc_horse_krishna",
+          "model": "horse_white_x4",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_harness",
+          "model": "harness_tangled",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_daruka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run",
+          "type": "race",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.run",
+            "en": "Run down the servants' stair to the royal stables.",
+            "hi": "सेवकों की सीढ़ी से राजकीय अश्वशाला तक दौड़ो।"
+          },
+          "location": "loc_royal_stables",
+          "radius_m": 10,
+          "time_limit_s": 90,
+          "params": {
+            "on_foot": true,
+            "route": "loc_servants_stair"
+          }
+        },
+        {
+          "id": "daruka",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.daruka",
+            "en": "Wake Daruka, asleep beside the horses.",
+            "hi": "घोड़ों के पास सोए दारुक को जगाओ।"
+          },
+          "target": "npc_daruka"
+        },
+        {
+          "id": "harness",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.harness",
+            "en": "Find the harness the runaway grooms threw down.",
+            "hi": "भागे साईसों द्वारा फेंका साज़ खोजो।"
+          },
+          "target": "obj_harness",
+          "count": 1,
+          "location": "loc_royal_stables",
+          "radius_m": 20
+        },
+        {
+          "id": "water4",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.water4",
+            "en": "Water the four horses (4).",
+            "hi": "चारों घोड़ों को पानी पिलाओ (4)।"
+          },
+          "target": "obj_krishna_horses",
+          "count": 4,
+          "params": {
+            "item": "item_water_jar"
+          }
+        }
+      ],
+      "next": "the_streets"
+    },
+    {
+      "id": "the_streets",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners",
+          "npc": "npc_a_priest",
+          "model": "funeral_procession_x10",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gatekeeper",
+          "npc": "npc_x_west_gatekeeper",
+          "model": "gate_guard_old",
+          "location": "loc_hastinapura_west_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "torch",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.torch",
+            "en": "Run ahead of the chariot with the torch to the west gate.",
+            "hi": "मशाल लेकर रथ के आगे पश्चिमी फाटक तक दौड़ो।"
+          },
+          "target": "npc_daruka",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 12,
+          "params": {
+            "torch_bearer": true,
+            "player_ahead": true
+          }
+        },
+        {
+          "id": "mourners",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.mourners",
+            "en": "A funeral procession blocks the street. Ask them to open a way.",
+            "hi": "एक शवयात्रा सड़क रोकती है। उनसे रास्ता माँगो।"
+          },
+          "target": "npc_a_priest",
+          "params": {
+            "skill": "vak"
+          }
+        },
+        {
+          "id": "gatekeeper",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.gatekeeper",
+            "en": "The gate is barred for the night.",
+            "hi": "फाटक रात के लिए बंद है।"
+          },
+          "params": {
+            "conversation": "c_gate"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "chariot_lost",
+          "when": {
+            "type": "distance_greater",
+            "entity": "daruka",
+            "meters": 60
+          },
+          "reason": {
+            "key": "m.ch17_the_guest_by_night.f.chariot_lost",
+            "en": "The chariot lost you in the dark streets.",
+            "hi": "अँधेरी गलियों में रथ तुमसे बिछड़ गया।"
+          },
+          "warn_first": {
+            "key": "m.ch17_the_guest_by_night.f.chariot_lost.warn",
+            "en": "Stay ahead of the chariot.",
+            "hi": "रथ के आगे रहो।"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura_home",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_vidura",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.to_vidura",
+            "en": "Go to Vidura's house.",
+            "hi": "विदुर के घर जाओ।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 6
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_the_guest_by_night.o.tell",
+            "en": "Vidura asks what the king should be told.",
+            "hi": "विदुर पूछते हैं कि राजा को क्या बताया जाए।"
+          },
+          "params": {
+            "conversation": "c_vidura"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_court",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vyasa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_daruka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sharada"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_the_guest_by_night.f.hurt_court",
+        "en": "You struck someone of the court.",
+        "hi": "तुमने दरबार के किसी व्यक्ति पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "hurt_widow",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_a_widow"
+      },
+      "reason": {
+        "key": "m.ch17_the_guest_by_night.f.hurt_widow",
+        "en": "You struck a grieving woman.",
+        "hi": "तुमने एक शोकाकुल स्त्री पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_the_guest_by_night.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_sharada",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.1",
+            "en": "Sanjaya has come back from the field. The king has heard it all. His last son lies on a lake bank with his thighs broken.",
+            "hi": "संजय मैदान से लौट आए हैं। राजा ने सब सुन लिया। उनका अंतिम पुत्र टूटी जाँघों के साथ सरोवर के किनारे पड़ा है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.2",
+            "en": "And the queen?",
+            "hi": "और रानी?"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.3",
+            "en": "She has not said a word since noon. A hundred sons, Vasanti. The corridors are full of their wives.",
+            "hi": "दोपहर से उन्होंने एक शब्द नहीं कहा। सौ पुत्र, वसंती। गलियारे उनकी पत्नियों से भरे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.4",
+            "en": "A runner came from Vidura. Krishna is on the road from Kurukshetra, tonight, to speak to Gandhari.",
+            "hi": "विदुर के पास से एक धावक आया। कृष्ण आज रात कुरुक्षेत्र से गांधारी से बात करने आ रहे हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.5",
+            "en": "Krishna? Here? After all of this?",
+            "hi": "कृष्ण? यहाँ? यह सब होने के बाद?"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_sharada.6",
+            "en": "After all of this. Light her rooms. Bring water to the king. And make the women let him pass. Whatever they feel.",
+            "hi": "यह सब होने के बाद। उनके कक्ष में दीप जलाओ। राजा के लिए जल लाओ। और स्त्रियों से उन्हें जाने दो। चाहे वे जो भी महसूस करें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_corridor",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_corridor.1",
+            "en": "Vasanti, walk in front. Keep the lamp low on the faces and high on the floor.",
+            "hi": "वसंती, आगे चलो। दीप चेहरों पर नीचा और फ़र्श पर ऊँचा रखो।"
+          }
+        },
+        {
+          "speaker": "npc_a_widow",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_corridor.2",
+            "en": "That is him. The cowherd who drove Arjuna's chariot.",
+            "hi": "यह वही है। वह ग्वाला जिसने अर्जुन का रथ चलाया।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_corridor.3",
+            "en": "Let them speak, Vidura. They have the right tonight.",
+            "hi": "उन्हें बोलने दीजिए, विदुर। आज रात उन्हें यह अधिकार है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_corridor.4",
+            "en": "This way, lord. Mind the step. The queen is waiting.",
+            "hi": "इधर से, प्रभु। सीढ़ी का ध्यान रखें। रानी प्रतीक्षा कर रही हैं।"
+          }
+        }
+      ],
+      "interrupt": "restart_line",
+      "max_distance_m": 12
+    },
+    {
+      "id": "c_gandhari",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.1",
+            "en": "Mother, the sons of Pandu bow to you. You know how hard I tried, in this very city, to stop this war.",
+            "hi": "माता, पांडुपुत्र आपको प्रणाम करते हैं। आप जानती हैं कि इसी नगर में मैंने यह युद्ध रोकने का कितना प्रयास किया।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.2",
+            "en": "I know, Keshava. I told my son myself: where dharma is, there is victory. He did not listen.",
+            "hi": "मैं जानती हूँ, केशव। मैंने स्वयं अपने पुत्र से कहा था: जहाँ धर्म है, वहाँ विजय है। उसने नहीं सुना।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.3",
+            "en": "A hundred sons, Vasudeva. And the last of them lies on a lake bank in the dark.",
+            "hi": "सौ पुत्र, वासुदेव। और उनमें से अंतिम अँधेरे में सरोवर के किनारे पड़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_vyasa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.4",
+            "en": "Grief is a fire, daughter. Do not feed it with anger. What was to be has been.",
+            "hi": "शोक एक अग्नि है, पुत्री। उसे क्रोध से मत भड़काओ। जो होना था, हो चुका।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.5",
+            "en": "Then, in the middle of a word, Krishna stopped, and rose.",
+            "hi": "फिर, एक शब्द के बीच में, कृष्ण रुक गए, और उठ खड़े हुए।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.6",
+            "en": "Forgive me, mother. Drona's son has made an evil plan. He means to strike the sons of Pandu in the night. I must go back now.",
+            "hi": "क्षमा करें, माता। द्रोणपुत्र ने एक दुष्ट योजना बनाई है। वह रात में पांडुपुत्रों पर प्रहार करना चाहता है। मुझे अभी लौटना होगा।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.7",
+            "en": "Go, Keshava. Protect them. They are the only sons I have left.",
+            "hi": "जाओ, केशव। उनकी रक्षा करो। अब वे ही मेरे बचे हुए पुत्र हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gandhari.8",
+            "en": "(at the curtain) Vasanti. You heard. The grooms have run off to the wine shops. Get his chariot ready. Go!",
+            "hi": "(पर्दे पर) वसंती। तुमने सुना। साईस मदिरालयों की ओर भाग गए हैं। उनका रथ तैयार करो। जाओ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_daruka",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_daruka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_daruka.1",
+            "en": "Who is it? The lord? Now?",
+            "hi": "कौन है? प्रभु? अभी?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_daruka.2",
+            "en": "Now. He is coming down. Where is your harness?",
+            "hi": "अभी। वे नीचे आ रहे हैं। तुम्हारा साज़ कहाँ है?"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_daruka.3",
+            "en": "Under the straw, where the Kuru grooms kicked it. Shaibya and Sugriva first, they are the calmer pair.",
+            "hi": "भूसे के नीचे, जहाँ कुरु साईसों ने उसे लात मारी। पहले शैब्य और सुग्रीव, वे शांत जोड़ी हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_west_gatekeeper",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gate.1",
+            "en": "No one goes out. The prince's orders were to bar the gates when the sun went down, and the prince is dead or dying.",
+            "hi": "कोई बाहर नहीं जाता। राजकुमार का आदेश था कि सूर्यास्त पर फाटक बंद हो, और राजकुमार मर चुके हैं या मर रहे हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "vidura",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gate.choice.vidura",
+            "en": "Vidura, the king's minister, orders the gate open for his guest.",
+            "hi": "राजा के मंत्री विदुर अपने अतिथि के लिए फाटक खोलने का आदेश देते हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.guest_gate",
+              "value": "vidura"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gate.choice.truth",
+            "en": "Look who sits in the chariot. Do you want to be the man who kept him in?",
+            "hi": "देखो रथ में कौन बैठा है। क्या तुम वह आदमी बनना चाहते हो जिसने उन्हें रोका?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.guest_gate",
+              "value": "truth"
+            }
+          ],
+          "then": "c_gate_truth"
+        }
+      ]
+    },
+    {
+      "id": "c_gate_truth",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_west_gatekeeper",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gate_truth.1",
+            "en": "Keshava... Open it! Open the gate!",
+            "hi": "केशव... खोलो! फाटक खोलो!"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_gate_truth.2",
+            "en": "Thank you, friend. Go home to your family tonight.",
+            "hi": "धन्यवाद, मित्र। आज रात अपने परिवार के पास जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_vidura.1",
+            "en": "He is gone, and fast. If he is right, there will be fire at Kurukshetra before morning.",
+            "hi": "वे चले गए, और तेज़ी से। यदि वे सही हैं, तो सुबह से पहले कुरुक्षेत्र में आग होगी।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_vidura.2",
+            "en": "The king will ask you what Krishna said at the door. You were the only one at the curtain. What will you tell him?",
+            "hi": "राजा तुमसे पूछेंगे कि कृष्ण ने द्वार पर क्या कहा। पर्दे पर केवल तुम थीं। तुम उन्हें क्या बताओगी?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_vidura.choice.all",
+            "en": "All of it. He is the king, and it is his nephews and his teacher's son.",
+            "hi": "सब कुछ। वे राजा हैं, और यह उनके भतीजे और उनके गुरु का पुत्र है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.vasanti_told",
+              "value": "all"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "spare",
+          "text": {
+            "key": "d.ch17_the_guest_by_night.c_vidura.choice.spare",
+            "en": "Let him have one night without a new grief. Tell him in the morning.",
+            "hi": "उन्हें एक रात बिना नए शोक के रहने दो। सुबह बताना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.vasanti_told",
+              "value": "spared"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_calm",
+      "text": {
+        "key": "m.ch17_the_guest_by_night.medal.all_calm",
+        "en": "Quiet every woman in the corridor before the guest arrives.",
+        "hi": "अतिथि के आने से पहले गलियारे की हर स्त्री को शांत करो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "widows_calmed",
+        "value": 5
+      }
+    },
+    {
+      "id": "fast",
+      "text": {
+        "key": "m.ch17_the_guest_by_night.medal.fast",
+        "en": "Have the chariot ready before Krishna reaches the stables.",
+        "hi": "कृष्ण के अश्वशाला पहुँचने से पहले रथ तैयार रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.guest_waited",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch17_the_guest_by_night.medal.unseen",
+        "en": "Listen at the curtain without being noticed.",
+        "hi": "बिना ध्यान में आए पर्दे पर सुनो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.curtain_noticed",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 500,
+    "skill_xp": {
+      "gudha": 30,
+      "vak": 30,
+      "bala": 10
+    },
+    "standing": {
+      "kuru": 1,
+      "vrishni": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_the_guest_by_night.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.krishna.knows_vasanti",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Shalya Parva 62-63 (Ganguli): after Duryodhana's fall Yudhishthira sends Krishna to Hastinapura to calm Gandhari; Vyasa is there; Krishna speaks with Dhritarashtra and Gandhari, then says that Drona's son has formed an evil purpose to slay the Pandavas in the night, takes leave and returns quickly. Gandhari's words 'where dharma is, there is victory' to Duryodhana are from the Udyoga and Stri Parvas.",
+      "url": "https://sacred-texts.com/hin/m09/m09063.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Daruka is Krishna's charioteer; Shaibya and Sugriva are named horses of Krishna's chariot (with Meghapushpa and Balahaka)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, Sharada, the lamps, the widows in the corridor, the runaway grooms, the gatekeeper and the choices are our invention. Krishna is shown with respect and is never mocked; the widow who calls him a cowherd is grief, and he answers it kindly."
+    },
+    {
+      "kind": "design",
+      "note": "Places, all in settlement hastinapura: loc_maids_hall (attendants' hall of the palace, poi raja_nivesana); loc_gandhari_quarters and loc_gandhari_inner_room (the queen's rooms and her inner room, poi raja_nivesana); loc_kings_chamber; loc_palace_corridor_women; loc_servants_stair; loc_royal_stables; loc_hastinapura_palace_gate; loc_market_lane; loc_hastinapura_west_gate (west gate of the city); loc_vidura_house."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}
