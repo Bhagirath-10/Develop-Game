@@ -50,17 +50,12 @@
       "id": "the_landing",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_prop", "id": "obj_gift_cart", "model": "cart_chariot_two_horse_freight", "location": "loc_tribute_store"},
-        {"do": "spawn_npc", "id": "boatmen", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ghat"},
-        {"do": "start_timer", "timer": "sun_high", "seconds": 600},
-        {"do": "start_timer", "timer": "sun_fast", "seconds": 420},
+        { "do": "spawn_prop", "id": "obj_gift_cart", "model": "cart_chariot_two_horse_freight", "location": "loc_tribute_store" },
+        { "do": "spawn_npc", "id": "boatmen", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ghat" },
+        { "do": "start_timer", "timer": "sun_fast", "seconds": 590 },
         {
           "do": "show_hint",
-          "text": {
-            "key": "hint.ch09_the_tribute_count.loads",
-            "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.",
-            "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।"
-          }
+          "text": { "key": "hint.ch09_the_tribute_count.loads", "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.", "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।" }
         }
       ],
       "objectives": [
@@ -100,30 +95,7 @@
           "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart", "fragile": true, "damage_counter": "cracks"}
         }
       ],
-      "fail": [
-        {
-          "id": "too_late",
-          "when": {
-            "type": "all",
-            "of": [{"type": "timer_expired", "timer": "sun_high"}, {"type": "not", "of": [{"type": "objective_done", "objective": "load_pearls"}]}]
-          },
-          "reason": {
-            "key": "m.ch09_the_tribute_count.f.too_late",
-            "en": "The sun is high and the gifts still stand on the landing. Duryodhana is shamed before the kings.",
-            "hi": "सूरज चढ़ आया और उपहार अब भी घाट पर पड़े हैं। राजाओं के सामने दुर्योधन लज्जित हुआ।"
-          }
-        },
-        {
-          "id": "broken",
-          "when": {"type": "counter_at_least", "counter": "cracks", "value": 3},
-          "reason": {
-            "key": "m.ch09_the_tribute_count.f.broken",
-            "en": "You cracked the jars of the southern kings.",
-            "hi": "तुमने दक्षिणी राजाओं के घड़े तोड़ दिए।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "sun_high"}, {"do": "stop_timer", "timer": "sun_fast"}],
+      "on_exit": [{"do": "stop_timer", "timer": "sun_fast"}],
       "next": "the_horses"
     },
     {
@@ -183,15 +155,6 @@
             "key": "m.ch09_the_tribute_count.f.horses_lost",
             "en": "The horses reached the burned forest and scattered for good.",
             "hi": "घोड़े जले हुए वन तक पहुँचकर हमेशा के लिए बिखर गए।"
-          }
-        },
-        {
-          "id": "horse_killed",
-          "when": {"type": "flag", "flag": "ch09.tribute_horse_hurt", "equals": true},
-          "reason": {
-            "key": "m.ch09_the_tribute_count.f.horse_killed",
-            "en": "A tribute horse broke its leg under your wheels.",
-            "hi": "तुम्हारे पहियों के नीचे कर का एक घोड़ा टाँग तुड़वा बैठा।"
           }
         }
       ],
@@ -259,34 +222,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_lords",
-      "when": {
-        "type": "any",
-        "of": [
-          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
-          {"type": "npc_hurt_by_player", "npc": "npc_karna"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"},
-          {"type": "npc_hurt_by_player", "npc": "npc_x_kamboja_groom"}
-        ]
-      },
-      "reason": {
-        "key": "m.ch09_the_tribute_count.f.hurt_lords",
-        "en": "A suta does not strike princes or guests.",
-        "hi": "सूत राजकुमारों या अतिथियों पर हाथ नहीं उठाता।"
-      }
-    },
-    {
-      "id": "left",
-      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 1500},
-      "reason": {
-        "key": "m.ch09_the_tribute_count.f.left",
-        "en": "You left the sacrifice with the prince's work undone.",
-        "hi": "तुम राजकुमार का काम अधूरा छोड़कर यज्ञ से चले गए।"
-      },
-      "warn_first": {"key": "m.ch09_the_tribute_count.w.left", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
-      "warn_seconds": 20
-    },
     {
       "id": "died",
       "when": {"type": "player_dead"},

@@ -46,8 +46,7 @@
         {"do": "spawn_npc", "id": "jackal", "npc": "npc_jackal", "model": "jackal", "location": "loc_agnihotra_house"},
         {"do": "spawn_npc", "id": "donkeys", "npc": "npc_donkey", "model": "donkey", "location": "loc_royal_stables"},
         {"do": "spawn_npc", "id": "crows", "npc": "npc_crow", "model": "crow_flock", "location": "loc_agnihotra_house"},
-        {"do": "spawn_npc", "id": "fire_priest", "npc": "npc_x_fire_priest", "model": "a_priest", "location": "loc_agnihotra_house"},
-        {"do": "start_timer", "timer": "omen", "seconds": 90}
+        {"do": "spawn_npc", "id": "fire_priest", "npc": "npc_x_fire_priest", "model": "a_priest", "location": "loc_agnihotra_house"}
       ],
       "objectives": [
         {
@@ -59,8 +58,7 @@
             "hi": "राजा के अग्निहोत्र-गृह तक दौड़ो।"
           },
           "location": "loc_agnihotra_house",
-          "radius_m": 6,
-          "time_limit_s": 90
+          "radius_m": 6
         },
         {
           "id": "watch_omen",
@@ -70,32 +68,17 @@
           "params": {"conversation": "c_omen"}
         }
       ],
-      "fail": [
-        {
-          "id": "missed",
-          "when": {
-            "type": "all",
-            "of": [{"type": "timer_expired", "timer": "omen"}, {"type": "not", "of": [{"type": "objective_done", "objective": "run_fire_house"}]}]
-          },
-          "reason": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.f.missed",
-            "en": "The jackal was gone before you got there, and no one believed a sairandhri.",
-            "hi": "तुम्हारे पहुँचने से पहले सियार चला गया, और किसी ने एक सैरंध्री का विश्वास नहीं किया।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "omen"}, {"do": "play_cutscene", "conversation": "c_omen"}],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_omen"}],
       "next": "the_corridors"
     },
     {
       "id": "the_corridors",
       "checkpoint": true,
       "on_enter": [
-        {"do": "spawn_npc", "id": "corridor_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_palace_corridor_women"},
-        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_palace_corridor_women"},
-        {"do": "set_npc_task", "id": "corridor_guards", "task": "stand_guard"},
-        {"do": "start_timer", "timer": "corridor", "seconds": 150},
-        {"do": "start_timer", "timer": "corridor_fast", "seconds": 60},
+        { "do": "spawn_npc", "id": "corridor_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_palace_corridor_women" },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_palace_corridor_women" },
+        { "do": "set_npc_task", "id": "corridor_guards", "task": "stand_guard" },
+        { "do": "start_timer", "timer": "corridor_fast", "seconds": 85 },
         {
           "do": "show_hint",
           "text": {
@@ -116,7 +99,6 @@
           },
           "location": "loc_gandhari_quarters",
           "radius_m": 4,
-          "time_limit_s": 150,
           "params": {
             "watchers": ["corridor_guards", "kanaka"],
             "cover": ["curtain", "water_jars", "laundry"],
@@ -126,30 +108,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "stopped",
-          "when": {"type": "flag", "flag": "ch10.vasanti_stopped", "equals": true},
-          "reason": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.f.stopped",
-            "en": "Kanaka's men turned you back from the queen's door.",
-            "hi": "कनक के आदमियों ने तुम्हें रानी के द्वार से लौटा दिया।"
-          }
-        },
-        {
-          "id": "late",
-          "when": {
-            "type": "all",
-            "of": [{"type": "timer_expired", "timer": "corridor"}, {"type": "not", "of": [{"type": "objective_done", "objective": "to_gandhari"}]}]
-          },
-          "reason": {
-            "key": "m.ch10_the_jackal_in_the_fire_house.f.late",
-            "en": "Too late. The moment in the hall has passed.",
-            "hi": "बहुत देर हो गई। सभा का वह क्षण निकल गया।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "corridor"}, {"do": "stop_timer", "timer": "corridor_fast"}],
+      "on_exit": [{"do": "stop_timer", "timer": "corridor_fast"}],
       "next": "the_queen_mother"
     },
     {
@@ -179,13 +138,6 @@
           "location": "loc_sabha_hall",
           "radius_m": 8,
           "params": {"arm_in_arm": true, "call_steps": true, "stumble_counter": "stumbles", "pace": "slow", "joins": ["npc_vidura"]}
-        }
-      ],
-      "fail": [
-        {
-          "id": "stumbled",
-          "when": {"type": "counter_at_least", "counter": "stumbles", "value": 3},
-          "reason": {"key": "m.ch10_the_jackal_in_the_fire_house.f.stumbled", "en": "The queen fell on the stairs.", "hi": "रानी सीढ़ियों पर गिर पड़ीं।"}
         }
       ],
       "next": "the_boons"
@@ -242,7 +194,6 @@
           "target": "item_cl_wrap_silk_f",
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 5,
-          "time_limit_s": 120,
           "params": {"deadline_flag": "ch10.pandavas_left_palace"}
         }
       ],

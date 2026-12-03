@@ -312,7 +312,16 @@ def boat(mb, x, y, a, L=7.0):
     mb.add('timber', [(a_, b_, c_ + 0.1) for a_, b_, c_ in v], [(0, 1, 6), (1, 2, 7, 6), (2, 3, 7), (3, 4, 7), (4, 5, 6, 7), (5, 0, 6), (0, 5, 4, 3, 2, 1)], frame=fr)
 
 # ---------------------------------------------------------------- walls, gates
-def wall_run(mb, p0, p1, H=7.0, base=13.0, top=4.5):
+# Sizes the town layout (tile_build.settlement_plan) needs so walls meet gatehouses and corners without gaps.
+# tile_build keeps its own copies (it runs without Blender / numpy); tests/test_world.py checks they match.
+GATE_OPENING = 6.5                                  # clear width of a gate passage
+WALL_BASE = 13.0                                    # rampart width at the ground (wall_run base)
+GATE_TUCK = 1.0                                     # a wall beside a gate ends this far inside the gate tower
+def gate_half_width(opening=GATE_OPENING):
+    """Half the width of gate()'s footprint along the wall: the outer faces of its towers at the ground."""
+    return opening / 2 + 8.0
+
+def wall_run(mb, p0, p1, H=7.0, base=WALL_BASE, top=4.5):
     """Rampart: earthen bank faced with brick, timber breastwork with merlons on top."""
     (xa, ya), (xb, yb) = p0, p1; L = math.hypot(xb - xa, yb - ya); a = math.atan2(yb - ya, xb - xa); fr = ((xa + xb) / 2, (ya + yb) / 2, a)
     b, t = base / 2, top / 2
@@ -330,7 +339,7 @@ def tower(mb, x, y, a, w=6.0, H=11.5, roof='barrel'):
         for py in (-w / 2 - 0.3, w / 2 + 0.3): mb.add('timber', *box(0.2, 0.2, 2.4, H - 2.4, x=px, y=py), frame=fr)
     mb.add('thatch', *(barrel(w + 2.0, w + 1.6, 2.4, H, 8) if roof == 'barrel' else hip(w, w, 2.6, H, 1.0)), frame=fr)
 
-def gate(mb, x, y, a, opening=6.5, bridge=False):
+def gate(mb, x, y, a, opening=GATE_OPENING, bridge=False):
     """Gatehouse: two brick-and-timber towers, a chamber over the passage with a barrel roof, torana in front; with
     bridge=True (only where a moat is built, as in fortifications) a bridge over the moat."""
     fr = (x, y, a)
@@ -357,19 +366,20 @@ def gate(mb, x, y, a, opening=6.5, bridge=False):
     for sx in (-1, 1): mb.add('timber', *box(0.12, 22, 0.12, 0.9, x=sx * (opening / 2 + 0.6), y=-21), frame=fr)
 
 def fortifications(mb):
-    C = CITY; x0, x1, y0, y1 = C['x0'], C['x1'], C['y0'], C['y1']; g = 12
+    C = CITY; x0, x1, y0, y1 = C['x0'], C['x1'], C['y0'], C['y1']; g = gate_half_width() - GATE_TUCK   # walls run into the gate towers
+    e = WALL_BASE / 2                                                                    # and past each corner, under its tower
     gates = [((x0 + x1) / 2, y0, 0.0), (x1, 0.0, math.pi / 2), (140.0, y1, math.pi), (x0, 0.0, -math.pi / 2)]
     sides = [((x0, y0), (x1, y0), gates[0]), ((x1, y0), (x1, y1), gates[1]), ((x1, y1), (x0, y1), gates[2]), ((x0, y1), (x0, y0), gates[3])]
     for (pa, pb, gt) in sides:
         ux, uy = (pb[0] - pa[0]), (pb[1] - pa[1]); L = math.hypot(ux, uy); ux /= L; uy /= L
         tg = (gt[0] - pa[0]) * ux + (gt[1] - pa[1]) * uy
-        for s0, s1 in ((0, tg - g), (tg + g, L)):
+        for s0, s1 in ((-e, tg - g), (tg + g, L + e)):
             wall_run(mb, (pa[0] + ux * s0, pa[1] + uy * s0), (pa[0] + ux * s1, pa[1] + uy * s1))
-            n = max(1, int((s1 - s0) / 55))
+            s0, s1 = max(s0, 0), min(s1, L); n = max(1, int((s1 - s0) / 55))
             for i in range(1, n + 1):
                 s = s0 + (s1 - s0) * i / (n + 1); tower(mb, pa[0] + ux * s + uy * 2.5, pa[1] + uy * s - ux * 2.5, math.atan2(uy, ux), roof=R.choice(['barrel', 'hip']))
         gate(mb, *gt, bridge=True)
-    for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): tower(mb, cx, cy, 0, w=9, H=13, roof='hip')
+    for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): tower(mb, cx, cy, 0, w=WALL_BASE + 1, H=13, roof='hip')   # hides where the walls cross
     m = 9; W = 16   # moat ring (water) and its outer bank
     for k_, (ax, ay, bx, by) in enumerate(((x0 - m - W, y0 - m - W, x1 + m + W, y0 - m), (x0 - m - W, y1 + m, x1 + m + W, y1 + m + W), (x0 - m - W, y0 - m, x0 - m, y1 + m), (x1 + m, y0 - m, x1 + m + W, y1 + m))):
         zs = 0.012 + 0.003 * k_

@@ -151,33 +151,6 @@
             "en": "The bull is through the potters' stalls and out of the gate. Half the market is broken pots.",
             "hi": "साँड कुम्हारों की दुकानें तोड़कर फाटक से बाहर निकल गया। आधा बाज़ार टूटे घड़ों से भरा है।"
           }
-        },
-        {
-          "id": "child_left",
-          "when": {
-            "type": "all",
-            "of": [
-              {
-                "type": "timer_expired",
-                "timer": "stalls"
-              },
-              {
-                "type": "not",
-                "of": [
-                  {
-                    "type": "flag",
-                    "flag": "re.bull.child_safe",
-                    "equals": true
-                  }
-                ]
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.side_re_runaway_bull.f.child_left",
-            "en": "You went for the bull and left the child. Her mother reached her first, only just.",
-            "hi": "तुम साँड के पीछे गए और बच्ची को छोड़ दिया। उसकी माँ बस समय पर पहुँची।"
-          }
         }
       ],
       "on_exit": [

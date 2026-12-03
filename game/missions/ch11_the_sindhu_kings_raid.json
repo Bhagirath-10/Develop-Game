@@ -38,7 +38,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch11_the_gandharva_grove.done",
+        "flag": "ch11_the_golden_plough.done",
         "equals": true
       }
     ],
@@ -221,11 +221,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "trail",
-          "seconds": 150
-        },
-        {
           "do": "spawn_npc",
           "id": "dhaumya",
           "npc": "npc_dhaumya",
@@ -243,7 +238,6 @@
             "hi": "रथ के पहियों के निशानों के सहारे वन में पश्चिम की ओर चलो।"
           },
           "minigame": "tracking",
-          "time_limit_s": 150,
           "params": {
             "trail": "chariot_ruts",
             "difficulty": 3,
@@ -262,25 +256,7 @@
           "radius_m": 15
         }
       ],
-      "fail": [
-        {
-          "id": "trail_cold",
-          "when": {
-            "type": "timer_expired",
-            "timer": "trail"
-          },
-          "reason": {
-            "key": "m.ch11_the_sindhu_kings_raid.f.trail_cold",
-            "en": "The ruts vanish on stony ground. The chariots are gone.",
-            "hi": "पथरीली ज़मीन पर निशान मिट गए। रथ चले गए।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "trail"
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_p_dhaumya"
@@ -354,11 +330,6 @@
           "task": "fight_player"
         },
         {
-          "do": "start_timer",
-          "timer": "priest",
-          "seconds": 90
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_p_battle"
         }
@@ -404,12 +375,6 @@
             "en": "The priest of the Pandavas is killed in the road.",
             "hi": "पांडवों के पुरोहित रास्ते में मारे गए।"
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "priest"
         }
       ],
       "next": "p_names"
@@ -789,11 +754,6 @@
           "location": "loc_sindhu_road_kamyaka"
         },
         {
-          "do": "start_timer",
-          "timer": "flee",
-          "seconds": 60
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_k_flee"
         }
@@ -835,12 +795,6 @@
             ],
             "detect_meter_s": 3.0
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "flee"
         }
       ],
       "next": "judgment"
@@ -914,46 +868,18 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_x_dhatreyika"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_nakula" },
+          { "type": "npc_hurt_by_player", "npc": "npc_sahadeva" }
         ]
       },
       "reason": {
         "key": "m.ch11_the_sindhu_kings_raid.f.hurt_draupadi",
         "en": "You harmed those the hermitage shelters. There is no way back from that.",
         "hi": "आश्रम में शरण पाए लोगों को तुमने हानि पहुँचाई। इससे लौटने का कोई रास्ता नहीं।"
-      }
-    },
-    {
-      "id": "hurt_pandavas",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_nakula"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sahadeva"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch11_the_sindhu_kings_raid.f.hurt_pandavas",
-        "en": "You struck at a son of Pandu.",
-        "hi": "तुमने पांडु के एक पुत्र पर वार किया।"
       }
     },
     {
@@ -1405,6 +1331,15 @@
               "do": "set_flag",
               "flag": "ch11.k_raid",
               "value": "helped"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch11_the_sindhu_kings_raid.prayaschitta.c_k_choice.hold_horses",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

@@ -186,6 +186,16 @@ namespace Rathayuga.Tests.Core
             Assert.Equal(yaw, FloatingOrigin.YawDegFromBlenderRot(rot), 3);
         }
 
+        [Theory]
+        [InlineData(0.0, 180.0)]                  // front faces south
+        [InlineData(System.Math.PI / 2, 90.0)]    // east
+        [InlineData(System.Math.PI, 0.0)]         // north
+        [InlineData(-System.Math.PI / 2, 270.0)]  // west
+        public void PlacementRot_ToUnityYaw_ForPlusZPrefabs(double rot, double yaw)
+        {
+            Assert.Equal(yaw, FloatingOrigin.PlacementYawDeg(rot), 3);
+        }
+
         [Fact]
         public void YawFormula_IsMinusRotTimes57_29578()
         {

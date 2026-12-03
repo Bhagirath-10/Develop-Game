@@ -71,13 +71,6 @@
           "location": "loc_hastina_ghat", "radius_m": 15, "params": { "vehicle": "obj_iron_cart" }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_wrecked",
-          "when": { "type": "entity_destroyed", "entity": "obj_iron_cart" },
-          "reason": { "key": "m.ch01i.f.cart", "en": "You broke the school's cart.", "hi": "तुमने विद्यालय की गाड़ी तोड़ दी।" }
-        }
-      ],
       "next": "load_iron"
     },
     {
@@ -85,8 +78,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "boatman", "npc": "npc_s_navika", "model": "navika", "location": "loc_hastina_ghat" },
-        { "do": "spawn_prop", "id": "obj_iron_boat", "model": "river_boat_cargo", "location": "loc_hastina_ghat" },
-        { "do": "start_timer", "timer": "boat_leaves", "seconds": 150 }
+        { "do": "spawn_prop", "id": "obj_iron_boat", "model": "river_boat_cargo", "location": "loc_hastina_ghat" }
       ],
       "objectives": [
         {
@@ -97,17 +89,10 @@
         {
           "id": "load_bars", "type": "collect",
           "hud": { "key": "m.ch01i.o.load", "en": "Carry the iron bars from the boat to the cart (8). Count them.", "hi": "लोहे की छड़ें नाव से गाड़ी तक ले जाओ (8)। गिनती रखो।" },
-          "target": "item_iron_bar", "count": 8, "time_limit_s": 150
+          "target": "item_iron_bar", "count": 8
         }
       ],
-      "fail": [
-        {
-          "id": "boat_gone",
-          "when": { "type": "timer_expired", "timer": "boat_leaves" },
-          "reason": { "key": "m.ch01i.f.boat", "en": "The boat pushed off downstream with the school's iron still on board.", "hi": "नाव विद्यालय का लोहा लिए नीचे की ओर चल पड़ी।" }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "boat_leaves" }, { "do": "play_dialogue", "conversation": "c_boatman" } ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_boatman" } ],
       "next": "through_market"
     },
     {
@@ -138,7 +123,7 @@
         { "do": "set_npc_task", "id": "runner", "task": "flee" },
         { "do": "take_item", "item": "item_iron_bar" },
         { "do": "start_timer", "timer": "runner_escape", "seconds": 75 },
-        { "do": "start_timer", "timer": "runner_fast", "seconds": 30 },
+        { "do": "start_timer", "timer": "runner_fast", "seconds": 45 },
         { "do": "play_dialogue", "conversation": "c_ambush" },
         { "do": "show_hint", "text": { "key": "hint.ch01i.fight", "en": "Use your fists and the staff. A thief who is down stays down. Killing in the city brings the king's men.", "hi": "मुट्ठी और लाठी से लड़ो। गिरा हुआ चोर गिरा ही रहता है। नगर में हत्या करोगे तो राजा के सिपाही आएँगे।" } }
       ],
@@ -212,13 +197,6 @@
           "params": { "pieces": 20, "rhythm": "bellows_then_hammer", "count_good_in": "good_heads", "max_spoiled": 6, "spoiled_counter": "spoiled" }
         }
       ],
-      "fail": [
-        {
-          "id": "spoiled_iron",
-          "when": { "type": "counter_at_least", "counter": "spoiled", "value": 6 },
-          "reason": { "key": "m.ch01i.f.spoiled", "en": "Too much iron spoiled in the fire. The smith sends you out of the forge.", "hi": "आग में बहुत लोहा बिगड़ गया। लोहार ने तुम्हें भट्ठी से निकाल दिया।" }
-        }
-      ],
       "next": "smith_offer"
     },
     {
@@ -246,18 +224,6 @@
   ],
 
   "global_fail": [
-    {
-      "id": "hurt_friends",
-      "when": {
-        "type": "any",
-        "of": [
-          { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_navika" },
-          { "type": "npc_hurt_by_player", "npc": "npc_s_karmara" }
-        ]
-      },
-      "reason": { "key": "m.ch01i.f.hurt", "en": "You struck someone who meant you no harm.", "hi": "तुमने ऐसे व्यक्ति पर हाथ उठाया जिसने तुम्हारा कुछ नहीं बिगाड़ा था।" }
-    },
     {
       "id": "left_city",
       "when": { "type": "distance_greater", "location": "loc_hastinapura", "meters": 1500 },
@@ -355,6 +321,13 @@
             { "do": "set_flag", "flag": "ch01_iron.skimmed", "value": true }
           ],
           "then": "c_offer_accepted"
+        },
+        {
+          "id": "shame",
+          "text": { "key": "d.ch01i.offer.shame", "en": "Put the hammer down, smith. Your father beat iron for this school. Would he sell its arrowheads to a horse trader?", "hi": "हथौड़ा रख दो, लोहार। तुम्हारे पिता ने इसी पाठशाला के लिए लोहा पीटा। क्या वे इसके बाणाग्र घोड़ों के व्यापारी को बेचते?" },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch01_iron.honest", "value": true }, { "do": "set_flag", "flag": "ch01_iron.shamed_smith", "value": true } ],
+          "then": "c_offer_refused"
         }
       ]
     },

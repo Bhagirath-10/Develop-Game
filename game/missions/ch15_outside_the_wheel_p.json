@@ -254,20 +254,6 @@
           "count": 8
         }
       ],
-      "fail": [
-        {
-          "id": "struck_jayadratha",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_jayadratha"
-          },
-          "reason": {
-            "key": "m.ch15_outside_the_wheel_p.f.struck_jayadratha",
-            "en": "Arrows from a foot soldier at a king in his chariot: the rules of war forbid it, and the boon would turn it aside anyway.",
-            "hi": "एक पैदल सैनिक के बाण रथ में बैठे राजा पर: युद्ध के नियम इसकी अनुमति नहीं देते।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -439,20 +425,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "bearers_hurt",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_stretcher"
-          },
-          "reason": {
-            "key": "m.ch15_outside_the_wheel_p.f.bearers_hurt",
-            "en": "The bearers were hurt while you looked away.",
-            "hi": "जब तुमने नज़र फेरी, वाहक घायल हो गए।"
-          }
-        }
-      ],
       "next": "vow"
     },
     {
@@ -566,38 +538,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_x_sumitra"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_abhimanyu" }
         ]
       },
       "reason": {
         "key": "m.ch15_outside_the_wheel_p.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "hurt_boy",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_abhimanyu"
-      },
-      "reason": {
-        "key": "m.ch15_outside_the_wheel_p.f.hurt_boy",
-        "en": "The player never strikes Abhimanyu. That is not your part in this story.",
-        "hi": "अभिमन्यु पर प्रहार नहीं। इस कथा में यह तुम्हारा भाग नहीं।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_outside_the_wheel_p.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
       }
     },
     {
@@ -908,6 +856,15 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_outside_the_wheel_p.prayaschitta.c_jeer.strike",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

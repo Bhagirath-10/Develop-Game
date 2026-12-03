@@ -218,18 +218,6 @@
             "en": "The water closed over the sandbar. You were too slow.",
             "hi": "पानी ने रेत के टापू को ढँक लिया। तुम बहुत धीमे थे।"
           }
-        },
-        {
-          "id": "capsized",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_ferry_boat"
-          },
-          "reason": {
-            "key": "m.side_re_flood_at_the_ferry.f.capsized",
-            "en": "The boat went over in the current.",
-            "hi": "धारा में नाव पलट गई।"
-          }
         }
       ],
       "on_exit": [

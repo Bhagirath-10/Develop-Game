@@ -127,11 +127,6 @@
         {
           "do": "set_blip",
           "id": "loc_doab_grama_2"
-        },
-        {
-          "do": "start_timer",
-          "timer": "thirst",
-          "seconds": 420
         }
       ],
       "objectives": [
@@ -165,25 +160,7 @@
           "radius_m": 3
         }
       ],
-      "fail": [
-        {
-          "id": "too_long",
-          "when": {
-            "type": "timer_expired",
-            "timer": "thirst"
-          },
-          "reason": {
-            "key": "m.side_w_ascetic.f.too_long",
-            "en": "The sun climbed and you did not come back. A carter gave him water and he went on.",
-            "hi": "सूरज चढ़ गया और तुम नहीं लौटे। एक गाड़ीवान ने उसे पानी दिया और वह आगे चला गया।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "thirst"
-        },
         {
           "do": "take_item",
           "item": "item_water_pot"

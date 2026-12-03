@@ -153,11 +153,6 @@
           "do": "set_npc_task",
           "id": "kanaka",
           "task": "walk_to"
-        },
-        {
-          "do": "start_timer",
-          "timer": "fill",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -197,12 +192,6 @@
             "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
             "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live."
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "fill"
         }
       ],
       "next": "road_home"
@@ -254,21 +243,8 @@
               "market_crowd",
               "washing_steps",
               "garland_stalls"
-            ]
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "led_spy",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.led_spy_to_vidura",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_ashes_of_varanavata.f.led_spy",
-            "en": "You led Kanaka's rider to Vidura's door."
+            ],
+            "seen_flag": "ch04.led_spy_to_vidura"
           }
         }
       ],

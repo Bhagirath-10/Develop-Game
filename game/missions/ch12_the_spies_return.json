@@ -1,0 +1,435 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_spies_return",
+  "kind": "story",
+  "title": { "key": "m.ch12_the_spies_return.title", "en": "The Spies Return", "hi": "गुप्तचरों की वापसी" },
+  "summary": {
+    "key": "m.ch12_the_spies_return.summary",
+    "en": "The thirteenth year is almost over and Duryodhana's spies have found nothing, except a story from Matsya that no one wants to carry. Drive out to the relay station where they wait with dead horses, decide what happens to the cowherd boy they brought, and stand at the hall door when the king of the Trigartas asks for Virata's cattle.",
+    "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है और दुर्योधन के गुप्तचरों को कुछ नहीं मिला, सिवाय मत्स्य की एक कहानी के जिसे कोई ले जाना नहीं चाहता। उस पड़ाव तक रथ ले चलो जहाँ वे मरे हुए घोड़ों के साथ प्रतीक्षा कर रहे हैं, तय करो कि उनके लाए ग्वाले लड़के का क्या हो, और सभा के द्वार पर खड़े रहो जब त्रिगर्तों का राजा विराट के पशु माँगता है।"
+  },
+  "chapter": 12,
+  "kingdom": "kuru",
+  "tags": ["chariot", "news", "spies", "hastinapura", "bhanu", "kaurava_side"],
+
+  "giver": { "npc": "npc_duryodhana", "location": "loc_royal_stables", "blip": { "icon": "story", "letter": "U", "color": "gold" } },
+
+  "availability": { "requires": [ { "type": "flag", "flag": "ch12_the_night_watch.done", "equals": true } ], "hours": { "from": 5, "to": 12 }, "repeatable": false, "max_kings_men": 0 },
+
+  "trigger": { "type": "enter_blip", "location": "loc_royal_stables", "radius_m": 4, "ask_to_start": true },
+
+  "player": { "start_as": "p_bhanu", "outfit": "own", "loadout": ["item_drivers_goad", "item_horse_salve"], "keep_loadout_after": true },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "orders",
+
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_royal_stables" },
+        { "do": "spawn_prop", "id": "obj_chariot", "model": "chariot_two_horse_light_anga", "location": "loc_royal_stables" },
+        { "do": "play_cutscene", "conversation": "c_orders" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch12_the_spies_return.o.watch_orders", "en": "Hear the prince in the royal stables.", "hi": "राजकीय अश्वशाला में राजकुमार की बात सुनो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_orders" }
+        }
+      ],
+      "next": "to_relay"
+    },
+    {
+      "id": "to_relay",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch12_the_spies_return.1",
+            "en": "The spies have ridden their horses to death. Yours have to bring them home.",
+            "hi": "गुप्तचरों ने अपने घोड़े दौड़ा-दौड़ाकर मार दिए हैं। तुम्हारे घोड़ों को उन्हें घर लाना है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.drive",
+            "en": "Drive down the Kuru road to the relay station where the spies are waiting.",
+            "hi": "कुरु मार्ग से उस पड़ाव तक रथ ले चलो जहाँ गुप्तचर प्रतीक्षा कर रहे हैं।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_relay_station_kj",
+          "radius_m": 12,
+          "params": { "fast_travel_after_km": 4, "horse_stamina": true }
+        },
+        {
+          "id": "gentle",
+          "type": "wait",
+          "hud": { "key": "m.ch12_the_spies_return.o.gentle", "en": "Keep the horses fresh.", "hi": "घोड़ों को ताज़ा रखो।" },
+          "optional": true,
+          "params": { "horse_stamina_above": 0.5, "sets_flag_on_fail": "ch12.sr_horses_spent" }
+        }
+      ],
+      "next": "the_relay"
+    },
+    {
+      "id": "the_relay",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_relay_station_kj" },
+        { "do": "spawn_npc", "id": "spies", "npc": "npc_s_spy", "model": "spy", "location": "loc_relay_station_kj" },
+        { "do": "set_npc_task", "id": "spies", "task": "sit" },
+        { "do": "spawn_npc", "id": "boy", "npc": "npc_x_matsya_cowherd", "model": "child_herder", "location": "loc_relay_station_kj" },
+        { "do": "spawn_prop", "id": "obj_dead_horse", "model": "horse_dead", "location": "loc_relay_station_kj" },
+        { "do": "play_dialogue", "conversation": "c_relay" }
+      ],
+      "objectives": [
+        {
+          "id": "greet_spies",
+          "type": "talk_to",
+          "hud": { "key": "m.ch12_the_spies_return.o.greet_spies", "en": "Find the prince's spies at the relay station.", "hi": "पड़ाव पर राजकुमार के गुप्तचरों को ढूँढ़ो।" },
+          "target": "npc_o_kanaka",
+          "location": "loc_relay_station_kj",
+          "radius_m": 3
+        },
+        {
+          "id": "the_boy",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_spies_return.o.the_boy",
+            "en": "The spies have brought a cowherd boy from Matsya, tied to a saddle.",
+            "hi": "गुप्तचर मत्स्य से एक ग्वाले लड़के को काठी से बाँधकर लाए हैं।"
+          },
+          "target": "npc_x_matsya_cowherd",
+          "params": { "conversation": "c_boy" }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_road" } ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": { "key": "m.ch12_the_spies_return.o.drive_home", "en": "Drive the spies home to Hastinapura.", "hi": "गुप्तचरों को हस्तिनापुर वापस ले चलो।" },
+          "target": "obj_chariot",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 12,
+          "params": { "passenger": "kanaka", "fast_travel_after_km": 4, "horse_stamina": true }
+        },
+        {
+          "id": "gentle_home",
+          "type": "wait",
+          "hud": { "key": "m.ch12_the_spies_return.o.gentle_home", "en": "Keep the horses fresh.", "hi": "घोड़ों को ताज़ा रखो।" },
+          "optional": true,
+          "params": { "horse_stamina_above": 0.5, "sets_flag_on_fail": "ch12.sr_horses_spent" }
+        }
+      ],
+      "next": "council"
+    },
+    {
+      "id": "council",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "duryodhana2", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "susharma", "npc": "npc_susharma", "model": "king_trigarta", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "ministers", "npc": "npc_s_minister", "model": "minister", "location": "loc_sabha_hall" }
+      ],
+      "objectives": [
+        {
+          "id": "to_hall",
+          "type": "go_to",
+          "hud": { "key": "m.ch12_the_spies_return.o.to_hall", "en": "Bring Kanaka into the assembly hall.", "hi": "कनक को सभा-भवन में ले चलो।" },
+          "location": "loc_sabha_hall",
+          "radius_m": 10
+        },
+        {
+          "id": "report",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch12_the_spies_return.o.report", "en": "Stand by the door while the spies report.", "hi": "गुप्तचरों के समाचार देते समय द्वार के पास खड़े रहो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_council" }
+        },
+        {
+          "id": "bhanu_asked",
+          "type": "choose",
+          "hud": { "key": "m.ch12_the_spies_return.o.bhanu_asked", "en": "The prince turns to the driver at the door.", "hi": "राजकुमार द्वार पर खड़े सारथी की ओर मुड़ते हैं।" },
+          "params": { "conversation": "c_asked" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kanaka" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_spy" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_matsya_cowherd" },
+          { "type": "npc_hurt_by_player", "npc": "npc_susharma" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_minister" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_spies_return.f.hurt_people",
+        "en": "Bhanu struck the people he was sent to bring home.",
+        "hi": "भानु ने उन्हीं लोगों पर हाथ उठाया जिन्हें वह घर लाने भेजा गया था।"
+      }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch12_the_spies_return.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_orders.1",
+            "en": "The thirteenth year is almost over, Bhanu, and my spies have searched every forest, every hermitage and every river town from here to the sea. If the sons of Pandu are found before the year ends, they go back to the forest for twelve more.",
+            "hi": "तेरहवाँ वर्ष लगभग पूरा हो चला है, भानु, और मेरे गुप्तचरों ने यहाँ से समुद्र तक हर वन, हर आश्रम और हर नदी-नगर छान मारा है। यदि वर्ष पूरा होने से पहले पाण्डु के पुत्र मिल गए, तो वे बारह वर्ष और वन जाएँगे।"
+          }
+        },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch12_the_spies_return.c_orders.2", "en": "And the spies, lord?", "hi": "और गुप्तचर, स्वामी?" } },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_orders.3",
+            "en": "Are at the relay station on the Kuru road, with dead horses. Karna says you are the fastest driver he has. Bring them to the hall before the lamps are lit.",
+            "hi": "कुरु मार्ग के पड़ाव पर हैं, मरे हुए घोड़ों के साथ। कर्ण कहते हैं कि तुम उनके सबसे तेज़ सारथी हो। दीये जलने से पहले उन्हें सभा में लाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_relay",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_relay.1",
+            "en": "Bhanu of Anga. Good. We have nothing for the prince, nothing at all, except one story from Matsya that no one wants to carry.",
+            "hi": "अंग का भानु। अच्छा है। हमारे पास राजकुमार के लिए कुछ नहीं है, कुछ भी नहीं, सिवाय मत्स्य की एक कहानी के जिसे कोई ले जाना नहीं चाहता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_matsya_cowherd",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_boy.1",
+            "en": "I told them everything! The general was killed in the dancing hall, at night, and nobody saw who did it. They say a Gandharva. Let me go home, my cows are alone.",
+            "hi": "मैंने इन्हें सब बता दिया! सेनापति को रात में नृत्यशाला में मारा गया, और किसी ने नहीं देखा किसने मारा। कहते हैं, एक गंधर्व ने। मुझे घर जाने दो, मेरी गायें अकेली हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_boy.2",
+            "en": "He knows the paths to the herds. The prince may want him.",
+            "hi": "वह झुंडों तक के रास्ते जानता है। राजकुमार को उसकी ज़रूरत पड़ सकती है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": { "key": "d.ch12_the_spies_return.c_boy.take", "en": "He comes with us. The prince can decide.", "hi": "वह हमारे साथ चलेगा। राजकुमार तय कर लेंगे।" },
+          "effects": [ { "do": "set_flag", "flag": "ch12.sr_boy", "value": "taken" }, { "do": "add_dharma", "amount": -2 } ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_boy.let_go",
+            "en": "Cut him loose. A boy who knows the paths knows them for anyone who asks.",
+            "hi": "उसे खोल दो। जो लड़का रास्ते जानता है, वह हर पूछने वाले के लिए जानता है।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch12.sr_boy", "value": "freed" }, { "do": "add_dharma", "amount": 1 } ]
+        },
+        {
+          "id": "ride_home",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_boy.ride_home",
+            "en": "(Cut him loose, give him your water skin and the spare horse from the relay.) Go home the short way, and do not stop for anyone.",
+            "hi": "(उसे खोलो, अपनी मशक और पड़ाव का अतिरिक्त घोड़ा दो।) छोटे रास्ते से घर जाओ, और किसी के लिए मत रुकना।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [
+            { "do": "set_flag", "flag": "ch12.sr_boy", "value": "sent_home" },
+            { "do": "set_flag", "flag": "ch12.sr_boy_home", "value": true },
+            { "do": "add_nishka", "amount": -2 },
+            { "do": "add_dharma", "amount": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_road.1",
+            "en": "Kichaka. The strongest man in Matsya, folded up like a ball of cloth, with no wound on him. A Gandharva, they say.",
+            "hi": "कीचक। मत्स्य का सबसे बलवान आदमी, कपड़े की गठरी की तरह मुड़ा हुआ, बिना एक भी घाव के। कहते हैं, एक गंधर्व ने।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_road.2",
+            "en": "I know only one man who folds people up like cloth.",
+            "hi": "मैं बस एक आदमी को जानता हूँ जो लोगों को कपड़े की तरह मोड़ देता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": { "key": "d.ch12_the_spies_return.c_road.3", "en": "So do I, driver. So does everyone. Drive.", "hi": "मैं भी, सारथी। सब जानते हैं। चलाओ।" }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_council.1",
+            "en": "Lord, we have searched every forest and every town. We have not found the sons of Pandu. Perhaps they are dead. But in Matsya the general Kichaka was killed by night, with his brothers, and they say by Gandharvas who guard a woman of the queen.",
+            "hi": "स्वामी, हमने हर वन और हर नगर छान मारा। हमें पाण्डु के पुत्र नहीं मिले। शायद वे मर गए। पर मत्स्य में सेनापति कीचक को उसके भाइयों के साथ रात में मारा गया, और कहते हैं, रानी की एक स्त्री की रक्षा करने वाले गंधर्वों ने।"
+          }
+        },
+        {
+          "speaker": "npc_susharma",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_council.2",
+            "en": "Kichaka! The dog who raided my country year after year. Hear me, lord of the Kurus. Matsya has lost its general. Let the Trigartas take Virata's herds from the south, and let the Kurus take them from the north.",
+            "hi": "कीचक! वह कुत्ता जिसने साल-दर-साल मेरे देश पर धावा बोला। सुनो, कुरुओं के स्वामी। मत्स्य ने अपना सेनापति खो दिया है। त्रिगर्त दक्षिण से विराट के झुंड ले लें, और कुरु उत्तर से।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_council.3",
+            "en": "Yes. And if the sons of Pandu are hiding in Matsya, they will not stand by and watch the cattle of their host driven away. They will come out, before the year is over.",
+            "hi": "हाँ। और यदि पाण्डु के पुत्र मत्स्य में छिपे हैं, तो वे अपने आश्रयदाता के पशुओं को हाँके जाते नहीं देखेंगे। वे बाहर आएँगे, वर्ष पूरा होने से पहले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_asked",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_asked.1",
+            "en": "You came fast, driver. Tell Karna to make ready. Will your horses be fit for the north herds in ten days?",
+            "hi": "तुम तेज़ आए, सारथी। कर्ण से कहो तैयारी करें। क्या तुम्हारे घोड़े दस दिन में उत्तर के झुंडों के लिए तैयार होंगे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "ready",
+          "text": { "key": "d.ch12_the_spies_return.c_asked.ready", "en": "They will be ready, lord.", "hi": "वे तैयार होंगे, स्वामी।" },
+          "effects": [ { "do": "set_flag", "flag": "ch12.sr_answer", "value": "ready" }, { "do": "add_standing", "org": "kuru", "amount": 1 } ]
+        },
+        {
+          "id": "doubt",
+          "text": {
+            "key": "d.ch12_the_spies_return.c_asked.doubt",
+            "en": "They will, lord. But a raid on a man's cattle is a strange way to look for your cousins.",
+            "hi": "होंगे, स्वामी। पर किसी के पशुओं पर धावा, अपने भाइयों को ढूँढ़ने का अजीब तरीका है।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch12.sr_answer", "value": "doubt" }, { "do": "add_dharma", "amount": 1 } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "fresh_team",
+      "text": { "key": "m.ch12_the_spies_return.medal.fresh_team", "en": "Bring the spies home without spending your horses.", "hi": "अपने घोड़े थकाए बिना गुप्तचरों को घर लाओ।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch12.sr_horses_spent", "equals": true } ] }
+    },
+    {
+      "id": "the_short_way",
+      "text": { "key": "m.ch12_the_spies_return.medal.the_short_way", "en": "Send the cowherd boy home on the relay horse.", "hi": "ग्वाले लड़के को पड़ाव के घोड़े पर घर भेजो।" },
+      "check": { "type": "flag", "flag": "ch12.sr_boy_home", "equals": true }
+    }
+  ],
+
+  "rewards": { "nishka": 5, "xp": 260, "skill_xp": { "ratha": 50, "ashva": 20, "vak": 10 }, "standing": { "kuru": 1 } },
+
+  "outcomes": [
+    {
+      "id": "boy_taken",
+      "when": { "type": "flag", "flag": "ch12.sr_boy", "equals": "taken" },
+      "actions": [ { "do": "set_flag", "flag": "ch12_the_spies_return.done", "value": true }, { "do": "set_flag", "flag": "ch12.kurus_have_matsya_guide", "value": true } ]
+    },
+    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch12_the_spies_return.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Near the end of the thirteenth year Duryodhana's spies come back: they have searched forests, hills and towns and found no trace of the Pandavas, but they report that Kichaka, the general of Matsya, has been killed at night by Gandharvas, with his brothers. Susharma of Trigarta then proposes to raid Virata's cattle, and Duryodhana orders the Trigartas to attack from the south and the Kurus from the north. Virata Parva, Go-harana sections (Ganguli about 25-30; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu fetching the spies, the relay station, Kanaka as their leader, the cowherd boy and the talk on the road are our own design. Duryodhana's reason (the Pandavas will show themselves to defend their host's cattle) follows the epic's council in spirit. Inserted after ch12_the_night_watch, before ch12_deed_herds_scout and ch12_the_northern_raid (doc 16 item 5, hero balance)."
+    }
+  ]
+}

@@ -6,15 +6,18 @@ What it writes (all under preview/site/assets/):
   manifest.json                 tiles (grid x, y, files, counts), characters (glb, name), start point, origin rule
   tiles/<id>/<id>_terrain.glb   the ground mesh, copied as built
   tiles/<id>/<id>_placements.json   copied as built
-  tiles/<id>/<id>_static.glb    walls, gates, palace, houses, huts, roads, river strip and fields of the tile
+  tiles/<id>/<id>_static.glb    walls, gates, palace, houses, huts, roads, river water and fields of the tile (page format)
   tiles/<id>/<id>_ground.bin    ground colour of every terrain grid point (RGB bytes, sRGB)
   chars/<id>/<id>.glb + portrait
   tex/*.jpg                     small grey photo textures (plaster, wood, sand, wool, straw)
 
-Why a "static" mesh: tile_build.py builds walls, houses, roads and the river surface in Blender but only exports the
-bare ground (doc 14 B4.1, request P1).  This script runs the SAME layout code (tile_build.settlement_plan and the
-city.py builders, with the same seeds) without Blender, so the preview shows the same city the pipeline renders.
-It sets every piece on the ground the same way tile_build.py does (bilinear height of the terrain grid)."""
+Where the static mesh comes from: tile_build.py exports <id>_static.glb (pipeline/tile_export.py: every built mesh,
+merged per material, set on the ground, river ribbons cut at the tile edge).  This script reads it and rewrites it in
+the page's format: absolute vertex colours (baseColorFactor x COLOR_0) in 16 bits, corners welded again (the page
+shades flat itself), one mesh per material, reeds left out (the page would walk into them as solid).
+Fallback for tiles built before that export: run the SAME layout code (tile_build.settlement_plan and the city.py
+builders, with the same seeds, the river as world_shape.ribbon) without Blender, set on the ground the way
+tile_build.py does (bilinear height of the terrain grid)."""
 import base64, json, math, os, random, shutil, struct, sys, time, types
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
@@ -28,6 +31,7 @@ import numpy as np
 for _name in ('bpy', 'bmesh'):
     if _name not in sys.modules: sys.modules[_name] = types.ModuleType(_name)
 import tile_build as TB      # pure-Python parts only (Blender is imported inside its build())
+import tile_export as TX
 import city
 
 # ---------------------------------------------------------------- colours of the city materials
@@ -180,25 +184,16 @@ def tile_mesh_data(W, tid, place, hz):
             ax, ay = a[0] * 1000 - OX, a[1] * 1000 - OY; bx, by = b[0] * 1000 - OX, b[1] * 1000 - OY; L = math.hypot(bx - ax, by - ay) or 1
             nx_, ny_ = -(by - ay) / L * wid / 2, (bx - ax) / L * wid / 2; ex, ey = (bx - ax) / L * 0.6, (by - ay) / L * 0.6
             mb.add('road', [(ax - nx_ - ex, ay - ny_ - ey, 0.1), (bx - nx_ + ex, by - ny_ + ey, 0.1), (bx + nx_ + ex, by + ny_ + ey, 0.1), (ax + nx_ - ex, ay + ny_ - ey, 0.1)], [(0, 1, 2, 3)], tint=0.5)
-    for rid, pts, ws in RV:                                                         # river surface strips
-        P = []
-        for i in range(len(pts) - 1):
-            pp = TB.pieces([pts[i], pts[i + 1]])
-            for k, (pa, pb) in enumerate(pp): P.append((pa[0], pa[1], ws[i] + (ws[i + 1] - ws[i]) * k / len(pp)))
-        P.append((pts[-1][0], pts[-1][1], ws[-1]))
-        vs, fs, cache = [], [], {}
-        def frame(i):
-            j0, j1 = max(0, i - 1), min(len(P) - 1, i + 1); dx, dy = P[j1][0] - P[j0][0], P[j1][1] - P[j0][1]; L_ = math.hypot(dx, dy) or 1
-            return P[i][0], P[i][1], -dy / L_, dx / L_, P[i][2] / 2
-        def section(i, t_):
-            key = (i, round(t_, 9)) if t_ < 1 else (i + 1, 0.0)
-            if key in cache: return cache[key]
-            a_, b_ = frame(i), frame(min(i + 1, len(P) - 1)); f = [a_[k] + (b_[k] - a_[k]) * t_ for k in range(5)]
-            nl = math.hypot(f[2], f[3]) or 1; x, y = f[0] * 1000 - OX, f[1] * 1000 - OY; nx_, ny_ = f[2] / nl * f[4], f[3] / nl * f[4]
-            cache[key] = len(vs); vs.extend([(x - nx_, y - ny_, 0.65), (x + nx_, y + ny_, 0.65)]); return cache[key]
-        for i in range(len(P) - 1):
-            ct = TB.clip_t(P[i], P[i + 1], box)
-            if ct: p0 = section(i, ct[0]); p1 = section(i, ct[1]); fs.append((p0, p1, p1 + 1, p0 + 1))
+    for order, (rid, pts, ws) in enumerate(sorted(RV, key=lambda r: -max(r[2]))):      # river water: world_shape ribbons (as tile_build)
+        vs, fs, idx = [], [], {}; z = TB.WS.WATER_Z - 0.01 * order
+        for poly in TB.WS.ribbon(pts, ws, box):
+            f_ = []
+            for (px_, py_, sh_) in poly:
+                key = (round(px_, 7), round(py_, 7))
+                if key not in idx: idx[key] = len(vs); vs.append((px_ * 1000 - OX, py_ * 1000 - OY, z))
+                if not f_ or f_[-1] != idx[key]: f_.append(idx[key])
+            if len(f_) > 1 and f_[0] == f_[-1]: f_.pop()
+            if len(f_) >= 3: fs.append(tuple(f_))
         if fs: mb.add('river', vs, fs, tint=0.5)
     for s in TB.all_settlements(W):                                                  # settlements: items anchored in this tile
         rad = TB.settlement_radius_m(s); cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
@@ -214,6 +209,7 @@ def tile_mesh_data(W, tid, place, hz):
             elif k == 'hut': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], it[3], it[4])
             elif k == 'round_hut': p = loc(it[1]); city.round_hut(mb, p[0], p[1], it[2])
             elif k == 'tent': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], 4.0, 3.0, roof='gable')
+            elif k == 'tower': p = loc(it[1]); city.tower(mb, p[0], p[1], it[2], w=it[3], H=it[4], roof='hip')
     R = random.Random(TB.seed_of('preview', tid))                                    # fields from the placements (4 x 4 grid plots)
     for fl in place.get('fields', []):
         (cx, cy), (pw, pd), a = fl['pos'], fl['size'], fl['rot']; c, s_ = math.cos(a), math.sin(a); vs, fs, q = [], [], 4
@@ -243,6 +239,22 @@ def to_prims(data):
         Pg = np.stack([V[:, 0], V[:, 2], -V[:, 1]], axis=1)                       # Blender (x east, y north, z up) -> glTF (x, z, -y)
         prims.append((mat, Pg, col, T.reshape(-1).astype(np.uint32)))
     return prims
+
+def prims_from_export(path):
+    """<id>_static.glb of tile_build (tile_export.py) -> page primitives [(material, P glTF, colour linear, indices)]:
+    colours made absolute, corners welded (same place and colour), all parts of one material merged, reeds left out."""
+    J, prims = TX.read_glb(path); by = {}
+    for p in prims:
+        if p['extras'].get('group') == 'reeds': continue
+        P = p['attrs']['POSITION']; C = p['attrs']['COLOR_0'][:, :3] * np.array(p['base_colour'][:3]); I = p['indices'].astype(np.int64)
+        key = np.concatenate([np.round(P, 3), np.round(C, 4)], axis=1); u, inv = np.unique(key, axis=0, return_inverse=True)
+        by.setdefault(p['material'], []).append((u[:, :3], u[:, 3:], inv.reshape(-1)[I]))
+    out = []
+    for mat in sorted(by):
+        Ps, Cs, Is, n = [], [], [], 0
+        for P, C, I in by[mat]: Ps.append(P); Cs.append(C); Is.append(I + n); n += len(P)
+        out.append((mat, np.concatenate(Ps), np.concatenate(Cs), np.concatenate(Is).astype(np.uint32)))
+    return out
 
 def value_noise(x, y, scale, seed):
     """Smooth value noise in world metres (cheap stand-in for Blender's noise in terrain_mat)."""
@@ -289,6 +301,7 @@ def char_colours(c):
         sys.modules['mathutils'].Vector = lambda *a: a
         import char_build as CB, wardrobe as WD
         p = CB.plan(c); _, st = CB.style_for(p, WD)
+        if hasattr(WD, 'outfit_style') and WD.roster_entry(c.get('id')) is not None: st = WD.outfit_style(c, st)
     except Exception as e:
         print('  colours for %s: %s' % (c.get('id'), e)); p, st = dict(skin=(0.29, 0.125, 0.065)), {}
     sash = st.get('sash') or (0.3, 0.05, 0.03)
@@ -316,7 +329,9 @@ def main():
         dst = os.path.join(ASSETS, 'tiles', tid); os.makedirs(dst, exist_ok=True)
         shutil.copy(glb, dst); shutil.copy(pl, dst)
         H, step = height_grid(glb, S); hz = make_hz(H, step)
-        data = tile_mesh_data(W, tid, place, hz); prims = to_prims(data)
+        exported = os.path.join(src, tid + '_static.glb')
+        if os.path.exists(exported): prims = prims_from_export(exported); source = 'tile_build export'
+        else: prims = to_prims(tile_mesh_data(W, tid, place, hz)); source = 'layout re-run (tile built before the static export)'
         write_glb(os.path.join(dst, tid + '_static.glb'), static_meshes(prims))
         n = H.shape[0]; open(os.path.join(dst, tid + '_ground.bin'), 'wb').write(ground_colours(W, t, n, step).tobytes())
         info = {}
@@ -330,8 +345,8 @@ def main():
                           height_min=round(float(H.min()), 2), height_max=round(float(H.max()), 2),
                           settlements=[s['name'] for s in place.get('settlements', []) if s.get('items_here')],
                           counts=dict(trees=len(place.get('trees', [])), buildings=len(place.get('buildings', [])), fields=len(place.get('fields', [])), static_vertices=nverts),
-                          built_seconds=info.get('seconds')))
-        print('tile %s: %d static vertices (%s)' % (tid, nverts, ', '.join('%s %d' % (p[0], len(p[1])) for p in prims)), flush=True)
+                          built_seconds=info.get('seconds'), static_source=source))
+        print('tile %s: %d static vertices from %s (%s)' % (tid, nverts, source, ', '.join('%s %d' % (p[0], len(p[1])) for p in prims)), flush=True)
     chars = []
     cdir = os.path.join(OUT, 'chars')
     for cid in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:

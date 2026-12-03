@@ -35,7 +35,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch03.done",
+        "flag": "ch04_the_buyers_of_lac.done",
         "equals": true
       }
     ],
@@ -121,36 +121,10 @@
       "id": "load",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_mule_car",
-          "model": "mule_car_closed",
-          "location": "loc_royal_storehouse"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_sealed_jars",
-          "model": "jar_sealed_x6",
-          "location": "loc_royal_storehouse"
-        },
-        {
-          "do": "start_timer",
-          "timer": "load",
-          "seconds": 120
-        },
-        {
-          "do": "start_timer",
-          "timer": "load_fast",
-          "seconds": 60
-        },
-        {
-          "do": "show_hint",
-          "text": {
-            "key": "hint.ch04_purochanas_mule_car.jars",
-            "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.",
-            "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।"
-          }
-        }
+        { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
+        { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 85 },
+        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.", "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।" } }
       ],
       "objectives": [
         {
@@ -163,31 +137,13 @@
           },
           "target": "obj_sealed_jars",
           "count": 6,
-          "time_limit_s": 120,
           "params": {
             "carry_to": "obj_mule_car",
             "walk_only": true
           }
         }
       ],
-      "fail": [
-        {
-          "id": "slow_load",
-          "when": {
-            "type": "timer_expired",
-            "timer": "load"
-          },
-          "reason": {
-            "key": "m.ch04_purochanas_mule_car.f.slow_load",
-            "en": "The sun is up and the car is still not loaded. Purochana finds another driver."
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "load"
-        },
         {
           "do": "stop_timer",
           "timer": "load_fast"
@@ -199,11 +155,6 @@
       "id": "drive",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "road",
-          "seconds": 360
-        },
         {
           "do": "play_dialogue",
           "conversation": "c_road"
@@ -224,42 +175,10 @@
           },
           "location": "loc_varanavata",
           "radius_m": 30,
-          "time_limit_s": 360,
           "params": {
             "vehicle": "obj_mule_car",
             "cargo_counter": "jars_broken"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "jars_broken",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "jars_broken",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch04_purochanas_mule_car.f.jars_broken",
-            "en": "Three jars broke. The road smells of ghee, and Purochana is furious."
-          }
-        },
-        {
-          "id": "late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "road"
-          },
-          "reason": {
-            "key": "m.ch04_purochanas_mule_car.f.late",
-            "en": "You did not reach Varanavata before the moon."
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "road"
         }
       ],
       "next": "the_site"

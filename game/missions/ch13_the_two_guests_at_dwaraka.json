@@ -123,11 +123,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "west",
-          "seconds": 1200
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_road"
         }
@@ -144,7 +139,6 @@
           "target": "obj_chariot",
           "location": "loc_west_road_relay",
           "radius_m": 12,
-          "time_limit_s": 1200,
           "params": {
             "passenger": "duryodhana",
             "fast_travel_after_km": 4,
@@ -167,38 +161,6 @@
             "horse_stamina_above": 0.5,
             "sets_flag_on_fail": "ch13.dw_horses_spent"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "west_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "west"
-          },
-          "reason": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.f.west_slow",
-            "en": "Too slow. Word came that the Pandava chariot had already passed the Matsya road.",
-            "hi": "बहुत धीमे। समाचार आया कि पांडवों का रथ मत्स्य मार्ग पहले ही पार कर चुका है।"
-          }
-        },
-        {
-          "id": "chariot_broken",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_chariot"
-          },
-          "reason": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.f.chariot_broken",
-            "en": "The chariot broke on the road. The prince does not walk to Dwaraka.",
-            "hi": "रथ रास्ते में टूट गया। राजकुमार द्वारका पैदल नहीं जाते।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "west"
         }
       ],
       "next": "relay_night"
@@ -334,18 +296,6 @@
             "key": "m.ch13_the_two_guests_at_dwaraka.f.lost_race",
             "en": "The other chariot reached the gate first. The prince does not forgive a second place.",
             "hi": "दूसरा रथ पहले द्वार पहुँच गया। राजकुमार दूसरा स्थान क्षमा नहीं करते।"
-          }
-        },
-        {
-          "id": "rammed",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_pandava_driver"
-          },
-          "reason": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.f.rammed",
-            "en": "You struck the Pandava chariot on the host's own road. The Yadava gate guards took your reins.",
-            "hi": "तुमने मेज़बान के अपने रास्ते पर पांडव रथ को मारा। यादव द्वारपालों ने तुम्हारी लगाम पकड़ ली।"
           }
         }
       ],
@@ -629,25 +579,6 @@
       }
     },
     {
-      "id": "left_prince",
-      "when": {
-        "type": "distance_greater",
-        "entity": "duryodhana",
-        "meters": 400
-      },
-      "reason": {
-        "key": "m.ch13_the_two_guests_at_dwaraka.f.left_prince",
-        "en": "You left the prince alone on the road.",
-        "hi": "तुमने राजकुमार को रास्ते में अकेला छोड़ दिया।"
-      },
-      "warn_first": {
-        "key": "m.ch13_the_two_guests_at_dwaraka.f.left_prince.warn",
-        "en": "Go back to the prince.",
-        "hi": "राजकुमार के पास लौटो।"
-      },
-      "warn_seconds": 30
-    },
-    {
       "id": "died",
       "when": {
         "type": "player_dead"
@@ -894,6 +825,15 @@
               "do": "set_flag",
               "flag": "npc.shakuni.owns_bhanu",
               "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch13_the_two_guests_at_dwaraka.prayaschitta.c_ashu.cut",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

@@ -175,21 +175,6 @@
           "radius_m": 40
         }
       ],
-      "fail": [
-        {
-          "id": "swept",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "too_deep",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch13_prep_check_fords.f.swept",
-            "en": "The current took you under the bar. Kshema pulled you out, and the night is gone.",
-            "hi": "धारा तुम्हें टीले के नीचे ले गई। क्षेम ने तुम्हें बाहर खींचा, और रात बीत गई।"
-          }
-        }
-      ],
       "next": "mugger"
     },
     {
@@ -325,7 +310,9 @@
             "key": "m.ch13_prep_check_fords.f.watcher_escaped",
             "en": "The watcher reached his horse. Kanaka will know the ford is marked.",
             "hi": "देखने वाला अपने घोड़े तक पहुँच गया। कनक को पता चल जाएगा कि घाट चिह्नित है।"
-          }
+          },
+          "warn_first": { "key": "m.ch13_prep_check_fords.w.watcher_escaped", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_seconds": 10
         }
       ],
       "next": "pass"
@@ -610,7 +597,8 @@
           }
         ]
       }
-    }
+    },
+    { "id": "alive", "text": { "key": "m.ch13_prep_check_fords.medal.alive", "en": "Bring Kanaka's watcher down alive.", "hi": "कनक के जासूस को जीवित पकड़ो।" }, "check": { "type": "not", "of": [ { "type": "npc_dead", "npc": "npc_x_kanaka_watcher" } ] } }
   ],
   "rewards": {
     "nishka": 3,

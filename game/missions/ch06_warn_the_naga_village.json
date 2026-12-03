@@ -179,7 +179,7 @@
         {
           "do": "start_timer",
           "timer": "ring_fast",
-          "seconds": 480
+          "seconds": 675
         },
         {
           "do": "set_npc_task",
@@ -204,27 +204,6 @@
             "terrain": "dense_forest",
             "animals_fleeing": true
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "lost_nila",
-          "when": {
-            "type": "distance_greater",
-            "npc": "npc_o_nila",
-            "meters": 80
-          },
-          "reason": {
-            "key": "m.ch06_warn_the_naga_village.f.lost_nila",
-            "en": "You lost Nila in the forest.",
-            "hi": "तुमने वन में नीला को खो दिया।"
-          },
-          "warn_first": {
-            "key": "m.ch06_warn_the_naga_village.w.lost_nila",
-            "en": "Stay with Nila.",
-            "hi": "नीला के साथ रहो।"
-          },
-          "warn_seconds": 12
         }
       ],
       "next": "the_headman"
@@ -444,46 +423,6 @@
         "en": "The ring of fire closed before the village was out.",
         "hi": "गाँव के निकलने से पहले आग का घेरा बंद हो गया।"
       }
-    },
-    {
-      "id": "hurt_village",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_naga"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_nila"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch06_warn_the_naga_village.f.hurt_village",
-        "en": "You struck the people you came to save.",
-        "hi": "तुमने उन्हीं पर हाथ उठाया जिन्हें बचाने आए थे।"
-      }
-    },
-    {
-      "id": "toward_princes",
-      "when": {
-        "type": "distance_less",
-        "location": "loc_fire_start",
-        "meters": 150
-      },
-      "reason": {
-        "key": "m.ch06_warn_the_naga_village.f.toward_princes",
-        "en": "You walked into the fire line. There is no way out there.",
-        "hi": "तुम आग की रेखा में चले गए। वहाँ से बाहर का रास्ता नहीं।"
-      },
-      "warn_first": {
-        "key": "m.ch06_warn_the_naga_village.w.toward_princes",
-        "en": "Turn back from the fire.",
-        "hi": "आग से पीछे मुड़ो।"
-      },
-      "warn_seconds": 8
     },
     {
       "id": "died",

@@ -277,21 +277,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "barged_in",
-          "when": {
-            "type": "player_in_area",
-            "location": "loc_gandhari_inner_room",
-            "meters": 6
-          },
-          "reason": {
-            "key": "m.ch17_the_guest_by_night.f.barged_in",
-            "en": "A servant does not walk in on the queen's grief.",
-            "hi": "सेविका रानी के शोक में भीतर नहीं जाती।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -453,27 +438,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "chariot_lost",
-          "when": {
-            "type": "distance_greater",
-            "entity": "daruka",
-            "meters": 60
-          },
-          "reason": {
-            "key": "m.ch17_the_guest_by_night.f.chariot_lost",
-            "en": "The chariot lost you in the dark streets.",
-            "hi": "अँधेरी गलियों में रथ तुमसे बिछड़ गया।"
-          },
-          "warn_first": {
-            "key": "m.ch17_the_guest_by_night.f.chariot_lost.warn",
-            "en": "Stay ahead of the chariot.",
-            "hi": "रथ के आगे रहो।"
-          },
-          "warn_seconds": 15
-        }
-      ],
       "next": "report"
     },
     {
@@ -553,25 +517,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_sharada"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" }
         ]
       },
       "reason": {
         "key": "m.ch17_the_guest_by_night.f.hurt_court",
         "en": "You struck someone of the court.",
         "hi": "तुमने दरबार के किसी व्यक्ति पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_widow",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_a_widow"
-      },
-      "reason": {
-        "key": "m.ch17_the_guest_by_night.f.hurt_widow",
-        "en": "You struck a grieving woman.",
-        "hi": "तुमने एक शोकाकुल स्त्री पर प्रहार किया।"
       }
     },
     {

@@ -87,9 +87,6 @@
         { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "road": "road_east" } },
         { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The near horse panics on the ferry boat. Hold its head and talk it calm until the far bank.", "hi": "नाव पर पास वाला घोड़ा घबरा गया है। दूसरे किनारे तक उसका सिर थामे रहो और उसे शांत करते रहो।" }, "time_limit_s": 70, "params": { "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips" } }
       ],
-      "fail": [
-        { "id": "horse_overboard", "when": { "type": "counter_at_least", "counter": "horse_slips", "value": 3 }, "reason": { "key": "m.ch07_the_freed_kings.f.overboard", "en": "The horse went over the side and dragged the yoke after it.", "hi": "घोड़ा नाव से गिर गया और जुआ भी साथ खींच ले गया।" } }
-      ],
       "next": "fever_night"
     },
     {
@@ -97,18 +94,14 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 21 },
-        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" },
-        { "do": "start_timer", "timer": "fever", "seconds": 900 }
+        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" }
       ],
       "objectives": [
         { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
-        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3, "time_limit_s": 900 },
+        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],
-      "fail": [
-        { "id": "fever_high", "when": { "type": "timer_expired", "timer": "fever" }, "reason": { "key": "m.ch07_the_freed_kings.f.fever", "en": "You came back too late. The fever has taken his senses.", "hi": "तुम बहुत देर से लौटे। ज्वर ने उनकी सुध-बुध छीन ली।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "fever" }, { "do": "play_cutscene", "conversation": "c_fire" } ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_fire" } ],
       "next": "the_ring"
     },
     {
@@ -123,16 +116,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 6 },
-        { "do": "start_timer", "timer": "arrive_fast", "seconds": 360 },
         { "do": "play_dialogue", "conversation": "c_morning" }
       ],
       "objectives": [
         { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "count_jolts_in": "jolts" } }
       ],
-      "fail": [
-        { "id": "too_rough_2", "when": { "type": "counter_at_least", "counter": "jolts", "value": 8 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "arrive_fast" } ],
       "next": "the_hall"
     },
     {

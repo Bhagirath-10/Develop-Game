@@ -317,7 +317,6 @@
           },
           "location": "loc_hastinapura_palace_gate",
           "radius_m": 10,
-          "time_limit_s": 240,
           "params": {
             "vehicle": "obj_minister_chariot",
             "passenger": "minister",
@@ -335,19 +334,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "shaken",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "jolts",
-        "value": 6
-      },
-      "reason": {
-        "key": "m.side_job_suta_driver.f.shaken",
-        "en": "The minister climbs down in the road and walks. You will not drive for him again this week.",
-        "hi": "मंत्री सड़क पर उतरकर पैदल चल देते हैं। इस सप्ताह तुम उनका रथ नहीं हाँकोगे।"
-      }
-    },
     {
       "id": "wrecked",
       "when": {

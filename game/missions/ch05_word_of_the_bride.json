@@ -174,25 +174,6 @@
             "en": "The prince of Panchala saw you behind him, and the potters' lane woke up.",
             "hi": "पांचाल के राजकुमार ने तुम्हें अपने पीछे देख लिया, और कुम्हारों की गली जाग गई।"
           }
-        },
-        {
-          "id": "lost_prince",
-          "when": {
-            "type": "distance_greater",
-            "npc": "npc_dhrishtadyumna",
-            "meters": 80
-          },
-          "reason": {
-            "key": "m.ch05_word_of_the_bride.f.lost_prince",
-            "en": "You lost the prince in the dark.",
-            "hi": "तुमने अँधेरे में राजकुमार को खो दिया।"
-          },
-          "warn_first": {
-            "key": "m.ch05_word_of_the_bride.w.lost_prince",
-            "en": "He is getting away.",
-            "hi": "वह आगे निकल रहा है।"
-          },
-          "warn_seconds": 10
         }
       ],
       "next": "listen"
@@ -348,21 +329,6 @@
               "gandhara_men"
             ],
             "detect_flag": "ch05.followed_from_house"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "followed",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.followed_from_house",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_word_of_the_bride.f.followed",
-            "en": "Shakuni's men saw you leave the potters' lane for the river.",
-            "hi": "शकुनि के लोगों ने तुम्हें कुम्हारों की गली से नदी की ओर जाते देख लिया।"
           }
         }
       ],
@@ -543,82 +509,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_royal",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhrishtadyumna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_draupadi"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_arjuna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhritarashtra"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch05_word_of_the_bride.f.hurt_royal",
-        "en": "You raised your hand where you were sent only to listen.",
-        "hi": "जहाँ तुम्हें केवल सुनने भेजा गया था, वहाँ तुमने हाथ उठाया।"
-      }
-    },
-    {
-      "id": "forgot",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "mistakes",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch05_word_of_the_bride.f.forgot",
-        "en": "You told it wrong. Vidura cannot act on half a story.",
-        "hi": "तुमने गलत बताया। विदुर आधी कहानी पर कुछ नहीं कर सकते।"
-      }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch05_word_of_the_bride.f.wanted",
-        "en": "The watch is after you. A secret watcher who is noticed is no use.",
-        "hi": "पहरा तुम्हारे पीछे है। जो गुप्तचर पहचान ली जाए, वह किसी काम की नहीं।"
-      },
-      "warn_first": {
-        "key": "m.ch05_word_of_the_bride.w.wanted",
-        "en": "Get out of the watchman's sight.",
-        "hi": "पहरेदार की नज़र से हट जाओ।"
-      },
-      "warn_seconds": 20
-    },
     {
       "id": "died",
       "when": {

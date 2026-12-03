@@ -448,7 +448,8 @@
           }
         ]
       }
-    }
+    },
+    { "id": "heard_him", "text": { "key": "m.side_re_atithi_guest.medal.heard_him", "en": "Sit with your guest and hear his story.", "hi": "अपने अतिथि के पास बैठो और उसकी कथा सुनो।" }, "check": { "type": "objective_done", "objective": "listen" } }
   ],
   "rewards": {
     "xp": 30

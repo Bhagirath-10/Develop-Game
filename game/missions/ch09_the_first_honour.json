@@ -71,7 +71,6 @@
         {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate"},
         {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to"},
         {"do": "play_dialogue", "conversation": "c_push"},
-        {"do": "start_timer", "timer": "hold", "seconds": 90},
         {
           "do": "show_hint",
           "text": {
@@ -105,27 +104,6 @@
           "params": {"conversation": "c_captain"}
         }
       ],
-      "fail": [
-        {
-          "id": "breached",
-          "when": {"type": "counter_at_least", "counter": "breaches", "value": 5},
-          "reason": {
-            "key": "m.ch09_the_first_honour.f.breached",
-            "en": "The Chedi men broke into the enclosure with their weapons.",
-            "hi": "चेदि के लोग हथियारों के साथ मंडप में घुस आए।"
-          }
-        },
-        {
-          "id": "blood",
-          "when": {"type": "flag", "flag": "ch09.blood_at_sadas", "equals": true},
-          "reason": {
-            "key": "m.ch09_the_first_honour.f.blood",
-            "en": "You killed a man at the door of the sacrifice.",
-            "hi": "तुमने यज्ञ के द्वार पर एक आदमी को मार डाला।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "hold"}],
       "next": "the_end"
     },
     {
@@ -186,15 +164,6 @@
         }
       ],
       "fail": [
-        {
-          "id": "prince_hurt",
-          "when": {"type": "counter_at_least", "counter": "prince_hits", "value": 3},
-          "reason": {
-            "key": "m.ch09_the_first_honour.f.prince_hurt",
-            "en": "Dhrishtaketu was beaten in the camps before he could be crowned.",
-            "hi": "अभिषेक से पहले धृष्टकेतु को डेरों में पीटा गया।"
-          }
-        },
         {
           "id": "prince_dead",
           "when": {"type": "npc_dead", "npc": "npc_dhrishtaketu"},
@@ -294,17 +263,6 @@
         ]
       },
       "reason": {"key": "m.ch09_the_first_honour.f.hurt_great", "en": "You raised your hand inside the sacrifice.", "hi": "तुमने यज्ञ के भीतर हाथ उठाया।"}
-    },
-    {
-      "id": "left_post",
-      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 700},
-      "reason": {
-        "key": "m.ch09_the_first_honour.f.left_post",
-        "en": "You left the sacrifice ground on the day of the consecration.",
-        "hi": "तुम अभिषेक के दिन यज्ञभूमि छोड़कर चले गए।"
-      },
-      "warn_first": {"key": "m.ch09_the_first_honour.w.left_post", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
-      "warn_seconds": 15
     },
     {
       "id": "died",
@@ -438,7 +396,6 @@
           "requires": {"type": "skill_at_least", "skill": "vak", "value": 30},
           "effects": [
             {"do": "set_flag", "flag": "ch09.captain_calmed", "value": true},
-            {"do": "stop_timer", "timer": "hold"},
             {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "stand_guard"},
             {"do": "add_dharma", "amount": 2}
           ],
@@ -627,7 +584,16 @@
           "effects": [
             {"do": "add_dharma", "amount": -10},
             {"do": "add_standing", "org": "pandava", "amount": 1},
-            {"do": "set_flag", "flag": "ch09.joined_beating", "value": true}
+            {"do": "set_flag", "flag": "ch09.joined_beating", "value": true},
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch09_the_first_honour.prayaschitta.c_groom.hold_arms",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
           ],
           "then": "c_groom_join"
         }

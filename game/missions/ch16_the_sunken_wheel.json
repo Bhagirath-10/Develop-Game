@@ -178,24 +178,8 @@
           "target": "item_arrow_bundles_6",
           "location": "loc_karna_arjuna_ground",
           "radius_m": 6,
-          "time_limit_s": 40,
           "params": {
             "deliver_to": "karna"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "in_the_line",
-          "when": {
-            "type": "flag",
-            "flag": "ch16.sw_in_line",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch16_the_sunken_wheel.f.in_the_line",
-            "en": "You drove into the line between the two chariots. An arrow meant for Karna found you.",
-            "hi": "तुम दोनों रथों के बीच की रेखा में चले गए। कर्ण के लिए छोड़ा गया बाण तुम्हें लगा।"
           }
         }
       ],
@@ -450,20 +434,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "struck_looter",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_pandava_looter"
-          },
-          "reason": {
-            "key": "m.ch16_the_sunken_wheel.f.struck_looter",
-            "en": "You struck a man after sunset over a dead man's bow.",
-            "hi": "तुमने सूर्यास्त के बाद एक मृत व्यक्ति के धनुष के लिए एक आदमी पर प्रहार किया।"
-          }
-        }
-      ],
       "next": "camp"
     },
     {
@@ -503,20 +473,6 @@
           "radius_m": 25,
           "params": {
             "walk_pace": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "struck_looter",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_pandava_looter"
-          },
-          "reason": {
-            "key": "m.ch16_the_sunken_wheel.f.struck_looter",
-            "en": "You struck a man after sunset over a dead man's bow.",
-            "hi": "तुमने सूर्यास्त के बाद एक मृत व्यक्ति के धनुष के लिए एक आदमी पर प्रहार किया।"
           }
         }
       ],
@@ -633,18 +589,6 @@
         "key": "m.ch16_the_sunken_wheel.f.hurt_own",
         "en": "You struck your own side.",
         "hi": "तुमने अपने ही पक्ष पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "wrecked",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "obj_reserve_chariot"
-      },
-      "reason": {
-        "key": "m.ch16_the_sunken_wheel.f.wrecked",
-        "en": "The reserve chariot is wrecked.",
-        "hi": "सुरक्षित रथ नष्ट हो गया।"
       }
     },
     {
@@ -1029,6 +973,15 @@
             {
               "do": "add_dharma",
               "amount": -10
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch16_the_sunken_wheel.prayaschitta.c_secret.tell",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ],
           "then": "c_secret_told"

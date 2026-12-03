@@ -221,21 +221,6 @@
           "optional": true
         }
       ],
-      "fail": [
-        {
-          "id": "lost_bundles",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "bundles_lost",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch16_the_arrow_carrier_k.f.lost_bundles",
-            "en": "Three bundles lost in the dust. Karna's quivers ran dry.",
-            "hi": "धूल में तीन गट्ठर खो गए। कर्ण के तरकश खाली हो गए।"
-          }
-        }
-      ],
       "next": "spare"
     },
     {
@@ -261,8 +246,7 @@
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
-          "radius_m": 6,
-          "time_limit_s": 60
+          "radius_m": 6
         },
         {
           "id": "see",
@@ -352,21 +336,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "garbled",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "ac_mistakes",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch16_the_arrow_carrier_k.f.garbled",
-            "en": "You garbled the commander's message.",
-            "hi": "तुमने सेनापति का संदेश गड़बड़ा दिया।"
-          }
-        }
-      ],
       "next": "tent"
     },
     {
@@ -452,20 +421,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "madra_brawl",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_madra_guard"
-          },
-          "reason": {
-            "key": "m.ch16_the_arrow_carrier_k.f.madra_brawl",
-            "en": "You drew blood from an ally's guard at the king's door. Shalya leaves the camp in anger.",
-            "hi": "तुमने राजा के द्वार पर मित्र के रक्षक का रक्त बहाया। शल्य क्रोध में शिविर छोड़ देते हैं।"
-          }
-        }
-      ],
       "next": "pass"
     }
   ],
@@ -501,19 +456,6 @@
         "key": "m.ch16_the_arrow_carrier_k.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch16_the_arrow_carrier_k.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
       }
     },
     {

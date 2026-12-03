@@ -169,21 +169,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "turned_back",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.v_seen_by_kichaka_men",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_wine_from_kichakas_house.f.turned_back",
-            "en": "Kichaka's men turn you back at the corner with a laugh. Malini goes on alone.",
-            "hi": "कीचक के आदमी हँसते हुए तुम्हें नुक्कड़ से लौटा देते हैं। मालिनी अकेली आगे जाती है।"
-          }
-        }
-      ],
       "next": "the_gate"
     },
     {
@@ -200,11 +185,6 @@
         {
           "do": "play_cutscene",
           "conversation": "c_gate"
-        },
-        {
-          "do": "start_timer",
-          "timer": "lane",
-          "seconds": 45
         }
       ],
       "objectives": [
@@ -237,26 +217,6 @@
             "rival": "kichaka",
             "place": 1
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "door_shut",
-          "when": {
-            "type": "timer_expired",
-            "timer": "lane"
-          },
-          "reason": {
-            "key": "m.ch12_wine_from_kichakas_house.f.door_shut",
-            "en": "The side door is still barred when Malini reaches it.",
-            "hi": "जब मालिनी वहाँ पहुँची, बगल का द्वार अब भी बंद था।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "lane"
         }
       ],
       "next": "the_court"
@@ -391,11 +351,6 @@
           "npc": "npc_s_palace_guard",
           "model": "guard_night",
           "location": "loc_virata_kitchen"
-        },
-        {
-          "do": "start_timer",
-          "timer": "watch",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -447,27 +402,6 @@
           "params": {
             "conversation": "c_kitchen"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "lamp",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.v_kitchen_seen",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_wine_from_kichakas_house.f.lamp",
-            "en": "A guard's lamp finds Malini in the kitchen court at midnight. By morning the palace has a story.",
-            "hi": "आधी रात पहरेदार का दीया रसोई के आँगन में मालिनी पर पड़ता है। सुबह तक महल के पास एक कहानी है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "watch"
         }
       ],
       "next": "empty_hall"

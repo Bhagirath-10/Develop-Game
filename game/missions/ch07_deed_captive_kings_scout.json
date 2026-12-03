@@ -97,9 +97,6 @@
         { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona as his horse-boy. Stay close and keep your eyes down at the gate.", "hi": "शोण के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो। पास रहो और द्वार पर नज़रें नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true } },
         { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland and wait by the stall. Count the gate watch when it changes.", "hi": "एक माला ख़रीदो और दुकान के पास रुको। पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
       ],
-      "fail": [
-        { "id": "lost_shona", "when": { "type": "distance_greater", "location": "loc_girivraja", "meters": 900 }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.lost", "en": "You lost Shona in the market. A stranger alone at the gate is questioned.", "hi": "तुम बाज़ार में शोण से बिछड़ गए। द्वार पर अकेले अजनबी से पूछताछ होती है।" }, "warn_first": { "key": "m.ch07_deed_captive_kings_scout.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 12 }
-      ],
       "next": "prison_wall"
     },
     {
@@ -134,8 +131,6 @@
   ],
 
   "global_fail": [
-    { "id": "hurt_crew", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_o_shona" }, { "type": "npc_hurt_by_player", "npc": "npc_o_nila" } ] }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.hurt_crew", "en": "You turned on your own crew.", "hi": "तुमने अपनी ही टोली पर हाथ उठाया।" } },
-    { "id": "alarm", "when": { "type": "kings_men_at_least", "value": 2 }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.alarm", "en": "The drums of Chaityaka are beating. Girivraja is shut, and you are inside it.", "hi": "चैत्यक के नगाड़े बज रहे हैं। गिरिव्रज बंद हो गया, और तुम भीतर हो।" } },
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 

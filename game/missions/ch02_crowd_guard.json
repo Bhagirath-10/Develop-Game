@@ -80,18 +80,6 @@
           "target": "npc_x_cutpurse", "count": 1
         }
       ],
-      "fail": [
-        {
-          "id": "rope_broken",
-          "when": { "type": "entity_destroyed", "entity": "obj_crowd_rope" },
-          "reason": { "key": "m.ch02g.f.rope", "en": "The crowd broke the rope and poured into the field.", "hi": "भीड़ रस्सी तोड़कर मैदान में घुस गई।" }
-        },
-        {
-          "id": "too_rough",
-          "when": { "type": "counter_at_least", "counter": "struck", "value": 6 },
-          "reason": { "key": "m.ch02g.f.rough", "en": "You beat too many townsfolk. The master of the arena takes your staff.", "hi": "तुमने बहुत से नगरवासियों को मारा। रंगभूमि के स्वामी ने तुम्हारी लाठी ले ली।" }
-        }
-      ],
       "next": "escort_queens"
     },
     {
@@ -111,15 +99,6 @@
           "hud": { "key": "m.ch02g.o.queens", "en": "Walk ahead of the queens and clear a way to their pavilion.", "hi": "रानियों के आगे चलो और उनके मंडप तक रास्ता बनाओ।" },
           "target": "npc_gandhari", "location": "loc_arena_queens_stand", "radius_m": 6,
           "params": { "walk_ahead": true, "crowd_density": "high" }
-        }
-      ],
-      "fail": [
-        {
-          "id": "queens_left",
-          "when": { "type": "distance_greater", "npc": "npc_gandhari", "meters": 40 },
-          "reason": { "key": "m.ch02g.f.queens", "en": "You left the queens alone in the crowd.", "hi": "तुमने रानियों को भीड़ में अकेला छोड़ दिया।" },
-          "warn_first": { "key": "m.ch02g.w.queens", "en": "Stay ahead of the queens.", "hi": "रानियों के आगे रहो।" },
-          "warn_seconds": 10
         }
       ],
       "next": "drona_enters"
@@ -170,11 +149,6 @@
           "id": "killed_brawler",
           "when": { "type": "npc_dead", "npc": "npc_x_brawler" },
           "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff on a day of celebration.", "hi": "उत्सव के दिन तुम्हारी लाठी से एक आदमी मर गया।" }
-        },
-        {
-          "id": "field_broken",
-          "when": { "type": "entity_destroyed", "entity": "obj_crowd_rope" },
-          "reason": { "key": "m.ch02g.f.field", "en": "The crowd broke into the field between the princes.", "hi": "भीड़ मैदान में राजकुमारों के बीच घुस गई।" }
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ],

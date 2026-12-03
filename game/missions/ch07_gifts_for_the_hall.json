@@ -68,20 +68,18 @@
       "id": "the_kings_road",
       "checkpoint": true,
       "on_enter": [
-        { "do": "start_timer", "timer": "road", "seconds": 600 },
-        { "do": "start_timer", "timer": "road_fast", "seconds": 420 },
+        { "do": "start_timer", "timer": "road_fast", "seconds": 590 },
         { "do": "play_dialogue", "conversation": "c_road" },
-        { "do": "show_hint", "text": { "key": "hint.ch07_gifts_for_the_hall.jars", "en": "The jars of ghee and honey are packed in straw. Ruts and sharp turns crack them: watch the jar meter.", "hi": "घी और मधु के घड़े पुआल में बँधे हैं। गड्ढे और तेज़ मोड़ उन्हें तोड़ते हैं: घड़ों का पैमाना देखते रहो।" } }
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch07_gifts_for_the_hall.jars", "en": "The jars of ghee and honey are packed in straw. Ruts and sharp turns crack them: watch the jar meter.", "hi": "घी और मधु के घड़े पुआल में बँधे हैं। गड्ढे और तेज़ मोड़ उन्हें तोड़ते हैं: घड़ों का पैमाना देखते रहो।" }
+        }
       ],
       "objectives": [
-        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "time_limit_s": 600, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars" } },
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars" } },
         { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "A farmer's cart has lost a wheel near Varanavata. Stop and help (optional).", "hi": "वारणावत के पास एक किसान की गाड़ी का पहिया निकल गया है। रुककर मदद करो (ऐच्छिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
       ],
-      "fail": [
-        { "id": "jars_broken", "when": { "type": "counter_at_least", "counter": "broken_jars", "value": 4 }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.jars", "en": "Half the gift jars are broken. You cannot bring the Kuru court's gift in pieces.", "hi": "आधे भेंट-घड़े टूट गए। कुरु-दरबार की भेंट टुकड़ों में नहीं दी जा सकती।" } },
-        { "id": "too_slow", "when": { "type": "timer_expired", "timer": "road" }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.slow", "en": "The opening rites have begun without the Kuru gifts.", "hi": "कुरु भेंट के बिना ही उद्घाटन के अनुष्ठान शुरू हो गए।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "road" }, { "do": "stop_timer", "timer": "road_fast" } ],
+      "on_exit": [ { "do": "stop_timer", "timer": "road_fast" } ],
       "next": "the_gate"
     },
     {
@@ -110,9 +108,6 @@
         { "id": "see_pool", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.pool", "en": "Look at the lotus pool that seems to be a floor.", "hi": "वह कमल-ताल देखो जो फ़र्श जैसा लगता है।" }, "location": "loc_hall_lotus_pool", "radius_m": 3 },
         { "id": "see_door", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.door", "en": "Look at the door that is only painted on the wall.", "hi": "वह द्वार देखो जो दीवार पर केवल चित्रित है।" }, "location": "loc_hall_painted_door", "radius_m": 3 }
       ],
-      "fail": [
-        { "id": "thrown_out", "when": { "type": "flag", "flag": "ch07.bhanu_thrown_out", "equals": true }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.thrown_out", "en": "The hall guards put you out for wandering where a driver has no place.", "hi": "पहरेदारों ने तुम्हें बाहर कर दिया, तुम वहाँ घूम रहे थे जहाँ सारथी का स्थान नहीं।" } }
-      ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_wet_feet" } ],
       "next": "the_sage"
     },
@@ -133,16 +128,11 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 15 },
-        { "do": "start_timer", "timer": "gates", "seconds": 540 },
         { "do": "play_dialogue", "conversation": "c_ruru_news" }
       ],
       "objectives": [
-        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60, "time_limit_s": 540 }
+        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
       ],
-      "fail": [
-        { "id": "gates_closed", "when": { "type": "timer_expired", "timer": "gates" }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.gates", "en": "The city gates closed. The prince waited all evening for you.", "hi": "नगर के द्वार बंद हो गए। राजकुमार सारी शाम तुम्हारी राह देखता रहा।" } }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "gates" } ],
       "next": "report"
     },
     {

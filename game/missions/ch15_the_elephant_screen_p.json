@@ -211,39 +211,6 @@
           "count": 4
         }
       ],
-      "fail": [
-        {
-          "id": "gap_broken",
-          "when": {
-            "type": "distance_greater",
-            "entity": "patti",
-            "meters": 80
-          },
-          "reason": {
-            "key": "m.ch15_the_elephant_screen_p.f.gap_broken",
-            "en": "Your patti broke and ran. The teacher's chariots poured through the gap.",
-            "hi": "तुम्हारी पत्ति टूटकर भाग गई। आचार्य के रथ उस रास्ते से भीतर आ गए।"
-          },
-          "warn_first": {
-            "key": "m.ch15_the_elephant_screen_p.f.gap_broken.warn",
-            "en": "Bring your men back to the gap!",
-            "hi": "अपने आदमियों को उस रास्ते पर वापस लाओ!"
-          },
-          "warn_seconds": 20
-        },
-        {
-          "id": "hit_driver",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_sarathi"
-          },
-          "reason": {
-            "key": "m.ch15_the_elephant_screen_p.f.hit_driver",
-            "en": "You shot a driver. Suketu takes your bow for the day.",
-            "hi": "तुमने एक सारथी पर बाण चलाया। सुकेतु दिन भर के लिए तुम्हारा धनुष ले लेते हैं।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "play_cutscene",
@@ -568,19 +535,6 @@
       }
     },
     {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_the_elephant_screen_p.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
-      }
-    },
-    {
       "id": "deserted",
       "when": {
         "type": "distance_greater",
@@ -837,6 +791,15 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_the_elephant_screen_p.prayaschitta.c_mercy.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

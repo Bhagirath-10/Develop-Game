@@ -157,17 +157,6 @@
           "params": {"seconds": 60, "stay_in_radius_m": 2, "freeze_prompts": 2, "moved_flag": "ch10.vasanti_moved"}
         }
       ],
-      "fail": [
-        {
-          "id": "moved",
-          "when": {"type": "flag", "flag": "ch10.vasanti_moved", "equals": true},
-          "reason": {
-            "key": "m.ch10_the_eve_of_the_game.f.moved",
-            "en": "Shakuni looked up at the gallery and saw it move.",
-            "hi": "शकुनि ने ऊपर दीर्घा की ओर देखा और उसे हिलते देख लिया।"
-          }
-        }
-      ],
       "next": "out"
     },
     {
@@ -242,32 +231,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "violence",
-      "when": {
-        "type": "any",
-        "of": [
-          {"type": "npc_hurt_by_player", "npc": "npc_shakuni"},
-          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
-          {"type": "npc_hurt_by_player", "npc": "npc_duhshasana"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"},
-          {"type": "npc_hurt_by_player", "npc": "npc_s_palace_guard"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_krita"},
-          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_sharada"}
-        ]
-      },
-      "reason": {
-        "key": "m.ch10_the_eve_of_the_game.f.violence",
-        "en": "A secret watcher who strikes is no longer secret.",
-        "hi": "जो गुप्तचर वार करे, वह गुप्त नहीं रहता।"
-      }
-    },
-    {
-      "id": "dawn",
-      "when": {"type": "time_between", "from": 4, "to": 6},
-      "reason": {"key": "m.ch10_the_eve_of_the_game.f.dawn", "en": "Dawn came before you were back.", "hi": "तुम्हारे लौटने से पहले भोर हो गई।"}
-    },
     {
       "id": "died",
       "when": {"type": "player_dead"},

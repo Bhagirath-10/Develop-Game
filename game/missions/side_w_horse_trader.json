@@ -236,21 +236,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "lost_horses",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "horses_lost",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.side_w_horse_trader.f.lost_horses",
-            "en": "Half the string is gone into the dark. Paktha will not trust you with a goat.",
-            "hi": "आधी कतार अँधेरे में भाग गई। पक्थ अब तुम्हें बकरी भी न सौंपे।"
-          }
-        }
-      ],
       "next": "the_brand"
     },
     {

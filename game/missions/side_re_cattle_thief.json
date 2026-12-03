@@ -91,7 +91,7 @@
         {
           "do": "start_timer",
           "timer": "catch",
-          "seconds": 30
+          "seconds": 45
         }
       ],
       "objectives": [
@@ -418,6 +418,15 @@
               "do": "set_flag",
               "flag": "re.thief.fate",
               "value": "mob"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.side_re_cattle_thief.prayaschitta.c_judge.herders",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }
@@ -465,7 +474,8 @@
           }
         ]
       }
-    }
+    },
+    { "id": "fair_judge", "text": { "key": "m.side_re_cattle_thief.medal.fair_judge", "en": "Keep the thief from the mob.", "hi": "चोर को भीड़ के हाथ मत पड़ने दो।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "re.thief.fate", "equals": "mob" } ] } }
   ],
   "rewards": {
     "xp": 50,

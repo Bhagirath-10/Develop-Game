@@ -212,21 +212,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "rude_driver",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "out_of_place",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.rude_driver",
-            "en": "You pulled level with the prince three times. Karna sends you back to the wagons.",
-            "hi": "तुम तीन बार राजकुमार के बराबर आ गए। कर्ण तुम्हें छकड़ों में वापस भेज देते हैं।"
-          }
-        }
-      ],
       "next": "count_the_herds"
     },
     {
@@ -356,11 +341,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "battle",
-          "seconds": 120
-        },
-        {
           "do": "set_npc_task",
           "id": "gandharvas",
           "task": "fight_player"
@@ -380,7 +360,6 @@
             "hi": "जब तक पहाड़ियों के तीर बरस रहे हैं, कर्ण को उनकी तीर-मार दूरी में बनाए रखो (120 से.)।"
           },
           "target": "obj_karna_chariot",
-          "time_limit_s": 120,
           "params": {
             "mode": "battle_weave",
             "range_m": [
@@ -392,27 +371,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "wrecked_early",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "chariot_damage",
-            "value": 6
-          },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.wrecked_early",
-            "en": "The chariot breaks up under you before Karna can do anything.",
-            "hi": "कर्ण कुछ कर पाएँ, उससे पहले ही रथ तुम्हारे नीचे टूट गया।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "battle"
-        }
-      ],
       "next": "the_wheel"
     },
     {
@@ -422,11 +380,6 @@
         {
           "do": "play_cutscene",
           "conversation": "c_wheel"
-        },
-        {
-          "do": "start_timer",
-          "timer": "cut",
-          "seconds": 40
         }
       ],
       "objectives": [
@@ -453,31 +406,10 @@
           },
           "target": "obj_karna_chariot",
           "minigame": "wheel_fitting",
-          "time_limit_s": 40,
           "params": {
             "variant": "cut_traces",
             "difficulty": 2
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "cut"
-          },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.too_slow",
-            "en": "You are still sawing at the traces when the hill men reach the wreck.",
-            "hi": "तुम अभी रस्से काट ही रहे थे कि पहाड़ी लोग टूटे रथ तक आ पहुँचे।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "cut"
         }
       ],
       "next": "the_escape"
@@ -540,11 +472,6 @@
         {
           "do": "play_cutscene",
           "conversation": "c_minister"
-        },
-        {
-          "do": "start_timer",
-          "timer": "ride",
-          "seconds": 180
         }
       ],
       "objectives": [
@@ -571,31 +498,10 @@
           },
           "location": "loc_dvaita_ashrama",
           "radius_m": 15,
-          "time_limit_s": 180,
           "params": {
             "mount": "bareback",
             "route_hint": "lake_shore"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "sunset",
-          "when": {
-            "type": "timer_expired",
-            "timer": "ride"
-          },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.sunset",
-            "en": "The sun sets. The hill men take their prisoners up into the hills in the dark.",
-            "hi": "सूरज डूब गया। पहाड़ी लोग अँधेरे में बंदियों को पहाड़ों में ले गए।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "ride"
         }
       ],
       "next": "the_ask"
@@ -706,25 +612,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_draupadi"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_child" }
         ]
       },
       "reason": {
         "key": "m.ch11_the_cattle_expedition.f.hurt_masters",
         "en": "A driver who strikes a prince does not drive again.",
         "hi": "जो सारथी राजकुमार पर हाथ उठाए, वह फिर रथ नहीं हाँकता।"
-      }
-    },
-    {
-      "id": "hurt_child",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_a_child"
-      },
-      "reason": {
-        "key": "m.ch11_the_cattle_expedition.f.hurt_child",
-        "en": "You ran down a herd child. The game will not let that be.",
-        "hi": "तुमने एक ग्वाले के बच्चे को कुचल दिया। खेल ऐसा नहीं होने देगा।"
       }
     },
     {

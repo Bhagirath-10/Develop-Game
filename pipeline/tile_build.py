@@ -16,8 +16,15 @@ tile edges is decided from world data, so neighbour tiles fit together:
   * fields, trees, reeds: seeded from the tile id (density from the blended biomes)
 Outputs in pipeline/out/world/<id>/:
   <id>_terrain.glb      ground mesh (10 m grid)
+  <id>_static.glb       what is built on it (tile_export.py): walls, gates, palace, houses, huts, tents, yards, roads,
+                        river water (material 'water'), fields, reeds; merged per material (one draw call each, cut
+                        at 65,535 corners), box UVs, vertex colours, real base colours, quantized positions
+                        (KHR_mesh_quantization); node names '<group>_<material>'; faceted meshes carry no normals
+                        (the client computes flat ones, as glTF requires)
+  <id>_collision.glb    simplified colliders: a box per house / hut / cow, convex hulls of wall runs and of the big
+                        pieces of gates and palace (gate passages and verandas left open)
   <id>_placements.json  trees, buildings, fields, roads, markers (POIs), reeds ([x, y, size]) with positions, for the
-                        game engine; edge heights
+                        game engine; edge heights; the axes and the rotation rule (ROTATION_RULE)
   <id>_map.jpg          top-down picture (1 px ~ 1 m); world_stitch.py joins them into the world map
   <id>_view.jpg         low flying view
   <id>.json             short info line (counts, time)
@@ -219,10 +226,17 @@ def clear_spots(W=None):
                            for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('pos_km') and (p.get('clear_radius_m') or p.get('id') in CLEAR_M)])
     return _CLEAR[key][1]
 
+# city.py sizes the town walls need (copied: this file runs without Blender; tests/test_world.py checks they match)
+GATE_HALF_M = 11.25          # city.gate_half_width(): half the gatehouse width along the wall, at the ground
+GATE_TUCK_M = 1.0            # city.GATE_TUCK: a wall beside a gate ends this far inside the gate tower
+WALL_BASE_M = 13.0           # city.WALL_BASE: rampart width at the ground; walls run on this far past a corner
+
 def settlement_plan(s, RV=(), clear=None):
     """Layout of one settlement in world metres, made only from its id (doc 04 C4: city_plan).  Items:
-    ('wall', p0, p1, H), ('gate', p, rot), ('palace', p), ('lot', (x0, y0, x1, y1), rich), ('hut', p, rot, w, d),
-    ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed."""
+    ('wall', p0, p1, H), ('gate', p, rot), ('tower', p, rot, w, H), ('palace', p), ('lot', (x0, y0, x1, y1), rich),
+    ('hut', p, rot, w, d), ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed.
+    Town walls are closed: beside a gate they run into its towers, at a corner they cross under a corner tower (only a
+    river cuts them)."""
     sid = s.get('id', 'x'); R = random.Random(seed_of('settlement', sid)); kind = str(s.get('kind', 'village'))
     cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; rad = settlement_radius_m(s); items = []
     CL = [c for c in (clear_spots() if clear is None else clear) if math.hypot(c[0] - cx, c[1] - cy) < rad + c[2]]
@@ -231,15 +245,24 @@ def settlement_plan(s, RV=(), clear=None):
     def wet(x, y, pad):
         if not RV: return False
         d, w = river_at(x / 1000.0, y / 1000.0, RV); return d * 1000.0 < w / 2 + pad
+    extra = []                                                                         # items added later: own seeds, so the others keep theirs
     if kind in WALLED:
         half = rad * 0.82; H = 7.0 if kind == 'capital' else 5.0
         corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
+        def dry_wall(p0, p1, key):
+            if not wet((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 5): extra.append((('wall', p0, p1, H), key))
         for k in range(4):
-            a, b = corners[k], corners[(k + 1) % 4]; n = max(1, int(math.dist(a, b) / 60.0))
+            a, b = corners[k], corners[(k + 1) % 4]; L = math.dist(a, b); n = max(1, int(L / 60.0)); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+            at = lambda d: (a[0] + u[0] * d, a[1] + u[1] * d)                         # point d metres along the side from corner a
             for i in range(n):
-                p0 = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); p1 = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
-                if i == n // 2: items.append(('gate', ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), math.atan2(b[1] - a[1], b[0] - a[0])))
-                elif not wet((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 5): items.append(('wall', p0, p1, H))
+                d0, d1 = L * i / n, L * (i + 1) / n
+                d0, d1 = d0 - (WALL_BASE_M / 2 if i == 0 else 0), d1 + (WALL_BASE_M / 2 if i == n - 1 else 0)   # walls cross at the corners
+                if i == n // 2:                                                        # gate: walls run on into its towers (no gap beside it)
+                    gm = L * (i + 0.5) / n; g = GATE_HALF_M - GATE_TUCK_M
+                    items.append(('gate', at(gm), math.atan2(b[1] - a[1], b[0] - a[0])))
+                    dry_wall(at(d0), at(gm - g), ('gate_wall', k, 0)); dry_wall(at(gm + g), at(d1), ('gate_wall', k, 1))
+                elif not wet(*at((d0 + d1) / 2), 5): items.append(('wall', at(d0), at(d1), H))
+            if not wet(a[0], a[1], 5): extra.append((('tower', a, math.atan2(b[1] - a[1], b[0] - a[0]), WALL_BASE_M + 1, H + 6.0), ('corner', k)))
         pal = None
         if kind == 'capital': pal = (cx, cy + half * 0.25); items.append(('palace', pal))
         g = 64.0; street = 9.0; n = int(2 * half // g)
@@ -265,13 +288,37 @@ def settlement_plan(s, RV=(), clear=None):
             if R.random() < 0.45: items.append(('round_hut', p, R.uniform(1.8, 2.6)))
             else: items.append(('hut', p, R.uniform(0, 6.28), R.uniform(4, 7), R.uniform(3.5, 5)))
         items.append(('tree', (cx + 6, cy + 4), 2.3))
-    return [it + (seed_of(sid, k),) for k, it in enumerate(items)]
+    return [it + (seed_of(sid, k),) for k, it in enumerate(items)] + [it + (seed_of(sid, *key),) for it, key in extra]
 
 def anchor(it):
     """World metre point that decides which tile builds an item."""
     if it[0] == 'wall': return ((it[1][0] + it[2][0]) / 2, (it[1][1] + it[2][1]) / 2)
     if it[0] == 'lot': b = it[1]; return ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
     return it[1]
+
+# ================================================================ axes and the rotation rule (doc 14 B3, doc 15 4.2 #6)
+# Every builder in city.py makes a thing in its own frame with its FRONT (door, gate torana, street side) towards local
+# -Y, then turns it by rot (radians, counter-clockwise seen from above, Blender Z up).  So rot = 0 faces SOUTH, and in
+# tile metres (east, north) the front points along forward(rot) = (sin rot, -cos rot).  A gate in the south wall has
+# rot 0 and faces south (out of the town); a gate in the north wall has rot pi and faces north.
+# Unity (X east, Z north, Y up; yaw about +Y, clockwise seen from above, yaw 0 = looking north along +Z): a prefab whose
+# front faces +Z gets  yaw_deg = 180 - degrees(rot)  (taken into 0..360).  Doc 14's "yaw = -rot" is this rule for a
+# prefab whose front faces -Z (KitYawOffsetDeg = 180 for +Z kits).  The static meshes are already turned: no yaw.
+ROTATION_RULE = dict(
+    tile_local='metres from the tile south-west corner: pos[0] east, pos[1] north, z up (height above the water line z = 0)',
+    glb='glTF x = east, glTF y = up, glTF -z = north (tile-local metres), the same in _terrain, _static and _collision.glb',
+    rot='radians, counter-clockwise seen from above; rot 0 = the front (door, gate opening) faces SOUTH',
+    forward='front direction in (east, north) = (sin rot, -cos rot)',
+    unity_yaw_deg='(180 - rot * 57.29578) mod 360: Unity yaw about +Y, 0 = facing north (+Z), for a prefab whose front faces +Z',
+    unity_position='unity.x = east m, unity.z = north m, unity.y = z (plus the tile and floating-origin offsets, doc 14 B3)')
+
+def forward(rot):
+    """Unit front direction (east, north) of a thing placed with rot (see ROTATION_RULE)."""
+    return (math.sin(rot), -math.cos(rot))
+
+def unity_yaw_deg(rot):
+    """Unity yaw in degrees (about +Y, clockwise from north) that turns a +Z-facing prefab to face forward(rot)."""
+    return round((180.0 - math.degrees(rot)) % 360.0, 2)
 
 def pois_in(W, box):
     out = []
@@ -406,7 +453,7 @@ def build(tid):
     import bpy
     import city, real as RL
     W = load_world(); t = tile_by_id(W, tid); r = region_of(W, t); box = tile_box(W, t)
-    bk = biome_of(t, r); B = BIOMES[bk]; x0, y0, x1, y1 = box; biome_grid_ = biome_grid(W); S = (x1 - x0) * 1000.0; OX, OY = x0 * 1000.0, y0 * 1000.0
+    bk = biome_of(t, r); biome_key_ = bk; B = BIOMES[bk]; x0, y0, x1, y1 = box; biome_grid_ = biome_grid(W); S = (x1 - x0) * 1000.0; OX, OY = x0 * 1000.0, y0 * 1000.0
     R = random.Random(seed_of('tile', tid)); city.R.seed(seed_of('tile', tid, 'city'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     height, RV = make_height(W, box); RD = near_lines(roads(W), box, 0.2)
@@ -439,10 +486,29 @@ def build(tid):
     M['reed'] = city.tinted('reed', [(0.11, 0.13, 0.04), (0.20, 0.18, 0.08), (0.08, 0.11, 0.03), (0.25, 0.21, 0.10)], rough=0.8, n1=0.5, n2=3.0, bump=0.2, base_dirt=False, var=(0.7, 1.1))
     M['crop'] = city.tinted('crop_far', [(0.10, 0.13, 0.04), (0.20, 0.17, 0.075), (0.13, 0.14, 0.05), (0.16, 0.12, 0.07), (0.08, 0.11, 0.035), (0.22, 0.18, 0.085)], rough=0.9, n1=0.08, n2=2.0, bump=0.4, base_dirt=False, stripes=(9, 0.4, 1)); me.materials.append(terrain_mat((OX, OY)))
     place = dict(trees=[], buildings=[], fields=[], settlements=[], roads=[], markers=pois_in(W, box), reeds=[])
-    mb = city.MB(); mb.trees = []
+    class KMB(city.MB):                                                           # tags every face with (part, piece) for the export
+        def __init__(s):
+            super().__init__(); s.tags = {}; s.parts = {0: ('misc', 'none')}; s.part = 0; s.call = 0
+        def begin(s, kind, mode):                                                # mode: 'hull' (one collider), 'pieces' (one per big piece), 'none'
+            s.part = len(s.parts); s.parts[s.part] = (kind, mode); return s.part
+        def add(s, mat, verts, faces, tint=None, frame=None):
+            out = super().add(mat, verts, faces, tint, frame); s.call += 1
+            s.tags.setdefault(mat, []).extend([(s.part, s.call)] * len(faces)); return out
+    def one_part(fn):                                                             # each house / hut / cow inside a block is its own collider
+        if getattr(fn, 'one_part', False): return fn
+        def w(mb_, *a, **k):
+            prev = getattr(mb_, 'part', None)
+            if prev is None: return fn(mb_, *a, **k)
+            mb_.begin(mb_.parts[prev][0], 'hull')
+            try: return fn(mb_, *a, **k)
+            finally: mb_.part = prev
+        w.one_part = True; return w
+    for nm in ('hut', 'house2', 'round_hut', 'stall', 'cow', 'cart'): setattr(city, nm, one_part(getattr(city, nm)))
+    mb = KMB(); mb.trees = []
     loc = lambda p: (p[0] - OX, p[1] - OY)                                        # world metres -> tile metres
     # ---- roads: 10 m pieces of the world polylines whose middle is in this tile (inside town walls the streets take over)
     walls = [(s['pos_km'][0], s['pos_km'][1], settlement_radius_m(s) * 0.82 / 1000) for s in all_settlements(W) if str(s.get('kind')) in WALLED]
+    mb.begin('road', 'none')
     for rid, pts, wid, cls in RD:
         n_in = 0
         for a, b in pieces(pts):
@@ -458,7 +524,7 @@ def build(tid):
             mb.add('road', [(ax - nx_ - ex, ay - ny_ - ey, 0.1), (bx - nx_ + ex, by - ny_ + ey, 0.1), (bx + nx_ + ex, by + ny_ + ey, 0.1), (ax + nx_ - ex, ay + ny_ - ey, 0.1)], [(0, 1, 2, 3)], tint=0.5)
             n_in += 1
         if n_in: place['roads'].append(dict(id=rid, cls=cls, pieces=n_in))
-    river_shore = []                                                               # per water vertex: 0 mid-river .. 1 at the shore
+    mb.begin('river', 'none'); river_shore = []                                    # per water vertex: 0 mid-river .. 1 at the shore
     # ---- river surfaces: one smooth ribbon per river (world_shape.ribbon), cut exactly at the tile edge, so the
     #      ribbons of neighbour tiles meet; the bigger river lies on top where a tributary joins it
     for order, (rid, pts, ws) in enumerate(sorted(RV, key=lambda r: -max(r[2]))):
@@ -481,7 +547,9 @@ def build(tid):
             ax_, ay_ = anchor(it)
             if not inside((ax_ / 1000, ay_ / 1000), box): continue
             city.R.seed(it[-1]); k = it[0]; built += 1
+            mb.begin({'wall': 'wall', 'tower': 'wall', 'gate': 'gate', 'palace': 'palace', 'tent': 'tent'}.get(k, 'house'), 'pieces' if k in ('gate', 'palace') else 'hull')
             if k == 'wall': city.wall_run(mb, loc(it[1]), loc(it[2]), H=it[3])
+            elif k == 'tower': p = loc(it[1]); city.tower(mb, p[0], p[1], it[2], w=it[3], H=it[4], roof='hip')
             elif k == 'gate': p = loc(it[1]); city.gate(mb, p[0], p[1], it[2]); place['buildings'].append(dict(kind='gate', pos=[round(p[0], 1), round(p[1], 1)], rot=round(it[2], 3)))
             elif k == 'palace': p = loc(it[1]); city.palace(mb, p[0], p[1]); place['buildings'].append(dict(kind='palace', pos=[round(p[0], 1), round(p[1], 1)]))
             elif k == 'lot':
@@ -494,6 +562,7 @@ def build(tid):
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
     # ---- reeds: clumps along the water's edge where it is not dry sand, off settlements and roads
+    mb.begin('reed', 'none')
     if RV:
         RR_ = random.Random(seed_of('reeds', tid))
         for rid, pts, ws in RV:
@@ -532,7 +601,7 @@ def build(tid):
     near_b = [BIOMES[biome_grid_[(int(t['x']) + dx, int(t['y']) + dy)]] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (int(t['x']) + dx, int(t['y']) + dy) in biome_grid_] or [B]
     fmax = max(b_['fields'] for b_ in near_b)
     villages = [st for st in place['settlements'] if st['kind'] not in WALLED and share(st['pos'][0], st['pos'][1], 'fields') > 0.04]
-    nblock = int((S / 1000.0) ** 2 * 14 * fmax) + 3 * len(villages)
+    nblock = int((S / 1000.0) ** 2 * 14 * fmax) + 3 * len(villages); mb.begin('field', 'none')
     for k in range(nblock):
         if k < 3 * len(villages):
             st = villages[k // 3]; a0 = R.uniform(0, 6.28); dd = st['radius'] + R.uniform(60, 200); bx, by = st['pos'][0] + dd * math.cos(a0), st['pos'][1] + dd * math.sin(a0)
@@ -589,7 +658,12 @@ def build(tid):
     for (tx, ty, ts, r1, r2) in trees:
         tr = dict(pos=[round(tx, 1), round(ty, 1)], z=round(hz(tx, ty), 2), size=round(ts, 2), model=int(r1 * nmod) % nmod, rot=round(r2 * 6.283, 2)); place['trees'].append(tr)
         RL.put_tree(tx, ty, 0.62 * ts, tr['model'], tr['rot'], z=tr['z'] - 0.1)
-    return dict(W=W, t=t, box=box, biome=bk, S=S, ter=ter, place=place, hz=hz, edges=edges, grid_m=step)
+    for b_ in place['buildings']:                                                 # ground height, and the turn for the engine
+        p_ = b_.get('pos') or [(b_['box'][0] + b_['box'][2]) / 2, (b_['box'][1] + b_['box'][3]) / 2]; b_['z'] = round(hz(p_[0], p_[1]), 2)
+        if 'rot' in b_: b_['yaw_deg'] = unity_yaw_deg(b_['rot'])
+    for fl in place['fields']: fl['z'] = round(hz(fl['pos'][0], fl['pos'][1]), 2)
+    for tr in place['trees']: tr['yaw_deg'] = unity_yaw_deg(tr['rot'])
+    return dict(W=W, t=t, box=box, biome=biome_key_, S=S, ter=ter, place=place, hz=hz, edges=edges, grid_m=step, mb=mb, obs=obs, river_shore=river_shore)
 
 def render(tid, out, B):
     import bpy, mathutils
@@ -619,15 +693,47 @@ def export(tid, out, ter):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_materials='NONE')
     return path
 
+def export_static(tid, out, B):
+    """<id>_static.glb and <id>_collision.glb from the built meshes (tile_export.py); returns a summary for the info line."""
+    import bmesh, numpy as np
+    import tile_export as TX
+    mb, obs = B['mb'], B['obs']; data = {}
+    for k_, (v_, f_, t_) in mb.d.items():
+        if k_ in obs:                                                              # the final corners, set onto the ground
+            co = np.zeros(len(obs[k_].data.vertices) * 3); obs[k_].data.vertices.foreach_get('co', co); V = co.reshape(-1, 3)
+        else: V = np.array(v_, dtype=np.float64)
+        data[k_] = (V, f_, t_)
+    def hull(P):                                                                   # convex hull (Blender bmesh): (points, triangles)
+        bm = bmesh.new()
+        try:
+            vs = [bm.verts.new(p) for p in P.tolist()]; r = bmesh.ops.convex_hull(bm, input=vs)
+            fs = [g for g in r['geom'] if isinstance(g, bmesh.types.BMFace)]
+            if len(fs) < 4: return None
+            bm.verts.index_update(); ix = {}; pts = []
+            for f in fs:
+                for v in f.verts:
+                    if v.index not in ix: ix[v.index] = len(pts); pts.append(tuple(v.co))
+            T = [(ix[f.verts[0].index], ix[f.verts[k].index], ix[f.verts[k + 1].index]) for f in fs for k in range(1, len(f.verts) - 1)]
+            return np.array(pts), np.array(T, dtype=np.int64)
+        finally: bm.free()
+    ex = dict(tile=tid, axes=ROTATION_RULE['glb'], rotation_rule=ROTATION_RULE, size_m=B['S'])
+    sp = os.path.join(out, tid + '_static.glb'); cp = os.path.join(out, tid + '_collision.glb')
+    st = TX.export_static(sp, data, mb.tags, mb.parts, dict(ex, content='static meshes: node <group>_<material>, colour = baseColorFactor x COLOR_0'), shore=B['river_shore'])
+    co = TX.export_collision(cp, TX.colliders(data, mb.tags, mb.parts, hull), dict(ex, content='colliders: boxes per house, convex hulls of walls, gate and palace pieces; ground = terrain mesh'))
+    return dict(static=st, collision=co, static_mb=round(os.path.getsize(sp) / 1e6, 2), collision_mb=round(os.path.getsize(cp) / 1e6, 2))
+
 if __name__ == '__main__':
     tid = sys.argv[-1]; t0 = time.time(); out = os.path.join(ROOT, 'out', 'world', tid); os.makedirs(out, exist_ok=True)
     B = build(tid); t = B['t']; P = B['place']
-    glb = export(tid, out, B['ter'])
-    json.dump(dict(tile=tid, bbox_km=B['box'], biome=B['biome'], size_m=B['S'], grid_m=B['grid_m'], edges=B['edges'], **P), open(os.path.join(out, tid + '_placements.json'), 'w'))
+    glb = export(tid, out, B['ter']); t1 = time.time(); SX = export_static(tid, out, B); print('static export %.1f s' % (time.time() - t1), json.dumps(SX), flush=True)
+    files = dict(terrain=tid + '_terrain.glb', static=tid + '_static.glb', collision=tid + '_collision.glb')
+    json.dump(dict(tile=tid, bbox_km=B['box'], biome=B['biome'], size_m=B['S'], grid_m=B['grid_m'], axes=ROTATION_RULE, files=files, edges=B['edges'], **P), open(os.path.join(out, tid + '_placements.json'), 'w'))
     render(tid, out, B)
     info = dict(tile=tid, x=t.get('x'), y=t.get('y'), map=t.get('map'), region=t.get('region'), biome=B['biome'], biome_name=t.get('biome'), bbox_km=B['box'],
                 trees=len(P['trees']), buildings=len(P['buildings']), fields=len(P['fields']), roads=[r_['id'] for r_ in P['roads']], markers=len(P['markers']),
-                settlements=[s['name'] for s in P['settlements'] if s['items_here']], glb_mb=round(os.path.getsize(glb) / 1e6, 2), seconds=round(time.time() - t0))
+                settlements=[s['name'] for s in P['settlements'] if s['items_here']], glb_mb=round(os.path.getsize(glb) / 1e6, 2), static_mb=SX['static_mb'], collision_mb=SX['collision_mb'],
+                static_meshes=len(SX['static']), static_triangles=sum(v['triangles'] for v in SX['static'].values()),
+                colliders=sum(v['hulls'] for v in SX['collision'].values()), seconds=round(time.time() - t0))
     json.dump(info, open(os.path.join(out, tid + '.json'), 'w'), indent=1)
     print('TILE OK', json.dumps(info), flush=True)
     sys.stdout.flush(); os._exit(0)

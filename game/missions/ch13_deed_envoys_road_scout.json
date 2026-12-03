@@ -236,21 +236,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "tipped_off",
-          "when": {
-            "type": "flag",
-            "flag": "ch13.scout_noticed_at_ferry",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road_scout.f.tipped_off",
-            "en": "The strangers at the ferry knew they were being watched and melted away.",
-            "hi": "घाट के अजनबी समझ गए कि उन पर नज़र है और गायब हो गए।"
-          }
-        }
-      ],
       "next": "watchers"
     },
     {
@@ -307,7 +292,9 @@
               "hired_men"
             ],
             "fail_flag": "ch13.scout_seen",
-            "half_flag": "ch13.scout_half_seen"
+            "half_flag": "ch13.scout_half_seen",
+            "half_seen_flag": "ch13.scout_half_seen",
+            "seen_flag": "ch13.scout_seen"
           }
         },
         {
@@ -487,18 +474,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "cover_blown",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch13_deed_envoys_road_scout.f.cover_blown",
-        "en": "You drew the king's men. Horse dealers do not start fights.",
-        "hi": "तुमने राजा के सैनिकों को बुला लिया। घोड़ा-व्यापारी झगड़े शुरू नहीं करते।"
-      }
-    },
     {
       "id": "hurt_friends",
       "when": {
@@ -871,6 +846,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "quiet_road",
+      "text": { "key": "m.ch13_deed_envoys_road_scout.medal.quiet_road", "en": "Scout the whole road without drawing the king's men.", "hi": "राजा के सिपाहियों का ध्यान खींचे बिना पूरे मार्ग की टोह लो।" },
+      "check": { "type": "not", "of": [ { "type": "kings_men_at_least", "value": 1 } ] }
     }
   ],
   "rewards": {

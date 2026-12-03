@@ -509,21 +509,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "seen2",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch17_deed_night_raid_scout.f.seen2",
-            "en": "A sentry saw you at the ditch and shouted.",
-            "hi": "खाई पर एक पहरेदार ने तुम्हें देख लिया और चिल्लाया।"
-          }
-        }
-      ],
       "next": "k_report"
     },
     {

@@ -81,7 +81,7 @@
         {
           "do": "start_timer",
           "timer": "moonrise",
-          "seconds": 600
+          "seconds": 840
         },
         {
           "do": "spawn_prop",
@@ -346,18 +346,6 @@
             "key": "m.ch17_prep_the_ditch_gap.f.woke",
             "en": "The sentry woke and shouted.",
             "hi": "पहरेदार जाग गया और चिल्लाया।"
-          }
-        },
-        {
-          "id": "struck_sleeper",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_padati"
-          },
-          "reason": {
-            "key": "m.ch17_prep_the_ditch_gap.f.struck_sleeper",
-            "en": "Kritavarma sent you to look at a drain, not to start the night alone.",
-            "hi": "कृतवर्मा ने तुम्हें नाली देखने भेजा था, अकेले रात शुरू करने नहीं।"
           }
         }
       ],

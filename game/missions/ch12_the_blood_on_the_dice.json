@@ -212,11 +212,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "door",
-          "seconds": 25
-        },
-        {
           "do": "spawn_npc",
           "id": "uttara",
           "npc": "npc_uttara",
@@ -253,7 +248,6 @@
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 5,
-          "time_limit_s": 25,
           "params": {
             "late_after_s": 15,
             "late_flag": "ch12.door_late"
@@ -270,26 +264,6 @@
           "params": {
             "conversation": "c_door"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "door"
-          },
-          "reason": {
-            "key": "m.ch12_the_blood_on_the_dice.f.too_late",
-            "en": "Brihannala walks into the court and sees the blood on Kanka's face.",
-            "hi": "ब्रिहन्नला सभा में आती है और कंक के चेहरे पर रक्त देखती है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "door"
         }
       ],
       "next": "kanaka"
@@ -427,21 +401,6 @@
               "fruit_cart",
               "gate_rumour"
             ]
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "at_gate",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.kanaka_at_gate",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_the_blood_on_the_dice.f.at_gate",
-            "en": "Kanaka reaches the palace gate and sees Granthika leading out a pair of horses.",
-            "hi": "कनक महल के द्वार तक पहुँच जाता है और ग्रंथिक को घोड़ों की जोड़ी लाते देखता है।"
           }
         }
       ],
@@ -652,25 +611,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_a_townsman"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kanaka" }
         ]
       },
       "reason": {
         "key": "m.ch12_the_blood_on_the_dice.f.hurt_people",
         "en": "A sairandhri does not strike anyone in the king's house.",
         "hi": "सैरंध्री राजा के घर में किसी पर हाथ नहीं उठाती।"
-      }
-    },
-    {
-      "id": "hurt_kanaka",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_o_kanaka"
-      },
-      "reason": {
-        "key": "m.ch12_the_blood_on_the_dice.f.hurt_kanaka",
-        "en": "You hurt Kanaka. A spy who is beaten in the street knows he has found something.",
-        "hi": "तुमने कनक को चोट पहुँचाई। जिस भेदिये को गली में पीटा जाए वह जान जाता है कि उसे कुछ मिल गया।"
       }
     },
     {

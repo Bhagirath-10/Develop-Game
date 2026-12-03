@@ -328,21 +328,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "brawl",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "struck_drunks",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.ch12_the_festival_of_brahma.f.brawl",
-            "en": "You started the brawl you were hired to stop.",
-            "hi": "जिस झगड़े को रोकने के लिए रखे गए थे, वही तुमने शुरू कर दिया।"
-          }
-        }
-      ],
       "next": "my_bout"
     },
     {
@@ -583,21 +568,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "seen_night",
-          "when": {
-            "type": "flag",
-            "flag": "ch12.k_seen_at_ford",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch12_the_festival_of_brahma.f.seen_night",
-            "en": "The night watch catches the festival guard sneaking out of the city.",
-            "hi": "रात का पहरा उत्सव-रक्षक को नगर से चुपके निकलते पकड़ लेता है।"
-          }
-        }
-      ],
       "next": "pass"
     }
   ],
@@ -622,38 +592,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_matsya_chamberlain"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_child" }
         ]
       },
       "reason": {
         "key": "m.ch12_the_festival_of_brahma.f.hurt_royals",
         "en": "You struck someone of the king's household at his own festival.",
         "hi": "तुमने राजा के अपने उत्सव में उनके घर के किसी व्यक्ति पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "hurt_child",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_a_child"
-      },
-      "reason": {
-        "key": "m.ch12_the_festival_of_brahma.f.hurt_child",
-        "en": "A child was hurt in the crowd because of you. The game will not let that be.",
-        "hi": "तुम्हारे कारण भीड़ में एक बच्चे को चोट लगी। खेल ऐसा नहीं होने देगा।"
-      }
-    },
-    {
-      "id": "reveal",
-      "when": {
-        "type": "flag",
-        "flag": "ch12.secret_told",
-        "equals": true
-      },
-      "reason": {
-        "key": "m.ch12_the_festival_of_brahma.f.reveal",
-        "en": "A name was said aloud by the ring. In the thirteenth year that is enough.",
-        "hi": "अखाड़े के पास एक नाम ज़ोर से बोल दिया गया। तेरहवें वर्ष में इतना ही काफ़ी है।"
       }
     },
     {

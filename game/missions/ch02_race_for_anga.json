@@ -223,11 +223,6 @@
 
   "global_fail": [
     {
-      "id": "chariot_broken",
-      "when": { "type": "any", "of": [ { "type": "entity_destroyed", "entity": "obj_bhanu_chariot" }, { "type": "entity_destroyed", "entity": "obj_bhanu_chariot_race" } ] },
-      "reason": { "key": "m.ch02a.f.chariot", "en": "Your chariot broke apart.", "hi": "तुम्हारा रथ टूटकर बिखर गया।" }
-    },
-    {
       "id": "hurt_people",
       "when": {
         "type": "any",
@@ -288,8 +283,27 @@
           "text": { "key": "d.ch02a.rev.cut", "en": "Cut the strap halfway. Let his horses decide.", "hi": "पट्टा आधा काट दो। उसके घोड़े ख़ुद तय करें।" },
           "effects": [
             { "do": "add_dharma", "amount": -8 },
-            { "do": "set_flag", "flag": "ch02_race.sabotaged_ashu", "value": true }
+            { "do": "set_flag", "flag": "ch02_race.sabotaged_ashu", "value": true },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch02_race_for_anga.prayaschitta.c_revenge.cut_strap",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
           ]
+        },
+        {
+          "id": "warn_groom",
+          "text": {
+            "key": "d.ch02a.rev.warn_groom",
+            "en": "(Find Ashu's groom.) Sleep beside your master's chariot tonight. There are men in this yard who would cut a yoke strap for less than a bet.",
+            "hi": "(आशु के साईस को ढूँढ़ो।) आज रात अपने स्वामी के रथ के पास सोना। इस आँगन में ऐसे लोग हैं जो एक शर्त से भी कम के लिए जुए की पट्टी काट दें।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch02_race.fair", "value": true }, { "do": "set_flag", "flag": "ch02_race.warned_groom", "value": true } ]
         }
       ]
     },

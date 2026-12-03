@@ -144,8 +144,7 @@
             "hi": "दो गायें जौ के खेत में चली गई हैं। किसान के देखने से पहले उन्हें लौटाओ।"
           },
           "target": "obj_stray_cows",
-          "count": 2,
-          "time_limit_s": 120
+          "count": 2
         },
         {
           "id": "watch",
@@ -159,21 +158,6 @@
           "show_blip": false,
           "params": {
             "time_skip_to_hour": 17
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "crop",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "crop_damage",
-            "value": 5
-          },
-          "reason": {
-            "key": "m.side_job_gopa.f.crop",
-            "en": "The strays trampled the barley. The farmer goes to the headman, and the headman to the chief.",
-            "hi": "भटकी गायों ने जौ रौंद दिया। किसान मुखिया के पास गया, और मुखिया मुखिया-ग्वाले के पास।"
           }
         }
       ],

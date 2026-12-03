@@ -195,48 +195,15 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "pushed_mourner",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.hit_mourner",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_escort_to_varanavata.f.pushed_mourner",
-            "en": "You struck a grieving townsman. The sons of Pandu will not have such guards."
-          }
-        }
-      ],
       "next": "the_ford"
     },
     {
       "id": "the_ford",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_spare_wheel"
-        },
-        {
-          "do": "start_timer",
-          "timer": "wheel",
-          "seconds": 75
-        },
-        {
-          "do": "start_timer",
-          "timer": "wheel_fast",
-          "seconds": 40
-        },
-        {
-          "do": "show_hint",
-          "text": {
-            "key": "hint.ch04_escort_to_varanavata.wheel",
-            "en": "A wheel cracked on the stones of the ford. Lift the axle, knock out the pin, fit the spare.",
-            "hi": "घाट के पत्थरों पर एक पहिया चटक गया। धुरा उठाओ, कील निकालो, अतिरिक्त पहिया लगाओ।"
-          }
-        }
+        { "do": "give_item", "item": "item_spare_wheel" },
+        { "do": "start_timer", "timer": "wheel_fast", "seconds": 60 },
+        { "do": "show_hint", "text": { "key": "hint.ch04_escort_to_varanavata.wheel", "en": "A wheel cracked on the stones of the ford. Lift the axle, knock out the pin, fit the spare.", "hi": "घाट के पत्थरों पर एक पहिया चटक गया। धुरा उठाओ, कील निकालो, अतिरिक्त पहिया लगाओ।" } }
       ],
       "objectives": [
         {
@@ -249,31 +216,13 @@
           },
           "target": "obj_pandava_carts",
           "minigame": "wheel_fitting",
-          "time_limit_s": 75,
           "params": {
             "difficulty": 2,
             "water_depth_m": 0.5
           }
         }
       ],
-      "fail": [
-        {
-          "id": "dark",
-          "when": {
-            "type": "timer_expired",
-            "timer": "wheel"
-          },
-          "reason": {
-            "key": "m.ch04_escort_to_varanavata.f.dark",
-            "en": "Night falls with the queen's cart stuck in the river."
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "wheel"
-        },
         {
           "do": "stop_timer",
           "timer": "wheel_fast"
@@ -318,20 +267,6 @@
           "radius_m": 15,
           "params": {
             "crowd_push": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "hit_townsman",
-          "when": {
-            "type": "flag",
-            "flag": "ch04.hit_townsman",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch04_escort_to_varanavata.f.hit_townsman",
-            "en": "You struck a townsman at a welcome. Purochana has you thrown out of the escort."
           }
         }
       ],
@@ -489,34 +424,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_family",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_purochana"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch04_escort_to_varanavata.f.hurt_family",
-        "en": "You raised your hand in the escort. You are sent back in chains."
-      }
-    },
     {
       "id": "left_escort",
       "when": {

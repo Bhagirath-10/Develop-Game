@@ -236,19 +236,6 @@
             "en": "Their rear guard saw a Kuru spear behind them. Bahu wanted eyes, not a quarrel.",
             "hi": "उनके पिछले रक्षक ने पीछे कुरु भाला देख लिया। बाहु को आँखें चाहिए थीं, झगड़ा नहीं।"
           }
-        },
-        {
-          "id": "lost",
-          "when": {
-            "type": "flag",
-            "flag": "ch11.k_lost_column",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch11_shadow_on_the_forest_road_k.f.lost",
-            "en": "You lost the column.",
-            "hi": "टोली तुम्हारी आँखों से ओझल हो गई।"
-          }
         }
       ],
       "next": "banyan_listen"
@@ -450,22 +437,7 @@
     {
       "id": "ride_back",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "ride",
-          "seconds": 600
-        },
-        {
-          "do": "start_timer",
-          "timer": "ride_fast",
-          "seconds": 360
-        },
-        {
-          "do": "give_item",
-          "item": "item_water_skin"
-        }
-      ],
+      "on_enter": [ { "do": "start_timer", "timer": "ride_fast", "seconds": 505 }, { "do": "give_item", "item": "item_water_skin" } ],
       "objectives": [
         {
           "id": "ride",
@@ -477,7 +449,6 @@
           },
           "location": "loc_kuru_goshtha",
           "radius_m": 10,
-          "time_limit_s": 600,
           "params": {
             "mount": "horse_riding",
             "fast_travel_after_km": 4
@@ -495,26 +466,6 @@
           "params": {
             "until_timer": "ride_fast"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "ride"
-          },
-          "reason": {
-            "key": "m.ch11_shadow_on_the_forest_road_k.f.too_late",
-            "en": "Kanaka got to the prince first with a better story.",
-            "hi": "कनक बेहतर कहानी लेकर तुमसे पहले राजकुमार तक पहुँच गया।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "ride"
         }
       ],
       "next": "report"
@@ -583,39 +534,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "struck_exiles",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_draupadi"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhaumya"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_hungry_brahmin_boy"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch11_shadow_on_the_forest_road_k.f.struck_exiles",
-        "en": "You attacked the exiles. Bahu sent you to watch, and the old men of the court will not forgive a stab in the back.",
-        "hi": "तुमने निर्वासितों पर हमला किया। बाहु ने देखने भेजा था, और सभा के बड़े पीठ में छुरा कभी क्षमा नहीं करेंगे।"
-      }
-    },
     {
       "id": "died",
       "when": {

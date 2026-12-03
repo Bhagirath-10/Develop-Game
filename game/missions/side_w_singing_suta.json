@@ -348,11 +348,6 @@
           "task": "fight_player"
         },
         {
-          "do": "start_timer",
-          "timer": "fair",
-          "seconds": 300
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_road"
         }
@@ -368,7 +363,6 @@
           },
           "location": "loc_great_banyan_kuru",
           "radius_m": 25,
-          "time_limit_s": 300,
           "params": {
             "passenger": "ruru",
             "vehicle": "obj_bhanu_chariot",
@@ -391,18 +385,6 @@
       ],
       "fail": [
         {
-          "id": "late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "fair"
-          },
-          "reason": {
-            "key": "m.side_w_singing_suta.f.late",
-            "en": "The fair broke up before you came. No crowd, no song.",
-            "hi": "तुम्हारे पहुँचने से पहले मेला उठ गया। न भीड़, न गीत।"
-          }
-        },
-        {
           "id": "lute_broken",
           "when": {
             "type": "counter_at_least",
@@ -422,10 +404,6 @@
       "id": "the_song",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "stop_timer",
-          "timer": "fair"
-        },
         {
           "do": "spawn_npc",
           "id": "crowd",
@@ -513,24 +491,6 @@
         "en": "Ruru is hurt. There will be no song tonight.",
         "hi": "रुरु घायल है। आज रात कोई गीत नहीं होगा।"
       }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.side_w_singing_suta.f.wanted",
-        "en": "The king's men are after you. No crowd gathers round a hunted man.",
-        "hi": "राजा के सिपाही तुम्हारे पीछे हैं। भगोड़े के आसपास भीड़ नहीं जुटती।"
-      },
-      "warn_first": {
-        "key": "m.side_w_singing_suta.w.wanted",
-        "en": "Lose the king's men.",
-        "hi": "राजा के सिपाहियों से पीछा छुड़ाओ।"
-      },
-      "warn_seconds": 40
     }
   ],
   "dialogue": [

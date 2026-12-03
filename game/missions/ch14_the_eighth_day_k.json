@@ -388,25 +388,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_bhadra"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_enemy_searcher" }
         ]
       },
       "reason": {
         "key": "m.ch14_the_eighth_day_k.f.hurt_own",
         "en": "You struck a man of your own side.",
         "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
-      }
-    },
-    {
-      "id": "hurt_searcher",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_x_enemy_searcher"
-      },
-      "reason": {
-        "key": "m.ch14_the_eighth_day_k.f.hurt_searcher",
-        "en": "You struck a man looking for his dead after the conch.",
-        "hi": "तुमने शंख के बाद अपने मृत को खोजते आदमी पर वार किया।"
       }
     },
     {

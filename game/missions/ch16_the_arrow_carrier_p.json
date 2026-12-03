@@ -215,21 +215,6 @@
           "optional": true
         }
       ],
-      "fail": [
-        {
-          "id": "lost_bundles",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "bundles_lost",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch16_the_arrow_carrier_p.f.lost_bundles",
-            "en": "Three bundles lost in the dust. The twins' division ran dry.",
-            "hi": "धूल में तीन गट्ठर खो गए। जुड़वाँ भाइयों की टुकड़ी के बाण समाप्त हो गए।"
-          }
-        }
-      ],
       "next": "spare"
     },
     {
@@ -255,8 +240,7 @@
           },
           "target": "item_arrow_bundles_6",
           "location": "loc_field_middle",
-          "radius_m": 6,
-          "time_limit_s": 60
+          "radius_m": 6
         },
         {
           "id": "see",
@@ -284,20 +268,6 @@
           "radius_m": 15,
           "params": {
             "walk_only": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "struck_karna",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          "reason": {
-            "key": "m.ch16_the_arrow_carrier_p.f.struck_karna",
-            "en": "An arrow carrier shooting at the enemy commander: equals fight equals. Suketu takes your bow.",
-            "hi": "शत्रु सेनापति पर बाण चलाता बाण-वाहक: समान समान से लड़ते हैं। सुकेतु तुम्हारा धनुष ले लेते हैं।"
           }
         }
       ],
@@ -373,7 +343,9 @@
             "key": "m.ch16_the_arrow_carrier_p.f.king_caught",
             "en": "The Kaurava riders reached the king's chariot.",
             "hi": "कौरव घुड़सवार राजा के रथ तक पहुँच गए।"
-          }
+          },
+          "warn_first": { "key": "m.ch16_the_arrow_carrier_p.w.king_caught", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
         }
       ],
       "next": "tent"
@@ -510,19 +482,6 @@
         "key": "m.ch16_the_arrow_carrier_p.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch16_the_arrow_carrier_p.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
       }
     },
     {
@@ -806,6 +765,15 @@
               "do": "add_standing",
               "org": "pandava",
               "amount": -1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch16_the_arrow_carrier_p.prayaschitta.c_gossip.tell",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

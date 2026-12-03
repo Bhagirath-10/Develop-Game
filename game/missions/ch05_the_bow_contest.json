@@ -164,39 +164,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "out_of_arrows",
-          "when": {
-            "type": "all",
-            "of": [
-              {
-                "type": "not",
-                "of": [
-                  {
-                    "type": "has_item",
-                    "item": "item_reed_arrows_5"
-                  }
-                ]
-              },
-              {
-                "type": "not",
-                "of": [
-                  {
-                    "type": "objective_done",
-                    "objective": "shoot"
-                  }
-                ]
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch05_the_bow_contest.f.out_of_arrows",
-            "en": "Out of arrows. Madra takes the gold, and Kosala's captain does not look at you.",
-            "hi": "बाण समाप्त। सोना मद्र ले गया, और कोसल का सेनानायक तुम्हारी ओर देखता तक नहीं।"
-          }
-        }
-      ],
       "on_exit": [
         {
           "do": "take_item",
@@ -269,21 +236,6 @@
           "params": {
             "push_only": true,
             "strike_flag": "ch05.struck_crowd"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "struck_crowd",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.struck_crowd",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_bow_contest.f.struck_crowd",
-            "en": "You struck a townsman at Drupada's festival. Panchala's guards take your spear.",
-            "hi": "तुमने द्रुपद के उत्सव में एक नागरिक को मारा। पांचाल के रक्षकों ने तुम्हारा भाला छीन लिया।"
           }
         }
       ],
@@ -444,21 +396,6 @@
           "params": {
             "nonlethal": true,
             "kill_flag": "ch05.killed_in_brawl"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "killed",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.killed_in_brawl",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_bow_contest.f.killed",
-            "en": "A Panchala guard is dead by your spear. Drupada will want your head.",
-            "hi": "पांचाल का एक रक्षक तुम्हारे भाले से मारा गया। द्रुपद तुम्हारा सिर चाहेंगे।"
           }
         }
       ],

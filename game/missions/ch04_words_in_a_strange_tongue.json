@@ -293,17 +293,6 @@
             "key": "m.ch04_words_in_a_strange_tongue.f.kanaka_heard",
             "en": "Kanaka got close enough to hear Vidura. Shakuni will know there was a warning."
           }
-        },
-        {
-          "id": "made_scene",
-          "when": {
-            "type": "kings_men_at_least",
-            "value": 1
-          },
-          "reason": {
-            "key": "m.ch04_words_in_a_strange_tongue.f.made_scene",
-            "en": "The gate guards seize you for causing trouble."
-          }
         }
       ],
       "next": "the_words"
@@ -376,30 +365,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_court",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch04_words_in_a_strange_tongue.f.hurt_court",
-        "en": "You struck one of the people you were sent to protect."
-      }
-    },
     {
       "id": "left",
       "when": {

@@ -221,29 +221,6 @@
           "radius_m": 15
         }
       ],
-      "fail": [
-        {
-          "id": "struck_townsfolk",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_ferryman_ip"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_ip_townsfolk"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.struck_townsfolk",
-            "en": "You struck the townsfolk of Indraprastha while carrying a message of peace. Sanjaya sent you home.",
-            "hi": "शांति का संदेश ले जाते हुए तुमने इंद्रप्रस्थ के लोगों पर हाथ उठाया। संजय ने तुम्हें घर भेज दिया।"
-          }
-        }
-      ],
       "next": "camp_wait"
     },
     {
@@ -292,29 +269,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "brawl",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_pandava_soldier"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_bhima"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.brawl",
-            "en": "You struck a man in the camp you came to as an envoy's guard. Words are answered with words.",
-            "hi": "जिस शिविर में तुम दूत के रक्षक बनकर आए, वहाँ तुमने एक आदमी को मारा। शब्दों का उत्तर शब्दों से दिया जाता है।"
-          }
-        }
-      ],
       "next": "gate_wait"
     },
     {
@@ -336,7 +290,8 @@
           },
           "params": {
             "seconds": 90,
-            "stay_in_radius_m": 25
+            "stay_in_radius_m": 25,
+            "moved_flag": "ch13.sk_left_gate"
           }
         },
         {
@@ -349,29 +304,6 @@
           },
           "params": {
             "conversation": "c_jeers"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "brawl",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_x_pandava_soldier"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_bhima"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.brawl",
-            "en": "You struck a man in the camp you came to as an envoy's guard. Words are answered with words.",
-            "hi": "जिस शिविर में तुम दूत के रक्षक बनकर आए, वहाँ तुमने एक आदमी को मारा। शब्दों का उत्तर शब्दों से दिया जाता है।"
           }
         }
       ],
@@ -534,18 +466,6 @@
       ],
       "fail": [
         {
-          "id": "chariot_lost",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_sanjaya_chariot"
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.chariot_lost",
-            "en": "The dasyus reached the envoy's chariot.",
-            "hi": "दस्यु दूत के रथ तक पहुँच गए।"
-          }
-        },
-        {
           "id": "sanjaya_hurt",
           "when": {
             "type": "npc_dead",
@@ -630,13 +550,6 @@
     {
       "id": "vidura_run",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "start_timer",
-          "timer": "vidura_run",
-          "seconds": 120
-        }
-      ],
       "objectives": [
         {
           "id": "fetch_vidura",
@@ -647,8 +560,7 @@
             "hi": "राजा विदुर को बुलाते हैं। उनके घर दौड़ो।"
           },
           "location": "loc_vidura_house",
-          "radius_m": 6,
-          "time_limit_s": 120
+          "radius_m": 6
         },
         {
           "id": "tell_vidura",
@@ -661,25 +573,7 @@
           "target": "npc_vidura"
         }
       ],
-      "fail": [
-        {
-          "id": "slow_vidura",
-          "when": {
-            "type": "timer_expired",
-            "timer": "vidura_run"
-          },
-          "reason": {
-            "key": "m.ch13_sanjayas_embassy_k.f.slow_vidura",
-            "en": "The king sat alone in the dark too long. Another servant was sent.",
-            "hi": "राजा बहुत देर अँधेरे में अकेले बैठे रहे। किसी और सेवक को भेजा गया।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "vidura_run"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_vidura"
@@ -771,27 +665,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_envoy",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sanjaya"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_o_dridha"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch13_sanjayas_embassy_k.f.hurt_envoy",
-        "en": "You struck the envoy or his captain. The envoys' escort has no place for you.",
-        "hi": "तुमने दूत या उनके कप्तान पर हाथ उठाया। दूतों के रक्षक दल में तुम्हारी कोई जगह नहीं।"
-      }
-    },
     {
       "id": "left_envoy",
       "when": {
@@ -1433,6 +1306,11 @@
           }
         ]
       }
+    },
+    {
+      "id": "steady_at_gate",
+      "text": { "key": "m.ch13_sanjayas_embassy_k.medal.steady_at_gate", "en": "Wait at the Upaplavya gate without leaving the horses.", "hi": "उपप्लव्य के द्वार पर घोड़ों को छोड़े बिना प्रतीक्षा करो।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch13.sk_left_gate", "equals": true } ] }
     }
   ],
   "rewards": {

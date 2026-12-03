@@ -172,11 +172,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "close_door",
-          "seconds": 70
-        },
-        {
           "do": "spawn_npc",
           "id": "abhimanyu",
           "npc": "npc_abhimanyu",
@@ -211,26 +206,6 @@
           },
           "location": "loc_chakravyuha_mouth",
           "radius_m": 6
-        }
-      ],
-      "fail": [
-        {
-          "id": "door_open",
-          "when": {
-            "type": "timer_expired",
-            "timer": "close_door"
-          },
-          "reason": {
-            "key": "m.ch15_outside_the_wheel_k.f.door_open",
-            "en": "The door stayed open. Bhima's chariots came through.",
-            "hi": "द्वार खुला रहा। भीम के रथ भीतर आ गए।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "close_door"
         }
       ],
       "next": "hold_door"
@@ -287,29 +262,6 @@
           },
           "target": "obj_pandava_foot",
           "count": 12
-        }
-      ],
-      "fail": [
-        {
-          "id": "struck_prince",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_bhima"
-              },
-              {
-                "type": "npc_hurt_by_player",
-                "npc": "npc_satyaki"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch15_outside_the_wheel_k.f.struck_prince",
-            "en": "A foot soldier does not strike at a chariot warrior: equals fight equals.",
-            "hi": "पैदल सैनिक रथी पर प्रहार नहीं करता: समान समान से लड़ते हैं।"
-          }
         }
       ],
       "on_exit": [
@@ -476,20 +428,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "bearers_hurt",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_stretcher"
-          },
-          "reason": {
-            "key": "m.ch15_outside_the_wheel_k.f.bearers_hurt",
-            "en": "You struck the bearers after sunset. That is against every rule of war.",
-            "hi": "तुमने सूर्यास्त के बाद वाहकों पर प्रहार किया। यह युद्ध के हर नियम के विरुद्ध है।"
-          }
-        }
-      ],
       "next": "camp_news"
     },
     {
@@ -568,38 +506,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_karna"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_abhimanyu" }
         ]
       },
       "reason": {
         "key": "m.ch15_outside_the_wheel_k.f.hurt_lords",
         "en": "You raised a hand against your own side.",
         "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
-      }
-    },
-    {
-      "id": "hurt_boy",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_abhimanyu"
-      },
-      "reason": {
-        "key": "m.ch15_outside_the_wheel_k.f.hurt_boy",
-        "en": "The player never strikes Abhimanyu. That is not your part in this story.",
-        "hi": "अभिमन्यु पर प्रहार नहीं। इस कथा में यह तुम्हारा भाग नहीं।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_outside_the_wheel_k.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
       }
     },
     {

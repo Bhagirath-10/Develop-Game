@@ -175,11 +175,6 @@
         {
           "do": "play_dialogue",
           "conversation": "c_order"
-        },
-        {
-          "do": "start_timer",
-          "timer": "order",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -209,8 +204,7 @@
           },
           "target": "obj_chariot",
           "location": "loc_kalinga_king_chariot",
-          "radius_m": 12,
-          "time_limit_s": 90
+          "radius_m": 12
         },
         {
           "id": "say",
@@ -234,18 +228,6 @@
       ],
       "fail": [
         {
-          "id": "order_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "order"
-          },
-          "reason": {
-            "key": "m.ch14_the_kalinga_day.f.order_late",
-            "en": "The conch sounded before the order reached the king.",
-            "hi": "आदेश राजा तक पहुँचने से पहले शंख बज गया।"
-          }
-        },
-        {
           "id": "order_wrong",
           "when": {
             "type": "counter_at_least",
@@ -257,12 +239,6 @@
             "en": "You garbled the prince's order. The king of Kalinga will hold the wrong ground.",
             "hi": "तुमने राजकुमार का आदेश गड़बड़ा दिया। कलिंग के राजा गलत भूमि थामेंगे।"
           }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "order"
         }
       ],
       "next": "clash"
@@ -334,21 +310,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "wheel_broke",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "wheel_damage",
-            "value": 5
-          },
-          "reason": {
-            "key": "m.ch14_the_kalinga_day.f.wheel_broke",
-            "en": "A wheel broke on the bodies. Your warrior is on foot in the middle of the Pandava chariots.",
-            "hi": "शवों पर एक पहिया टूट गया। तुम्हारा योद्धा पांडव रथों के बीच पैदल है।"
-          }
-        }
-      ],
       "next": "bhima"
     },
     {
@@ -405,7 +366,6 @@
           "target": "obj_chariot",
           "location": "loc_garuda_right_wing_rear_k",
           "radius_m": 20,
-          "time_limit_s": 45,
           "params": {
             "hazard": "panicked_elephants"
           }
@@ -440,18 +400,6 @@
         }
       ],
       "fail": [
-        {
-          "id": "trampled",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_chariot"
-          },
-          "reason": {
-            "key": "m.ch14_the_kalinga_day.f.trampled",
-            "en": "The elephants went over your chariot.",
-            "hi": "हाथी तुम्हारे रथ के ऊपर से निकल गए।"
-          }
-        },
         {
           "id": "rathin_died",
           "when": {
@@ -520,44 +468,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "driver_struck",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "bhanu_struck_someone",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch14_the_kalinga_day.f.driver_struck",
-        "en": "A driver struck a man in the battle. You have broken the rule that keeps you alive.",
-        "hi": "एक सारथी ने युद्ध में किसी पर वार किया। तुमने वह नियम तोड़ा जो तुम्हें जीवित रखता है।"
-      }
-    },
-    {
-      "id": "hurt_own",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_karna"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_kalinga_rathin"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_shrutayu_kalinga"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch14_the_kalinga_day.f.hurt_own",
-        "en": "You struck a man of your own side.",
-        "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
-      }
-    },
     {
       "id": "left_chariot",
       "when": {

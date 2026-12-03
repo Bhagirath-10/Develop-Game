@@ -223,76 +223,17 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_lost",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_grain_carts"
-          },
-          "reason": {
-            "key": "m.ch03_march_of_the_levy.f.cart_lost",
-            "en": "A grain cart is lost. The levy will go hungry before Kampilya."
-          }
-        },
-        {
-          "id": "left_carts",
-          "when": {
-            "type": "distance_greater",
-            "entity": "obj_grain_carts",
-            "meters": 120
-          },
-          "reason": {
-            "key": "m.ch03_march_of_the_levy.f.left_carts",
-            "en": "You left the carts on the road."
-          },
-          "warn_first": {
-            "key": "m.ch03_march_of_the_levy.w.left_carts",
-            "en": "Go back to the carts."
-          },
-          "warn_seconds": 15
-        }
-      ],
       "next": "night_raid"
     },
     {
       "id": "night_raid",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 23
-        },
-        {
-          "do": "spawn_npc",
-          "id": "scouts",
-          "npc": "npc_s_padati",
-          "model": "panchala_scout",
-          "location": "loc_doab_waystation"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "scouts",
-          "task": "fight_player"
-        },
-        {
-          "do": "start_timer",
-          "timer": "raid",
-          "seconds": 150
-        },
-        {
-          "do": "start_timer",
-          "timer": "raid_fast",
-          "seconds": 75
-        },
-        {
-          "do": "show_hint",
-          "text": {
-            "key": "hint.ch03_march_of_the_levy.torches",
-            "en": "Torches in the dark. Put out a burning cart with your cloth before the fire spreads (hold the action button).",
-            "hi": "अँधेरे में मशालें। आग फैलने से पहले कपड़े से जलती गाड़ी बुझाओ (क्रिया बटन दबाए रखो)।"
-          }
-        }
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "scouts", "npc": "npc_s_padati", "model": "panchala_scout", "location": "loc_doab_waystation" },
+        { "do": "set_npc_task", "id": "scouts", "task": "fight_player" },
+        { "do": "start_timer", "timer": "raid_fast", "seconds": 105 },
+        { "do": "show_hint", "text": { "key": "hint.ch03_march_of_the_levy.torches", "en": "Torches in the dark. Put out a burning cart with your cloth before the fire spreads (hold the action button).", "hi": "अँधेरे में मशालें। आग फैलने से पहले कपड़े से जलती गाड़ी बुझाओ (क्रिया बटन दबाए रखो)।" } }
       ],
       "objectives": [
         {
@@ -336,17 +277,6 @@
       ],
       "fail": [
         {
-          "id": "carts_burned",
-          "when": {
-            "type": "entity_destroyed",
-            "entity": "obj_grain_carts"
-          },
-          "reason": {
-            "key": "m.ch03_march_of_the_levy.f.carts_burned",
-            "en": "The grain burned. The levy cannot march on empty bellies."
-          }
-        },
-        {
           "id": "kshema_down",
           "when": {
             "type": "npc_dead",
@@ -359,10 +289,6 @@
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "raid"
-        },
         {
           "do": "stop_timer",
           "timer": "raid_fast"
@@ -811,6 +737,15 @@
               "do": "set_flag",
               "flag": "ch03.scout_killed",
               "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch03_march_of_the_levy.prayaschitta.c_prisoner.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

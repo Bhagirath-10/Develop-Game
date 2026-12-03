@@ -346,11 +346,6 @@
           "npc": "npc_s_palace_guard",
           "model": "guard_night_x2",
           "location": "loc_virata_ashvashala"
-        },
-        {
-          "do": "start_timer",
-          "timer": "keeper_wakes",
-          "seconds": 180
         }
       ],
       "objectives": [
@@ -383,7 +378,6 @@
           },
           "location": "loc_virata_palace_gate",
           "radius_m": 2,
-          "time_limit_s": 180,
           "params": {
             "watchers": [
               "keeper"
@@ -421,35 +415,9 @@
             "en": "A guard sees the sairandhri at the stable bar in the middle of the night. There will be questions, and no horses.",
             "hi": "आधी रात एक रक्षक सैरंध्री को अस्तबल की कुंडी पर देख लेता है। सवाल होंगे, और घोड़े नहीं।"
           }
-        },
-        {
-          "id": "key_missed",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "timer_expired",
-                "timer": "keeper_wakes"
-              },
-              {
-                "type": "flag",
-                "flag": "ch12.key_caught",
-                "equals": true
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch12_prep_the_stable_gate.f.key_missed",
-            "en": "The keeper wakes and counts his keys. One is missing.",
-            "hi": "रखवाला जागकर चाबियाँ गिनता है। एक ग़ायब है।"
-          }
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "keeper_wakes"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_dawn"
@@ -459,47 +427,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_people",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_nakula"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_old_chamberlain"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_stablemaster_kalaka"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_s_palace_guard"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch12_prep_the_stable_gate.f.hurt_people",
-        "en": "A sairandhri does not strike anyone in the king's house.",
-        "hi": "सैरंध्री राजा के घर में किसी पर हाथ नहीं उठाती।"
-      }
-    },
-    {
-      "id": "horses",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_horse_chariot"
-      },
-      "reason": {
-        "key": "m.ch12_prep_the_stable_gate.f.horses",
-        "en": "The horses are hurt. There is nothing to yoke.",
-        "hi": "घोड़े घायल हैं। जोतने को कुछ नहीं।"
-      }
-    },
     {
       "id": "died",
       "when": {

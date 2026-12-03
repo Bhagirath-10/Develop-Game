@@ -481,34 +481,15 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_sharada"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_field_widow_looter" }
         ]
       },
       "reason": {
         "key": "m.ch17_the_women_on_the_field.f.hurt_family",
         "en": "You struck someone of the royal families.",
         "hi": "तुमने राजपरिवार के किसी व्यक्ति पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_mourner",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_widow"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_x_field_widow_looter"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch17_the_women_on_the_field.f.hurt_mourner",
-        "en": "You struck a woman on the field of the dead.",
-        "hi": "तुमने मृतकों के मैदान पर एक स्त्री पर प्रहार किया।"
       }
     },
     {

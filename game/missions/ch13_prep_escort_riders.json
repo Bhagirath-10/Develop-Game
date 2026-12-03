@@ -163,7 +163,8 @@
               "suvarna",
               "bhadrasena"
             ],
-            "watch_riders": true
+            "watch_riders": true,
+            "win_flag": "ch13.riders_trial_won"
           }
         }
       ],
@@ -496,7 +497,8 @@
         "flag": "ch13.spy_caught",
         "equals": true
       }
-    }
+    },
+    { "id": "first_home", "text": { "key": "m.ch13_prep_escort_riders.medal.first_home", "en": "Finish the trial ride ahead of all six riders.", "hi": "परीक्षा की दौड़ में छहों घुड़सवारों से आगे रहो।" }, "check": { "type": "flag", "flag": "ch13.riders_trial_won", "equals": true } }
   ],
   "rewards": {
     "nishka": 3,

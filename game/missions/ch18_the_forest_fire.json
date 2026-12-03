@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch18_the_son_at_manipura.done",
+        "flag": "ch18_the_old_kings_gifts.done",
         "equals": true
       }
     ],
@@ -423,7 +423,6 @@
           },
           "location": "loc_elders_hermitage",
           "radius_m": 10,
-          "time_limit_s": 60,
           "params": {
             "on_foot": true
           }
@@ -620,59 +619,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_elders",
-      "when": {
-        "type": "any",
-        "of": [
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_dhritarashtra"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_gandhari"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_kunti"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_vidura"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_sanjaya"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_yudhishthira"
-          },
-          {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          }
-        ]
-      },
-      "reason": {
-        "key": "m.ch18_the_forest_fire.f.hurt_elders",
-        "en": "You struck one of the elders.",
-        "hi": "तुमने वृद्धों में से किसी पर प्रहार किया।"
-      }
-    },
-    {
-      "id": "hurt_citizen",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_a_townsman"
-      },
-      "reason": {
-        "key": "m.ch18_the_forest_fire.f.hurt_citizen",
-        "en": "You struck a weeping citizen.",
-        "hi": "तुमने एक रोते नागरिक पर प्रहार किया।"
-      }
-    },
     {
       "id": "died",
       "when": {

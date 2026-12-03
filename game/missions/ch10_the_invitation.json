@@ -12,7 +12,7 @@
   "kingdom": "kuru",
   "tags": ["dice", "vidura", "escort", "riding", "invitation", "hastinapura", "indraprastha", "sainik"],
   "giver": {"npc": "npc_o_sumukha", "office": "kshattri", "location": "loc_vidura_house", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
-  "availability": {"requires": [{"type": "flag", "flag": "ch09.done", "equals": true}], "hours": {"from": 5, "to": 9}, "repeatable": false, "max_kings_men": 0},
+  "availability": {"requires": [{"type": "flag", "flag": "ch10_the_pale_prince.done", "equals": true}], "hours": {"from": 5, "to": 9}, "repeatable": false, "max_kings_men": 0},
   "trigger": {"type": "enter_blip", "location": "loc_vidura_house", "radius_m": 3, "ask_to_start": true},
   "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_spare_wheel"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
@@ -83,28 +83,12 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "left_vidura",
-          "when": {"type": "flag", "flag": "ch10.vidura_left_behind", "equals": true},
-          "reason": {
-            "key": "m.ch10_the_invitation.f.left_vidura",
-            "en": "You rode off and left Vidura alone on the road.",
-            "hi": "तुम घोड़ा दौड़ाकर चले गए और विदुर को रास्ते में अकेला छोड़ दिया।"
-          }
-        }
-      ],
       "next": "the_ford"
     },
     {
       "id": "the_ford",
       "checkpoint": true,
-      "on_enter": [
-        {"do": "set_time", "hour": 16},
-        {"do": "play_dialogue", "conversation": "c_wheel"},
-        {"do": "start_timer", "timer": "dusk", "seconds": 240},
-        {"do": "start_timer", "timer": "dusk_fast", "seconds": 120}
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 16 }, { "do": "play_dialogue", "conversation": "c_wheel" }, { "do": "start_timer", "timer": "dusk_fast", "seconds": 170 } ],
       "objectives": [
         {
           "id": "fit_wheel",
@@ -116,21 +100,10 @@
           },
           "minigame": "wheel_fitting",
           "target": "obj_vidura_chariot",
-          "time_limit_s": 240,
           "params": {"uses_item": "item_spare_wheel", "difficulty": 2}
         }
       ],
-      "fail": [
-        {
-          "id": "dark",
-          "when": {
-            "type": "all",
-            "of": [{"type": "timer_expired", "timer": "dusk"}, {"type": "not", "of": [{"type": "objective_done", "objective": "fit_wheel"}]}]
-          },
-          "reason": {"key": "m.ch10_the_invitation.f.dark", "en": "Night fell with the chariot stuck in the ford.", "hi": "रथ घाट में फँसा रहा और रात हो गई।"}
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "dusk"}, {"do": "stop_timer", "timer": "dusk_fast"}, {"do": "take_item", "item": "item_spare_wheel"}],
+      "on_exit": [{"do": "stop_timer", "timer": "dusk_fast"}, {"do": "take_item", "item": "item_spare_wheel"}],
       "next": "night_fire"
     },
     {
@@ -195,12 +168,7 @@
     {
       "id": "ride_ahead",
       "checkpoint": true,
-      "on_enter": [
-        {"do": "set_time", "hour": 13},
-        {"do": "play_dialogue", "conversation": "c_ride"},
-        {"do": "start_timer", "timer": "ride", "seconds": 420},
-        {"do": "start_timer", "timer": "ride_fast", "seconds": 300}
-      ],
+      "on_enter": [ { "do": "set_time", "hour": 13 }, { "do": "play_dialogue", "conversation": "c_ride" }, { "do": "start_timer", "timer": "ride_fast", "seconds": 420 } ],
       "objectives": [
         {
           "id": "gallop",
@@ -212,7 +180,6 @@
           },
           "location": "loc_vidura_house",
           "radius_m": 8,
-          "time_limit_s": 420,
           "params": {"mount": "obj_riding_horse", "road": ["road_hastina_indraprastha"], "fast_travel_after_km": 4, "horse_stamina": true}
         },
         {
@@ -224,21 +191,7 @@
           "radius_m": 3
         }
       ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": {
-            "type": "all",
-            "of": [{"type": "timer_expired", "timer": "ride"}, {"type": "not", "of": [{"type": "objective_done", "objective": "gallop"}]}]
-          },
-          "reason": {
-            "key": "m.ch10_the_invitation.f.too_slow",
-            "en": "The Pandavas' column reached Hastinapura before your warning.",
-            "hi": "तुम्हारी सूचना से पहले पांडवों का दल हस्तिनापुर पहुँच गया।"
-          }
-        }
-      ],
-      "on_exit": [{"do": "stop_timer", "timer": "ride"}, {"do": "stop_timer", "timer": "ride_fast"}, {"do": "play_cutscene", "conversation": "c_sumukha"}],
+      "on_exit": [{"do": "stop_timer", "timer": "ride_fast"}, {"do": "play_cutscene", "conversation": "c_sumukha"}],
       "next": "pass"
     }
   ],

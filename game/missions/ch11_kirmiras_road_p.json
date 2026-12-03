@@ -248,21 +248,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "struck_mourner",
-          "when": {
-            "type": "flag",
-            "flag": "ch11.p_hit_mourner",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch11_kirmiras_road_p.f.struck_mourner",
-            "en": "You struck a grieving townsman. The exiles want no such guard.",
-            "hi": "तुमने शोक करते नगरवासी पर हाथ उठाया। निर्वासितों को ऐसा रक्षक नहीं चाहिए।"
-          }
-        }
-      ],
       "next": "banyan_night"
     },
     {
@@ -469,11 +454,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "fight",
-          "seconds": 90
-        },
-        {
           "do": "set_npc_task",
           "id": "clan",
           "task": "fight_player"
@@ -517,40 +497,6 @@
           "params": {
             "count_in": "torches_relit"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "carts_burned",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "carts_burned",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.ch11_kirmiras_road_p.f.carts_burned",
-            "en": "The carts burn. The exiles lose the little they carried.",
-            "hi": "गाड़ियाँ जल गईं। निर्वासितों का थोड़ा सा सामान भी चला गया।"
-          }
-        },
-        {
-          "id": "brahmin_hurt",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "followers_hurt",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch11_kirmiras_road_p.f.brahmin_hurt",
-            "en": "The clan warriors cut down the followers you were set to guard.",
-            "hi": "जिन साथियों की रक्षा तुम्हें सौंपी गई थी, वंश के योद्धाओं ने उन्हें मार गिराया।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "fight"
         }
       ],
       "next": "after_the_fight"
@@ -1203,6 +1149,15 @@
               "do": "set_flag",
               "flag": "ch11.p_killed_clansman",
               "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch11_kirmiras_road_p.prayaschitta.c_fleeing.finish",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

@@ -1,0 +1,500 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_pale_prince",
+  "kind": "story",
+  "title": { "key": "m.ch10_the_pale_prince.title", "en": "The Pale Prince", "hi": "पीला राजकुमार" },
+  "summary": {
+    "key": "m.ch10_the_pale_prince.summary",
+    "en": "Duryodhana comes home from the rajasuya pale and sleepless, and his uncle takes him to the blind king. Vasanti carries in the evening water and stands by the pillar while Shakuni offers a way to win everything without an arrow. Hear the plan, follow it to Shakuni's window and to the carpenters at dawn, and bring it to Vidura before the king sends for him.",
+    "hi": "दुर्योधन राजसूय से पीला और अनिद्र लौटता है, और उसके मामा उसे अंधे राजा के पास ले जाते हैं। वसंती साँझ का जल लेकर जाती है और खंभे के पास खड़ी रहती है, जब शकुनि बिना एक बाण के सब कुछ जीतने का उपाय बताता है। योजना सुनो, उसके पीछे शकुनि की खिड़की तक और भोर में बढ़इयों तक जाओ, और राजा के बुलाने से पहले उसे विदुर तक पहुँचाओ।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["vasanti", "court", "stealth", "eavesdrop", "dice", "hastinapura", "recite"],
+
+  "giver": { "npc": "npc_o_sharada", "office": "kshattri", "location": "loc_raja_nivesana", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
+
+  "availability": { "requires": [ { "type": "flag", "flag": "ch09.done", "equals": true } ], "hours": { "from": 16, "to": 20 }, "repeatable": false, "max_kings_men": 0 },
+
+  "trigger": { "type": "enter_blip", "location": "loc_raja_nivesana", "radius_m": 4, "ask_to_start": true },
+
+  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_water_jar", "item_comb_of_ivory"], "keep_loadout_after": false },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "brief",
+
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "head_attendant", "location": "loc_raja_nivesana" },
+        { "do": "play_cutscene", "conversation": "c_brief" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch10_the_pale_prince.o.watch_brief", "en": "Hear Sharada, head of the palace attendants.", "hi": "महल की सेविकाओं की प्रमुख शारदा की बात सुनो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_brief" }
+        }
+      ],
+      "next": "serve"
+    },
+    {
+      "id": "serve",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "king", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_raja_nivesana" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_raja_nivesana" },
+        { "do": "spawn_npc", "id": "prince", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_pale_prince.1",
+            "en": "An attendant with a water jar is part of the room. Stand by the pillar and keep your eyes on the floor.",
+            "hi": "जल का घड़ा लिए सेविका कक्ष का हिस्सा होती है। खंभे के पास खड़ी रहो और आँखें नीचे रखो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_water",
+          "type": "deliver",
+          "hud": { "key": "m.ch10_the_pale_prince.o.carry_water", "en": "Carry the king's evening water to his hall.", "hi": "राजा का साँझ का जल उनके कक्ष तक ले जाओ।" },
+          "target": "item_water_jar",
+          "location": "loc_raja_nivesana",
+          "radius_m": 4
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_council" } ],
+      "objectives": [
+        {
+          "id": "stand",
+          "type": "wait",
+          "hud": { "key": "m.ch10_the_pale_prince.o.stand", "en": "Stand by the pillar and listen. Do not move.", "hi": "खंभे के पास खड़ी होकर सुनो। हिलो मत।" },
+          "params": { "seconds": 55, "stay_in_radius_m": 4, "moved_flag": "ch10.pp_moved" }
+        }
+      ],
+      "next": "shakuni_house"
+    },
+    {
+      "id": "shakuni_house",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 21 },
+        { "do": "spawn_npc", "id": "gandhara_guard", "npc": "npc_s_palace_guard", "model": "gandhara", "location": "loc_shakuni_house" },
+        { "do": "set_npc_task", "id": "gandhara_guard", "task": "stand_guard" },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_shakuni_house" },
+        { "do": "spawn_npc", "id": "shakuni_home", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_shakuni_house" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_window",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.reach_window",
+            "en": "Shakuni leaves for his own house with Kanaka. Get under his window unseen.",
+            "hi": "शकुनि कनक के साथ अपने घर जाता है। बिना दिखे उसकी खिड़की के नीचे पहुँचो।"
+          },
+          "location": "loc_shakuni_house",
+          "radius_m": 3,
+          "params": {
+            "watchers": ["gandhara_guard", "kanaka"],
+            "cover": ["wall_shadow", "well", "cart"],
+            "detect_meter_s": 1.6,
+            "seen_flag": "ch10.pp_seen",
+            "half_seen_flag": "ch10.pp_half_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "flag", "flag": "ch10.pp_seen", "equals": true },
+          "reason": {
+            "key": "m.ch10_the_pale_prince.f.seen",
+            "en": "A Gandhara guard caught a palace girl under Shakuni's window.",
+            "hi": "गांधार के एक पहरेदार ने महल की एक लड़की को शकुनि की खिड़की के नीचे पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "overhear"
+    },
+    {
+      "id": "overhear",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_shakuni" } ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "wait",
+          "hud": { "key": "m.ch10_the_pale_prince.o.hear", "en": "Listen.", "hi": "सुनो।" },
+          "params": { "seconds": 40, "stay_in_radius_m": 4 }
+        }
+      ],
+      "next": "the_builders"
+    },
+    {
+      "id": "the_builders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "carpenter", "npc": "npc_x_master_carpenter", "model": "artisan", "location": "loc_sabha_hall" },
+        { "do": "spawn_npc", "id": "workmen", "npc": "npc_s_takshan", "model": "artisan", "location": "loc_sabha_hall" },
+        { "do": "set_npc_task", "id": "workmen", "task": "work" }
+      ],
+      "objectives": [
+        {
+          "id": "to_hall",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_pale_prince.o.to_hall",
+            "en": "At dawn, go to the assembly hall, where carpenters are already measuring.",
+            "hi": "भोर में सभा-भवन जाओ, जहाँ बढ़ई पहले से नाप ले रहे हैं।"
+          },
+          "location": "loc_sabha_hall",
+          "radius_m": 15
+        },
+        {
+          "id": "meet_carpenter",
+          "type": "talk_to",
+          "hud": { "key": "m.ch10_the_pale_prince.o.meet_carpenter", "en": "Bring water to the master carpenter.", "hi": "प्रधान बढ़ई के लिए जल ले जाओ।" },
+          "target": "npc_x_master_carpenter",
+          "location": "loc_sabha_hall",
+          "radius_m": 3
+        },
+        {
+          "id": "ask_carpenter",
+          "type": "choose",
+          "hud": { "key": "m.ch10_the_pale_prince.o.ask_carpenter", "en": "Ask him what he is building.", "hi": "उससे पूछो कि वह क्या बना रहा है।" },
+          "target": "npc_x_master_carpenter",
+          "params": { "conversation": "c_carpenter" }
+        }
+      ],
+      "next": "to_vidura"
+    },
+    {
+      "id": "to_vidura",
+      "checkpoint": true,
+      "on_enter": [ { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" } ],
+      "objectives": [
+        {
+          "id": "go_vidura",
+          "type": "go_to",
+          "hud": { "key": "m.ch10_the_pale_prince.o.go_vidura", "en": "Go to Vidura's house before the king sends for him.", "hi": "राजा के बुलाने से पहले विदुर के घर पहुँचो।" },
+          "location": "loc_vidura_house",
+          "radius_m": 5
+        },
+        {
+          "id": "say_it",
+          "type": "recite",
+          "hud": { "key": "m.ch10_the_pale_prince.o.say_it", "en": "Tell Vidura what was decided, word for word.", "hi": "विदुर को शब्दशः बताओ कि क्या तय हुआ।" },
+          "params": {
+            "minigame": "recite_message",
+            "words": ["Shakuni", "will throw the dice", "for the prince", "the king has agreed", "a new hall", "a thousand pillars", "Yudhishthira", "is to be invited"],
+            "mistakes_counter": "mistakes"
+          }
+        },
+        {
+          "id": "vidura_asks",
+          "type": "choose",
+          "hud": { "key": "m.ch10_the_pale_prince.o.vidura_asks", "en": "Vidura looks very old this morning.", "hi": "आज सुबह विदुर बहुत बूढ़े दिखते हैं।" },
+          "target": "npc_vidura",
+          "params": { "conversation": "c_vidura" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_dhritarashtra" },
+          { "type": "npc_hurt_by_player", "npc": "npc_shakuni" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_sharada" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kanaka" },
+          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_master_carpenter" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_palace_guard" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch10_the_pale_prince.f.hurt_people",
+        "en": "An attendant who raises her hand in the palace is thrown out of it, and a watcher who is thrown out is no use.",
+        "hi": "महल में हाथ उठाने वाली सेविका निकाल दी जाती है, और निकाली गई गुप्तचर किसी काम की नहीं।"
+      }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch10_the_pale_prince.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_brief.1",
+            "en": "The prince came back from Indraprastha as pale as whey, and he has not eaten for three days. His uncle is with the king now.",
+            "hi": "राजकुमार इंद्रप्रस्थ से छाछ की तरह पीले होकर लौटे हैं, और तीन दिन से कुछ नहीं खाया। उनके मामा अभी राजा के पास हैं।"
+          }
+        },
+        { "speaker": "p_vasanti", "mood": "calm", "text": { "key": "d.ch10_the_pale_prince.c_brief.2", "en": "And the king wants water.", "hi": "और राजा को जल चाहिए।" } },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_brief.3",
+            "en": "The king wants quiet. Take the water in, stand by the pillar, and be a pillar yourself. Whatever you hear stays in that room.",
+            "hi": "राजा को शांति चाहिए। जल ले जाओ, खंभे के पास खड़ी रहो, और ख़ुद भी खंभा बन जाओ। जो सुनो, वह उसी कक्ष में रहे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": { "key": "d.ch10_the_pale_prince.c_brief.4", "en": "(To herself.) In that room, and in one other.", "hi": "(मन में) उस कक्ष में, और एक और कक्ष में।" }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_council.1",
+            "en": "Look at him, brother. Pale, thin, sleepless. Your son is wasting away for the wealth he saw at Indraprastha.",
+            "hi": "देखो इसे, भाई। पीला, दुबला, नींद से ख़ाली। तुम्हारा पुत्र इंद्रप्रस्थ में देखे धन के लिए घुल रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_council.2",
+            "en": "They laughed, father. I fell into their water, and they laughed. Every king of the earth brought them tribute, and I stood at the gate and counted it.",
+            "hi": "वे हँसे, पिता। मैं उनके जल में गिरा, और वे हँसे। धरती के हर राजा ने उन्हें भेंट दी, और मैं द्वार पर खड़ा गिनता रहा।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_council.3",
+            "en": "There is a way without one arrow. Yudhishthira loves the dice, and he does not know them. I do. Invite him to a game, and I will win it all for my nephew.",
+            "hi": "बिना एक भी बाण के एक उपाय है। युधिष्ठिर को पासे प्रिय हैं, पर वह उन्हें जानता नहीं। मैं जानता हूँ। उसे खेल के लिए बुलाओ, और मैं अपने भांजे के लिए सब जीत लूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": { "key": "d.ch10_the_pale_prince.c_council.4", "en": "I must ask Vidura. Vidura is wise.", "hi": "मुझे विदुर से पूछना होगा। विदुर बुद्धिमान है।" }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_council.5",
+            "en": "If Vidura has his way, I will die. Then you can rule with Vidura, father, and be happy.",
+            "hi": "यदि विदुर की चली, तो मैं मर जाऊँगा। फिर आप विदुर के साथ राज करना, पिता, और सुखी रहना।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_council.6",
+            "en": "Build a hall, then. A hall for the game, with a thousand pillars and a hundred doors. Let the workmen begin tomorrow.",
+            "hi": "तो एक सभा बनाओ। खेल के लिए एक सभा, हज़ार खंभों और सौ द्वारों वाली। कल से कारीगर काम शुरू करें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shakuni",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_shakuni.1",
+            "en": "Find me the best vibhitaka nuts in Hastinapura, Kanaka. Old ones, from a tree that never lost a game.",
+            "hi": "कनक, हस्तिनापुर के सबसे अच्छे बहेड़े के बीज ढूँढ़ो। पुराने, ऐसे पेड़ के जो कभी खेल न हारा हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_shakuni.2",
+            "en": "And Vidura, lord? The king will send him to fetch the guests.",
+            "hi": "और विदुर, स्वामी? राजा उन्हें ही मेहमानों को लाने भेजेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_shakuni.3",
+            "en": "Good. Let the honest man carry the invitation. Yudhishthira will not refuse him.",
+            "hi": "अच्छा है। निष्ठावान आदमी ही निमंत्रण ले जाए। युधिष्ठिर उसे मना नहीं करेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_carpenter",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_master_carpenter",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_carpenter.1",
+            "en": "A hall of crystal arches, girl, with a thousand pillars. They say it is for a game of dice. A game! I have built gates for kings that took less wood.",
+            "hi": "स्फटिक के तोरणों वाली सभा, लड़की, हज़ार खंभों की। कहते हैं यह पासों के खेल के लिए है। खेल के लिए! मैंने राजाओं के लिए ऐसे द्वार बनाए हैं जिनमें इससे कम लकड़ी लगी।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "admire",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_carpenter.admire",
+            "en": "A hall for a game. The prince must want very badly to win.",
+            "hi": "खेल के लिए सभा। राजकुमार जीतना बहुत चाहते होंगे।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch10.pp_carpenter", "value": "admired" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
+        },
+        {
+          "id": "ask_when",
+          "text": { "key": "d.ch10_the_pale_prince.c_carpenter.ask_when", "en": "How long, master, before the first throw?", "hi": "पहले दाँव से पहले कितना समय, स्वामी?" },
+          "effects": [
+            { "do": "set_flag", "flag": "ch10.pp_carpenter", "value": "asked_when" },
+            { "do": "set_flag", "flag": "ch10.pp_knows_when", "value": true },
+            { "do": "add_skill_xp", "skill": "vak", "amount": 15 }
+          ]
+        },
+        {
+          "id": "slow_him",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_carpenter.slow_him",
+            "en": "(Quietly.) A hall built in haste falls in haste, master. Old Vidura says so.",
+            "hi": "(धीरे से) जल्दी में बनी सभा जल्दी गिरती है, स्वामी। बूढ़े विदुर ऐसा कहते हैं।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "set_flag", "flag": "ch10.pp_carpenter", "value": "warned" }, { "do": "add_dharma", "amount": 2 } ]
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_vidura.1",
+            "en": "I will tell my brother that this game is the root of a quarrel that will destroy our house. He will listen, and then he will send me to Indraprastha anyway.",
+            "hi": "मैं अपने भाई से कहूँगा कि यह खेल उस कलह की जड़ है जो हमारे कुल का नाश करेगी। वे सुनेंगे, और फिर भी मुझे इंद्रप्रस्थ भेज देंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "comfort",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_vidura.comfort",
+            "en": "Then at least the invitation will come from an honest mouth, master.",
+            "hi": "तब कम से कम निमंत्रण एक सच्चे मुख से जाएगा, स्वामी।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch10.pp_vidura", "value": "comfort" } ]
+        },
+        {
+          "id": "the_nuts",
+          "text": {
+            "key": "d.ch10_the_pale_prince.c_vidura.the_nuts",
+            "en": "Shakuni has sent for old nuts, master. From a tree that never lost.",
+            "hi": "शकुनि ने पुराने बीज मँगवाए हैं, स्वामी। ऐसे पेड़ के जो कभी हारा नहीं।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch10.pp_vidura", "value": "told_nuts" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch10_the_pale_prince.medal.ghost",
+        "en": "Reach Shakuni's window without a guard's eye even half on you.",
+        "hi": "किसी पहरेदार की आधी नज़र भी पड़े बिना शकुनि की खिड़की तक पहुँचो।"
+      },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch10.pp_half_seen", "equals": true } ] }
+    },
+    {
+      "id": "pillar",
+      "text": {
+        "key": "m.ch10_the_pale_prince.medal.pillar",
+        "en": "Stand by the pillar through the whole council without moving.",
+        "hi": "पूरी मंत्रणा में बिना हिले खंभे के पास खड़ी रहो।"
+      },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch10.pp_moved", "equals": true } ] }
+    },
+    {
+      "id": "word_perfect",
+      "text": { "key": "m.ch10_the_pale_prince.medal.word_perfect", "en": "Tell Vidura without a single mistake.", "hi": "विदुर को बिना एक भी भूल के बताओ।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    }
+  ],
+
+  "rewards": { "nishka": 6, "xp": 300, "skill_xp": { "gudha": 45, "vak": 35 }, "standing": { "kuru": 1 } },
+
+  "outcomes": [
+    {
+      "id": "noticed",
+      "when": { "type": "flag", "flag": "ch10.pp_half_seen", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch10_the_pale_prince.done", "value": true }, { "do": "set_flag", "flag": "npc.o_kanaka.watches_vasanti", "value": true } ]
+    },
+    { "id": "clean", "actions": [ { "do": "set_flag", "flag": "ch10_the_pale_prince.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the rajasuya Duryodhana comes home pale and grieving; Shakuni proposes to win the Pandavas' wealth at dice; Shakuni tells Dhritarashtra that his son is pale and wasting; Dhritarashtra wants to ask Vidura, Duryodhana threatens to die, and the king orders a great hall (crystal arches, a thousand pillars, a hundred doors) and later sends Vidura to invite Yudhishthira. Sabha Parva, Dyuta sections (Ganguli about 46-58; from memory, to be checked)."
+    },
+    { "kind": "fact", "note": "Dice are vibhitaka nuts, not cubes (docs/research/society.txt; doc 03 Part 8 rule 7)." },
+    {
+      "kind": "design",
+      "note": "Vasanti at the king's pillar, the talk at Shakuni's window, the carpenter and her report to Vidura are our own design and change no event of the epic. First mission of chapter 10, between ch09_the_crystal_floor and ch10_the_invitation (whose summary says the hall is already finished) (doc 16 item 5, hero balance). Places: loc_raja_nivesana, loc_shakuni_house, loc_sabha_hall, loc_vidura_house."
+    }
+  ]
+}

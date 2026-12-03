@@ -91,17 +91,6 @@
           "params": {"walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2}
         }
       ],
-      "fail": [
-        {
-          "id": "panic",
-          "when": {"type": "counter_at_least", "counter": "bumps", "value": 4},
-          "reason": {
-            "key": "m.ch09_gates_of_the_rajasuya.f.panic",
-            "en": "The lead elephant panicked in the crowd and the column scattered.",
-            "hi": "भीड़ में आगे वाला हाथी घबरा गया और पूरी पंक्ति बिखर गई।"
-          }
-        }
-      ],
       "next": "the_quarrel"
     },
     {
@@ -156,17 +145,6 @@
           "params": {"nonlethal": true, "group": ["obj_chedi_men", "kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
         }
       ],
-      "fail": [
-        {
-          "id": "blood",
-          "when": {"type": "flag", "flag": "ch09.blood_at_gate", "equals": true},
-          "reason": {
-            "key": "m.ch09_gates_of_the_rajasuya.f.blood",
-            "en": "Blood was spilled at the gate of a sacrifice. Sudatta sends you away.",
-            "hi": "यज्ञ के द्वार पर रक्त बहा। सुदत्त तुम्हें हटा देता है।"
-          }
-        }
-      ],
       "next": "ekalavya"
     },
     {
@@ -214,7 +192,7 @@
         {"do": "set_npc_task", "id": "cutpurse", "task": "flee"},
         {"do": "play_dialogue", "conversation": "c_thief"},
         {"do": "start_timer", "timer": "thief", "seconds": 120},
-        {"do": "start_timer", "timer": "thief_fast", "seconds": 60}
+        {"do": "start_timer", "timer": "thief_fast", "seconds": 85}
       ],
       "objectives": [
         {
@@ -304,28 +282,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "hurt_guests",
-      "when": {
-        "type": "any",
-        "of": [
-          {"type": "npc_hurt_by_player", "npc": "npc_bhagadatta"},
-          {"type": "npc_hurt_by_player", "npc": "npc_ekalavya"},
-          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
-          {"type": "npc_hurt_by_player", "npc": "npc_bhishma"},
-          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
-          {"type": "npc_hurt_by_player", "npc": "npc_karna"},
-          {"type": "npc_hurt_by_player", "npc": "npc_shakuni"},
-          {"type": "npc_hurt_by_player", "npc": "npc_o_sudatta"},
-          {"type": "npc_hurt_by_player", "npc": "npc_a_priest"}
-        ]
-      },
-      "reason": {
-        "key": "m.ch09_gates_of_the_rajasuya.f.hurt_guests",
-        "en": "You struck a guest of the sacrifice.",
-        "hi": "तुमने यज्ञ के एक अतिथि पर हाथ उठाया।"
-      }
-    },
     {
       "id": "left_gate",
       "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 500},
@@ -516,6 +472,17 @@
           },
           "effects": [{"do": "set_flag", "flag": "ch09.favoured_chedi", "value": true}, {"do": "set_flag", "flag": "ch09.gate_brawl", "value": true}],
           "then": "c_quarrel_brawl2"
+        },
+        {
+          "id": "name_both",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.name_both",
+            "en": "(Step between them.) Hear the herald, both of you: the king of Chedi and the lord of the Kambojas, guests of Yudhishthira! I walk them in myself.",
+            "hi": "(दोनों के बीच खड़े हो जाओ।) दोनों सुनो, घोषणा: चेदि के राजा और काम्बोजों के स्वामी, युधिष्ठिर के अतिथि! मैं स्वयं उन्हें भीतर ले चलता हूँ।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch09.quarrel_calmed", "value": true }, { "do": "set_flag", "flag": "ch09.named_both", "value": true } ],
+          "then": "c_quarrel_calm"
         }
       ]
     },

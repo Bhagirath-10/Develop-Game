@@ -35,7 +35,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch13_the_plot_in_the_hall.done",
+        "flag": "ch13_kuntis_message.done",
         "equals": true
       }
     ],
@@ -147,27 +147,6 @@
             "max_m": 200,
             "drive": true
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_close",
-          "when": {
-            "type": "distance_less",
-            "entity": "obj_krishna_chariot",
-            "meters": 30
-          },
-          "reason": {
-            "key": "m.ch13_the_mother_at_the_river.f.too_close",
-            "en": "You drove up close enough to hear. A suta does not listen to what is not his.",
-            "hi": "तुम सुनने लायक पास तक चले गए। सूत वह नहीं सुनता जो उसका नहीं।"
-          },
-          "warn_first": {
-            "key": "m.ch13_the_mother_at_the_river.f.too_close.warn",
-            "en": "Fall back. This talk is not for you.",
-            "hi": "पीछे हटो। यह बात तुम्हारे लिए नहीं।"
-          },
-          "warn_seconds": 8
         }
       ],
       "next": "the_wait"
@@ -342,33 +321,6 @@
           "params": {
             "use_calm": true,
             "nonlethal": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "noisy",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "disturbances",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch13_the_mother_at_the_river.f.noisy",
-            "en": "The bank was loud with quarrels. Karna's prayer was broken.",
-            "hi": "किनारा झगड़ों से शोरगुल भरा रहा। कर्ण की प्रार्थना टूट गई।"
-          }
-        },
-        {
-          "id": "struck_petitioner",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_a_mendicant"
-          },
-          "reason": {
-            "key": "m.ch13_the_mother_at_the_river.f.struck_petitioner",
-            "en": "You struck a man who came to ask Karna for a gift. Karna will not forgive that.",
-            "hi": "तुमने उस आदमी को मारा जो कर्ण से दान माँगने आया था। कर्ण यह क्षमा नहीं करेंगे।"
           }
         }
       ],

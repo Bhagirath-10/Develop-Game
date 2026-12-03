@@ -381,19 +381,6 @@
   ],
   "global_fail": [
     {
-      "id": "broke_rules",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "rule_breaks",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch14_the_eighth_day_p.f.broke_rules",
-        "en": "Three great breaks of the rules in one day. Your captain sends you back to the camp.",
-        "hi": "एक दिन में नियमों की तीन बड़ी भूलें। तुम्हारा नायक तुम्हें शिविर वापस भेज देता है।"
-      }
-    },
-    {
       "id": "hurt_own",
       "when": {
         "type": "any",
@@ -405,25 +392,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_o_suketu"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_enemy_searcher" }
         ]
       },
       "reason": {
         "key": "m.ch14_the_eighth_day_p.f.hurt_own",
         "en": "You struck a man of your own side.",
         "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
-      }
-    },
-    {
-      "id": "hurt_searcher",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_x_enemy_searcher"
-      },
-      "reason": {
-        "key": "m.ch14_the_eighth_day_p.f.hurt_searcher",
-        "en": "You struck a man looking for his dead after the conch.",
-        "hi": "तुमने शंख के बाद अपने मृत को खोजते आदमी पर वार किया।"
       }
     },
     {

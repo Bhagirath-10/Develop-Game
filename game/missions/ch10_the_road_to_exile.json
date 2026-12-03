@@ -109,17 +109,6 @@
           "params": {"conversation": "c_stone"}
         }
       ],
-      "fail": [
-        {
-          "id": "blocked",
-          "when": {"type": "counter_at_least", "counter": "blocks", "value": 4},
-          "reason": {
-            "key": "m.ch10_the_road_to_exile.f.blocked",
-            "en": "The crowd closed the road and the brothers had to stop and wait among them.",
-            "hi": "भीड़ ने रास्ता बंद कर दिया और भाइयों को उनके बीच रुककर प्रतीक्षा करनी पड़ी।"
-          }
-        }
-      ],
       "next": [{"if": {"type": "flag", "flag": "ch10.stone_riot", "equals": true}, "goto": "the_riot"}, {"goto": "the_gate"}]
     },
     {
@@ -137,7 +126,6 @@
           },
           "target": "obj_riot",
           "count": 5,
-          "time_limit_s": 90,
           "params": {"nonlethal": true, "group": ["jeerers", "stone_man"], "on_kill_flag": "ch10.riot_death"}
         }
       ],

@@ -21,7 +21,8 @@
     "escort",
     "envoys_road",
     "sainik",
-    "bhanu"
+    "bhanu",
+    "complication"
   ],
   "giver": {
     "npc": "npc_o_dridha",
@@ -435,34 +436,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "ropes_gone",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "ropes_cut",
-            "value": 2
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road.f.ropes_gone",
-            "en": "The ropes are cut and the big raft is drifting to Mathura. The embassy waits a day on the bank.",
-            "hi": "रस्सियाँ कट गईं और बड़ा बेड़ा मथुरा की ओर बह रहा है। दूतमंडल एक दिन किनारे पर प्रतीक्षा करेगा।"
-          }
-        },
-        {
-          "id": "bloodbath",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "killed_on_kuru_soil",
-            "value": 4
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road.f.bloodbath",
-            "en": "Too many dead on the Kuru bank. Kanaka has his story: the envoy's escort came killing.",
-            "hi": "कुरु किनारे पर बहुत अधिक मृत। कनक को उसकी कहानी मिल गई: दूत का रक्षक दल मारकाट करता आया।"
-          }
-        }
-      ],
       "next": "cross"
     },
     {
@@ -579,19 +552,6 @@
             "en": "A watcher saw the chariots in the river and ran for Kanaka.",
             "hi": "एक पहरेदार ने नदी में रथ देख लिए और कनक की ओर दौड़ा।"
           }
-        },
-        {
-          "id": "off_line",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "off_line",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road.f.off_line",
-            "en": "A chariot left the stakes and sank to the axle in the mud.",
-            "hi": "एक रथ खूँटों से हटकर धुरी तक कीचड़ में धँस गया।"
-          }
         }
       ],
       "next": "forest_track"
@@ -683,11 +643,6 @@
         {
           "do": "play_cutscene",
           "conversation": "c_switch_bhanu"
-        },
-        {
-          "do": "start_timer",
-          "timer": "fire",
-          "seconds": 150
         }
       ],
       "objectives": [
@@ -715,7 +670,6 @@
           },
           "target": "item_water_jar",
           "count": 6,
-          "time_limit_s": 150,
           "params": {
             "deliver_to": "loc_vrikasthala_pavilions"
           }
@@ -744,39 +698,6 @@
           },
           "target": "obj_planted_spear",
           "count": 1
-        }
-      ],
-      "fail": [
-        {
-          "id": "halls_burned",
-          "when": {
-            "type": "timer_expired",
-            "timer": "fire"
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road.f.halls_burned",
-            "en": "The halls burned to the ground with the Pandava spear in the ashes.",
-            "hi": "भवन जलकर राख हो गए, राख में पांडव भाले के साथ।"
-          }
-        },
-        {
-          "id": "firesetter_gone",
-          "when": {
-            "type": "distance_greater",
-            "entity": "firesetter",
-            "meters": 400
-          },
-          "reason": {
-            "key": "m.ch13_deed_envoys_road.f.firesetter_gone",
-            "en": "The fire-setter got away into the fields.",
-            "hi": "आग लगाने वाला खेतों में भाग गया।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "fire"
         }
       ],
       "next": "night_camp"
@@ -1001,18 +922,6 @@
         "key": "m.ch13_deed_envoys_road.f.hurt_embassy",
         "en": "You raised a hand against the embassy or the elders. The road of peace ends with you.",
         "hi": "तुमने दूतमंडल या बड़ों पर हाथ उठाया। शांति का रास्ता तुम पर ख़त्म होता है।"
-      }
-    },
-    {
-      "id": "chariot_lost",
-      "when": {
-        "type": "entity_destroyed",
-        "entity": "obj_krishna_chariot"
-      },
-      "reason": {
-        "key": "m.ch13_deed_envoys_road.f.chariot_lost",
-        "en": "The envoy's chariot was wrecked.",
-        "hi": "दूत का रथ टूट गया।"
       }
     },
     {
@@ -1705,6 +1614,7 @@
     {
       "kind": "design",
       "note": "Places: loc_upaplavya_gate (settlement upaplavya); loc_ip_ferry and loc_ip_ghat (pois of Indraprastha); loc_khandava_reed_ford and loc_khandava_far_bank (see ch13_prep_check_fords); loc_hindon_ford = poi hindon_ford; loc_vrikasthala and loc_vrikasthala_pavilions (see ch13_deed_envoys_road_scout); loc_hastinapura_west_gate (existing)."
-    }
+    },
+    { "kind": "design", "note": "Planned complication (doc 16 M11): stage vrikasthala_bhanu. Fire in the new rest halls at Vrikasthala on the night the embassy halts; Bhanu must fight the fire and catch the man with the oil flask." }
   ]
 }

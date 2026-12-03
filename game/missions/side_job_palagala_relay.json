@@ -142,11 +142,6 @@
           "id": "obj_relay_horse_2",
           "model": "horse_riding",
           "location": "loc_relay_station_kj"
-        },
-        {
-          "do": "start_timer",
-          "timer": "day",
-          "seconds": 900
         }
       ],
       "objectives": [
@@ -160,7 +155,6 @@
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
-          "time_limit_s": 300,
           "params": {
             "mount": "obj_relay_horse_1",
             "strain_counter": "horse_strain",
@@ -281,7 +275,6 @@
           },
           "location": "loc_relay_station_kj",
           "radius_m": 10,
-          "time_limit_s": 360,
           "params": {
             "mount": "obj_relay_horse_2",
             "strain_counter": "horse_strain"
@@ -304,20 +297,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "missed_rider",
-          "when": {
-            "type": "timer_expired",
-            "timer": "day"
-          },
-          "reason": {
-            "key": "m.side_job_palagala_relay.f.missed_rider",
-            "en": "The night rider left without the answer.",
-            "hi": "रात का सवार उत्तर के बिना चला गया।"
-          }
-        }
-      ],
       "next": "pass"
     }
   ],
@@ -334,24 +313,6 @@
         "en": "You forgot the words. A courier who forgets is no courier.",
         "hi": "तुम शब्द भूल गए। जो दूत भूल जाए वह दूत नहीं।"
       }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.side_job_palagala_relay.f.wanted",
-        "en": "The king's men are after you. No one takes a message from a hunted man.",
-        "hi": "राजा के सिपाही तुम्हारे पीछे हैं। भगोड़े से कोई संदेश नहीं लेता।"
-      },
-      "warn_first": {
-        "key": "m.side_job_palagala_relay.w.wanted",
-        "en": "Lose the king's men.",
-        "hi": "राजा के सिपाहियों से पीछा छुड़ाओ।"
-      },
-      "warn_seconds": 30
     }
   ],
   "dialogue": [

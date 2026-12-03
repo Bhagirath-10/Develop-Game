@@ -421,11 +421,6 @@
           "npc": "npc_kritavarma",
           "model": "warrior",
           "location": "loc_sabha_hall_door"
-        },
-        {
-          "do": "start_timer",
-          "timer": "warn_time",
-          "seconds": 90
         }
       ],
       "objectives": [
@@ -439,7 +434,6 @@
           },
           "location": "loc_sabha_hall_door",
           "radius_m": 6,
-          "time_limit_s": 90,
           "params": {
             "walk_fast_only": true,
             "crowd": true
@@ -456,38 +450,6 @@
           "params": {
             "conversation": "c_satyaki"
           }
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "warn_time"
-          },
-          "reason": {
-            "key": "m.ch13_the_plot_in_the_hall.f.too_slow",
-            "en": "The prince's men reached the gate before you.",
-            "hi": "राजकुमार के आदमी तुमसे पहले द्वार तक पहुँच गए।"
-          }
-        },
-        {
-          "id": "ran",
-          "when": {
-            "type": "kings_men_at_least",
-            "value": 1
-          },
-          "reason": {
-            "key": "m.ch13_the_plot_in_the_hall.f.ran",
-            "en": "A running servant in the palace draws the guards' eyes.",
-            "hi": "महल में दौड़ती सेविका पहरेदारों की नज़र खींच लेती है।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "warn_time"
         }
       ],
       "next": "the_vision"
@@ -565,7 +527,8 @@
               "kanaka"
             ],
             "escorting": "gandhari",
-            "fail_flag": "ch13.ph_kanaka_found"
+            "fail_flag": "ch13.ph_kanaka_found",
+            "seen_flag": "ch13.ph_kanaka_found"
           }
         },
         {
@@ -596,56 +559,10 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "kanaka_found",
-          "when": {
-            "type": "flag",
-            "flag": "ch13.ph_kanaka_found",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch13_the_plot_in_the_hall.f.kanaka_found",
-            "en": "Kanaka stopped you in the corridor and looked at your hands. They were shaking.",
-            "hi": "कनक ने तुम्हें गलियारे में रोका और तुम्हारे हाथ देखे। वे काँप रहे थे।"
-          }
-        }
-      ],
       "next": "pass"
     }
   ],
   "global_fail": [
-    {
-      "id": "violence",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch13_the_plot_in_the_hall.f.violence",
-        "en": "There was a fight in the palace. A sairandhri who fights is no longer invisible.",
-        "hi": "महल में लड़ाई हुई। जो सैरंध्री लड़े, वह अदृश्य नहीं रहती।"
-      }
-    },
-    {
-      "id": "left_queen",
-      "when": {
-        "type": "distance_greater",
-        "entity": "gandhari",
-        "meters": 60
-      },
-      "reason": {
-        "key": "m.ch13_the_plot_in_the_hall.f.left_queen",
-        "en": "You left the blind queen alone on the stairs.",
-        "hi": "तुमने अंधी रानी को सीढ़ियों पर अकेला छोड़ दिया।"
-      },
-      "warn_first": {
-        "key": "m.ch13_the_plot_in_the_hall.f.left_queen.warn",
-        "en": "Go back to the queen.",
-        "hi": "रानी के पास लौटो।"
-      },
-      "warn_seconds": 20
-    },
     {
       "id": "died",
       "when": {

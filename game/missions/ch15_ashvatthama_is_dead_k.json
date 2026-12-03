@@ -215,7 +215,7 @@
         {
           "do": "start_timer",
           "timer": "ride_gold",
-          "seconds": 180
+          "seconds": 255
         },
         {
           "do": "play_dialogue",
@@ -557,19 +557,6 @@
       }
     },
     {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch15_ashvatthama_is_dead_k.f.bad_war",
-        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
-      }
-    },
-    {
       "id": "died",
       "when": {
         "type": "player_dead"
@@ -864,6 +851,15 @@
               "do": "add_standing",
               "org": "kuru",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_ashvatthama_is_dead_k.prayaschitta.c_narayana.charge",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }

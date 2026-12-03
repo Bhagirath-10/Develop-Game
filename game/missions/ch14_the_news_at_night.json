@@ -148,7 +148,7 @@
         {
           "do": "start_timer",
           "timer": "lamps_fast",
-          "seconds": 150
+          "seconds": 210
         }
       ],
       "objectives": [
@@ -371,21 +371,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "left_door",
-          "when": {
-            "type": "flag",
-            "flag": "ch14.nn_left_door",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch14_the_news_at_night.f.left_door",
-            "en": "You left the king's door.",
-            "hi": "तुमने राजा का द्वार छोड़ दिया।"
-          }
-        }
-      ],
       "next": "gandhari"
     },
     {
@@ -440,18 +425,6 @@
     }
   ],
   "global_fail": [
-    {
-      "id": "violence",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 1
-      },
-      "reason": {
-        "key": "m.ch14_the_news_at_night.f.violence",
-        "en": "There was trouble in the palace on the night of the news.",
-        "hi": "समाचार की रात महल में उपद्रव हुआ।"
-      }
-    },
     {
       "id": "hurt_court",
       "when": {
@@ -1015,11 +988,6 @@
         {
           "do": "set_flag",
           "flag": "ch14_the_news_at_night.done",
-          "value": true
-        },
-        {
-          "do": "set_flag",
-          "flag": "ch14.done",
           "value": true
         },
         {

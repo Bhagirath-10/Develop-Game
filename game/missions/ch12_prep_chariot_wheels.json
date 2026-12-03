@@ -220,11 +220,6 @@
       "checkpoint": true,
       "on_enter": [
         {
-          "do": "start_timer",
-          "timer": "noon",
-          "seconds": 600
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_fit_start"
         }
@@ -241,7 +236,6 @@
           "target": "obj_chariots",
           "minigame": "wheel_fitting",
           "count": 4,
-          "time_limit_s": 600,
           "params": {
             "variant": "dry_axle",
             "difficulty": 3,
@@ -262,25 +256,7 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "noon",
-          "when": {
-            "type": "timer_expired",
-            "timer": "noon"
-          },
-          "reason": {
-            "key": "m.ch12_prep_chariot_wheels.f.noon",
-            "en": "Noon, and two chariots still stand on blocks. There is no time left to test them.",
-            "hi": "दोपहर हो गई, और दो रथ अब भी ठेकों पर हैं। उन्हें परखने का समय नहीं बचा।"
-          }
-        }
-      ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "noon"
-        },
         {
           "do": "play_cutscene",
           "conversation": "c_fit"
@@ -315,7 +291,6 @@
           },
           "location": "loc_west_gate",
           "radius_m": 15,
-          "time_limit_s": 180,
           "params": {
             "route": [
               "loc_west_gate",
@@ -431,25 +406,14 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_a_child"
-          }
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_horse_chariot" }
         ]
       },
       "reason": {
         "key": "m.ch12_prep_chariot_wheels.f.hurt_people",
         "en": "You hurt someone in the king's own sheds.",
         "hi": "तुमने राजा की अपनी शाला में किसी को चोट पहुँचाई।"
-      }
-    },
-    {
-      "id": "horses",
-      "when": {
-        "type": "npc_hurt_by_player",
-        "npc": "npc_horse_chariot"
-      },
-      "reason": {
-        "key": "m.ch12_prep_chariot_wheels.f.horses",
-        "en": "You drove the horses until they were hurt. The master of horses will not give you another pair.",
-        "hi": "तुमने घोड़ों को इतना हाँका कि वे घायल हो गए। अश्वों के अध्यक्ष तुम्हें दूसरी जोड़ी नहीं देंगे।"
       }
     },
     {

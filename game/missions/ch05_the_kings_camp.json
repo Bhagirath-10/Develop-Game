@@ -187,29 +187,6 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_in_river",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "entity_destroyed",
-                "entity": "obj_gift_cart_1"
-              },
-              {
-                "type": "entity_destroyed",
-                "entity": "obj_gift_cart_2"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.cart_in_river",
-            "en": "An ox panicked and a gift cart went into the Ganga.",
-            "hi": "एक बैल बिदका और भेंट की गाड़ी गंगा में चली गई।"
-          }
-        }
-      ],
       "next": "escort_carts"
     },
     {
@@ -272,75 +249,12 @@
           }
         }
       ],
-      "fail": [
-        {
-          "id": "cart_broken",
-          "when": {
-            "type": "any",
-            "of": [
-              {
-                "type": "entity_destroyed",
-                "entity": "obj_gift_cart_1"
-              },
-              {
-                "type": "entity_destroyed",
-                "entity": "obj_gift_cart_2"
-              }
-            ]
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.cart_broken",
-            "en": "A gift cart was smashed on the road.",
-            "hi": "रास्ते में भेंट की गाड़ी टूट गई।"
-          }
-        },
-        {
-          "id": "left_carts",
-          "when": {
-            "type": "distance_greater",
-            "entity": "obj_gift_cart_1",
-            "meters": 80
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.left_carts",
-            "en": "You left the king's gifts on the road.",
-            "hi": "तुमने राजा की भेंट रास्ते में छोड़ दी।"
-          },
-          "warn_first": {
-            "key": "m.ch05_the_kings_camp.w.left_carts",
-            "en": "Go back to the carts.",
-            "hi": "गाड़ियों के पास लौटो।"
-          },
-          "warn_seconds": 15
-        }
-      ],
       "next": "raise_tents"
     },
     {
       "id": "raise_tents",
       "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_prop",
-          "id": "obj_tent_poles",
-          "model": "tent_pole_group_6",
-          "location": "loc_kings_camp_kampilya"
-        },
-        {
-          "do": "start_timer",
-          "timer": "tents",
-          "seconds": 240
-        },
-        {
-          "do": "start_timer",
-          "timer": "tents_fast",
-          "seconds": 150
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_camp_talk"
-        }
-      ],
+      "on_enter": [ { "do": "spawn_prop", "id": "obj_tent_poles", "model": "tent_pole_group_6", "location": "loc_kings_camp_kampilya" }, { "do": "start_timer", "timer": "tents_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_camp_talk" } ],
       "objectives": [
         {
           "id": "poles",
@@ -352,29 +266,10 @@
           },
           "target": "obj_tent_poles",
           "count": 6,
-          "location": "loc_kings_camp_kampilya",
-          "time_limit_s": 240
-        }
-      ],
-      "fail": [
-        {
-          "id": "tents_late",
-          "when": {
-            "type": "timer_expired",
-            "timer": "tents"
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.tents_late",
-            "en": "Night fell and the king of Kosala had no tent.",
-            "hi": "रात हो गई और कोसल-नरेश के लिए तंबू नहीं था।"
-          }
+          "location": "loc_kings_camp_kampilya"
         }
       ],
       "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "tents"
-        },
         {
           "do": "stop_timer",
           "timer": "tents_fast"
@@ -450,34 +345,6 @@
         }
       ],
       "complete_when": "any",
-      "fail": [
-        {
-          "id": "blade_drawn",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.blade_drawn_at_well",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.blade_drawn",
-            "en": "You drew iron at a well, in a guest-king's camp. Panchala's guards take you away.",
-            "hi": "तुमने अतिथि-राजा के शिविर में, कुएँ पर, शस्त्र निकाला। पांचाल के रक्षक तुम्हें ले गए।"
-          }
-        },
-        {
-          "id": "groom_killed",
-          "when": {
-            "type": "flag",
-            "flag": "ch05.groom_killed",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch05_the_kings_camp.f.groom_killed",
-            "en": "A groom is dead over a bucket of water.",
-            "hi": "पानी की एक बाल्टी के लिए एक साईस मर गया।"
-          }
-        }
-      ],
       "next": "the_terms"
     },
     {
@@ -578,24 +445,6 @@
         "en": "You struck the men you serve.",
         "hi": "तुमने उन्हीं पर हाथ उठाया जिनकी सेवा करते हो।"
       }
-    },
-    {
-      "id": "wanted",
-      "when": {
-        "type": "kings_men_at_least",
-        "value": 2
-      },
-      "reason": {
-        "key": "m.ch05_the_kings_camp.f.wanted",
-        "en": "Drupada's watchmen are after you. Kosala will not keep a hunted man.",
-        "hi": "द्रुपद के पहरेदार तुम्हारे पीछे हैं। कोसल किसी भगोड़े को नहीं रखेगा।"
-      },
-      "warn_first": {
-        "key": "m.ch05_the_kings_camp.w.wanted",
-        "en": "Lose the watchmen quickly.",
-        "hi": "पहरेदारों से जल्दी पीछा छुड़ाओ।"
-      },
-      "warn_seconds": 30
     },
     {
       "id": "left_kampilya",
@@ -892,6 +741,13 @@
             }
           ],
           "then": "c_terms_kosala"
+        },
+        {
+          "id": "lots",
+          "text": { "key": "d.ch05_the_kings_camp.c_terms.choice.lots", "en": "Draw lots for the hours, all of you, and the Kuru horses drink last. I will hold the bowl myself.", "hi": "सब लोग पहर के लिए पर्ची डालो, और कुरु के घोड़े सबसे बाद पिएँगे। कटोरा मैं ख़ुद पकड़ूँगा।" },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "panchala", "amount": 1 }, { "do": "set_flag", "flag": "ch05.well_shared", "value": true }, { "do": "set_flag", "flag": "ch05.well_lots", "value": true } ],
+          "then": "c_terms_shared"
         }
       ]
     },

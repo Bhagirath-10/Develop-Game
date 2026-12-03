@@ -499,7 +499,8 @@
           }
         ]
       }
-    }
+    },
+    { "id": "no_blood", "text": { "key": "m.side_re_deserter.medal.no_blood", "en": "Settle it without striking the boy.", "hi": "लड़के पर हाथ उठाए बिना मामला सुलझाओ।" }, "check": { "type": "not", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_x_young_deserter" } ] } }
   ],
   "rewards": {
     "xp": 60

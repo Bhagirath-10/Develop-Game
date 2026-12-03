@@ -497,18 +497,6 @@
             "en": "Pandava soldiers saw a Kaurava patti in the reeds.",
             "hi": "पांडव सैनिकों ने सरकंडों में एक कौरव पत्ति देख ली।"
           }
-        },
-        {
-          "id": "fought",
-          "when": {
-            "type": "npc_hurt_by_player",
-            "npc": "npc_bhima"
-          },
-          "reason": {
-            "key": "m.ch16_the_search_at_the_lake_k.f.fought",
-            "en": "You attacked Bhima. That is not your part in this story.",
-            "hi": "तुमने भीम पर आक्रमण किया। इस कथा में यह तुम्हारा भाग नहीं।"
-          }
         }
       ],
       "on_exit": [
@@ -674,19 +662,6 @@
         "key": "m.ch16_the_search_at_the_lake_k.f.hurt_lords",
         "en": "You raised a hand against those you should not.",
         "hi": "तुमने उन पर हाथ उठाया जिन पर नहीं उठाना चाहिए।"
-      }
-    },
-    {
-      "id": "bad_war",
-      "when": {
-        "type": "counter_at_least",
-        "counter": "fair_war_broken",
-        "value": 3
-      },
-      "reason": {
-        "key": "m.ch16_the_search_at_the_lake_k.f.bad_war",
-        "en": "You broke the rules of war again and again.",
-        "hi": "तुमने बार-बार युद्ध के नियम तोड़े।"
       }
     },
     {
@@ -1026,6 +1001,15 @@
               "do": "add_counter",
               "counter": "fair_war_broken",
               "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch16_the_search_at_the_lake_k.prayaschitta.c_hunters.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
             }
           ]
         }
