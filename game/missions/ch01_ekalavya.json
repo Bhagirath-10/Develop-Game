@@ -1,0 +1,486 @@
+{
+  "schema_version": "1.0",
+  "id": "ch01_ekalavya",
+  "kind": "story",
+  "title": { "key": "m.ch01_ekalavya.title", "en": "The Dog and the Archer", "hi": "कुत्ता और धनुर्धर" },
+  "summary": {
+    "key": "m.ch01_ekalavya.summary",
+    "en": "Walk behind the princes on the hunt with the nets and the dog. When the dog runs into the deep forest, track it, and find a Nishada youth who shoots better than any prince. Then watch what the teacher asks of him.",
+    "hi": "शिकार पर जाल और कुत्ता लेकर राजकुमारों के पीछे चलो। जब कुत्ता घने वन में भाग जाए, उसके पैरों के निशान खोजो, और एक निषाद युवक को पाओ जो किसी भी राजकुमार से अच्छा धनुर्धर है। फिर देखो कि गुरु उससे क्या माँगते हैं।"
+  },
+  "chapter": 1,
+  "kingdom": "kuru",
+  "tags": ["hunt", "tracking", "ekalavya", "hastinapura", "forest"],
+
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_armoury",
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          { "type": "flag", "flag": "ch01_school_of_arms.done", "equals": true },
+          { "type": "mission_passed", "mission": "ch01_school_of_arms" }
+        ]
+      }
+    ],
+    "hours": { "from": 5, "to": 10 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter",
+    "loadout": ["item_hunt_nets", "item_dog_leash"],
+    "keep_loadout_after": false
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "dog", "npc": "npc_dog_hunting", "model": "dog_hunting", "location": "loc_school_kennels" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.intro", "en": "Listen to the armoury master.", "hi": "शस्त्रागार के स्वामी की बात सुनो।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
+      ],
+      "next": "lead_dog"
+    },
+    {
+      "id": "lead_dog",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "set_npc_task", "id": "dog", "task": "follow_player" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_deer_meadow" },
+        { "do": "show_hint", "text": { "key": "hint.ch01e.leash", "en": "Keep the rope short. A hunting dog pulls hardest when it smells deer.", "hi": "रस्सी छोटी रखो। शिकारी कुत्ता हिरण की गंध पाकर सबसे ज़ोर से खींचता है।" } },
+        { "do": "play_dialogue", "conversation": "c_road" }
+      ],
+      "objectives": [
+        {
+          "id": "follow_princes", "type": "follow",
+          "hud": { "key": "m.ch01e.o.follow", "en": "Follow the princes' chariots to the deer meadow. Keep the dog with you.", "hi": "राजकुमारों के रथों के पीछे हिरणों के मैदान तक चलो। कुत्ते को साथ रखो।" },
+          "target": "npc_arjuna", "location": "loc_deer_meadow", "radius_m": 20
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_leash",
+          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_dog_leash" } ] },
+          "reason": { "key": "m.ch01e.f.leash", "en": "You let go of the dog on the road.", "hi": "रास्ते में तुमने कुत्ते की रस्सी छोड़ दी।" }
+        },
+        {
+          "id": "fell_behind",
+          "when": { "type": "distance_greater", "npc": "npc_arjuna", "meters": 250 },
+          "reason": { "key": "m.ch01e.f.behind", "en": "The princes rode on without their nets.", "hi": "राजकुमार अपने जालों के बिना आगे निकल गए।" },
+          "warn_first": { "key": "m.ch01e.w.behind", "en": "Catch up with the chariots.", "hi": "रथों तक पहुँचो।" },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "set_nets"
+    },
+    {
+      "id": "set_nets",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "herd", "npc": "npc_chital", "model": "chital", "location": "loc_deer_meadow" },
+        { "do": "spawn_prop", "id": "obj_net_posts", "model": "net_post_group_3", "location": "loc_deer_meadow_netline" },
+        { "do": "set_npc_task", "id": "arjuna", "task": "idle" }
+      ],
+      "objectives": [
+        {
+          "id": "hang_nets", "type": "deliver",
+          "hud": { "key": "m.ch01e.o.nets", "en": "Hang the nets between the three posts at the edge of the meadow.", "hi": "मैदान के किनारे तीनों खूँटों के बीच जाल बाँधो।" },
+          "target": "item_hunt_nets", "location": "loc_deer_meadow_netline", "radius_m": 3
+        },
+        {
+          "id": "track_herd", "type": "minigame", "optional": true,
+          "hud": { "key": "m.ch01e.o.herd", "en": "Optional: read the tracks and tell the princes where the herd lies.", "hi": "वैकल्पिक: पैरों के निशान पढ़ो और राजकुमारों को बताओ कि झुंड कहाँ है।" },
+          "target": "npc_chital", "minigame": "tracking", "params": { "difficulty": 1 }
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_hunt_nets" } ],
+      "next": "dog_runs"
+    },
+    {
+      "id": "dog_runs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "take_item", "item": "item_dog_leash" },
+        { "do": "set_npc_task", "id": "dog", "task": "flee" },
+        { "do": "start_timer", "timer": "dog_lost", "seconds": 180 },
+        { "do": "start_timer", "timer": "dog_fast", "seconds": 90 },
+        { "do": "show_hint", "text": { "key": "hint.ch01e.track", "en": "The dog has slipped the rope. Follow its paw prints and broken grass. Listen for barking.", "hi": "कुत्ता रस्सी छुड़ाकर भाग गया। उसके पंजों के निशान और टूटी घास देखो। भौंकने की आवाज़ सुनो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "track_dog", "type": "minigame",
+          "hud": { "key": "m.ch01e.o.track_dog", "en": "Track the runaway dog into the forest.", "hi": "भागे हुए कुत्ते को वन में खोजो।" },
+          "target": "npc_dog_hunting", "location": "loc_ekalavya_ground", "minigame": "tracking", "time_limit_s": 180,
+          "params": { "difficulty": 2, "trail_start": "loc_deer_meadow", "bark_cues": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dog_gone",
+          "when": { "type": "timer_expired", "timer": "dog_lost" },
+          "reason": { "key": "m.ch01e.f.dog", "en": "The dog is lost in the forest. The princes go home without it.", "hi": "कुत्ता वन में खो गया। राजकुमार उसके बिना लौट गए।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "dog_lost" }, { "do": "stop_timer", "timer": "dog_fast" } ],
+      "next": "seven_arrows"
+    },
+    {
+      "id": "seven_arrows",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "forest", "location": "loc_ekalavya_ground" },
+        { "do": "spawn_prop", "id": "obj_clay_teacher", "model": "clay_figure_drona", "location": "loc_ekalavya_ground" },
+        { "do": "play_cutscene", "conversation": "c_seven_arrows" }
+      ],
+      "objectives": [
+        { "id": "watch_arrows", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.arrows", "en": "Find the dog.", "hi": "कुत्ते को खोजो।" }, "params": { "conversation": "c_seven_arrows" }, "show_blip": false }
+      ],
+      "on_exit": [ { "do": "give_item", "item": "item_dog_leash" }, { "do": "set_npc_task", "id": "dog", "task": "follow_player" } ],
+      "next": "bring_princes"
+    },
+    {
+      "id": "bring_princes",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "arjuna", "task": "follow_player" },
+        { "do": "show_hint", "text": { "key": "hint.ch01e.lead", "en": "Lead the dog back to the princes, then show them the way to the clearing.", "hi": "कुत्ते को राजकुमारों के पास ले जाओ, फिर उन्हें उस खुली जगह का रास्ता दिखाओ।" } }
+      ],
+      "objectives": [
+        {
+          "id": "return_dog", "type": "go_to",
+          "hud": { "key": "m.ch01e.o.return", "en": "Bring the dog back to the princes at the meadow.", "hi": "कुत्ते को मैदान पर राजकुमारों के पास वापस लाओ।" },
+          "location": "loc_deer_meadow", "radius_m": 15
+        },
+        {
+          "id": "lead_princes", "type": "escort",
+          "hud": { "key": "m.ch01e.o.lead", "en": "Lead the princes to the archer's clearing.", "hi": "राजकुमारों को धनुर्धर की जगह तक ले चलो।" },
+          "target": "npc_arjuna", "location": "loc_ekalavya_ground", "radius_m": 10
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_meet" } ],
+      "next": "teacher_comes"
+    },
+    {
+      "id": "teacher_comes",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_school_range" },
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "play_cutscene", "conversation": "c_arjuna_drona" },
+        { "do": "give_item", "item": "item_drona_kamandalu" },
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_ekalavya_ground" }
+      ],
+      "objectives": [
+        {
+          "id": "walk_before", "type": "follow",
+          "hud": { "key": "m.ch01e.o.teacher", "en": "Carry the teacher's water pot and show him the way to the clearing.", "hi": "गुरु का कमंडल उठाओ और उन्हें उस जगह का रास्ता दिखाओ।" },
+          "target": "npc_drona", "location": "loc_ekalavya_ground", "radius_m": 10
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_teacher",
+          "when": { "type": "distance_greater", "npc": "npc_drona", "meters": 60 },
+          "reason": { "key": "m.ch01e.f.teacher", "en": "You left the teacher alone on the forest path.", "hi": "तुमने गुरु को वन के रास्ते में अकेला छोड़ दिया।" },
+          "warn_first": { "key": "m.ch01e.w.teacher", "en": "Stay near the teacher.", "hi": "गुरु के पास रहो।" },
+          "warn_seconds": 10
+        },
+        {
+          "id": "dropped_pot",
+          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_drona_kamandalu" } ] },
+          "reason": { "key": "m.ch01e.f.pot", "en": "You dropped the teacher's water pot.", "hi": "तुमने गुरु का कमंडल गिरा दिया।" }
+        }
+      ],
+      "next": "the_fee"
+    },
+    {
+      "id": "the_fee",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_fee" } ],
+      "objectives": [
+        { "id": "watch_fee", "type": "watch_cutscene", "hud": { "key": "m.ch01e.o.fee", "en": "Stand back and keep silent.", "hi": "पीछे खड़े रहो और चुप रहो।" }, "params": { "conversation": "c_the_fee", "camera": "on_player_face", "hide_act": true }, "show_blip": false }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" }, { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_school_of_arms" } ],
+      "next": "after_choice"
+    },
+    {
+      "id": "after_choice",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_after" } ],
+      "objectives": [
+        { "id": "decide", "type": "choose", "hud": { "key": "m.ch01e.o.decide", "en": "The teacher is leaving. Stay, or go?", "hi": "गुरु जा रहे हैं। रुकोगे या जाओगे?" }, "params": { "conversation": "c_after" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch01_ekalavya.helped", "equals": true }, "goto": "bind_wound" },
+        { "goto": "walk_back" }
+      ]
+    },
+    {
+      "id": "bind_wound",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_neem_trees", "model": "neem_tree_group", "location": "loc_ekalavya_ground" },
+        { "do": "show_hint", "text": { "key": "hint.ch01e.neem", "en": "Neem leaves keep a wound clean. Pick them from the young trees at the edge of the clearing.", "hi": "नीम की पत्तियाँ घाव को साफ़ रखती हैं। खुली जगह के किनारे के छोटे पेड़ों से तोड़ो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "pick_neem", "type": "collect",
+          "hud": { "key": "m.ch01e.o.neem", "en": "Pick neem leaves (3).", "hi": "नीम की पत्तियाँ तोड़ो (3)।" },
+          "target": "item_neem_leaves", "count": 3
+        },
+        {
+          "id": "give_neem", "type": "deliver",
+          "hud": { "key": "m.ch01e.o.bind", "en": "Bind Ekalavya's hand.", "hi": "एकलव्य का हाथ बाँधो।" },
+          "target": "item_neem_leaves", "location": "loc_ekalavya_ground", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_bind" } ],
+      "next": "walk_back"
+    },
+    {
+      "id": "walk_back",
+      "on_enter": [ { "do": "set_time", "hour": 19 } ],
+      "objectives": [
+        {
+          "id": "kennels", "type": "go_to",
+          "hud": { "key": "m.ch01e.o.kennels", "en": "Take the dog back to the kennels.", "hi": "कुत्ते को कुत्ताघर वापस ले जाओ।" },
+          "location": "loc_school_kennels", "radius_m": 4
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_dog_leash" }, { "do": "set_npc_task", "id": "dog", "task": "sleep" } ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [ { "do": "set_blip", "id": "npc_o_armoury_master" } ],
+      "objectives": [
+        {
+          "id": "talk_master", "type": "talk_to",
+          "hud": { "key": "m.ch01e.o.report", "en": "Report to the armoury master.", "hi": "शस्त्रागार के स्वामी को सूचना दो।" },
+          "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_ekalavya" },
+          { "type": "npc_hurt_by_player", "npc": "npc_dog_hunting" }
+        ]
+      },
+      "reason": { "key": "m.ch01e.f.hurt", "en": "You raised your hand on the hunt. You are sent away from the school.", "hi": "तुमने शिकार में हाथ उठाया। तुम्हें विद्यालय से निकाल दिया गया।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.1", "en": "The princes ride to the forest today. The teacher says a hunt teaches more than straw.", "hi": "आज राजकुमार वन जा रहे हैं। गुरुजी कहते हैं कि शिकार भूसे के पुतलों से ज़्यादा सिखाता है।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.2", "en": "You walk behind them with the nets and the dog. Not beside them. Behind.", "hi": "तुम जाल और कुत्ता लेकर उनके पीछे चलोगे। साथ नहीं। पीछे।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.intro.3", "en": "Which dog, master?", "hi": "कौन-सा कुत्ता, स्वामी?" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01e.intro.4", "en": "Bhairava. The one that bit the cook.", "hi": "भैरव। वही जिसने रसोइए को काटा था।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01e.intro.5", "en": "He bit the cook because the cook stole his meat. Feed him, keep the rope short, and he will love you more than his own mother.", "hi": "उसने रसोइए को इसलिए काटा क्योंकि रसोइया उसका मांस चुराता था। उसे खिलाओ, रस्सी छोटी रखो, तो वह तुम्हें अपनी माँ से ज़्यादा चाहेगा।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.intro.6", "en": "Lose the princes' dog in the forest and do not come back. Go and live with the Nishadas.", "hi": "अगर राजकुमारों का कुत्ता वन में खोया, तो लौटकर मत आना। जाकर निषादों के साथ रहना।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.intro.7", "en": "I will not lose him.", "hi": "नहीं खोऊँगा।" } }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch01e.road.1", "en": "Boy! Is that dog fed? If he is hungry he will eat the deer before we do.", "hi": "ऐ लड़के! कुत्ते को खिलाया है? भूखा हुआ तो हिरण हमसे पहले खा जाएगा।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.road.2", "en": "He is fed, prince.", "hi": "खिलाया है, राजकुमार।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch01e.road.3", "en": "Then he is luckier than me. I have eaten only twice since dawn.", "hi": "तब वह मुझसे भाग्यशाली है। मैंने भोर से अब तक बस दो बार खाया है।" } },
+        { "speaker": "npc_duryodhana", "mood": "amused", "text": { "key": "d.ch01e.road.4", "en": "Only twice. The cooks of Hastinapura pray for the day you go to the forest for good.", "hi": "बस दो बार! हस्तिनापुर के रसोइए उस दिन की प्रार्थना करते हैं जब तुम सदा के लिए वन चले जाओ।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01e.road.5", "en": "Enough, both of you. A deer hears a quarrel further than a footstep.", "hi": "बस करो, दोनों। हिरण पैरों की आहट से ज़्यादा दूर तक झगड़ा सुन लेता है।" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01e.road.6", "en": "Keep the dog close at the meadow, boy. When the herd breaks, we send him.", "hi": "मैदान पर कुत्ते को पास रखना, लड़के। जब झुंड भागेगा, तब उसे छोड़ेंगे।" } }
+      ]
+    },
+    {
+      "id": "c_seven_arrows",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch01e.seven.1", "en": "Bhairava! Bhairava, come back!", "hi": "भैरव! भैरव, लौट आओ!" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.2", "en": "Do not shout. You will frighten him more.", "hi": "चिल्लाओ मत। वह और डर जाएगा।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.3", "en": "His mouth... there are arrows in his mouth!", "hi": "इसके मुँह में... इसके मुँह में बाण हैं!" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.4", "en": "Seven. They hold his jaws shut; they do not cut him. He barked at my practice. Now he is quiet, and he is whole.", "hi": "सात। वे उसके जबड़े बंद रखते हैं, उसे काटते नहीं। वह मेरे अभ्यास पर भौंक रहा था। अब वह चुप है, और उसे कोई चोट नहीं।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.seven.5", "en": "Seven arrows, before he could close his mouth? Who taught you to shoot like that?", "hi": "सात बाण, उसके मुँह बंद करने से पहले? तुम्हें ऐसे बाण चलाना किसने सिखाया?" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.6", "en": "My teacher. There he stands.", "hi": "मेरे गुरु ने। वे वहाँ खड़े हैं।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch01e.seven.7", "en": "That is clay. That is... the face of Drona?", "hi": "वह तो मिट्टी है। वह... वह तो द्रोणाचार्य का चेहरा है?" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.8", "en": "He would not teach a Nishada. So I asked the clay, every morning. I am Ekalavya, son of Hiranyadhanus.", "hi": "उन्होंने निषाद को शिक्षा नहीं दी। सो मैंने हर सुबह इस मिट्टी से पूछा। मैं एकलव्य हूँ, हिरण्यधनु का पुत्र।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.seven.9", "en": "Take the dog home. Draw the arrows out gently, the way they went in.", "hi": "कुत्ते को घर ले जाओ। बाण धीरे से निकालना, जैसे वे अंदर गए थे।" } }
+      ]
+    },
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_arjuna", "mood": "neutral", "text": { "key": "d.ch01e.meet.1", "en": "Who shot these arrows? I know no archer in Hastinapura with a hand so quick.", "hi": "ये बाण किसने चलाए? हस्तिनापुर में मैं इतने तेज़ हाथ वाला कोई धनुर्धर नहीं जानता।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.meet.2", "en": "I did, prince. I am a pupil of Drona.", "hi": "मैंने, राजकुमार। मैं द्रोण का शिष्य हूँ।" } },
+        { "speaker": "npc_arjuna", "mood": "sad", "text": { "key": "d.ch01e.meet.3", "en": "A pupil of Drona.", "hi": "द्रोण का शिष्य।" } },
+        { "speaker": "npc_duryodhana", "mood": "amused", "text": { "key": "d.ch01e.meet.4", "en": "Drona teaches kings' sons at the school, and you say he teaches you in a forest?", "hi": "द्रोण विद्यालय में राजपुत्रों को सिखाते हैं, और तुम कहते हो कि वे तुम्हें वन में सिखाते हैं?" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.meet.5", "en": "He teaches me in my heart. The clay is only for my eyes.", "hi": "वे मुझे मन में सिखाते हैं। मिट्टी तो बस आँखों के लिए है।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01e.meet.6", "en": "Then we honour your skill, Ekalavya. Come, brothers. The day is gone.", "hi": "तब हम तुम्हारी कला का सम्मान करते हैं, एकलव्य। चलो, भाइयो। दिन ढल गया।" } }
+      ]
+    },
+    {
+      "id": "c_arjuna_drona",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_arjuna", "mood": "sad", "text": { "key": "d.ch01e.ad.1", "en": "Teacher, you told me once that no pupil of yours would ever stand above me.", "hi": "गुरुदेव, आपने एक बार मुझसे कहा था कि आपका कोई शिष्य मुझसे आगे नहीं होगा।" } },
+        { "speaker": "npc_arjuna", "mood": "sad", "text": { "key": "d.ch01e.ad.2", "en": "Today I saw a Nishada who shoots better than I do. And he calls himself your pupil.", "hi": "आज मैंने एक निषाद को देखा जो मुझसे अच्छा बाण चलाता है। और वह स्वयं को आपका शिष्य कहता है।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.ad.3", "en": "Boy. You found him. Take my water pot and walk in front.", "hi": "लड़के। तुमने उसे खोजा था। मेरा कमंडल उठाओ और आगे चलो।" } }
+      ]
+    },
+    {
+      "id": "c_the_fee",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "proud", "text": { "key": "d.ch01e.fee.1", "en": "Teacher. You have come to my forest. I am your pupil, Ekalavya. Command me.", "hi": "गुरुदेव। आप मेरे वन में आए हैं। मैं आपका शिष्य एकलव्य हूँ। आज्ञा दीजिए।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.2", "en": "If you are my pupil, then you owe your teacher his fee.", "hi": "यदि तुम मेरे शिष्य हो, तो तुम पर गुरु-दक्षिणा का ऋण है।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.fee.3", "en": "Ask, teacher. There is nothing I would not give.", "hi": "माँगिए, गुरुदेव। ऐसा कुछ नहीं जो मैं न दूँ।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.4", "en": "Give me the thumb of your right hand.", "hi": "मुझे अपने दाहिने हाथ का अँगूठा दो।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01e.fee.5", "en": "His thumb. Without it he cannot draw a bow.", "hi": "उसका अँगूठा। उसके बिना वह धनुष कैसे खींचेगा।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.fee.6", "en": "It is yours, teacher.", "hi": "यह आपका है, गुरुदेव।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01e.fee.7", "en": "It is done. Come, Arjuna.", "hi": "हो गया। चलो, अर्जुन।" } },
+        { "speaker": "npc_ekalavya", "mood": "sad", "text": { "key": "d.ch01e.fee.8", "en": "Do not look at me like that, boy of the armoury. I gave it freely. A gift taken back is no gift.", "hi": "मुझे ऐसे मत देखो, शस्त्रागार के लड़के। मैंने अपनी इच्छा से दिया। जो दान लौटा लिया जाए, वह दान नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.after.1", "en": "Go. Your teacher is leaving, and the forest is dark early.", "hi": "जाओ। तुम्हारे गुरु जा रहे हैं, और वन में अँधेरा जल्दी होता है।" } }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": { "key": "d.ch01e.after.stay", "en": "Let me bind your hand first. My mother uses neem leaves.", "hi": "पहले मुझे तुम्हारा हाथ बाँधने दो। मेरी माँ नीम की पत्तियाँ लगाती है।" },
+          "effects": [
+            { "do": "add_dharma", "amount": 5 },
+            { "do": "add_standing", "org": "forest", "amount": 1 },
+            { "do": "set_flag", "flag": "ch01_ekalavya.helped", "value": true }
+          ]
+        },
+        {
+          "id": "go",
+          "text": { "key": "d.ch01e.after.go", "en": "Follow the teacher in silence.", "hi": "चुपचाप गुरु के पीछे चल दो।" },
+          "effects": [ { "do": "set_flag", "flag": "ch01_ekalavya.helped", "value": false } ]
+        }
+      ]
+    },
+    {
+      "id": "c_bind",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.bind.1", "en": "You are kind. And you will be beaten for being late.", "hi": "तुम दयालु हो। और देर से लौटने पर तुम्हें मार पड़ेगी।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01e.bind.2", "en": "Then I will be beaten.", "hi": "तो पड़ने दो।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch01e.bind.3", "en": "Remember the Nishadas, boy of the armoury. One day you may need a friend in the forest.", "hi": "निषादों को याद रखना, शस्त्रागार के लड़के। किसी दिन तुम्हें वन में मित्र की ज़रूरत पड़ सकती है।" } }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01e.rep.1", "en": "You are late. The teacher came back at lamp-lighting.", "hi": "तुम देर से आए। गुरुजी दीया जलने के समय लौट आए थे।" } },
+        { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch01e.rep.2", "en": "Master, in the forest the teacher asked a Nishada for...", "hi": "स्वामी, वन में गुरुजी ने एक निषाद से माँगा..." } },
+        { "speaker": "npc_o_armoury_master", "mood": "calm", "text": { "key": "d.ch01e.rep.3", "en": "Do not tell me. I can see it on your face. Some things a servant carries and never sets down.", "hi": "मुझे मत बताओ। तुम्हारे चेहरे पर दिख रहा है। कुछ बोझ सेवक उठाता है और कभी नीचे नहीं रखता।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01e.rep.4", "en": "Eat. Sleep. Tomorrow there is iron coming up the river, and I need your back.", "hi": "खाना खाओ। सो जाओ। कल नदी से लोहा आ रहा है, और मुझे तुम्हारी पीठ चाहिए।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "fast_tracker",
+      "text": { "key": "m.ch01e.medal.fast", "en": "Find the runaway dog in under 90 seconds.", "hi": "भागे हुए कुत्ते को 90 क्षण में खोजो।" },
+      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "dog_fast" } ] }
+    },
+    {
+      "id": "read_the_herd",
+      "text": { "key": "m.ch01e.medal.herd", "en": "Read the tracks of the deer herd for the princes.", "hi": "राजकुमारों के लिए हिरणों के झुंड के निशान पढ़ो।" },
+      "check": { "type": "objective_done", "objective": "track_herd" }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 1,
+    "xp": 150,
+    "skill_xp": { "mriga": 50, "bala": 15, "vak": 5 },
+    "standing": { "city": 1 },
+    "unlocks": ["activity:hunting", "area:kuru_hunting_forest"],
+    "flags": { "ch01_ekalavya.done": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "stayed_with_ekalavya",
+      "when": { "type": "flag", "flag": "ch01_ekalavya.helped", "equals": true },
+      "rewards": { "skill_xp": { "mriga": 10 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch01_ekalavya.done", "value": true },
+        { "do": "set_flag", "flag": "npc.ekalavya.remembers_sainik", "value": true }
+      ]
+    },
+    {
+      "id": "followed_the_teacher",
+      "actions": [ { "do": "set_flag", "flag": "ch01_ekalavya.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_clay_teacher"] },
+
+  "sources": [
+    { "kind": "fact", "note": "Ekalavya, son of Hiranyadhanus king of the Nishadas, is refused by Drona because of his birth. He makes a clay image of Drona and teaches himself. The princes go hunting; an attendant follows with a dog; the dog barks at Ekalavya, who fills its mouth with seven arrows; the dog returns to the princes. Ekalavya says he is Drona's pupil. Arjuna reminds Drona of his promise; Drona goes to Ekalavya with Arjuna and asks for his right thumb as the teacher's fee, and Ekalavya gives it. Adi Parva (Ganguli section 132; 123 in some editions). Dialogue is our paraphrase, not a quote." },
+    { "kind": "guess", "note": "The text says the dog came back with its mouth full of arrows; that it was not wounded is our reading, so that no animal is shown suffering." },
+    { "kind": "design", "note": "The player is the attendant with the dog. The dog's name, the nets, the tracking, the walk with Drona's water pot, the choice to stay and bind Ekalavya's hand, Shanku and Kshema are our invention. The cutting itself is never shown: the camera stays on the Sainik's face (doc 03, Part 8, rule 6: the injustice of birth is shown as injustice)." },
+    { "kind": "design", "note": "Requires the school mission. ch01_school_of_arms sets 'ch01.school_of_arms' and not 'ch01_school_of_arms.done', so the check also accepts mission_passed." }
+  ]
+}

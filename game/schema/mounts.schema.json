@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/mounts.schema.json",
+  "title": "RATHAYUGA mounts and vehicles",
+  "description": "Every kind of mount and vehicle (horse, pack animal, chariot, cart, boat, elephant) with game stats. See docs/design/09-mounts-and-vehicles.md. Speeds are game km/h on the compressed map (doc 04 B12); health is in points where a hero on foot has 100; prices are in nishka (doc 02 B8).",
+  "type": "object",
+  "required": ["schema_version", "about", "units", "kinds"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "units": { "type": "object", "description": "Words that explain each unit. Free text, read by people only." },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/kind" }
+    }
+  },
+  "$defs": {
+    "tag": { "enum": ["EPIC", "ARCH", "GUESS", "DESIGN"] },
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "id": {
+      "description": "mount_ for animals you ride, veh_ for things that are driven, rowed or towed.",
+      "type": "string",
+      "pattern": "^(mount|veh)_[a-z0-9_]{2,40}$"
+    },
+    "hero": { "enum": ["p_sainik", "p_bhanu", "p_vasanti"] },
+    "speed": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "road": { "type": "number", "exclusiveMinimum": 0, "maximum": 80 },
+        "offroad": { "type": "number", "exclusiveMinimum": 0, "maximum": 80 },
+        "still_water": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 }
+      }
+    },
+    "handling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turn_radius_m", "swim"],
+      "properties": {
+        "turn_radius_m": {
+          "description": "[at walking pace, at top speed] in metres",
+          "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2
+        },
+        "jump_m": { "type": "number", "minimum": 0, "maximum": 2 },
+        "ford_depth_m": { "description": "deepest water it can cross without swimming or stopping", "type": "number", "minimum": 0, "maximum": 5 },
+        "tip_lateral_g": { "description": "sideways pull (in g) at which a wheeled vehicle tips over", "type": "number", "minimum": 0.1, "maximum": 1.0 },
+        "mass_kg": { "description": "mass of the vehicle body without animals and people", "type": "number", "minimum": 0 },
+        "track_m": { "description": "distance between the two wheels", "type": "number", "minimum": 0.5, "maximum": 3 },
+        "wheel_d_m": { "description": "wheel diameter", "type": "number", "minimum": 0.3, "maximum": 2 },
+        "draft_m": { "description": "boats: depth under water", "type": "number", "minimum": 0, "maximum": 3 },
+        "capsize_current_ms": { "description": "boats: river current (m/s) above which the boat can capsize when side-on", "type": "number", "minimum": 0, "maximum": 10 },
+        "swim": { "type": "boolean" }
+      }
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "basis", "speed_kmh", "accel_s", "stamina_s", "health", "seats", "cargo_kg",
+                   "handling", "price_nishka", "ownable", "chapter", "buy_chapter", "requires", "sold_at", "found_in", "heroes", "gear", "notes", "sources"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["horse", "pack", "chariot", "cart", "boat", "elephant"] },
+        "name": { "type": "string", "minLength": 2 },
+        "basis": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tag" } },
+        "animal": { "description": "id of the animal in game/characters/roster.json (animals list) for ridden kinds", "type": "string" },
+        "draft": {
+          "description": "the animals that pull a chariot or cart",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["animal", "count", "team_default"],
+          "properties": {
+            "animal": { "type": "string" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "team_default": { "description": "mount kind used as the default team for the stats here, or null", "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+          }
+        },
+        "speed_kmh": { "$ref": "#/$defs/speed" },
+        "accel_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 },
+        "stamina_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
+        "health": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "parts": {
+          "description": "health of breakable parts of a wheeled vehicle",
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "wheel": { "type": "integer", "minimum": 1 },
+            "axle": { "type": "integer", "minimum": 1 },
+            "pole": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "courage": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "seats": { "type": "integer", "minimum": 1, "maximum": 40 },
+        "crew": { "type": "array", "items": { "enum": ["driver", "warrior", "attendant", "passenger", "guard", "paddler", "steersman", "rower", "poler", "mahout"] } },
+        "cargo_kg": { "type": "number", "minimum": 0 },
+        "carries": { "description": "boats: which kinds fit on board", "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "handling": { "$ref": "#/$defs/handling" },
+        "price_nishka": { "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }] },
+        "ownable": { "type": "boolean" },
+        "chapter": { "description": "first chapter the player can use or ride it", "$ref": "#/$defs/chapter" },
+        "buy_chapter": { "description": "first chapter it can be bought; null = never", "anyOf": [{ "$ref": "#/$defs/chapter" }, { "type": "null" }] },
+        "requires": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "grade": { "enum": ["ardharathi", "rathi", "atirathi", "maharathi"] },
+            "skill": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 },
+                       "propertyNames": { "enum": ["dhanus", "gada", "khadga", "shakti", "malla", "ratha", "ashva", "bala", "gudha", "vak", "mriga", "aksha"] } }
+          }
+        },
+        "sold_at": { "description": "settlement or POI ids of game/world/regions.json", "type": "array", "items": { "type": "string" } },
+        "found_in": { "description": "region ids of game/world/regions.json where the kind is seen in the world", "type": "array", "items": { "type": "string" } },
+        "heroes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/hero" } },
+        "gear": { "description": "tack and fittings; never stirrups, built saddles, horseshoes or horse collars (doc 09 B6)", "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+$" } },
+        "notes": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "enum": ["horse", "pack", "elephant"] } } }, "then": { "required": ["animal", "courage"] } },
+        { "if": { "properties": { "kind": { "enum": ["chariot", "cart"] } } }, "then": { "required": ["draft", "parts", "crew"] } },
+        { "if": { "properties": { "kind": { "const": "boat" } } }, "then": { "required": ["crew"], "properties": { "speed_kmh": { "required": ["still_water"] } } },
+          "else": { "properties": { "speed_kmh": { "required": ["road", "offroad"] } } } },
+        { "if": { "properties": { "ownable": { "const": false } } }, "then": { "properties": { "price_nishka": { "type": "null" }, "buy_chapter": { "type": "null" } } } }
+      ]
+    }
+  }
+}

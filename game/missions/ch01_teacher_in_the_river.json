@@ -1,0 +1,409 @@
+{
+  "schema_version": "1.0",
+  "id": "ch01_teacher_in_the_river",
+  "kind": "story",
+  "title": { "key": "m.ch01_teacher_in_the_river.title", "en": "The Teacher in the River", "hi": "नदी में गुरु" },
+  "summary": {
+    "key": "m.ch01_teacher_in_the_river.summary",
+    "en": "Carry the teacher's bathing things to the Ganga before dawn. When a crocodile seizes Drona in the water, the princes stand frozen and only Arjuna shoots. In the panic, pull a bather out of the current and swim after the teacher's water pot.",
+    "hi": "भोर से पहले गुरु के स्नान का सामान गंगा तक पहुँचाओ। जब पानी में एक मगरमच्छ द्रोण को पकड़ लेता है, राजकुमार जड़ खड़े रह जाते हैं और केवल अर्जुन बाण चलाता है। भगदड़ में एक स्नान करने वाले को धारा से निकालो और गुरु के कमंडल के पीछे तैरो।"
+  },
+  "chapter": 1,
+  "kingdom": "kuru",
+  "tags": ["river", "swim", "rescue", "drona", "arjuna", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_armoury",
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch01_iron_for_the_smith.done", "equals": true } ],
+    "hours": { "from": 3, "to": 5 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 4.5 },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "kripi", "npc": "npc_kripi", "model": "village_woman", "location": "loc_school_kitchen" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.intro", "en": "Listen to Kripi.", "hi": "कृपी की बात सुनो।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
+      ],
+      "on_exit": [ { "do": "give_item", "item": "item_bathing_things" }, { "do": "give_item", "item": "item_drona_kamandalu" } ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_hastina_steps" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_school_of_arms" },
+        { "do": "set_npc_task", "id": "ashvatthama", "task": "walk_to", "location": "loc_hastina_steps" },
+        { "do": "start_timer", "timer": "dawn", "seconds": 120 },
+        { "do": "play_dialogue", "conversation": "c_walk" }
+      ],
+      "objectives": [
+        {
+          "id": "bring_things", "type": "deliver",
+          "hud": { "key": "m.ch01r.o.carry", "en": "Bring the teacher's bathing things to the river steps before the sun rises.", "hi": "सूरज उगने से पहले गुरु के स्नान का सामान घाट तक पहुँचाओ।" },
+          "target": "item_bathing_things", "location": "loc_hastina_steps", "radius_m": 5, "time_limit_s": 120
+        }
+      ],
+      "fail": [
+        {
+          "id": "late",
+          "when": { "type": "timer_expired", "timer": "dawn" },
+          "reason": { "key": "m.ch01r.f.late", "en": "The sun rose before the teacher had his cloth and water pot.", "hi": "गुरु को वस्त्र और कमंडल मिलने से पहले ही सूरज उग आया।" }
+        },
+        {
+          "id": "dropped",
+          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_drona_kamandalu" } ] },
+          "reason": { "key": "m.ch01r.f.dropped", "en": "You dropped the teacher's water pot on the road.", "hi": "तुमने रास्ते में गुरु का कमंडल गिरा दिया।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "dawn" }, { "do": "take_item", "item": "item_bathing_things" } ],
+      "next": "wait_bath"
+    },
+    {
+      "id": "wait_bath",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "bathers", "npc": "npc_a_bather", "model": "townsman", "location": "loc_hastina_steps" },
+        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "show_hint", "text": { "key": "hint.ch01r.wait", "en": "Stand on the steps with the cloth. Keep your eyes down while the teacher bathes and says the morning prayers.", "hi": "वस्त्र लेकर सीढ़ियों पर खड़े रहो। जब तक गुरु स्नान करके प्रातः की प्रार्थना करें, नज़रें नीची रखो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "hold_cloth", "type": "wait",
+          "hud": { "key": "m.ch01r.o.wait", "en": "Wait on the steps.", "hi": "सीढ़ियों पर प्रतीक्षा करो।" },
+          "location": "loc_hastina_steps", "radius_m": 6, "time_limit_s": 25
+        }
+      ],
+      "fail": [
+        {
+          "id": "wandered",
+          "when": { "type": "distance_greater", "location": "loc_hastina_steps", "meters": 30 },
+          "reason": { "key": "m.ch01r.f.wander", "en": "You left the teacher's things on the steps.", "hi": "तुम गुरु का सामान सीढ़ियों पर छोड़कर चले गए।" },
+          "warn_first": { "key": "m.ch01r.w.wander", "en": "Go back to the steps.", "hi": "सीढ़ियों पर लौटो।" },
+          "warn_seconds": 8
+        }
+      ],
+      "next": "the_crocodile"
+    },
+    {
+      "id": "the_crocodile",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "mugger", "npc": "npc_mugger", "model": "mugger", "location": "loc_hastina_steps" },
+        { "do": "play_cutscene", "conversation": "c_crocodile" }
+      ],
+      "objectives": [
+        { "id": "watch_croc", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.croc", "en": "The teacher is in the water.", "hi": "गुरु पानी में हैं।" }, "params": { "conversation": "c_crocodile" }, "show_blip": false }
+      ],
+      "on_exit": [ { "do": "despawn", "id": "mugger" }, { "do": "take_item", "item": "item_drona_kamandalu" } ],
+      "next": "panic"
+    },
+    {
+      "id": "panic",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "swept", "npc": "npc_a_bather", "model": "townsman", "location": "loc_hastina_current" },
+        { "do": "set_npc_task", "id": "bathers", "task": "flee" },
+        { "do": "start_timer", "timer": "drowning", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_panic" },
+        { "do": "show_hint", "text": { "key": "hint.ch01r.swim", "en": "Swim with the current, not against it. Your strength drains fast in the river.", "hi": "धारा के साथ तैरो, उसके ख़िलाफ़ नहीं। नदी में ताक़त जल्दी ख़त्म होती है।" } }
+      ],
+      "objectives": [
+        {
+          "id": "save_bather", "type": "escort",
+          "hud": { "key": "m.ch01r.o.save", "en": "A bather was knocked into the current. Pull him back to the steps.", "hi": "एक नहाने वाला धक्का खाकर धारा में चला गया। उसे खींचकर सीढ़ियों तक लाओ।" },
+          "target": "npc_a_bather", "location": "loc_hastina_steps", "radius_m": 4, "time_limit_s": 60
+        }
+      ],
+      "fail": [
+        {
+          "id": "bather_drowned",
+          "when": { "type": "any", "of": [ { "type": "timer_expired", "timer": "drowning" }, { "type": "npc_dead", "npc": "npc_a_bather" } ] },
+          "reason": { "key": "m.ch01r.f.drowned", "en": "The river took him.", "hi": "नदी उसे बहा ले गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "drowning" } ],
+      "next": "chase_pot"
+    },
+    {
+      "id": "chase_pot",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_floating_pot", "model": "kamandalu_floating", "location": "loc_hastina_current" },
+        { "do": "start_timer", "timer": "pot_gone", "seconds": 90 },
+        { "do": "start_timer", "timer": "pot_fast", "seconds": 45 },
+        { "do": "play_dialogue", "conversation": "c_pot" }
+      ],
+      "objectives": [
+        {
+          "id": "get_pot", "type": "collect",
+          "hud": { "key": "m.ch01r.o.pot", "en": "The teacher's water pot is floating downstream. Get it before it reaches the ferry.", "hi": "गुरु का कमंडल धारा में बह रहा है। घाट की नाव तक पहुँचने से पहले उसे पकड़ो।" },
+          "target": "item_drona_kamandalu", "count": 1, "location": "loc_hastina_ferry", "time_limit_s": 90
+        }
+      ],
+      "fail": [
+        {
+          "id": "pot_lost",
+          "when": { "type": "timer_expired", "timer": "pot_gone" },
+          "reason": { "key": "m.ch01r.f.pot", "en": "The river took the teacher's water pot.", "hi": "नदी गुरु का कमंडल बहा ले गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "pot_gone" }, { "do": "stop_timer", "timer": "pot_fast" } ],
+      "next": "the_gift"
+    },
+    {
+      "id": "the_gift",
+      "on_enter": [ { "do": "set_time", "hour": 6.5 }, { "do": "play_cutscene", "conversation": "c_gift" } ],
+      "objectives": [
+        { "id": "watch_gift", "type": "watch_cutscene", "hud": { "key": "m.ch01r.o.gift", "en": "Bring the pot to the steps.", "hi": "कमंडल सीढ़ियों पर लाओ।" }, "params": { "conversation": "c_gift" }, "show_blip": false }
+      ],
+      "next": "rumour"
+    },
+    {
+      "id": "rumour",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_kaurava_retainer", "model": "guard", "location": "loc_hastina_steps" },
+        { "do": "play_dialogue", "conversation": "c_rumour" }
+      ],
+      "objectives": [
+        { "id": "answer", "type": "choose", "hud": { "key": "m.ch01r.o.rumour", "en": "A retainer of Duryodhana stops you on the steps.", "hi": "दुर्योधन का एक सेवक तुम्हें सीढ़ियों पर रोकता है।" }, "params": { "conversation": "c_rumour" } }
+      ],
+      "next": "return_pot"
+    },
+    {
+      "id": "return_pot",
+      "on_enter": [ { "do": "set_blip", "id": "npc_kripi" } ],
+      "objectives": [
+        {
+          "id": "pot_to_kripi", "type": "deliver",
+          "hud": { "key": "m.ch01r.o.kripi", "en": "Take the water pot back to Kripi at the school kitchen.", "hi": "कमंडल विद्यालय की रसोई में कृपी को लौटाओ।" },
+          "target": "item_drona_kamandalu", "location": "loc_school_kitchen", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_drona_kamandalu" }, { "do": "play_dialogue", "conversation": "c_kripi" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_school",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_kripi" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_ashvatthama" }
+        ]
+      },
+      "reason": { "key": "m.f.hurt_teacher", "en": "You raised your hand against the school. The guards throw you out.", "hi": "तुमने विद्यालय के लोगों पर हाथ उठाया। पहरेदारों ने तुम्हें बाहर निकाल दिया।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01r.intro.1", "en": "Up. The teacher's own servant has a fever, and the teacher bathes before the sun, fever or no fever.", "hi": "उठो। गुरुजी के अपने सेवक को बुख़ार है, और गुरुजी सूरज से पहले नहाते हैं, बुख़ार हो या न हो।" } },
+        { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.intro.2", "en": "Here. The fresh cloth, the darbha grass, and his water pot. Carry the pot with both hands.", "hi": "यह लो। धुला वस्त्र, दर्भ घास, और उनका कमंडल। कमंडल दोनों हाथों से पकड़ना।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01r.intro.3", "en": "Yes, mother.", "hi": "जी, माँ।" } },
+        { "speaker": "npc_kripi", "mood": "amused", "text": { "key": "d.ch01r.intro.4", "en": "Mother. Everyone in this school calls me mother, and nobody brings back my pots.", "hi": "माँ। इस विद्यालय में सब मुझे माँ कहते हैं, और कोई मेरे बर्तन लौटाकर नहीं लाता।" } },
+        { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.intro.5", "en": "He had that pot when we were poor and had nothing else. Bring it back to me.", "hi": "जब हम ग़रीब थे और हमारे पास कुछ नहीं था, तब भी यह कमंडल उनके पास था। इसे मुझे वापस लाना।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch01r.intro.6", "en": "Run. Walk only when you reach the steps. The river does not like noise.", "hi": "दौड़ो। सीढ़ियों पर पहुँचकर ही धीरे चलना। नदी को शोर पसंद नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch01r.walk.1", "en": "Ashvatthama, your father loves cold water more than he loves his pupils.", "hi": "अश्वत्थामा, तुम्हारे पिता को अपने शिष्यों से ज़्यादा ठंडा पानी प्यारा है।" } },
+        { "speaker": "npc_ashvatthama", "mood": "amused", "text": { "key": "d.ch01r.walk.2", "en": "He loves one pupil more than the water. You know which.", "hi": "उन्हें पानी से भी ज़्यादा एक शिष्य प्यारा है। तुम जानते हो कौन।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch01r.walk.3", "en": "Then let Arjuna bathe first and warm it for the rest of us.", "hi": "तो अर्जुन को पहले नहाने दो, ताकि हम सबके लिए पानी गर्म कर दे।" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.walk.4", "en": "Walk faster, brother. The teacher is already in the river.", "hi": "तेज़ चलो, भैया। गुरुजी तो नदी में उतर चुके हैं।" } }
+      ]
+    },
+    {
+      "id": "c_crocodile",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "urgent", "text": { "key": "d.ch01r.croc.1", "en": "A crocodile has my leg! Kill it and free me!", "hi": "मगरमच्छ ने मेरी टाँग पकड़ ली है! इसे मारो और मुझे छुड़ाओ!" } },
+        { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.croc.2", "en": "The teacher! The river has the teacher!", "hi": "गुरुजी! नदी ने गुरुजी को पकड़ लिया!" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01r.croc.3", "en": "Princes! Your bows!", "hi": "राजकुमारो! अपने धनुष!" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.croc.4", "en": "Stand still, teacher.", "hi": "स्थिर रहिए, गुरुदेव।" } },
+        { "speaker": "npc_ashvatthama", "mood": "afraid", "text": { "key": "d.ch01r.croc.5", "en": "Five arrows. Before the rest of us could even string a bow.", "hi": "पाँच बाण। हममें से बाक़ी लोग धनुष पर डोरी चढ़ा भी नहीं पाए थे।" } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01r.croc.6", "en": "The beast is gone. I am whole. My pot, where is my pot?", "hi": "वह जीव चला गया। मैं ठीक हूँ। मेरा कमंडल, मेरा कमंडल कहाँ है?" } }
+      ]
+    },
+    {
+      "id": "c_panic",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_a_bather", "mood": "afraid", "text": { "key": "d.ch01r.panic.1", "en": "Help! The current, I cannot stand!", "hi": "बचाओ! धारा, मैं खड़ा नहीं हो पा रहा!" } },
+        { "speaker": "npc_bhima", "mood": "urgent", "text": { "key": "d.ch01r.panic.2", "en": "Boy, the man in the water! Go, I will hold the steps!", "hi": "लड़के, पानी में वह आदमी! जाओ, मैं सीढ़ियाँ सँभालता हूँ!" } }
+      ]
+    },
+    {
+      "id": "c_pot",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_ashvatthama", "mood": "urgent", "text": { "key": "d.ch01r.pot.1", "en": "My father's water pot! It is going with the river!", "hi": "पिताजी का कमंडल! वह नदी के साथ बहा जा रहा है!" } }
+      ]
+    },
+    {
+      "id": "c_gift",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01r.gift.1", "en": "Arjuna. The others stood like posts. You did not wait to be told twice.", "hi": "अर्जुन। बाक़ी सब खंभों की तरह खड़े रहे। तुमने दोबारा कहे जाने की प्रतीक्षा नहीं की।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01r.gift.2", "en": "For this I give you a weapon called Brahmashira, and with it a rule: never loose it at a man. Only at a foe who is more than a man.", "hi": "इसके लिए मैं तुम्हें ब्रह्मशिर नाम का अस्त्र देता हूँ, और साथ में एक नियम: इसे कभी मनुष्य पर मत चलाना। केवल उस शत्रु पर जो मनुष्य से बढ़कर हो।" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01r.gift.3", "en": "I will keep the rule, teacher.", "hi": "मैं नियम निभाऊँगा, गुरुदेव।" } },
+        { "speaker": "npc_drona", "mood": "neutral", "text": { "key": "d.ch01r.gift.4", "en": "And you, boy. You went into the river after an old man's pot while princes stood on the steps.", "hi": "और तुम, लड़के। राजकुमार सीढ़ियों पर खड़े रहे और तुम एक बूढ़े के कमंडल के पीछे नदी में कूद गए।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch01r.gift.5", "en": "Mother Kripi told me to bring it back, teacher.", "hi": "कृपी माँ ने कहा था इसे वापस लाना, गुरुदेव।" } },
+        { "speaker": "npc_drona", "mood": "amused", "text": { "key": "d.ch01r.gift.6", "en": "Then you are more afraid of her than of the crocodile. That is wisdom. Take it to her.", "hi": "तो तुम्हें मगरमच्छ से ज़्यादा उनसे डर लगता है। यही समझदारी है। ले जाओ उनके पास।" } }
+      ]
+    },
+    {
+      "id": "c_rumour",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01r.rum.1", "en": "You were in the water. My prince would like the market to hear it was the sons of Dhritarashtra who pulled the teacher out. Two nishka for a good story.", "hi": "तुम पानी में थे। मेरे राजकुमार चाहते हैं कि बाज़ार यह सुने कि गुरु को धृतराष्ट्र के पुत्रों ने बाहर निकाला। अच्छी कहानी के दो निष्क।" } }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": { "key": "d.ch01r.rum.truth", "en": "Arjuna shot. Everyone on the steps saw it. I will say only what I saw.", "hi": "बाण अर्जुन ने चलाया। सीढ़ियों पर सबने देखा। मैं वही कहूँगा जो मैंने देखा।" },
+          "effects": [
+            { "do": "add_dharma", "amount": 3 },
+            { "do": "set_flag", "flag": "ch01_river.told_truth", "value": true }
+          ],
+          "then": "c_rumour_truth"
+        },
+        {
+          "id": "lie",
+          "text": { "key": "d.ch01r.rum.lie", "en": "Two nishka buys a very good story.", "hi": "दो निष्क में बहुत अच्छी कहानी बनती है।" },
+          "effects": [
+            { "do": "add_nishka", "amount": 2 },
+            { "do": "add_dharma", "amount": -8 },
+            { "do": "add_standing", "org": "kuru", "amount": 1 },
+            { "do": "add_standing", "org": "pandava", "amount": -1 },
+            { "do": "set_flag", "flag": "ch01_river.spread_lie", "value": true }
+          ],
+          "then": "c_rumour_lie"
+        }
+      ]
+    },
+    {
+      "id": "c_rumour_truth",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01r.rum.t1", "en": "Then keep your story, potter's boy. It will not feed you.", "hi": "तो अपनी कहानी अपने पास रखो, कुम्हार के लड़के। उससे पेट नहीं भरेगा।" } } ]
+    },
+    {
+      "id": "c_rumour_lie",
+      "kind": "scripted",
+      "lines": [ { "speaker": "npc_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01r.rum.l1", "en": "Tell it at the well and at the sura house. Loud. A story told three times becomes true.", "hi": "कुएँ पर सुनाना और सुरा-घर में भी। ज़ोर से। तीन बार सुनाई गई कहानी सच बन जाती है।" } } ]
+    },
+    {
+      "id": "c_kripi",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_kripi", "mood": "calm", "text": { "key": "d.ch01r.kripi.1", "en": "You are wet to the hair. Is he hurt?", "hi": "तुम सिर तक भीगे हो। उन्हें चोट तो नहीं लगी?" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01r.kripi.2", "en": "A scratch on the leg, mother. Arjuna shot the crocodile.", "hi": "टाँग पर बस खरोंच है, माँ। अर्जुन ने मगरमच्छ को बाण मारा।" } },
+        { "speaker": "npc_kripi", "mood": "amused", "text": { "key": "d.ch01r.kripi.3", "en": "Of course he did. Sit by the fire. Eat. You brought back my pot, and that is more than the princes ever do.", "hi": "उसने ही मारा होगा। आग के पास बैठो। खाओ। तुम मेरा कमंडल लौटा लाए, राजकुमार तो इतना भी नहीं करते।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "fast_swimmer",
+      "text": { "key": "m.ch01r.medal.pot", "en": "Catch the floating water pot within 45 seconds.", "hi": "बहते कमंडल को 45 क्षण में पकड़ो।" },
+      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "pot_fast" } ] }
+    },
+    {
+      "id": "steady_steps",
+      "text": { "key": "m.ch01r.medal.steps", "en": "Wait on the steps without wandering off.", "hi": "सीढ़ियों से हटे बिना प्रतीक्षा करो।" },
+      "check": { "type": "objective_done", "objective": "hold_cloth" }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 1,
+    "xp": 140,
+    "skill_xp": { "bala": 50, "vak": 10 },
+    "standing": { "city": 1 },
+    "unlocks": ["job:navika", "area:hastina_steps"],
+    "flags": { "ch01_teacher_in_the_river.done": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "told_truth",
+      "when": { "type": "flag", "flag": "ch01_river.told_truth", "equals": true },
+      "rewards": { "standing": { "pandava": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ]
+    },
+    {
+      "id": "sold_story",
+      "when": { "type": "flag", "flag": "ch01_river.spread_lie", "equals": true },
+      "actions": [
+        { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true },
+        { "do": "set_flag", "flag": "npc.kaurava_retainer.uses_sainik", "value": true }
+      ]
+    },
+    {
+      "id": "done",
+      "actions": [ { "do": "set_flag", "flag": "ch01_teacher_in_the_river.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "Drona goes to bathe in the Ganga; a crocodile seizes him by the thigh; though able to free himself he tells the pupils to kill it and rescue him. The others stand confused; Arjuna strikes it with five arrows. Pleased, Drona gives Arjuna the weapon Brahmashira and tells him never to use it against men. Adi Parva (Ganguli section 133/134, after the bird test and before the display of arms). Dialogue is our paraphrase." },
+    { "kind": "fact", "note": "Kripi is the wife of Drona and sister of Kripa; Drona was poor before he came to Hastinapura (Adi Parva)." },
+    { "kind": "guess", "note": "The crocodile is the Ganga mugger of the roster; the text says only 'a crocodile'. Its death is shown only as arrows and a stilled river, never in close-up." },
+    { "kind": "design", "note": "The servant with the bathing things, the bather swept into the current, the floating water pot, Kripi running the kitchen, the retainer's rumour and its choice are our invention." }
+  ]
+}

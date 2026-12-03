@@ -1,0 +1,1156 @@
+{
+  "schema_version": "1.0",
+  "id": "ch05_the_potters_guests",
+  "kind": "story",
+  "title": {
+    "key": "m.ch05_the_potters_guests.title",
+    "en": "The Potter's Guests",
+    "hi": "कुम्हार के अतिथि"
+  },
+  "summary": {
+    "key": "m.ch05_the_potters_guests.summary",
+    "en": "Kanaka of Gandhara is in Kampilya, asking about five brahmins and their mother. Go into the market as a garland seller, find where the potter's guests lodge before he does, and send him the wrong way.",
+    "hi": "गांधार का कनक कांपिल्य में है, पाँच ब्राह्मणों और उनकी माँ के बारे में पूछताछ कर रहा है। मालिन बनकर बाज़ार जाओ, उससे पहले पता लगाओ कि कुम्हार के अतिथि कहाँ ठहरे हैं, और उसे गलत राह भेज दो।"
+  },
+  "chapter": 5,
+  "kingdom": "kuru",
+  "tags": [
+    "svayamvara",
+    "stealth",
+    "disguise",
+    "kampilya",
+    "vasanti",
+    "gudhapurusha"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_kampilya_steps",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch05_the_kings_camp.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 15
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "message_received",
+    "npc": "npc_o_sumukha",
+    "location": "loc_kampilya_steps",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "townsman",
+    "loadout": [
+      "item_garland_basket",
+      "item_hidden_knife"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "minister",
+          "location": "loc_kampilya_steps"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.watch_orders",
+            "en": "Sit with Vidura's steward at the river steps.",
+            "hi": "घाट पर विदुर के कारिंदे के पास बैठो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "next": "market_ears"
+    },
+    {
+      "id": "market_ears",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_market_gossips",
+          "model": "gossip_group_market",
+          "location": "loc_kampilya_market"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "garland_seller",
+          "npc": "npc_a_garland_seller",
+          "model": "village_woman",
+          "location": "loc_kampilya_market"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "townswoman",
+          "npc": "npc_a_townswoman",
+          "model": "village_woman",
+          "location": "loc_kampilya_market"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_market"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch05_the_potters_guests.hint.market",
+            "en": "Stand near people who talk. Sell a garland, then ask. A full basket opens no mouths.",
+            "hi": "बात करते लोगों के पास खड़ी रहो। माला बेचो, फिर पूछो। भरी टोकरी किसी का मुँह नहीं खोलती।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.listen",
+            "en": "Sell garlands in the market and ask for news (3).",
+            "hi": "बाज़ार में मालाएँ बेचो और समाचार पूछो (3)।"
+          },
+          "target": "obj_market_gossips",
+          "count": 3,
+          "location": "loc_kampilya_market",
+          "radius_m": 40,
+          "params": {
+            "rumour_counter": "rumours",
+            "sell_counter": "garlands_sold"
+          }
+        }
+      ],
+      "next": "follow_bhima"
+    },
+    {
+      "id": "follow_bhima",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "brahmin_disguise",
+          "location": "loc_kampilya_market"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "walk_to",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_spot"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.follow",
+            "en": "Follow the big brahmin home through the potters' quarter. Do not let him see you.",
+            "hi": "बड़े ब्राह्मण के पीछे कुम्हारों के मोहल्ले से उसके घर तक जाओ। उसे दिखना मत।"
+          },
+          "target": "npc_bhima",
+          "location": "loc_potter_house",
+          "radius_m": 25,
+          "params": {
+            "unseen": true,
+            "detect_flag": "ch05.vasanti_seen",
+            "half_seen_flag": "ch05.vasanti_half_seen",
+            "keep_distance_m": [
+              10,
+              50
+            ]
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.vasanti_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_the_potters_guests.f.seen",
+            "en": "Bhima turned and looked at you. A garland seller who follows a brahmin home is no garland seller.",
+            "hi": "भीम ने मुड़कर तुम्हें देख लिया। जो मालिन किसी ब्राह्मण के पीछे घर तक जाए, वह मालिन नहीं।"
+          }
+        },
+        {
+          "id": "lost",
+          "when": {
+            "type": "distance_greater",
+            "npc": "npc_bhima",
+            "meters": 70
+          },
+          "reason": {
+            "key": "m.ch05_the_potters_guests.f.lost",
+            "en": "You lost him in the lanes.",
+            "hi": "तुमने उसे गलियों में खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch05_the_potters_guests.w.lost",
+            "en": "You are losing him.",
+            "hi": "वह तुमसे छूट रहा है।"
+          },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "at_the_wall"
+    },
+    {
+      "id": "at_the_wall",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_potter_yard_wall",
+          "model": "mud_wall_low",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "potter",
+          "npc": "npc_s_potter",
+          "model": "artisan",
+          "location": "loc_potter_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wall",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.wall",
+            "en": "Get close to the potter's yard wall without being seen.",
+            "hi": "बिना दिखे कुम्हार के आँगन की दीवार तक पहुँचो।"
+          },
+          "target": "obj_potter_yard_wall",
+          "location": "loc_potter_house",
+          "radius_m": 3,
+          "params": {
+            "watchers": [
+              "bhima",
+              "potter"
+            ],
+            "cover": [
+              "pot_stack",
+              "kiln",
+              "cart"
+            ],
+            "detect_meter_s": 1.5,
+            "detect_flag": "ch05.vasanti_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_wall",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.vasanti_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_the_potters_guests.f.seen_wall",
+            "en": "The potter saw a stranger at his wall and shouted.",
+            "hi": "कुम्हार ने अपनी दीवार पर किसी अजनबी को देखा और चिल्ला पड़ा।"
+          }
+        }
+      ],
+      "next": "watch_alms"
+    },
+    {
+      "id": "watch_alms",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "mourning",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_alms"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.watch",
+            "en": "Watch the yard.",
+            "hi": "आँगन को देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_alms"
+          }
+        }
+      ],
+      "next": "kanaka_asks"
+    },
+    {
+      "id": "kanaka_asks",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kanaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer_kanaka",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.answer_kanaka",
+            "en": "Kanaka stops you in the potters' lane.",
+            "hi": "कुम्हारों की गली में कनक तुम्हें रोकता है।"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch05.sold_to_kanaka",
+            "equals": true
+          },
+          "goto": "report"
+        },
+        {
+          "goto": "lose_kanaka"
+        }
+      ]
+    },
+    {
+      "id": "lose_kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "kanaka",
+          "task": "follow_player"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch05_the_potters_guests.hint.lose",
+            "en": "Hide among the garland sellers, or slip behind the dyers' wet cloth. Change your upper cloth to be harder to know.",
+            "hi": "मालिनों के बीच छिप जाओ, या रँगरेजों के गीले कपड़ों के पीछे से निकल जाओ। पहचान कम करने के लिए अपना उत्तरीय बदलो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "shake_him",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.shake_him",
+            "en": "Kanaka is following you. Lose him in the crowd before you go near the steward.",
+            "hi": "कनक तुम्हारा पीछा कर रहा है। कारिंदे के पास जाने से पहले भीड़ में उससे पीछा छुड़ाओ।"
+          },
+          "target": "npc_o_sumukha",
+          "location": "loc_kampilya_steps",
+          "radius_m": 6,
+          "params": {
+            "watchers": [
+              "kanaka"
+            ],
+            "hide_in": [
+              "garland_sellers",
+              "dyers_cloth",
+              "bathers"
+            ],
+            "detect_flag": "ch05.led_kanaka"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "led_kanaka",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.led_kanaka",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_the_potters_guests.f.led_kanaka",
+            "en": "You led Shakuni's watcher straight to Vidura's steward.",
+            "hi": "तुम शकुनि के जासूस को सीधे विदुर के कारिंदे तक ले आईं।"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "objectives": [
+        {
+          "id": "tell_steward",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch05_the_potters_guests.o.tell_steward",
+            "en": "Tell the steward what you saw.",
+            "hi": "कारिंदे को बताओ कि तुमने क्या देखा।"
+          },
+          "target": "npc_o_sumukha",
+          "location": "loc_kampilya_steps",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_report"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_guests",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch05_the_potters_guests.f.hurt_guests",
+        "en": "You raised your hand against the guests you were sent to protect.",
+        "hi": "तुमने उन्हीं अतिथियों पर हाथ उठाया जिनकी रक्षा के लिए भेजी गई थीं।"
+      }
+    },
+    {
+      "id": "knife_out",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.vasanti_drew_knife",
+        "equals": true
+      },
+      "reason": {
+        "key": "m.ch05_the_potters_guests.f.knife_out",
+        "en": "A garland seller with a knife in her hand. Every eye in the lane is on you now.",
+        "hi": "हाथ में चाकू लिए मालिन। अब गली की हर आँख तुम पर है।"
+      }
+    },
+    {
+      "id": "wanted",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 1
+      },
+      "reason": {
+        "key": "m.ch05_the_potters_guests.f.wanted",
+        "en": "The watch has noticed you. A secret watcher who is noticed is no use.",
+        "hi": "पहरे ने तुम्हें देख लिया। जो गुप्तचर पहचान ली जाए, वह किसी काम की नहीं।"
+      },
+      "warn_first": {
+        "key": "m.ch05_the_potters_guests.w.wanted",
+        "en": "Get out of the watchman's sight.",
+        "hi": "पहरेदार की नज़र से हट जाओ।"
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch05_the_potters_guests.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.1",
+            "en": "You came quickly. Good. Sit as if you are resting your feet; we are two strangers at the river steps.",
+            "hi": "तुम जल्दी आईं। अच्छा। ऐसे बैठो जैसे पैर सुस्ता रही हो; हम घाट पर दो अजनबी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.2",
+            "en": "Kanaka is here. He came with the Gandhara horses, and he asks every washerwoman the same question.",
+            "hi": "कनक यहाँ है। गांधार के घोड़ों के साथ आया है, और हर धोबिन से एक ही प्रश्न पूछता है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.3",
+            "en": "Five brahmins and a widow mother.",
+            "hi": "पाँच ब्राह्मण और एक विधवा माँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.4",
+            "en": "Five brahmins and a mother, lodging with a potter. My master wants to know where they are before Shakuni does. Do not speak to them. See them, and see who else is looking.",
+            "hi": "पाँच ब्राह्मण और एक माँ, किसी कुम्हार के यहाँ ठहरे हुए। मेरे स्वामी जानना चाहते हैं कि वे कहाँ हैं, शकुनि से पहले। उनसे बात मत करना। उन्हें देखो, और देखो कि और कौन देख रहा है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.5",
+            "en": "A garland seller can go anywhere. Everyone wants flowers before a wedding.",
+            "hi": "मालिन कहीं भी जा सकती है। विवाह से पहले सबको फूल चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_orders.6",
+            "en": "Then sell flowers. And if Kanaka asks you, you know nothing but jasmine.",
+            "hi": "तो फूल बेचो। और कनक पूछे, तो तुम चमेली के सिवा कुछ नहीं जानतीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_market",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_a_garland_seller",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.1",
+            "en": "The Panchala princess is dark as a rain cloud, and she smells of the blue lotus. My aunt's cousin dressed her hair.",
+            "hi": "पांचाल की राजकुमारी वर्षा के मेघ-सी साँवली है, और उससे नीले कमल की सुगंध आती है। मेरी मौसी की चचेरी बहन ने उसके केश सँवारे थे।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.2",
+            "en": "Never mind the princess. Have you seen the brahmins at the potter's? One of them eats like a whole village.",
+            "hi": "राजकुमारी को छोड़ो। कुम्हार के यहाँ के ब्राह्मण देखे? उनमें एक तो पूरे गाँव जितना खाता है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.3",
+            "en": "A brahmin with an appetite? Where does the potter live, sister? I have garlands for guests.",
+            "hi": "भूखा ब्राह्मण? कुम्हार कहाँ रहता है, बहन? मेरे पास अतिथियों के लिए मालाएँ हैं।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.4",
+            "en": "Ask the big one. He comes through the market at midday with his begging bowl, and the bowl is the size of a drum.",
+            "hi": "बड़े वाले से पूछ लो। दोपहर को भिक्षापात्र लिए बाज़ार से गुज़रता है, और पात्र ढोल जितना बड़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_a_garland_seller",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.5",
+            "en": "And a fair-skinned man from the north was asking the same thing this morning. He gave me a krishnala for nothing.",
+            "hi": "आज सुबह उत्तर का एक गोरा आदमी भी यही पूछ रहा था। मुझे मुफ़्त में एक कृष्णल दे गया।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_market.6",
+            "en": "A generous man.",
+            "hi": "उदार आदमी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spot",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_spot.1",
+            "en": "That walk. I saw it in the palace kitchens at Hastinapura, every time the cooks hid the sweets.",
+            "hi": "यह चाल। हस्तिनापुर की राजरसोई में देखी है, हर बार जब रसोइये मिठाइयाँ छिपाते थे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_spot.2",
+            "en": "Keep back. Behind the pots, behind the carts. He has the ears of a forest man now.",
+            "hi": "पीछे रहो। घड़ों के पीछे, गाड़ियों के पीछे। अब उसके कान वनवासी जैसे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_alms",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.1",
+            "en": "Mother! See what the city gave today.",
+            "hi": "माँ! देखो आज नगर ने क्या दिया।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.2",
+            "en": "Put it down, son. Half is for you, as always. The rest for your brothers, and for me.",
+            "hi": "रख दो, बेटा। आधा तुम्हारा, जैसा सदा होता है। बाकी तुम्हारे भाइयों और मेरे लिए।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.3",
+            "en": "Half for Bhima. And still he will look at my share.",
+            "hi": "आधा भीम का। फिर भी वह मेरे हिस्से की ओर देखेगा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.4",
+            "en": "Eat. Tomorrow is the sixteenth day. We go to the field and sit among the brahmins, and we watch.",
+            "hi": "खाओ। कल सोलहवाँ दिन है। हम मैदान में जाएँगे, ब्राह्मणों के बीच बैठेंगे, और देखेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.5",
+            "en": "Only watch?",
+            "hi": "केवल देखेंगे?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.6",
+            "en": "Watch first.",
+            "hi": "पहले देखेंगे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_alms.7",
+            "en": "All of them alive, and eating. My master will sleep tonight.",
+            "hi": "सब जीवित हैं, और खा रहे हैं। मेरे स्वामी आज रात सो सकेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.1",
+            "en": "Jasmine in the potters' lanes? A strange place to sell flowers, sister.",
+            "hi": "कुम्हारों की गली में चमेली? फूल बेचने की अजीब जगह है, बहन।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.2",
+            "en": "Potters' wives wear flowers too, sir. Their hands are grey with clay all day.",
+            "hi": "कुम्हारिनें भी फूल पहनती हैं, श्रीमान। उनके हाथ दिन भर मिट्टी से धूसर रहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.3",
+            "en": "I have seen you before. At Varanavata? At the palace in Hastinapura? No matter.",
+            "hi": "तुम्हें पहले देखा है। वारणावत में? हस्तिनापुर के महल में? कोई बात नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.4",
+            "en": "I look for five brahmins and their mother. A nishka for the house. Two, if you walk me to the door.",
+            "hi": "मैं पाँच ब्राह्मणों और उनकी माँ को खोज रहा हूँ। घर बताने का एक निष्क। दरवाज़े तक ले चलो तो दो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "mislead",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.choice.mislead",
+            "en": "The brahmins you want lodge at the dyers' end, past the east gate. Look for the red cloth.",
+            "hi": "जिन ब्राह्मणों को तुम खोजते हो, वे रँगरेजों के छोर पर ठहरे हैं, पूर्वी द्वार के पार। लाल कपड़ा देखना।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.misled_kanaka",
+              "value": true
+            }
+          ],
+          "then": "c_kanaka_misled"
+        },
+        {
+          "id": "only_jasmine",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.choice.only_jasmine",
+            "en": "Jasmine, sir. Two krishnala a string. I know nothing but jasmine.",
+            "hi": "चमेली, श्रीमान। दो कृष्णल की लड़ी। मैं चमेली के सिवा कुछ नहीं जानती।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.silent_to_kanaka",
+              "value": true
+            }
+          ],
+          "then": "c_kanaka_silent"
+        },
+        {
+          "id": "sell",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka.choice.sell",
+            "en": "Two nishka. The potter's house by the kiln, with the broken wheel at the gate.",
+            "hi": "दो निष्क। भट्ठे के पास कुम्हार का घर, जिसके द्वार पर टूटा चाक है।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": -15
+            },
+            {
+              "do": "add_standing",
+              "org": "gandhara",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.sold_to_kanaka",
+              "value": true
+            }
+          ],
+          "then": "c_kanaka_sold"
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_misled",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka_misled.1",
+            "en": "The dyers' end. I will remember your face, flower girl, in case the cloth is not red.",
+            "hi": "रँगरेजों का छोर। तुम्हारा चेहरा याद रखूँगा, मालिन, अगर कपड़ा लाल न निकला।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_silent",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka_silent.1",
+            "en": "Jasmine. Of course. Keep your krishnala; I will keep watching.",
+            "hi": "चमेली। बेशक। अपने कृष्णल रखो; मैं देखता रहूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_sold",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_kanaka_sold.1",
+            "en": "Shakuni pays those who are useful. Go home, flower girl. You are finished here.",
+            "hi": "शकुनि काम के लोगों को इनाम देते हैं। घर जाओ, मालिन। यहाँ तुम्हारा काम पूरा हुआ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.1",
+            "en": "Well?",
+            "hi": "तो?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.2",
+            "en": "The potter's house by the kiln. Five brothers and the mother. The big one carries the bowl, and the mother gives him half.",
+            "hi": "भट्ठे के पास वाला कुम्हार का घर। पाँच भाई और माँ। बड़ा वाला भिक्षापात्र लाता है, और माँ उसे आधा देती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.3",
+            "en": "Then it is them. Tomorrow they sit among the brahmins at the field.",
+            "hi": "तो वही हैं। कल वे मैदान में ब्राह्मणों के बीच बैठेंगे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.4",
+            "en": "And Kanaka?",
+            "hi": "और कनक?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.5",
+            "en": "Kanaka will be at the field too, with every eye in Gandhara. After tomorrow, I think, no one will need to look for them.",
+            "hi": "कनक भी मैदान में होगा, गांधार की हर आँख के साथ। कल के बाद, मुझे लगता है, किसी को उन्हें खोजना नहीं पड़ेगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_potters_guests.c_report.6",
+            "en": "Go back to your flowers. My master will hear it all tonight, by a mouth faster than mine.",
+            "hi": "अपने फूलों के पास लौट जाओ। मेरे स्वामी आज रात सब सुन लेंगे, मुझसे तेज़ किसी मुँह से।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch05_the_potters_guests.medal.ghost",
+        "en": "Follow Bhima home without him ever turning his head.",
+        "hi": "भीम के बिना सिर घुमाए उसके घर तक पीछा करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch05.vasanti_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "good_trade",
+      "text": {
+        "key": "m.ch05_the_potters_guests.medal.good_trade",
+        "en": "Sell ten garlands while you listen.",
+        "hi": "सुनते-सुनते दस मालाएँ बेचो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "garlands_sold",
+        "value": 10
+      }
+    },
+    {
+      "id": "only_jasmine",
+      "text": {
+        "key": "m.ch05_the_potters_guests.medal.only_jasmine",
+        "en": "Tell Kanaka nothing but jasmine.",
+        "hi": "कनक को चमेली के सिवा कुछ मत बताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch05.silent_to_kanaka",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 170,
+    "skill_xp": {
+      "gudha": 40,
+      "vak": 25
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch05_the_bow_contest"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "sold_the_door",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.sold_to_kanaka",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": -1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_the_potters_guests.done",
+          "value": true
+        },
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch05_the_potters_guests.msg.sold",
+            "en": "A runner from the steward: Vidura asks how Shakuni's man found the potter's door so quickly.",
+            "hi": "कारिंदे का एक धावक: विदुर पूछते हैं कि शकुनि का आदमी कुम्हार का द्वार इतनी जल्दी कैसे ढूँढ़ पाया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept_the_door",
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_the_potters_guests.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The sons of Pandu come to Kampilya dressed as brahmins with their mother and lodge in the house of a potter, living on alms (Adi Parva, Svayamvara sub-parva). Kunti gives half of the alms to Bhima and the other half to the rest (Adi Parva; told at Ekachakra and again with Draupadi). [CHECK] exact sections."
+    },
+    {
+      "kind": "fact",
+      "note": "Draupadi is dark (Krishnaa) and carries the scent of the blue lotus (Adi Parva, her birth from the fire). The market woman's words are our paraphrase."
+    },
+    {
+      "kind": "guess",
+      "note": "That the brothers walk through the market on their alms round and that a stranger could see the yard from the lane."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, Sumukha, Kanaka (Shakuni's watcher), the garland disguise, the market talk, the choices and all pay are our own invention. The epic does not say Shakuni searched for the brothers at Kampilya."
+    }
+  ]
+}

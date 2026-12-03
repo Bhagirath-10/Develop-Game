@@ -1,0 +1,860 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_words_in_a_strange_tongue",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_words_in_a_strange_tongue.title",
+    "en": "Words in a Strange Tongue",
+    "hi": "अनजानी भाषा के शब्द"
+  },
+  "summary": {
+    "key": "m.ch04_words_in_a_strange_tongue.summary",
+    "en": "Your first secret work for Vidura. When the sons of Pandu leave for Varanavata, Vidura will warn Yudhishthira in a tongue few understand. Find Shakuni's watcher Kanaka in the weeping crowd and keep him away until the words are spoken.",
+    "hi": "विदुर के लिए तुम्हारा पहला गुप्त काम। जब पांडु के पुत्र वारणावत के लिए निकलेंगे, विदुर युधिष्ठिर को ऐसी भाषा में चेतावनी देंगे जिसे कम लोग समझते हैं। रोती भीड़ में शकुनि के गुप्तचर कनक को ढूँढो और शब्द कहे जाने तक उसे दूर रखो।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "stealth",
+    "distraction",
+    "vasanti",
+    "vidura",
+    "crowd"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_purochanas_mule_car.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 8
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory",
+      "item_water_jar"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "briefing",
+  "stages": [
+    {
+      "id": "briefing",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "elder_queen",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sumukha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.watch_brief",
+            "en": "Listen to Vidura's steward.",
+            "hi": "विदुर के प्रबंधक की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sumukha"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch04.bhanu_told_vasanti",
+            "equals": true
+          },
+          "goto": "bhanu_word"
+        },
+        {
+          "goto": "to_gate"
+        }
+      ]
+    },
+    {
+      "id": "bhanu_word",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bhanu_word"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tell_sumukha",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.tell_sumukha",
+            "en": "Tell Sumukha what Bhanu saw.",
+            "hi": "सुमुख को बताओ कि भानु ने क्या देखा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bhanu_word"
+          }
+        }
+      ],
+      "next": "to_gate"
+    },
+    {
+      "id": "to_gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd_w",
+          "npc": "npc_a_townswoman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "disguise_garland_seller",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_hastinapura_west_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.reach_gate",
+            "en": "Go to the west gate, where the city follows the sons of Pandu.",
+            "hi": "पश्चिमी द्वार जाओ, जहाँ नगर पांडु के पुत्रों के पीछे चल रहा है।"
+          },
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 25
+        }
+      ],
+      "next": "find_kanaka"
+    },
+    {
+      "id": "find_kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "elder_queen",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "start_timer",
+          "timer": "vidura_talk",
+          "seconds": 75
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_words_in_a_strange_tongue.spot",
+            "en": "Kanaka wears a new face, but he always edges closer to whoever is speaking. Watch who moves against the crowd.",
+            "hi": "कनक नया चेहरा लगाता है, पर जो भी बोल रहा हो उसके पास सरकता है। देखो कौन भीड़ के उलट चल रहा है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "spot",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.spot",
+            "en": "Find Kanaka in the crowd and stop him.",
+            "hi": "भीड़ में कनक को ढूँढो और उसे रोको।"
+          },
+          "target": "npc_o_kanaka",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 3,
+          "show_blip": false
+        },
+        {
+          "id": "distract",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.distract",
+            "en": "Keep Kanaka busy.",
+            "hi": "कनक को उलझाए रखो।"
+          },
+          "params": {
+            "conversation": "c_distract"
+          }
+        },
+        {
+          "id": "hold",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.hold",
+            "en": "Keep him away until Vidura has finished speaking.",
+            "hi": "विदुर के बोल लेने तक उसे दूर रखो।"
+          },
+          "params": {
+            "until_timer": "vidura_talk"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "kanaka_heard",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.kanaka_heard",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_words_in_a_strange_tongue.f.kanaka_heard",
+            "en": "Kanaka got close enough to hear Vidura. Shakuni will know there was a warning."
+          }
+        },
+        {
+          "id": "made_scene",
+          "when": {
+            "type": "kings_men_at_least",
+            "value": 1
+          },
+          "reason": {
+            "key": "m.ch04_words_in_a_strange_tongue.f.made_scene",
+            "en": "The gate guards seize you for causing trouble."
+          }
+        }
+      ],
+      "next": "the_words"
+    },
+    {
+      "id": "the_words",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_mleccha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_words",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.watch_words",
+            "en": "From the crowd, watch Vidura speak.",
+            "hi": "भीड़ में से विदुर को बोलते देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_mleccha"
+          }
+        }
+      ],
+      "next": "join_train"
+    },
+    {
+      "id": "join_train",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_kunti_cart",
+          "model": "ox_cart_covered",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendant",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_attendant"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_cart",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch04_words_in_a_strange_tongue.o.follow_cart",
+            "en": "Walk with the queen's attendants beside Kunti's cart.",
+            "hi": "कुंती की गाड़ी के साथ रानी की सेविकाओं के संग चलो।"
+          },
+          "target": "obj_kunti_cart",
+          "location": "loc_great_banyan_kuru",
+          "radius_m": 20,
+          "params": {
+            "max_gap_m": 25
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_court",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_words_in_a_strange_tongue.f.hurt_court",
+        "en": "You struck one of the people you were sent to protect."
+      }
+    },
+    {
+      "id": "left",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_hastinapura_west_gate",
+        "meters": 600
+      },
+      "reason": {
+        "key": "m.ch04_words_in_a_strange_tongue.f.left",
+        "en": "You left the gate while the work was not done."
+      },
+      "warn_first": {
+        "key": "m.ch04_words_in_a_strange_tongue.w.left",
+        "en": "Go back to the gate."
+      },
+      "warn_seconds": 15
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_words_in_a_strange_tongue.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_sumukha",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.1",
+            "en": "Today the sons of Pandu leave for Varanavata. The whole city will walk with them to the gate, weeping.",
+            "hi": "आज पांडु के पुत्र वारणावत के लिए निकलेंगे। पूरा नगर रोते हुए उनके साथ द्वार तक जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.2",
+            "en": "At the gate my master will speak to Yudhishthira. A few words, in a tongue few men know.",
+            "hi": "द्वार पर मेरे स्वामी युधिष्ठिर से बात करेंगे। कुछ शब्द, ऐसी भाषा में जो कम लोग जानते हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.3",
+            "en": "And someone will try to hear them.",
+            "hi": "और कोई उन्हें सुनने की कोशिश करेगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.4",
+            "en": "Kanaka, Shakuni's man. He wears a new face every day, but he always stands too close.",
+            "hi": "कनक, शकुनि का आदमी। हर दिन नया चेहरा लगाता है, पर खड़ा हमेशा बहुत पास होता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.5",
+            "en": "Be the noise that covers the whisper. Then go with the queen's attendants to Varanavata. My master wants eyes inside that house.",
+            "hi": "उस फुसफुसाहट को ढकने वाला शोर बनो। फिर रानी की सेविकाओं के साथ वारणावत जाओ। मेरे स्वामी को उस घर के भीतर आँखें चाहिए।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.6",
+            "en": "Eyes, ears, and a comb. I will need my comb.",
+            "hi": "आँखें, कान, और एक कंघी। मुझे अपनी कंघी चाहिए होगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_sumukha.7",
+            "en": "Take the ivory one. A sairandhri with a cheap comb is a sairandhri nobody believes.",
+            "hi": "हाथीदाँत वाली ले जाओ। सस्ती कंघी वाली सैरंध्री पर कोई विश्वास नहीं करता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bhanu_word",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_bhanu_word.1",
+            "en": "Tell your master this too: a suta drove jars of ghee and lac to Varanavata for Purochana. The walls drink it.",
+            "hi": "अपने स्वामी को यह भी बताना: एक सूत पुरोचन के लिए घी और लाख के घड़े वारणावत ले गया। दीवारें उसे पी रही हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_bhanu_word.2",
+            "en": "Which suta?",
+            "hi": "कौन सा सूत?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_bhanu_word.3",
+            "en": "One who does not need to be named.",
+            "hi": "ऐसा जिसका नाम लेना ज़रूरी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_bhanu_word.4",
+            "en": "Then I will not ask again. My master guessed as much. Now he knows.",
+            "hi": "तो फिर नहीं पूछूँगा। मेरे स्वामी को यही अंदेशा था। अब वे जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_distract",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.1",
+            "en": "Garlands, sister? Fresh jasmine for the princes' road.",
+            "hi": "माला, बहन? राजकुमारों की राह के लिए ताज़ी चमेली।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.2",
+            "en": "Jasmine at this hour? You must have picked it in the dark.",
+            "hi": "इस समय चमेली? अँधेरे में तोड़ी होगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.3",
+            "en": "A seller rises early. And a sairandhri? What brings the queens' hairdresser to the gate?",
+            "hi": "बेचने वाला जल्दी उठता है। और एक सैरंध्री? रानियों की केश-सज्जा करने वाली को द्वार पर क्या लाया?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "braid",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.choice.braid",
+            "en": "The queen's hair needs flowers for the road. Sit, and help me choose them. Every one.",
+            "hi": "रानी के केशों में राह के लिए फूल चाहिए। बैठो, चुनने में मेरी मदद करो। एक-एक फूल।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 15
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.kanaka_held_talk",
+              "value": true
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "spill",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.choice.spill",
+            "en": "(Stumble, and empty your water jar over his basket.)",
+            "hi": "(ठोकर खाओ, और अपना पानी का घड़ा उसकी टोकरी पर उलट दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.kanaka_spilled",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.kanaka_suspicious",
+              "value": true
+            },
+            {
+              "do": "take_item",
+              "item": "item_water_jar"
+            }
+          ]
+        },
+        {
+          "id": "purse",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_distract.choice.purse",
+            "en": "(Cut the string of his purse and let his gold roll into the crowd.)",
+            "hi": "(उसकी थैली की डोरी काट दो और उसका सोना भीड़ में लुढ़कने दो।)"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "gudha",
+            "value": 20
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.kanaka_purse",
+              "value": true
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_mleccha",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.1",
+            "en": "He who knows of the weapon that is not made of iron, yet cuts the body, is not harmed by it.",
+            "hi": "जो उस शस्त्र को जानता है जो लोहे का नहीं, फिर भी शरीर को काटता है, उसे वह हानि नहीं पहुँचाता।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.2",
+            "en": "The fire that burns the dry forest does not reach the creature that lives in a hole in the earth.",
+            "hi": "जो आग सूखे वन को जलाती है, वह धरती के बिल में रहने वाले जीव तक नहीं पहुँचती।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.3",
+            "en": "The wanderer who knows the stars does not lose his way.",
+            "hi": "जो पथिक तारों को पहचानता है, वह राह नहीं भटकता।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.4",
+            "en": "I have understood.",
+            "hi": "मैं समझ गया।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.5",
+            "en": "What did Vidura say to you, my son? I did not understand a word.",
+            "hi": "विदुर ने तुमसे क्या कहा, पुत्र? मुझे एक शब्द समझ नहीं आया।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_mleccha.6",
+            "en": "That we must beware of fire, mother, and that the way out will be known to us.",
+            "hi": "कि हमें आग से सावधान रहना है, माँ, और यह कि बाहर निकलने का मार्ग हमें ज्ञात होगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_attendant",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_attendant.1",
+            "en": "New girl? You will learn. The queen wakes before the birds and likes her water warm, not hot.",
+            "hi": "नई हो? सीख जाओगी। रानी पक्षियों से पहले उठती हैं और पानी गुनगुना पसंद करती हैं, गर्म नहीं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_attendant.2",
+            "en": "Warm, not hot. And the house in Varanavata? Have you seen it?",
+            "hi": "गुनगुना, गर्म नहीं। और वारणावत का घर? तुमने देखा है?"
+          }
+        },
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_attendant.3",
+            "en": "They say it shines like a lamp. Purochana built it himself.",
+            "hi": "कहते हैं दीये की तरह चमकता है। पुरोचन ने खुद बनवाया है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_words_in_a_strange_tongue.c_attendant.4",
+            "en": "Like a lamp.",
+            "hi": "दीये की तरह।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_suspicion",
+      "text": {
+        "key": "m.ch04_words_in_a_strange_tongue.medal.clean",
+        "en": "Keep Kanaka away without making him suspicious."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.kanaka_suspicious",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "words_only",
+      "text": {
+        "key": "m.ch04_words_in_a_strange_tongue.medal.words",
+        "en": "Hold Kanaka with talk alone."
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch04.kanaka_held_talk",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 140,
+    "skill_xp": {
+      "gudha": 40,
+      "vak": 30
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "job:gudhapurusha",
+      "mission:ch04_escort_to_varanavata"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "suspicious",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.kanaka_suspicious",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_words_in_a_strange_tongue.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kanaka.watches_vasanti",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "rewards": {
+        "nishka": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_words_in_a_strange_tongue.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "When the Pandavas leave for Varanavata the citizens follow them grieving; Vidura warns Yudhishthira in a language of the Mlecchas with riddles (a weapon not of iron, fire that does not reach the dweller in a hole, finding the way by the stars); Yudhishthira says he has understood and later tells Kunti it was a warning about fire and a way of escape. Adi Parva, Jatugriha sub-parva (Ganguli). Words are our paraphrase. [CHECK] exact riddles."
+    },
+    {
+      "kind": "fact",
+      "note": "Vidura is the kshattri (chamberlain) of the Kurus; secret watchers (gudhapurusha) are an old court practice (docs/research/society.txt; Arthashastra is later [LATER])."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, Sumukha, Sharada, Kanaka and the distraction are our own invention. Vasanti is the third hero (doc 03, Part 2)."
+    }
+  ]
+}

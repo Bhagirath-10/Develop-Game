@@ -1,0 +1,3593 @@
+{
+ "schema_version": "1.0",
+ "about": "Weather, seasons and the game clock of RATHAYUGA. See docs/design/13-weather-time-audio.md. Chances are whole percents per season and add up to 100; temp_c is [coolest night, hottest afternoon] in Celsius on a normal day.",
+ "units": {
+  "temp_c": "degrees Celsius; [lowest at 05:00, highest at 14:30] on a normal day of that season",
+  "weather": "percent chance that a new weather pick lands on this kind, per region and season",
+  "hours": "[from, to] game hours when the kind can be active; from > to wraps past midnight; null = any time",
+  "visibility_m": "distance at which fog and particles hide the world fully (also the AI sight cap)",
+  "wind_ms": "wind speed range in metres a second",
+  "ai_sight / ai_hearing": "multipliers on the sight and hearing of NPCs (doc 08 C12); 1 = no change",
+  "people_outside": "multiplier on the number of people outdoors (population.json)",
+  "bowstring_wet_after_s": "real seconds out in this weather before a plant-fibre bowstring is wet (doc 10: draw speed -10%)",
+  "flood_gain_per_game_hour": "how much one game hour of this weather in a catchment region raises a river flood level (0..1)",
+  "current_ms": "river current [dry season, normal, full flood] in m/s, from doc 09 C9"
+ },
+ "time": {
+  "real_seconds_per_game_minute": 2,
+  "game_day_real_minutes": 48,
+  "muhurta_per_day": 30,
+  "real_minutes_per_muhurta": 1.6,
+  "days_per_ritu": 8,
+  "ritu_per_year": 6,
+  "days_per_year": 48,
+  "moon_cycle_days": 16,
+  "clock": "local sun time: 12:00 is noon everywhere on the map",
+  "twilight_game_min": 25,
+  "weather_change_game_hours": [
+   2,
+   6
+  ],
+  "weather_blend_game_min": 12,
+  "same_weather_again_percent": 35,
+  "forecast_game_hours": 6,
+  "temp_low_hour": 5,
+  "temp_high_hour": 14.5,
+  "wait_steps_game_hours": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "sleep_to": [
+   "dawn",
+   "noon",
+   "dusk"
+  ],
+  "time_skip_speed": 60
+ },
+ "seasons": [
+  {
+   "id": "vasanta",
+   "order": 0,
+   "name": {
+    "en": "Spring",
+    "hi": "वसंत"
+   },
+   "hindu_months": [
+    "chaitra",
+    "vaishakha"
+   ],
+   "months": "mid-March to mid-May",
+   "sunrise_min": 335,
+   "sunset_min": 1105,
+   "rivers": "normal",
+   "land": "barley and wheat harvest; flame-of-the-forest in flower; koel calls"
+  },
+  {
+   "id": "grishma",
+   "order": 1,
+   "name": {
+    "en": "Summer",
+    "hi": "ग्रीष्म"
+   },
+   "hindu_months": [
+    "jyeshtha",
+    "ashadha"
+   ],
+   "months": "mid-May to mid-July",
+   "sunrise_min": 305,
+   "sunset_min": 1135,
+   "rivers": "dry",
+   "land": "bare fields, wide sand banks, dry forests lose leaves; first rains at the end"
+  },
+  {
+   "id": "varsha",
+   "order": 2,
+   "name": {
+    "en": "Rains",
+    "hi": "वर्षा"
+   },
+   "hindu_months": [
+    "shravana",
+    "bhadrapada"
+   ],
+   "months": "mid-July to mid-September",
+   "sunrise_min": 330,
+   "sunset_min": 1110,
+   "rivers": "flood_possible",
+   "land": "green rice fields, frogs, mud roads, rivers rise"
+  },
+  {
+   "id": "sharad",
+   "order": 3,
+   "name": {
+    "en": "Autumn",
+    "hi": "शरद"
+   },
+   "hindu_months": [
+    "ashvina",
+    "kartika"
+   ],
+   "months": "mid-September to mid-November",
+   "sunrise_min": 375,
+   "sunset_min": 1065,
+   "rivers": "normal",
+   "land": "clear skies, rice harvest, campaign and festival season"
+  },
+  {
+   "id": "hemanta",
+   "order": 4,
+   "name": {
+    "en": "Early winter",
+    "hi": "हेमंत"
+   },
+   "hindu_months": [
+    "margashirsha",
+    "pausha"
+   ],
+   "months": "mid-November to mid-January",
+   "sunrise_min": 410,
+   "sunset_min": 1030,
+   "rivers": "normal",
+   "land": "barley sown, morning fog on the rivers, cold nights"
+  },
+  {
+   "id": "shishira",
+   "order": 5,
+   "name": {
+    "en": "Late winter",
+    "hi": "शिशिर"
+   },
+   "hindu_months": [
+    "magha",
+    "phalguna"
+   ],
+   "months": "mid-January to mid-March",
+   "sunrise_min": 385,
+   "sunset_min": 1055,
+   "rivers": "normal",
+   "land": "young barley, winter rain and hail, fog lifts"
+  }
+ ],
+ "weather_kinds": {
+  "clear": {
+   "name": "Clear sky",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 4000,
+   "wind_ms": [
+    0,
+    4
+   ],
+   "ai_sight": 1.0,
+   "ai_hearing": 1.0,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": 0,
+   "sun_light": 1.0,
+   "people_outside": 1.0,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_clear"
+  },
+  "hazy": {
+   "name": "Haze (dust or heat haze)",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 1800,
+   "wind_ms": [
+    1,
+    4
+   ],
+   "ai_sight": 0.9,
+   "ai_hearing": 1.0,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": 0,
+   "sun_light": 0.8,
+   "people_outside": 1.0,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_hazy"
+  },
+  "cloudy": {
+   "name": "Broken cloud",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 3500,
+   "wind_ms": [
+    2,
+    6
+   ],
+   "ai_sight": 1.0,
+   "ai_hearing": 1.0,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": -1,
+   "sun_light": 0.75,
+   "people_outside": 1.0,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_cloudy"
+  },
+  "overcast": {
+   "name": "Overcast",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 2500,
+   "wind_ms": [
+    2,
+    6
+   ],
+   "ai_sight": 0.9,
+   "ai_hearing": 1.0,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": -2,
+   "sun_light": 0.45,
+   "people_outside": 0.95,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_overcast"
+  },
+  "drizzle": {
+   "name": "Drizzle",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 1500,
+   "wind_ms": [
+    1,
+    5
+   ],
+   "ai_sight": 0.85,
+   "ai_hearing": 0.9,
+   "wetness_per_game_min": 0.005,
+   "temp_shift_c": -2,
+   "sun_light": 0.45,
+   "people_outside": 0.8,
+   "bowstring_wet_after_s": 300,
+   "flood_gain_per_game_hour": 0.005,
+   "sound_bank": "amb_wx_drizzle"
+  },
+  "rain": {
+   "name": "Rain",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 700,
+   "wind_ms": [
+    3,
+    8
+   ],
+   "ai_sight": 0.7,
+   "ai_hearing": 0.65,
+   "wetness_per_game_min": 0.02,
+   "temp_shift_c": -3,
+   "sun_light": 0.35,
+   "people_outside": 0.4,
+   "bowstring_wet_after_s": 120,
+   "flood_gain_per_game_hour": 0.02,
+   "sound_bank": "amb_wx_rain"
+  },
+  "downpour": {
+   "name": "Monsoon downpour",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 250,
+   "wind_ms": [
+    5,
+    12
+   ],
+   "ai_sight": 0.45,
+   "ai_hearing": 0.4,
+   "wetness_per_game_min": 0.05,
+   "temp_shift_c": -5,
+   "sun_light": 0.2,
+   "people_outside": 0.15,
+   "bowstring_wet_after_s": 45,
+   "flood_gain_per_game_hour": 0.06,
+   "sound_bank": "amb_wx_downpour"
+  },
+  "thunderstorm": {
+   "name": "Thunderstorm",
+   "hours": [
+    13,
+    2
+   ],
+   "fallback": "cloudy",
+   "visibility_m": 400,
+   "wind_ms": [
+    8,
+    18
+   ],
+   "ai_sight": 0.55,
+   "ai_hearing": 0.5,
+   "wetness_per_game_min": 0.03,
+   "temp_shift_c": -6,
+   "sun_light": 0.2,
+   "people_outside": 0.2,
+   "bowstring_wet_after_s": 60,
+   "flood_gain_per_game_hour": 0.03,
+   "sound_bank": "amb_wx_thunder"
+  },
+  "hail": {
+   "name": "Hailstorm",
+   "hours": [
+    12,
+    20
+   ],
+   "fallback": "overcast",
+   "visibility_m": 300,
+   "wind_ms": [
+    6,
+    15
+   ],
+   "ai_sight": 0.5,
+   "ai_hearing": 0.4,
+   "wetness_per_game_min": 0.03,
+   "temp_shift_c": -8,
+   "sun_light": 0.25,
+   "people_outside": 0.1,
+   "bowstring_wet_after_s": 60,
+   "flood_gain_per_game_hour": 0.01,
+   "sound_bank": "amb_wx_hail"
+  },
+  "dust_storm": {
+   "name": "Dust storm (andhi)",
+   "hours": [
+    13,
+    21
+   ],
+   "fallback": "hazy",
+   "visibility_m": 40,
+   "wind_ms": [
+    12,
+    22
+   ],
+   "ai_sight": 0.15,
+   "ai_hearing": 0.35,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": -4,
+   "sun_light": 0.25,
+   "people_outside": 0.1,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_dust"
+  },
+  "heat_wave": {
+   "name": "Hot wind (loo)",
+   "hours": [
+    10,
+    18
+   ],
+   "fallback": "hazy",
+   "visibility_m": 1500,
+   "wind_ms": [
+    5,
+    10
+   ],
+   "ai_sight": 0.9,
+   "ai_hearing": 0.95,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": 4,
+   "sun_light": 1.05,
+   "people_outside": 0.5,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_loo"
+  },
+  "fog": {
+   "name": "River fog",
+   "hours": [
+    3,
+    10
+   ],
+   "fallback": "hazy",
+   "visibility_m": 120,
+   "wind_ms": [
+    0,
+    1.5
+   ],
+   "ai_sight": 0.3,
+   "ai_hearing": 1.1,
+   "wetness_per_game_min": 0.002,
+   "temp_shift_c": -2,
+   "sun_light": 0.5,
+   "people_outside": 0.8,
+   "bowstring_wet_after_s": 900,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_fog"
+  },
+  "mist": {
+   "name": "Hill mist",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 200,
+   "wind_ms": [
+    0,
+    3
+   ],
+   "ai_sight": 0.45,
+   "ai_hearing": 1.05,
+   "wetness_per_game_min": 0.002,
+   "temp_shift_c": -2,
+   "sun_light": 0.45,
+   "people_outside": 0.9,
+   "bowstring_wet_after_s": 600,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_mist"
+  },
+  "frost": {
+   "name": "Frost night",
+   "hours": [
+    19,
+    9
+   ],
+   "fallback": "clear",
+   "visibility_m": 4000,
+   "wind_ms": [
+    0,
+    2
+   ],
+   "ai_sight": 1.0,
+   "ai_hearing": 1.1,
+   "wetness_per_game_min": 0.0,
+   "temp_shift_c": -3,
+   "sun_light": 1.0,
+   "people_outside": 0.7,
+   "bowstring_wet_after_s": null,
+   "flood_gain_per_game_hour": 0.0,
+   "sound_bank": "amb_wx_frost"
+  },
+  "sea_storm": {
+   "name": "Sea squall",
+   "hours": null,
+   "fallback": null,
+   "visibility_m": 300,
+   "wind_ms": [
+    12,
+    25
+   ],
+   "ai_sight": 0.4,
+   "ai_hearing": 0.3,
+   "wetness_per_game_min": 0.04,
+   "temp_shift_c": -4,
+   "sun_light": 0.2,
+   "people_outside": 0.1,
+   "bowstring_wet_after_s": 45,
+   "flood_gain_per_game_hour": 0.03,
+   "sound_bank": "amb_wx_sea_storm"
+  }
+ },
+ "mission_presets": {
+  "smoke": {
+   "base": "hazy",
+   "visibility_m": 150,
+   "ai_sight": 0.4,
+   "sun_light": 0.5,
+   "tint": "orange",
+   "sound_bank": "amb_wx_fire_smoke",
+   "about": "forest fire smoke and falling ash (Khandava, ch6; house of lac, ch4)"
+  },
+  "storm_far": {
+   "base": "cloudy",
+   "visibility_m": 2500,
+   "ai_sight": 1.0,
+   "sun_light": 0.6,
+   "tint": "grey",
+   "sound_bank": "amb_wx_thunder_far",
+   "about": "thunder and lightning on the horizon only, no rain here"
+  },
+  "clear_no_moon": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "moon_light": 0.0,
+   "sound_bank": "amb_wx_clear",
+   "about": "new-moon night (amavasya): the darkest night, for stealth missions"
+  },
+  "clear_full_moon": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "moon_light": 1.0,
+   "sound_bank": "amb_wx_clear",
+   "about": "full-moon night (purnima): festivals, night travel"
+  },
+  "battle_dust": {
+   "base": "hazy",
+   "visibility_m": 200,
+   "ai_sight": 0.6,
+   "sun_light": 0.7,
+   "tint": "ochre",
+   "sound_bank": "amb_battle_far",
+   "about": "dust raised by chariots on battle days (doc 08 C13)"
+  },
+  "torch_night": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "moon_light": 0.3,
+   "sound_bank": "amb_battle_far",
+   "about": "the night battle of day 14 by torchlight (ch15)"
+  },
+  "pyre_smoke": {
+   "base": "overcast",
+   "visibility_m": 900,
+   "ai_sight": 0.8,
+   "sun_light": 0.4,
+   "tint": "grey",
+   "sound_bank": "amb_wx_pyres",
+   "about": "smoke of the funeral pyres after the war (ch17-18)"
+  },
+  "monsoon_flood": {
+   "base": "downpour",
+   "visibility_m": 250,
+   "ai_sight": 0.45,
+   "sun_light": 0.2,
+   "flood_level": 1.0,
+   "sound_bank": "amb_wx_downpour",
+   "about": "forces the rivers to full flood (random event \"river crossing in a flood\")"
+  }
+ },
+ "warmth": {
+  "about": "Wanted outfit warmth (doc 10, -2..+2) for the felt temperature. Wrong by 2 or more: bala refills 50% slower, prana -1 a game hour.",
+  "bands": [
+   {
+    "from_c": 33,
+    "to_c": 60,
+    "want": -1
+   },
+   {
+    "from_c": 20,
+    "to_c": 33,
+    "want": 0
+   },
+   {
+    "from_c": 10,
+    "to_c": 20,
+    "want": 1
+   },
+   {
+    "from_c": -20,
+    "to_c": 10,
+    "want": 2
+   }
+  ],
+  "wet_clothes_c": -3,
+  "wind_chill_c_per_ms_above_3": -0.5,
+  "wind_chill_only_below_c": 20,
+  "fire_within_4m_c": 8,
+  "shade_at_noon_c": -3,
+  "clothes_dry_game_min": 40
+ },
+ "flood": {
+  "about": "Each river has a flood level 0..1. It moves toward the season base and rises with rain in its catchment regions.",
+  "season_base": {
+   "vasanta": 0.15,
+   "grishma": 0.0,
+   "varsha": 0.3,
+   "sharad": 0.25,
+   "hemanta": 0.2,
+   "shishira": 0.2
+  },
+  "recede_per_game_hour": {
+   "great": 0.012,
+   "middle": 0.018,
+   "small": 0.03,
+   "shallow": 0.03
+  },
+  "gain_multiplier": {
+   "great": 0.9,
+   "middle": 1.2,
+   "small": 2.0,
+   "shallow": 1.5
+  },
+  "levels": [
+   {
+    "at": 0.5,
+    "effect": "carts and ox-carts cannot ford (ford depth 1.0 m and more)"
+   },
+   {
+    "at": 0.7,
+    "effect": "fords 1.6 m: closed to chariots; horses swim (doc 09 C9); ferries day only, fare x2"
+   },
+   {
+    "at": 0.9,
+    "effect": "ferries closed; river boats cannot go up-river; current at full flood"
+   }
+  ],
+  "ford_depth_m": {
+   "dry": 0.4,
+   "normal": 0.7,
+   "flood": 1.6
+  },
+  "water_rise_m_at_full_flood": {
+   "great": 2.0,
+   "middle": 1.6,
+   "small": 1.2,
+   "shallow": 0.6
+  },
+  "ferry_min_visibility_m": 150
+ },
+ "rivers": {
+  "ganga": {
+   "class": "great",
+   "current_ms": [
+    0.8,
+    1.2,
+    2.5
+   ],
+   "catchment": [
+    "gangadvara",
+    "himavat_foothills",
+    "panchala_terai",
+    "hastinapura",
+    "nishada_forest",
+    "hidimba_forest",
+    "doab_villages",
+    "panchala_south"
+   ]
+  },
+  "yamuna": {
+   "class": "great",
+   "current_ms": [
+    0.6,
+    0.9,
+    2.0
+   ],
+   "catchment": [
+    "himavat_foothills",
+    "kurujangala",
+    "khandava",
+    "indraprastha",
+    "varanavata",
+    "surasena"
+   ]
+  },
+  "ramganga": {
+   "class": "middle",
+   "current_ms": [
+    0.7,
+    1.0,
+    2.4
+   ],
+   "catchment": [
+    "panchala_terai",
+    "north_panchala"
+   ]
+  },
+  "charmanvati": {
+   "class": "middle",
+   "current_ms": [
+    0.5,
+    0.8,
+    2.8
+   ],
+   "catchment": [
+    "charmanvati_ravines",
+    "matsya_hills"
+   ]
+  },
+  "hindon": {
+   "class": "small",
+   "current_ms": [
+    0.3,
+    0.5,
+    1.5
+   ],
+   "catchment": [
+    "varanavata",
+    "kuru_hunting_forest"
+   ]
+  },
+  "krishni": {
+   "class": "small",
+   "current_ms": [
+    0.3,
+    0.5,
+    1.5
+   ],
+   "catchment": [
+    "varanavata"
+   ]
+  },
+  "banganga": {
+   "class": "small",
+   "current_ms": [
+    0.3,
+    0.5,
+    1.5
+   ],
+   "catchment": [
+    "matsya",
+    "matsya_hills"
+   ]
+  },
+  "hiranvati": {
+   "class": "small",
+   "current_ms": [
+    0.3,
+    0.5,
+    1.5
+   ],
+   "catchment": [
+    "kurukshetra"
+   ]
+  },
+  "sarasvati": {
+   "class": "shallow",
+   "current_ms": [
+    0.2,
+    0.3,
+    0.8
+   ],
+   "catchment": [
+    "trigarta_hills",
+    "kurukshetra",
+    "sarasvati_banks"
+   ]
+  },
+  "drishadvati": {
+   "class": "shallow",
+   "current_ms": [
+    0.2,
+    0.3,
+    0.8
+   ],
+   "catchment": [
+    "kurukshetra",
+    "kamyaka"
+   ]
+  }
+ },
+ "crossings": [
+  {
+   "poi": "hastina_ferry",
+   "region": "hastinapura",
+   "river": "ganga",
+   "kind": "ferry"
+  },
+  {
+   "poi": "hindon_ford",
+   "region": "varanavata",
+   "river": "hindon",
+   "kind": "ford"
+  },
+  {
+   "poi": "ip_ferry",
+   "region": "indraprastha",
+   "river": "yamuna",
+   "kind": "ferry"
+  },
+  {
+   "poi": "yamuna_upper_ford",
+   "region": "kurujangala",
+   "river": "yamuna",
+   "kind": "ford"
+  },
+  {
+   "poi": "ramganga_ford",
+   "region": "north_panchala",
+   "river": "ramganga",
+   "kind": "ford"
+  },
+  {
+   "poi": "kampilya_ferry",
+   "region": "panchala_south",
+   "river": "ganga",
+   "kind": "ferry"
+  },
+  {
+   "poi": "charmanvati_ford",
+   "region": "charmanvati_ravines",
+   "river": "charmanvati",
+   "kind": "ford"
+  },
+  {
+   "poi": "mathura_ferry",
+   "region": "surasena",
+   "river": "yamuna",
+   "kind": "ferry"
+  },
+  {
+   "poi": "banganga_ford",
+   "region": "matsya",
+   "river": "banganga",
+   "kind": "ford"
+  }
+ ],
+ "chapters": [
+  {
+   "chapter": 1,
+   "season": "sharad",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "a clear, easy season to learn the game"
+  },
+  {
+   "chapter": 2,
+   "season": "hemanta",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "cold mornings and fog over the arena road"
+  },
+  {
+   "chapter": 3,
+   "season": "shishira",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "the levy marches in winter rain"
+  },
+  {
+   "chapter": 4,
+   "season": "grishma",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "hot dry season: the house of lac burns fast"
+  },
+  {
+   "chapter": 5,
+   "season": "sharad",
+   "lock": false,
+   "basis": "GUESS",
+   "why": "the svayamvara after the rains (no season in our notes)"
+  },
+  {
+   "chapter": 6,
+   "season": "grishma",
+   "lock": true,
+   "basis": "DESIGN",
+   "why": "the Khandava fire in the hottest, driest weeks; leafless dry forest"
+  },
+  {
+   "chapter": 7,
+   "season": "vasanta",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "building season; the road east before the rains"
+  },
+  {
+   "chapter": 8,
+   "season": "sharad",
+   "lock": false,
+   "basis": "GUESS",
+   "why": "armies march after the rains (later custom; to check)"
+  },
+  {
+   "chapter": 9,
+   "season": "vasanta",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "the rajasuya in fine weather"
+  },
+  {
+   "chapter": 10,
+   "season": "hemanta",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "cold, grey days for the dice"
+  },
+  {
+   "chapter": 11,
+   "season": "varsha",
+   "lock": false,
+   "basis": "DESIGN",
+   "why": "twelve forest years: the calendar runs, starting in the rains"
+  },
+  {
+   "chapter": 12,
+   "season": "sharad",
+   "lock": false,
+   "basis": "GUESS",
+   "why": "the cattle raids at the end of the hidden year"
+  },
+  {
+   "chapter": 13,
+   "season": "sharad",
+   "lock": false,
+   "basis": "GUESS",
+   "why": "the embassies; some modern books say Kartika (to check)"
+  },
+  {
+   "chapter": 14,
+   "season": "hemanta",
+   "lock": true,
+   "basis": "EPIC",
+   "why": "the war: books differ (end of Kartika, Margashirsha or Pushya); all are late autumn or early winter, so hemanta"
+  },
+  {
+   "chapter": 15,
+   "season": "hemanta",
+   "lock": true,
+   "basis": "EPIC",
+   "why": "the war, days 11-14"
+  },
+  {
+   "chapter": 16,
+   "season": "hemanta",
+   "lock": true,
+   "basis": "EPIC",
+   "why": "the war, days 15-18"
+  },
+  {
+   "chapter": 17,
+   "season": "hemanta",
+   "lock": true,
+   "basis": "EPIC",
+   "why": "the night after day 18"
+  },
+  {
+   "chapter": 18,
+   "season": "shishira",
+   "lock": false,
+   "basis": "EPIC",
+   "why": "Bhishma waits for the sun to turn north (uttarayana; tradition says the month Magha); then the horse year, the calendar runs"
+  }
+ ],
+ "regions": {
+  "hastinapura": {
+   "climate": "plain",
+   "about": "Upper Doab on the Ganga: the base climate (modern Meerut and Delhi as a guide).",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "kuru_hunting_forest": {
+   "climate": "dry_forest",
+   "about": "Dry deciduous forest; leaves fall in grishma, so less shade and less dust under trees.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 30,
+      "clear": 22,
+      "heat_wave": 20,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "dust_storm": 5,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 22,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "nishada_forest": {
+   "climate": "sal_forest",
+   "about": "Sal forest east of the Ganga: wetter, more fog, shade keeps the day 1 C cooler.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      34
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      42
+     ],
+     "weather": {
+      "hazy": 31,
+      "clear": 22,
+      "heat_wave": 14,
+      "thunderstorm": 13,
+      "cloudy": 8,
+      "dust_storm": 5,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      33
+     ],
+     "weather": {
+      "rain": 24,
+      "overcast": 20,
+      "downpour": 17,
+      "cloudy": 13,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 2,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      31
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      22
+     ],
+     "weather": {
+      "fog": 34,
+      "clear": 32,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      24
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "hidimba_forest": {
+   "climate": "sal_forest",
+   "about": "Thick sal forest across the Ganga: like the Nishada forest.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      34
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      42
+     ],
+     "weather": {
+      "hazy": 31,
+      "clear": 22,
+      "heat_wave": 14,
+      "thunderstorm": 13,
+      "cloudy": 8,
+      "dust_storm": 5,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      33
+     ],
+     "weather": {
+      "rain": 24,
+      "overcast": 20,
+      "downpour": 17,
+      "cloudy": 13,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 2,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      31
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      22
+     ],
+     "weather": {
+      "fog": 34,
+      "clear": 32,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      24
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "varanavata": {
+   "climate": "plain",
+   "about": "Market town in the Doab: base climate.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "khandava": {
+   "climate": "dry_forest",
+   "about": "Dry forest on the Yamuna; after chapter 6 the burned tiles use the same weather.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 30,
+      "clear": 22,
+      "heat_wave": 20,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "dust_storm": 5,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 22,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "indraprastha": {
+   "climate": "plain",
+   "about": "Yamuna bank under the ridge: base climate, a little hotter in grishma.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "kurujangala": {
+   "climate": "dry_west",
+   "about": "Open dry pasture: less monsoon rain, more dust storms, colder winter nights.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 18,
+      "dust_storm": 14,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 19,
+      "cloudy": 18,
+      "overcast": 17,
+      "drizzle": 12,
+      "clear": 10,
+      "thunderstorm": 10,
+      "downpour": 9,
+      "hazy": 3,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      5,
+      23
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 18,
+      "hazy": 14,
+      "frost": 10,
+      "cloudy": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      8,
+      25
+     ],
+     "weather": {
+      "clear": 45,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "himavat_foothills": {
+   "climate": "hills",
+   "about": "Siwalik ridges 500-1,000 m: mist, heavy monsoon, hail in spring, frost in winter.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      11,
+      27
+     ],
+     "weather": {
+      "clear": 40,
+      "cloudy": 18,
+      "overcast": 8,
+      "thunderstorm": 8,
+      "drizzle": 6,
+      "hail": 6,
+      "mist": 6,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      19,
+      33
+     ],
+     "weather": {
+      "clear": 30,
+      "cloudy": 16,
+      "thunderstorm": 16,
+      "hazy": 12,
+      "rain": 12,
+      "mist": 6,
+      "downpour": 4,
+      "hail": 2,
+      "heat_wave": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      20,
+      29
+     ],
+     "weather": {
+      "rain": 22,
+      "downpour": 22,
+      "overcast": 16,
+      "mist": 12,
+      "drizzle": 10,
+      "thunderstorm": 10,
+      "cloudy": 8
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      12,
+      26
+     ],
+     "weather": {
+      "clear": 58,
+      "cloudy": 14,
+      "mist": 12,
+      "overcast": 4,
+      "drizzle": 4,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      3,
+      18
+     ],
+     "weather": {
+      "clear": 52,
+      "frost": 18,
+      "mist": 14,
+      "cloudy": 10,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      3,
+      17
+     ],
+     "weather": {
+      "clear": 36,
+      "cloudy": 14,
+      "overcast": 12,
+      "mist": 10,
+      "drizzle": 8,
+      "rain": 8,
+      "frost": 8,
+      "hail": 4
+     }
+    }
+   }
+  },
+  "gangadvara": {
+   "climate": "hills",
+   "about": "Where the Ganga leaves the hills (about 300 m): hill weather but 2 C warmer, river fog in winter.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      13,
+      29
+     ],
+     "weather": {
+      "clear": 40,
+      "cloudy": 18,
+      "overcast": 8,
+      "thunderstorm": 8,
+      "drizzle": 6,
+      "hail": 6,
+      "mist": 6,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      21,
+      35
+     ],
+     "weather": {
+      "clear": 30,
+      "cloudy": 16,
+      "thunderstorm": 16,
+      "hazy": 12,
+      "rain": 12,
+      "mist": 6,
+      "downpour": 4,
+      "hail": 2,
+      "heat_wave": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      22,
+      31
+     ],
+     "weather": {
+      "rain": 22,
+      "downpour": 22,
+      "overcast": 16,
+      "mist": 12,
+      "drizzle": 10,
+      "thunderstorm": 10,
+      "cloudy": 8
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      14,
+      28
+     ],
+     "weather": {
+      "clear": 58,
+      "cloudy": 14,
+      "mist": 12,
+      "overcast": 4,
+      "drizzle": 4,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      5,
+      20
+     ],
+     "weather": {
+      "clear": 52,
+      "frost": 18,
+      "cloudy": 10,
+      "mist": 8,
+      "fog": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      5,
+      19
+     ],
+     "weather": {
+      "clear": 36,
+      "cloudy": 14,
+      "overcast": 12,
+      "mist": 10,
+      "drizzle": 8,
+      "rain": 8,
+      "frost": 8,
+      "hail": 4
+     }
+    }
+   }
+  },
+  "panchala_terai": {
+   "climate": "terai",
+   "about": "Tall grass and swamp under the hills: very wet monsoon, the thickest winter fog.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      17,
+      34
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      28,
+      42
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "thunderstorm": 16,
+      "heat_wave": 14,
+      "rain": 11,
+      "cloudy": 8,
+      "dust_storm": 2,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      27,
+      33
+     ],
+     "weather": {
+      "rain": 25,
+      "overcast": 20,
+      "downpour": 19,
+      "cloudy": 12,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      18,
+      31
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      8,
+      22
+     ],
+     "weather": {
+      "fog": 40,
+      "clear": 30,
+      "hazy": 10,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      10,
+      24
+     ],
+     "weather": {
+      "clear": 35,
+      "fog": 20,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "north_panchala": {
+   "climate": "plain",
+   "about": "Between the Ganga and the Ramganga: base climate with a little more river fog.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 34,
+      "fog": 32,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "panchala_south": {
+   "climate": "plain",
+   "about": "Lower Ganga farmland around Kampilya: base climate.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "charmanvati_ravines": {
+   "climate": "ravines",
+   "about": "Bare gullies: 1-2 C hotter, dust, sudden floods in the ravines.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      17,
+      37
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      28,
+      45
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 18,
+      "dust_storm": 14,
+      "thunderstorm": 8,
+      "cloudy": 6,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      35
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 18,
+      "downpour": 16,
+      "cloudy": 15,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      33
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      25
+     ],
+     "weather": {
+      "clear": 48,
+      "fog": 18,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      27
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "doab_villages": {
+   "climate": "plain",
+   "about": "Farm villages between the two rivers: base climate.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      43
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 15,
+      "downpour": 14,
+      "drizzle": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "surasena": {
+   "climate": "plain",
+   "about": "Mathura on the Yamuna: a little drier and hotter than the base.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      36
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "clear": 22,
+      "heat_wave": 20,
+      "dust_storm": 10,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 5,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 22,
+      "overcast": 20,
+      "cloudy": 17,
+      "drizzle": 12,
+      "downpour": 12,
+      "thunderstorm": 10,
+      "clear": 5,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      7,
+      23
+     ],
+     "weather": {
+      "clear": 38,
+      "fog": 28,
+      "hazy": 14,
+      "cloudy": 8,
+      "frost": 6,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      9,
+      25
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 15,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "matsya": {
+   "climate": "aravalli",
+   "about": "Low rocky hills (modern Bairat as a guide): semi-arid, hot, little fog.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      36
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 19,
+      "dust_storm": 13,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "overcast": 20,
+      "cloudy": 19,
+      "rain": 18,
+      "drizzle": 12,
+      "downpour": 10,
+      "thunderstorm": 10,
+      "clear": 9,
+      "hazy": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 62,
+      "hazy": 15,
+      "cloudy": 12,
+      "overcast": 3,
+      "drizzle": 3,
+      "fog": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      6,
+      24
+     ],
+     "weather": {
+      "clear": 54,
+      "hazy": 14,
+      "fog": 10,
+      "cloudy": 8,
+      "frost": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      8,
+      26
+     ],
+     "weather": {
+      "clear": 50,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "fog": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "matsya_hills": {
+   "climate": "aravalli",
+   "about": "Rocky ridges up to 600 m: like Matsya, 2 C cooler, mist on monsoon ridges.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      14,
+      34
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      25,
+      42
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 19,
+      "dust_storm": 13,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      24,
+      32
+     ],
+     "weather": {
+      "overcast": 20,
+      "cloudy": 19,
+      "rain": 18,
+      "drizzle": 12,
+      "downpour": 10,
+      "thunderstorm": 10,
+      "clear": 6,
+      "mist": 3,
+      "hazy": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      15,
+      30
+     ],
+     "weather": {
+      "clear": 62,
+      "hazy": 15,
+      "cloudy": 12,
+      "overcast": 3,
+      "drizzle": 3,
+      "fog": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      4,
+      22
+     ],
+     "weather": {
+      "clear": 54,
+      "hazy": 14,
+      "fog": 10,
+      "cloudy": 8,
+      "frost": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      6,
+      24
+     ],
+     "weather": {
+      "clear": 50,
+      "cloudy": 12,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "fog": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "kamyaka": {
+   "climate": "dry_west",
+   "about": "Forest on the desert edge: dry-west weather, 1 C hotter in spring and summer.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      36
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      45
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 18,
+      "dust_storm": 14,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 19,
+      "cloudy": 18,
+      "overcast": 17,
+      "drizzle": 12,
+      "clear": 10,
+      "thunderstorm": 10,
+      "downpour": 9,
+      "hazy": 3,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      5,
+      23
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 18,
+      "hazy": 14,
+      "frost": 10,
+      "cloudy": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      8,
+      25
+     ],
+     "weather": {
+      "clear": 45,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "dvaita": {
+   "climate": "dry_west",
+   "about": "Forest round a lake: dry-west weather with fog over the lake in winter.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 18,
+      "dust_storm": 14,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 19,
+      "cloudy": 18,
+      "overcast": 17,
+      "drizzle": 12,
+      "clear": 10,
+      "thunderstorm": 10,
+      "downpour": 9,
+      "hazy": 3,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      5,
+      23
+     ],
+     "weather": {
+      "clear": 40,
+      "fog": 22,
+      "hazy": 14,
+      "frost": 10,
+      "cloudy": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      8,
+      25
+     ],
+     "weather": {
+      "clear": 45,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "sarasvati_banks": {
+   "climate": "desert",
+   "about": "Where the Sarasvati sinks into sand: the hottest and driest region, cold desert nights.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      15,
+      37
+     ],
+     "weather": {
+      "clear": 50,
+      "hazy": 22,
+      "dust_storm": 10,
+      "heat_wave": 8,
+      "cloudy": 6,
+      "thunderstorm": 2,
+      "hail": 1,
+      "drizzle": 1
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      28,
+      46
+     ],
+     "weather": {
+      "heat_wave": 28,
+      "hazy": 22,
+      "dust_storm": 20,
+      "clear": 15,
+      "cloudy": 6,
+      "thunderstorm": 6,
+      "rain": 3
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      27,
+      37
+     ],
+     "weather": {
+      "clear": 20,
+      "cloudy": 20,
+      "rain": 14,
+      "overcast": 12,
+      "hazy": 10,
+      "drizzle": 8,
+      "thunderstorm": 8,
+      "downpour": 6,
+      "dust_storm": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      15,
+      34
+     ],
+     "weather": {
+      "clear": 70,
+      "hazy": 20,
+      "cloudy": 8,
+      "drizzle": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      4,
+      24
+     ],
+     "weather": {
+      "clear": 60,
+      "hazy": 15,
+      "frost": 12,
+      "cloudy": 6,
+      "fog": 5,
+      "overcast": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      6,
+      26
+     ],
+     "weather": {
+      "clear": 58,
+      "hazy": 12,
+      "cloudy": 10,
+      "frost": 8,
+      "overcast": 4,
+      "drizzle": 4,
+      "fog": 2,
+      "hail": 2
+     }
+    }
+   }
+  },
+  "kurukshetra": {
+   "climate": "dry_west",
+   "about": "Open plain between the Sarasvati and the Drishadvati: dry-west weather; battle dust is a mission preset.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      16,
+      35
+     ],
+     "weather": {
+      "clear": 45,
+      "hazy": 20,
+      "cloudy": 12,
+      "overcast": 5,
+      "drizzle": 4,
+      "thunderstorm": 4,
+      "dust_storm": 3,
+      "heat_wave": 3,
+      "hail": 2,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      44
+     ],
+     "weather": {
+      "hazy": 25,
+      "heat_wave": 22,
+      "clear": 18,
+      "dust_storm": 14,
+      "cloudy": 8,
+      "thunderstorm": 8,
+      "rain": 3,
+      "downpour": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      34
+     ],
+     "weather": {
+      "rain": 19,
+      "cloudy": 18,
+      "overcast": 17,
+      "drizzle": 12,
+      "clear": 10,
+      "thunderstorm": 10,
+      "downpour": 9,
+      "hazy": 3,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      17,
+      32
+     ],
+     "weather": {
+      "clear": 55,
+      "hazy": 15,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 3,
+      "drizzle": 3,
+      "rain": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      5,
+      23
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 18,
+      "hazy": 14,
+      "frost": 10,
+      "cloudy": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      8,
+      25
+     ],
+     "weather": {
+      "clear": 45,
+      "cloudy": 12,
+      "fog": 10,
+      "overcast": 8,
+      "drizzle": 7,
+      "hazy": 5,
+      "rain": 4,
+      "frost": 4,
+      "hail": 3,
+      "thunderstorm": 2
+     }
+    }
+   }
+  },
+  "trigarta_hills": {
+   "climate": "hills",
+   "about": "Hill country in the north-west: hill weather, 1 C colder in winter.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      11,
+      27
+     ],
+     "weather": {
+      "clear": 40,
+      "cloudy": 18,
+      "overcast": 8,
+      "thunderstorm": 8,
+      "drizzle": 6,
+      "hail": 6,
+      "mist": 6,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      19,
+      33
+     ],
+     "weather": {
+      "clear": 30,
+      "cloudy": 16,
+      "thunderstorm": 16,
+      "hazy": 12,
+      "rain": 12,
+      "mist": 6,
+      "downpour": 4,
+      "hail": 2,
+      "heat_wave": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      20,
+      29
+     ],
+     "weather": {
+      "rain": 22,
+      "downpour": 22,
+      "overcast": 16,
+      "mist": 12,
+      "drizzle": 10,
+      "thunderstorm": 10,
+      "cloudy": 8
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      12,
+      26
+     ],
+     "weather": {
+      "clear": 58,
+      "cloudy": 14,
+      "mist": 12,
+      "overcast": 4,
+      "drizzle": 4,
+      "rain": 4,
+      "hazy": 4
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      2,
+      17
+     ],
+     "weather": {
+      "clear": 52,
+      "frost": 18,
+      "mist": 14,
+      "cloudy": 10,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      2,
+      16
+     ],
+     "weather": {
+      "clear": 36,
+      "cloudy": 14,
+      "overcast": 12,
+      "mist": 10,
+      "drizzle": 8,
+      "rain": 8,
+      "frost": 8,
+      "hail": 4
+     }
+    }
+   }
+  },
+  "magadha": {
+   "climate": "magadha",
+   "about": "Girivraja valley (Rajgir as a guide): earlier, wetter monsoon; spring storms; mild winter.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      18,
+      36
+     ],
+     "weather": {
+      "clear": 42,
+      "hazy": 18,
+      "cloudy": 12,
+      "thunderstorm": 10,
+      "heat_wave": 5,
+      "dust_storm": 4,
+      "drizzle": 4,
+      "hail": 3,
+      "fog": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      27,
+      40
+     ],
+     "weather": {
+      "cloudy": 14,
+      "thunderstorm": 14,
+      "rain": 14,
+      "clear": 12,
+      "hazy": 12,
+      "heat_wave": 10,
+      "overcast": 10,
+      "downpour": 8,
+      "dust_storm": 6
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      33
+     ],
+     "weather": {
+      "rain": 24,
+      "overcast": 20,
+      "downpour": 18,
+      "cloudy": 12,
+      "drizzle": 12,
+      "thunderstorm": 8,
+      "clear": 4,
+      "fog": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      19,
+      31
+     ],
+     "weather": {
+      "clear": 48,
+      "cloudy": 14,
+      "hazy": 12,
+      "fog": 10,
+      "rain": 6,
+      "overcast": 5,
+      "drizzle": 5
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      10,
+      24
+     ],
+     "weather": {
+      "clear": 44,
+      "fog": 26,
+      "hazy": 16,
+      "cloudy": 8,
+      "overcast": 4,
+      "drizzle": 2
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      11,
+      26
+     ],
+     "weather": {
+      "clear": 50,
+      "fog": 12,
+      "cloudy": 12,
+      "hazy": 10,
+      "overcast": 6,
+      "drizzle": 6,
+      "thunderstorm": 2,
+      "hail": 2
+     }
+    }
+   }
+  },
+  "anarta": {
+   "climate": "coast",
+   "about": "Dwaraka on the sea: mild all year, sea haze, monsoon squalls, cyclone months.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      20,
+      31
+     ],
+     "weather": {
+      "clear": 60,
+      "hazy": 28,
+      "cloudy": 10,
+      "drizzle": 2
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      26,
+      33
+     ],
+     "weather": {
+      "clear": 30,
+      "hazy": 30,
+      "cloudy": 20,
+      "overcast": 8,
+      "drizzle": 4,
+      "rain": 4,
+      "sea_storm": 4
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      26,
+      31
+     ],
+     "weather": {
+      "overcast": 24,
+      "cloudy": 22,
+      "drizzle": 14,
+      "rain": 14,
+      "clear": 6,
+      "hazy": 6,
+      "downpour": 6,
+      "thunderstorm": 4,
+      "sea_storm": 4
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      23,
+      33
+     ],
+     "weather": {
+      "clear": 58,
+      "hazy": 22,
+      "cloudy": 12,
+      "overcast": 3,
+      "sea_storm": 3,
+      "drizzle": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      16,
+      29
+     ],
+     "weather": {
+      "clear": 66,
+      "hazy": 26,
+      "cloudy": 8
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      15,
+      27
+     ],
+     "weather": {
+      "clear": 62,
+      "hazy": 24,
+      "cloudy": 10,
+      "overcast": 2,
+      "drizzle": 2
+     }
+    }
+   }
+  },
+  "gandhara": {
+   "climate": "upland",
+   "about": "North-west uplands 500-900 m (Taxila as a guide): cold winter rain, weak monsoon, hot dry summer.",
+   "seasons": {
+    "vasanta": {
+     "temp_c": [
+      12,
+      28
+     ],
+     "weather": {
+      "clear": 42,
+      "cloudy": 16,
+      "overcast": 8,
+      "drizzle": 8,
+      "rain": 8,
+      "hazy": 7,
+      "thunderstorm": 6,
+      "hail": 5
+     }
+    },
+    "grishma": {
+     "temp_c": [
+      24,
+      40
+     ],
+     "weather": {
+      "clear": 40,
+      "hazy": 22,
+      "heat_wave": 14,
+      "dust_storm": 10,
+      "cloudy": 6,
+      "thunderstorm": 6,
+      "rain": 2
+     }
+    },
+    "varsha": {
+     "temp_c": [
+      24,
+      35
+     ],
+     "weather": {
+      "cloudy": 22,
+      "clear": 20,
+      "rain": 14,
+      "overcast": 12,
+      "hazy": 10,
+      "drizzle": 8,
+      "thunderstorm": 8,
+      "downpour": 4,
+      "mist": 2
+     }
+    },
+    "sharad": {
+     "temp_c": [
+      12,
+      30
+     ],
+     "weather": {
+      "clear": 70,
+      "hazy": 14,
+      "cloudy": 10,
+      "mist": 4,
+      "drizzle": 2
+     }
+    },
+    "hemanta": {
+     "temp_c": [
+      2,
+      18
+     ],
+     "weather": {
+      "clear": 50,
+      "frost": 16,
+      "cloudy": 10,
+      "mist": 8,
+      "hazy": 6,
+      "overcast": 6,
+      "drizzle": 4
+     }
+    },
+    "shishira": {
+     "temp_c": [
+      3,
+      17
+     ],
+     "weather": {
+      "clear": 30,
+      "cloudy": 16,
+      "overcast": 14,
+      "rain": 12,
+      "drizzle": 10,
+      "frost": 10,
+      "mist": 6,
+      "hail": 2
+     }
+    }
+   }
+  }
+ }
+}

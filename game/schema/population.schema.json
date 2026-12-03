@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/population.schema.json",
+  "title": "RATHAYUGA living world population",
+  "description": "Our GTA popcycle: population zones x 12 two-hour slots -> ambient types of game/characters/roster.json with weights; daily schedules, scenario points, animals, road and river traffic, chapter changes and legendary animals. See docs/design/12-living-world.md.",
+  "type": "object",
+  "required": ["schema_version", "about", "units", "slots", "platforms", "blocks", "schedules", "ambient_profiles", "scenarios",
+               "zone_kinds", "regions", "zones", "road_traffic", "river_traffic", "chapter_mods", "legendary_animals", "animal_activity"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "units": { "type": "object", "description": "Words that explain each unit. Read by people only." },
+    "slots": {
+      "type": "array", "minItems": 12, "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["slot", "from", "to", "name"],
+        "properties": {
+          "slot": { "type": "integer", "minimum": 0, "maximum": 11 },
+          "from": { "type": "integer", "minimum": 0, "maximum": 22 },
+          "to": { "type": "integer", "minimum": 2, "maximum": 24 },
+          "name": { "type": "string" }
+        }
+      }
+    },
+    "platforms": {
+      "type": "object", "additionalProperties": false, "required": ["pc", "phone"],
+      "properties": { "pc": { "$ref": "#/$defs/platform" }, "phone": { "$ref": "#/$defs/platform" } }
+    },
+    "blocks": {
+      "description": "The building blocks of a daily schedule. '@1' and '@2' mean the first and second scenario of the ambient type in roster.json.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/block" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["scenario", "outside"],
+        "properties": {
+          "scenario": { "type": ["string", "null"] },
+          "else": { "type": "string" },
+          "water_within_m": { "type": "number", "minimum": 0 },
+          "outside": { "type": "boolean" },
+          "door_share": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "schedules": {
+      "description": "Day plans (archetypes): 12 blocks, one for each two-hour slot, starting at 00:00.",
+      "type": "object",
+      "additionalProperties": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "$ref": "#/$defs/block" } }
+    },
+    "ambient_profiles": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ambient_id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["schedules", "temper"],
+        "properties": {
+          "schedules": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "each spawned person takes one of these, evenly" },
+          "temper": { "enum": ["timid", "calm", "normal", "proud", "tough", "guard", "soldier", "wary", "hostile"] }
+        }
+      }
+    },
+    "scenarios": {
+      "description": "Scenario points (our WORLD_HUMAN_ list). 'who' is 'any' or the ambient types that may use the point.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/scenario_name" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["who", "loops"],
+        "properties": {
+          "who": { "oneOf": [ { "const": "any" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ambient_id" } } ] },
+          "loops": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "night": { "type": "boolean", "description": "used after dark (else the point is empty from 20:00 to 04:00)" },
+          "about": { "type": "string" }
+        }
+      }
+    },
+    "zone_kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["about", "scenario_points_per_ha"],
+        "properties": {
+          "about": { "type": "string" },
+          "scenario_points_per_ha": {
+            "type": "object", "propertyNames": { "$ref": "#/$defs/scenario_name" },
+            "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+          }
+        }
+      }
+    },
+    "regions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["roster_regions", "law", "wild_kind"],
+        "properties": {
+          "roster_regions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/token" } },
+          "law": {
+            "description": "which kingdom's king's men keep the law, by chapter; empty = no king's men (forest, wild hills)",
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["from", "to", "kingdom"],
+              "properties": { "from": { "$ref": "#/$defs/chapter" }, "to": { "$ref": "#/$defs/chapter" }, "kingdom": { "$ref": "#/$defs/token" } }
+            }
+          },
+          "wild_kind": { "type": "string" }
+        }
+      }
+    },
+    "zones": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/zone" } },
+    "road_traffic": {
+      "type": "object", "additionalProperties": false, "required": ["about", "road_class", "classes", "mix", "region_only", "drivers", "column_events"],
+      "properties": {
+        "about": { "type": "string" },
+        "road_class": { "type": "object", "additionalProperties": { "enum": ["kings_road", "village_track", "pilgrim_path"] } },
+        "classes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["carts", "chariots", "riders", "pack"],
+            "properties": {
+              "carts": { "$ref": "#/$defs/per_slot" }, "chariots": { "$ref": "#/$defs/per_slot" },
+              "riders": { "$ref": "#/$defs/per_slot" }, "pack": { "$ref": "#/$defs/per_slot" }
+            }
+          }
+        },
+        "mix": {
+          "type": "object", "additionalProperties": false, "required": ["carts", "chariots", "riders", "pack"],
+          "properties": {
+            "carts": { "$ref": "#/$defs/weights" }, "chariots": { "$ref": "#/$defs/weights" },
+            "riders": { "$ref": "#/$defs/weights" }, "pack": { "$ref": "#/$defs/weights" }
+          }
+        },
+        "region_only": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+        "drivers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ambient_id" } },
+        "column_events": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "chapters", "road", "carts", "foot", "chariots", "riders"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^col_[a-z0-9_]+$" },
+              "chapters": { "$ref": "#/$defs/chapters" },
+              "road": { "type": "string" },
+              "carts": { "type": "integer", "minimum": 0 }, "foot": { "type": "integer", "minimum": 0 },
+              "chariots": { "type": "integer", "minimum": 0 }, "riders": { "type": "integer", "minimum": 0 },
+              "elephants": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "river_traffic": {
+      "type": "object", "additionalProperties": false, "required": ["about", "rivers", "boats", "crews", "ferry", "monsoon_scale"],
+      "properties": {
+        "about": { "type": "string" },
+        "rivers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["class", "dugout", "river_boat"],
+            "properties": {
+              "class": { "enum": ["great", "middle", "small", "shallow"] },
+              "dugout": { "$ref": "#/$defs/per_slot" }, "river_boat": { "$ref": "#/$defs/per_slot" }
+            }
+          }
+        },
+        "boats": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^veh_boat_[a-z_]+$" } },
+        "crews": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ambient_id" } },
+        "ferry": {
+          "type": "object", "additionalProperties": false, "required": ["first_hour", "last_hour", "every_real_s", "night", "monsoon"],
+          "properties": {
+            "first_hour": { "type": "integer", "minimum": 0, "maximum": 23 }, "last_hour": { "type": "integer", "minimum": 1, "maximum": 24 },
+            "every_real_s": { "type": "integer", "minimum": 30 }, "night": { "type": "string" }, "monsoon": { "type": "string" }
+          }
+        },
+        "monsoon_scale": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "chapter_mods": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "note"],
+        "oneOf": [ { "required": ["chapters"] }, { "required": ["event"] } ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(cm|ev)_[a-z0-9_]+$" },
+          "chapters": { "$ref": "#/$defs/chapters" },
+          "event": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "regions": { "type": "array", "items": { "type": "string" } },
+          "zone_kinds": { "type": "array", "items": { "type": "string" } },
+          "zones": { "type": "array", "items": { "type": "string" } },
+          "slots": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 11 } },
+          "density_scale": { "type": "number", "minimum": 0, "maximum": 3 },
+          "animal_scale": { "type": "number", "minimum": 0, "maximum": 3 },
+          "add": { "type": "object", "propertyNames": { "$ref": "#/$defs/ambient_id" }, "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 } },
+          "add_animals": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 } },
+          "remove": { "type": "array", "items": { "$ref": "#/$defs/ambient_id" } },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "legendary_animals": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "animal", "region", "poi", "from_chapter", "size", "health", "end"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^leg_[a-z0-9_]+$" },
+          "name": { "type": "string" },
+          "animal": { "type": "string" },
+          "region": { "type": "string" },
+          "poi": { "type": "string" },
+          "from_chapter": { "$ref": "#/$defs/chapter" },
+          "size": { "type": "number", "minimum": 1, "maximum": 2 },
+          "health": { "type": "integer", "minimum": 50, "maximum": 10000 },
+          "end": { "enum": ["kill", "capture"] },
+          "pack": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "animal_activity": {
+      "type": "object", "additionalProperties": false, "required": ["patterns", "by_animal", "group_size"],
+      "properties": {
+        "patterns": { "type": "object", "additionalProperties": { "$ref": "#/$defs/per_slot_01" } },
+        "by_animal": { "type": "object", "additionalProperties": { "type": "string" } },
+        "group_size": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 300 } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "chapters": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/chapter" } },
+    "ambient_id": { "type": "string", "pattern": "^[asc]_[a-z0-9_]+$" },
+    "scenario_name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,30}$" },
+    "token": { "type": "string", "pattern": "^[a-z_]+$" },
+    "block": { "enum": ["SLEEP", "HOME", "OFF", "WAKE", "RITE", "COMMUTE", "WORK", "WORK2", "EAT", "REST", "SOCIAL", "MARKET"] },
+    "per_slot": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "type": "number", "minimum": 0, "maximum": 50 } },
+    "per_slot_01": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+    "weights": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 } },
+    "platform": {
+      "type": "object", "additionalProperties": false,
+      "required": ["near_m", "mid_m", "far_m", "max_full_ai", "max_simple", "max_impostors", "max_animals", "max_herd_instanced",
+                   "max_carts", "max_chariots", "max_riders", "max_boats", "density_factor", "ai_ms_per_frame", "spawn_ring_m", "despawn_m"],
+      "properties": {
+        "near_m": { "type": "number", "minimum": 30 }, "mid_m": { "type": "number", "minimum": 60 }, "far_m": { "type": "number", "minimum": 100 },
+        "max_full_ai": { "type": "integer", "minimum": 1 }, "max_simple": { "type": "integer", "minimum": 0 },
+        "max_impostors": { "type": "integer", "minimum": 0 }, "max_animals": { "type": "integer", "minimum": 0 },
+        "max_herd_instanced": { "type": "integer", "minimum": 0 }, "max_carts": { "type": "integer", "minimum": 0 },
+        "max_chariots": { "type": "integer", "minimum": 0 }, "max_riders": { "type": "integer", "minimum": 0 },
+        "max_boats": { "type": "integer", "minimum": 0 },
+        "density_factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "ai_ms_per_frame": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "spawn_ring_m": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } },
+        "despawn_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "slot": {
+      "type": "object", "additionalProperties": false, "required": ["d", "w"],
+      "properties": {
+        "d": { "type": "number", "minimum": 0, "maximum": 40 },
+        "w": { "type": "object", "propertyNames": { "$ref": "#/$defs/ambient_id" }, "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 } }
+      }
+    },
+    "zone": {
+      "type": "object", "additionalProperties": false, "required": ["id", "region", "kind", "place", "area_ha", "slots", "animals"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "region": { "type": "string" },
+        "kind": { "type": "string" },
+        "place": { "type": ["string", "null"], "description": "settlement or POI id of regions.json; null for the wild land and road zones" },
+        "area_ha": { "type": "number", "exclusiveMinimum": 0 },
+        "active_chapters": { "$ref": "#/$defs/chapters" },
+        "roster_regions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/token" } },
+        "slots": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "$ref": "#/$defs/slot" } },
+        "animals": {
+          "type": "object", "additionalProperties": false, "required": ["d", "w"],
+          "properties": { "d": { "type": "number", "minimum": 0, "maximum": 10 }, "w": { "$ref": "#/$defs/weights" } }
+        }
+      }
+    }
+  }
+}

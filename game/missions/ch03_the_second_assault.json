@@ -1,0 +1,898 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_the_second_assault",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_the_second_assault.title",
+    "en": "Behind the Mace",
+    "hi": "गदा के पीछे"
+  },
+  "summary": {
+    "key": "m.ch03_the_second_assault.summary",
+    "en": "Now the sons of Pandu go in. March behind Bhima to the gate, hold the spear line when Satyajit's chariots come, see Drupada taken, and keep the levy's hands off the city that surrendered.",
+    "hi": "अब पांडु के पुत्र भीतर जाते हैं। भीम के पीछे द्वार तक चलो, सत्यजित के रथ आएँ तो भालों की पंक्ति थामो, द्रुपद को पकड़े जाते देखो, और हार मान चुके नगर पर दल के हाथ मत उठने दो।"
+  },
+  "chapter": 3,
+  "kingdom": "kuru",
+  "tags": [
+    "battle",
+    "spear_line",
+    "mercy",
+    "arjuna",
+    "kampilya"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_levy_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch03_karnas_charge.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 9,
+      "to": 14
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_levy_camp",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_levy_spear",
+      "item_hide_shield",
+      "item_copper_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "guard",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_order"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_order",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.watch_order",
+            "en": "Hear Arjuna's orders.",
+            "hi": "अर्जुन के आदेश सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_order"
+          }
+        }
+      ],
+      "next": "the_gate"
+    },
+    {
+      "id": "the_gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "walk_to"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gate_guards",
+          "npc": "npc_s_padati",
+          "model": "panchala_guard",
+          "location": "loc_kampilya_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gate_guards",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_bhima",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.follow_bhima",
+            "en": "Follow Bhima to the gate of Kampilya.",
+            "hi": "भीम के पीछे कांपिल्य के द्वार तक चलो।"
+          },
+          "target": "npc_bhima",
+          "location": "loc_kampilya_gate",
+          "radius_m": 15,
+          "params": {
+            "max_gap_m": 35
+          }
+        },
+        {
+          "id": "clear_gate",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.clear_gate",
+            "en": "Clear the gatehouse with the levy (6).",
+            "hi": "दल के साथ द्वार-घर साफ़ करो (6)।"
+          },
+          "target": "obj_gate_guards",
+          "count": 6
+        }
+      ],
+      "fail": [
+        {
+          "id": "kshema_down",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_o_kshema"
+          },
+          "reason": {
+            "key": "m.ch03_the_second_assault.f.kshema_down",
+            "en": "Kshema fell at the gate."
+          }
+        }
+      ],
+      "next": "hold_the_line"
+    },
+    {
+      "id": "hold_the_line",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "satyajit",
+          "npc": "npc_satyajit",
+          "model": "panchala_general_chariot",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyajit_cars",
+          "npc": "npc_s_rathin",
+          "model": "panchala_chariot",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "satyajit_cars",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hold"
+        },
+        {
+          "do": "start_timer",
+          "timer": "hold",
+          "seconds": 90
+        },
+        {
+          "do": "start_timer",
+          "timer": "hold_fast",
+          "seconds": 60
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_the_second_assault.brace",
+            "en": "Brace your spear (aim + block) when a chariot comes. Do not strike the horses or the drivers: it is not fair war.",
+            "hi": "रथ आए तो भाला जमाओ (निशाना + बचाव)। घोड़ों या सारथियों पर वार मत करो: यह धर्मयुद्ध नहीं है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.hold",
+            "en": "Hold the spear line in the street until Arjuna's chariot comes through.",
+            "hi": "अर्जुन का रथ आने तक गली में भालों की पंक्ति थामो।"
+          },
+          "target": "obj_levy_line",
+          "time_limit_s": 90,
+          "location": "loc_kampilya_streets",
+          "radius_m": 25
+        }
+      ],
+      "fail": [
+        {
+          "id": "line_broken",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_levy_line"
+          },
+          "reason": {
+            "key": "m.ch03_the_second_assault.f.line_broken",
+            "en": "Satyajit's chariots broke the levy line."
+          }
+        },
+        {
+          "id": "struck_driver",
+          "when": {
+            "type": "flag",
+            "flag": "ch03.struck_driver",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch03_the_second_assault.f.struck_driver",
+            "en": "You struck a chariot driver. Bhadra pulls you out of the line."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "hold"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "hold_fast"
+        }
+      ],
+      "next": "drupada_taken"
+    },
+    {
+      "id": "drupada_taken",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "drupada",
+          "npc": "npc_drupada",
+          "model": "king_armoured",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_capture"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_capture",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.watch_capture",
+            "en": "Watch the king of Panchala taken.",
+            "hi": "पांचालराज को पकड़े जाते देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_capture"
+          }
+        }
+      ],
+      "next": "surrender"
+    },
+    {
+      "id": "surrender",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "wounded_spearman",
+          "npc": "npc_s_padati",
+          "model": "panchala_guard_wounded",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_loot"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.decide",
+            "en": "Kshema has found an empty house.",
+            "hi": "क्षेम को एक खाली घर मिला है।"
+          },
+          "params": {
+            "conversation": "c_loot"
+          }
+        },
+        {
+          "id": "rejoin",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch03_the_second_assault.o.rejoin",
+            "en": "Rejoin the levy at the gate.",
+            "hi": "द्वार पर दल से फिर मिलो।"
+          },
+          "location": "loc_kampilya_gate",
+          "radius_m": 12
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_surrendered",
+          "when": {
+            "type": "flag",
+            "flag": "ch03.struck_surrendered",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch03_the_second_assault.f.struck_surrendered",
+            "en": "You struck a man who had laid down his spear. Bhadra sends you back in disgrace."
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_princes",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drupada"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch03_the_second_assault.f.hurt_princes",
+        "en": "You raised your spear against a prince or a captive king."
+      }
+    },
+    {
+      "id": "fled",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_kampilya",
+        "meters": 1500
+      },
+      "reason": {
+        "key": "m.ch03_the_second_assault.f.fled",
+        "en": "You left the fight."
+      },
+      "warn_first": {
+        "key": "m.ch03_the_second_assault.w.fled",
+        "en": "Go back to the levy."
+      },
+      "warn_seconds": 15
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch03_the_second_assault.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_order",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.1",
+            "en": "The sons of Dhritarashtra have tried. Now we go. Elder brother, stay here with the teacher. You will not fight today.",
+            "hi": "धृतराष्ट्र के पुत्रों ने प्रयास कर लिया। अब हम चलेंगे। बड़े भैया, आप यहीं गुरुदेव के साथ रहिए। आज आप युद्ध नहीं करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.2",
+            "en": "Go then. Bring the teacher his fee, and no more than his fee.",
+            "hi": "तो जाओ। गुरु की दक्षिणा लाओ, और उससे अधिक कुछ नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.3",
+            "en": "I go in front. Whoever wants to walk behind my mace, walk.",
+            "hi": "मैं आगे चलूँगा। जिसे मेरी गदा के पीछे चलना है, चले।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.4",
+            "en": "Sahadeva and I keep your wheels, Arjuna. Nothing touches them.",
+            "hi": "सहदेव और मैं तुम्हारे पहियों की रक्षा करेंगे, अर्जुन। उन्हें कोई छू नहीं सकेगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.5",
+            "en": "Levy! You heard the prince. We follow Bhima to the gate. Spears low, shields up.",
+            "hi": "दल! राजकुमार की बात सुनी। हम भीम के पीछे द्वार तक चलेंगे। भाले नीचे, ढाल ऊपर।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.6",
+            "en": "Follow Bhima. Easy to say. He does not stop.",
+            "hi": "भीम के पीछे चलो। कहना आसान है। वे तो रुकते ही नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_order.7",
+            "en": "Then we do not stop either. Stay at my shoulder.",
+            "hi": "तो हम भी नहीं रुकेंगे। मेरे कंधे से कंधा मिलाकर रहना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hold",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_hold.1",
+            "en": "Chariots! Satyajit's banner! Hold the line!",
+            "hi": "रथ! सत्यजित का ध्वज! पंक्ति थामो!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_hold.2",
+            "en": "They will ride us down!",
+            "hi": "वे हमें रौंद डालेंगे!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_hold.3",
+            "en": "Not if the spears hold. Brace!",
+            "hi": "भाले टिके रहे तो नहीं। जमे रहो!"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_hold.4",
+            "en": "Look! Arjuna's car is through the gate!",
+            "hi": "देखो! अर्जुन का रथ द्वार से भीतर आ गया!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_capture",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_satyajit",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.1",
+            "en": "Panchalas! To the king!",
+            "hi": "पांचालो! राजा की ओर!"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.2",
+            "en": "Satyajit falls back. The prince has beaten him. Look. Look now.",
+            "hi": "सत्यजित पीछे हट रहा है। राजकुमार ने उसे हरा दिया। देखो। अब देखो।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.3",
+            "en": "King of the Panchalas, you are taken. Come with me to the teacher.",
+            "hi": "पांचालराज, आप बंदी हैं। मेरे साथ गुरुदेव के पास चलिए।"
+          }
+        },
+        {
+          "speaker": "npc_drupada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.4",
+            "en": "Taken by a boy. Drona chose his pupils well.",
+            "hi": "एक बालक ने पकड़ लिया। द्रोण ने शिष्य अच्छे चुने।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.5",
+            "en": "Out of my way! There are more of them!",
+            "hi": "हटो! अभी और हैं!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.6",
+            "en": "Stop, Bhima! The king of Panchala is kin to the Kurus. We came for the teacher's fee, not for his people. Spare his army.",
+            "hi": "रुको, भीम! पांचालराज कुरुओं के संबंधी हैं। हम गुरु की दक्षिणा लेने आए हैं, उनकी प्रजा को मारने नहीं। उनकी सेना को छोड़ दो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_capture.7",
+            "en": "As you say, brother.",
+            "hi": "जैसा तुम कहो, भाई।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_loot",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.1",
+            "en": "This house is empty. The owners ran. There is a gold neck-piece in the chest. Nobody will miss it.",
+            "hi": "यह घर खाली है। मालिक भाग गए। संदूक में सोने का निष्क है। किसी को पता नहीं चलेगा।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.2",
+            "en": "That is my mother's house. Take what you want. Only do not burn it.",
+            "hi": "यह मेरी माँ का घर है। जो चाहो ले लो। बस इसे जलाना मत।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.3",
+            "en": "You hear? He says take it.",
+            "hi": "सुना? कह रहा है ले लो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stop",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.choice.stop",
+            "en": "Put it back, Kshema. Arjuna said spare his people. That means their houses too.",
+            "hi": "वापस रख दो, क्षेम। अर्जुन ने कहा प्रजा को छोड़ दो। उसका अर्थ उनके घर भी है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.stopped_loot",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.choice.help",
+            "en": "Leave the chest. Help me carry this man to a healer.",
+            "hi": "संदूक छोड़ो। इस आदमी को वैद्य तक ले चलने में मेरी मदद करो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 6
+            },
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.helped_spearman",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "text": {
+            "key": "d.ch03_the_second_assault.c_loot.choice.share",
+            "en": "Split it. Half is mine.",
+            "hi": "बाँट लो। आधा मेरा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.looted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_line",
+      "text": {
+        "key": "m.ch03_the_second_assault.medal.line",
+        "en": "Hold the line without losing a man of the levy."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.levy_man_lost",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean_war",
+      "text": {
+        "key": "m.ch03_the_second_assault.medal.clean",
+        "en": "Strike no driver, horse or fleeing man."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.unfair_blow",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 220,
+    "skill_xp": {
+      "shakti": 60,
+      "khadga": 15,
+      "bala": 20
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1,
+      "panchala": -1
+    },
+    "unlocks": [
+      "mission:ch03_word_to_hastinapura"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kept_hands_clean",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.stopped_loot",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch03.helped_spearman",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_second_assault.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "looted",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.looted",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_second_assault.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.took_loot",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_second_assault.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the Kauravas fail, Arjuna leads the second attack: he asks Yudhishthira not to fight, Bhima goes ahead with his mace, Nakula and Sahadeva guard Arjuna's wheels; Arjuna defeats Satyajit and seizes Drupada. Adi Parva (Ganguli, about section 140; [CHECK] the number). [CHECK] the exact roles against the full text."
+    },
+    {
+      "kind": "fact",
+      "note": "Arjuna tells Bhima to stop killing Drupada's soldiers because Drupada is kin to the Kurus and they came only for the teacher's fee (Ganguli). [CHECK]; the words are our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Satyajit, brother of Drupada, defends Kampilya (roster note, marked [CHECK])."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of fair war (do not strike drivers, animals, the fleeing or those who lay down arms) are from Bhishma Parva 1; we apply them here as Dharma rules (doc 02, B6)."
+    },
+    {
+      "kind": "design",
+      "note": "The levy's spear line, Kshema, the wounded spearman and the loot choice are our own invention. Yudhishthira's line is our invention."
+    }
+  ]
+}

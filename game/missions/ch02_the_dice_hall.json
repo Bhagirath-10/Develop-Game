@@ -1,0 +1,462 @@
+{
+  "schema_version": "1.0",
+  "id": "ch02_the_dice_hall",
+  "kind": "story",
+  "title": { "key": "m.ch02_the_dice_hall.title", "en": "Nuts in the Dice Hall", "hi": "द्यूतशाला की गोटियाँ" },
+  "summary": {
+    "key": "m.ch02_the_dice_hall.summary",
+    "en": "Kshema has staked the school's spear at dice and lost it. Go to the dice hall by night, learn the game of nuts from Krita, the keeper of the dice, and win the spear back, fairly or not, before the dawn count. A grey-bearded prince of Gandhara watches from the back of the hall. At dawn, the teacher names his fee.",
+    "hi": "क्षेम ने पासों में विद्यालय का भाला दाँव पर लगाया और हार गया। रात को द्यूतशाला जाओ, पासों के रखवाले कृत से गोटियों का खेल सीखो, और सुबह की गिनती से पहले भाला वापस जीतो, ईमानदारी से या नहीं। हॉल के पीछे से गांधार का एक सफ़ेद-दाढ़ी वाला राजकुमार देख रहा है। भोर में गुरु अपनी दक्षिणा बताते हैं।"
+  },
+  "chapter": 2,
+  "kingdom": "kuru",
+  "tags": ["dice", "aksha", "friend", "night", "shakuni", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_armoury",
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch02_race_for_anga.done", "equals": true } ],
+    "hours": { "from": 19, "to": 23 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 20 },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.intro", "en": "The armoury master is counting spears.", "hi": "शस्त्रागार के स्वामी भाले गिन रहे हैं।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
+      ],
+      "next": "go_hall"
+    },
+    {
+      "id": "go_hall",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "minister", "location": "loc_dice_hall" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_dice_hall" },
+        { "do": "spawn_npc", "id": "cheat", "npc": "npc_dice_cheat", "model": "townsman", "location": "loc_dice_table" },
+        { "do": "spawn_npc", "id": "players", "npc": "npc_a_dice_player", "model": "townsman", "location": "loc_dice_hall" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "gandhara", "location": "loc_dice_hall_back" },
+        { "do": "set_npc_task", "id": "kshema", "task": "sit" },
+        { "do": "set_npc_task", "id": "shakuni", "task": "sit" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_hall", "type": "go_to",
+          "hud": { "key": "m.ch02d.o.hall", "en": "Go to the dice hall by the palace.", "hi": "महल के पास वाली द्यूतशाला जाओ।" },
+          "location": "loc_dice_hall", "radius_m": 8
+        },
+        {
+          "id": "talk_krita", "type": "talk_to",
+          "hud": { "key": "m.ch02d.o.krita", "en": "Speak to the keeper of the dice.", "hi": "पासों के रखवाले से बात करो।" },
+          "target": "npc_o_krita", "location": "loc_dice_hall", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_krita" } ],
+      "next": "play"
+    },
+    {
+      "id": "play",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_nut_heap", "model": "vibhitaka_nut_heap", "location": "loc_dice_table" },
+        { "do": "show_hint", "text": { "key": "hint.ch02d.dice", "en": "Grab a handful from the heap. The nuts are counted out in fours: none left over is krita, the win; one left is kali, the loss. Watch your opponent's hands, not the heap.", "hi": "ढेर से मुट्ठी भर उठाओ। गोटियाँ चार-चार करके गिनी जाती हैं: कुछ न बचे तो कृत, जीत; एक बचे तो कलि, हार। ढेर को नहीं, सामने वाले के हाथ देखो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "watch_hands", "type": "minigame", "optional": true,
+          "hud": { "key": "m.ch02d.o.watch", "en": "Optional: before you sit, watch the winner's hands for a few throws.", "hi": "वैकल्पिक: बैठने से पहले कुछ दाँवों तक जीतने वाले के हाथ देखो।" },
+          "target": "npc_dice_cheat", "minigame": "dice",
+          "params": { "mode": "watch_hands", "throws": 3, "success_flag": "ch02_dice.saw_cheat", "skill": "gudha" }
+        },
+        {
+          "id": "play_dice", "type": "minigame",
+          "hud": { "key": "m.ch02d.o.play", "en": "Play for the spear. Best of three throws.", "hi": "भाले के लिए खेलो। तीन में से दो दाँव।" },
+          "target": "npc_dice_cheat", "minigame": "dice",
+          "params": { "rounds": 3, "need_wins": 2, "stake_item": "item_school_spear", "player_stake_nishka": 1, "wins_counter": "dice_wins", "opponent_cheats": true }
+        }
+      ],
+      "next": [
+        { "if": { "type": "counter_at_least", "counter": "dice_wins", "value": 2 }, "goto": "won_fair" },
+        { "goto": "the_hand" }
+      ]
+    },
+    {
+      "id": "won_fair",
+      "on_enter": [ { "do": "give_item", "item": "item_school_spear" }, { "do": "set_flag", "flag": "ch02_dice.won_fair", "value": true }, { "do": "play_dialogue", "conversation": "c_won_fair" } ],
+      "objectives": [
+        { "id": "take_spear", "type": "talk_to", "hud": { "key": "m.ch02d.o.kshema", "en": "Get Kshema up. You are leaving.", "hi": "क्षेम को उठाओ। चलना है।" }, "target": "npc_o_kshema", "location": "loc_dice_hall", "radius_m": 3 }
+      ],
+      "next": "shakuni"
+    },
+    {
+      "id": "the_hand",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_hand" } ],
+      "objectives": [
+        { "id": "decide", "type": "choose", "hud": { "key": "m.ch02d.o.hand", "en": "You have lost. What now?", "hi": "तुम हार गए। अब क्या?" }, "params": { "conversation": "c_hand" } }
+      ],
+      "on_exit": [ { "do": "give_item", "item": "item_school_spear" } ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true }, "goto": "outside" },
+        { "goto": "shakuni" }
+      ]
+    },
+    {
+      "id": "outside",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "friend_1", "npc": "npc_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
+        { "do": "spawn_npc", "id": "friend_2", "npc": "npc_dice_cheat_friend", "model": "townsman_rough", "location": "loc_dice_hall_lane" },
+        { "do": "set_npc_task", "id": "friend_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "friend_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_lane" }
+      ],
+      "objectives": [
+        {
+          "id": "beat_friends", "type": "defeat",
+          "hud": { "key": "m.ch02d.o.lane", "en": "The cheat's friends are waiting in the lane. Put them down.", "hi": "धोखेबाज़ के साथी गली में घात लगाए हैं। उन्हें गिराओ।" },
+          "target": "npc_dice_cheat_friend", "count": 2
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed",
+          "when": { "type": "npc_dead", "npc": "npc_dice_cheat_friend" },
+          "reason": { "key": "m.ch02d.f.killed", "en": "A man died in the lane over a game of nuts.", "hi": "गोटियों के एक खेल के लिए गली में एक आदमी मर गया।" }
+        },
+        {
+          "id": "kshema_down",
+          "when": { "type": "npc_dead", "npc": "npc_o_kshema" },
+          "reason": { "key": "m.ch02d.f.kshema", "en": "Kshema is down and does not get up.", "hi": "क्षेम गिर गया और उठा नहीं।" }
+        },
+        {
+          "id": "spear_lost",
+          "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_school_spear" } ] },
+          "reason": { "key": "m.ch02d.f.spear", "en": "They took the spear again.", "hi": "उन्होंने भाला फिर छीन लिया।" }
+        }
+      ],
+      "next": "shakuni"
+    },
+    {
+      "id": "shakuni",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_shakuni" } ],
+      "objectives": [
+        { "id": "watch_shakuni", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.shakuni", "en": "A man from the back of the hall wants a word.", "hi": "हॉल के पीछे बैठा एक आदमी बात करना चाहता है।" }, "params": { "conversation": "c_shakuni" }, "show_blip": false }
+      ],
+      "next": "return_spear"
+    },
+    {
+      "id": "return_spear",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 4 },
+        { "do": "set_npc_task", "id": "kshema", "task": "follow_player" },
+        { "do": "start_timer", "timer": "count", "seconds": 180 },
+        { "do": "start_timer", "timer": "count_fast", "seconds": 100 },
+        { "do": "play_dialogue", "conversation": "c_kshema" }
+      ],
+      "objectives": [
+        {
+          "id": "spear_back", "type": "deliver",
+          "hud": { "key": "m.ch02d.o.return", "en": "Put the spear back on the rack before the dawn count.", "hi": "भोर की गिनती से पहले भाला खूँटी पर वापस रखो।" },
+          "target": "item_school_spear", "location": "loc_school_armoury", "radius_m": 3, "time_limit_s": 180
+        }
+      ],
+      "fail": [
+        {
+          "id": "counted",
+          "when": { "type": "timer_expired", "timer": "count" },
+          "reason": { "key": "m.ch02d.f.count", "en": "The armoury master counted the spears and found one missing.", "hi": "शस्त्रागार के स्वामी ने भाले गिने और एक कम निकला।" }
+        }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "count" }, { "do": "stop_timer", "timer": "count_fast" }, { "do": "take_item", "item": "item_school_spear" } ],
+      "next": "news"
+    },
+    {
+      "id": "news",
+      "on_enter": [ { "do": "set_time", "hour": 5.5 }, { "do": "play_cutscene", "conversation": "c_news" } ],
+      "objectives": [
+        { "id": "watch_news", "type": "watch_cutscene", "hud": { "key": "m.ch02d.o.news", "en": "Dawn at the school.", "hi": "विद्यालय में भोर।" }, "params": { "conversation": "c_news" }, "show_blip": false }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_hall",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_o_krita" },
+          { "type": "npc_hurt_by_player", "npc": "npc_shakuni" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_dice_player" }
+        ]
+      },
+      "reason": { "key": "m.ch02d.f.hurt", "en": "You struck someone in the king's dice hall. The hall guards throw you into the lockup.", "hi": "तुमने राजा की द्यूतशाला में किसी को मारा। पहरेदारों ने तुम्हें कोठरी में डाल दिया।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "angry", "text": { "key": "d.ch02d.intro.1", "en": "Thirty-nine. Thirty-nine spears went out to the arena, forty were given. Where is your friend?", "hi": "उनतालीस। रंगभूमि के लिए चालीस भाले दिए थे, लौटे उनतालीस। तुम्हारा दोस्त कहाँ है?" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.intro.2", "en": "Kshema? He said he would bring his spear back after supper.", "hi": "क्षेम? उसने कहा था कि खाने के बाद भाला लौटा देगा।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch02d.intro.3", "en": "The gate men saw him go into the dice hall with a spear on his shoulder and come out without it.", "hi": "द्वार वालों ने उसे कंधे पर भाला लिए द्यूतशाला में जाते देखा, और बिना भाले के निकलते।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch02d.intro.4", "en": "At dawn I count again. If a spear of the school is missing, he is whipped at the gate and sent back to his cows.", "hi": "भोर में मैं फिर गिनूँगा। अगर विद्यालय का एक भी भाला कम निकला, तो उसे द्वार पर कोड़े पड़ेंगे और उसकी गायों के पास वापस भेज दिया जाएगा।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.intro.5", "en": "I will bring it back, master.", "hi": "मैं वापस लाऊँगा, स्वामी।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch02d.intro.6", "en": "I did not hear that. I am an old man and I go to bed early. The count is at first light.", "hi": "मैंने यह नहीं सुना। मैं बूढ़ा हूँ और जल्दी सोता हूँ। गिनती पहली रोशनी पर है।" } }
+      ]
+    },
+    {
+      "id": "c_krita",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.krita.1", "en": "A new face. Welcome to the king's hall. I am Krita, keeper of the dice. The king's share comes out of every stake, so play big.", "hi": "नया चेहरा। राजा की शाला में स्वागत है। मैं कृत हूँ, पासों का रखवाला। हर दाँव से राजा का भाग निकलता है, तो बड़ा खेलो।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch02d.krita.2", "en": "My friend lost a spear here tonight. It belongs to the school of arms.", "hi": "मेरा दोस्त आज रात यहाँ एक भाला हार गया। वह शस्त्र-विद्यालय का है।" } },
+        { "speaker": "npc_o_krita", "mood": "neutral", "text": { "key": "d.ch02d.krita.3", "en": "In my hall a man stakes what he carries. Your friend carried a spear. Now that man at the table carries it.", "hi": "मेरी शाला में आदमी वही दाँव पर लगाता है जो उसके पास हो। तुम्हारे दोस्त के पास भाला था। अब वह उस मेज़ वाले के पास है।" } },
+        { "speaker": "npc_o_kshema", "mood": "sad", "text": { "key": "d.ch02d.krita.4", "en": "I was winning. I had won two cows' worth of gold. Then he came to the table.", "hi": "मैं जीत रहा था। दो गायों जितना सोना जीत चुका था। फिर वह मेज़ पर आया।" } },
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.krita.5", "en": "The game is simple. Grab nuts from the heap. They are counted out in fours. None left over: krita, you win. One left: kali, you lose.", "hi": "खेल आसान है। ढेर से गोटियाँ उठाओ। उन्हें चार-चार करके गिना जाता है। कुछ न बचे: कृत, तुम जीते। एक बचे: कलि, तुम हारे।" } },
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.krita.6", "en": "Win it back, if you can. I only count, and take the king's share.", "hi": "जीत सको तो वापस जीत लो। मैं बस गिनता हूँ, और राजा का भाग लेता हूँ।" } }
+      ]
+    },
+    {
+      "id": "c_won_fair",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.won.1", "en": "Krita twice? Take your stick, boy, and do not come back to my table.", "hi": "दो बार कृत? अपनी लकड़ी उठाओ, लड़के, और मेरी मेज़ पर दोबारा मत आना।" } },
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.won.2", "en": "The king's share, if you please. Even from a spear.", "hi": "राजा का भाग, कृपया। भाले से भी।" } }
+      ]
+    },
+    {
+      "id": "c_hand",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.hand.1", "en": "Kali. Kali again. The nuts do not love you, armoury boy. Another nishka, another throw?", "hi": "कलि। फिर कलि। गोटियाँ तुमसे प्यार नहीं करतीं, शस्त्रागार वाले। एक निष्क और, एक दाँव और?" } }
+      ],
+      "choices": [
+        {
+          "id": "expose",
+          "text": { "key": "d.ch02d.hand.expose", "en": "Keeper, open his left hand. There is a nut in it that did not come from the heap.", "hi": "रखवाले, इसका बायाँ हाथ खुलवाओ। उसमें एक गोटी है जो ढेर से नहीं आई।" },
+          "requires": { "type": "flag", "flag": "ch02_dice.saw_cheat", "equals": true },
+          "effects": [
+            { "do": "add_dharma", "amount": 5 },
+            { "do": "add_standing", "org": "city", "amount": 1 },
+            { "do": "set_flag", "flag": "ch02_dice.exposed", "value": true }
+          ],
+          "then": "c_exposed"
+        },
+        {
+          "id": "palm_nut",
+          "text": { "key": "d.ch02d.hand.cheat", "en": "One more throw. And hide a nut in your own sleeve.", "hi": "एक दाँव और। और अपनी आस्तीन में एक गोटी छिपा लो।" },
+          "effects": [
+            { "do": "add_dharma", "amount": -10 },
+            { "do": "add_skill_xp", "skill": "aksha", "amount": 20 },
+            { "do": "set_flag", "flag": "ch02_dice.cheated", "value": true }
+          ],
+          "then": "c_cheated"
+        },
+        {
+          "id": "buy_back",
+          "text": { "key": "d.ch02d.hand.buy", "en": "No more throws. I will buy the spear back. Two nishka.", "hi": "अब और दाँव नहीं। मैं भाला वापस ख़रीदूँगा। दो निष्क।" },
+          "requires": { "type": "nishka_at_least", "value": 2 },
+          "effects": [
+            { "do": "add_nishka", "amount": -2 },
+            { "do": "set_flag", "flag": "ch02_dice.bought_back", "value": true }
+          ],
+          "then": "c_bought"
+        },
+        {
+          "id": "pledge",
+          "text": { "key": "d.ch02d.hand.pledge", "en": "Keeper, I have no gold. Take my next month's pay as a pledge, and give the spear back.", "hi": "रखवाले, मेरे पास सोना नहीं है। मेरा अगले महीने का वेतन गिरवी रख लो, और भाला लौटा दो।" },
+          "effects": [ { "do": "set_flag", "flag": "ch02_dice.in_debt_to_krita", "value": true } ],
+          "then": "c_pledge"
+        }
+      ]
+    },
+    {
+      "id": "c_exposed",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.1", "en": "Open your hand. Open it. A nut from outside my heap. In the king's hall.", "hi": "हाथ खोलो। खोलो। मेरे ढेर के बाहर की गोटी। राजा की शाला में।" } },
+        { "speaker": "npc_o_krita", "mood": "stern", "text": { "key": "d.ch02d.exp.2", "en": "Every stake he won tonight goes back. The spear to the boy. And you, out, and never through my door again.", "hi": "आज रात इसने जो भी दाँव जीता, सब लौटेगा। भाला लड़के को। और तुम, बाहर, और मेरे द्वार से फिर कभी नहीं।" } },
+        { "speaker": "npc_dice_cheat", "mood": "angry", "text": { "key": "d.ch02d.exp.3", "en": "Outside, armoury boy. My friends would like to meet you.", "hi": "बाहर मिलना, शस्त्रागार वाले। मेरे दोस्त तुमसे मिलना चाहेंगे।" } }
+      ]
+    },
+    {
+      "id": "c_cheated",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.ch.1", "en": "Krita! And again, krita! The nuts have changed their minds about you. Take your spear.", "hi": "कृत! और फिर, कृत! गोटियों ने तुम्हारे बारे में मन बदल लिया। अपना भाला लो।" } }
+      ]
+    },
+    {
+      "id": "c_bought",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_dice_cheat", "mood": "amused", "text": { "key": "d.ch02d.buy.1", "en": "Two nishka for a stick of ash with an iron head. A good trade, for me.", "hi": "लोहे की नोक वाली राख की लकड़ी के दो निष्क। अच्छा सौदा है, मेरे लिए।" } }
+      ]
+    },
+    {
+      "id": "c_pledge",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_krita", "mood": "amused", "text": { "key": "d.ch02d.pledge.1", "en": "A month of an armoury boy's pay. Very well. I will pay your friend's debt, and you will owe it to me. The hall always remembers who owes it.", "hi": "शस्त्रागार वाले लड़के का एक महीने का वेतन। ठीक है। मैं तुम्हारे दोस्त का कर्ज़ चुका देता हूँ, और तुम मेरे कर्ज़दार रहोगे। शाला हमेशा याद रखती है कि कौन उसका कर्ज़दार है।" } }
+      ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_dice_cheat_friend", "mood": "angry", "text": { "key": "d.ch02d.lane.1", "en": "There he is. The one with the sharp eyes. Let us make them less sharp.", "hi": "वह रहा। तेज़ आँखों वाला। चलो, इन्हें थोड़ा कम तेज़ कर दें।" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02d.lane.2", "en": "I have your back! This time I have your back!", "hi": "मैं तुम्हारे साथ हूँ! इस बार मैं तुम्हारे साथ हूँ!" } }
+      ]
+    },
+    {
+      "id": "c_shakuni",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.1", "en": "Boy. Come here a moment. No, do not bow so low; I am only a guest in this city.", "hi": "लड़के। ज़रा इधर आओ। नहीं, इतना नीचे मत झुको; मैं इस नगर में बस एक अतिथि हूँ।" } },
+        { "speaker": "npc_o_krita", "mood": "afraid", "text": { "key": "d.ch02d.sha.2", "en": "The prince of Gandhara, boy. The queen's brother.", "hi": "गांधार के राजकुमार, लड़के। रानी के भाई।" } },
+        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.3", "en": "I watched you. Most men watch the heap. You watched the hands. That is rarer than you think.", "hi": "मैं तुम्हें देख रहा था। ज़्यादातर लोग ढेर देखते हैं। तुमने हाथ देखे। यह तुम्हारी सोच से ज़्यादा दुर्लभ है।" } },
+        { "speaker": "p_sainik", "mood": "afraid", "text": { "key": "d.ch02d.sha.4", "en": "I only wanted my friend's spear back, lord.", "hi": "मुझे बस अपने दोस्त का भाला वापस चाहिए था, स्वामी।" } },
+        { "speaker": "npc_shakuni", "mood": "amused", "text": { "key": "d.ch02d.sha.5", "en": "Everyone in this hall only wants one thing back. That is how the hall stays full.", "hi": "इस शाला में हर कोई बस एक चीज़ वापस चाहता है। इसी से शाला भरी रहती है।" } },
+        { "speaker": "npc_shakuni", "mood": "calm", "text": { "key": "d.ch02d.sha.6", "en": "Go home, sharp eyes. One day the stakes in a hall like this will be much higher than a spear. Remember my face when that day comes.", "hi": "घर जाओ, तेज़ आँखों वाले। एक दिन ऐसी शाला में दाँव एक भाले से कहीं बड़े होंगे। उस दिन मेरा चेहरा याद रखना।" } }
+      ]
+    },
+    {
+      "id": "c_kshema",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "sad", "text": { "key": "d.ch02d.ksh.1", "en": "I am a fool. Say it. I was winning, and I thought the nuts loved me.", "hi": "मैं मूर्ख हूँ। कह दो। मैं जीत रहा था, और मुझे लगा गोटियाँ मुझसे प्यार करती हैं।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02d.ksh.2", "en": "You are a fool. Now run, or the old man will count to thirty-nine again.", "hi": "तुम मूर्ख हो। अब दौड़ो, वरना बूढ़ा फिर उनतालीस तक गिनेगा।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch02d.ksh.3", "en": "One day I will stand in a battle line and you will be next to me, and I will pay you back for tonight.", "hi": "एक दिन मैं युद्ध की पंक्ति में खड़ा होऊँगा और तुम मेरे बग़ल में होगे, और मैं आज रात का बदला चुकाऊँगा।" } }
+      ]
+    },
+    {
+      "id": "c_news",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch02d.news.1", "en": "Forty. Forty spears. My eyes must be getting old; last night I counted thirty-nine.", "hi": "चालीस। चालीस भाले। मेरी आँखें बूढ़ी हो रही होंगी; कल रात मैंने उनतालीस गिने थे।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch02d.news.2", "en": "Listen, both of you. The teacher has named his fee. The princes have learned from him; now they must pay him.", "hi": "सुनो, दोनों। गुरुजी ने अपनी दक्षिणा बता दी है। राजकुमारों ने उनसे सीखा है; अब उन्हें चुकाना है।" } },
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch02d.news.3", "en": "Cows? Gold?", "hi": "गायें? सोना?" } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch02d.news.4", "en": "A king. Drupada of Panchala, taken alive and brought before him. The princes ride for Kampilya, and the levy walks behind them.", "hi": "एक राजा। पांचाल के द्रुपद, जीवित पकड़कर उनके सामने लाए जाएँ। राजकुमार काम्पिल्य की ओर कूच करेंगे, और पैदल सेना उनके पीछे चलेगी।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "calm", "text": { "key": "d.ch02d.news.5", "en": "The captain of the levy needs spear-carriers. I gave him two names. Do not make me sorry.", "hi": "पैदल सेना के नायक को भाला उठाने वाले चाहिए। मैंने उसे दो नाम दिए हैं। मुझे पछताने मत देना।" } },
+        { "speaker": "p_sainik", "mood": "proud", "text": { "key": "d.ch02d.news.6", "en": "We march?", "hi": "हम कूच करेंगे?" } },
+        { "speaker": "npc_o_armoury_master", "mood": "sad", "text": { "key": "d.ch02d.news.7", "en": "You march, boy. Tell your mother before the sun is high.", "hi": "तुम कूच करोगे, लड़के। सूरज चढ़ने से पहले अपनी माँ को बता देना।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "fair_win",
+      "text": { "key": "m.ch02d.medal.fair", "en": "Win the spear back fairly, two throws of three.", "hi": "तीन में से दो दाँव जीतकर भाला ईमानदारी से वापस लो।" },
+      "check": { "type": "flag", "flag": "ch02_dice.won_fair", "equals": true }
+    },
+    {
+      "id": "sharp_eyes",
+      "text": { "key": "m.ch02d.medal.eyes", "en": "Spot the cheat's hidden nut.", "hi": "धोखेबाज़ की छिपी गोटी पकड़ो।" },
+      "check": { "type": "flag", "flag": "ch02_dice.saw_cheat", "equals": true }
+    },
+    {
+      "id": "before_light",
+      "text": { "key": "m.ch02d.medal.light", "en": "Put the spear back with time to spare (100 seconds).", "hi": "भाला समय रहते वापस रखो (100 क्षण)।" },
+      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "count_fast" } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 2,
+    "xp": 220,
+    "skill_xp": { "aksha": 40, "gudha": 20, "vak": 15, "malla": 10 },
+    "standing": { "city": 1 },
+    "unlocks": ["activity:dice_hall", "area:dice_hall"],
+    "flags": { "ch02_the_dice_hall.done": true, "ch02.done": true, "npc.shakuni.noticed_sainik": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "exposed_the_cheat",
+      "when": { "type": "flag", "flag": "ch02_dice.exposed", "equals": true },
+      "rewards": { "standing": { "kuru": 1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_the_dice_hall.done", "value": true },
+        { "do": "set_flag", "flag": "ch02.done", "value": true },
+        { "do": "set_flag", "flag": "npc.krita.trusts_sainik", "value": true }
+      ]
+    },
+    {
+      "id": "won_fair",
+      "when": { "type": "flag", "flag": "ch02_dice.won_fair", "equals": true },
+      "rewards": { "skill_xp": { "aksha": 20 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_the_dice_hall.done", "value": true },
+        { "do": "set_flag", "flag": "ch02.done", "value": true }
+      ]
+    },
+    {
+      "id": "cheated",
+      "when": { "type": "flag", "flag": "ch02_dice.cheated", "equals": true },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_the_dice_hall.done", "value": true },
+        { "do": "set_flag", "flag": "ch02.done", "value": true },
+        { "do": "set_flag", "flag": "npc.shakuni.knows_sainik_cheats", "value": true }
+      ]
+    },
+    {
+      "id": "done",
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_the_dice_hall.done", "value": true },
+        { "do": "set_flag", "flag": "ch02.done", "value": true }
+      ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "Dice are played with vibhitaka nuts; the throws krita (win) and kali (loss) are old names; the gambler's lament is Rigveda 10.34. The exact rules of the epic game are uncertain (doc 02, B4.3); our counting in fours is a reconstruction." },
+    { "kind": "fact", "note": "The akshavapa (keeper of the dice) is a real court office of the later Vedic royal household (the ratnins). Shakuni, brother of Gandhari, is the master dice player of the epic." },
+    { "kind": "fact", "note": "After the princes' training, Drona asks as his fee that they capture King Drupada of Panchala alive and bring him to him (Adi Parva, Ganguli section 138). This leads into chapter 3." },
+    { "kind": "design", "note": "Kshema's lost spear, the cheat and his friends, Krita (o_krita), Shakuni's words to the Sainik and the levy calling the boys are our invention. Shakuni is shown as sly and patient, not as a cartoon villain; nothing he says here claims an epic event." }
+  ]
+}

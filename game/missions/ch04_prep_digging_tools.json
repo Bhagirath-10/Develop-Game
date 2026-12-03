@@ -1,0 +1,602 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_prep_digging_tools",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch04_prep_digging_tools.title",
+    "en": "The Tunnel: Iron Spades",
+    "hi": "सुरंग: लोहे के फावड़े"
+  },
+  "summary": {
+    "key": "m.ch04_prep_digging_tools.summary",
+    "en": "Prep for The Tunnel (under the earth). The miner's digging stick will not do. Take three iron spades and two baskets from Purochana's builders' yard at night, and carry them to the miner without being seen.",
+    "hi": "सुरंग की तैयारी (धरती के नीचे)। खनिक की खुदाई की लकड़ी से काम नहीं चलेगा। रात में पुरोचन के कारीगरों के आँगन से तीन लोहे के फावड़े और दो टोकरियाँ लो, और बिना दिखे खनिक तक पहुँचाओ।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "prep",
+    "stealth",
+    "theft",
+    "the_tunnel"
+  ],
+  "giver": {
+    "npc": "npc_khanaka",
+    "location": "loc_miner_hut",
+    "blip": {
+      "icon": "deed",
+      "letter": "V",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_deed_tunnel_scout.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch04.tunnel_plan",
+        "equals": "under_earth"
+      }
+    ],
+    "hours": {
+      "from": 21,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_miner_hut",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "night",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "miner",
+          "npc": "npc_khanaka",
+          "model": "artisan",
+          "location": "loc_miner_hut"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tools"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.listen",
+            "en": "Hear what the miner needs.",
+            "hi": "सुनो खनिक को क्या चाहिए।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_tools"
+          }
+        }
+      ],
+      "next": "the_yard"
+    },
+    {
+      "id": "the_yard",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "watchman",
+          "npc": "npc_a_drinker",
+          "model": "townsman_old",
+          "location": "loc_builders_yard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "watchman",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_yard",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.reach_yard",
+            "en": "Slip into the builders' yard behind the new house.",
+            "hi": "नए घर के पीछे कारीगरों के आँगन में चुपके से घुसो।"
+          },
+          "location": "loc_builders_yard",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "purochana_men"
+            ],
+            "detect_meter_s": 1.5
+          }
+        },
+        {
+          "id": "the_watchman",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.the_watchman",
+            "en": "The old watchman is awake.",
+            "hi": "बूढ़ा चौकीदार जाग रहा है।"
+          },
+          "params": {
+            "conversation": "c_watchman"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_yard",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.seen_in_yard",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_prep_digging_tools.f.seen_yard",
+            "en": "You were seen in the yard. Purochana will guard his tools now."
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch04.waited_watchman",
+            "equals": true
+          },
+          "goto": "wait_sleep"
+        },
+        {
+          "goto": "take_tools"
+        }
+      ]
+    },
+    {
+      "id": "wait_sleep",
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "sleep",
+          "seconds": 45
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hide_wait",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.hide_wait",
+            "en": "Hide behind the woodpile until he sleeps.",
+            "hi": "उसके सोने तक लकड़ी के ढेर के पीछे छिपे रहो।"
+          },
+          "params": {
+            "seconds": 45,
+            "stay_hidden": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_waiting",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.seen_in_yard",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_prep_digging_tools.f.seen_waiting",
+            "en": "The watchman saw you behind the woodpile."
+          }
+        }
+      ],
+      "next": "take_tools"
+    },
+    {
+      "id": "take_tools",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_iron_spades",
+          "model": "spade_iron_x3",
+          "location": "loc_builders_yard"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_baskets",
+          "model": "basket_earth_x2",
+          "location": "loc_builders_yard"
+        },
+        {
+          "do": "start_timer",
+          "timer": "tools",
+          "seconds": 120
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_spades",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.take_spades",
+            "en": "Take three iron spades.",
+            "hi": "तीन लोहे के फावड़े लो।"
+          },
+          "target": "obj_iron_spades",
+          "count": 3,
+          "time_limit_s": 120
+        },
+        {
+          "id": "take_baskets",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.take_baskets",
+            "en": "Take two earth baskets.",
+            "hi": "मिट्टी की दो टोकरियाँ लो।"
+          },
+          "target": "obj_baskets",
+          "count": 2
+        },
+        {
+          "id": "broken_spade",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.broken_spade",
+            "en": "Optional: leave a broken spade in the ditch so nothing seems missing.",
+            "hi": "वैकल्पिक: खाई में एक टूटा फावड़ा छोड़ दो ताकि कुछ गायब न लगे।"
+          },
+          "target": "item_broken_spade",
+          "location": "loc_earth_ditch",
+          "radius_m": 3,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "dawn_near",
+          "when": {
+            "type": "timer_expired",
+            "timer": "tools"
+          },
+          "reason": {
+            "key": "m.ch04_prep_digging_tools.f.dawn_near",
+            "en": "The workmen are coming for the morning plaster."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "tools"
+        },
+        {
+          "do": "give_item",
+          "item": "item_spade_bundle"
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "carry_out",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_prep_digging_tools.o.carry_out",
+            "en": "Carry the bundle to the miner's hut. Walk, do not run: iron rings.",
+            "hi": "गट्ठर खनिक की झोंपड़ी तक ले जाओ। चलो, दौड़ो मत: लोहा बजता है।"
+          },
+          "target": "item_spade_bundle",
+          "location": "loc_miner_hut",
+          "radius_m": 3,
+          "params": {
+            "walk_only": true,
+            "noise_meter": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_carry",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.seen_carrying",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_prep_digging_tools.f.seen_carry",
+            "en": "Someone saw a guard carrying iron spades at night."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_spade_bundle"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "alarm",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.ch04_prep_digging_tools.f.alarm",
+        "en": "The town watch is after you. The miner will not risk the tools now."
+      }
+    },
+    {
+      "id": "killed_watchman",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_a_drinker"
+      },
+      "reason": {
+        "key": "m.ch04_prep_digging_tools.f.killed_watchman",
+        "en": "You killed the old watchman. Vidura did not send you to kill."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_prep_digging_tools.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_tools",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.1",
+            "en": "My digging stick is good for a well, not for a tunnel. Purochana's builders have iron spades in their yard.",
+            "hi": "मेरी खुदाई की लकड़ी कुएँ के लिए ठीक है, सुरंग के लिए नहीं। पुरोचन के कारीगरों के आँगन में लोहे के फावड़े हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.2",
+            "en": "Iron. That will be missed.",
+            "hi": "लोहा। उसकी कमी खलेगी।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.3",
+            "en": "Not if a broken spade lies in the ditch. Builders break spades every day.",
+            "hi": "नहीं, अगर खाई में एक टूटा फावड़ा पड़ा हो। कारीगर रोज़ फावड़े तोड़ते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.4",
+            "en": "Three spades, two baskets. And the watchman there drinks.",
+            "hi": "तीन फावड़े, दो टोकरियाँ। और वहाँ का चौकीदार पीता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.5",
+            "en": "Then I will bring something to drink.",
+            "hi": "तो मैं पीने को कुछ ले आऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_tools.6",
+            "en": "Bring nothing that can be traced to you.",
+            "hi": "ऐसा कुछ मत लाना जिससे तुम्हारा पता चले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_watchman",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_drinker",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_watchman.1",
+            "en": "Who's there? ... Ah, a guard. Sit, sit. Purochana pays in sour sura, but it is sura.",
+            "hi": "कौन है? ... अरे, रक्षक। बैठो, बैठो। पुरोचन खट्टी सुरा में वेतन देता है, पर सुरा तो है।"
+          }
+        },
+        {
+          "speaker": "npc_a_drinker",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_watchman.2",
+            "en": "Nothing to guard here but spades and mud. Who steals mud?",
+            "hi": "यहाँ पहरा देने को बस फावड़े और मिट्टी है। मिट्टी कौन चुराता है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "drink",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_watchman.choice.drink",
+            "en": "Nobody steals mud, uncle. Pour me a cup and tell me about your village.",
+            "hi": "मिट्टी कोई नहीं चुराता, चाचा। एक प्याला डालो और अपने गाँव के बारे में बताओ।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 15
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.drank_with_watchman",
+              "value": true
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_watchman.choice.wait",
+            "en": "(Step back into the dark and wait for him to fall asleep.)",
+            "hi": "(पीछे अँधेरे में हटो और उसके सोने की प्रतीक्षा करो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.waited_watchman",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "knock_out",
+          "text": {
+            "key": "d.ch04_prep_digging_tools.c_watchman.choice.knock_out",
+            "en": "(Knock him out with the butt of your spear.)",
+            "hi": "(भाले के कुंदे से उसे बेहोश कर दो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.knocked_watchman",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_harm",
+      "text": {
+        "key": "m.ch04_prep_digging_tools.medal.noharm",
+        "en": "Get the tools without harming the watchman."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.knocked_watchman",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "text": {
+        "key": "m.ch04_prep_digging_tools.medal.cover",
+        "en": "Leave the broken spade in the ditch."
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "broken_spade"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "skill_xp": {
+      "gudha": 30,
+      "bala": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_prep_digging_tools.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Iron is new and costly; iron tools are found at Hastinapura and other Painted Grey Ware sites (docs/research/society.txt)."
+    },
+    {
+      "kind": "design",
+      "note": "The builders' yard, the watchman and the theft of spades are our own invention (doc 02, B3: prep 'steal digging tools')."
+    }
+  ]
+}

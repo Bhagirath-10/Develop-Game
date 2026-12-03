@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/ui.schema.json",
+  "title": "RATHAYUGA HUD, blips, homes, settings, languages and controls",
+  "description": "One file for the user interface data. See docs/design/11-hud-save-controls.md. Sizes: px at 1920x1080 on PC, dp on phones. Positions of touch buttons are percent of the safe area (x from the left, y from the top) in landscape.",
+  "type": "object",
+  "required": ["schema_version", "about", "heroes", "any_hero_color", "giver_letters", "blips", "minimap", "kings_men", "dharma_display", "homes", "save", "switch", "settings_defaults", "subtitle_sizes_px", "languages", "fonts", "pad_names", "touch_reference_dp", "touch_buttons", "contexts", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "heroes": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "color", "hex", "shape", "first_chapter", "wheel_slot"],
+        "properties": {
+          "id": { "$ref": "#/$defs/hero" },
+          "color": { "$ref": "#/$defs/blip_color" },
+          "hex": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+          "shape": { "enum": ["square", "circle", "diamond"] },
+          "first_chapter": { "$ref": "#/$defs/chapter" },
+          "wheel_slot": { "enum": ["left", "top", "right"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "any_hero_color": { "$ref": "#/$defs/blip_color" },
+    "giver_letters": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["letter", "npcs", "role", "chapters", "heroes", "side"],
+        "properties": {
+          "letter": { "type": "string", "pattern": "^[A-Z]$" },
+          "npcs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "description": "Roster ids (without the npc_ prefix) of the people of one giver group: a household or office. The map card names the person." },
+          "role": { "type": "string" },
+          "chapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/chapter" } },
+          "heroes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hero" } },
+          "side": { "enum": ["any", "pandava", "kaurava"] }
+        }
+      }
+    },
+    "blips": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "shape", "letter", "color", "range_m", "priority"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z_]+$" },
+          "shape": { "type": "string" },
+          "letter": { "type": "boolean" },
+          "color": { "anyOf": [ { "$ref": "#/$defs/blip_color" }, { "const": "hero" } ] },
+          "range_m": { "type": "number", "minimum": 0, "description": "0 = always shown on the mini-map edge; otherwise only inside this range." },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 9, "description": "0 drawn first and never dropped; higher numbers are dropped first when more than max_blips." }
+        }
+      }
+    },
+    "minimap": {
+      "type": "object", "additionalProperties": false,
+      "required": ["diameter_px_pc", "diameter_dp_phone", "rotate", "max_blips", "height_arrow_m", "zoom_m", "zoom_blend_s", "route_recalc_s", "route_off_m", "fog_cell_m", "fog_reveal_m", "tile_image_px", "tiles_resident"],
+      "properties": {
+        "diameter_px_pc": { "type": "integer", "minimum": 120, "maximum": 400 },
+        "diameter_dp_phone": { "type": "integer", "minimum": 96, "maximum": 240 },
+        "rotate": { "enum": ["player_up", "north_up"] },
+        "max_blips": { "type": "integer", "minimum": 8, "maximum": 100 },
+        "height_arrow_m": { "type": "number", "minimum": 0 },
+        "zoom_m": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } },
+        "zoom_blend_s": { "type": "number", "minimum": 0 },
+        "route_recalc_s": { "type": "number", "exclusiveMinimum": 0 },
+        "route_off_m": { "type": "number", "exclusiveMinimum": 0 },
+        "fog_cell_m": { "type": "integer", "minimum": 25, "maximum": 1000 },
+        "fog_reveal_m": { "type": "number", "exclusiveMinimum": 0 },
+        "tile_image_px": { "type": "integer", "enum": [128, 256, 512] },
+        "tiles_resident": { "type": "integer", "minimum": 1, "maximum": 25 }
+      }
+    },
+    "kings_men": { "type": "object" },
+    "dharma_display": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default", "options", "show_on_change_s"],
+      "properties": {
+        "default": { "enum": ["band", "band_and_number", "hidden"] },
+        "options": { "type": "array", "items": { "enum": ["band", "band_and_number", "hidden"] } },
+        "show_on_change_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "homes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "heroes", "place", "from_chapter", "to_chapter", "features"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(home|rest)_[a-z0-9_]+$" },
+          "heroes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hero" } },
+          "place": { "type": "string", "description": "Settlement or POI id of regions.json." },
+          "from_chapter": { "$ref": "#/$defs/chapter" },
+          "to_chapter": { "$ref": "#/$defs/chapter" },
+          "features": { "type": "array", "minItems": 1, "items": { "enum": ["sleep", "wardrobe", "store", "stable", "chariot_shed", "paid", "guest"] } },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "save": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manual_slots", "auto_slots", "auto_every_s", "auto_min_gap_s", "main_thread_ms_max", "target_compressed_kb", "thumbnail_px"],
+      "properties": {
+        "manual_slots": { "type": "integer", "minimum": 1, "maximum": 99 },
+        "auto_slots": { "type": "integer", "minimum": 1, "maximum": 9 },
+        "auto_every_s": { "type": "integer", "minimum": 60 },
+        "auto_min_gap_s": { "type": "integer", "minimum": 0 },
+        "main_thread_ms_max": { "type": "integer", "minimum": 1 },
+        "target_compressed_kb": { "type": "integer", "minimum": 1 },
+        "thumbnail_px": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "switch": { "type": "object", "additionalProperties": { "type": "number" } },
+    "settings_defaults": { "type": "object" },
+    "subtitle_sizes_px": {
+      "type": "object", "additionalProperties": false, "required": ["S", "M", "L", "XL"],
+      "properties": { "S": { "type": "integer" }, "M": { "type": "integer" }, "L": { "type": "integer" }, "XL": { "type": "integer" } }
+    },
+    "languages": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["code", "name", "phase", "text", "voice", "script", "fonts"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[a-z]{2}$" },
+          "name": { "type": "string" },
+          "phase": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "text": { "type": "boolean" },
+          "voice": { "type": "boolean" },
+          "script": { "type": "string", "pattern": "^[A-Z][a-z]{3}$", "description": "ISO 15924 script code." },
+          "fonts": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "licence", "use"],
+        "properties": { "name": { "type": "string" }, "licence": { "enum": ["OFL-1.1", "Apache-2.0", "CC0-1.0"] }, "use": { "type": "string" } }
+      }
+    },
+    "pad_names": { "type": "object", "additionalProperties": { "type": "string" } },
+    "touch_reference_dp": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+    "touch_buttons": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "x_pct", "y_pct", "size_dp", "contexts"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z_]+$" },
+          "x_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "y_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "size_dp": { "type": "number", "minimum": 48, "description": "Diameter. 48 dp is the smallest touch target (Android guideline; Apple asks 44 pt)." },
+          "contexts": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "contexts": { "type": "array", "items": { "type": "string" } },
+    "actions": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "context", "kbm", "pad", "touch", "doc"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "context": { "type": "string" },
+          "kbm": { "type": "string", "minLength": 1, "description": "Key or mouse. ':hold' = hold for 0.35 s or more." },
+          "pad": { "type": "string", "minLength": 1, "description": "Xbox names; PlayStation names are in pad_names. 'via_pause' or 'via_wheel' = reached through a menu." },
+          "touch": { "type": "string", "minLength": 1, "description": "A touch_buttons id, a gesture, or 'via_pause'." },
+          "doc": { "type": "string", "description": "Design document (and part) that sets this binding." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hero": { "enum": ["p_sainik", "p_bhanu", "p_vasanti"] },
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "blip_color": { "enum": ["gold", "white", "blue", "red", "green", "saffron"], "description": "Same colours as the blip of mission.schema.json." }
+  }
+}

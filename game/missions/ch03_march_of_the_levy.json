@@ -1,0 +1,970 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_march_of_the_levy",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_march_of_the_levy.title",
+    "en": "March of the Levy",
+    "hi": "सैन्य-दल का कूच"
+  },
+  "summary": {
+    "key": "m.ch03_march_of_the_levy.summary",
+    "en": "Drona names his teacher's fee: Drupada, king of the Panchalas, taken alive. Join Bhadra's levy, guard the grain carts on the long road to Kampilya, and drive off the Panchala scouts who come with torches in the night.",
+    "hi": "द्रोण अपनी गुरुदक्षिणा माँगते हैं: पांचालराज द्रुपद, जीवित। भद्र के दल में शामिल हो, कांपिल्य के लंबे रास्ते पर अनाज की गाड़ियों की रक्षा करो, और रात में मशालें लेकर आए पांचाल गुप्तचरों को खदेड़ो।"
+  },
+  "chapter": 3,
+  "kingdom": "kuru",
+  "tags": [
+    "levy",
+    "escort",
+    "night_fight",
+    "mercy_choice",
+    "road_to_kampilya"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_great_banyan_kuru",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch02.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_great_banyan_kuru",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_levy_spear",
+      "item_hide_shield",
+      "item_practice_bow",
+      "item_reed_arrows_20"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "the_fee",
+  "stages": [
+    {
+      "id": "the_fee",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_school_of_arms"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_school_of_arms"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince",
+          "location": "loc_school_of_arms"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shanku",
+          "npc": "npc_o_armoury_master",
+          "model": "guard",
+          "location": "loc_school_of_arms"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_fee",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.watch_fee",
+            "en": "Hear the teacher name his fee.",
+            "hi": "गुरु की दक्षिणा सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fee"
+          }
+        }
+      ],
+      "next": "muster"
+    },
+    {
+      "id": "muster",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "guard",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "set_blip",
+          "id": "npc_o_bhadra"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "report_bhadra",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.report_bhadra",
+            "en": "Report to Bhadra, captain of the levy, at the great banyan.",
+            "hi": "बड़े बरगद के पास सैन्य-दल के नायक भद्र से मिलो।"
+          },
+          "target": "npc_o_bhadra",
+          "location": "loc_great_banyan_kuru",
+          "radius_m": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_muster"
+        }
+      ],
+      "next": "march"
+    },
+    {
+      "id": "march",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_grain_carts",
+          "model": "ox_cart_grain_x3",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_march"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_march_of_the_levy.carts",
+            "en": "Oxen do not hurry. Walk beside the carts; if you run ahead, the carts stop.",
+            "hi": "बैल जल्दी नहीं करते। गाड़ियों के साथ चलो; आगे भागोगे तो गाड़ियाँ रुक जाएँगी।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_carts",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.escort_carts",
+            "en": "Walk the grain carts down the road to the waystation of the Doab.",
+            "hi": "अनाज की गाड़ियों को दोआब के पड़ाव तक ले चलो।"
+          },
+          "target": "obj_grain_carts",
+          "location": "loc_doab_waystation",
+          "radius_m": 15,
+          "params": {
+            "max_gap_m": 40,
+            "road": "road_hastina_kampilya"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_lost",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_grain_carts"
+          },
+          "reason": {
+            "key": "m.ch03_march_of_the_levy.f.cart_lost",
+            "en": "A grain cart is lost. The levy will go hungry before Kampilya."
+          }
+        },
+        {
+          "id": "left_carts",
+          "when": {
+            "type": "distance_greater",
+            "entity": "obj_grain_carts",
+            "meters": 120
+          },
+          "reason": {
+            "key": "m.ch03_march_of_the_levy.f.left_carts",
+            "en": "You left the carts on the road."
+          },
+          "warn_first": {
+            "key": "m.ch03_march_of_the_levy.w.left_carts",
+            "en": "Go back to the carts."
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "night_raid"
+    },
+    {
+      "id": "night_raid",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "scouts",
+          "npc": "npc_s_padati",
+          "model": "panchala_scout",
+          "location": "loc_doab_waystation"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "scouts",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "raid",
+          "seconds": 150
+        },
+        {
+          "do": "start_timer",
+          "timer": "raid_fast",
+          "seconds": 75
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_march_of_the_levy.torches",
+            "en": "Torches in the dark. Put out a burning cart with your cloth before the fire spreads (hold the action button).",
+            "hi": "अँधेरे में मशालें। आग फैलने से पहले कपड़े से जलती गाड़ी बुझाओ (क्रिया बटन दबाए रखो)।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.drive_off",
+            "en": "Drive off the Panchala scouts (4).",
+            "hi": "पांचाल गुप्तचरों को खदेड़ो (4)।"
+          },
+          "target": "obj_panchala_scouts",
+          "count": 4
+        },
+        {
+          "id": "save_carts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.save_carts",
+            "en": "Keep the grain carts from burning.",
+            "hi": "अनाज की गाड़ियों को जलने से बचाओ।"
+          },
+          "target": "obj_grain_carts",
+          "time_limit_s": 150
+        },
+        {
+          "id": "take_alive",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.take_alive",
+            "en": "Optional: take one scout alive (knock him down, do not kill).",
+            "hi": "वैकल्पिक: एक गुप्तचर को जीवित पकड़ो।"
+          },
+          "target": "obj_panchala_scouts",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "non_lethal": true,
+            "count_in": "alive_taken"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "carts_burned",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_grain_carts"
+          },
+          "reason": {
+            "key": "m.ch03_march_of_the_levy.f.carts_burned",
+            "en": "The grain burned. The levy cannot march on empty bellies."
+          }
+        },
+        {
+          "id": "kshema_down",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_o_kshema"
+          },
+          "reason": {
+            "key": "m.ch03_march_of_the_levy.f.kshema_down",
+            "en": "Kshema fell in the dark. You did not keep your friend at your shoulder."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "raid"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "raid_fast"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "counter_at_least",
+            "counter": "alive_taken",
+            "value": 1
+          },
+          "goto": "prisoner"
+        },
+        {
+          "goto": "to_camp"
+        }
+      ]
+    },
+    {
+      "id": "prisoner",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "young_scout",
+          "npc": "npc_s_padati",
+          "model": "panchala_scout_young",
+          "location": "loc_doab_waystation"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_prisoner"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.decide",
+            "en": "A young scout begs for his life.",
+            "hi": "एक युवा गुप्तचर प्राणों की भीख माँग रहा है।"
+          },
+          "params": {
+            "conversation": "c_prisoner"
+          }
+        }
+      ],
+      "next": "to_camp"
+    },
+    {
+      "id": "to_camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_levy_camp"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_camp",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.reach_camp",
+            "en": "Bring the carts to the levy camp near Kampilya.",
+            "hi": "गाड़ियों को कांपिल्य के पास सैन्य-शिविर तक ले चलो।"
+          },
+          "target": "obj_grain_carts",
+          "location": "loc_levy_camp",
+          "radius_m": 20,
+          "params": {
+            "max_gap_m": 40
+          }
+        },
+        {
+          "id": "report_tally",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch03_march_of_the_levy.o.report_tally",
+            "en": "Give Bhadra the count of the grain.",
+            "hi": "भद्र को अनाज की गिनती बताओ।"
+          },
+          "target": "npc_o_bhadra",
+          "location": "loc_levy_camp",
+          "radius_m": 4
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_own",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch03_march_of_the_levy.f.hurt_own",
+        "en": "You struck your own side. Bhadra sends you home in chains."
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_levy_camp",
+        "meters": 30000
+      },
+      "reason": {
+        "key": "m.ch03_march_of_the_levy.f.deserted",
+        "en": "You ran from the levy. A runaway soldier is a thief of the king."
+      },
+      "warn_first": {
+        "key": "m.ch03_march_of_the_levy.w.deserted",
+        "en": "Go back to the levy."
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch03_march_of_the_levy.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_fee",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.1",
+            "en": "Your training is finished. A pupil who has learned must pay his teacher. I have not asked you for gold.",
+            "hi": "तुम्हारी शिक्षा पूरी हुई। जो शिष्य सीख लेता है, वह गुरु को दक्षिणा देता है। मैंने तुमसे सोना नहीं माँगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.2",
+            "en": "Name it, teacher. Whatever it is, the sons of Dhritarashtra will bring it.",
+            "hi": "बताइए, गुरुदेव। जो भी हो, धृतराष्ट्र के पुत्र ले आएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.3",
+            "en": "Then hear it. Take Drupada, king of the Panchalas, in battle. Bring him to me alive. That is my fee.",
+            "hi": "तो सुनो। पांचालों के राजा द्रुपद को युद्ध में पकड़ो। उसे जीवित मेरे पास लाओ। यही मेरी दक्षिणा है।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.4",
+            "en": "It will be done, teacher.",
+            "hi": "ऐसा ही होगा, गुरुदेव।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.5",
+            "en": "You heard him. A king's war needs more than princes. The levy marches at first light, and you march with it.",
+            "hi": "सुना तुमने? राजा के युद्ध में राजकुमारों से अधिक लोग चाहिए। दल भोर में निकलेगा, और तुम उसके साथ जाओगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.6",
+            "en": "A spear instead of a bundle of bows. My mother will not be glad.",
+            "hi": "धनुषों के गट्ठर की जगह भाला। माँ खुश नहीं होगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_fee.7",
+            "en": "Mothers never are. Go to Bhadra at the great banyan. Tell him Shanku sent you.",
+            "hi": "माँएँ कभी खुश नहीं होतीं। बड़े बरगद के पास भद्र से मिलो। कहना, शंकु ने भेजा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_muster",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.1",
+            "en": "Shanku's boy? You can carry, I hear. Good. A levy that cannot carry starves before it fights.",
+            "hi": "शंकु का लड़का? सुना है तुम बोझ उठा सकते हो। अच्छा। जो दल बोझ नहीं उठा सकता, वह लड़ने से पहले भूखा मर जाता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.2",
+            "en": "He can carry. He cannot sing. Keep him at the back of the line when we march.",
+            "hi": "उठा तो सकता है, गा नहीं सकता। कूच में इसे पंक्ति के पीछे रखना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.3",
+            "en": "Kshema! They took you too?",
+            "hi": "क्षेम! तुम्हें भी ले लिया?"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.4",
+            "en": "Took me? I asked. Two nishka for the march, and whatever the Panchalas drop.",
+            "hi": "ले लिया? मैंने खुद माँगा। कूच के दो निष्क, और जो पांचाल गिरा दें वह अलग।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.5",
+            "en": "What the Panchalas drop belongs to the king. You two walk with the grain carts. If a cart is lost, I take it out of your pay.",
+            "hi": "पांचाल जो गिराएँ, वह राजा का है। तुम दोनों अनाज की गाड़ियों के साथ चलोगे। गाड़ी खोई तो तुम्हारे वेतन से कटेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_muster.6",
+            "en": "The road to Kampilya. Ten days for carts. Eight, if the oxen like you.",
+            "hi": "कांपिल्य का रास्ता। गाड़ियों से दस दिन। आठ, अगर बैल तुम्हें पसंद करें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_march",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.1",
+            "en": "Why does the teacher want Drupada? A brahmin does not hate a king for nothing.",
+            "hi": "गुरु को द्रुपद क्यों चाहिए? कोई ब्राह्मण यूँ ही किसी राजा से बैर नहीं करता।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.2",
+            "en": "They were boys together, in the hermitage of the teacher's father. Drupada said: when I am king, what is mine is half yours.",
+            "hi": "दोनों बचपन में साथ थे, गुरु के पिता के आश्रम में। द्रुपद ने कहा था: जब मैं राजा बनूँगा, मेरा आधा तुम्हारा होगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.3",
+            "en": "Years later the teacher came to his court, poor, with a hungry son. Drupada laughed at him. A king, he said, is no friend to a man who has nothing.",
+            "hi": "बरसों बाद गुरु उसकी सभा में गए, निर्धन, एक भूखे बेटे के साथ। द्रुपद उन पर हँसा। बोला, राजा उसका मित्र नहीं होता जिसके पास कुछ न हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.4",
+            "en": "So we walk ten days for an old insult.",
+            "hi": "तो हम एक पुराने अपमान के लिए दस दिन चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.5",
+            "en": "We walk because the house of Kuru pays the teacher's fee. Keep your thoughts for the fire at night.",
+            "hi": "हम इसलिए चलते हैं क्योंकि कुरुवंश गुरु की दक्षिणा चुका रहा है। अपने विचार रात की आग के लिए रखो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_march.6",
+            "en": "At night he is asleep before the fire is lit.",
+            "hi": "रात को तो ये आग जलने से पहले सो जाता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_prisoner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.1",
+            "en": "Mercy! I am a herdsman's son from the kiln village. They gave me a torch and told me to burn the carts.",
+            "hi": "दया करो! मैं भट्ठा-गाँव के ग्वाले का बेटा हूँ। उन्होंने मुझे मशाल दी और कहा गाड़ियाँ जला दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.2",
+            "en": "He would have burned our grain. Finish it, or let Bhadra deal with him in the morning.",
+            "hi": "ये हमारा अनाज जला देता। निपटा दो, या सुबह भद्र इससे निपटे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.spare",
+            "en": "Put down the torch. You will go to the captain, and you will live.",
+            "hi": "मशाल नीचे रखो। तुम नायक के पास चलोगे, और जीवित रहोगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.scout_spared",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "release",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.release",
+            "en": "Go home to your herd. Run, before the others wake.",
+            "hi": "अपने पशुओं के पास घर जाओ। भागो, इससे पहले कि बाकी जागें।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.scout_released",
+              "value": true
+            },
+            {
+              "do": "set_npc_task",
+              "id": "young_scout",
+              "task": "flee"
+            }
+          ]
+        },
+        {
+          "id": "kill",
+          "text": {
+            "key": "d.ch03_march_of_the_levy.c_prisoner.choice.kill",
+            "en": "You came with fire. You do not leave.",
+            "hi": "तुम आग लेकर आए थे। अब लौटोगे नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.scout_killed",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_defence",
+      "text": {
+        "key": "m.ch03_march_of_the_levy.medal.fast",
+        "en": "Drive off the scouts in under 75 seconds."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "raid_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "one_alive",
+      "text": {
+        "key": "m.ch03_march_of_the_levy.medal.alive",
+        "en": "Take a scout alive."
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "alive_taken",
+        "value": 1
+      }
+    },
+    {
+      "id": "no_damage",
+      "text": {
+        "key": "m.ch03_march_of_the_levy.medal.carts",
+        "en": "Bring every cart to the camp with no fire damage."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.cart_scorched",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 160,
+    "skill_xp": {
+      "shakti": 40,
+      "bala": 25,
+      "dhanus": 15
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "area:panchala_south",
+      "area:doab_villages",
+      "mission:ch03_karnas_charge"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "merciful",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.scout_spared",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch03.scout_released",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 10
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_march_of_the_levy.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "harsh",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.scout_killed",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_march_of_the_levy.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.saw_kill",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_march_of_the_levy.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_grain_carts"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Drona asks his pupils, as his teacher's fee, to take Drupada king of Panchala in battle and bring him alive. Adi Parva, Sambhava sub-parva (Ganguli, about section 140; [CHECK] the number). Dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Drona and Drupada were boys together in the hermitage of Bharadvaja; Drupada later refused his friendship, saying friendship is only between equals. Adi Parva (Ganguli, Drona's story told when he comes to Hastinapura). Bhadra tells it as camp talk, shortened."
+    },
+    {
+      "kind": "fact",
+      "note": "The road Hastinapura - Ekachakra - Kampilya is about 212 km in a straight line (docs/research/story.txt); bullock carts make 15-20 km a day, hence ten days."
+    },
+    {
+      "kind": "design",
+      "note": "The levy, Bhadra, Kshema, Shanku, the grain carts, the Panchala night scouts and the mercy choice are our own invention. The player is never one of the heroes of the epic."
+    }
+  ]
+}

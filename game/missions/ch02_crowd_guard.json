@@ -1,0 +1,402 @@
+{
+  "schema_version": "1.0",
+  "id": "ch02_crowd_guard",
+  "kind": "story",
+  "title": { "key": "m.ch02_crowd_guard.title", "en": "Guard at the Gate", "hi": "द्वार का पहरा" },
+  "summary": {
+    "key": "m.ch02_crowd_guard.summary",
+    "en": "The day of the display of arms. With a staff and a rope, hold the crowd at the arena gate, clear a way for the queens, and keep the people out of the field when the mace bout of Bhima and Duryodhana turns the crowd into two angry camps. At sunset, a stranger in golden armour walks up to your gate.",
+    "hi": "शस्त्र-प्रदर्शन का दिन। लाठी और रस्सी लेकर रंगभूमि के द्वार पर भीड़ को सँभालो, रानियों के लिए रास्ता बनाओ, और जब भीम और दुर्योधन की गदा-भिड़ंत भीड़ को दो क्रोधी दलों में बाँट दे, तब लोगों को मैदान से बाहर रखो। साँझ को सुनहरे कवच वाला एक अजनबी तुम्हारे द्वार तक आता है।"
+  },
+  "chapter": 2,
+  "kingdom": "kuru",
+  "tags": ["crowd", "guard", "escort", "brawl", "display_of_arms", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_arena_master",
+    "office": "arena_master",
+    "location": "loc_arena_gate",
+    "blip": { "icon": "story", "letter": "R", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch02_sons_of_the_reins.done", "equals": true } ],
+    "hours": { "from": 5, "to": 9 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_arena_gate", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": ["item_guard_staff"],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "vegavat", "npc": "npc_o_arena_master", "model": "suta", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_arena_gate" },
+        { "do": "spawn_prop", "id": "obj_crowd_rope", "model": "rope_barrier_posts", "location": "loc_arena_gate" },
+        { "do": "play_cutscene", "conversation": "c_brief" }
+      ],
+      "objectives": [
+        { "id": "watch_brief", "type": "watch_cutscene", "hud": { "key": "m.ch02g.o.brief", "en": "Listen to the master of the arena.", "hi": "रंगभूमि के स्वामी की बात सुनो।" }, "params": { "conversation": "c_brief" }, "show_blip": false }
+      ],
+      "next": "gate_watch"
+    },
+    {
+      "id": "gate_watch",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_cutpurse", "model": "townsman", "location": "loc_arena_gate" },
+        { "do": "play_dialogue", "conversation": "c_gate_crowd" },
+        { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Use Calm on people who push. Use the staff only on those who will not listen. A struck townsman remembers your face.", "hi": "धक्का देने वालों को 'शांत करो' से सँभालो। लाठी केवल उन पर चलाओ जो न सुनें। जिस नगरवासी को मारोगे, वह तुम्हारा चेहरा याद रखेगा।" } }
+      ],
+      "objectives": [
+        {
+          "id": "hold_rope", "type": "defend",
+          "hud": { "key": "m.ch02g.o.rope", "en": "Keep the crowd behind the rope until the gate opens.", "hi": "द्वार खुलने तक भीड़ को रस्सी के पीछे रखो।" },
+          "target": "obj_crowd_rope", "time_limit_s": 90,
+          "params": { "pressure": "rising", "calm_skill": "vak", "struck_counter": "struck" }
+        },
+        {
+          "id": "catch_cutpurse", "type": "defeat", "optional": true,
+          "hud": { "key": "m.ch02g.o.cutpurse", "en": "Optional: catch the cut-purse working the crowd.", "hi": "वैकल्पिक: भीड़ में जेब काटने वाले को पकड़ो।" },
+          "target": "npc_cutpurse", "count": 1
+        }
+      ],
+      "fail": [
+        {
+          "id": "rope_broken",
+          "when": { "type": "entity_destroyed", "entity": "obj_crowd_rope" },
+          "reason": { "key": "m.ch02g.f.rope", "en": "The crowd broke the rope and poured into the field.", "hi": "भीड़ रस्सी तोड़कर मैदान में घुस गई।" }
+        },
+        {
+          "id": "too_rough",
+          "when": { "type": "counter_at_least", "counter": "struck", "value": 6 },
+          "reason": { "key": "m.ch02g.f.rough", "en": "You beat too many townsfolk. The master of the arena takes your staff.", "hi": "तुमने बहुत से नगरवासियों को मारा। रंगभूमि के स्वामी ने तुम्हारी लाठी ले ली।" }
+        }
+      ],
+      "next": "escort_queens"
+    },
+    {
+      "id": "escort_queens",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "elder_queen", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "widow_queen", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "elder_queen", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "vasanti", "npc": "npc_p_vasanti", "model": "maid", "location": "loc_arena_gate" },
+        { "do": "set_npc_task", "id": "gandhari", "task": "walk_to", "location": "loc_arena_queens_stand" },
+        { "do": "play_dialogue", "conversation": "c_queens" }
+      ],
+      "objectives": [
+        {
+          "id": "clear_way", "type": "escort",
+          "hud": { "key": "m.ch02g.o.queens", "en": "Walk ahead of the queens and clear a way to their pavilion.", "hi": "रानियों के आगे चलो और उनके मंडप तक रास्ता बनाओ।" },
+          "target": "npc_gandhari", "location": "loc_arena_queens_stand", "radius_m": 6,
+          "params": { "walk_ahead": true, "crowd_density": "high" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "queens_left",
+          "when": { "type": "distance_greater", "npc": "npc_gandhari", "meters": 40 },
+          "reason": { "key": "m.ch02g.f.queens", "en": "You left the queens alone in the crowd.", "hi": "तुमने रानियों को भीड़ में अकेला छोड़ दिया।" },
+          "warn_first": { "key": "m.ch02g.w.queens", "en": "Stay ahead of the queens.", "hi": "रानियों के आगे रहो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "drona_enters"
+    },
+    {
+      "id": "drona_enters",
+      "on_enter": [
+        { "do": "set_time", "hour": 9 },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru_white", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "ashvatthama", "npc": "npc_ashvatthama", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_arena" },
+        { "do": "play_cutscene", "conversation": "c_drona_enters" }
+      ],
+      "objectives": [
+        { "id": "watch_enter", "type": "watch_cutscene", "hud": { "key": "m.ch02g.o.enter", "en": "The teacher enters the arena.", "hi": "गुरु रंगभूमि में प्रवेश करते हैं।" }, "params": { "conversation": "c_drona_enters" }, "show_blip": false }
+      ],
+      "next": "mace_bout"
+    },
+    {
+      "id": "mace_bout",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 13 },
+        { "do": "spawn_npc", "id": "brawler_1", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "brawler_2", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "brawler_3", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "set_npc_task", "id": "brawler_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "brawler_2", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "brawler_3", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_factions" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_field", "type": "defend",
+          "hud": { "key": "m.ch02g.o.field", "en": "The crowd is taking sides. Keep them out of the field.", "hi": "भीड़ पक्ष ले रही है। उन्हें मैदान से बाहर रखो।" },
+          "target": "obj_crowd_rope", "time_limit_s": 60, "params": { "pressure": "surging", "struck_counter": "struck" }
+        },
+        {
+          "id": "stop_brawlers", "type": "defeat",
+          "hud": { "key": "m.ch02g.o.brawlers", "en": "Put down the men who climbed over the rope (3).", "hi": "रस्सी फाँदकर आए आदमियों को गिराओ (3)।" },
+          "target": "npc_brawler", "count": 3
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_brawler",
+          "when": { "type": "npc_dead", "npc": "npc_brawler" },
+          "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff on a day of celebration.", "hi": "उत्सव के दिन तुम्हारी लाठी से एक आदमी मर गया।" }
+        },
+        {
+          "id": "field_broken",
+          "when": { "type": "entity_destroyed", "entity": "obj_crowd_rope" },
+          "reason": { "key": "m.ch02g.f.field", "en": "The crowd broke into the field between the princes.", "hi": "भीड़ मैदान में राजकुमारों के बीच घुस गई।" }
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ],
+      "next": "arjuna"
+    },
+    {
+      "id": "arjuna",
+      "on_enter": [ { "do": "set_time", "hour": 15 }, { "do": "play_cutscene", "conversation": "c_arjuna" } ],
+      "objectives": [
+        { "id": "watch_arjuna", "type": "watch_cutscene", "hud": { "key": "m.ch02g.o.arjuna", "en": "Arjuna comes forward.", "hi": "अर्जुन आगे आता है।" }, "params": { "conversation": "c_arjuna" }, "show_blip": false }
+      ],
+      "next": "the_stranger"
+    },
+    {
+      "id": "the_stranger",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 16 },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta", "location": "loc_arena_gate" },
+        { "do": "play_dialogue", "conversation": "c_stranger" }
+      ],
+      "objectives": [
+        { "id": "at_gate", "type": "choose", "hud": { "key": "m.ch02g.o.stranger", "en": "A stranger in golden armour is at your gate.", "hi": "सुनहरे कवच वाला एक अजनबी तुम्हारे द्वार पर है।" }, "params": { "conversation": "c_stranger" } }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_arena" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_nobles",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_gandhari" },
+          { "type": "npc_hurt_by_player", "npc": "npc_kunti" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_sharada" },
+          { "type": "npc_hurt_by_player", "npc": "npc_p_vasanti" },
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_karna" }
+        ]
+      },
+      "reason": { "key": "m.ch02g.f.nobles", "en": "You struck one of the great. The guards drag you from the arena.", "hi": "तुमने किसी बड़े व्यक्ति पर हाथ उठाया। पहरेदार तुम्हें रंगभूमि से घसीटकर ले गए।" }
+    },
+    {
+      "id": "left_post",
+      "when": { "type": "distance_greater", "location": "loc_arena", "meters": 250 },
+      "reason": { "key": "m.ch02g.f.post", "en": "You left your post on the day of the showing.", "hi": "प्रदर्शन के दिन तुमने अपना स्थान छोड़ दिया।" },
+      "warn_first": { "key": "m.ch02g.w.post", "en": "Go back to the arena.", "hi": "रंगभूमि लौटो।" },
+      "warn_seconds": 10
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02g.brief.1", "en": "So these are Shanku's boys. Thin. Good. Thin boys slip through a crowd.", "hi": "तो ये हैं शंकु के लड़के। दुबले। अच्छा है। दुबले लड़के भीड़ में से निकल जाते हैं।" } },
+        { "speaker": "npc_o_arena_master", "mood": "stern", "text": { "key": "d.ch02g.brief.2", "en": "Half the city will come through this gate before the sun is high. The other half will try to come over the wall.", "hi": "सूरज ऊपर चढ़ने से पहले आधा नगर इसी द्वार से आएगा। बाक़ी आधा दीवार फाँदने की कोशिश करेगा।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch02g.brief.3", "en": "The staff is to hold the line, not to break heads. These are the king's people, not cattle thieves.", "hi": "लाठी कतार सँभालने के लिए है, सिर फोड़ने के लिए नहीं। ये राजा की प्रजा हैं, पशु-चोर नहीं।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch02g.brief.4", "en": "And if a king's person tries to bite me?", "hi": "और अगर राजा की कोई प्रजा मुझे काटने लगे?" } },
+        { "speaker": "npc_o_arena_master", "mood": "amused", "text": { "key": "d.ch02g.brief.5", "en": "Then you bite back politely. When the queens come, you walk in front of them and you do not look at their faces.", "hi": "तो विनम्रता से वापस काट लेना। जब रानियाँ आएँ, तो उनके आगे चलना और उनके चेहरे मत देखना।" } },
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02g.brief.6", "en": "Today the princes show what Drona made of them. Tomorrow the city talks of nothing else. Do not be the thing they talk about.", "hi": "आज राजकुमार दिखाएँगे कि द्रोण ने उन्हें क्या बनाया है। कल नगर में और कोई बात नहीं होगी। तुम वह बात मत बनना।" } }
+      ]
+    },
+    {
+      "id": "c_gate_crowd",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_a_townsman", "mood": "angry", "text": { "key": "d.ch02g.crowd.1", "en": "Let us in! My grandfather saw Bhishma string his bow, and I will see the princes!", "hi": "हमें अंदर जाने दो! मेरे दादा ने भीष्म को धनुष चढ़ाते देखा था, और मैं राजकुमारों को देखूँगा!" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02g.crowd.2", "en": "Back! Back behind the rope, uncle! There is room for all, the herald said so!", "hi": "पीछे! रस्सी के पीछे, चाचा! सबके लिए जगह है, घोषक ने कहा था!" } },
+        { "speaker": "npc_a_townswoman", "mood": "angry", "text": { "key": "d.ch02g.crowd.3", "en": "My bag! That boy cut my bag!", "hi": "मेरी थैली! उस लड़के ने मेरी थैली काट ली!" } }
+      ]
+    },
+    {
+      "id": "c_queens",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        { "speaker": "npc_o_sharada", "mood": "stern", "text": { "key": "d.ch02g.queens.1", "en": "You, with the staff. Walk ahead, slowly. The elder queen walks by the hand of her attendant, not by her eyes.", "hi": "तुम, लाठी वाले। आगे चलो, धीरे-धीरे। बड़ी रानी अपनी सेविका का हाथ पकड़कर चलती हैं, आँखों से नहीं।" } },
+        { "speaker": "npc_gandhari", "mood": "calm", "text": { "key": "d.ch02g.queens.2", "en": "So many voices. Kunti, can you hear them? The whole city has come for our sons.", "hi": "कितनी आवाज़ें। कुंती, सुन रही हो? पूरा नगर हमारे पुत्रों के लिए आया है।" } },
+        { "speaker": "npc_kunti", "mood": "calm", "text": { "key": "d.ch02g.queens.3", "en": "For all our sons, sister. Today they belong to the city.", "hi": "हमारे सब पुत्रों के लिए, दीदी। आज वे नगर के हैं।" } },
+        { "speaker": "npc_p_vasanti", "mood": "amused", "text": { "key": "d.ch02g.queens.4", "en": "Mind the step, guard. If you trip, the whole procession trips behind you.", "hi": "सीढ़ी देखकर, पहरेदार। तुम गिरे तो पीछे पूरी सवारी गिरेगी।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02g.queens.5", "en": "I have walked through worse crowds with eight bars of iron.", "hi": "मैं लोहे की आठ छड़ें लेकर इससे बुरी भीड़ से निकला हूँ।" } },
+        { "speaker": "npc_p_vasanti", "mood": "amused", "text": { "key": "d.ch02g.queens.6", "en": "The armoury boy who fought the thieves. The whole palace kitchen knows. Walk on, hero.", "hi": "वही शस्त्रागार वाला लड़का जो चोरों से लड़ा था। पूरी राजरसोई जानती है। चलते रहो, वीर।" } },
+        { "speaker": "npc_o_sharada", "mood": "stern", "text": { "key": "d.ch02g.queens.7", "en": "Vasanti. Silence.", "hi": "वसंती। चुप।" } }
+      ]
+    },
+    {
+      "id": "c_drona_enters",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_s_herald", "mood": "proud", "text": { "key": "d.ch02g.enter.1", "en": "Make way for the teacher of the princes!", "hi": "राजकुमारों के गुरु के लिए रास्ता दो!" } },
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch02g.enter.2", "en": "All in white. White cloth, white thread, white garlands. Even his hair.", "hi": "सब कुछ सफ़ेद। सफ़ेद वस्त्र, सफ़ेद जनेऊ, सफ़ेद मालाएँ। उनके बाल भी।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02g.enter.3", "en": "Quiet. The brahmins are making the offering.", "hi": "चुप। ब्राह्मण आहुति दे रहे हैं।" } },
+        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch02g.enter.4", "en": "Princes of the Kurus. Show your king and your people what you have learned.", "hi": "कुरु राजकुमारो। अपने राजा और अपनी प्रजा को दिखाओ कि तुमने क्या सीखा है।" } }
+      ]
+    },
+    {
+      "id": "c_factions",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_a_townsman", "mood": "angry", "text": { "key": "d.ch02g.fac.1", "en": "Bhima! Break his mace, Bhima!", "hi": "भीम! उसकी गदा तोड़ दो, भीम!" } },
+        { "speaker": "npc_brawler", "mood": "angry", "text": { "key": "d.ch02g.fac.2", "en": "Suyodhana! The king's son! Who shouts for the forest-born? You?", "hi": "सुयोधन! राजा का पुत्र! वन में जन्मे वालों के लिए कौन चिल्ला रहा है? तुम?" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02g.fac.3", "en": "They are coming over the rope! Both sides!", "hi": "वे रस्सी फाँद रहे हैं! दोनों ओर से!" } },
+        { "speaker": "npc_o_arena_master", "mood": "urgent", "text": { "key": "d.ch02g.fac.4", "en": "Hold them! Nobody steps onto the sand!", "hi": "रोको उन्हें! कोई रेत पर पैर न रखे!" } }
+      ]
+    },
+    {
+      "id": "c_ashvatthama",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch02g.ash.1", "en": "Ashvatthama. Stop them. This is a showing, not a battle.", "hi": "अश्वत्थामा। उन्हें रोको। यह प्रदर्शन है, युद्ध नहीं।" } },
+        { "speaker": "npc_ashvatthama", "mood": "stern", "text": { "key": "d.ch02g.ash.2", "en": "Enough! Both of you! Lower the maces, by the teacher's order!", "hi": "बस! दोनों! गुरु की आज्ञा से गदाएँ नीचे करो!" } },
+        { "speaker": "npc_duryodhana", "mood": "angry", "text": { "key": "d.ch02g.ash.3", "en": "Another day, Bhima.", "hi": "किसी और दिन, भीम।" } },
+        { "speaker": "npc_bhima", "mood": "angry", "text": { "key": "d.ch02g.ash.4", "en": "Any day you like.", "hi": "जिस दिन चाहो।" } }
+      ]
+    },
+    {
+      "id": "c_arjuna",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch02g.arj.1", "en": "Now see Arjuna, whom I hold dearer than my own son.", "hi": "अब अर्जुन को देखो, जो मुझे अपने पुत्र से भी अधिक प्रिय है।" } },
+        { "speaker": "npc_a_townsman", "mood": "amused", "text": { "key": "d.ch02g.arj.2", "en": "Fire from one arrow, water from the next! Did you see? Did you see?", "hi": "एक बाण से आग, अगले से पानी! देखा? तुमने देखा?" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch02g.arj.3", "en": "Five arrows into the mouth of a moving boar of iron. I cannot hit a straw man standing still.", "hi": "लोहे के चलते सूअर के मुँह में पाँच बाण। मैं तो खड़े भूसे के पुतले पर भी नहीं मार पाता।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch02g.arj.4", "en": "Three of five. I hit three.", "hi": "पाँच में तीन। मैंने तीन मारे थे।" } }
+      ]
+    },
+    {
+      "id": "c_stranger",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_a_townsman", "mood": "afraid", "text": { "key": "d.ch02g.str.1", "en": "What was that sound? Like thunder at the gate!", "hi": "यह कैसी आवाज़ थी? द्वार पर जैसे बादल गरजे!" } },
+        { "speaker": "npc_p_bhanu", "mood": "urgent", "text": { "key": "d.ch02g.str.2", "en": "Make way, guard! That is my master's son. He has come to shoot.", "hi": "रास्ता दो, पहरेदार! ये मेरे स्वामी के पुत्र हैं। ये बाण चलाने आए हैं।" } },
+        { "speaker": "npc_o_arena_master", "mood": "stern", "text": { "key": "d.ch02g.str.3", "en": "Nobody comes in from the gate now. The showing is for the princes!", "hi": "अब द्वार से कोई अंदर नहीं आएगा। प्रदर्शन राजकुमारों के लिए है!" } }
+      ],
+      "choices": [
+        {
+          "id": "step_aside",
+          "text": { "key": "d.ch02g.str.aside", "en": "Step aside. The crowd is already parting for him.", "hi": "हट जाओ। भीड़ तो पहले ही उनके लिए रास्ता बना रही है।" },
+          "effects": [ { "do": "set_flag", "flag": "ch02_guard.let_karna_in", "value": true } ],
+          "then": "c_stranger_aside"
+        },
+        {
+          "id": "ask_name",
+          "text": { "key": "d.ch02g.str.ask", "en": "Hold the staff across the gate and ask his name.", "hi": "द्वार पर लाठी आड़ी करके उनका नाम पूछो।" },
+          "effects": [ { "do": "set_flag", "flag": "ch02_guard.asked_karna", "value": true } ],
+          "then": "c_stranger_ask"
+        }
+      ]
+    },
+    {
+      "id": "c_stranger_aside",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02g.aside.1", "en": "Thank you, guard. You will have something to tell your mother tonight.", "hi": "धन्यवाद, पहरेदार। आज रात तुम्हारे पास अपनी माँ को सुनाने के लिए कुछ होगा।" } }
+      ]
+    },
+    {
+      "id": "c_stranger_ask",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02g.ask.1", "en": "You do your duty, and you do it well. My name is Karna. Now lower your staff; I will not ask twice.", "hi": "तुम अपना कर्तव्य करते हो, और अच्छे से करते हो। मेरा नाम कर्ण है। अब लाठी नीचे करो; मैं दोबारा नहीं कहूँगा।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "urgent", "text": { "key": "d.ch02g.ask.2", "en": "Lower it, boy! Look at the crowd; they have already let him through.", "hi": "नीचे करो, लड़के! भीड़ को देखो; उन्होंने पहले ही उन्हें रास्ता दे दिया है।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "cutpurse",
+      "text": { "key": "m.ch02g.medal.cutpurse", "en": "Catch the cut-purse at the gate.", "hi": "द्वार पर जेबकतरे को पकड़ो।" },
+      "check": { "type": "objective_done", "objective": "catch_cutpurse" }
+    },
+    {
+      "id": "gentle_staff",
+      "text": { "key": "m.ch02g.medal.gentle", "en": "Hold the gate while striking no more than two townsfolk.", "hi": "दो से ज़्यादा नगरवासियों को मारे बिना द्वार सँभालो।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "struck", "value": 3 } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 3,
+    "xp": 200,
+    "skill_xp": { "shakti": 30, "malla": 30, "vak": 25, "bala": 10 },
+    "standing": { "city": 1, "kuru": 1 },
+    "unlocks": ["job:arena_guard", "activity:wrestling_arena"],
+    "flags": { "ch02_crowd_guard.done": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "gentle_guard",
+      "when": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "struck", "value": 3 } ] },
+      "rewards": { "dharma": 2, "standing": { "city": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch02_crowd_guard.done", "value": true } ]
+    },
+    {
+      "id": "done",
+      "actions": [ { "do": "set_flag", "flag": "ch02_crowd_guard.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_crowd_rope"] },
+
+  "sources": [
+    { "kind": "fact", "note": "The display of arms (Adi Parva, Ganguli sections 135-136): the queens Gandhari and Kunti watch from a pavilion; Drona enters dressed all in white with white sacred thread and white garlands, with Ashvatthama; brahmins perform rites; the princes show their skill. Bhima and Duryodhana fight with maces, the crowd takes sides, and Drona sends Ashvatthama to stop them. Drona presents Arjuna as dearer to him than his own son; Arjuna shows weapons that make fire and water. Karna enters at the gate; the people make way, and the sound of his arms is heard. Dialogue is our paraphrase." },
+    { "kind": "guess", "note": "Arjuna shooting arrows into the mouth of a moving iron boar is told in the display of arms in Ganguli's translation; we keep it as Kshema's report, not as a scene." },
+    { "kind": "design", "note": "The Sainik as gate guard, Vegavat, the rope, the cut-purse, the brawlers, the escort of the queens, Vasanti's first meeting with the Sainik and Bhanu running behind Karna are our invention (doc 03, Part 2.3: the three heroes first meet at the arena)." }
+  ]
+}

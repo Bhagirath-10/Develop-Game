@@ -1,0 +1,1164 @@
+{
+  "schema_version": "1.0",
+  "id": "ch05_word_of_the_bride",
+  "kind": "story",
+  "title": {
+    "key": "m.ch05_word_of_the_bride.title",
+    "en": "Word of the Bride",
+    "hi": "वधू का समाचार"
+  },
+  "summary": {
+    "key": "m.ch05_word_of_the_bride.summary",
+    "en": "Night after the svayamvara. Dhrishtadyumna creeps after the brahmin and his bride to the potter's house; follow him without being seen and hear what he hears. Then carry the news home to Vidura, and be in the hall when he tells the blind king.",
+    "hi": "स्वयंवर के बाद की रात। धृष्टद्युम्न चुपके से ब्राह्मण और उसकी वधू के पीछे कुम्हार के घर जाता है; बिना दिखे उसका पीछा करो और जो वह सुने वह तुम भी सुनो। फिर यह समाचार घर विदुर तक ले जाओ, और जब वे अंधे राजा को बताएँ, तब सभा में रहो।"
+  },
+  "chapter": 5,
+  "kingdom": "kuru",
+  "tags": [
+    "svayamvara",
+    "stealth",
+    "recite",
+    "hastinapura",
+    "vasanti",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_kampilya_steps",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch05_karna_at_the_bow.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 18,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kampilya_steps",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "night",
+    "loadout": [
+      "item_hidden_knife",
+      "item_clay_lamp"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "briefing",
+  "stages": [
+    {
+      "id": "briefing",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "minister",
+          "location": "loc_kampilya_steps"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.watch_brief",
+            "en": "Hear the steward.",
+            "hi": "कारिंदे की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "shadow_prince"
+    },
+    {
+      "id": "shadow_prince",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhrishtadyumna",
+          "npc": "npc_dhrishtadyumna",
+          "model": "night",
+          "location": "loc_svayamvara_field"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhrishtadyumna",
+          "task": "walk_to",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch05_word_of_the_bride.hint.lamp",
+            "en": "Keep your clay lamp dark. A prince who is hiding himself looks behind him often.",
+            "hi": "अपना मिट्टी का दीया बुझाए रखो। जो राजकुमार खुद छिप रहा हो, वह बार-बार पीछे देखता है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_prince",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.follow_prince",
+            "en": "Follow Dhrishtadyumna through the dark lanes. Stay in the shadows.",
+            "hi": "अँधेरी गलियों में धृष्टद्युम्न का पीछा करो। परछाइयों में रहो।"
+          },
+          "target": "npc_dhrishtadyumna",
+          "location": "loc_potter_house",
+          "radius_m": 30,
+          "params": {
+            "unseen": true,
+            "detect_flag": "ch05.prince_saw_vasanti",
+            "half_seen_flag": "ch05.prince_half_saw",
+            "keep_distance_m": [
+              12,
+              55
+            ],
+            "lamp_off": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "prince_saw",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.prince_saw_vasanti",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_word_of_the_bride.f.prince_saw",
+            "en": "The prince of Panchala saw you behind him, and the potters' lane woke up.",
+            "hi": "पांचाल के राजकुमार ने तुम्हें अपने पीछे देख लिया, और कुम्हारों की गली जाग गई।"
+          }
+        },
+        {
+          "id": "lost_prince",
+          "when": {
+            "type": "distance_greater",
+            "npc": "npc_dhrishtadyumna",
+            "meters": 80
+          },
+          "reason": {
+            "key": "m.ch05_word_of_the_bride.f.lost_prince",
+            "en": "You lost the prince in the dark.",
+            "hi": "तुमने अँधेरे में राजकुमार को खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch05_word_of_the_bride.w.lost_prince",
+            "en": "He is getting away.",
+            "hi": "वह आगे निकल रहा है।"
+          },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_potter_eaves",
+          "model": "thatch_eaves_dark",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "potter_dog",
+          "npc": "npc_dog_village",
+          "model": "dog",
+          "location": "loc_potter_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "eaves",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.eaves",
+            "en": "Find a dark place under the potter's eaves. The prince is hiding in another.",
+            "hi": "कुम्हार के छज्जे के नीचे कोई अँधेरा कोना ढूँढ़ो। राजकुमार दूसरे में छिपा है।"
+          },
+          "target": "obj_potter_eaves",
+          "location": "loc_potter_house",
+          "radius_m": 3,
+          "params": {
+            "watchers": [
+              "dhrishtadyumna",
+              "potter_dog"
+            ],
+            "detect_meter_s": 1.2,
+            "detect_flag": "ch05.prince_saw_vasanti"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "found_under_eaves",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.prince_saw_vasanti",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_word_of_the_bride.f.found_under_eaves",
+            "en": "The dog barked, and the prince found you under the eaves.",
+            "hi": "कुत्ता भौंका, और राजकुमार ने तुम्हें छज्जे के नीचे पा लिया।"
+          }
+        }
+      ],
+      "next": "overheard"
+    },
+    {
+      "id": "overheard",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "mourning",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "brahmin_disguise",
+          "location": "loc_potter_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_potters_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_house",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.hear_house",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_potters_house"
+          }
+        }
+      ],
+      "next": "slip_away"
+    },
+    {
+      "id": "slip_away",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "gandhara_men",
+          "npc": "npc_s_spy",
+          "model": "gandhara",
+          "location": "loc_kampilya_steps"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_vidura_cart",
+          "model": "covered_ox_cart",
+          "location": "loc_kampilya_steps"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_cart",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.to_cart",
+            "en": "Slip away to Vidura's cart at the river steps. Gandhara men watch the steps tonight.",
+            "hi": "घाट पर विदुर की गाड़ी तक चुपके से पहुँचो। आज रात गांधार के लोग घाट पर नज़र रखे हैं।"
+          },
+          "target": "obj_vidura_cart",
+          "location": "loc_kampilya_steps",
+          "radius_m": 5,
+          "params": {
+            "watchers": [
+              "gandhara_men"
+            ],
+            "detect_flag": "ch05.followed_from_house"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "followed",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.followed_from_house",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_word_of_the_bride.f.followed",
+            "en": "Shakuni's men saw you leave the potters' lane for the river.",
+            "hi": "शकुनि के लोगों ने तुम्हें कुम्हारों की गली से नदी की ओर जाते देख लिया।"
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "elder_queen",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "fade_in"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_sharada"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "palace_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.palace_gate",
+            "en": "Days later: walk in through the palace gate of Hastinapura.",
+            "hi": "कुछ दिन बाद: हस्तिनापुर के राजद्वार से भीतर जाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 6
+        },
+        {
+          "id": "answer_sharada",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.answer_sharada",
+            "en": "The head of the attendants wants the news.",
+            "hi": "दासियों की मुखिया समाचार चाहती है।"
+          },
+          "params": {
+            "conversation": "c_sharada"
+          }
+        }
+      ],
+      "next": "tell_vidura"
+    },
+    {
+      "id": "tell_vidura",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch05.report_words",
+          "value": "the|brahmin|is|arjuna|the|five|live|their|mother|said|share|it|among|you|all|drupada|has|taken|them"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go_vidura",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.go_vidura",
+            "en": "Go to Vidura's house.",
+            "hi": "विदुर के घर जाओ।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 4
+        },
+        {
+          "id": "recite",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.recite",
+            "en": "Tell Vidura what you heard, word for word.",
+            "hi": "विदुर को शब्दशः बताओ कि तुमने क्या सुना।"
+          },
+          "target": "npc_vidura",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "ch05.report_words",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_vidura"
+        }
+      ],
+      "next": "the_hall"
+    },
+    {
+      "id": "the_hall",
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_water_jar"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "royal",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_sabha_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.carry_water",
+            "en": "Carry the water jar into the king's hall.",
+            "hi": "जलपात्र राजा की सभा में ले जाओ।"
+          },
+          "target": "item_water_jar",
+          "location": "loc_sabha_hall",
+          "radius_m": 4,
+          "params": {
+            "then_play": "c_kurus_prosper"
+          }
+        },
+        {
+          "id": "watch_king",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_word_of_the_bride.o.watch_king",
+            "en": "Stand with the attendants and watch the king.",
+            "hi": "दासियों के साथ खड़ी होकर राजा को देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kurus_prosper"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_water_jar"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_royal",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch05_word_of_the_bride.f.hurt_royal",
+        "en": "You raised your hand where you were sent only to listen.",
+        "hi": "जहाँ तुम्हें केवल सुनने भेजा गया था, वहाँ तुमने हाथ उठाया।"
+      }
+    },
+    {
+      "id": "forgot",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "mistakes",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch05_word_of_the_bride.f.forgot",
+        "en": "You told it wrong. Vidura cannot act on half a story.",
+        "hi": "तुमने गलत बताया। विदुर आधी कहानी पर कुछ नहीं कर सकते।"
+      }
+    },
+    {
+      "id": "wanted",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 1
+      },
+      "reason": {
+        "key": "m.ch05_word_of_the_bride.f.wanted",
+        "en": "The watch is after you. A secret watcher who is noticed is no use.",
+        "hi": "पहरा तुम्हारे पीछे है। जो गुप्तचर पहचान ली जाए, वह किसी काम की नहीं।"
+      },
+      "warn_first": {
+        "key": "m.ch05_word_of_the_bride.w.wanted",
+        "en": "Get out of the watchman's sight.",
+        "hi": "पहरेदार की नज़र से हट जाओ।"
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch05_word_of_the_bride.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.1",
+            "en": "The whole city talks of nothing else. A brahmin won the princess and took her home to a potter's house, on foot.",
+            "hi": "पूरा नगर बस यही बात कर रहा है। एक ब्राह्मण राजकुमारी को जीत गया और पैदल उसे कुम्हार के घर ले गया।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.2",
+            "en": "And her brother?",
+            "hi": "और उसका भाई?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.3",
+            "en": "Dhrishtadyumna has gone after them in the dark, alone, with no ornaments. Drupada wants to know who has his daughter.",
+            "hi": "धृष्टद्युम्न अँधेरे में अकेले, बिना आभूषणों के, उनके पीछे गया है। द्रुपद जानना चाहते हैं कि उनकी पुत्री किसके पास है।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.4",
+            "en": "So does my master. Follow the prince. Hear what he hears. If he sees you, you are a lost flower girl and nothing more.",
+            "hi": "मेरे स्वामी भी जानना चाहते हैं। राजकुमार के पीछे जाओ। जो वह सुने, तुम भी सुनो। यदि वह तुम्हें देख ले, तो तुम भटकी हुई मालिन हो, बस।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.5",
+            "en": "And after?",
+            "hi": "और उसके बाद?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_brief.6",
+            "en": "After, a cart waits at the steps. You go home to Hastinapura before the heralds do. Vidura must hear it first, and from you.",
+            "hi": "उसके बाद, घाट पर एक गाड़ी प्रतीक्षा कर रही है। घोषकों से पहले तुम हस्तिनापुर पहुँचो। विदुर को यह सबसे पहले सुनना चाहिए, और तुमसे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_potters_house",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.1",
+            "en": "Mother! See what alms we have brought today!",
+            "hi": "माँ! देखो आज हम कैसी भिक्षा लाए हैं!"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.2",
+            "en": "Share it among you all, as you always do.",
+            "hi": "तुम सब मिलकर बाँट लो, जैसे सदा बाँटते हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.3",
+            "en": "She has not looked up. She has not seen who stands at her door.",
+            "hi": "उन्होंने ऊपर नहीं देखा। उन्होंने नहीं देखा कि द्वार पर कौन खड़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.4",
+            "en": "What have I said? Daughter of Drupada, forgive me. My word has never once been false. Yudhishthira, my son, what is right now?",
+            "hi": "मैंने क्या कह दिया? द्रुपद की पुत्री, मुझे क्षमा करो। मेरा वचन कभी झूठा नहीं हुआ। युधिष्ठिर, पुत्र, अब धर्म क्या है?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.5",
+            "en": "Do not make me do wrong, brother. You are the eldest. Decide what is right, and we will follow.",
+            "hi": "मुझसे अधर्म मत कराइए, भैया। आप सबसे बड़े हैं। जो धर्म हो वह तय कीजिए, हम पीछे चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.6",
+            "en": "Mother's word must not be false. We will think on what is right, and ask the wise. Not tonight.",
+            "hi": "माँ का वचन झूठा नहीं होना चाहिए। हम सोचेंगे कि धर्म क्या है, और ज्ञानियों से पूछेंगे। आज रात नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.7",
+            "en": "Come, daughter. Take the alms. Give first to the gods and the brahmins, then half to Bhima, and the rest for the brothers, and for you and me.",
+            "hi": "आओ, बेटी। भिक्षा लो। पहले देवताओं और ब्राह्मणों को दो, फिर आधा भीम को, और शेष भाइयों के लिए, और तुम्हारे और मेरे लिए।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.8",
+            "en": "Yes, mother.",
+            "hi": "जी, माँ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.9",
+            "en": "Later the brothers talk by the fire. Not of alms and mantras. Of bows, of chariots, of elephants in battle.",
+            "hi": "बाद में भाई अलाव के पास बातें करते हैं। भिक्षा और मंत्रों की नहीं। धनुषों की, रथों की, युद्ध के हाथियों की।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_potters_house.10",
+            "en": "Across the yard, the prince of Panchala hears it too. He is smiling in the dark.",
+            "hi": "आँगन के उस पार, पांचाल का राजकुमार भी यह सुन रहा है। वह अँधेरे में मुस्कुरा रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sharada",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada.1",
+            "en": "Vasanti! Days gone, and you come in with dust to your knees. Where were you?",
+            "hi": "वसंती! कई दिन ग़ायब, और घुटनों तक धूल लिए लौटी हो। कहाँ थी?"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada.2",
+            "en": "The queens heard that a brahmin won the Panchala princess. The whole women's court is dying to know more. Tell me, I will tell them, and you will be their favourite for a month.",
+            "hi": "रानियों ने सुना है कि एक ब्राह्मण पांचाल की राजकुमारी को जीत गया। पूरा अंतःपुर और जानने को मरा जा रहा है। मुझे बताओ, मैं उन्हें बताऊँगी, और महीने भर तुम उनकी चहेती रहोगी।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada.choice.keep",
+            "en": "I was at my aunt's in the potters' village, mistress. I know nothing of brahmins.",
+            "hi": "मैं कुम्हारों के गाँव में अपनी मौसी के यहाँ थी, स्वामिनी। ब्राह्मणों के बारे में कुछ नहीं जानती।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.kept_vidura_secret",
+              "value": true
+            }
+          ],
+          "then": "c_sharada_keep"
+        },
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada.choice.tell",
+            "en": "Mistress, the brahmin is no brahmin. Listen...",
+            "hi": "स्वामिनी, वह ब्राह्मण ब्राह्मण नहीं है। सुनिए..."
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.told_sharada",
+              "value": true
+            }
+          ],
+          "then": "c_sharada_tell"
+        }
+      ]
+    },
+    {
+      "id": "c_sharada_keep",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada_keep.1",
+            "en": "Your aunt. Of course. Go and wash. You smell of ox.",
+            "hi": "तुम्हारी मौसी। बेशक। जाओ नहाओ। बैल की गंध आ रही है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sharada_tell",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_sharada_tell.1",
+            "en": "No brahmin? Child, by noon every queen in the palace will know. I hope whoever sent you to Kampilya hears it first.",
+            "hi": "ब्राह्मण नहीं? बच्ची, दोपहर तक महल की हर रानी जान जाएगी। आशा है जिसने तुम्हें कांपिल्य भेजा, वह पहले सुन ले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_vidura.1",
+            "en": "Arjuna strung the bow that threw the kings. And the five will share what their mother's word has given.",
+            "hi": "अर्जुन ने वह धनुष चढ़ाया जिसने राजाओं को पटक दिया। और पाँचों वही बाँटेंगे जो उनकी माँ के वचन ने दिया है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_vidura.2",
+            "en": "Then the strength of Drupada stands behind the sons of Pandu now. Duryodhana will not sleep tonight.",
+            "hi": "तो अब द्रुपद की शक्ति पांडु के पुत्रों के पीछे खड़ी है। दुर्योधन आज रात नहीं सोएगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_vidura.3",
+            "en": "Come to the king's hall with the water jar. I will tell the king. I want you to see his face when I do.",
+            "hi": "जलपात्र लेकर राजा की सभा में आओ। मैं राजा को बताऊँगा। मैं चाहता हूँ कि जब बताऊँ, तुम उनका चेहरा देखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kurus_prosper",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.1",
+            "en": "Great king, good fortune! The Kurus prosper!",
+            "hi": "महाराज, सौभाग्य! कुरुओं की वृद्धि हो रही है!"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.2",
+            "en": "Good fortune indeed! Duryodhana has won the daughter of Drupada! Bring ornaments, bring gifts for my son's bride!",
+            "hi": "सचमुच सौभाग्य! दुर्योधन ने द्रुपद की पुत्री जीत ली! आभूषण लाओ, मेरे पुत्र की वधू के लिए उपहार लाओ!"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.3",
+            "en": "Not Duryodhana, great king. The sons of Pandu are alive. Arjuna won her, and Drupada has taken them as his own.",
+            "hi": "दुर्योधन नहीं, महाराज। पांडु के पुत्र जीवित हैं। अर्जुन ने उसे जीता है, और द्रुपद ने उन्हें अपना लिया है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.4",
+            "en": "The king's hand stops in the air. Only for a moment.",
+            "hi": "राजा का हाथ हवा में रुक जाता है। केवल एक क्षण के लिए।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.5",
+            "en": "Good. Good. They are as dear to me as they were to Pandu. Their fortune is my fortune, Vidura.",
+            "hi": "अच्छा। अच्छा। वे मुझे उतने ही प्रिय हैं जितने पांडु को थे। उनका सौभाग्य मेरा सौभाग्य है, विदुर।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.6",
+            "en": "May your mind stay so for a hundred years, great king.",
+            "hi": "आपका मन सौ बरस तक ऐसा ही रहे, महाराज।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.7",
+            "en": "Vidura bows and goes. Behind the screen at the far door, two shadows have been listening too.",
+            "hi": "विदुर प्रणाम करके चले जाते हैं। दूर वाले द्वार के परदे के पीछे, दो परछाइयाँ भी सुन रही थीं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.8",
+            "en": "Father, what were you saying before Vidura? You praise our enemies as if they were our friends.",
+            "hi": "पिताजी, आप विदुर के सामने क्या कह रहे थे? आप हमारे शत्रुओं की ऐसे प्रशंसा करते हैं मानो वे हमारे मित्र हों।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_word_of_the_bride.c_kurus_prosper.9",
+            "en": "I said before Vidura what Vidura needed to hear, my son. Now tell me what you think.",
+            "hi": "विदुर के सामने मैंने वही कहा जो विदुर को सुनना था, पुत्र। अब बताओ तुम क्या सोचते हो।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.ch05_word_of_the_bride.medal.shadow",
+        "en": "Follow the prince without him ever half seeing you.",
+        "hi": "राजकुमार के पीछे ऐसे चलो कि वह तुम्हें आधा भी न देखे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch05.prince_half_saw",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "word_perfect",
+      "text": {
+        "key": "m.ch05_word_of_the_bride.medal.word_perfect",
+        "en": "Tell Vidura with no mistakes.",
+        "hi": "विदुर को बिना किसी भूल के बताओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "closed_mouth",
+      "text": {
+        "key": "m.ch05_word_of_the_bride.medal.closed_mouth",
+        "en": "Keep Vidura's secret from the women's court.",
+        "hi": "अंतःपुर से विदुर का रहस्य छिपाए रखो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch05.kept_vidura_secret",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 260,
+    "skill_xp": {
+      "gudha": 45,
+      "vak": 30
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch06_the_half_kingdom",
+      "job:gudhapurusha_hastinapura"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "secret_kept",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.kept_vidura_secret",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_word_of_the_bride.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch05.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "told_the_queens",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.told_sharada",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_word_of_the_bride.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch05.done",
+          "value": true
+        },
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch05_word_of_the_bride.msg.told",
+            "en": "A runner from the steward: half the women's court knew before my master spoke. He asks you to remember whose ears you serve.",
+            "hi": "कारिंदे का एक धावक: मेरे स्वामी के बोलने से पहले आधा अंतःपुर जान चुका था। वे कहते हैं, याद रखो कि तुम किसके कानों की सेवा करती हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_word_of_the_bride.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch05.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhrishtadyumna secretly follows the brothers to the potter's house and hides there. Bhima and Arjuna tell Kunti they bring alms; she says, without looking, that they should all share it, then sees Draupadi and fears her word will be false; Arjuna asks Yudhishthira to decide what is right. Kunti tells Draupadi to give first to the gods and brahmins, then half to Bhima. At night the brothers talk of weapons, chariots and elephants, and Dhrishtadyumna reports to Drupada that they are kshatriyas. Adi Parva, Vaivahika sub-parva (Ganguli about sections 191-193). [CHECK] sections; dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Vidura tells Dhritarashtra that the Kurus prosper; the king thinks Duryodhana won Draupadi and orders ornaments; Vidura tells him it was the sons of Pandu; the king says they are dear to him, and Vidura answers 'may your mind stay so for a hundred years'. After Vidura leaves, Duryodhana and Karna reproach the king, who says he hid his mind from Vidura. Adi Parva, Viduragamana sub-parva (Ganguli about sections 201-202). [CHECK] sections."
+    },
+    {
+      "kind": "fact",
+      "note": "How the five came to marry Draupadi (Yudhishthira's decision, Vyasa's explanation to Drupada) is told after this night; the mission stops before it and only says they will ask the wise."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti following the prince, the dog, the Gandhara watchers, the cart, Sharada's question, the recited report and the water jar are our own invention. The narration is Vasanti's voice."
+    }
+  ]
+}

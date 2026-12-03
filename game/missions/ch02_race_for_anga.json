@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.0",
+  "id": "ch02_race_for_anga",
+  "kind": "story",
+  "title": { "key": "m.ch02_race_for_anga.title", "en": "The Race on the Arena Road", "hi": "रंगभूमि मार्ग की दौड़" },
+  "summary": {
+    "key": "m.ch02_race_for_anga.summary",
+    "en": "The master of the arena holds a chariot race for the people in honour of the new king of Anga. The night before, Bhanu finds a cracked axle pin in his chariot. Slip into the Gandhara stable to take back the good one, decide whether to pay Ashu back in kind, then race three laps of the arena road with Karna watching.",
+    "hi": "रंगभूमि के स्वामी नए अंगराज के सम्मान में जनता के लिए रथ-दौड़ रखते हैं। उससे पहली रात भानु को अपने रथ में धुरी की टूटी कील मिलती है। गांधार अस्तबल में चुपके से घुसकर अच्छी कील वापस लाओ, तय करो कि आशु से बदला लेना है या नहीं, फिर कर्ण के सामने रंगभूमि मार्ग के तीन चक्कर दौड़ो।"
+  },
+  "chapter": 2,
+  "kingdom": "kuru",
+  "tags": ["chariot_race", "stealth", "sabotage_choice", "karna", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_arena_master",
+    "office": "arena_master",
+    "location": "loc_arena_road",
+    "blip": { "icon": "story", "letter": "R", "color": "green" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch02_karnas_challenge.done", "equals": true } ],
+    "hours": { "from": 16, "to": 21 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_arena_road", "radius_m": 5, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": ["item_drivers_goad"],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "vegavat", "npc": "npc_o_arena_master", "model": "suta", "location": "loc_arena_road" },
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_arena_road" },
+        { "do": "play_cutscene", "conversation": "c_vegavat" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch02a.o.intro", "en": "Hear the master of the arena.", "hi": "रंगभूमि के स्वामी की बात सुनो।" }, "params": { "conversation": "c_vegavat" }, "show_blip": false }
+      ],
+      "next": "night_check"
+    },
+    {
+      "id": "night_check",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "set_time", "hour": 22 },
+        { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" },
+        { "do": "spawn_prop", "id": "obj_wheel_pins", "model": "axle_pin_pair", "location": "loc_royal_stables" },
+        { "do": "fade_in", "seconds": 1 },
+        { "do": "show_hint", "text": { "key": "hint.ch02a.check", "en": "A good driver checks his wheels the night before a race. Look at the axle pins.", "hi": "अच्छा सारथी दौड़ से पहली रात अपने पहिए जाँचता है। धुरी की कीलें देखो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "go_stables", "type": "go_to",
+          "hud": { "key": "m.ch02a.o.stables", "en": "Go to the royal stables and check your chariot.", "hi": "शाही अस्तबल जाओ और अपना रथ जाँचो।" },
+          "location": "loc_royal_stables", "radius_m": 6
+        },
+        {
+          "id": "check_pins", "type": "collect",
+          "hud": { "key": "m.ch02a.o.pins", "en": "Check both axle pins.", "hi": "धुरी की दोनों कीलें जाँचो।" },
+          "target": "obj_wheel_pins", "count": 2
+        }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_pin" } ],
+      "next": "sneak_in"
+    },
+    {
+      "id": "sneak_in",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "groom_1", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "spawn_npc", "id": "groom_2", "npc": "npc_s_ashvapala", "model": "groom_gandhara", "location": "loc_gandhara_stable" },
+        { "do": "set_npc_task", "id": "groom_1", "task": "stand_guard" },
+        { "do": "set_npc_task", "id": "groom_2", "task": "work" },
+        { "do": "spawn_prop", "id": "obj_good_pin", "model": "axle_pin", "location": "loc_gandhara_stable" },
+        { "do": "show_hint", "text": { "key": "hint.ch02a.sneak", "en": "Stay in the shadows of the stalls. Horses that know you stay quiet; strange horses stamp.", "hi": "थानों की छाया में रहो। जो घोड़े तुम्हें पहचानते हैं वे चुप रहते हैं; अनजान घोड़े खुर पटकते हैं।" } }
+      ],
+      "objectives": [
+        {
+          "id": "reach_pin", "type": "reach_unseen",
+          "hud": { "key": "m.ch02a.o.sneak", "en": "Slip into the Gandhara stable without being seen.", "hi": "बिना दिखे गांधार अस्तबल में घुसो।" },
+          "target": "obj_good_pin", "location": "loc_gandhara_stable", "radius_m": 3,
+          "params": { "watchers": ["groom_1", "groom_2"], "cover": ["stall", "hay", "cart"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
+        },
+        {
+          "id": "take_pin", "type": "collect",
+          "hud": { "key": "m.ch02a.o.take", "en": "Take back your axle pin.", "hi": "अपनी धुरी की कील वापस लो।" },
+          "target": "item_axle_pin", "count": 1
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "flag", "flag": "ch02_race.seen", "equals": true },
+          "reason": { "key": "m.ch02a.f.seen", "en": "The Gandhara grooms caught you in their stable. Now you are the thief.", "hi": "गांधार के साईसों ने तुम्हें अपने अस्तबल में पकड़ लिया। अब चोर तुम हो।" }
+        }
+      ],
+      "next": "revenge"
+    },
+    {
+      "id": "revenge",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_revenge" } ],
+      "objectives": [
+        { "id": "decide", "type": "choose", "hud": { "key": "m.ch02a.o.revenge", "en": "Ashu's chariot stands in the next stall.", "hi": "आशु का रथ बगल वाले थान में खड़ा है।" }, "params": { "conversation": "c_revenge" } }
+      ],
+      "next": "slip_out"
+    },
+    {
+      "id": "slip_out",
+      "objectives": [
+        {
+          "id": "get_out", "type": "reach_unseen",
+          "hud": { "key": "m.ch02a.o.out", "en": "Get back to the royal stables unseen.", "hi": "बिना दिखे शाही अस्तबल लौटो।" },
+          "location": "loc_royal_stables", "radius_m": 6,
+          "params": { "watchers": ["groom_1", "groom_2"], "detect_meter_s": 2.0, "seen_flag": "ch02_race.seen", "half_seen_flag": "ch02_race.half_seen" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_out",
+          "when": { "type": "flag", "flag": "ch02_race.seen", "equals": true },
+          "reason": { "key": "m.ch02a.f.seen", "en": "The Gandhara grooms caught you in their stable. Now you are the thief.", "hi": "गांधार के साईसों ने तुम्हें अपने अस्तबल में पकड़ लिया। अब चोर तुम हो।" }
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_axle_pin" } ],
+      "next": "blessing"
+    },
+    {
+      "id": "blessing",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out", "seconds": 1 },
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_prop", "id": "obj_bhanu_chariot_race", "model": "chariot_two_horse_light", "location": "loc_arena_road_start" },
+        { "do": "fade_in", "seconds": 1 }
+      ],
+      "objectives": [
+        {
+          "id": "see_father", "type": "talk_to",
+          "hud": { "key": "m.ch02a.o.father", "en": "Your father is waiting at the starting line.", "hi": "तुम्हारे पिता शुरुआत की रेखा पर प्रतीक्षा कर रहे हैं।" },
+          "target": "npc_o_dyuman", "location": "loc_arena_road_start", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_blessing" } ],
+      "next": "race"
+    },
+    {
+      "id": "race",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_king", "location": "loc_arena_road_stand" },
+        { "do": "spawn_npc", "id": "rivals", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_arena_road_start" },
+        { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_road" },
+        { "do": "play_dialogue", "conversation": "c_race_calls" }
+      ],
+      "objectives": [
+        {
+          "id": "run_race", "type": "race",
+          "hud": { "key": "m.ch02a.o.race", "en": "Three laps of the arena road. Round the turning post on the inside.", "hi": "रंगभूमि मार्ग के तीन चक्कर। मोड़ के खंभे को भीतर की ओर से घेरो।" },
+          "target": "obj_bhanu_chariot_race", "location": "loc_arena_road_start", "radius_m": 10,
+          "params": {
+            "laps": 3, "turning_post": "loc_arena_road_post",
+            "rivals": ["npc_o_ashu", "npc_s_sarathi"], "rival_count": 5,
+            "place_flag": "ch02_race_for_anga.place",
+            "if_flag": { "ch02_race.sabotaged_ashu": "ashu_yoke_breaks_lap_2" },
+            "post_touch_counter": "post_touches"
+          }
+        }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch02_race_for_anga.place", "equals": 1 }, "goto": "won" },
+        { "goto": "lost" }
+      ]
+    },
+    {
+      "id": "won",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_won" } ],
+      "objectives": [
+        { "id": "watch_won", "type": "watch_cutscene", "hud": { "key": "m.ch02a.o.won", "en": "Take the garland.", "hi": "माला लो।" }, "params": { "conversation": "c_won" }, "show_blip": false }
+      ],
+      "next": "karna_word"
+    },
+    {
+      "id": "lost",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_lost" } ],
+      "objectives": [
+        { "id": "watch_lost", "type": "watch_cutscene", "hud": { "key": "m.ch02a.o.lost", "en": "Walk the horses.", "hi": "घोड़ों को टहलाओ।" }, "params": { "conversation": "c_lost" }, "show_blip": false }
+      ],
+      "next": "karna_word"
+    },
+    {
+      "id": "karna_word",
+      "objectives": [
+        {
+          "id": "talk_karna", "type": "talk_to",
+          "hud": { "key": "m.ch02a.o.karna", "en": "Karna calls you over to the stand.", "hi": "कर्ण तुम्हें मंच पर बुलाते हैं।" },
+          "target": "npc_karna", "location": "loc_arena_road_stand", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_karna_word" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "chariot_broken",
+      "when": { "type": "any", "of": [ { "type": "entity_destroyed", "entity": "obj_bhanu_chariot" }, { "type": "entity_destroyed", "entity": "obj_bhanu_chariot_race" } ] },
+      "reason": { "key": "m.ch02a.f.chariot", "en": "Your chariot broke apart.", "hi": "तुम्हारा रथ टूटकर बिखर गया।" }
+    },
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_dyuman" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_arena_master" },
+          { "type": "npc_dead", "npc": "npc_s_ashvapala" }
+        ]
+      },
+      "reason": { "key": "m.ch02a.f.hurt", "en": "Blood was spilled over a race. The master of the arena bars you from the road.", "hi": "एक दौड़ के लिए ख़ून बहा। रंगभूमि के स्वामी ने तुम्हें मार्ग से रोक दिया।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_vegavat",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02a.veg.1", "en": "People of Hastinapura! Tomorrow at sunrise, a race on the arena road, in honour of the new king of Anga!", "hi": "हस्तिनापुर के लोगो! कल सूर्योदय पर, नए अंगराज के सम्मान में रंगभूमि मार्ग पर दौड़!" } },
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02a.veg.2", "en": "Six chariots, three laps, round the post and home. Three nishka of gold and a garland for the winner!", "hi": "छह रथ, तीन चक्कर, खंभे का घेरा और वापस। विजेता को तीन निष्क सोना और एक माला!" } },
+        { "speaker": "npc_o_ashu", "mood": "amused", "text": { "key": "d.ch02a.veg.3", "en": "Put my name down for Shakuni's stable. And put the little Anga boy down too. Someone has to come last.", "hi": "शकुनि के अस्तबल की ओर से मेरा नाम लिखो। और अंग वाले छोटे लड़के का भी लिख दो। किसी को तो आख़िरी आना है।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02a.veg.4", "en": "Last again, Ashu? You came last yesterday, too. I saw your dust from very far ahead.", "hi": "फिर आख़िरी, आशु? कल भी तो तुम ही आख़िरी आए थे। मैंने बहुत आगे से तुम्हारी धूल देखी थी।" } },
+        { "speaker": "npc_o_arena_master", "mood": "stern", "text": { "key": "d.ch02a.veg.5", "en": "Save it for the road. Any driver who strikes another driver or his horses is out, and pays the fine.", "hi": "यह मार्ग के लिए बचाकर रखो। जो सारथी दूसरे सारथी या उसके घोड़ों पर वार करे, वह बाहर, और जुर्माना भरेगा।" } },
+        { "speaker": "npc_o_arena_master", "mood": "neutral", "text": { "key": "d.ch02a.veg.6", "en": "The king of Anga himself will watch. So drive like men, not like goats.", "hi": "अंगराज स्वयं देखेंगे। तो आदमियों की तरह हाँकना, बकरियों की तरह नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_pin",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.1", "en": "This is not my pin. Mine was new acacia wood. This one is cracked through the middle.", "hi": "यह मेरी कील नहीं। मेरी नई खैर की लकड़ी की थी। यह तो बीच से फटी हुई है।" } },
+        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.2", "en": "It would have held for one lap. At the post, the wheel would have gone, and me with it. And these footprints smell of Gandhara hair oil.", "hi": "एक चक्कर तक चल जाती। खंभे पर पहिया निकल जाता, और उसके साथ मैं भी। और इन पैरों के निशानों से गांधारी बालों के तेल की गंध आती है।" } }
+      ]
+    },
+    {
+      "id": "c_revenge",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02a.rev.1", "en": "Ashu's chariot. One cut in the yoke strap and he would know how it feels at the post.", "hi": "आशु का रथ। जुए के पट्टे में एक चीरा, और उसे पता चल जाएगा कि खंभे पर कैसा लगता है।" } }
+      ],
+      "choices": [
+        {
+          "id": "leave_it",
+          "text": { "key": "d.ch02a.rev.leave", "en": "Leave it. Beat him on the road, where everyone can see.", "hi": "छोड़ दो। उसे मार्ग पर हराओ, जहाँ सब देख सकें।" },
+          "effects": [
+            { "do": "add_dharma", "amount": 3 },
+            { "do": "set_flag", "flag": "ch02_race.fair", "value": true }
+          ]
+        },
+        {
+          "id": "cut_strap",
+          "text": { "key": "d.ch02a.rev.cut", "en": "Cut the strap halfway. Let his horses decide.", "hi": "पट्टा आधा काट दो। उसके घोड़े ख़ुद तय करें।" },
+          "effects": [
+            { "do": "add_dharma", "amount": -8 },
+            { "do": "set_flag", "flag": "ch02_race.sabotaged_ashu", "value": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_blessing",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_dyuman", "mood": "calm", "text": { "key": "d.ch02a.bless.1", "en": "You were out late. You smell of somebody else's stable.", "hi": "रात को देर से लौटे। तुमसे किसी और के अस्तबल की गंध आती है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02a.bless.2", "en": "Somebody else's stable had my axle pin.", "hi": "किसी और के अस्तबल में मेरी धुरी की कील थी।" } },
+        { "speaker": "npc_o_dyuman", "mood": "stern", "text": { "key": "d.ch02a.bless.3", "en": "Then you found it, and you checked your wheels. Good. A driver who checks his wheels at night lives to be old and boring, like me.", "hi": "तो तुमने उसे ढूँढ लिया, और पहिए जाँच लिए। अच्छा है। जो सारथी रात को पहिए जाँचता है, वह मेरी तरह बूढ़ा और नीरस होने तक जीता है।" } },
+        { "speaker": "npc_o_dyuman", "mood": "calm", "text": { "key": "d.ch02a.bless.4", "en": "Loose on the straight. Short rein at the post. Show the goad.", "hi": "सीधे में ढीली। खंभे पर छोटी रास। अंकुश दिखाओ।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02a.bless.5", "en": "Do not use it. I know, father.", "hi": "चलाओ मत। मुझे पता है, पिताजी।" } },
+        { "speaker": "npc_o_dyuman", "mood": "proud", "text": { "key": "d.ch02a.bless.6", "en": "Then go and make me a song worth singing.", "hi": "तो जाओ, और मेरे लिए गाने लायक़ गीत बनाओ।" } }
+      ]
+    },
+    {
+      "id": "c_race_calls",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02a.calls.1", "en": "Drivers, to the line! At the sound of the conch!", "hi": "सारथियो, रेखा पर! शंख की ध्वनि पर!" } },
+        { "speaker": "npc_a_townsman", "mood": "amused", "text": { "key": "d.ch02a.calls.2", "en": "Gandhara! A cow on the Gandhara horses!", "hi": "गांधार! गांधारी घोड़ों पर एक गाय की शर्त!" } },
+        { "speaker": "npc_a_townswoman", "mood": "amused", "text": { "key": "d.ch02a.calls.3", "en": "The little Anga suta! He sings, they say. Let him sing on the road!", "hi": "अंग का छोटा सूत! कहते हैं गाता है। मार्ग पर गाने दो उसे!" } }
+      ]
+    },
+    {
+      "id": "c_won",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_arena_master", "mood": "proud", "text": { "key": "d.ch02a.won.1", "en": "Bhanu of Anga, of the household of Adhiratha! The garland and three nishka!", "hi": "अंग के भानु, अधिरथ के घराने के! माला और तीन निष्क!" } },
+        { "speaker": "npc_o_ashu", "mood": "angry", "text": { "key": "d.ch02a.won.2", "en": "This is not finished, song-boy.", "hi": "यह ख़त्म नहीं हुआ, गवैये।" } }
+      ]
+    },
+    {
+      "id": "c_lost",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_dyuman", "mood": "calm", "text": { "key": "d.ch02a.lost.1", "en": "Not today. The horses are whole and so are you. Walk them cool, and we race again.", "hi": "आज नहीं। घोड़े भी ठीक हैं और तुम भी। उन्हें ठंडा करने के लिए टहलाओ, फिर दौड़ेंगे।" } }
+      ]
+    },
+    {
+      "id": "c_karna_word",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02a.kw.1", "en": "Your father says you were out all night looking for an axle pin.", "hi": "तुम्हारे पिता कहते हैं तुम रात भर धुरी की एक कील ढूँढते रहे।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02a.kw.2", "en": "Someone had borrowed it, king.", "hi": "किसी ने उधार ले ली थी, राजन।" } },
+        { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02a.kw.3", "en": "King. That word sits on me like a borrowed cloak. Call me Karna, the way you did on the river steps.", "hi": "राजन। यह शब्द मुझ पर उधार के चोगे की तरह है। मुझे कर्ण कहो, जैसे घाट पर कहते थे।" } },
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02a.kw.4", "en": "One day I will ride to a real battle. When I do, I want a driver who looks for cracked pins in the dark.", "hi": "एक दिन मैं सच्चे युद्ध में जाऊँगा। तब मुझे ऐसा सारथी चाहिए जो अँधेरे में फटी कीलें खोजता हो।" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch02a.kw.5", "en": "Then I will keep my eyes open, Karna. Every night.", "hi": "तो मैं हर रात आँखें खुली रखूँगा, कर्ण।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "winner",
+      "text": { "key": "m.ch02a.medal.win", "en": "Win the race.", "hi": "दौड़ जीतो।" },
+      "check": { "type": "flag", "flag": "ch02_race_for_anga.place", "equals": 1 }
+    },
+    {
+      "id": "shadow",
+      "text": { "key": "m.ch02a.medal.shadow", "en": "Get in and out of the Gandhara stable without a groom turning his head.", "hi": "किसी साईस के सिर घुमाए बिना गांधार अस्तबल में आओ-जाओ।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch02_race.half_seen", "equals": true } ] }
+    },
+    {
+      "id": "clean_post",
+      "text": { "key": "m.ch02a.medal.post", "en": "Never touch the turning post.", "hi": "मोड़ के खंभे को कभी मत छुओ।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "post_touches", "value": 1 } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 1,
+    "xp": 220,
+    "skill_xp": { "ratha": 80, "gudha": 30, "ashva": 15 },
+    "standing": { "city": 1 },
+    "unlocks": ["activity:chariot_race", "job:suta_races"],
+    "flags": { "ch02_race_for_anga.done": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "won_with_a_cut_strap",
+      "when": {
+        "type": "all",
+        "of": [
+          { "type": "flag", "flag": "ch02_race_for_anga.place", "equals": 1 },
+          { "type": "flag", "flag": "ch02_race.sabotaged_ashu", "equals": true }
+        ]
+      },
+      "rewards": { "nishka": 3, "standing": { "gandhara": -1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_race_for_anga.done", "value": true },
+        { "do": "set_flag", "flag": "npc.ashu.hurt_in_race", "value": true },
+        { "do": "set_flag", "flag": "npc.ashu.knows_bhanu_cut_strap", "value": true }
+      ]
+    },
+    {
+      "id": "won_fair",
+      "when": { "type": "flag", "flag": "ch02_race_for_anga.place", "equals": 1 },
+      "rewards": { "nishka": 3, "items": ["item_victory_garland"], "standing": { "city": 1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_race_for_anga.done", "value": true },
+        { "do": "set_flag", "flag": "npc.ashu.grudge", "value": true }
+      ]
+    },
+    {
+      "id": "lost_with_a_cut_strap",
+      "when": { "type": "flag", "flag": "ch02_race.sabotaged_ashu", "equals": true },
+      "rewards": { "standing": { "gandhara": -1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_race_for_anga.done", "value": true },
+        { "do": "set_flag", "flag": "npc.ashu.hurt_in_race", "value": true }
+      ]
+    },
+    {
+      "id": "lost_fair",
+      "actions": [ { "do": "set_flag", "flag": "ch02_race_for_anga.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_bhanu_chariot"] },
+
+  "sources": [
+    { "kind": "fact", "note": "Chariot racing is part of the culture of the epic: the vajapeya rite includes a race of 17 chariots; Adhiratha and Sanjaya are charioteers (doc 02, B4.3)." },
+    { "kind": "fact", "note": "Karna is made king of Anga at the display of arms (Adi Parva 136); in the epic Shalya later drives Karna's chariot in the war, which Karna's line here quietly anticipates." },
+    { "kind": "guess", "note": "Axle pins of hard wood such as acacia; the build of early chariots is reconstructed, not known in detail." },
+    { "kind": "design", "note": "The race in honour of the king of Anga, the cracked pin, the stealth into the Gandhara stable, the choice to cut Ashu's strap, Dyuman's blessing and Karna's words are our invention. Prize money follows doc 02, B8 (chariot race: 3 nishka)." }
+  ]
+}

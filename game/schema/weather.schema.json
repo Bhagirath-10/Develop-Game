@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/weather.schema.json",
+  "title": "RATHAYUGA weather, seasons and game clock",
+  "description": "The game clock, the six ritu seasons, weather kinds and their gameplay effects, weather chances and temperatures per region and season, river floods, ford and ferry closing, and the season of each chapter. See docs/design/13-weather-time-audio.md.",
+  "type": "object",
+  "required": ["schema_version", "about", "units", "time", "seasons", "weather_kinds", "mission_presets", "warmth", "flood", "rivers", "crossings", "chapters", "regions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "units": { "type": "object", "description": "Words that explain each unit. Read by people only." },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["real_seconds_per_game_minute", "game_day_real_minutes", "muhurta_per_day", "real_minutes_per_muhurta", "days_per_ritu", "ritu_per_year", "days_per_year", "moon_cycle_days", "clock", "twilight_game_min", "weather_change_game_hours", "weather_blend_game_min", "same_weather_again_percent", "forecast_game_hours", "temp_low_hour", "temp_high_hour", "wait_steps_game_hours", "sleep_to", "time_skip_speed"],
+      "properties": {
+        "real_seconds_per_game_minute": { "type": "number", "exclusiveMinimum": 0 },
+        "game_day_real_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "muhurta_per_day": { "const": 30 },
+        "real_minutes_per_muhurta": { "type": "number", "exclusiveMinimum": 0 },
+        "days_per_ritu": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "ritu_per_year": { "const": 6 },
+        "days_per_year": { "type": "integer", "minimum": 6 },
+        "moon_cycle_days": { "type": "integer", "minimum": 2 },
+        "clock": { "type": "string" },
+        "twilight_game_min": { "type": "integer", "minimum": 0, "maximum": 90 },
+        "weather_change_game_hours": { "$ref": "#/$defs/range_pos" },
+        "weather_blend_game_min": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "same_weather_again_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "forecast_game_hours": { "type": "integer", "minimum": 0, "maximum": 48 },
+        "temp_low_hour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "temp_high_hour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "wait_steps_game_hours": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 24 }, "minItems": 1 },
+        "sleep_to": { "type": "array", "items": { "enum": ["dawn", "noon", "dusk", "midnight"] }, "minItems": 1 },
+        "time_skip_speed": { "type": "integer", "minimum": 2 }
+      }
+    },
+    "seasons": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "order", "name", "hindu_months", "months", "sunrise_min", "sunset_min", "rivers", "land"],
+        "properties": {
+          "id": { "$ref": "#/$defs/season" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "name": { "type": "object", "required": ["en", "hi"], "properties": { "en": { "type": "string" }, "hi": { "type": "string" } } },
+          "hindu_months": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+          "months": { "type": "string" },
+          "sunrise_min": { "type": "integer", "minimum": 240, "maximum": 480, "description": "game minutes after midnight (sun time) in the middle of the season" },
+          "sunset_min": { "type": "integer", "minimum": 960, "maximum": 1200 },
+          "rivers": { "enum": ["dry", "normal", "flood_possible"] },
+          "land": { "type": "string" }
+        }
+      }
+    },
+    "weather_kinds": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/kind_id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "hours", "fallback", "visibility_m", "wind_ms", "ai_sight", "ai_hearing", "wetness_per_game_min", "temp_shift_c", "sun_light", "people_outside", "bowstring_wet_after_s", "flood_gain_per_game_hour", "sound_bank"],
+        "properties": {
+          "name": { "type": "string" },
+          "hours": { "oneOf": [ { "type": "null" }, { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 24 }, "minItems": 2, "maxItems": 2 } ] },
+          "fallback": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/kind_id" } ] },
+          "visibility_m": { "type": "integer", "minimum": 10, "maximum": 10000 },
+          "wind_ms": { "$ref": "#/$defs/range_0" },
+          "ai_sight": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "ai_hearing": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "wetness_per_game_min": { "type": "number", "minimum": 0, "maximum": 1 },
+          "temp_shift_c": { "type": "number", "minimum": -15, "maximum": 10 },
+          "sun_light": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "people_outside": { "type": "number", "minimum": 0, "maximum": 1 },
+          "bowstring_wet_after_s": { "oneOf": [ { "type": "null" }, { "type": "integer", "minimum": 1 } ] },
+          "flood_gain_per_game_hour": { "type": "number", "minimum": 0, "maximum": 1 },
+          "sound_bank": { "type": "string", "pattern": "^amb_wx_[a-z_]+$" }
+        }
+      }
+    },
+    "mission_presets": {
+      "description": "Values a mission can give to the set_weather action besides the weather kinds.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{2,30}$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["base", "visibility_m", "ai_sight", "sun_light", "sound_bank", "about"],
+        "properties": {
+          "base": { "$ref": "#/$defs/kind_id" },
+          "visibility_m": { "type": "integer", "minimum": 10, "maximum": 10000 },
+          "ai_sight": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "sun_light": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "moon_light": { "type": "number", "minimum": 0, "maximum": 1 },
+          "flood_level": { "type": "number", "minimum": 0, "maximum": 1 },
+          "tint": { "enum": ["orange", "grey", "ochre"] },
+          "sound_bank": { "type": "string", "pattern": "^amb_[a-z_]+$" },
+          "about": { "type": "string" }
+        }
+      }
+    },
+    "warmth": {
+      "type": "object", "additionalProperties": false,
+      "required": ["about", "bands", "wet_clothes_c", "wind_chill_c_per_ms_above_3", "wind_chill_only_below_c", "fire_within_4m_c", "shade_at_noon_c", "clothes_dry_game_min"],
+      "properties": {
+        "about": { "type": "string" },
+        "bands": {
+          "type": "array", "minItems": 2,
+          "items": { "type": "object", "additionalProperties": false, "required": ["from_c", "to_c", "want"],
+                     "properties": { "from_c": { "type": "number" }, "to_c": { "type": "number" }, "want": { "type": "integer", "minimum": -2, "maximum": 2 } } }
+        },
+        "wet_clothes_c": { "type": "number" },
+        "wind_chill_c_per_ms_above_3": { "type": "number" },
+        "wind_chill_only_below_c": { "type": "number" },
+        "fire_within_4m_c": { "type": "number" },
+        "shade_at_noon_c": { "type": "number" },
+        "clothes_dry_game_min": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "flood": {
+      "type": "object", "additionalProperties": false,
+      "required": ["about", "season_base", "recede_per_game_hour", "gain_multiplier", "levels", "ford_depth_m", "water_rise_m_at_full_flood", "ferry_min_visibility_m"],
+      "properties": {
+        "about": { "type": "string" },
+        "season_base": { "type": "object", "propertyNames": { "$ref": "#/$defs/season" }, "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "recede_per_game_hour": { "$ref": "#/$defs/per_class" },
+        "gain_multiplier": { "$ref": "#/$defs/per_class" },
+        "levels": {
+          "type": "array", "minItems": 1,
+          "items": { "type": "object", "additionalProperties": false, "required": ["at", "effect"],
+                     "properties": { "at": { "type": "number", "minimum": 0, "maximum": 1 }, "effect": { "type": "string" } } }
+        },
+        "ford_depth_m": { "type": "object", "additionalProperties": false, "required": ["dry", "normal", "flood"],
+                          "properties": { "dry": { "type": "number" }, "normal": { "type": "number" }, "flood": { "type": "number" } } },
+        "water_rise_m_at_full_flood": { "$ref": "#/$defs/per_class" },
+        "ferry_min_visibility_m": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "rivers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["class", "current_ms", "catchment"],
+        "properties": {
+          "class": { "$ref": "#/$defs/river_class" },
+          "current_ms": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 5 }, "minItems": 3, "maxItems": 3 },
+          "catchment": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+        }
+      }
+    },
+    "crossings": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["poi", "region", "river", "kind"],
+                 "properties": { "poi": { "type": "string" }, "region": { "type": "string" }, "river": { "type": "string" }, "kind": { "enum": ["ford", "ferry"] } } }
+    },
+    "chapters": {
+      "type": "array", "minItems": 18, "maxItems": 18,
+      "items": { "type": "object", "additionalProperties": false, "required": ["chapter", "season", "lock", "basis", "why"],
+                 "properties": { "chapter": { "type": "integer", "minimum": 1, "maximum": 18 }, "season": { "$ref": "#/$defs/season" },
+                                 "lock": { "type": "boolean" }, "basis": { "enum": ["EPIC", "ARCH", "GUESS", "DESIGN"] }, "why": { "type": "string" } } }
+    },
+    "regions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["climate", "about", "seasons"],
+        "properties": {
+          "climate": { "enum": ["plain", "dry_forest", "sal_forest", "dry_west", "desert", "aravalli", "hills", "terai", "ravines", "magadha", "coast", "upland"] },
+          "about": { "type": "string" },
+          "seasons": {
+            "type": "object", "additionalProperties": false,
+            "required": ["vasanta", "grishma", "varsha", "sharad", "hemanta", "shishira"],
+            "properties": {
+              "vasanta": { "$ref": "#/$defs/region_season" }, "grishma": { "$ref": "#/$defs/region_season" },
+              "varsha": { "$ref": "#/$defs/region_season" }, "sharad": { "$ref": "#/$defs/region_season" },
+              "hemanta": { "$ref": "#/$defs/region_season" }, "shishira": { "$ref": "#/$defs/region_season" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "season": { "enum": ["vasanta", "grishma", "varsha", "sharad", "hemanta", "shishira"] },
+    "kind_id": { "enum": ["clear", "hazy", "cloudy", "overcast", "drizzle", "rain", "downpour", "thunderstorm", "hail", "dust_storm", "heat_wave", "fog", "mist", "frost", "sea_storm"] },
+    "river_class": { "enum": ["great", "middle", "small", "shallow"] },
+    "per_class": {
+      "type": "object", "additionalProperties": false, "required": ["great", "middle", "small", "shallow"],
+      "properties": { "great": { "type": "number", "minimum": 0 }, "middle": { "type": "number", "minimum": 0 }, "small": { "type": "number", "minimum": 0 }, "shallow": { "type": "number", "minimum": 0 } }
+    },
+    "range_0": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+    "range_pos": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 }, "minItems": 2, "maxItems": 2 },
+    "region_season": {
+      "type": "object", "additionalProperties": false, "required": ["temp_c", "weather"],
+      "properties": {
+        "temp_c": { "type": "array", "items": { "type": "number", "minimum": -30, "maximum": 50 }, "minItems": 2, "maxItems": 2 },
+        "weather": {
+          "type": "object", "minProperties": 2,
+          "propertyNames": { "$ref": "#/$defs/kind_id" },
+          "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,938 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_the_new_border",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_the_new_border.title",
+    "en": "The New Border",
+    "hi": "नई सीमा"
+  },
+  "summary": {
+    "key": "m.ch03_the_new_border.summary",
+    "en": "Drona keeps the north bank of the Ganga. Walk his household's carts to Ahichchhatra, win the ferry from angry Panchala boatmen, beat off men who will not accept the new border, and raise the Kuru standard on the rampart.",
+    "hi": "द्रोण गंगा का उत्तरी तट रखते हैं। उनके परिवार की गाड़ियाँ अहिच्छत्र तक ले चलो, नाराज़ पांचाल नाविकों से घाट पार कराओ, नई सीमा न मानने वालों को खदेड़ो, और प्राचीर पर कुरु ध्वज फहराओ।"
+  },
+  "chapter": 3,
+  "kingdom": "kuru",
+  "tags": [
+    "escort",
+    "ferry",
+    "talk",
+    "ahichchhatra",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_levy_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch03_word_to_hastinapura.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 13
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_levy_camp",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_levy_spear",
+      "item_hide_shield",
+      "item_practice_bow",
+      "item_reed_arrows_20"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "briefing",
+  "stages": [
+    {
+      "id": "briefing",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "guard",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_young",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripi",
+          "npc": "npc_kripi",
+          "model": "brahmin_woman",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_border"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.watch_brief",
+            "en": "Hear the new orders.",
+            "hi": "नए आदेश सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_border"
+          }
+        }
+      ],
+      "next": "to_ferry"
+    },
+    {
+      "id": "to_ferry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_drona_carts",
+          "model": "ox_cart_household_x2",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ashvatthama",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_kampilya_ferry"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_ferry",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.escort_ferry",
+            "en": "Walk the teacher's carts to the Ganga ferry of Kampilya.",
+            "hi": "गुरु की गाड़ियों को कांपिल्य के गंगा-घाट तक ले चलो।"
+          },
+          "target": "obj_drona_carts",
+          "location": "loc_kampilya_ferry",
+          "radius_m": 20,
+          "params": {
+            "max_gap_m": 40
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "carts_left",
+          "when": {
+            "type": "distance_greater",
+            "entity": "obj_drona_carts",
+            "meters": 120
+          },
+          "reason": {
+            "key": "m.ch03_the_new_border.f.carts_left",
+            "en": "You left the teacher's carts on the road."
+          },
+          "warn_first": {
+            "key": "m.ch03_the_new_border.w.carts_left",
+            "en": "Go back to the carts."
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "ferrymen"
+    },
+    {
+      "id": "ferrymen",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "ferrymen",
+          "npc": "npc_s_navika",
+          "model": "ferryman",
+          "location": "loc_kampilya_ferry"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ferrymen"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "win_ferry",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.win_ferry",
+            "en": "The Panchala ferrymen will not carry the carts.",
+            "hi": "पांचाल नाविक गाड़ियाँ ढोने को तैयार नहीं।"
+          },
+          "params": {
+            "conversation": "c_ferrymen"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch03.ferry_seized",
+            "equals": true
+          },
+          "goto": "seize_boats"
+        },
+        {
+          "goto": "crossing"
+        }
+      ]
+    },
+    {
+      "id": "seize_boats",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "ferrymen",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_boats",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.take_boats",
+            "en": "The ferrymen stand in front of their boats. Push them aside (3), no killing.",
+            "hi": "नाविक अपनी नावों के आगे खड़े हैं। उन्हें हटाओ (3), मारो मत।"
+          },
+          "target": "obj_ferrymen",
+          "count": 3,
+          "params": {
+            "non_lethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed_ferryman",
+          "when": {
+            "type": "flag",
+            "flag": "ch03.ferryman_killed",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch03_the_new_border.f.killed_ferryman",
+            "en": "You killed a ferryman. Bhadra will not have murder on the teacher's road."
+          }
+        }
+      ],
+      "next": "crossing"
+    },
+    {
+      "id": "crossing",
+      "on_enter": [
+        {
+          "do": "fade_out",
+          "seconds": 1
+        },
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cross",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.cross",
+            "en": "Cross the Ganga with the carts.",
+            "hi": "गाड़ियों के साथ गंगा पार करो।"
+          },
+          "params": {
+            "seconds": 20,
+            "vehicle": "ferry_raft"
+          }
+        }
+      ],
+      "next": "ambush"
+    },
+    {
+      "id": "ambush",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "loyalists",
+          "npc": "npc_s_padati",
+          "model": "panchala_loyalist",
+          "location": "loc_ahi_road_grove"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "loyalists",
+          "task": "fight_player"
+        },
+        {
+          "do": "start_timer",
+          "timer": "ambush_fast",
+          "seconds": 60
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_the_new_border.ashvatthama",
+            "en": "Ashvatthama shoots from the cart. Keep the attackers off the oxen and let him work.",
+            "hi": "अश्वत्थामा गाड़ी से बाण चलाते हैं। हमलावरों को बैलों से दूर रखो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_off",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.beat_off",
+            "en": "Beat off the men who will not accept the new border (5).",
+            "hi": "नई सीमा न मानने वालों को खदेड़ो (5)।"
+          },
+          "target": "obj_panchala_loyalists",
+          "count": 5
+        },
+        {
+          "id": "guard_carts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.guard_carts",
+            "en": "Keep the carts of the teacher's household safe.",
+            "hi": "गुरु के परिवार की गाड़ियों को सुरक्षित रखो।"
+          },
+          "target": "obj_drona_carts",
+          "time_limit_s": 120
+        }
+      ],
+      "fail": [
+        {
+          "id": "kripi_hurt",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_kripi"
+              },
+              {
+                "type": "npc_dead",
+                "npc": "npc_kripi"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch03_the_new_border.f.kripi_hurt",
+            "en": "The teacher's wife was hurt on your watch."
+          }
+        },
+        {
+          "id": "carts_lost",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_drona_carts"
+          },
+          "reason": {
+            "key": "m.ch03_the_new_border.f.carts_lost",
+            "en": "The carts were overturned and burned."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "ambush_fast"
+        }
+      ],
+      "next": "to_city"
+    },
+    {
+      "id": "to_city",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "loc_ahichchhatra"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_city",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.escort_city",
+            "en": "Bring the carts to the gate of Ahichchhatra.",
+            "hi": "गाड़ियों को अहिच्छत्र के द्वार तक ले चलो।"
+          },
+          "target": "obj_drona_carts",
+          "location": "loc_ahichchhatra",
+          "radius_m": 25,
+          "params": {
+            "max_gap_m": 40
+          }
+        }
+      ],
+      "next": "handover"
+    },
+    {
+      "id": "handover",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_ahi_rampart"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "elder",
+          "npc": "npc_a_elder",
+          "model": "townsman_old",
+          "location": "loc_ahi_rampart"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_handover"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_handover",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.watch_handover",
+            "en": "The city is handed over.",
+            "hi": "नगर सौंपा जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_handover"
+          }
+        }
+      ],
+      "next": "standard"
+    },
+    {
+      "id": "standard",
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_kuru_standard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "raise_standard",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch03_the_new_border.o.raise_standard",
+            "en": "Raise the Kuru standard on the brick rampart.",
+            "hi": "ईंटों की प्राचीर पर कुरु ध्वज फहराओ।"
+          },
+          "target": "item_kuru_standard",
+          "location": "loc_ahi_rampart",
+          "radius_m": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_kuru_standard"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_kuru_standard",
+          "model": "standard_kuru",
+          "location": "loc_ahi_rampart"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_household",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch03_the_new_border.f.hurt_household",
+        "en": "You struck the teacher's household or your own captain."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch03_the_new_border.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_border",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.1",
+            "en": "The teacher keeps the north bank. Ahichchhatra is his city now. Someone has to walk his household there.",
+            "hi": "गुरु उत्तरी तट रखेंगे। अहिच्छत्र अब उनका नगर है। किसी को उनके परिवार को वहाँ तक पहुँचाना होगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.2",
+            "en": "Someone. That means us.",
+            "hi": "किसी को। मतलब हमें।"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.3",
+            "en": "My mother rides in the first cart. If anything frightens her oxen, I will hear about it for a year.",
+            "hi": "पहली गाड़ी में मेरी माँ हैं। अगर उनके बैल किसी बात से डरे, तो साल भर मुझे सुनना पड़ेगा।"
+          }
+        },
+        {
+          "speaker": "npc_kripi",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.4",
+            "en": "Only a year? Walk, my son, and let these men do their work.",
+            "hi": "बस एक साल? चलो बेटा, और इन लोगों को अपना काम करने दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.5",
+            "en": "Panchala men will not love us on that road. Keep the carts together, and your hands off your swords until I say.",
+            "hi": "उस रास्ते पर पांचाल हमें प्यार नहीं करेंगे। गाड़ियाँ साथ रखो, और जब तक मैं न कहूँ, तलवारों से हाथ दूर।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.6",
+            "en": "And if they hold the ferry against us?",
+            "hi": "और अगर वे घाट रोक दें?"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_the_new_border.c_border.7",
+            "en": "Then you talk first. You are good at talking, Shanku says. Too good.",
+            "hi": "तो पहले बात करना। शंकु कहता है तुम बातें अच्छी करते हो। ज़रूरत से ज़्यादा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ferrymen",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_navika",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_the_new_border.c_ferrymen.1",
+            "en": "Carry the carts of the man who took our king? Find your own boats.",
+            "hi": "जिसने हमारे राजा को पकड़ा, उसकी गाड़ियाँ ढोएँ? अपनी नावें ढूँढो।"
+          }
+        },
+        {
+          "speaker": "npc_s_navika",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_new_border.c_ferrymen.2",
+            "en": "The river is ours. The king made peace. We did not.",
+            "hi": "नदी हमारी है। संधि राजा ने की। हमने नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch03_the_new_border.c_ferrymen.choice.pay",
+            "en": "Your king and the teacher are friends now. Here: two nishka for the boats, a fair price.",
+            "hi": "आपके राजा और गुरु अब मित्र हैं। लो, नावों के दो निष्क, उचित दाम।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.ferry_paid",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "persuade",
+          "text": {
+            "key": "d.ch03_the_new_border.c_ferrymen.choice.persuade",
+            "en": "The teacher's wife rides in that cart. Will Panchala be known for leaving a brahmin's wife on the bank?",
+            "hi": "उस गाड़ी में गुरु की पत्नी हैं। क्या पांचाल इस बात के लिए जाना जाएगा कि उसने ब्राह्मण की पत्नी को तट पर छोड़ दिया?"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.ferry_persuaded",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "threaten",
+          "text": {
+            "key": "d.ch03_the_new_border.c_ferrymen.choice.threaten",
+            "en": "Boats now, or the levy takes them.",
+            "hi": "नावें अभी दो, वरना दल इन्हें छीन लेगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.ferry_seized",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_handover",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.1",
+            "en": "People of Ahichchhatra. Your fields are your fields. Your cattle are your cattle. Only the king's share comes to me now.",
+            "hi": "अहिच्छत्र के लोगो। तुम्हारे खेत तुम्हारे हैं। तुम्हारे पशु तुम्हारे हैं। अब बस राजा का भाग मेरे पास आएगा।"
+          }
+        },
+        {
+          "speaker": "npc_a_elder",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.2",
+            "en": "And when the king of Panchala wants his half back?",
+            "hi": "और जब पांचालराज अपना आधा वापस चाहेंगे?"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.3",
+            "en": "Then he will ask a friend.",
+            "hi": "तो वे एक मित्र से माँगेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.4",
+            "en": "In the camp they say Drupada did not go home to rest. He goes among the sages, asking for a son who can kill the teacher.",
+            "hi": "छावनी में कहते हैं, द्रुपद आराम करने घर नहीं गए। वे ऋषियों के पास जा रहे हैं, ऐसा पुत्र माँगने जो गुरु को मार सके।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.5",
+            "en": "Friendship and half a kingdom. That is not a peace. That is a seed.",
+            "hi": "मित्रता और आधा राज्य। यह शांति नहीं है। यह एक बीज है।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_the_new_border.c_handover.6",
+            "en": "Seeds are for farmers. Raise the standard on the wall, and then we go home.",
+            "hi": "बीज किसानों के लिए हैं। दीवार पर ध्वज फहराओ, फिर घर चलते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_force",
+      "text": {
+        "key": "m.ch03_the_new_border.medal.ferry",
+        "en": "Win the ferry without force."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.ferry_seized",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_ambush",
+      "text": {
+        "key": "m.ch03_the_new_border.medal.ambush",
+        "en": "Beat off the ambush in under 60 seconds."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "ambush_fast"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 200,
+    "skill_xp": {
+      "shakti": 30,
+      "vak": 25,
+      "bala": 15
+    },
+    "standing": {
+      "kuru": 1,
+      "panchala": -1
+    },
+    "unlocks": [
+      "area:north_panchala",
+      "mission:ch04_purochanas_mule_car",
+      "activity:forge_ahichchhatra"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "peaceful_crossing",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.ferry_paid",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch03.ferry_persuaded",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "panchala": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_new_border.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "forced_crossing",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.ferry_seized",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_new_border.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.panchala_ferrymen_hostile",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_the_new_border.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_kuru_standard"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Drona takes the northern half of Panchala with Ahichchhatra; Drupada keeps the south with Kampilya. Drupada, grieving, later seeks a son to kill Drona (Adi Parva, Ganguli; the son-seeking rite comes before the svayamvara; [CHECK] section numbers)."
+    },
+    {
+      "kind": "fact",
+      "note": "Kripi is the wife of Drona and the mother of Ashvatthama (roster). Who governed Ahichchhatra for Drona (Drona himself or Ashvatthama) differs between tellings: [CHECK]."
+    },
+    {
+      "kind": "fact",
+      "note": "Ahichchhatra's brick rampart is an archaeological site; its date is uncertain (game/world/regions.json, poi ahi_rampart)."
+    },
+    {
+      "kind": "design",
+      "note": "The escort, the ferrymen, the loyalist ambush, the standard and all dialogue are our own invention. Drona's words to the people of Ahichchhatra are our invention."
+    }
+  ]
+}

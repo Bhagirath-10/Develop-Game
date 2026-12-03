@@ -1,0 +1,7529 @@
+{
+ "schema_version": "1.0",
+ "about": "Every item of RATHAYUGA: weapons, armour, clothes, ornaments, hair, marks, tools, food, medicine, gifts, trade goods, materials, bags, upgrades, collectibles and mission props, and the shops that sell them. Design: docs/design/10-items-and-shops.md. Weapon numbers come from docs/design/08-combat.md, prices from doc 02 B8. Mounts and vehicles are in game/items/mounts.json.",
+ "units": {
+  "price_nishka": "price for `unit` pieces in nishka of gold by weight; 0.01 = 1 krishnala; null = not sold",
+  "unit": "how many pieces one price buys (arrows come in 20, javelins in 3)",
+  "chapter": "first chapter the item is in the world or in a shop",
+  "slot_to_doc01": {
+   "facial_hair": 1,
+   "hair": 2,
+   "head_cover": 2,
+   "upper": 3,
+   "lower": 4,
+   "waist": 5,
+   "arms": 6,
+   "neck": 7,
+   "feet": 8,
+   "armour_body": 9,
+   "armour_head": 9,
+   "marks": 10,
+   "back": 11,
+   "hand": "prop 0",
+   "ears": "prop 1"
+  },
+  "other_slots": {
+   "shield_arm": "on the arm (doc 08 C5.6)",
+   "quiver": "in a quiver",
+   "bag": "in the shoulder bag",
+   "horse": "on the horse (weight_kg counts against cargo_kg of mounts.json)",
+   "cart": "cart or chariot only",
+   "none": "not carried (services, upgrades, collectibles counted in the journal)"
+  },
+  "stats": "percent values are + or - changes; damage, prana, bala and dhyana as in doc 08 C1",
+  "look": "0 plain, 1 fine, 2 royal",
+  "recog_weight": "share (0-40) of the king's men description this slot carries (doc 02 B6)",
+  "hair length": "0-10; hair +1 every 3 game days, beard +1 every 2"
+ },
+ "price_rules": {
+  "krishnala_per_nishka": 100,
+  "cow_nishka": 4,
+  "grain_measure_nishka": 0.1,
+  "market_factor": {
+   "cheap": 0.7,
+   "normal": 1.0,
+   "dear": 1.4
+  },
+  "sell_ratio": 0.7,
+  "sell_ratio_used": 0.5,
+  "fence_ratio": 0.3,
+  "settlement_factor": {
+   "capital": 1.0,
+   "town": 1.0,
+   "village": 0.9,
+   "ghat_village": 0.9,
+   "herders_camp": 0.9,
+   "camp": 1.1,
+   "forest_village": 1.0,
+   "war_camp": 1.3,
+   "fort": 1.2,
+   "hill_fort": 1.2,
+   "ashrama": 1.0
+  },
+  "dharma_factor": {
+   "cruel": 1.5,
+   "crooked": 1.2,
+   "ordinary": 1.0,
+   "upright": 0.9,
+   "righteous": 0.75
+  },
+  "haggle_max_pct": 10,
+  "toll_pct": 5,
+  "repair_nishka_per_point": 0.01
+ },
+ "bag_levels": [
+  {
+   "level": 1,
+   "item": "item_bag_cloth",
+   "stacks": {
+    "food": 4,
+    "medicine": 3,
+    "material": 10,
+    "trade_small": 2,
+    "gift": 2,
+    "tool": 6
+   }
+  },
+  {
+   "level": 2,
+   "item": "item_bag_hide",
+   "stacks": {
+    "food": 6,
+    "medicine": 5,
+    "material": 15,
+    "trade_small": 4,
+    "gift": 3,
+    "tool": 8
+   }
+  },
+  {
+   "level": 3,
+   "item": "item_bag_strong",
+   "stacks": {
+    "food": 10,
+    "medicine": 8,
+    "material": 25,
+    "trade_small": 6,
+    "gift": 5,
+    "tool": 10
+   }
+  },
+  {
+   "level": 4,
+   "item": "item_bag_hunter",
+   "stacks": {
+    "food": 15,
+    "medicine": 12,
+    "material": 40,
+    "trade_small": 10,
+    "gift": 8,
+    "tool": 12
+   }
+  },
+  {
+   "level": 5,
+   "item": "item_bag_nishada",
+   "stacks": {
+    "food": 25,
+    "medicine": 20,
+    "material": 60,
+    "trade_small": 15,
+    "gift": 12,
+    "tool": 15
+   }
+  }
+ ],
+ "shops": [
+  {
+   "id": "shop_smith",
+   "name": "Smith (karmara)",
+   "keeper": "s_karmara",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "war_camp",
+    "fort",
+    "hill_fort"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    20
+   ],
+   "sells_kinds": [
+    "melee",
+    "thrown",
+    "armour",
+    "shield",
+    "arrow",
+    "material",
+    "trade",
+    "tool",
+    "upgrade"
+   ],
+   "services": [
+    {
+     "id": "svc_repair_metal",
+     "name": "Repair weapon or armour",
+     "price_nishka": 0.01,
+     "note": "per condition point (doc 08 C13.4)"
+    },
+    {
+     "id": "svc_fit_upgrade",
+     "name": "Fit an upgrade",
+     "price_nishka": 0,
+     "note": "free with the upgrade; takes 1 game hour"
+    },
+    {
+     "id": "svc_oil_store",
+     "name": "Oil and store weapons for the monsoon",
+     "price_nishka": 0.1,
+     "note": "per weapon per season"
+    }
+   ],
+   "buys_kinds": [
+    "melee",
+    "thrown",
+    "armour",
+    "shield",
+    "arrow",
+    "material",
+    "trade",
+    "tool",
+    "upgrade"
+   ],
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "Iron arrowheads and spearheads at Hastinapura and Atranjikhera; copper still common (society.txt)."
+  },
+  {
+   "id": "shop_bowyer",
+   "name": "Bowyer",
+   "keeper": "s_bowyer",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "war_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    19
+   ],
+   "sells_kinds": [
+    "bow",
+    "quiver",
+    "clothing",
+    "tool",
+    "upgrade"
+   ],
+   "services": [
+    {
+     "id": "svc_restring",
+     "name": "Restring and tune a bow",
+     "price_nishka": 0.05,
+     "note": "new string included"
+    },
+    {
+     "id": "svc_repair_bow",
+     "name": "Repair a bow",
+     "price_nishka": 0.01,
+     "note": "per condition point"
+    }
+   ],
+   "buys_kinds": [
+    "bow",
+    "quiver",
+    "clothing",
+    "tool",
+    "upgrade"
+   ],
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Bow-makers are needed by any army of archers (doc 03: a guess)."
+  },
+  {
+   "id": "shop_fletcher",
+   "name": "Fletcher (arrow-maker)",
+   "keeper": "s_bowyer",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "war_camp",
+    "camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    19
+   ],
+   "sells_kinds": [
+    "arrow",
+    "material",
+    "tool"
+   ],
+   "services": [
+    {
+     "id": "svc_fletch",
+     "name": "Make arrows from your heads, reeds and feathers",
+     "price_nishka": 0.05,
+     "note": "per 10 arrows"
+    }
+   ],
+   "buys_kinds": [
+    "arrow",
+    "material",
+    "tool"
+   ],
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Arrow-making stalls by the bowyer; hunters' camps too."
+  },
+  {
+   "id": "shop_weaver",
+   "name": "Weaver and dyer",
+   "keeper": "s_weaver",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "village"
+   ],
+   "chapter": 1,
+   "hours": [
+    7,
+    19
+   ],
+   "sells_kinds": [
+    "clothing",
+    "armour",
+    "gift",
+    "trade",
+    "medicine",
+    "upgrade"
+   ],
+   "services": [
+    {
+     "id": "svc_dye",
+     "name": "Dye a cloth in another colour",
+     "price_nishka": 0.05,
+     "note": "turmeric, lac, ochre; indigo is a guess"
+    },
+    {
+     "id": "svc_mend_cloth",
+     "name": "Mend clothes",
+     "price_nishka": 0.01,
+     "note": "per condition point"
+    }
+   ],
+   "buys_kinds": [
+    "clothing",
+    "armour",
+    "gift",
+    "trade",
+    "medicine",
+    "upgrade"
+   ],
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Clothes are unstitched cloth, so there is no \"tailor\" in the modern sense; the weaver sells and dyes."
+  },
+  {
+   "id": "shop_leather",
+   "name": "Leather worker",
+   "keeper": "s_leatherworker",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "herders_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    7,
+    18
+   ],
+   "sells_kinds": [
+    "clothing",
+    "shield",
+    "armour",
+    "quiver",
+    "tool",
+    "bag",
+    "material",
+    "animal_care",
+    "upgrade",
+    "melee",
+    "trade"
+   ],
+   "services": [
+    {
+     "id": "svc_repair_leather",
+     "name": "Repair hide armour or shield",
+     "price_nishka": 0.01,
+     "note": "per condition point"
+    },
+    {
+     "id": "svc_make_bag",
+     "name": "Make a better bag from your hides",
+     "price_nishka": 0,
+     "note": "price of the bag item; 1 game day"
+    }
+   ],
+   "buys_kinds": [
+    "clothing",
+    "shield",
+    "armour",
+    "quiver",
+    "tool",
+    "bag",
+    "material",
+    "animal_care",
+    "upgrade",
+    "melee",
+    "trade"
+   ],
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Leatherworkers are a craft group (society.txt)."
+  },
+  {
+   "id": "shop_goldsmith",
+   "name": "Goldsmith",
+   "keeper": "s_goldsmith",
+   "settlement_kinds": [
+    "capital"
+   ],
+   "chapter": 2,
+   "hours": [
+    8,
+    18
+   ],
+   "sells_kinds": [
+    "ornament",
+    "gift",
+    "upgrade",
+    "tool",
+    "trade"
+   ],
+   "services": [
+    {
+     "id": "svc_weigh_gold",
+     "name": "Weigh and test gold",
+     "price_nishka": 0,
+     "note": "free; shows the true value of loot"
+    },
+    {
+     "id": "svc_sell_gold",
+     "name": "Sell gold ornaments",
+     "price_nishka": 0,
+     "note": "pays the gold weight, not the work"
+    }
+   ],
+   "buys_kinds": [
+    "ornament",
+    "gift",
+    "upgrade",
+    "tool",
+    "trade"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Nishka and rukma ornaments (society.txt). Gold is weighed, never counted as coins."
+  },
+  {
+   "id": "shop_barber",
+   "name": "Barber",
+   "keeper": "a_barber",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "village",
+    "war_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    18
+   ],
+   "sells_kinds": [
+    "hairstyle",
+    "beard",
+    "mark"
+   ],
+   "services": [
+    {
+     "id": "svc_oil_massage",
+     "name": "Oil and head massage",
+     "price_nishka": 0.02,
+     "note": "bala core +20; dirt -30"
+    }
+   ],
+   "buys_kinds": [
+    "hairstyle",
+    "beard",
+    "mark"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Barber is a listed occupation (society.txt)."
+  },
+  {
+   "id": "shop_horse_trader",
+   "name": "Horse trader",
+   "keeper": "a_horse_trader",
+   "settlement_kinds": [
+    "herders_camp",
+    "camp"
+   ],
+   "chapter": 2,
+   "hours": [
+    6,
+    19
+   ],
+   "sells_kinds": [
+    "animal_care"
+   ],
+   "services": [
+    {
+     "id": "svc_stable_night",
+     "name": "A night in a stable",
+     "price_nishka": 0.1,
+     "note": "doc 09 C3: cores, health to full, clean"
+    },
+    {
+     "id": "svc_buy_horse",
+     "name": "Buy and sell horses",
+     "price_nishka": null,
+     "note": "prices in game/items/mounts.json"
+    },
+    {
+     "id": "svc_remark_horse",
+     "name": "Re-mark a stolen horse",
+     "price_nishka": null,
+     "note": "doc 09 C11: pays 35% of its price; Dharma cost"
+    }
+   ],
+   "buys_kinds": [
+    "animal_care"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Horses from the north-west (Sindhu, Kamboja, Gandhara) in the epic."
+  },
+  {
+   "id": "shop_food_stall",
+   "name": "Food stall",
+   "keeper": "a_cook",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "village",
+    "ghat_village",
+    "camp",
+    "war_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    5,
+    22
+   ],
+   "sells_kinds": [
+    "food",
+    "trade"
+   ],
+   "services": [
+    {
+     "id": "svc_meal_guest",
+     "name": "Buy a meal for a guest (atithi)",
+     "price_nishka": 0.05,
+     "note": "Dharma +2 once a game day"
+    }
+   ],
+   "buys_kinds": [
+    "food",
+    "trade"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cooks are a listed occupation; Bhima works as a cook (society.txt)."
+  },
+  {
+   "id": "shop_milk",
+   "name": "Milk and ghee seller",
+   "keeper": "a_milk_seller",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "village",
+    "herders_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    5,
+    11
+   ],
+   "sells_kinds": [
+    "food",
+    "gift",
+    "trade"
+   ],
+   "services": [],
+   "buys_kinds": [
+    "food",
+    "gift",
+    "trade"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Milk products and cattle wealth (society.txt)."
+  },
+  {
+   "id": "shop_sura_house",
+   "name": "Sura house",
+   "keeper": "a_cook",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "war_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    16,
+    24
+   ],
+   "sells_kinds": [
+    "drink",
+    "tool"
+   ],
+   "services": [
+    {
+     "id": "svc_back_door",
+     "name": "Back-door buyer (fence)",
+     "price_nishka": null,
+     "note": "buys stolen goods at 30% of price; Dharma -2 a sale"
+    },
+    {
+     "id": "svc_rumours",
+     "name": "Listen for rumours",
+     "price_nishka": 0.03,
+     "note": "buy a cup: a \"?\" appears on the map (doc 02 B5)"
+    }
+   ],
+   "buys_kinds": [
+    "trade",
+    "ornament"
+   ],
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Sura is grain beer (society.txt). Sura houses are a guess for this period."
+  },
+  {
+   "id": "shop_healer",
+   "name": "Healer (bhishaj)",
+   "keeper": "a_physician",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "war_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    21
+   ],
+   "sells_kinds": [
+    "medicine",
+    "material",
+    "animal_care"
+   ],
+   "services": [
+    {
+     "id": "svc_heal_full",
+     "name": "Full healing and set bones",
+     "price_nishka": 1,
+     "note": "doc 08 C13.3; free at an ashrama in the Upright band"
+    },
+    {
+     "id": "svc_cure_poison",
+     "name": "Cure poison",
+     "price_nishka": 0.3,
+     "note": "same as an antidote"
+    }
+   ],
+   "buys_kinds": [
+    "medicine",
+    "material",
+    "animal_care"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Bhishaj is a Vedic word for physician (society.txt)."
+  },
+  {
+   "id": "shop_cattle_market",
+   "name": "Cattle market",
+   "keeper": "s_gopa",
+   "settlement_kinds": [
+    "herders_camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    12
+   ],
+   "sells_kinds": [
+    "gift",
+    "animal_care"
+   ],
+   "services": [
+    {
+     "id": "svc_buy_cow",
+     "name": "Buy a cow",
+     "price_nishka": 4,
+     "note": "doc 02 B8: a cow is worth 4 nishka"
+    },
+    {
+     "id": "svc_sell_cow",
+     "name": "Sell a cow",
+     "price_nishka": 3.2,
+     "note": "80% of its worth"
+    },
+    {
+     "id": "svc_buy_herd",
+     "name": "Buy a herd of 10 cows (holding)",
+     "price_nishka": 40,
+     "note": "doc 02 B4.5"
+    },
+    {
+     "id": "svc_pay_in_cows",
+     "name": "Pay big prices in cows",
+     "price_nishka": 0,
+     "note": "any shop takes cows at 4 nishka each"
+    }
+   ],
+   "buys_kinds": [
+    "gift",
+    "animal_care"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Wealth is cattle (society.txt). Market days: every 7th game day."
+  },
+  {
+   "id": "shop_merchant",
+   "name": "Merchant (vaidehaka)",
+   "keeper": "a_merchant",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "camp"
+   ],
+   "chapter": 1,
+   "hours": [
+    7,
+    19
+   ],
+   "sells_kinds": [
+    "trade",
+    "tool",
+    "food",
+    "gift",
+    "material",
+    "ornament",
+    "mark",
+    "clothing",
+    "melee",
+    "animal_care"
+   ],
+   "services": [
+    {
+     "id": "svc_store_goods",
+     "name": "Keep goods for you",
+     "price_nishka": 0.02,
+     "note": "per item a game week"
+    }
+   ],
+   "buys_kinds": [
+    "trade",
+    "tool",
+    "food",
+    "gift",
+    "material",
+    "ornament",
+    "mark",
+    "clothing",
+    "melee",
+    "animal_care"
+   ],
+   "basis": [
+    "EPIC",
+    "ARCH"
+   ],
+   "period": "Merchant with balance scales and gold weights, no coins (doc 03 a_merchant)."
+  },
+  {
+   "id": "shop_potter",
+   "name": "Potter (kulala)",
+   "keeper": "s_potter",
+   "settlement_kinds": [
+    "capital",
+    "village"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    18
+   ],
+   "sells_kinds": [
+    "tool",
+    "trade",
+    "ornament"
+   ],
+   "services": [],
+   "buys_kinds": [
+    "tool",
+    "trade",
+    "ornament"
+   ],
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Painted Grey Ware (doc 03 s_potter)."
+  },
+  {
+   "id": "shop_garland",
+   "name": "Garland and offering seller",
+   "keeper": "a_garland_seller",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "ghat_village"
+   ],
+   "chapter": 1,
+   "hours": [
+    5,
+    12
+   ],
+   "sells_kinds": [
+    "gift",
+    "mark",
+    "ornament"
+   ],
+   "services": [],
+   "buys_kinds": [],
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Garland makers at the svayamvara (doc 03)."
+  },
+  {
+   "id": "shop_rathakara",
+   "name": "Chariot-maker (rathakara)",
+   "keeper": "s_rathakara",
+   "settlement_kinds": [
+    "capital"
+   ],
+   "chapter": 3,
+   "hours": [
+    7,
+    18
+   ],
+   "sells_kinds": [
+    "tool",
+    "melee"
+   ],
+   "services": [
+    {
+     "id": "svc_chariot",
+     "name": "Buy, repair, rebuild and upgrade chariots",
+     "price_nishka": null,
+     "note": "doc 09 C7; prices in game/items/mounts.json"
+    }
+   ],
+   "buys_kinds": [
+    "tool",
+    "melee"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Rathakara is an honoured craft, a ratnin in some lists (society.txt)."
+  },
+  {
+   "id": "shop_washer",
+   "name": "Washerman",
+   "keeper": "a_washer",
+   "settlement_kinds": [
+    "capital",
+    "town",
+    "village",
+    "ghat_village"
+   ],
+   "chapter": 1,
+   "hours": [
+    6,
+    16
+   ],
+   "sells_kinds": [],
+   "services": [
+    {
+     "id": "svc_wash",
+     "name": "Wash an outfit",
+     "price_nishka": 0.02,
+     "note": "dirt to 0; ready next morning"
+    }
+   ],
+   "buys_kinds": [],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Washerman is a listed occupation (society.txt)."
+  },
+  {
+   "id": "shop_ashrama",
+   "name": "Ashrama",
+   "keeper": "a_ascetic",
+   "settlement_kinds": [
+    "ashrama"
+   ],
+   "chapter": 8,
+   "hours": [
+    5,
+    20
+   ],
+   "sells_kinds": [
+    "clothing",
+    "mark",
+    "hairstyle",
+    "medicine",
+    "ornament"
+   ],
+   "services": [
+    {
+     "id": "svc_heal_ashrama",
+     "name": "Healing",
+     "price_nishka": 0.5,
+     "note": "free in the Upright and Righteous bands"
+    },
+    {
+     "id": "svc_refuge",
+     "name": "Refuge from the king's men",
+     "price_nishka": 0,
+     "note": "doc 02 B6; fighting inside costs much Dharma"
+    }
+   ],
+   "buys_kinds": [],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Forest hermitages (epic). Gifts are taken, nothing is sold for profit."
+  },
+  {
+   "id": "shop_quartermaster",
+   "name": "Camp quartermaster",
+   "keeper": "s_padati",
+   "settlement_kinds": [
+    "war_camp",
+    "camp"
+   ],
+   "chapter": 3,
+   "hours": [
+    0,
+    24
+   ],
+   "sells_kinds": [
+    "arrow",
+    "thrown",
+    "shield",
+    "armour",
+    "food",
+    "tool"
+   ],
+   "services": [
+    {
+     "id": "svc_issue",
+     "name": "Issue gear by army rank",
+     "price_nishka": 0,
+     "note": "reed arrows and saktu free; others -30% for your own side"
+    }
+   ],
+   "buys_kinds": [],
+   "basis": [
+    "ARCH",
+    "DESIGN"
+   ],
+   "period": "No standing army: kin and clan levies (society.txt). Camps hold gear for the levy."
+  },
+  {
+   "id": "shop_hunters_camp",
+   "name": "Hunters' camp",
+   "keeper": "s_hunter",
+   "settlement_kinds": [
+    "camp",
+    "forest_village"
+   ],
+   "chapter": 2,
+   "hours": [
+    5,
+    20
+   ],
+   "sells_kinds": [
+    "arrow",
+    "food",
+    "material",
+    "medicine",
+    "tool",
+    "clothing",
+    "gift",
+    "bag",
+    "trade",
+    "melee"
+   ],
+   "services": [
+    {
+     "id": "svc_sell_hides",
+     "name": "Sell hides and meat",
+     "price_nishka": null,
+     "note": "the RDR2 butcher and trapper in one"
+    },
+    {
+     "id": "svc_skin",
+     "name": "Skin a big animal for you",
+     "price_nishka": 0.05,
+     "note": "perfect skin kept"
+    }
+   ],
+   "buys_kinds": [
+    "arrow",
+    "food",
+    "material",
+    "medicine",
+    "tool",
+    "clothing",
+    "gift",
+    "bag",
+    "trade",
+    "melee"
+   ],
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Hunters and the Nishada forest people (doc 03)."
+  },
+  {
+   "id": "shop_home",
+   "name": "Hero's home",
+   "keeper": "none",
+   "settlement_kinds": [
+    "capital"
+   ],
+   "chapter": 1,
+   "hours": [
+    0,
+    24
+   ],
+   "sells_kinds": [
+    "hairstyle"
+   ],
+   "services": [
+    {
+     "id": "svc_chest",
+     "name": "Home chest and wardrobe",
+     "price_nishka": 0,
+     "note": "no limit; each hero has his or her own home"
+    },
+    {
+     "id": "svc_runner",
+     "name": "Send goods to another hero's home",
+     "price_nishka": 0.05,
+     "note": "a runner carries them in 1 game day"
+    }
+   ],
+   "buys_kinds": [],
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Gauri's house for the Sainik (doc 00); Bhanu's suta lane; Vasanti's attendants' room."
+  }
+ ],
+ "items": [
+  {
+   "id": "item_practice_bow",
+   "name": "Practice bow",
+   "kind": "bow",
+   "slot": "back",
+   "stats": {
+    "skill": "dhanus",
+    "draw": "light",
+    "arrow_speed_ms": 40,
+    "durability": 120
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC",
+    "DESIGN"
+   ],
+   "period": "Light training bow of the school. Given by the armoury master in chapter 1."
+  },
+  {
+   "id": "item_bow_bamboo",
+   "name": "Bamboo bow",
+   "kind": "bow",
+   "slot": "back",
+   "stats": {
+    "skill": "dhanus",
+    "draw": "medium",
+    "arrow_speed_ms": 55,
+    "durability": 200
+   },
+   "price_nishka": 8,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "DESIGN"
+   ],
+   "period": "Bamboo and wood self-bow. No composite horn bow until proof is found (doc 08 C3.1)."
+  },
+  {
+   "id": "item_bow_light",
+   "name": "Short light bow",
+   "kind": "bow",
+   "slot": "back",
+   "stats": {
+    "skill": "dhanus",
+    "draw": "light",
+    "arrow_speed_ms": 48,
+    "draw_speed_pct": 20,
+    "durability": 160
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS",
+    "DESIGN"
+   ],
+   "period": "Short bow for chariot, horse and Vasanti. Draws 20% faster."
+  },
+  {
+   "id": "item_bow_great",
+   "name": "Great bow",
+   "kind": "bow",
+   "slot": "back",
+   "stats": {
+    "skill": "dhanus",
+    "draw": "heavy",
+    "arrow_speed_ms": 65,
+    "durability": 260
+   },
+   "price_nishka": 25,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "skills": {
+     "bala": 40
+    }
+   },
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "DESIGN"
+   ],
+   "period": "Tall bow of heavy wood. Famous named bows (Gandiva, Vijaya) are never items."
+  },
+  {
+   "id": "item_bow_prize",
+   "name": "Prize bow of the contest",
+   "kind": "bow",
+   "slot": "back",
+   "stats": {
+    "skill": "dhanus",
+    "draw": "heavy",
+    "arrow_speed_ms": 70,
+    "durability": 300
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 5,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "skills": {
+     "dhanus": 60
+    }
+   },
+   "sellable": false,
+   "basis": [
+    "EPIC",
+    "DESIGN"
+   ],
+   "period": "One of a kind; won at the archery contest (doc 02 B4.3)."
+  },
+  {
+   "id": "item_arrow_blunt",
+   "name": "Blunt arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 8,
+    "dmg_type": "blunt",
+    "battle_ok": true
+   },
+   "price_nishka": 0.1,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Training and small game; the skin stays whole."
+  },
+  {
+   "id": "item_arrow_reed",
+   "name": "Reed arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 20,
+    "dmg_type": "pierce",
+    "battle_ok": true
+   },
+   "price_nishka": 0.2,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_hunters_camp",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_mat_reed_bundle": 1,
+     "item_mat_feather_heron": 1
+    },
+    "makes": 10,
+    "at": "fire"
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS",
+    "DESIGN"
+   ],
+   "period": "Reed shaft, fire-hardened point. Cheap; breaks often."
+  },
+  {
+   "id": "item_arrow_bone",
+   "name": "Bone-headed arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 26,
+    "dmg_type": "pierce",
+    "battle_ok": true
+   },
+   "price_nishka": 0.4,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Bone points are common at Painted Grey Ware sites (doc 08, mem)."
+  },
+  {
+   "id": "item_arrow_copper",
+   "name": "Copper-headed arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 30,
+    "dmg_type": "pierce",
+    "battle_ok": true
+   },
+   "price_nishka": 1,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Copper is still common next to the new iron."
+  },
+  {
+   "id": "item_arrow_iron",
+   "name": "Iron-headed arrows (naracha)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 38,
+    "dmg_type": "pierce",
+    "battle_ok": true,
+    "armour_ignore_pct": 30
+   },
+   "price_nishka": 2,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_mat_reed_bundle": 1,
+     "item_mat_feather_heron": 1,
+     "item_mat_arrowhead_iron": 10
+    },
+    "makes": 10,
+    "at": "fire"
+   },
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "Iron arrowheads found at Hastinapura, Atranjikhera, Jakhera (society.txt)."
+  },
+  {
+   "id": "item_arrow_bhalla",
+   "name": "Broad-head arrows (bhalla)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 34,
+    "dmg_type": "cut",
+    "battle_ok": true,
+    "bleed_pct": 50
+   },
+   "price_nishka": 3,
+   "unit": 20,
+   "chapter": 3,
+   "shops": [
+    "shop_fletcher"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Arrow name from the battle books (mem, to check)."
+  },
+  {
+   "id": "item_arrow_kshurapra",
+   "name": "Razor crescent arrows (kshurapra)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 20,
+    "dmg_type": "cut",
+    "battle_ok": true,
+    "special": "cuts strings, ropes, banners, girths"
+   },
+   "price_nishka": 4,
+   "unit": 20,
+   "chapter": 5,
+   "shops": [
+    "shop_fletcher"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cuts bowstrings, ropes, banners (doc 08 C3.3). Name from memory, to check."
+  },
+  {
+   "id": "item_arrow_karnin",
+   "name": "Barbed arrows (karnin)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 30,
+    "dmg_type": "pierce",
+    "battle_ok": false
+   },
+   "price_nishka": 3,
+   "unit": 20,
+   "chapter": 2,
+   "shops": [
+    "shop_fletcher",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Hunting arrow. Forbidden in fair war in later law books."
+  },
+  {
+   "id": "item_arrow_fire",
+   "name": "Fire arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 15,
+    "dmg_type": "fire",
+    "battle_ok": false
+   },
+   "price_nishka": 2,
+   "unit": 20,
+   "chapter": 3,
+   "shops": [
+    "shop_fletcher"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Oil-soaked cloth on the head. Form is a guess."
+  },
+  {
+   "id": "item_arrow_poison",
+   "name": "Poison arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 20,
+    "dmg_type": "poison",
+    "battle_ok": false
+   },
+   "price_nishka": 3,
+   "unit": 20,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Plant poison; Rigveda 6.75 speaks of a poisoned arrow (mem)."
+  },
+  {
+   "id": "item_arrow_iron_best",
+   "name": "Best iron arrows",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {
+    "damage": 42,
+    "dmg_type": "pierce",
+    "battle_ok": true,
+    "armour_ignore_pct": 40
+   },
+   "price_nishka": null,
+   "unit": 20,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Reward for all 60 old arrowheads (doc 02 B4.4). The smith refills 20 a game week for free."
+  },
+  {
+   "id": "item_quiver",
+   "name": "Back quiver",
+   "kind": "quiver",
+   "slot": "back",
+   "stats": {
+    "holds": 24,
+    "durability": 200
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_bowyer",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Quiver (tuna, nishanga); Rigveda 6.75 \"father of many daughters\" (mem)."
+  },
+  {
+   "id": "item_quiver_hip",
+   "name": "Hip quiver",
+   "kind": "quiver",
+   "slot": "waist",
+   "stats": {
+    "holds": 8,
+    "durability": 150
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_bowyer",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_cl_belt_leather"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Small quiver for special arrows; needs a leather belt."
+  },
+  {
+   "id": "item_godha",
+   "name": "Arm guards (godha)",
+   "kind": "clothing",
+   "slot": "arms",
+   "stats": {
+    "draw_speed_pct": 10,
+    "durability": 200,
+    "recog_weight": 5
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_bowyer",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Iguana-skin guards; Arjuna puts them on before the cattle raid (Virata Parva, mem)."
+  },
+  {
+   "id": "item_bowstring",
+   "name": "Spare bowstring (maurvi)",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 1,
+    "durability": 100
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_bowyer",
+    "shop_fletcher"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Plant-fibre string. The word maurvi (from the murva plant) is from memory, to check."
+  },
+  {
+   "id": "item_bowstring_sinew",
+   "name": "Sinew bowstring",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 1,
+    "durability": 200
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_mat_sinew": 2
+    },
+    "makes": 1,
+    "at": "fire"
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Sinew string; keeps its pull in rain twice as long."
+  },
+  {
+   "id": "item_dagger",
+   "name": "Iron dagger",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {
+    "skill": "khadga",
+    "damage_light": 14,
+    "damage_heavy": 24,
+    "dmg_type": "cut",
+    "reach_m": 0.9,
+    "speed_s": 0.4,
+    "bala_light": 5,
+    "bala_heavy": 12,
+    "durability": 200,
+    "conceal": true,
+    "special": "stealth kill; thrown 18"
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Daggers are real for the period (society.txt)."
+  },
+  {
+   "id": "item_copper_dagger",
+   "name": "Copper dagger",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {
+    "skill": "khadga",
+    "damage_light": 11,
+    "damage_heavy": 20,
+    "dmg_type": "cut",
+    "reach_m": 0.85,
+    "speed_s": 0.4,
+    "bala_light": 5,
+    "bala_heavy": 12,
+    "durability": 140,
+    "conceal": true,
+    "special": "stealth kill; thrown 15"
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Copper blades are older and still common (Copper Hoard tradition)."
+  },
+  {
+   "id": "item_staff",
+   "name": "Bamboo staff",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {
+    "skill": "shakti",
+    "damage_light": 8,
+    "damage_heavy": 16,
+    "dmg_type": "blunt",
+    "reach_m": 1.8,
+    "speed_s": 0.6,
+    "bala_light": 6,
+    "bala_heavy": 14,
+    "durability": 120,
+    "special": "non-lethal; heavy trips"
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Watchmen and herders carry it (doc 02 B6)."
+  },
+  {
+   "id": "item_club",
+   "name": "Wooden club",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {
+    "skill": "gada",
+    "damage_light": 18,
+    "damage_heavy": 34,
+    "dmg_type": "blunt",
+    "reach_m": 1.1,
+    "speed_s": 0.8,
+    "bala_light": 10,
+    "bala_heavy": 22,
+    "durability": 120
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "A poor man's mace of hard wood."
+  },
+  {
+   "id": "item_sword_copper",
+   "name": "Copper sword",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {
+    "skill": "khadga",
+    "damage_light": 20,
+    "damage_heavy": 34,
+    "dmg_type": "cut",
+    "reach_m": 1.1,
+    "speed_s": 0.55,
+    "bala_light": 8,
+    "bala_heavy": 18,
+    "durability": 220,
+    "bleed_pct": 20
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_cl_belt_leather"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Copper \"antenna\" swords are known from the Copper Hoard culture (earlier)."
+  },
+  {
+   "id": "item_sword_iron",
+   "name": "Iron sword",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {
+    "skill": "khadga",
+    "damage_light": 28,
+    "damage_heavy": 44,
+    "dmg_type": "cut",
+    "reach_m": 1.2,
+    "speed_s": 0.55,
+    "bala_light": 8,
+    "bala_heavy": 18,
+    "durability": 300,
+    "bleed_pct": 30
+   },
+   "price_nishka": 15,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_cl_belt_leather"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Iron is new (\"dark metal\", about 1000 BCE). Wrought iron, never \"steel\"."
+  },
+  {
+   "id": "item_spear",
+   "name": "Iron spear (shakti)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {
+    "skill": "shakti",
+    "damage_light": 26,
+    "damage_heavy": 38,
+    "dmg_type": "pierce",
+    "reach_m": 2.4,
+    "speed_s": 0.7,
+    "bala_light": 9,
+    "bala_heavy": 20,
+    "durability": 280
+   },
+   "price_nishka": 15,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "Iron spearheads at Atranjikhera and Hastinapura (society.txt)."
+  },
+  {
+   "id": "item_levy_spear",
+   "name": "Levy spear (issued)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {
+    "skill": "shakti",
+    "damage_light": 22,
+    "damage_heavy": 32,
+    "dmg_type": "pierce",
+    "reach_m": 2.3,
+    "speed_s": 0.7,
+    "bala_light": 9,
+    "bala_heavy": 20,
+    "durability": 150
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Plain spear the levy captain issues for a mission; taken back after it."
+  },
+  {
+   "id": "item_javelin",
+   "name": "Javelins (tomara)",
+   "kind": "thrown",
+   "slot": "back",
+   "stats": {
+    "skill": "shakti",
+    "damage": 35,
+    "dmg_type": "pierce",
+    "range_m": 25,
+    "speed_s": 1.0,
+    "bala_light": 12,
+    "durability": 100
+   },
+   "price_nishka": 3,
+   "unit": 3,
+   "chapter": 3,
+   "shops": [
+    "shop_smith",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Javelins thrown by foot, horse and elephant men (epic)."
+  },
+  {
+   "id": "item_mace",
+   "name": "Mace (gada)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {
+    "skill": "gada",
+    "damage_light": 30,
+    "damage_heavy": 55,
+    "dmg_type": "blunt",
+    "reach_m": 1.3,
+    "speed_s": 0.9,
+    "bala_light": 12,
+    "bala_heavy": 26,
+    "durability": 350,
+    "special": "breaks blocks; bone break 20% heavy"
+   },
+   "price_nishka": 12,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Weapon of Bhima and Duryodhana. No mace heads found yet (doc 08 B1)."
+  },
+  {
+   "id": "item_axe",
+   "name": "Axe (parashu)",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {
+    "skill": "khadga",
+    "damage_light": 26,
+    "damage_heavy": 46,
+    "dmg_type": "cut",
+    "reach_m": 1.0,
+    "speed_s": 0.75,
+    "bala_light": 10,
+    "bala_heavy": 22,
+    "durability": 260,
+    "special": "x2 on shields, doors, wheels; cuts wood"
+   },
+   "price_nishka": 5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_cl_belt_leather"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "Axes are real for the period (society.txt)."
+  },
+  {
+   "id": "item_goad",
+   "name": "Goad and whip",
+   "kind": "melee",
+   "slot": "hand",
+   "stats": {
+    "skill": "ratha",
+    "damage_light": 6,
+    "damage_heavy": 12,
+    "dmg_type": "blunt",
+    "reach_m": 1.5,
+    "speed_s": 0.5,
+    "bala_light": 5,
+    "bala_heavy": 10,
+    "durability": 150,
+    "special": "drives horses"
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_leather",
+    "shop_rathakara"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "The driver's tool; sutas carry it (doc 03 suta style)."
+  },
+  {
+   "id": "item_shield_hide",
+   "name": "Hide shield on cane",
+   "kind": "shield",
+   "slot": "shield_arm",
+   "stats": {
+    "block_arc_deg": 110,
+    "melee_block_pct": 80,
+    "durability": 200
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Hide on a cane frame (form is a guess)."
+  },
+  {
+   "id": "item_shield_studded",
+   "name": "Studded shield (\"hundred moons\")",
+   "kind": "shield",
+   "slot": "shield_arm",
+   "stats": {
+    "block_arc_deg": 120,
+    "melee_block_pct": 85,
+    "durability": 400,
+    "sprint_pct": -10
+   },
+   "price_nishka": 12,
+   "unit": 1,
+   "chapter": 5,
+   "shops": [
+    "shop_leather",
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "ARCH"
+   ],
+   "period": "Shields \"with a hundred moons\" in sword fights (epic, mem). Sinauli finds reported with shields."
+  },
+  {
+   "id": "item_armour_quilt",
+   "name": "Quilted cloth coat",
+   "kind": "armour",
+   "slot": "armour_body",
+   "stats": {
+    "cut_pct": 20,
+    "pierce_pct": 15,
+    "blunt_pct": 15,
+    "durability": 150,
+    "recog_weight": 20
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Layered cotton; form is a guess."
+  },
+  {
+   "id": "item_armour_hide",
+   "name": "Hide armour",
+   "kind": "armour",
+   "slot": "armour_body",
+   "stats": {
+    "cut_pct": 30,
+    "pierce_pct": 25,
+    "blunt_pct": 10,
+    "durability": 250,
+    "bala_refill_pct": -10,
+    "noise_mult": 1.2,
+    "recog_weight": 20
+   },
+   "price_nishka": 10,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Hide armour is real for the period (society.txt)."
+  },
+  {
+   "id": "item_armour_plated",
+   "name": "Plated leather (varman)",
+   "kind": "armour",
+   "slot": "armour_body",
+   "stats": {
+    "cut_pct": 45,
+    "pierce_pct": 40,
+    "blunt_pct": 15,
+    "durability": 400,
+    "bala_refill_pct": -25,
+    "noise_mult": 1.5,
+    "recog_weight": 25
+   },
+   "price_nishka": 45,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "grade": "rathi"
+   },
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "GUESS"
+   ],
+   "period": "Metal armour is attested in general (society.txt); the exact form is a guess."
+  },
+  {
+   "id": "item_helmet",
+   "name": "Helmet (shirastrana)",
+   "kind": "armour",
+   "slot": "armour_head",
+   "stats": {
+    "head_mult": 1.5,
+    "durability": 150,
+    "recog_weight": 15
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "A helmet was reported at Sinauli (mem); word from Vedic and epic texts."
+  },
+  {
+   "id": "item_helmet_hide",
+   "name": "Hide cap",
+   "kind": "armour",
+   "slot": "armour_head",
+   "stats": {
+    "head_mult": 2.2,
+    "durability": 80,
+    "recog_weight": 15
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Hardened hide cap; form is a guess."
+  },
+  {
+   "id": "item_cl_dhoti_plain",
+   "name": "Plain lower cloth (antariya)",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Unstitched lower wrap (Vedic vasas, later antariya)."
+  },
+  {
+   "id": "item_cl_dhoti_bordered",
+   "name": "Bordered lower cloth",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 1,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Coloured border woven in. Dyes: turmeric, lac, ochre."
+  },
+  {
+   "id": "item_cl_dhoti_linen",
+   "name": "Fine linen lower cloth",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 1,
+    "warmth": -1,
+    "recog_weight": 10
+   },
+   "price_nishka": 1.5,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Wool and linen are named in Vedic texts (society.txt)."
+  },
+  {
+   "id": "item_cl_dhoti_silk",
+   "name": "Silk lower cloth",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 2,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 5,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "requires": {
+    "grade": "ardharathi"
+   },
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "The epic names silk for nobles; real silk this early is uncertain."
+  },
+  {
+   "id": "item_cl_langota",
+   "name": "Wrestler's loincloth",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 0,
+    "warmth": -1,
+    "recog_weight": 10,
+    "grip_pct": 10
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_weaver",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Short tight cloth of the malla (doc 03 wrestler style)."
+  },
+  {
+   "id": "item_cl_wrap_plain_f",
+   "name": "Plain cotton wrap",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Unstitched wrap; the maid style of doc 03."
+  },
+  {
+   "id": "item_cl_wrap_bordered_f",
+   "name": "Bordered wrap",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 1,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.6,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Border in lac red or turmeric yellow."
+  },
+  {
+   "id": "item_cl_wrap_silk_f",
+   "name": "Silk wrap",
+   "kind": "clothing",
+   "slot": "lower",
+   "stats": {
+    "look": 2,
+    "warmth": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 5,
+   "unit": 1,
+   "chapter": 9,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Court dress; silk this early is uncertain."
+  },
+  {
+   "id": "item_cl_uttariya_plain",
+   "name": "Plain shoulder cloth (uttariya)",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 35
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Upper wrap (adhivasa, later uttariya)."
+  },
+  {
+   "id": "item_cl_uttariya_dyed",
+   "name": "Dyed shoulder cloth",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 1,
+    "warmth": 0,
+    "recog_weight": 35
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Turmeric, lac, ochre or indigo colour (indigo is a guess)."
+  },
+  {
+   "id": "item_cl_uttariya_linen",
+   "name": "Fine linen shoulder cloth",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 1,
+    "warmth": -1,
+    "recog_weight": 35
+   },
+   "price_nishka": 0.8,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Linen is a Vedic cloth (society.txt)."
+  },
+  {
+   "id": "item_cl_uttariya_silk",
+   "name": "Silk shoulder cloth",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 2,
+    "warmth": 0,
+    "recog_weight": 35
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "grade": "ardharathi"
+   },
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Noble dress in the epic."
+  },
+  {
+   "id": "item_cl_wool_shawl",
+   "name": "Kamboja wool shawl",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 1,
+    "warmth": 2,
+    "recog_weight": 35
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_weaver",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Kamboja brings woollen blankets as tribute (Sabha Parva, society.txt)."
+  },
+  {
+   "id": "item_cl_blouse_f",
+   "name": "Short blouse (choli)",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 20
+   },
+   "price_nishka": 0.15,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Doc 01 slot 3. Stitched blouses this early are uncertain."
+  },
+  {
+   "id": "item_cl_chest_strap",
+   "name": "Leather chest strap",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 0,
+    "warmth": -1,
+    "recog_weight": 15
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Bare chest with a strap for the quiver; warrior look of doc 01."
+  },
+  {
+   "id": "item_cl_deerskin",
+   "name": "Deer skin (ajina)",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 0,
+    "warmth": 1,
+    "recog_weight": 35,
+    "disguise": "student"
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Students and ascetics wear deer skin; the Pandavas in exile too."
+  },
+  {
+   "id": "item_cl_barkcloth",
+   "name": "Bark cloth (valkala)",
+   "kind": "clothing",
+   "slot": "upper",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 35,
+    "disguise": "ascetic"
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Ascetics wear bark and skins (society.txt)."
+  },
+  {
+   "id": "item_cl_turban_cloth",
+   "name": "Cloth turban (ushnisha)",
+   "kind": "clothing",
+   "slot": "head_cover",
+   "stats": {
+    "look": 0,
+    "warmth": 1,
+    "recog_weight": 30
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Ushnisha turban (society.txt marks it unverified)."
+  },
+  {
+   "id": "item_cl_turban_rope",
+   "name": "Rope turban",
+   "kind": "clothing",
+   "slot": "head_cover",
+   "stats": {
+    "look": 0,
+    "warmth": 0,
+    "recog_weight": 30
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Twisted cloth rope; `rope_turban` of doc 01."
+  },
+  {
+   "id": "item_cl_turban_fine",
+   "name": "Dyed linen turban",
+   "kind": "clothing",
+   "slot": "head_cover",
+   "stats": {
+    "look": 1,
+    "warmth": 1,
+    "recog_weight": 30
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Kingdom colours on sash and turban (doc 03 ambient notes)."
+  },
+  {
+   "id": "item_cl_headcloth_f",
+   "name": "Head cloth",
+   "kind": "clothing",
+   "slot": "head_cover",
+   "stats": {
+    "look": 0,
+    "warmth": 1,
+    "recog_weight": 30
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "End of the wrap or a separate cloth over the hair."
+  },
+  {
+   "id": "item_cl_sash_cotton",
+   "name": "Cotton sash",
+   "kind": "clothing",
+   "slot": "waist",
+   "stats": {
+    "look": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Holds a dagger only."
+  },
+  {
+   "id": "item_cl_sash_dyed",
+   "name": "Dyed sash",
+   "kind": "clothing",
+   "slot": "waist",
+   "stats": {
+    "look": 1,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Kingdom colour."
+  },
+  {
+   "id": "item_cl_belt_leather",
+   "name": "Leather sword belt",
+   "kind": "clothing",
+   "slot": "waist",
+   "stats": {
+    "look": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.15,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Needed for a sword, axe or hip quiver (our rule)."
+  },
+  {
+   "id": "item_cl_bracers_leather",
+   "name": "Leather bracers",
+   "kind": "clothing",
+   "slot": "arms",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5,
+    "block_bala_pct": -5,
+    "durability": 150
+   },
+   "price_nishka": 0.15,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Suta style of doc 03."
+  },
+  {
+   "id": "item_cl_sandals",
+   "name": "Leather sandals (upanah)",
+   "kind": "clothing",
+   "slot": "feet",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5,
+    "noise_mult": 1.1
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Word upanah from memory, to check. Thorns and stones do not slow you."
+  },
+  {
+   "id": "item_cl_paduka",
+   "name": "Wooden sandals (paduka)",
+   "kind": "clothing",
+   "slot": "feet",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5,
+    "noise_mult": 1.5
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Wooden sandals; Bharata's story is Ramayana, not ours."
+  },
+  {
+   "id": "item_orn_nishka",
+   "name": "Nishka neck ornament",
+   "kind": "ornament",
+   "slot": "neck",
+   "stats": {
+    "look": 1,
+    "recog_weight": 10,
+    "gold_nishka": 1
+   },
+   "price_nishka": 1.5,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "The nishka is both a gold weight and a neck ornament (society.txt): 1 nishka of gold + work."
+  },
+  {
+   "id": "item_orn_rukma",
+   "name": "Gold disc pendant (rukma)",
+   "kind": "ornament",
+   "slot": "neck",
+   "stats": {
+    "look": 2,
+    "recog_weight": 10,
+    "gold_nishka": 2
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Rukma at the neck (society.txt)."
+  },
+  {
+   "id": "item_orn_bead_string",
+   "name": "Bead necklace",
+   "kind": "ornament",
+   "slot": "neck",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Terracotta and stone beads; glass objects at Hastinapura (geo.txt)."
+  },
+  {
+   "id": "item_orn_seed_mala",
+   "name": "Seed bead string",
+   "kind": "ornament",
+   "slot": "neck",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_garland",
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Plain seed beads. (Doc 01 lists rudraksha; that custom is probably later.)"
+  },
+  {
+   "id": "item_orn_kundala_copper",
+   "name": "Copper earrings",
+   "kind": "ornament",
+   "slot": "ears",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_goldsmith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Kundala earrings (society.txt)."
+  },
+  {
+   "id": "item_orn_kundala_gold",
+   "name": "Gold earrings (kundala)",
+   "kind": "ornament",
+   "slot": "ears",
+   "stats": {
+    "look": 2,
+    "recog_weight": 5,
+    "gold_nishka": 3
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Gold kundala. Karna's born earrings are myth and never an item."
+  },
+  {
+   "id": "item_orn_armlet_copper",
+   "name": "Copper armlets",
+   "kind": "ornament",
+   "slot": "arms",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.4,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_goldsmith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Armlets (society.txt)."
+  },
+  {
+   "id": "item_orn_armlet_gold",
+   "name": "Gold armlets (keyura)",
+   "kind": "ornament",
+   "slot": "arms",
+   "stats": {
+    "look": 2,
+    "recog_weight": 5,
+    "gold_nishka": 4
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 5,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Gold above all (society.txt). The word keyura is from memory."
+  },
+  {
+   "id": "item_orn_shell_bangles",
+   "name": "Shell bangles",
+   "kind": "ornament",
+   "slot": "arms",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Conch-shell bangles (mem; to check for this period)."
+  },
+  {
+   "id": "item_orn_glass_bangles",
+   "name": "Glass bangles",
+   "kind": "ornament",
+   "slot": "arms",
+   "stats": {
+    "look": 1,
+    "recog_weight": 5
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Glass objects were found in Hastinapura period II (geo.txt)."
+  },
+  {
+   "id": "item_orn_gold_belt",
+   "name": "Gold belt (kamarband)",
+   "kind": "ornament",
+   "slot": "waist",
+   "stats": {
+    "look": 2,
+    "recog_weight": 10,
+    "gold_nishka": 8
+   },
+   "price_nishka": 12,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "grade": "rathi"
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Doc 01 slot 5. Rank show; thieves notice it."
+  },
+  {
+   "id": "item_orn_circlet_gold",
+   "name": "Gold circlet",
+   "kind": "ornament",
+   "slot": "head_cover",
+   "stats": {
+    "look": 2,
+    "recog_weight": 30,
+    "gold_nishka": 10
+   },
+   "price_nishka": 15,
+   "unit": 1,
+   "chapter": 9,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "grade": "atirathi"
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Noble headband (`circlet` of doc 01). Never a king's crown."
+  },
+  {
+   "id": "item_orn_anklet_bells",
+   "name": "Anklet bells",
+   "kind": "ornament",
+   "slot": "feet",
+   "stats": {
+    "look": 1,
+    "recog_weight": 5,
+    "noise_mult": 2.0
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_goldsmith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Dancers' bells (doc 03 dancer). Noise x2 while worn."
+  },
+  {
+   "id": "item_mk_tilak_sandal",
+   "name": "Sandal-paste forehead mark",
+   "kind": "mark",
+   "slot": "marks",
+   "stats": {
+    "look": 1,
+    "recog_weight": 5,
+    "lasts_days": 1
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_garland",
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Sandal paste is everywhere in the epic; trade from the south this early is a guess. Lasts 1 game day."
+  },
+  {
+   "id": "item_mk_ash_lines",
+   "name": "Ash lines from the fire altar",
+   "kind": "mark",
+   "slot": "marks",
+   "stats": {
+    "look": 0,
+    "recog_weight": 5,
+    "lasts_days": 1
+   },
+   "price_nishka": 0,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Free at a fire altar. No temples: worship is at open-air fires."
+  },
+  {
+   "id": "item_mk_kohl",
+   "name": "Eye black (anjana)",
+   "kind": "mark",
+   "slot": "marks",
+   "stats": {
+    "look": 1,
+    "recog_weight": 5,
+    "lasts_days": 1
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Anjana is a Vedic word (mem, to check). Lasts 1 game day."
+  },
+  {
+   "id": "item_mk_ochre_paint",
+   "name": "Ochre festival paint",
+   "kind": "mark",
+   "slot": "marks",
+   "stats": {
+    "look": 0,
+    "recog_weight": 10,
+    "lasts_days": 1
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Body paint for festivals and wrestling (no tattoo shop: tattoos are not attested for this period)."
+  },
+  {
+   "id": "item_mk_lac_feet",
+   "name": "Red lac dye on the feet",
+   "kind": "mark",
+   "slot": "marks",
+   "stats": {
+    "look": 1,
+    "recog_weight": 5,
+    "lasts_days": 2
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Lac is known (the lac house); this use is a guess."
+  },
+  {
+   "id": "item_hs_short",
+   "name": "Short cropped hair",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 0,
+    "set_length": 2,
+    "recog_weight": 15
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Barber cut."
+  },
+  {
+   "id": "item_hs_long_loose",
+   "name": "Long loose hair",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 6,
+    "recog_weight": 15
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Washed and oiled."
+  },
+  {
+   "id": "item_hs_topknot",
+   "name": "Top knot",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 4,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Hair tied on top; fits under a turban."
+  },
+  {
+   "id": "item_hs_kaparda",
+   "name": "Braided coil (kaparda)",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 7,
+    "recog_weight": 15
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Vedic kapardin \"with braided coil\" (mem, to check)."
+  },
+  {
+   "id": "item_hs_jata",
+   "name": "Matted locks (jata)",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 8,
+    "recog_weight": 20,
+    "disguise": "ascetic"
+   },
+   "price_nishka": 0,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Ascetic hair; the Pandavas wear it in exile."
+  },
+  {
+   "id": "item_hs_shaved",
+   "name": "Shaved head",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 0,
+    "set_length": 0,
+    "recog_weight": 20
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Barber shave."
+  },
+  {
+   "id": "item_hs_braid_f",
+   "name": "Single braid (veni)",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 6,
+    "recog_weight": 15
+   },
+   "price_nishka": 0,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_home"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Vasanti is a sairandhri, a hairdresser (Virata Parva): she does her own hair at home, free."
+  },
+  {
+   "id": "item_hs_bun_flowers_f",
+   "name": "Bun with flowers",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 6,
+    "recog_weight": 15
+   },
+   "price_nishka": 0,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_home"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_gift_garland"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Needs one garland (used up)."
+  },
+  {
+   "id": "item_hs_loose_f",
+   "name": "Unbound hair",
+   "kind": "hairstyle",
+   "slot": "hair",
+   "stats": {
+    "min_length": 4,
+    "recog_weight": 15
+   },
+   "price_nishka": 0,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_home"
+   ],
+   "heroes": [
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Shown with care: Draupadi's unbound hair is a vow in the epic (doc 03 Part 8)."
+  },
+  {
+   "id": "item_bd_clean",
+   "name": "Clean shave",
+   "kind": "beard",
+   "slot": "facial_hair",
+   "stats": {
+    "min_length": 0,
+    "set_length": 0,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Barber with a copper razor."
+  },
+  {
+   "id": "item_bd_moustache",
+   "name": "Moustache",
+   "kind": "beard",
+   "slot": "facial_hair",
+   "stats": {
+    "min_length": 2,
+    "recog_weight": 10
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Trim to a moustache."
+  },
+  {
+   "id": "item_bd_full",
+   "name": "Full beard",
+   "kind": "beard",
+   "slot": "facial_hair",
+   "stats": {
+    "min_length": 5,
+    "recog_weight": 15
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Trimmed full beard."
+  },
+  {
+   "id": "item_bd_long",
+   "name": "Long beard",
+   "kind": "beard",
+   "slot": "facial_hair",
+   "stats": {
+    "min_length": 9,
+    "recog_weight": 20
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_barber"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Elders, sages and exiles."
+  },
+  {
+   "id": "item_meal_odana",
+   "name": "Meal of odana",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 40,
+    "bala_core": 30,
+    "spoil_days": 1
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Grain boiled with milk, curd or ghee (society.txt). \"A meal\" of doc 02 B8."
+  },
+  {
+   "id": "item_apupa",
+   "name": "Apupa cake",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 10,
+    "bala_core": 20,
+    "prana": 10,
+    "spoil_days": 3
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Apupa cakes (society.txt)."
+  },
+  {
+   "id": "item_saktu",
+   "name": "Barley groats (saktu)",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "bala_core": 25,
+    "bala": 20
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall",
+    "shop_merchant",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Barley groats, travel food (society.txt). Never spoils."
+  },
+  {
+   "id": "item_milk",
+   "name": "Cup of milk",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 10,
+    "bala_core": 10,
+    "spoil_days": 1
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_milk"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cattle wealth."
+  },
+  {
+   "id": "item_curd",
+   "name": "Pot of curd",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 15,
+    "bala_core": 10,
+    "prana": 10,
+    "spoil_days": 2
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_milk"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Milk products (society.txt)."
+  },
+  {
+   "id": "item_honey",
+   "name": "Honeycomb",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "dhyana_core": 15,
+    "dhyana": 10,
+    "bala": 10
+   },
+   "price_nishka": 0.04,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Honey (society.txt)."
+  },
+  {
+   "id": "item_madhuparka",
+   "name": "Honey-curd drink (madhuparka)",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "dhyana_core": 25,
+    "prana_core": 15,
+    "spoil_days": 1,
+    "dharma": 2
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_milk",
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Guest offering of the later Vedic house rites (mem). Give to a guest: Dharma +2."
+  },
+  {
+   "id": "item_fruit_jujube",
+   "name": "Jujube fruit (badara)",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "bala_core": 5,
+    "bala": 10,
+    "spoil_days": 4
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Jujube is a Vedic fruit (mem). Also picked from trees."
+  },
+  {
+   "id": "item_fruit_bilva",
+   "name": "Wood apple (bilva)",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 5,
+    "bala": 15,
+    "spoil_days": 5
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Bilva tree is Vedic (mem). No mango, chilli, potato or tomato in the game."
+  },
+  {
+   "id": "item_sugarcane",
+   "name": "Piece of sugarcane (ikshu)",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "bala": 20,
+    "spoil_days": 3
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Ikshu in the Atharvaveda (mem). No refined sugar."
+  },
+  {
+   "id": "item_meat_raw",
+   "name": "Raw game meat",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 5,
+    "spoil_days": 2
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "From hunting; cook it at a fire. Meat for guests and rites (society.txt)."
+  },
+  {
+   "id": "item_meat_cooked",
+   "name": "Roast venison",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 50,
+    "bala_core": 20,
+    "spoil_days": 3
+   },
+   "price_nishka": 0.06,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_meat_raw": 1
+    },
+    "makes": 1,
+    "at": "fire"
+   },
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cooked at a fire. Poison-arrow meat cannot be eaten."
+  },
+  {
+   "id": "item_fish_cooked",
+   "name": "Grilled river fish",
+   "kind": "food",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "prana_core": 30,
+    "bala_core": 15,
+    "spoil_days": 2
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Fishers (dhivara) on every river."
+  },
+  {
+   "id": "item_sura",
+   "name": "Cup of sura",
+   "kind": "drink",
+   "slot": "bag",
+   "bag_group": "food",
+   "stats": {
+    "bala": 10,
+    "dhyana": -10,
+    "drunk": 1,
+    "spoil_days": 1
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_sura_house"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Grain beer (society.txt). 3 cups = drunk: sway +50% for 5 game minutes."
+  },
+  {
+   "id": "item_water_skin",
+   "name": "Leather water bag (driti)",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 5,
+    "bala": 15
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "5 drinks; refill free at any river or well. Word driti from memory."
+  },
+  {
+   "id": "item_bandage",
+   "name": "Cloth bandage",
+   "kind": "medicine",
+   "slot": "bag",
+   "bag_group": "medicine",
+   "stats": {
+    "cures": [
+     "bleeding"
+    ],
+    "use_s": 2
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_healer",
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_cl_uttariya_plain": 1
+    },
+    "makes": 3,
+    "at": "anywhere"
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Stops bleeding (2 s)."
+  },
+  {
+   "id": "item_herb_paste",
+   "name": "Herb paste",
+   "kind": "medicine",
+   "slot": "bag",
+   "bag_group": "medicine",
+   "stats": {
+    "prana": 30,
+    "effect_s": 10,
+    "cures": [
+     "burn"
+    ]
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_healer",
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "craft": {
+    "needs": {
+     "item_neem_leaves": 3
+    },
+    "makes": 1,
+    "at": "fire"
+   },
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Plants for wounds in the Atharvaveda (mem)."
+  },
+  {
+   "id": "item_ghee_honey",
+   "name": "Ghee and honey dressing",
+   "kind": "medicine",
+   "slot": "bag",
+   "bag_group": "medicine",
+   "stats": {
+    "prana": 50,
+    "prana_core": 20
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_healer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Ghee and honey on a wound is a guess for this period."
+  },
+  {
+   "id": "item_antidote",
+   "name": "Antidote root",
+   "kind": "medicine",
+   "slot": "bag",
+   "bag_group": "medicine",
+   "stats": {
+    "cures": [
+     "poison"
+    ]
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_healer",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Ends poison and snake bite."
+  },
+  {
+   "id": "item_neem_leaves",
+   "name": "Neem leaves",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_healer",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Bundle of neem leaves (also picked in ch01 Ekalavya). Three make herb paste."
+  },
+  {
+   "id": "item_forest_herbs",
+   "name": "Forest herbs",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Gathered plants; with ghee they make the ghee-and-honey dressing."
+  },
+  {
+   "id": "item_calm_draught",
+   "name": "Calming draught",
+   "kind": "medicine",
+   "slot": "bag",
+   "bag_group": "medicine",
+   "stats": {
+    "dhyana": 40,
+    "dhyana_core": 20
+   },
+   "price_nishka": 0.15,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_healer",
+    "shop_ashrama"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Our tonic for the dhyana bar (like RDR2 Dead Eye tonic). Plant unknown: a guess."
+  },
+  {
+   "id": "item_fodder_green",
+   "name": "Green fodder bundle",
+   "kind": "animal_care",
+   "slot": "horse",
+   "bag_group": "material",
+   "stats": {
+    "horse_cores": 20
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_horse_trader",
+    "shop_cattle_market",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Doc 09 C3: cores +20."
+  },
+  {
+   "id": "item_barley_measure",
+   "name": "Barley measure (yava)",
+   "kind": "animal_care",
+   "slot": "horse",
+   "bag_group": "material",
+   "stats": {
+    "horse_cores": 30
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_horse_trader",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Barley is a Vedic grain. Doc 09: cores +30."
+  },
+  {
+   "id": "item_barley_ball",
+   "name": "Barley ball with ghee",
+   "kind": "animal_care",
+   "slot": "horse",
+   "bag_group": "material",
+   "stats": {
+    "horse_cores": 50,
+    "effect_s": 600
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_horse_trader"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Doc 09 stimulant: cores +50, sprint stamina -30% for 10 game minutes."
+  },
+  {
+   "id": "item_horse_salve",
+   "name": "Horse salve",
+   "kind": "animal_care",
+   "slot": "horse",
+   "bag_group": "medicine",
+   "stats": {
+    "horse_health": 50
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_horse_trader",
+    "shop_healer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Doc 09: revives a downed horse at 30% health, or heals 50."
+  },
+  {
+   "id": "item_horse_brush",
+   "name": "Horse brush",
+   "kind": "animal_care",
+   "slot": "horse",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_horse_trader",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Bought once; cleans the horse; bond XP (doc 09)."
+  },
+  {
+   "id": "item_linchpin_kit",
+   "name": "Spare linchpin and lashings",
+   "kind": "tool",
+   "slot": "cart",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 1
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_rathakara"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Doc 09 C5: field repair, one chariot part back to 40% in 20 s. Carry 2."
+  },
+  {
+   "id": "item_rope",
+   "name": "Grass rope",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0,
+    "special": "tie captives, climb 6 m, lead animals"
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Munja-grass or hemp rope (lac house: hemp)."
+  },
+  {
+   "id": "item_torch",
+   "name": "Torch",
+   "kind": "tool",
+   "slot": "hand",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 1,
+    "light_m": 12
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_quartermaster"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Burns 5 game minutes; torch bearers on day 14."
+  },
+  {
+   "id": "item_fire_drill",
+   "name": "Fire drill (arani)",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Vedic fire sticks (mem). Makes a camp fire anywhere dry."
+  },
+  {
+   "id": "item_clay_lamp",
+   "name": "Clay oil lamp",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 1,
+    "light_m": 5
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "GUESS"
+   ],
+   "period": "Burns 1 game night with oil."
+  },
+  {
+   "id": "item_oil_flask",
+   "name": "Flask of sesame oil",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 3
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "DESIGN"
+   ],
+   "period": "Oil an iron weapon: no rust for 3 game days (our \"gun oil\"). Sesame is a Vedic crop."
+  },
+  {
+   "id": "item_whetstone",
+   "name": "Whetstone",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 20,
+    "repair": 30
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Sharpen a blade: +30 condition, 3 s."
+  },
+  {
+   "id": "item_sickle",
+   "name": "Sickle",
+   "kind": "tool",
+   "slot": "waist",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.15,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Cut reeds and fodder; iron tools (society.txt)."
+  },
+  {
+   "id": "item_fishing_net",
+   "name": "Cast net",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Fishing at the river (fish appear in doc 03)."
+  },
+  {
+   "id": "item_hunt_nets",
+   "name": "Hunting nets",
+   "kind": "tool",
+   "slot": "horse",
+   "stats": {
+    "uses": 0,
+    "weight_kg": 12
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Nets for driving deer (ch01 Ekalavya)."
+  },
+  {
+   "id": "item_dog_leash",
+   "name": "Hunting-dog leash",
+   "kind": "tool",
+   "slot": "hand",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "The dog finds Ekalavya (Adi Parva)."
+  },
+  {
+   "id": "item_water_pot",
+   "name": "Clay water pot",
+   "kind": "tool",
+   "slot": "hand",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.03,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Carried on the head (scenario CARRY_POT_HEAD)."
+  },
+  {
+   "id": "item_mirror_copper",
+   "name": "Polished copper mirror",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_goldsmith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Change hair and marks anywhere (doc 03: barber's mirror of polished metal)."
+  },
+  {
+   "id": "item_conch",
+   "name": "War conch",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0,
+    "morale": 5
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Heroes blow named conches at the start of battle (Bhishma Parva). Blow at the start of a fight: allies morale +5."
+  },
+  {
+   "id": "item_dice_nuts",
+   "name": "Bag of vibhitaka nuts",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_merchant",
+    "shop_sura_house"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Dice are nuts, not cubes (society.txt). Play aksha anywhere with willing NPCs."
+  },
+  {
+   "id": "item_leaf_umbrella",
+   "name": "Leaf sunshade",
+   "kind": "tool",
+   "slot": "hand",
+   "stats": {
+    "uses": 0,
+    "heat_pct": -30
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Prop 0 of doc 01 (chhatra). The white royal umbrella is never sold."
+  },
+  {
+   "id": "item_comb_of_ivory",
+   "name": "Ivory comb",
+   "kind": "tool",
+   "slot": "bag",
+   "bag_group": "tool",
+   "stats": {
+    "uses": 0
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [
+    "shop_goldsmith",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "EPIC"
+   ],
+   "period": "The sairandhri's tool (Vasanti). Ivory at Painted Grey Ware sites (geo.txt). Style hair anywhere."
+  },
+  {
+   "id": "item_shuttered_lamp",
+   "name": "Shuttered clay lamp",
+   "kind": "tool",
+   "slot": "hand",
+   "stats": {
+    "uses": 1,
+    "light_m": 4
+   },
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Clay lamp in a pot with a side opening; light can be hidden in 1 s. Form is a guess."
+  },
+  {
+   "id": "item_gift_garland",
+   "name": "Flower garland",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 1,
+    "standing": 2,
+    "spoil_days": 1
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Garlands at the svayamvara (doc 03 garland seller)."
+  },
+  {
+   "id": "item_gift_ghee",
+   "name": "Ghee for the fire",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 2,
+    "standing": 0
+   },
+   "price_nishka": 0.1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_milk",
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Offering at an open-air fire altar: no temples (story.txt)."
+  },
+  {
+   "id": "item_gift_kusha",
+   "name": "Bundle of kusha grass",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 1,
+    "standing": 1
+   },
+   "price_nishka": 0.01,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Priests use kusha grass (doc 03)."
+  },
+  {
+   "id": "item_gift_sesame",
+   "name": "Sesame for the rites",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 2,
+    "standing": 0
+   },
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_garland"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Sesame and water for the dead (chapters 11 and 18)."
+  },
+  {
+   "id": "item_gift_cloth",
+   "name": "Gift of fine cloth",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 1,
+    "standing": 5
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cloth is a common gift and tribute."
+  },
+  {
+   "id": "item_gift_cow",
+   "name": "Gift of a cow (go-dana)",
+   "kind": "gift",
+   "slot": "none",
+   "stats": {
+    "dharma": 5,
+    "standing": 5
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_cattle_market"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "A cow is worth 4 nishka (doc 02 B8). Given to a priest or a poor family."
+  },
+  {
+   "id": "item_gift_honey_pot",
+   "name": "Pot of honey",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 1,
+    "standing": 3
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_merchant",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Forest honey."
+  },
+  {
+   "id": "item_gift_gold_ring",
+   "name": "Gold finger ring",
+   "kind": "gift",
+   "slot": "bag",
+   "bag_group": "gift",
+   "stats": {
+    "dharma": 0,
+    "standing": 10,
+    "gold_nishka": 2
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "A small gift of gold for nobles and captains."
+  },
+  {
+   "id": "item_mat_reed_bundle",
+   "name": "Bundle of arrow reeds",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Shafts for 10 arrows. Cut your own with a sickle at the river."
+  },
+  {
+   "id": "item_mat_feather_heron",
+   "name": "Heron feathers",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.02,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_fletcher",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Fletching for 10 arrows. \"Kanka-feathered\" arrows in the epic (mem)."
+  },
+  {
+   "id": "item_mat_arrowhead_iron",
+   "name": "Iron arrowhead",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.06,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "20 bring 1 nishka at the board (doc 02 B8); a little more to buy."
+  },
+  {
+   "id": "item_mat_sinew",
+   "name": "Sinew",
+   "kind": "material",
+   "slot": "bag",
+   "bag_group": "material",
+   "stats": {},
+   "price_nishka": 0.05,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "From big game; two make a sinew bowstring."
+  },
+  {
+   "id": "item_hide_chital",
+   "name": "Chital hide",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 6,
+    "animal": "chital"
+   },
+   "price_nishka": 0.2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_hunters_camp",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Spotted deer."
+  },
+  {
+   "id": "item_hide_sambar",
+   "name": "Sambar hide",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 12,
+    "animal": "sambar"
+   },
+   "price_nishka": 0.4,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_hunters_camp",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Large deer."
+  },
+  {
+   "id": "item_hide_blackbuck",
+   "name": "Blackbuck skin",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 4,
+    "animal": "blackbuck"
+   },
+   "price_nishka": 0.6,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "The black antelope skin of rites and students (mem)."
+  },
+  {
+   "id": "item_hide_nilgai",
+   "name": "Nilgai hide",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 14,
+    "animal": "nilgai"
+   },
+   "price_nishka": 0.4,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_hunters_camp",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Blue bull."
+  },
+  {
+   "id": "item_hide_boar",
+   "name": "Boar hide",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 8,
+    "animal": "wild_boar"
+   },
+   "price_nishka": 0.3,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_hunters_camp",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Tough hide for shields."
+  },
+  {
+   "id": "item_hide_bear",
+   "name": "Sloth bear hide",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 18,
+    "animal": "sloth_bear"
+   },
+   "price_nishka": 1.5,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Dangerous hunt."
+  },
+  {
+   "id": "item_hide_tiger",
+   "name": "Tiger skin",
+   "kind": "material",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 25,
+    "animal": "tiger"
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Tiger skins as seats of kings and ascetics (mem). Big pelt: one on the horse at a time."
+  },
+  {
+   "id": "item_trade_salt",
+   "name": "Block of rock salt",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 10,
+    "markets": {
+     "cheap": [
+      "gandhara",
+      "anarta"
+     ],
+     "dear": [
+      "hastinapura",
+      "magadha",
+      "nishada_forest"
+     ]
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Salt Range rock salt and sea salt (geography, mem)."
+  },
+  {
+   "id": "item_trade_wool_blanket",
+   "name": "Kamboja wool blanket",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 4,
+    "markets": {
+     "cheap": [
+      "gandhara"
+     ],
+     "dear": [
+      "anarta",
+      "magadha",
+      "panchala_south"
+     ]
+    }
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_merchant",
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Kamboja brings woollen blankets as tribute (society.txt)."
+  },
+  {
+   "id": "item_trade_cotton_bale",
+   "name": "Bale of cotton cloth",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 20,
+    "markets": {
+     "cheap": [
+      "panchala_south",
+      "doab_villages"
+     ],
+     "dear": [
+      "gandhara",
+      "trigarta_hills"
+     ]
+    }
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_weaver"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "GUESS"
+   ],
+   "period": "Cotton cloth, woven in the villages (cotton is known since Harappan times, mem)."
+  },
+  {
+   "id": "item_iron_bar",
+   "name": "Iron bar",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 2,
+    "markets": {
+     "cheap": [
+      "magadha"
+     ],
+     "dear": [
+      "gandhara",
+      "anarta"
+     ]
+    }
+   },
+   "price_nishka": 1.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Iron is new and dear; slag at Hastinapura (geo.txt). Later Magadha iron is famous (mem)."
+  },
+  {
+   "id": "item_trade_copper_ingot",
+   "name": "Copper ingot",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 2,
+    "markets": {
+     "cheap": [
+      "matsya",
+      "matsya_hills"
+     ],
+     "dear": [
+      "hastinapura",
+      "magadha"
+     ]
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH",
+    "GUESS"
+   ],
+   "period": "Copper of the hills near Bairat (Ganeshwar culture, mem)."
+  },
+  {
+   "id": "item_trade_rice_sack",
+   "name": "Sack of rice (vrihi)",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 20,
+    "markets": {
+     "cheap": [
+      "north_panchala",
+      "panchala_south",
+      "doab_villages"
+     ],
+     "dear": [
+      "gandhara",
+      "kurukshetra"
+     ]
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "ARCH"
+   ],
+   "period": "Rice (vrihi) is grown (society.txt). 10 grain measures."
+  },
+  {
+   "id": "item_trade_barley_sack",
+   "name": "Sack of barley (yava)",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 20,
+    "markets": {
+     "cheap": [
+      "kurujangala",
+      "kurukshetra"
+     ],
+     "dear": [
+      "anarta",
+      "magadha"
+     ]
+    }
+   },
+   "price_nishka": 0.8,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_food_stall"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Barley (yava) is the old Vedic grain."
+  },
+  {
+   "id": "item_trade_sesame_oil",
+   "name": "Jar of sesame oil",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 5,
+    "markets": {
+     "cheap": [
+      "doab_villages"
+     ],
+     "dear": [
+      "gandhara",
+      "himavat_foothills"
+     ]
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Sesame is a listed crop (society.txt)."
+  },
+  {
+   "id": "item_trade_ghee_jar",
+   "name": "Jar of ghee",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 5,
+    "markets": {
+     "cheap": [
+      "kurujangala",
+      "surasena",
+      "matsya"
+     ],
+     "dear": [
+      "hastinapura",
+      "indraprastha",
+      "kurukshetra"
+     ]
+    }
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_milk"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Cattle country makes ghee; cities and camps buy it."
+  },
+  {
+   "id": "item_trade_honey_jar",
+   "name": "Jar of forest honey",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 3,
+    "markets": {
+     "cheap": [
+      "nishada_forest",
+      "kuru_hunting_forest"
+     ],
+     "dear": [
+      "hastinapura",
+      "indraprastha"
+     ]
+    }
+   },
+   "price_nishka": 0.8,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_merchant",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "The Nishada honey camp (madhu_camp) of regions.json."
+  },
+  {
+   "id": "item_trade_lac",
+   "name": "Bundle of lac",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 2,
+    "markets": {
+     "cheap": [
+      "nishada_forest",
+      "hidimba_forest"
+     ],
+     "dear": [
+      "hastinapura",
+      "gandhara"
+     ]
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_merchant",
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Lac and resin: the house of lac (Adi Parva). Dye and sealing."
+  },
+  {
+   "id": "item_trade_hides",
+   "name": "Bundle of cattle hides",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 15,
+    "markets": {
+     "cheap": [
+      "kurujangala",
+      "matsya"
+     ],
+     "dear": [
+      "hastinapura",
+      "panchala_south"
+     ]
+    }
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Leather workers need hides (society.txt)."
+  },
+  {
+   "id": "item_trade_ivory",
+   "name": "Elephant tusk piece",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 5,
+    "markets": {
+     "cheap": [
+      "panchala_terai",
+      "magadha"
+     ],
+     "dear": [
+      "gandhara",
+      "anarta"
+     ]
+    }
+   },
+   "price_nishka": 12,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_merchant",
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Ivory at Painted Grey Ware sites (geo.txt). From dead or work elephants only."
+  },
+  {
+   "id": "item_trade_conch_shells",
+   "name": "Basket of conch shells",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 3,
+    "markets": {
+     "cheap": [
+      "anarta"
+     ],
+     "dear": [
+      "hastinapura",
+      "kurukshetra",
+      "magadha"
+     ]
+    }
+   },
+   "price_nishka": 1.5,
+   "unit": 1,
+   "chapter": 8,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Conches from the western sea; war conches in the Bhishma Parva."
+  },
+  {
+   "id": "item_trade_glass_beads",
+   "name": "String bag of glass beads",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 0.5,
+    "markets": {
+     "cheap": [
+      "hastinapura"
+     ],
+     "dear": [
+      "nishada_forest",
+      "anarta",
+      "gandhara"
+     ]
+    }
+   },
+   "price_nishka": 0.6,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Glass objects in Hastinapura period II (geo.txt)."
+  },
+  {
+   "id": "item_trade_grey_ware",
+   "name": "Set of painted grey bowls",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 4,
+    "markets": {
+     "cheap": [
+      "panchala_south",
+      "hastinapura"
+     ],
+     "dear": [
+      "gandhara",
+      "anarta"
+     ]
+    }
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant",
+    "shop_potter"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Painted Grey Ware, the pottery of the Kuru-Panchala land (geo.txt)."
+  },
+  {
+   "id": "item_timber_load",
+   "name": "Cart load of timber",
+   "kind": "trade",
+   "slot": "cart",
+   "stats": {
+    "weight_kg": 300,
+    "markets": {
+     "cheap": [
+      "himavat_foothills",
+      "gangadvara"
+     ],
+     "dear": [
+      "hastinapura",
+      "indraprastha",
+      "kurukshetra"
+     ]
+    }
+   },
+   "price_nishka": 6,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Building timber; carried by cart only (ch01 Raising the Arena)."
+  },
+  {
+   "id": "item_trade_dried_fish",
+   "name": "Basket of dried fish",
+   "kind": "trade",
+   "slot": "horse",
+   "stats": {
+    "weight_kg": 6,
+    "markets": {
+     "cheap": [
+      "anarta"
+     ],
+     "dear": [
+      "matsya",
+      "surasena"
+     ]
+    }
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 13,
+   "shops": [
+    "shop_merchant"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Sea fishers of Dwaraka (fisher_grama)."
+  },
+  {
+   "id": "item_trade_pearls",
+   "name": "Small bag of pearls",
+   "kind": "trade",
+   "slot": "bag",
+   "bag_group": "trade_small",
+   "stats": {
+    "weight_kg": 0.1,
+    "markets": {
+     "cheap": [
+      "anarta"
+     ],
+     "dear": [
+      "hastinapura",
+      "indraprastha",
+      "magadha"
+     ]
+    }
+   },
+   "price_nishka": 8,
+   "unit": 1,
+   "chapter": 13,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "GUESS"
+   ],
+   "period": "Tribute lists name gems and pearls (mem); sea pearls this early are a guess."
+  },
+  {
+   "id": "item_bag_cloth",
+   "name": "Cloth shoulder bag",
+   "kind": "bag",
+   "slot": "bag",
+   "stats": {
+    "level": 1
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Start bag of every hero."
+  },
+  {
+   "id": "item_bag_hide",
+   "name": "Hide shoulder bag",
+   "kind": "bag",
+   "slot": "bag",
+   "stats": {
+    "level": 2
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_hide_chital",
+     "item_hide_chital"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Made by the leather worker."
+  },
+  {
+   "id": "item_bag_strong",
+   "name": "Strong hide bag",
+   "kind": "bag",
+   "slot": "bag",
+   "stats": {
+    "level": 3
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_hide_sambar",
+     "item_hide_sambar",
+     "item_hide_nilgai"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Made by the leather worker."
+  },
+  {
+   "id": "item_bag_hunter",
+   "name": "Hunter's bag",
+   "kind": "bag",
+   "slot": "bag",
+   "stats": {
+    "level": 4
+   },
+   "price_nishka": 8,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_hide_blackbuck",
+     "item_hide_blackbuck",
+     "item_hide_bear"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Made by the leather worker."
+  },
+  {
+   "id": "item_bag_nishada",
+   "name": "Bag of the Nishada",
+   "kind": "bag",
+   "slot": "bag",
+   "stats": {
+    "level": 5
+   },
+   "price_nishka": 15,
+   "unit": 1,
+   "chapter": 9,
+   "shops": [
+    "shop_hunters_camp"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "items": [
+     "item_bag_hunter",
+     "item_hide_tiger"
+    ]
+   },
+   "sellable": true,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Our \"Legend of the East\" satchel. Nila the tracker makes it after Ekalavya's return (ch9)."
+  },
+  {
+   "id": "item_up_edge_hardened",
+   "name": "Hardened edge",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_sword_iron",
+     "item_axe",
+     "item_dagger",
+     "item_spear"
+    ],
+    "mods": {
+     "damage_pct": 8,
+     "wear_pct": -25
+    }
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Hammered and quenched edge of wrought iron."
+  },
+  {
+   "id": "item_up_grip_hide",
+   "name": "Hide grip wrap",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_sword_copper",
+     "item_sword_iron",
+     "item_axe",
+     "item_mace",
+     "item_club",
+     "item_spear"
+    ],
+    "mods": {
+     "bala_pct": -10
+    }
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Leather wrap on the grip."
+  },
+  {
+   "id": "item_up_mace_bands",
+   "name": "Iron bands on the mace",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_mace",
+     "item_club"
+    ],
+    "mods": {
+     "damage_pct": 10,
+     "durability_pct": 30
+    }
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Iron bands round a wooden head; form is a guess."
+  },
+  {
+   "id": "item_up_spear_shaft",
+   "name": "Seasoned bamboo shaft",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_spear"
+    ],
+    "mods": {
+     "speed_s": -0.05,
+     "durability_pct": 20
+    }
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Bamboo shafts; bowyers work bamboo."
+  },
+  {
+   "id": "item_up_bow_grip",
+   "name": "Bow grip wrap",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_bow_bamboo",
+     "item_bow_light",
+     "item_bow_great"
+    ],
+    "mods": {
+     "sway_pct": -10
+    }
+   },
+   "price_nishka": 0.5,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Cord or leather wrap at the hand."
+  },
+  {
+   "id": "item_up_bow_horn_tips",
+   "name": "Horn nock tips",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_bow_bamboo",
+     "item_bow_light",
+     "item_bow_great"
+    ],
+    "mods": {
+     "wear_pct": -30
+    }
+   },
+   "price_nishka": 1,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Small horn tips for the string (a guess; not a composite bow)."
+  },
+  {
+   "id": "item_up_bow_seasoned",
+   "name": "Seasoned and oiled stave",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_bow_bamboo",
+     "item_bow_great"
+    ],
+    "mods": {
+     "arrow_speed_pct": 5
+    }
+   },
+   "price_nishka": 4,
+   "unit": 1,
+   "chapter": 5,
+   "shops": [
+    "shop_bowyer"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "requires": {
+    "skills": {
+     "dhanus": 40
+    }
+   },
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "A stave dried a full year and oiled."
+  },
+  {
+   "id": "item_up_shield_rim",
+   "name": "Copper rim on the shield",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_shield_hide",
+     "item_shield_studded"
+    ],
+    "mods": {
+     "durability_pct": 50
+    }
+   },
+   "price_nishka": 3,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [
+    "shop_smith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Copper band round the rim."
+  },
+  {
+   "id": "item_up_armour_padding",
+   "name": "Extra padding",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_armour_hide",
+     "item_armour_plated"
+    ],
+    "mods": {
+     "blunt_pct": 10,
+     "warmth": 1
+    }
+   },
+   "price_nishka": 2,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [
+    "shop_weaver",
+    "shop_leather"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Quilted cotton under the armour."
+  },
+  {
+   "id": "item_up_gold_inlay",
+   "name": "Gold inlay",
+   "kind": "upgrade",
+   "slot": "none",
+   "stats": {
+    "fits": [
+     "item_sword_iron",
+     "item_mace",
+     "item_bow_great",
+     "item_shield_studded",
+     "item_helmet"
+    ],
+    "mods": {
+     "look": 2,
+     "recog_pct": 20
+    }
+   },
+   "price_nishka": 10,
+   "unit": 1,
+   "chapter": 6,
+   "shops": [
+    "shop_goldsmith"
+   ],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": true,
+   "basis": [
+    "EPIC",
+    "DESIGN"
+   ],
+   "period": "Gold above all (society.txt). Looks only: people know you, so do witnesses."
+  },
+  {
+   "id": "item_col_old_arrowhead",
+   "name": "Old iron arrowhead",
+   "kind": "collectible",
+   "slot": "none",
+   "stats": {
+    "total": 60
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "ARCH",
+    "DESIGN"
+   ],
+   "period": "Lost in old fights. 60 in the world; all 60 give the best iron arrows."
+  },
+  {
+   "id": "item_col_peacock_feather",
+   "name": "Peacock feather",
+   "kind": "collectible",
+   "slot": "none",
+   "stats": {
+    "total": 40
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "40 in the world; all 40 give the chariot crest (doc 09 C7)."
+  },
+  {
+   "id": "item_col_grey_bowl",
+   "name": "Whole painted grey bowl",
+   "kind": "collectible",
+   "slot": "none",
+   "stats": {
+    "total": 30
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "ARCH",
+    "DESIGN"
+   ],
+   "period": "30 in old houses; all 30 give the bowl shelf and a codex note on the real archaeology."
+  },
+  {
+   "id": "item_reward_bowl_shelf",
+   "name": "Shelf of grey bowls",
+   "kind": "reward",
+   "slot": "none",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "A decoration for the hero's home."
+  },
+  {
+   "id": "item_wooden_bird",
+   "name": "Wooden bird target",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "The bird of Drona's test (Adi Parva)."
+  },
+  {
+   "id": "item_bow_bundle",
+   "name": "Bundle of practice bows",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 10
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Carried to the school range (ch01)."
+  },
+  {
+   "id": "item_drona_kamandalu",
+   "name": "Drona's water pot",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "The teacher's pot (ch01 missions)."
+  },
+  {
+   "id": "item_bathing_things",
+   "name": "Bathing things",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Cloth, oil and pot for the teacher's bath."
+  },
+  {
+   "id": "item_measuring_cord",
+   "name": "Measuring cord",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "For laying out the arena (ch01)."
+  },
+  {
+   "id": "item_kuru_standard",
+   "name": "Kuru standard",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Banner raised on the rampart (ch03). Banners in the epic."
+  },
+  {
+   "id": "item_arrow_bundles_6",
+   "name": "Six bundles of arrows",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 15
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Arrow supply for the chariots (ch03)."
+  },
+  {
+   "id": "item_axle_pin",
+   "name": "Axle pin of your chariot",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Pulled from Bhanu's chariot by a rival (ch02 race)."
+  },
+  {
+   "id": "item_consecration_things",
+   "name": "Consecration things",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Water jar, parched grain and garlands for Karna's anointing (ch02)."
+  },
+  {
+   "id": "item_victory_garland",
+   "name": "Victory garland",
+   "kind": "reward",
+   "slot": "none",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "GUESS"
+   ],
+   "period": "Given to the winner of a chariot race."
+  },
+  {
+   "id": "item_flower_basket",
+   "name": "Flower basket",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Cover for a watcher: you look like a garland seller (ch04)."
+  },
+  {
+   "id": "item_kunti_chest",
+   "name": "Kunti's chest",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 20
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "Household goods on the road to Varanavata (ch04)."
+  },
+  {
+   "id": "item_spare_wheel",
+   "name": "Spare chariot wheel",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 25
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "ARCH"
+   ],
+   "period": "Spoked wheel carried on the escort (ch04)."
+  },
+  {
+   "id": "item_spade_bundle",
+   "name": "Bundle of digging tools",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {
+    "weight_kg": 15
+   },
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "EPIC"
+   ],
+   "period": "For Vidura's miner and the tunnel (ch04)."
+  },
+  {
+   "id": "item_broken_spade",
+   "name": "Broken spade",
+   "kind": "quest",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Evidence in the tunnel preparation (ch04)."
+  },
+  {
+   "id": "item_reed_arrows_20",
+   "name": "Reed arrows (20, mission name)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_arrow_reed",
+    "count": 20
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in mission files for 20 reed arrows."
+  },
+  {
+   "id": "item_reed_arrows_5",
+   "name": "Reed arrows (5, mission name)",
+   "kind": "arrow",
+   "slot": "quiver",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_arrow_reed",
+    "count": 5
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch01 School of Arms for 5 reed arrows."
+  },
+  {
+   "id": "item_hide_shield",
+   "name": "Hide shield on cane (1, mission name)",
+   "kind": "shield",
+   "slot": "shield_arm",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_shield_hide",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch03 missions."
+  },
+  {
+   "id": "item_drivers_goad",
+   "name": "Goad and whip (1, mission name)",
+   "kind": "melee",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_goad",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch02 Sons of the Reins."
+  },
+  {
+   "id": "item_drivers_dagger",
+   "name": "Iron dagger (1, mission name)",
+   "kind": "melee",
+   "slot": "waist",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 3,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_dagger",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch03 Karna's Charge."
+  },
+  {
+   "id": "item_herding_staff",
+   "name": "Bamboo staff (1, mission name)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_staff",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch01 Iron for the Smith."
+  },
+  {
+   "id": "item_iron_bars_8",
+   "name": "Iron bar (8, mission name)",
+   "kind": "trade",
+   "slot": "bag",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_iron_bar",
+    "count": 8
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch01 Iron for the Smith."
+  },
+  {
+   "id": "item_iron_arrowheads_20",
+   "name": "Iron arrowhead (20, mission name)",
+   "kind": "material",
+   "slot": "bag",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 1,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_mat_arrowhead_iron",
+    "count": 20
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch01 Iron for the Smith."
+  },
+  {
+   "id": "item_farm_staff",
+   "name": "Bamboo staff (1, mission name)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_staff",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch04 The Cart for Baka."
+  },
+  {
+   "id": "item_guard_staff",
+   "name": "Bamboo staff (1, mission name)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_staff",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch02 Crowd Guard."
+  },
+  {
+   "id": "item_school_spear",
+   "name": "Iron spear (shakti) (1, mission name)",
+   "kind": "melee",
+   "slot": "back",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 2,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_spear",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch02 The Dice Hall (the stake)."
+  },
+  {
+   "id": "item_water_jar",
+   "name": "Clay water pot (1, mission name)",
+   "kind": "tool",
+   "slot": "hand",
+   "stats": {},
+   "price_nishka": null,
+   "unit": 1,
+   "chapter": 4,
+   "shops": [],
+   "heroes": [
+    "p_sainik",
+    "p_bhanu",
+    "p_vasanti"
+   ],
+   "same_as": {
+    "item": "item_water_pot",
+    "count": 1
+   },
+   "sellable": false,
+   "basis": [
+    "DESIGN"
+   ],
+   "period": "Name used in ch04 Words in a Strange Tongue."
+  }
+ ]
+}

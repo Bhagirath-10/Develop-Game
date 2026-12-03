@@ -1,0 +1,424 @@
+{
+ "format": "rathayuga.save",
+ "format_version": 1,
+ "game_version": "0.1.0",
+ "header": {
+  "slot": "manual_03",
+  "kind": "manual",
+  "saved_at": "2026-12-03T18:20:00Z",
+  "play_time_s": 41234,
+  "chapter": 4,
+  "active_hero": "p_vasanti",
+  "place": "varanavata",
+  "region": "varanavata",
+  "percent": 11.4,
+  "difficulty": "yoddha",
+  "platform": "pc",
+  "thumbnail": "manual_03.webp"
+ },
+ "checksum": {
+  "body_sha256": "c60da46420946a4fb3f5646af3cb8bc38a65c8467fa97e31ffddbd0b069dd96f"
+ },
+ "body": {
+  "world": {
+   "day": 61,
+   "minute": 1215,
+   "season": "varsha",
+   "weather": "rain_light",
+   "chapter": 4,
+   "side": null,
+   "areas_open": [
+    "hastinapura",
+    "kuru_hunting_forest",
+    "nishada_forest",
+    "north_panchala",
+    "panchala_south",
+    "doab_villages",
+    "varanavata",
+    "hidimba_forest",
+    "kurujangala"
+   ],
+   "flags": {
+    "ch03_drupada_taken": true,
+    "side_courier_lied_once": false,
+    "met_vidura_steward": true
+   },
+   "counters": {
+    "arena_races_won": 2,
+    "verses_heard": 3
+   },
+   "fog": {
+    "cell_m": 100,
+    "cols": 220,
+    "rows": 160,
+    "bits_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAAAAAAAAAAAAAA/P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  "heroes": {
+   "p_sainik": {
+    "unlocked": true,
+    "cores": {
+     "prana": 80,
+     "bala": 75,
+     "dhyana": 60
+    },
+    "prana_max": 105,
+    "xp": 3150,
+    "level": 6,
+    "grade": "ardharathi",
+    "dharma": 14,
+    "purse": {
+     "nishka": 23,
+     "krishnala": 40
+    },
+    "cattle": 1,
+    "grain": 0,
+    "inventory": [
+     {
+      "item": "item_bow_bamboo",
+      "count": 1,
+      "condition": 82
+     },
+     {
+      "item": "item_arrow_reed",
+      "count": 34
+     },
+     {
+      "item": "item_arrow_iron",
+      "count": 6
+     },
+     {
+      "item": "item_levy_spear",
+      "count": 1,
+      "condition": 90
+     },
+     {
+      "item": "item_trade_wool_blanket",
+      "count": 1
+     }
+    ],
+    "outfit": {
+     "upper": "uttariya_plain",
+     "lower": "dhoti_bordered",
+     "hair": "rope_turban",
+     "back": "quiver_reed"
+    },
+    "mounts": [
+     {
+      "kind": "mount_horse_country",
+      "name": "Shyama",
+      "coat": "dark_bay",
+      "bond_xp": 140,
+      "health": 100,
+      "cores": {
+       "prana": 70,
+       "bala": 64
+      },
+      "dirt": 20,
+      "upgrades": [],
+      "stable": "hastinapura",
+      "stolen_from": null
+     }
+    ],
+    "kings_men": {
+     "kuru": {
+      "level": 0,
+      "bounty_nishka": 0,
+      "known_look": 0.1
+     }
+    },
+    "standing": {
+     "kuru": 18,
+     "city": 12,
+     "panchala": -5
+    },
+    "dhyana_rank": 2,
+    "wounds": [],
+    "name": "Kumbha",
+    "position": {
+     "region": "varanavata",
+     "x_km": 7.4,
+     "y_km": 9.1,
+     "z_m": 212.0,
+     "heading_deg": 90.0
+    },
+    "home": "home_varanavata_lodging",
+    "skills": {
+     "dhanus": 34,
+     "gada": 0,
+     "khadga": 0,
+     "shakti": 18,
+     "malla": 12,
+     "ratha": 0,
+     "ashva": 15,
+     "bala": 22,
+     "gudha": 9,
+     "vak": 14,
+     "mriga": 10,
+     "aksha": 0
+    }
+   },
+   "p_bhanu": {
+    "unlocked": true,
+    "cores": {
+     "prana": 80,
+     "bala": 75,
+     "dhyana": 60
+    },
+    "prana_max": 100,
+    "xp": 1900,
+    "level": 4,
+    "grade": "padati",
+    "dharma": 6,
+    "purse": {
+     "nishka": 11,
+     "krishnala": 5
+    },
+    "cattle": 0,
+    "grain": 0,
+    "inventory": [
+     {
+      "item": "item_rope",
+      "count": 1
+     },
+     {
+      "item": "item_horse_salve",
+      "count": 2
+     }
+    ],
+    "outfit": {},
+    "mounts": [
+     {
+      "kind": "veh_chariot_race",
+      "name": "Vega",
+      "bond_xp": 0,
+      "health": 88,
+      "cores": {},
+      "dirt": 35,
+      "upgrades": [
+       "light_wheels"
+      ],
+      "stable": "hastinapura",
+      "stolen_from": null
+     }
+    ],
+    "kings_men": {
+     "kuru": {
+      "level": 0,
+      "bounty_nishka": 0,
+      "known_look": 0.0
+     }
+    },
+    "standing": {
+     "kuru": 10,
+     "city": 15
+    },
+    "dhyana_rank": 0,
+    "wounds": [],
+    "position": {
+     "region": "hastinapura",
+     "x_km": 9.1,
+     "y_km": 9.4,
+     "z_m": 214.0,
+     "heading_deg": 200.0
+    },
+    "home": "home_suta_quarters",
+    "skills": {
+     "dhanus": 12,
+     "gada": 0,
+     "khadga": 0,
+     "shakti": 0,
+     "malla": 0,
+     "ratha": 38,
+     "ashva": 31,
+     "bala": 15,
+     "gudha": 0,
+     "vak": 20,
+     "mriga": 0,
+     "aksha": 0
+    }
+   },
+   "p_vasanti": {
+    "unlocked": true,
+    "cores": {
+     "prana": 100,
+     "bala": 100,
+     "dhyana": 100
+    },
+    "prana_max": 100,
+    "xp": 200,
+    "level": 1,
+    "grade": "padati",
+    "dharma": 3,
+    "purse": {
+     "nishka": 4,
+     "krishnala": 60
+    },
+    "cattle": 0,
+    "grain": 0,
+    "inventory": [
+     {
+      "item": "item_comb_of_ivory",
+      "count": 1
+     },
+     {
+      "item": "item_oil_flask",
+      "count": 3
+     }
+    ],
+    "outfit": {
+     "upper": "uttariya_attendant",
+     "lower": "antariya_plain"
+    },
+    "mounts": [],
+    "kings_men": {},
+    "standing": {
+     "kuru": 5
+    },
+    "dhyana_rank": 0,
+    "wounds": [],
+    "position": {
+     "region": "varanavata",
+     "x_km": 7.2,
+     "y_km": 9.3,
+     "z_m": 211.0,
+     "heading_deg": 15.0
+    },
+    "home": "home_attendants_quarters",
+    "skills": {
+     "dhanus": 0,
+     "gada": 0,
+     "khadga": 0,
+     "shakti": 0,
+     "malla": 0,
+     "ratha": 0,
+     "ashva": 0,
+     "bala": 0,
+     "gudha": 22,
+     "vak": 26,
+     "mriga": 0,
+     "aksha": 5
+    }
+   }
+  },
+  "missions": {
+   "passed": [
+    {
+     "id": "ch01_school_of_arms",
+     "hero": "p_sainik",
+     "day": 3,
+     "medals": [
+      "no_princes_saw"
+     ],
+     "best_time_s": 1310,
+     "outcome": "refused_gossip"
+    },
+    {
+     "id": "ch01_ekalavya",
+     "hero": "p_sainik",
+     "day": 9
+    },
+    {
+     "id": "ch02_crowd_guard",
+     "hero": "p_sainik",
+     "day": 21
+    },
+    {
+     "id": "ch02_karnas_challenge",
+     "hero": "p_bhanu",
+     "day": 22
+    },
+    {
+     "id": "ch03_march_of_the_levy",
+     "hero": "p_sainik",
+     "day": 40
+    },
+    {
+     "id": "side_courier_palace",
+     "hero": "p_sainik",
+     "day": 15,
+     "times": 3
+    }
+   ],
+   "fails": {
+    "ch03_march_of_the_levy:ford": 1
+   },
+   "active": null
+  },
+  "messages": [
+   {
+    "id": "msg_0041",
+    "from": "npc_o_sumukha",
+    "to_hero": "p_vasanti",
+    "state": "heard",
+    "sent_minute": 86800,
+    "arrive_minute": 86855
+   },
+   {
+    "id": "msg_0042",
+    "from": "kshattri",
+    "to_hero": "p_sainik",
+    "state": "waiting_at_home",
+    "sent_minute": 88140,
+    "arrive_minute": 88260,
+    "mission": "side_courier_palace"
+   }
+  ],
+  "holdings": [],
+  "collectibles": {
+   "verses": [
+    "verse_hastina_01",
+    "verse_arena_02",
+    "verse_levy_01"
+   ],
+   "arrowheads": [
+    "arrowhead_017"
+   ],
+   "feathers": [],
+   "bowls": []
+  },
+  "journal": {
+   "people_met": [
+    "o_armoury_master",
+    "o_gauri",
+    "o_kshema",
+    "drona",
+    "kripa",
+    "o_arena_master",
+    "adhiratha",
+    "o_bhadra",
+    "o_sumukha"
+   ],
+   "places_seen": [
+    "hastinapura",
+    "school_of_arms",
+    "arena",
+    "hastina_steps",
+    "levy_camp",
+    "kampilya",
+    "varanavata",
+    "lac_house"
+   ],
+   "codex": [
+    "codex_no_coins",
+    "codex_painted_grey_ware",
+    "codex_sutas"
+   ],
+   "hints_seen": [
+    "hint_move",
+    "hint_namaskara",
+    "hint_bow_draw",
+    "hint_dhyana",
+    "hint_save_sleep",
+    "hint_switch",
+    "hint_witness"
+   ]
+  },
+  "stats": {
+   "arrows_shot": 812,
+   "km_on_foot": 41.5,
+   "km_by_chariot": 18.2,
+   "times_fallen": 2
+  }
+ }
+}

@@ -1,0 +1,1171 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_measuring_the_city",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_measuring_the_city.title",
+    "en": "Measuring the City",
+    "hi": "नगर की नाप"
+  },
+  "summary": {
+    "key": "m.ch06_measuring_the_city.summary",
+    "en": "Dhritarashtra gives the sons of Pandu Khandavaprastha, a wild land on the Yamuna. Guard the settlers' carts down the king's road, walk the builder's cord to mark the walls and dig the moat, and settle a quarrel between the settlers and the Nishada hunters whose forest begins where the cord ends.",
+    "hi": "धृतराष्ट्र पांडु के पुत्रों को यमुना तट की जंगली भूमि खांडवप्रस्थ देते हैं। राजमार्ग पर बसने वालों की गाड़ियों की रक्षा करो, शिल्पी की रस्सी से दीवारें चिह्नित करो और खाई खोदो, और बसने वालों तथा उन निषाद शिकारियों का झगड़ा सुलझाओ जिनका वन वहीं शुरू होता है जहाँ रस्सी ख़त्म होती है।"
+  },
+  "chapter": 6,
+  "kingdom": "pandava",
+  "tags": [
+    "indraprastha",
+    "escort",
+    "building",
+    "forest_peoples",
+    "dharma_choice",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_vishvaka",
+    "office": "guild_head",
+    "location": "loc_great_banyan_kuru",
+    "blip": {
+      "icon": "story",
+      "letter": "B",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_the_half_kingdom.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_great_banyan_kuru",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter",
+    "loadout": [
+      "item_spear",
+      "item_hide_shield"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "the_column",
+  "stages": [
+    {
+      "id": "the_column",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vishvaka",
+          "npc": "npc_o_vishvaka",
+          "model": "artisan",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_settler_carts",
+          "model": "settler_cart_column_4",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "settlers",
+          "npc": "npc_a_farmer",
+          "model": "farmer",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_column"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_column",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.watch_column",
+            "en": "Join the settlers' column.",
+            "hi": "बसने वालों के जत्थे में शामिल हो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_column"
+          }
+        }
+      ],
+      "next": "road_south"
+    },
+    {
+      "id": "road_south",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_column",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.escort_column",
+            "en": "Guard the settlers' carts down the king's road to the Hindon ford.",
+            "hi": "बसने वालों की गाड़ियों की रक्षा करते हुए राजमार्ग से हिंडन घाट तक ले चलो।"
+          },
+          "target": "obj_settler_carts",
+          "location": "loc_hindon_ford",
+          "radius_m": 15,
+          "params": {
+            "road": "road_hastina_indraprastha",
+            "damage_flag": "ch06.cart_damaged"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_column",
+          "when": {
+            "type": "distance_greater",
+            "entity": "obj_settler_carts",
+            "meters": 100
+          },
+          "reason": {
+            "key": "m.ch06_measuring_the_city.f.left_column",
+            "en": "You left the column on the road.",
+            "hi": "तुमने रास्ते में जत्था छोड़ दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch06_measuring_the_city.w.left_column",
+            "en": "Go back to the carts.",
+            "hi": "गाड़ियों के पास लौटो।"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "robbers_at_ford"
+    },
+    {
+      "id": "robbers_at_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "obj_ford_bandits",
+          "npc": "npc_a_bandit",
+          "model": "night",
+          "location": "loc_hindon_ford"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "obj_ford_bandits",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_off_robbers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.drive_off_robbers",
+            "en": "Drive the robbers off the ford.",
+            "hi": "लुटेरों को घाट से खदेड़ो।"
+          },
+          "target": "obj_ford_bandits",
+          "count": 5,
+          "params": {
+            "flee_counts": true,
+            "fleeing_killed_flag": "ch06.killed_fleeing"
+          }
+        },
+        {
+          "id": "guard_carts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.guard_carts",
+            "en": "Keep them off the carts.",
+            "hi": "उन्हें गाड़ियों से दूर रखो।"
+          },
+          "target": "obj_settler_carts",
+          "time_limit_s": 90
+        }
+      ],
+      "complete_when": "any",
+      "fail": [
+        {
+          "id": "carts_looted",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_settler_carts"
+          },
+          "reason": {
+            "key": "m.ch06_measuring_the_city.f.carts_looted",
+            "en": "The robbers took the settlers' carts.",
+            "hi": "लुटेरे बसने वालों की गाड़ियाँ ले गए।"
+          }
+        },
+        {
+          "id": "settler_killed",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.settler_killed",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_measuring_the_city.f.settler_killed",
+            "en": "A settler died at the ford.",
+            "hi": "घाट पर एक बसने वाला मारा गया।"
+          }
+        }
+      ],
+      "next": "arrive"
+    },
+    {
+      "id": "arrive",
+      "on_enter": [
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "fade_in"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "royal",
+          "location": "loc_indraprastha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior",
+          "location": "loc_indraprastha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_indraprastha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "guru",
+          "location": "loc_indraprastha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_site",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.reach_site",
+            "en": "Reach Khandavaprastha on the Yamuna.",
+            "hi": "यमुना तट पर खांडवप्रस्थ पहुँचो।"
+          },
+          "location": "loc_indraprastha",
+          "radius_m": 60
+        },
+        {
+          "id": "watch_rites",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.watch_rites",
+            "en": "Watch the land being blessed.",
+            "hi": "भूमि का अनुष्ठान देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arrive"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arrive"
+        }
+      ],
+      "next": "walk_the_cord"
+    },
+    {
+      "id": "walk_the_cord",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_measuring_cord"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wall_pegs",
+          "model": "boundary_peg_set_8",
+          "location": "loc_indraprastha"
+        },
+        {
+          "do": "start_timer",
+          "timer": "pegs",
+          "seconds": 300
+        },
+        {
+          "do": "start_timer",
+          "timer": "pegs_fast",
+          "seconds": 180
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pegs",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.pegs",
+            "en": "Drive the boundary pegs where Vishvaka points (8).",
+            "hi": "जहाँ विश्वक इशारा करे, वहाँ सीमा की खूँटियाँ गाड़ो (8)।"
+          },
+          "target": "obj_wall_pegs",
+          "count": 8,
+          "location": "loc_indraprastha",
+          "time_limit_s": 300,
+          "params": {
+            "cord_item": "item_measuring_cord",
+            "keep_cord_straight": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pegs_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "pegs"
+          },
+          "reason": {
+            "key": "m.ch06_measuring_the_city.f.pegs_late",
+            "en": "The sun went down on a city with no walls marked.",
+            "hi": "सूरज ढल गया और नगर की दीवारें चिह्नित नहीं हुईं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "pegs"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "pegs_fast"
+        },
+        {
+          "do": "take_item",
+          "item": "item_measuring_cord"
+        }
+      ],
+      "next": "dig_the_moat"
+    },
+    {
+      "id": "dig_the_moat",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_earth_baskets",
+          "model": "earth_basket_pile",
+          "location": "loc_ip_moat"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "baskets",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.baskets",
+            "en": "Carry baskets of earth from the moat to the rampart (10).",
+            "hi": "खाई से परकोटे तक मिट्टी की टोकरियाँ ढोओ (10)।"
+          },
+          "target": "obj_earth_baskets",
+          "count": 10,
+          "location": "loc_ip_moat",
+          "params": {
+            "carry_to": "loc_ip_moat",
+            "heavy": true
+          }
+        }
+      ],
+      "next": "the_quarrel"
+    },
+    {
+      "id": "the_quarrel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_woman",
+          "location": "loc_khandava_edge"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nishadas",
+          "npc": "npc_a_nishada",
+          "model": "forest",
+          "location": "loc_khandava_edge"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "woodcutters",
+          "npc": "npc_a_farmer",
+          "model": "farmer",
+          "location": "loc_khandava_edge"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_edge",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.to_edge",
+            "en": "Shouting at the forest edge. Go and see.",
+            "hi": "वन के किनारे शोर। जाकर देखो।"
+          },
+          "location": "loc_khandava_edge",
+          "radius_m": 8
+        },
+        {
+          "id": "settle",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.settle",
+            "en": "Settle the quarrel between the settlers and the Nishadas.",
+            "hi": "बसने वालों और निषादों का झगड़ा सुलझाओ।"
+          },
+          "params": {
+            "conversation": "c_quarrel"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_quarrel"
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "objectives": [
+        {
+          "id": "back_to_vishvaka",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_measuring_the_city.o.back_to_vishvaka",
+            "en": "Report to Vishvaka at the new rampart.",
+            "hi": "नए परकोटे पर विश्वक को सूचना दो।"
+          },
+          "target": "npc_o_vishvaka",
+          "location": "loc_ip_moat",
+          "radius_m": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_report"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_vishvaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhaumya"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch06_measuring_the_city.f.hurt_people",
+        "en": "You struck the people you came to build with.",
+        "hi": "तुमने उन्हीं पर हाथ उठाया जिनके साथ बनाने आए थे।"
+      }
+    },
+    {
+      "id": "nishada_killed",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.nishada_killed",
+        "equals": true
+      },
+      "reason": {
+        "key": "m.ch06_measuring_the_city.f.nishada_killed",
+        "en": "A Nishada lies dead at the forest edge. There will be no peace on this border now.",
+        "hi": "वन के किनारे एक निषाद मरा पड़ा है। अब इस सीमा पर शांति नहीं होगी।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch06_measuring_the_city.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_column",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.1",
+            "en": "You! Soldier with the potter's hands. Can you carry a cord straight for a krosha without tying a knot in it?",
+            "hi": "तुम! कुम्हार के हाथों वाले सैनिक। एक कोस तक रस्सी सीधी ले जा सकते हो, बिना गाँठ डाले?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.2",
+            "en": "I can carry anything straight. Where are we going?",
+            "hi": "मैं कुछ भी सीधा ले जा सकता हूँ। हम जा कहाँ रहे हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.3",
+            "en": "To Khandavaprastha. The king has given the sons of Pandu half the kingdom.",
+            "hi": "खांडवप्रस्थ। राजा ने पांडु के पुत्रों को आधा राज्य दे दिया है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.4",
+            "en": "Half the kingdom. Half of it is trees, and the other half is more trees.",
+            "hi": "आधा राज्य। उसका आधा पेड़ है, और बाकी आधा और पेड़।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.5",
+            "en": "So we build a city where the trees are. Walls, a moat, gates, roads. Yudhishthira wants it measured before the rains.",
+            "hi": "तो हम वहीं नगर बनाएँगे जहाँ पेड़ हैं। दीवारें, खाई, द्वार, सड़कें। युधिष्ठिर चाहते हैं कि वर्षा से पहले नाप हो जाए।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.6",
+            "en": "Brahmins are coming, merchants, smiths, anyone who knows a craft. The sons of Pandu are well loved; people leave Hastinapura to follow them.",
+            "hi": "ब्राह्मण आ रहे हैं, व्यापारी, लोहार, हर वह जो कोई शिल्प जानता है। पांडु के पुत्र बहुत प्रिय हैं; लोग उनके पीछे हस्तिनापुर छोड़ रहे हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.7",
+            "en": "And you need a spear at the back of the carts.",
+            "hi": "और तुम्हें गाड़ियों के पीछे एक भाला चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_column.8",
+            "en": "I need a spear at the back, a cord at the front, and one man who can do both. That is you.",
+            "hi": "मुझे पीछे भाला चाहिए, आगे रस्सी, और एक आदमी जो दोनों करे। वह तुम हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_road.1",
+            "en": "Varanavata. I can still smell the lac.",
+            "hi": "वारणावत। मुझे अब भी लाख की गंध आती है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_road.2",
+            "en": "Not so loud. Some of the settlers had cousins in that town.",
+            "hi": "इतनी ज़ोर से नहीं। कुछ बसने वालों के चचेरे भाई उस नगर में थे।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_road.3",
+            "en": "Men in the reeds at the Hindon ford! Carts together! Spears out!",
+            "hi": "हिंडन घाट पर सरकंडों में आदमी! गाड़ियाँ पास-पास! भाले निकालो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arrive",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.1",
+            "en": "Here. Between the river and the ridge. Let the land be measured, and let the rites be done first.",
+            "hi": "यहीं। नदी और पहाड़ी के बीच। भूमि नापी जाए, और पहले अनुष्ठान हों।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.2",
+            "en": "The ground is clean and the fire is lit. Mark it, and the city will stand.",
+            "hi": "भूमि शुद्ध है और अग्नि प्रज्वलित है। चिह्न लगाओ, और नगर खड़ा होगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.3",
+            "en": "A moat as wide as the sea, Vishvaka, and walls that touch the clouds. Begin small, and make it true.",
+            "hi": "समुद्र-सी चौड़ी खाई, विश्वक, और मेघों को छूती दीवारें। छोटे से आरंभ करो, और सच्चा बनाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.4",
+            "en": "As wide as the sea. Yes, lord. Soldier, the cord! Peg by peg, where I point.",
+            "hi": "समुद्र-सी चौड़ी। जी, प्रभु। सैनिक, रस्सी! खूँटी-दर-खूँटी, जहाँ मैं इशारा करूँ।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.5",
+            "en": "Farmhand of Ekachakra! I knew your shoulders as soon as I saw them. You pushed my cart.",
+            "hi": "एकचक्रा के खेतिहर! तुम्हारे कंधे देखते ही पहचान गया। तुमने मेरी गाड़ी धकेली थी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.6",
+            "en": "And you ate the rice, lord.",
+            "hi": "और आपने चावल खाया था, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_arrive.7",
+            "en": "All of it. Build me a good kitchen in this city, and we are even.",
+            "hi": "सारा। इस नगर में मेरे लिए अच्छी रसोई बनवाओ, फिर हिसाब बराबर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.1",
+            "en": "These forest people say we cannot cut past the stream! We need beams for the houses!",
+            "hi": "ये वनवासी कहते हैं हम नाले के पार नहीं काट सकते! हमें घरों के लिए शहतीर चाहिए!"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.2",
+            "en": "Past the stream is Khandava. Our honey trees, our traps, our dead under the sal. Cut there, and you cut us.",
+            "hi": "नाले के पार खांडव है। हमारे शहद के पेड़, हमारे फंदे, साल के नीचे हमारे पुरखे। वहाँ काटोगे, तो हमें काटोगे।"
+          }
+        },
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.3",
+            "en": "The king gave this land to the sons of Pandu!",
+            "hi": "राजा ने यह भूमि पांडु के पुत्रों को दी है!"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.4",
+            "en": "The king of Hastinapura has never walked in it. We have. Every day.",
+            "hi": "हस्तिनापुर के राजा कभी इसमें चले नहीं। हम चले हैं। रोज़।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.5",
+            "en": "Brother, half the camp is watching. Whatever you say, they will take as Vishvaka's word.",
+            "hi": "भाई, आधा डेरा देख रहा है। तुम जो कहोगे, वे उसे विश्वक का वचन मानेंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "boundary",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.choice.boundary",
+            "en": "The stream is the line. Cut on this side; the forest stays theirs.",
+            "hi": "नाला ही सीमा है। इस ओर काटो; वन उनका रहेगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.kept_boundary",
+              "value": true
+            }
+          ],
+          "then": "c_quarrel_boundary"
+        },
+        {
+          "id": "bargain",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.choice.bargain",
+            "en": "Show us the fallen sal, Nishada, and we pay in salt and cloth. Dead wood for the houses, living trees for you.",
+            "hi": "हमें गिरे हुए साल दिखाओ, निषाद, और हम नमक और कपड़े से चुकाएँगे। घरों के लिए सूखी लकड़ी, जीवित पेड़ तुम्हारे।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 1
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 25
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.wood_bargain",
+              "value": true
+            }
+          ],
+          "then": "c_quarrel_bargain"
+        },
+        {
+          "id": "drive_off",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel.choice.drive_off",
+            "en": "This land is given. Cut where you need. Forest people, stand back.",
+            "hi": "यह भूमि दी जा चुकी है। जहाँ ज़रूरत हो काटो। वनवासियो, पीछे हटो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": -2
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.drove_off_nishadas",
+              "value": true
+            }
+          ],
+          "then": "c_quarrel_drive"
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_boundary",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel_boundary.1",
+            "en": "A soldier who can see a stream. Rare. I am Nila. If you ever need the forest paths, ask for me.",
+            "hi": "एक सैनिक जो नाला देख सके। दुर्लभ। मैं नीला हूँ। कभी वन के रास्ते चाहिए, तो मुझे पूछना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_bargain",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel_bargain.1",
+            "en": "Salt and cloth for dead wood. You bargain like a merchant, soldier. I am Nila. We will show you the fallen trees.",
+            "hi": "सूखी लकड़ी के बदले नमक और कपड़ा। तुम व्यापारी जैसे मोलभाव करते हो, सैनिक। मैं नीला हूँ। हम तुम्हें गिरे पेड़ दिखाएँगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_drive",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_quarrel_drive.1",
+            "en": "Cut, then. The forest has a long memory, soldier, and so do I. My name is Nila. Remember it too.",
+            "hi": "तो काटो। वन की स्मृति लंबी है, सैनिक, और मेरी भी। मेरा नाम नीला है। तुम भी याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_report.1",
+            "en": "Pegs straight, moat begun, and nobody dead. For a first day, that is a city.",
+            "hi": "खूँटियाँ सीधी, खाई शुरू, और कोई मरा नहीं। पहले दिन के लिए, यही नगर है।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_report.2",
+            "en": "Stay with me. There will be walls to raise for years.",
+            "hi": "मेरे साथ रहो। बरसों तक दीवारें उठानी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_measuring_the_city.c_report.3",
+            "en": "Years. Of course. Why did I think it would be a festival?",
+            "hi": "बरसों। बेशक। मैंने क्यों सोचा था कि यह कोई उत्सव होगा?"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "whole_carts",
+      "text": {
+        "key": "m.ch06_measuring_the_city.medal.whole_carts",
+        "en": "Bring every cart to Khandavaprastha undamaged.",
+        "hi": "हर गाड़ी बिना टूट-फूट खांडवप्रस्थ पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.cart_damaged",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_pegs",
+      "text": {
+        "key": "m.ch06_measuring_the_city.medal.fast_pegs",
+        "en": "Drive all the pegs in under three minutes.",
+        "hi": "तीन मिनट से कम में सारी खूँटियाँ गाड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "pegs_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "let_them_run",
+      "text": {
+        "key": "m.ch06_measuring_the_city.medal.let_them_run",
+        "en": "Let the robbers who flee go free.",
+        "hi": "भागते लुटेरों को जाने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.killed_fleeing",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 230,
+    "skill_xp": {
+      "bala": 40,
+      "shakti": 20,
+      "vak": 15
+    },
+    "standing": {
+      "pandava": 1
+    },
+    "unlocks": [
+      "mission:ch06_race_of_the_new_city",
+      "area:indraprastha",
+      "area:khandava",
+      "job:builder_indraprastha"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kept_boundary",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.kept_boundary",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_measuring_the_city.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "bargained",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.wood_bargain",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_measuring_the_city.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "drove_off",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.drove_off_nishadas",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_measuring_the_city.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_measuring_the_city.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_wall_pegs"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhritarashtra gives the sons of Pandu half the kingdom and sends them to Khandavaprastha, a wild place; with Krishna they have rites performed, measure out the city, and build it with moats like the sea and walls reaching the sky; brahmins, merchants and craftsmen come to live there. Adi Parva, Viduragamana and Rajya-labha sub-parvas (Ganguli about section 209). [CHECK] section."
+    },
+    {
+      "kind": "fact",
+      "note": "The road from Hastinapura to Indraprastha passes Varanavata and the Hindon (game/world/regions.json, road_hastina_indraprastha); Bhima met the Sainik in chapter 4 at Ekachakra (ch04_the_cart_for_baka)."
+    },
+    {
+      "kind": "guess",
+      "note": "That forest peoples (Nishadas) lived at the edge of Khandava; the epic speaks of Nagas and many creatures in the forest."
+    },
+    {
+      "kind": "design",
+      "note": "Vishvaka, Nila, the settlers' column, the robbers at the ford, the pegs and baskets and the quarrel over the stream are our own invention."
+    }
+  ]
+}

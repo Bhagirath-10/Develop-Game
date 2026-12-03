@@ -1,0 +1,975 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_escort_to_varanavata",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_escort_to_varanavata.title",
+    "en": "Escort to Varanavata",
+    "hi": "वारणावत तक रक्षा"
+  },
+  "summary": {
+    "key": "m.ch04_escort_to_varanavata.summary",
+    "en": "Vidura's steward puts you among the guards who take the sons of Pandu to Varanavata. Bring the carts across the Hindon, through the welcoming crowd and into the shining new house, and remember the words: the hole is deeper than the fire.",
+    "hi": "विदुर का प्रबंधक तुम्हें उन रक्षकों में रखता है जो पांडु के पुत्रों को वारणावत ले जा रहे हैं। गाड़ियों को हिंडन पार, स्वागत करती भीड़ के बीच से नए चमकते घर तक ले चलो, और ये शब्द याद रखो: बिल आग से गहरा है।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "escort",
+    "crowd",
+    "wheel_fitting",
+    "eavesdrop",
+    "varanavata"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_words_in_a_strange_tongue.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_levy_spear",
+      "item_hide_shield"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "vidura_man",
+  "stages": [
+    {
+      "id": "vidura_man",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura_man"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.watch_brief",
+            "en": "Hear the steward's orders.",
+            "hi": "प्रबंधक के आदेश सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vidura_man"
+          }
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_pandava_carts",
+          "model": "ox_cart_royal_x3",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "elder_queen",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners",
+          "npc": "npc_a_townsman",
+          "model": "mourning_crowd",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.escort",
+            "en": "Guard the carts of the sons of Pandu on the road west.",
+            "hi": "पश्चिम के रास्ते पर पांडु के पुत्रों की गाड़ियों की रक्षा करो।"
+          },
+          "target": "obj_pandava_carts",
+          "location": "loc_hindon_ford",
+          "radius_m": 20,
+          "params": {
+            "max_gap_m": 40,
+            "road": "road_hastina_indraprastha"
+          }
+        },
+        {
+          "id": "send_home",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.send_home",
+            "en": "Optional: gently turn the mourners back home (5).",
+            "hi": "वैकल्पिक: शोक करते लोगों को प्यार से घर लौटाओ (5)।"
+          },
+          "target": "npc_a_townsman",
+          "count": 5,
+          "optional": true,
+          "params": {
+            "verb": "calm",
+            "count_in": "sent_home"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "pushed_mourner",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.hit_mourner",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_escort_to_varanavata.f.pushed_mourner",
+            "en": "You struck a grieving townsman. The sons of Pandu will not have such guards."
+          }
+        }
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_spare_wheel"
+        },
+        {
+          "do": "start_timer",
+          "timer": "wheel",
+          "seconds": 75
+        },
+        {
+          "do": "start_timer",
+          "timer": "wheel_fast",
+          "seconds": 40
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_escort_to_varanavata.wheel",
+            "en": "A wheel cracked on the stones of the ford. Lift the axle, knock out the pin, fit the spare.",
+            "hi": "घाट के पत्थरों पर एक पहिया चटक गया। धुरा उठाओ, कील निकालो, अतिरिक्त पहिया लगाओ।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fix_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.fix_wheel",
+            "en": "Fit a new wheel to Kunti's cart in the ford.",
+            "hi": "घाट में कुंती की गाड़ी में नया पहिया लगाओ।"
+          },
+          "target": "obj_pandava_carts",
+          "minigame": "wheel_fitting",
+          "time_limit_s": 75,
+          "params": {
+            "difficulty": 2,
+            "water_depth_m": 0.5
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dark",
+          "when": {
+            "type": "timer_expired",
+            "timer": "wheel"
+          },
+          "reason": {
+            "key": "m.ch04_escort_to_varanavata.f.dark",
+            "en": "Night falls with the queen's cart stuck in the river."
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "wheel"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "wheel_fast"
+        },
+        {
+          "do": "take_item",
+          "item": "item_spare_wheel"
+        }
+      ],
+      "next": "welcome"
+    },
+    {
+      "id": "welcome",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "welcomers",
+          "npc": "npc_a_townsman",
+          "model": "festive_crowd",
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "welcomers_w",
+          "npc": "npc_a_townswoman",
+          "model": "festive_crowd",
+          "location": "loc_varanavata"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "through_crowd",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.through_crowd",
+            "en": "The people of Varanavata pour out to greet the princes. Keep a lane open for the carts.",
+            "hi": "वारणावत के लोग राजकुमारों के स्वागत को उमड़ पड़े हैं। गाड़ियों के लिए रास्ता खुला रखो।"
+          },
+          "target": "obj_pandava_carts",
+          "location": "loc_lac_house",
+          "radius_m": 15,
+          "params": {
+            "crowd_push": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hit_townsman",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.hit_townsman",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_escort_to_varanavata.f.hit_townsman",
+            "en": "You struck a townsman at a welcome. Purochana has you thrown out of the escort."
+          }
+        }
+      ],
+      "next": "the_house"
+    },
+    {
+      "id": "the_house",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "purochana",
+          "npc": "npc_purochana",
+          "model": "minister",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "give_item",
+          "item": "item_kunti_chest"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_chest",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.carry_chest",
+            "en": "Carry the queen's chest into the inner room.",
+            "hi": "रानी का संदूक भीतरी कक्ष में ले जाओ।"
+          },
+          "target": "item_kunti_chest",
+          "location": "loc_lac_house_inner",
+          "radius_m": 3
+        },
+        {
+          "id": "overhear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.overhear",
+            "en": "Keep your eyes down.",
+            "hi": "नज़रें नीची रखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_smell"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_kunti_chest"
+        }
+      ],
+      "next": "purochana_offer"
+    },
+    {
+      "id": "purochana_offer",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_purochana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.answer",
+            "en": "Purochana has an offer for the guard with the honest face.",
+            "hi": "पुरोचन के पास ईमानदार चेहरे वाले रक्षक के लिए एक प्रस्ताव है।"
+          },
+          "params": {
+            "conversation": "c_purochana"
+          }
+        }
+      ],
+      "next": "contact"
+    },
+    {
+      "id": "contact",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "townsman",
+          "location": "loc_pashupati_festival"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "miner",
+          "npc": "npc_khanaka",
+          "model": "artisan",
+          "location": "loc_pashupati_festival"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_pashupati_festival"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.meet",
+            "en": "At night, go to the festival ground without Purochana's men seeing you leave.",
+            "hi": "रात में, पुरोचन के आदमियों की नज़र से बचकर उत्सव के मैदान जाओ।"
+          },
+          "location": "loc_pashupati_festival",
+          "radius_m": 6,
+          "params": {
+            "watchers": [
+              "purochana_men"
+            ],
+            "detect_meter_s": 2.0
+          }
+        },
+        {
+          "id": "the_words",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_escort_to_varanavata.o.the_words",
+            "en": "Meet the man who knows the words.",
+            "hi": "उस आदमी से मिलो जो वे शब्द जानता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_contact"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "followed",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.followed_to_contact",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_escort_to_varanavata.f.followed",
+            "en": "Purochana's man followed you to the meeting. The steward walks away."
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_purochana"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_escort_to_varanavata.f.hurt_family",
+        "en": "You raised your hand in the escort. You are sent back in chains."
+      }
+    },
+    {
+      "id": "left_escort",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_varanavata",
+        "meters": 4000
+      },
+      "reason": {
+        "key": "m.ch04_escort_to_varanavata.f.left_escort",
+        "en": "You left the escort."
+      },
+      "warn_first": {
+        "key": "m.ch04_escort_to_varanavata.w.left_escort",
+        "en": "Go back to the escort."
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_escort_to_varanavata.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_vidura_man",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.1",
+            "en": "You walked to Kampilya and back and kept your spear clean. My master notices such things.",
+            "hi": "तुम कांपिल्य तक गए और लौटे, और भाला साफ़ रखा। मेरे स्वामी ऐसी बातें देखते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.2",
+            "en": "Your master is the chamberlain. What does he want with a potter's son?",
+            "hi": "आपके स्वामी क्षत्ता हैं। उन्हें एक कुम्हार के बेटे से क्या काम?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.3",
+            "en": "The sons of Pandu go to Varanavata. The palace sends guards. One of them will be you.",
+            "hi": "पांडु के पुत्र वारणावत जा रहे हैं। राजभवन रक्षक भेज रहा है। उनमें से एक तुम होगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.4",
+            "en": "Guard them, like any guard. Watch Purochana, like no guard does. And when a man says to you 'the hole is deeper than the fire', do what he asks.",
+            "hi": "किसी भी रक्षक की तरह उनकी रक्षा करो। पुरोचन पर नज़र रखो, जैसे कोई रक्षक नहीं रखता। और जब कोई तुमसे कहे 'बिल आग से गहरा है', तो वह जो कहे वही करना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.5",
+            "en": "The hole is deeper than the fire. I will remember.",
+            "hi": "बिल आग से गहरा है। याद रखूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_vidura_man.6",
+            "en": "What hole? What fire? Do not tell me. I only carry spears.",
+            "hi": "कौन सा बिल? कौन सी आग? मुझे मत बताना। मैं तो बस भाले ढोता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_road.1",
+            "en": "Why does the king send them away? Varanavata is a market town, not a place for princes.",
+            "hi": "राजा उन्हें दूर क्यों भेज रहे हैं? वारणावत तो हाट-नगर है, राजकुमारों की जगह नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_road.2",
+            "en": "Go home, friends. The king is our father; he sends us to a festival. We will come back.",
+            "hi": "घर जाओ, मित्रो। राजा हमारे पिता हैं; वे हमें उत्सव में भेज रहे हैं। हम लौट आएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_road.3",
+            "en": "A festival with forty guards.",
+            "hi": "चालीस रक्षकों वाला उत्सव।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_road.4",
+            "en": "Quiet, Kshema.",
+            "hi": "चुप, क्षेम।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_smell",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_purochana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.1",
+            "en": "Welcome, sons of Pandu. The house is called Shiva, the blessed one. Every room is new.",
+            "hi": "स्वागत है, पांडु के पुत्रो। इस भवन का नाम शिव है, कल्याणकारी। हर कक्ष नया है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.2",
+            "en": "It is a fine house, Purochana. We thank our father.",
+            "hi": "सुंदर भवन है, पुरोचन। हम पिताश्री के आभारी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.3",
+            "en": "Bhima. Smell the walls. Fat, and lac, and ghee. This house is made to burn.",
+            "hi": "भीम। दीवारों को सूँघो। चर्बी, लाख और घी। यह घर जलने के लिए बना है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.4",
+            "en": "Then let us go back where we came from. Tonight.",
+            "hi": "तो आज ही रात जहाँ से आए थे वहीं लौट चलें।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.5",
+            "en": "No. If Purochana sees that we know, he will burn us in it by force. We stay. We watch. We wait.",
+            "hi": "नहीं। अगर पुरोचन ने देख लिया कि हम जानते हैं, तो वह ज़बरदस्ती हमें इसमें जला देगा। हम रुकेंगे। नज़र रखेंगे। प्रतीक्षा करेंगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_smell.6",
+            "en": "(The chest. Put the chest down. You heard nothing.)",
+            "hi": "(संदूक। संदूक नीचे रखो। तुमने कुछ नहीं सुना।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_purochana",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_purochana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_purochana.1",
+            "en": "You. The guard with the honest face. From tonight you sleep at the gate of this house.",
+            "hi": "तुम। ईमानदार चेहरे वाले रक्षक। आज रात से तुम इस घर के द्वार पर सोओगे।"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_purochana.2",
+            "en": "And every few days you tell me where the princes go, whom they meet, what they eat. A nishka for each telling.",
+            "hi": "और हर कुछ दिनों में मुझे बताओगे कि राजकुमार कहाँ जाते हैं, किससे मिलते हैं, क्या खाते हैं। हर बार का एक निष्क।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_purochana.choice.accept",
+            "en": "Gold is gold. I will tell you.",
+            "hi": "सोना तो सोना है। बताऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.purochana_paid",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "double",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_purochana.choice.double",
+            "en": "Gladly, sir. You will hear everything. (And Sumukha will hear it first.)",
+            "hi": "खुशी से, श्रीमान। आपको सब सुनने को मिलेगा। (और सुमुख को पहले।)"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 20
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.double_agent",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_purochana.choice.refuse",
+            "en": "I guard the princes, sir. I do not count their meals.",
+            "hi": "मैं राजकुमारों की रक्षा करता हूँ, श्रीमान। उनके भोजन नहीं गिनता।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.refused_purochana",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.purochana.suspects_sainik",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_contact",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_khanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_contact.1",
+            "en": "The hole is deeper than the fire.",
+            "hi": "बिल आग से गहरा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_contact.2",
+            "en": "Then dig, friend. I will keep the lamps away.",
+            "hi": "तो खोदो, मित्र। मैं दीये दूर रखूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_contact.3",
+            "en": "This is the miner. He has no name tonight, and neither have you.",
+            "hi": "यह खनिक है। आज रात इसका कोई नाम नहीं, और तुम्हारा भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_khanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_escort_to_varanavata.c_contact.4",
+            "en": "Tomorrow, after the second watch. Show me where the guards sleep.",
+            "hi": "कल, दूसरे पहर के बाद। मुझे दिखाओ रक्षक कहाँ सोते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "kind_guard",
+      "text": {
+        "key": "m.ch04_escort_to_varanavata.medal.kind",
+        "en": "Turn five mourners home with kind words."
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "sent_home",
+        "value": 5
+      }
+    },
+    {
+      "id": "quick_wheel",
+      "text": {
+        "key": "m.ch04_escort_to_varanavata.medal.wheel",
+        "en": "Fit the wheel in under 40 seconds."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "wheel_fast"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 180,
+    "skill_xp": {
+      "shakti": 15,
+      "vak": 20,
+      "bala": 20,
+      "gudha": 15
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "area:varanavata",
+      "mission:ch04_deed_tunnel_scout"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "double_agent",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.double_agent",
+        "equals": true
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 15
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_escort_to_varanavata.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "paid_by_purochana",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.purochana_paid",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_escort_to_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_sumukha.distrusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_escort_to_varanavata.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The citizens follow the Pandavas out of Hastinapura and Yudhishthira sends them home; the people of Varanavata come out to welcome them; Purochana lodges them in the house called \"Shiva\"; Yudhishthira smells fat and lac mixed with ghee, tells Bhima the house is made to burn, and decides they must stay and seem not to know. Adi Parva, Jatugriha sub-parva (Ganguli). Words are our paraphrase. [CHECK] details."
+    },
+    {
+      "kind": "fact",
+      "note": "Vidura sends a miner (khanaka) who is not named in the text.",
+      "url": "https://sacred-texts.com/hin/m01/m01150.htm"
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik in the escort, the password, the cracked wheel at the Hindon ford, Purochana's offer and the meeting at the festival ground are our own invention."
+    }
+  ]
+}
