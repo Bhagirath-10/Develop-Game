@@ -432,7 +432,7 @@ turmeric yellow, lac red, ochre, indigo blue. The weaver re-dyes a cloth for 5 k
 | stat | values | effect |
 |---|---|---|
 | `look` | 0 plain, 1 fine, 2 royal | the sum of the worn items gives your **dress**: 0-3 plain, 4-8 fine, 9+ royal. Fine dress is needed to enter the palace courts without an escort; royal dress makes guards bow and thieves follow you. Plain dress helps you blend in villages (witnesses −20% chance to remember you). |
-| `warmth` | −2 to +2 | sum of worn items. **Hills and cold nights** (doc 04: Himavat foothills, Gandhara, Trigarta) want +2 or more; **hot noon** in the plains wants 0 or less. Wrong by 2 or more: the *bala* bar refills 50% slower and the *prana* core drains 1 a game hour (like RDR2). |
+| `warmth` | −2 to +2 | sum of worn items, kept inside −2…+2 (doc 13 B8 has the bands by felt temperature). **Hills and cold nights** (doc 04: Himavat foothills, Gandhara, Trigarta; below 10 °C) want +2; **hot noon** in the plains wants 0 or less. Wrong by 2 or more: the *bala* bar refills 50% slower and the *prana* core drains 1 a game hour (like RDR2). |
 | `recog_weight` | 0-40 per item | the king's men remember your outfit (doc 02 B6). Each slot carries a share: upper cloth 35, head cover 30, weapon on show 25, lower 10 … If you change items worth **50 or more** since you were seen, guards at level 1-2 no longer know you. At level 3+ they also look at faces: you must also leave the search area. |
 | `disguise` | student, ascetic | deer skin or bark cloth + matted hair: guards and spies ignore you at level 1; ascetics may enter ashramas freely. (The spy types of the Arthashastra are later, doc 02.) |
 | `noise_mult` | 1.0-2.0 | wooden sandals ×1.5, anklet bells ×2: bad for stealth (doc 08 C8) |
@@ -720,8 +720,8 @@ Run: `python tests/test_items.py` (prints `ok` / `FAIL` lines, exits 1 on failur
    those hosts (or a later session with search) and check part A.
 2. **Mission aliases.** Twelve mission names (`item_guard_staff`, `item_reed_arrows_20` …) are
    aliases. Should mission writers switch to the base ids with a count, so the aliases can go?
-3. **Doc 08 vs doc 09 names.** Bhanu's special is *Dhriti* in doc 08 C2 and *Sarathya* in doc 09.
-   Not an item question, but seen here; the lead should pick one.
+3. ~~**Doc 08 vs doc 09 names.**~~ **Answered (doc 15):** Bhanu's special is the **Sarathya focus**
+   everywhere; doc 08 now uses that name.
 4. **Period checks (mem):** *maurvi* (bowstring of murva fibre), *upanah* (sandals), *anjana*
    (kohl), *driti* (water bag), *kaparda* (braided coil), *madhuparka*, jujube, bilva and sugarcane
    as Vedic, copper near Bairat, cotton and shell bangles: check against a source before the codex

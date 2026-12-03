@@ -92,7 +92,7 @@
           "sun_light": { "type": "number", "minimum": 0, "maximum": 1.5 },
           "moon_light": { "type": "number", "minimum": 0, "maximum": 1 },
           "flood_level": { "type": "number", "minimum": 0, "maximum": 1 },
-          "tint": { "enum": ["orange", "grey", "ochre"] },
+          "tint": { "enum": ["orange", "grey", "ochre", "red", "gold"] },
           "sound_bank": { "type": "string", "pattern": "^amb_[a-z_]+$" },
           "about": { "type": "string" }
         }

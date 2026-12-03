@@ -339,7 +339,7 @@ specials use the same **dhyana** bar.
 | hero | pillar | best weapons | special (uses *dhyana*) | weak at |
 |---|---|---|---|---|
 | **Sainik** `p_sainik` | soldier: bow, all weapons, command of a unit | bow, spear, sword, shield | **Dhyana** — slow time and mark targets (C4). Like Michael and Dead Eye. | stealth (no knock-out special) |
-| **Bhanu** `p_bhanu` | driver: chariot and horse, chases | goad and whip, dagger, light bow from the chariot | **Dhriti** ("steadiness") — slows time **while driving** (like Franklin): 0.5 time speed, perfect steering; his archer gets ×0.3 sway during it. | heavy melee (mace, wrestling) |
+| **Bhanu** `p_bhanu` | driver: chariot and horse, chases | goad and whip, dagger, light bow from the chariot | **Sarathya focus** (the name used in doc 09 C12, doc 11 and `ui.json`; it was called *dhriti*, "steadiness", here before the systems review) — slows time **while driving** (like Franklin): 0.5 time speed, perfect steering; his archer gets ×0.3 sway during it. | heavy melee (mace, wrestling) |
 | **Vasanti** `p_vasanti` | stealth and escape at the court | dagger, bare hands (knock-out), thrown stones | **Chhaya** ("shadow") — 0.4 time speed; shows every enemy's sight cone and hearing ring for 8 s; knock-outs take 1.2 s instead of 1.8 s. | open fights, bows above the light bow |
 
 - All heroes **can** use all weapons; the skill numbers (doc 02 B9) make the difference.
@@ -740,7 +740,7 @@ The hero gives the driver orders (d-pad / number keys / a phone wheel):
 
 - The driver's **steadiness** (0-100, shown as a small ring) = how smooth the ride is: hard turns,
   bumps, fast speed changes lower it. The AI archer's accuracy = 40% + 0.5 × steadiness %.
-- Bhanu's *dhriti* (C2) keeps steadiness at 100 while it lasts.
+- Bhanu's Sarathya focus (C2) keeps steadiness at 100 while it lasts.
 - **[DESIGN]** A good driver is worth as much as a good archer. This is the Bhanu pillar.
 
 ### C9.4 Shooting from the chariot

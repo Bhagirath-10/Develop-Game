@@ -197,7 +197,7 @@
     { "id": "objective_and_expand_map", "context": "global", "kbm": "Z", "pad": "DpadDown", "touch": "btn_objective", "doc": "11" },
     { "id": "weapon_wheel", "context": "global", "kbm": "Tab:hold", "pad": "DpadLeft:hold", "touch": "btn_weapon:hold", "doc": "11" },
     { "id": "draw_holster", "context": "global", "kbm": "R", "pad": "DpadLeft", "touch": "btn_weapon", "doc": "11" },
-    { "id": "item_wheel", "context": "global", "kbm": "C:hold", "pad": "DpadRight:hold", "touch": "btn_items", "doc": "11" },
+    { "id": "bag_wheel", "context": "global", "kbm": "C:hold", "pad": "DpadRight:hold", "touch": "btn_items", "doc": "11" },
     { "id": "whistle", "context": "global", "kbm": "H", "pad": "DpadUp", "touch": "btn_whistle", "doc": "09 C13" },
     { "id": "call_chariot", "context": "global", "kbm": "H:hold", "pad": "DpadUp:hold", "touch": "btn_whistle:hold", "doc": "09 C13" },
     { "id": "camera_view", "context": "global", "kbm": "V", "pad": "View", "touch": "via_pause", "doc": "11" },

@@ -15,7 +15,7 @@ It answers open questions from other documents:
 
 | file | what it holds | checked by |
 |---|---|---|
-| [`game/world/weather.json`](../../game/world/weather.json) | the clock, the six seasons (sunrise, sunset), 15 weather kinds with their effects, 8 mission presets, warmth bands, the flood model, 10 rivers, 9 ferries and fords, the season of each chapter, and for each of the 26 regions: weather chances and temperatures per season | [`game/schema/weather.schema.json`](../../game/schema/weather.schema.json), [`tests/test_weather.py`](../../tests/test_weather.py) |
+| [`game/world/weather.json`](../../game/world/weather.json) | the clock, the six seasons (sunrise, sunset), 15 weather kinds with their effects, 27 mission presets, warmth bands, the flood model, 10 rivers, 9 ferries and fords, the season of each chapter, and for each of the 26 regions: weather chances and temperatures per season | [`game/schema/weather.schema.json`](../../game/schema/weather.schema.json), [`tests/test_weather.py`](../../tests/test_weather.py) |
 
 ## How to read the tags
 
@@ -256,6 +256,23 @@ mornings start grey, the dust rises at noon.
 | `pyre_smoke` | overcast, grey | after the war (ch17–18) |
 | `monsoon_flood` | downpour + all rivers at full flood | the random event "river crossing in a flood" (doc 02) |
 
+**Presets added by the systems review (doc 15).** Mission files of chapters 12-18 were written after this
+table and use 19 more `set_weather` values. They are now presets too, so every mission passes the test.
+They change only light, sight, tint and sound; the hour comes from the mission's own `set_time`. They
+reuse existing sound banks, so no new audio is needed **[DESIGN]**.
+
+| preset | base kind | for |
+|---|---|---|
+| `clear_evening`, `clear_night`, `clear_cold` | clear (night: moonlight 0.5) | dusk scenes, half-moon nights, cold shishira mornings (ch15-18) |
+| `cold_wind`, `sea_wind` | cloudy | the cold north wind (ch18 horse sacrifice); dry sea wind at Dwaraka (ch18) |
+| `humid` | hazy | damp air at Manipura (ch18) |
+| `mist_pre_dawn` | mist, sight 200 m | war mornings (ch15-16) |
+| `dust`, `dust_haze`, `dust_heavy`, `dust_red`, `dust_gold`, `dusk_dust` | hazy, sight 120-900 m, ochre / red / gold | battle dust of different thickness and light (ch12 cattle raid, ch15-16) |
+| `red_dusk` | hazy, red | red evening over the field (ch15-17) |
+| `grey_dawn_smoke`, `fire_wind`, `night_smoke` | overcast / hazy / clear, grey or orange | camp smoke and fire (ch15) |
+| `still_water` | clear, no wind | the mirror-still lake (ch16) |
+| `monsoon_rain` | rain, flood level 0.6 | the side mission at the flooded ferry: carts cannot ford, chariots still can |
+
 ## B4. Weather by region
 
 Each of the 26 regions of `regions.json` has a **climate** and, for each season, a temperature range
@@ -332,7 +349,9 @@ are sky (doc 04). Cold in the hills comes as frost, hail and mist.
 7. **Forecast:** the ambient speech context `weather` (doc 02 B12) lets a farmer, herdsman or
    priest tell the next **6 game hours**: "Clouds on the hills: the river will rise by night."
 8. **Saved** in the save file (`world.season`, `world.weather`, doc 11). We add the river flood
-   levels to `world.counters` as `flood_<river>`.
+   levels to `world.counters` as `flood_<river>`, in **whole percent** (0-100), because save counters
+   are integers (`save.schema.json`); e.g. `flood_ganga: 35` = level 0.35. `world.weather` is the
+   weather of the player's region (a kind or a preset); other regions pick again on load.
 
 ## B6. The monsoon, floods, fords and ferries
 

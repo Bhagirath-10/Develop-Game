@@ -527,6 +527,172 @@
    "flood_level": 1.0,
    "sound_bank": "amb_wx_downpour",
    "about": "forces the rivers to full flood (random event \"river crossing in a flood\")"
+  },
+  "clear_evening": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 0.7,
+   "sound_bank": "amb_wx_clear",
+   "about": "clear sky for a dusk scene; the mission's set_time gives the hour (ch15-18)"
+  },
+  "clear_night": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "moon_light": 0.5,
+   "sound_bank": "amb_wx_clear",
+   "about": "clear night with a half moon, between clear_no_moon and clear_full_moon"
+  },
+  "clear_cold": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "sound_bank": "amb_wx_frost",
+   "about": "clear shishira morning with cold, still air and breath mist (ch18, Bhishma's uttarayana)"
+  },
+  "cold_wind": {
+   "base": "cloudy",
+   "visibility_m": 3500,
+   "ai_sight": 1.0,
+   "sun_light": 0.75,
+   "tint": "grey",
+   "sound_bank": "amb_wx_cloudy",
+   "about": "cold north wind of shishira, no rain (ch18 horse sacrifice)"
+  },
+  "humid": {
+   "base": "hazy",
+   "visibility_m": 1800,
+   "ai_sight": 0.9,
+   "sun_light": 0.8,
+   "sound_bank": "amb_wx_hazy",
+   "about": "heavy damp air of the eastern hills (Manipura, ch18)"
+  },
+  "mist_pre_dawn": {
+   "base": "mist",
+   "visibility_m": 200,
+   "ai_sight": 0.45,
+   "sun_light": 0.45,
+   "sound_bank": "amb_wx_mist",
+   "about": "river mist before sunrise on a war morning (ch15-16); lifts when the mission says so"
+  },
+  "dust": {
+   "base": "hazy",
+   "visibility_m": 600,
+   "ai_sight": 0.75,
+   "sun_light": 0.8,
+   "tint": "ochre",
+   "sound_bank": "amb_battle_far",
+   "about": "light battle dust; thinner than battle_dust (ch15-18)"
+  },
+  "dust_haze": {
+   "base": "hazy",
+   "visibility_m": 900,
+   "ai_sight": 0.8,
+   "sun_light": 0.75,
+   "tint": "ochre",
+   "sound_bank": "amb_wx_hazy",
+   "about": "old dust hanging over the field after a battle day (ch16)"
+  },
+  "dust_heavy": {
+   "base": "hazy",
+   "visibility_m": 120,
+   "ai_sight": 0.4,
+   "sun_light": 0.6,
+   "tint": "ochre",
+   "sound_bank": "amb_battle_far",
+   "about": "thick dust of an elephant charge (ch15 elephant screen)"
+  },
+  "dust_red": {
+   "base": "hazy",
+   "visibility_m": 300,
+   "ai_sight": 0.6,
+   "sun_light": 0.6,
+   "tint": "red",
+   "sound_bank": "amb_battle_far",
+   "about": "battle dust lit red by a low sun (ch15-16)"
+  },
+  "dust_gold": {
+   "base": "hazy",
+   "visibility_m": 400,
+   "ai_sight": 0.65,
+   "sun_light": 0.85,
+   "tint": "gold",
+   "sound_bank": "amb_battle_far",
+   "about": "battle dust lit gold by the afternoon sun (ch16, Karna's last fight)"
+  },
+  "dusk_dust": {
+   "base": "hazy",
+   "visibility_m": 500,
+   "ai_sight": 0.7,
+   "sun_light": 0.6,
+   "tint": "red",
+   "sound_bank": "amb_wx_hazy",
+   "about": "dust of driven herds at dusk (ch12 cattle raid on Matsya)"
+  },
+  "red_dusk": {
+   "base": "hazy",
+   "visibility_m": 1500,
+   "ai_sight": 0.85,
+   "sun_light": 0.6,
+   "tint": "red",
+   "sound_bank": "amb_wx_hazy",
+   "about": "red evening sky over the field (ch15-17)"
+  },
+  "grey_dawn_smoke": {
+   "base": "overcast",
+   "visibility_m": 700,
+   "ai_sight": 0.75,
+   "sun_light": 0.4,
+   "tint": "grey",
+   "sound_bank": "amb_wx_pyres",
+   "about": "grey dawn with smoke of the camp fires (ch15)"
+  },
+  "fire_wind": {
+   "base": "hazy",
+   "visibility_m": 500,
+   "ai_sight": 0.7,
+   "sun_light": 0.6,
+   "tint": "orange",
+   "sound_bank": "amb_wx_fire_smoke",
+   "about": "hot wind carrying smoke and sparks from burning (ch15)"
+  },
+  "night_smoke": {
+   "base": "clear",
+   "visibility_m": 1500,
+   "ai_sight": 0.8,
+   "sun_light": 1.0,
+   "moon_light": 0.3,
+   "tint": "orange",
+   "sound_bank": "amb_wx_fire_smoke",
+   "about": "torch and fire smoke at night (ch15 night battle)"
+  },
+  "still_water": {
+   "base": "clear",
+   "visibility_m": 4000,
+   "ai_sight": 1.0,
+   "sun_light": 1.0,
+   "sound_bank": "amb_wx_fog",
+   "about": "no wind at all, so the lake surface is a mirror (ch16 Dvaipayana lake); hearing carries far"
+  },
+  "sea_wind": {
+   "base": "cloudy",
+   "visibility_m": 3500,
+   "ai_sight": 1.0,
+   "sun_light": 0.75,
+   "sound_bank": "amb_wx_cloudy",
+   "about": "strong dry sea wind at Dwaraka, no storm (ch18)"
+  },
+  "monsoon_rain": {
+   "base": "rain",
+   "visibility_m": 700,
+   "ai_sight": 0.7,
+   "sun_light": 0.35,
+   "flood_level": 0.6,
+   "sound_bank": "amb_wx_rain",
+   "about": "steady monsoon rain that raises the rivers, but not to full flood (side mission at the ferry)"
   }
  },
  "warmth": {

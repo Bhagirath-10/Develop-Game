@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "about": "World map plan for Maharathi - Path of Dharma. See docs/design/04-world-map.md. Units: km. x east, y north.",
+ "about": "World map plan for RATHAYUGA - Rise of a Maharathi. See docs/design/04-world-map.md. Units: km. x east, y north.",
  "map": {
   "size_km": [
    22,
