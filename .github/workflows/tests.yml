@@ -13,7 +13,7 @@ name: Tests
 
 on:
   push:
-    branches-ignore: [results]
+    branches-ignore: [results, "wip-*"]     # wip-* = backups of unfinished agent work
     paths-ignore:
       - "**.md"
       - "docs/**"

@@ -12,7 +12,7 @@ name: Build world tiles
 
 on:
   push:
-    branches-ignore: [results, results-characters, results-world]
+    branches-ignore: [results, results-characters, results-world, "wip-*"]
     paths:
       - world.txt
   workflow_dispatch:
