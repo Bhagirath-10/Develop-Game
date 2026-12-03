@@ -1,0 +1,17 @@
+{
+  "name": "rathayuga-preview",
+  "private": true,
+  "description": "Browser review preview of the built world tiles and characters (not the game).",
+  "type": "module",
+  "scripts": {
+    "assets": "python3 build_assets.py",
+    "build": "esbuild src/main.js --bundle --format=esm --minify --sourcemap --outfile=site/app.js",
+    "serve": "node serve.mjs",
+    "test": "node test_preview.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.169.0",
+    "three-mesh-bvh": "0.8.3"
+  }
+}

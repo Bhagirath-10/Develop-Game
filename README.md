@@ -38,8 +38,9 @@ the same time → **publish** (one job writes the pictures and a report to its o
 | `render.yml` | `render.txt` changes | one job per picture of `render.txt` | `results` |
 | `characters.yml` | `characters.txt` changes | one job per character (`priority 1`, `ids a,b`, `all`) | `results-characters` |
 | `world.yml` | `world.txt` changes | one job per 1 km map tile (`chapter 1`, `settlement hastinapura`, `region a`, `tiles a,b`, `all`), then one stitched world map with an edge check | `results-world` |
+| `preview.yml` | `preview/` changes, by hand, or from `nightly.yml` | the browser review preview (a viewer and walker, not the game): one job per tile and per character, then `build_assets.py`, the page bundle and a headless Chromium screenshot and walk test (`preview/test_preview.mjs`) | `results-preview` |
 | `catalogue.yml` | called, or by hand | one page with all counts, the character sheet, the world map and the pictures | `results-catalogue` |
-| `nightly.yml` | every night (once on the default branch), `nightly.txt` changes, or by hand | the whole chain: tests → world + characters side by side → pictures → catalogue | all of the above |
+| `nightly.yml` | every night (once on the default branch), `nightly.txt` changes, or by hand | the whole chain: tests → world + characters side by side → review preview → pictures → catalogue | all of the above |
 
 To build something: change the request file (`world.txt`, `characters.txt`, `render.txt`,
 `nightly.txt`) on a branch and push, then open the results branch.
