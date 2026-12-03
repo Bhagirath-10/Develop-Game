@@ -39,7 +39,7 @@ for x, y in (('The Missing Grain', 'Courier work'), ('Follow the cart to the eas
     assert x in hud, x; hud = hud.replace(x, y)
 for x, y in (('left: 236px; bottom: 112px; width: 240px', 'left: 228px; bottom: 112px; width: 196px'), ('left: 236px; bottom: 44px; width: 240px', 'left: 228px; bottom: 44px; width: 196px'), ('<div style="width: 64px; height: 3px; background: rgba(242, 238, 230, 0.25)">', '<div style="width: 44px; height: 3px; background: rgba(242, 238, 230, 0.25)">')):
     assert x in hud, x; hud = hud.replace(x, y)
-body = f'''<img src="{img('street')}" alt="3D render at street level: the hero seen from behind walks up the royal road of Hastinapura between market stalls and thatched houses, townspeople and a guard around, the palace ahead" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover">
+body = f'''<img src="{img('street')}" alt="3D render at street level: the hero, bow on his back, walks up the royal road of Hastinapura in the late sun; townspeople, merchants and guards, an ox cart loaded with sacks, clay pots, shade trees and marigold garlands across the street, the palace ahead" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover">
 ''' + hud + f'''<div style="position: absolute; left: 520px; bottom: 44px; width: 420px; {SH}">
 <div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #E6BE6A">Royal road · Hastinapura</div>
 <div style="margin-top: 3px; font-size: 13px; line-height: 18px; color: #E4DFD5">Market stalls open at sunrise. Talk to a stall keeper to trade.</div>
