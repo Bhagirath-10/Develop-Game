@@ -16,7 +16,8 @@ import tile_build as T
 
 def request():
     if len(sys.argv) > 1 and sys.argv[1].strip(): return ' '.join(sys.argv[1:]).strip()
-    for line in open(os.path.join(REPO, 'world.txt'), encoding='utf-8'):
+    path = os.path.join(REPO, 'world.txt')
+    for line in (open(path, encoding='utf-8') if os.path.exists(path) else []):
         line = line.strip()
         if line and not line.startswith('#'): return line
     return 'settlement hastinapura'

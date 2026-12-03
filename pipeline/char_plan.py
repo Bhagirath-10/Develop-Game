@@ -9,7 +9,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def request():
     if len(sys.argv) > 1 and sys.argv[1].strip(): return ' '.join(sys.argv[1:]).strip()
-    for line in open(os.path.join(REPO, 'characters.txt'), encoding='utf-8'):
+    path = os.path.join(REPO, 'characters.txt')
+    for line in (open(path, encoding='utf-8') if os.path.exists(path) else []):
         line = line.strip()
         if line and not line.startswith('#'): return line
     return 'priority 1'
