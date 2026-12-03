@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialogue and choice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<img src="/_blob/a14b4fe989b837ada6da2b2a573837c4" alt="Path-traced 3D render: close-up of an old minister with a grey beard, a wound saffron turban and a white shoulder cloth, in the shade of the palace arches" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover">
+<div aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 1280px; height: 300px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0))"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1280px; height: 56px; background: #000000"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 1280px; height: 56px; background: #000000"></div>
+
+
+<div style="position: absolute; left: 32px; top: 76px; font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9)">Chapter 4 · The House of Lac</div>
+<button style="position: absolute; right: 32px; top: 70px; min-width: 96px; height: 44px; border: 1px solid rgba(242, 238, 230, 0.7); border-radius: 4px; background: rgba(11, 13, 16, 0.6); color: #F2EEE6; font-size: 14px; font-weight: 500; letter-spacing: 1px">Skip</button>
+
+<div style="position: absolute; right: 64px; top: 250px; width: 440px; display: flex; flex-direction: column; gap: 10px">
+<button style="min-height: 60px; box-sizing: border-box; border: 1px solid #D8A84A; border-radius: 4px; background: rgba(11, 13, 16, 0.78); color: #F2EEE6; text-align: left; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 16px; font-weight: 600; line-height: 22px">I leave tonight. No one will know.</span><span style="flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #E6BE6A">Dharma +10</span></button>
+<button style="min-height: 60px; box-sizing: border-box; border: 1px solid rgba(242, 238, 230, 0.45); border-radius: 4px; background: rgba(11, 13, 16, 0.78); color: #F2EEE6; text-align: left; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 16px; font-weight: 500; line-height: 22px">Prince Duryodhana pays well for silence. What do you offer?</span><span style="flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #A9C3EE; text-align: right">Dharma −10<br>Nishka +2</span></button>
+<button style="min-height: 60px; box-sizing: border-box; border: 1px solid rgba(242, 238, 230, 0.45); border-radius: 4px; background: rgba(11, 13, 16, 0.78); color: #F2EEE6; text-align: left; padding: 10px 16px; font-size: 16px; font-weight: 500; line-height: 22px">Tell me more about this palace first.</button>
+</div>
+
+<div style="position: absolute; left: 160px; right: 160px; bottom: 84px; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95)">
+<div style="font-family: 'Cinzel', serif; font-weight: 700; font-size: 20px; letter-spacing: 4px; color: #D8A84A">VIDURA</div>
+<p style="margin: 8px 0 0; font-size: 22px; line-height: 32px">A new palace has risen at Varanavata, faster than any honest builder could raise it. Go there as a worker. Find out what its walls are made of, and tell only me.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

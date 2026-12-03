@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Levels</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<div style="position: absolute; left: 32px; top: 22px; display: flex; align-items: baseline; gap: 18px">
+<h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 28px; line-height: 36px; letter-spacing: 5px">LEVELS</h1>
+<div style="font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">18 chapters, like the 18 books of the epic · click a chapter</div>
+</div>
+<div style="position: absolute; left: 32px; top: 84px; width: 520px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px">
+<sc-for list="{{chs}}" as="c" hint-placeholder-count="18">
+<button onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: 4px; border: {{ c.border }}; background: {{ c.bg }}; color: #F2EEE6; display: flex; align-items: center; gap: 10px; text-align: left">
+<span style="flex-shrink: 0; width: 22px; font-size: 13px; font-weight: 600; color: #D8A84A">{{ c.n }}</span>
+<span style="font-size: 14px; font-weight: 600; line-height: 18px">{{ c.t }}</span>
+</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 32px; top: 546px; width: 520px; border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Warrior grade · from the Udyoga Parva</div>
+<div style="margin-top: 8px; display: flex; gap: 6px">
+<span style="flex: 1 1 0; padding: 7px 8px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 13px; text-align: center">Ardharathi</span>
+<span style="flex: 1 1 0; padding: 7px 8px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 13px; text-align: center">Rathi</span>
+<span style="flex: 1 1 0; padding: 7px 8px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 13px; text-align: center">Atirathi</span>
+<span style="flex: 1 1 0; padding: 7px 8px; border: 1px solid #D8A84A; border-radius: 4px; font-size: 13px; font-weight: 600; text-align: center; color: #E6BE6A">Maharathi</span>
+</div>
+<div style="margin-top: 8px; font-size: 12px; line-height: 18px; color: #A9A59C">The text gives names for each grade, not numbers, and scholars are unsure which of the top two is higher. The game puts Maharathi on top. Breaking the rules of fair war (striking a man who is fleeing, unarmed, or a driver, drummer or animal) lowers your Dharma.</div>
+</div>
+<div style="position: absolute; left: 588px; top: 84px; width: 660px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">Chapter {{ n }} · {{ parva }}</div>
+<h2 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 32px; line-height: 38px; letter-spacing: 2px">{{ t }}</h2>
+</div>
+<div style="flex-shrink: 0; text-align: right"><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Level needed</div><div style="font-family: 'Cinzel', serif; font-size: 30px; font-weight: 700; color: #E6BE6A">{{ lvl }}</div></div>
+</div>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">What happens in the epic</div>
+<div style="margin-top: 4px; font-size: 16px; line-height: 23px">{{ event }}</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Place</div><div style="margin-top: 4px; font-size: 15px; line-height: 21px">{{ place }}</div></div>
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">This chapter opens</div><div style="margin-top: 4px; font-size: 15px; line-height: 21px">{{ gives }}</div></div>
+</div>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Your part (an ordinary soldier, never one of the heroes)</div>
+<div style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ role }}</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Army rank at this level · unit sizes from the Adi Parva</div><div style="font-size: 13px; color: #C9C4BA">9 ranks</div></div>
+<div style="margin-top: 8px; display: flex; gap: 4px">
+<sc-for list="{{ranks}}" as="r" hint-placeholder-count="9"><span style="flex: 1 1 0; height: 30px; display: flex; align-items: center; justify-content: center; border: {{ r.border }}; background: {{ r.bg }}; border-radius: 3px; font-size: 11px; font-weight: 600; color: {{ r.col }}">{{ r.name }}</span></sc-for>
+</div>
+<div style="margin-top: 8px; font-size: 15px; line-height: 21px"><b style="font-weight: 600; color: #E6BE6A">{{ rankName }}</b> · {{ rankEn }} · {{ rankUnit }}</div>
+<div style="margin-top: 4px; font-size: 12px; line-height: 18px; color: #A9A59C">Ten anikinis make one akshauhini: 21,870 chariots, 21,870 elephants, 65,610 horse and 109,350 foot. Only the generals of the story command one.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var st = this.state || {};
+var self = this;
+var sel = st.sel || 1;
+var D = [{"n": 1, "t": "The School of Arms", "parva": "Adi Parva", "place": "Hastinapura", "role": "Armoury boy and target setter at the school of Drona", "event": "The Kuru princes train under Drona. Ekalavya, a Nishada prince, gives his thumb as the teacher's fee.", "lvl": 1, "gives": "Bow, the city of Hastinapura"}, {"n": 2, "t": "The Display of Arms", "parva": "Adi Parva", "place": "Hastinapura arena", "role": "Crowd guard at the arena", "event": "The princes show their skill before the city. Karna challenges Arjuna and Duryodhana makes him king of Anga.", "lvl": 3, "gives": "Arena jobs, chariot racing"}, {"n": 3, "t": "The Teacher's Fee", "parva": "Adi Parva", "place": "Kampilya", "role": "Foot soldier in the levy", "event": "The pupils of Drona raid Panchala and capture King Drupada. Panchala is cut in two.", "lvl": 5, "gives": "Panchala on the map"}, {"n": 4, "t": "The House of Lac", "parva": "Adi Parva", "place": "Varanavata", "role": "Escort guard, then tunnel labourer", "event": "Purochana builds a house of lac for Duryodhana. Vidura sends a miner who digs a tunnel, and the Pandavas escape the fire.", "lvl": 8, "gives": "Secret work for Vidura"}, {"n": 5, "t": "The Bride of Panchala", "parva": "Adi Parva", "place": "Kampilya", "role": "Retainer of a visiting king", "event": "Arjuna, dressed as a brahmin, wins Draupadi at the bow contest. The kings brawl.", "lvl": 10, "gives": "Archery contests"}, {"n": 6, "t": "Khandavaprastha", "parva": "Adi Parva", "place": "The Yamuna", "role": "Settler and wall builder. Picket at the forest fire", "event": "The kingdom is divided. Indraprastha is built. Khandava forest is burned and the Nagas lose their home.", "lvl": 12, "gives": "Indraprastha, forest peoples"}, {"n": 7, "t": "The Hall of Maya", "parva": "Sabha Parva", "place": "Indraprastha, Girivraja", "role": "Hauling materials. Guard of the captive kings", "event": "Maya builds the great hall in fourteen months. Bhima kills Jarasandha of Magadha in a wrestling duel.", "lvl": 15, "gives": "Magadha, wrestling champion bouts"}, {"n": 8, "t": "The Four Quarters", "parva": "Sabha Parva", "place": "The whole map", "role": "Soldier in a tribute column", "event": "Arjuna marches north, Bhima east, Sahadeva south, Nakula west, and the kings pay tribute.", "lvl": 18, "gives": "Choose a road. The world map opens"}, {"n": 9, "t": "The Rajasuya", "parva": "Sabha Parva", "place": "Indraprastha", "role": "Gate steward", "event": "Kings bring tribute to the royal consecration. Krishna kills Shishupala of Chedi.", "lvl": 20, "gives": "Court standing"}, {"n": 10, "t": "The Dice", "parva": "Sabha Parva", "place": "Hastinapura", "role": "Doorkeeper of the hall", "event": "Shakuni plays for Duryodhana. Draupadi is dragged into the hall. The exile is set: twelve forest years and a thirteenth unrecognised.", "lvl": 22, "gives": "The great Dharma choice"}, {"n": 11, "t": "The Forest Years", "parva": "Vana Parva", "place": "Kamyaka and Dvaita", "role": "Loyal follower, or guard of the Kaurava cattle camp", "event": "Gandharvas capture Duryodhana on the cattle expedition. Jayadratha abducts Draupadi and is caught.", "lvl": 25, "gives": "Hunting, forest paths"}, {"n": 12, "t": "The Hidden Year", "parva": "Virata Parva", "place": "Viratanagara", "role": "Palace guard, then herdsman-soldier", "event": "The Pandavas serve King Virata in disguise. Bhima kills Kichaka. The Trigartas and the Kurus raid the cattle.", "lvl": 28, "gives": "Matsya, cattle wealth"}, {"n": 13, "t": "The Embassies", "parva": "Udyoga Parva", "place": "Upaplavya, Hastinapura, Kurukshetra", "role": "Escort of the messengers. Digging the camp ditches", "event": "Sanjaya and Krishna fail to make peace. Seven armies gather against eleven. The rules of fair war are agreed.", "lvl": 32, "gives": "War camp, your own patti"}, {"n": 14, "t": "The Ten Days of Bhishma", "parva": "Bhishma Parva", "place": "Kurukshetra", "role": "Line infantry and stretcher bearer", "event": "Days 1 to 10. Bhishma commands the Kauravas and falls to Arjuna on the tenth day.", "lvl": 36, "gives": "Battle formations"}, {"n": 15, "t": "The Wheel", "parva": "Drona Parva", "place": "Kurukshetra", "role": "Spearman. Torch bearer in the night battle", "event": "Days 11 to 15. Abhimanyu dies inside the wheel formation on day 13, Jayadratha on day 14, Drona on day 15.", "lvl": 40, "gives": "Night fighting"}, {"n": 16, "t": "Karna and Shalya", "parva": "Karna and Shalya Parvas", "place": "Kurukshetra", "role": "Arrow carrier. Searcher at the lake", "event": "Days 16 to 18. Karna falls on day 17. Shalya and Duryodhana fall on day 18.", "lvl": 44, "gives": "The end of the war"}, {"n": 17, "t": "The Night Raid", "parva": "Sauptika and Stri Parvas", "place": "The Pandava camp", "role": "Sentry who survives", "event": "Ashvatthama kills the sleeping camp. The women mourn on the field.", "lvl": 46, "gives": "The last Dharma choice"}, {"n": 18, "t": "The Horse and the Sea", "parva": "Ashvamedhika and Mausala Parvas", "place": "The whole map, Dwaraka", "role": "Escort of the horse. Caravan guard", "event": "Arjuna follows the sacrificial horse for a year. The Yadavas destroy themselves and the sea takes Dwaraka.", "lvl": 50, "gives": "Free roam and the ending"}];
+var RK = [{"name": "Padati", "en": "Foot soldier", "unit": "You alone", "lvl": 1}, {"name": "Patti", "en": "Leader of a patti", "unit": "1 chariot, 1 elephant, 3 horse, 5 foot", "lvl": 8}, {"name": "Senamukha", "en": "Leader of 3 pattis", "unit": "3 chariots, 3 elephants, 9 horse, 15 foot", "lvl": 15}, {"name": "Gulma", "en": "Leader of 9 pattis", "unit": "9 chariots, 9 elephants, 27 horse, 45 foot", "lvl": 22}, {"name": "Gana", "en": "Leader of 27 pattis", "unit": "27 chariots, 27 elephants, 81 horse, 135 foot", "lvl": 28}, {"name": "Vahini", "en": "Leader of 81 pattis", "unit": "81 chariots, 81 elephants, 243 horse, 405 foot", "lvl": 34}, {"name": "Pritana", "en": "Leader of 243 pattis", "unit": "243 chariots, 243 elephants, 729 horse, 1,215 foot", "lvl": 40}, {"name": "Chamu", "en": "Leader of 729 pattis", "unit": "729 chariots, 729 elephants, 2,187 horse, 3,645 foot", "lvl": 45}, {"name": "Anikini", "en": "Leader of 2,187 pattis", "unit": "2,187 chariots, 2,187 elephants, 6,561 horse, 10,935 foot", "lvl": 50}];
+var cur = D.filter(function (o) { return o.n === sel; })[0];
+var ri = 0; RK.forEach(function (r, i) { if (cur.lvl >= r.lvl) ri = i; });
+return { n: cur.n, t: cur.t, parva: cur.parva, place: cur.place, role: cur.role, event: cur.event, lvl: cur.lvl, gives: cur.gives, rankName: RK[ri].name, rankEn: RK[ri].en, rankUnit: RK[ri].unit,
+ranks: RK.map(function (r, i) { return { name: r.name, border: i === ri ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.3)', bg: i <= ri ? 'rgba(216, 168, 74, 0.16)' : 'transparent', col: i <= ri ? '#F2EEE6' : '#A9A59C' }; }),
+chs: D.map(function (o) { var on = o.n === sel; return { n: o.n, t: o.t, border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.35)', bg: on ? 'rgba(216, 168, 74, 0.14)' : 'rgba(242, 238, 230, 0.04)', pressed: on ? 'true' : 'false', pick: function () { self.setState({ sel: o.n }); } }; }) };
+}
+}
+</script>
+</body>
+</html>

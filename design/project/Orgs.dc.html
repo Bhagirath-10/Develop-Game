@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organisations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<div style="position: absolute; left: 32px; top: 22px; display: flex; align-items: baseline; gap: 18px">
+<h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 28px; line-height: 36px; letter-spacing: 5px">ORGANISATIONS</h1>
+<div style="font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">Kingdoms and groups you can serve · click one</div>
+</div>
+<div style="position: absolute; left: 32px; top: 84px; width: 400px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{orgs}}" as="o" hint-placeholder-count="10">
+<button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="height: 46px; box-sizing: border-box; padding: 0 14px; border-radius: 4px; border: {{ o.border }}; background: {{ o.bg }}; color: #F2EEE6; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left">
+<span style="font-size: 15px; font-weight: 600">{{ o.name }}</span>
+<span style="font-size: 12px; color: #C9C4BA">{{ o.seat }}</span>
+</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 468px; top: 84px; width: 780px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">Seat · {{ seat }}</div>
+<h2 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 34px; line-height: 40px; letter-spacing: 2px">{{ name }}</h2>
+</div>
+<div style="text-align: right">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Your standing</div>
+<div style="margin-top: 8px; display: flex; gap: 5px; justify-content: flex-end">
+<sc-for list="{{pips}}" as="p" hint-placeholder-count="5"><span style="width: 30px; height: 8px; background: {{ p.c }}; border: 1px solid rgba(242, 238, 230, 0.5); box-sizing: border-box"></span></sc-for>
+</div>
+<div style="margin-top: 6px; font-size: 13px; color: #E4DFD5">{{ repText }}</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #E4DFD5">{{ about }}</p>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Leaders</div>
+<div style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ lead }}</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Work they give you</div>
+<ul style="margin: 6px 0 0; padding-left: 20px; font-size: 15px; line-height: 24px"><li>{{ d1 }}</li><li>{{ d2 }}</li><li>{{ d3 }}</li></ul>
+</div>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">What you gain</div>
+<div style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ gain }}</div>
+</div>
+
+<div style="font-size: 13px; line-height: 19px; color: #C9C4BA"><span style="font-weight: 600; color: #E6BE6A">Source: </span>{{ src }}</div>
+</div>
+<div style="position: absolute; left: 32px; right: 32px; bottom: 18px; border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Offices of the court · the king's "jewel-holders" (ratnins), from the Shatapatha Brahmana · each one gives jobs</div>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Senani</b> army commander</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Purohita</b> royal priest</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Suta</b> charioteer-herald</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Gramani</b> village headman</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Kshattri</b> chamberlain (Vidura)</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Samgrahitri</b> treasurer</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Bhagadugha</b> collector of the king's share</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Akshavapa</b> keeper of the dice</span><span style="padding: 5px 9px; border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; font-size: 12px; line-height: 16px"><b style="color: #E6BE6A; font-weight: 600">Palagala</b> courier</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var st = this.state || {};
+var self = this;
+var sel = st.sel || 'kuru';
+var D = [{"id": "kuru", "name": "Kuru court", "seat": "Hastinapura", "lead": "King Dhritarashtra, Bhishma, Duryodhana", "about": "The oldest and strongest kingdom of the plain. Historians call the Kuru realm the first state in India.", "d1": "Stand guard at the assembly hall", "d2": "Carry spoken messages for Vidura, the chamberlain", "d3": "Ride with the cattle expedition", "gain": "Army rank, pay in nishka, entry to the palace", "rep": 3, "src": "Epic. Historians (Witzel) on the Kuru state."}, {"id": "pandava", "name": "House of Pandu", "seat": "Indraprastha", "lead": "Yudhishthira, Bhima, Arjuna, Nakula, Sahadeva", "about": "Five brothers given the wild half of the kingdom. They build Indraprastha and lose it at dice.", "d1": "Help raise the walls of Indraprastha", "d2": "March with one brother to the four quarters", "d3": "Follow them into exile", "gain": "Dharma standing, bow training", "rep": 2, "src": "Epic."}, {"id": "panchala", "name": "Panchala", "seat": "Kampilya", "lead": "Drupada, Dhrishtadyumna, Draupadi", "about": "Old rival of the Kurus, cut in two by Drona's raid. Dhrishtadyumna leads the Pandava army on all eighteen days.", "d1": "Keep order at the svayamvara", "d2": "Scout the Ganga crossings", "d3": "Serve in the Panchala line", "gain": "Chariot access, allies in the war", "rep": 1, "src": "Epic."}, {"id": "vrishni", "name": "Vrishni league", "seat": "Dwaraka", "lead": "Krishna (chief of the league), Ugrasena (holds the title of king), Balarama, Satyaki", "about": "A league of Yadava clans ruled by council, not by one king. Krishna drives the chariot of Arjuna unarmed while his own army fights for Duryodhana.", "d1": "Escort envoys to Dwaraka", "d2": "Guard the sea gate", "d3": "Carry Krishna's peace message", "gain": "Safe roads in the west, good counsel", "rep": 1, "src": "Epic (Shanti Parva 81). Panini lists the Vrishnis as a league."}, {"id": "magadha", "name": "Magadha", "seat": "Girivraja", "lead": "Jarasandha, then his son Sahadeva", "about": "Strongest kingdom of the east. Jarasandha keeps defeated kings captive in his hill fort until Bhima kills him in a wrestling duel.", "d1": "Enter the wrestling pit", "d2": "Free the captive kings", "d3": "Slip a message past the five hills", "gain": "Wrestling skill, eastern trade", "rep": 0, "src": "Epic (Sabha Parva)."}, {"id": "gandhara", "name": "Gandhara", "seat": "Takshashila", "lead": "Shakuni, Gandhari", "about": "Hill kingdom of the north-west, known for horses. Shakuni plays the dice for Duryodhana.", "d1": "Bring horses down the north road", "d2": "Watch the dice hall", "d3": "Spy on a rival court", "gain": "The best horses. Dice skill, at a cost in Dharma", "rep": 1, "src": "Epic."}, {"id": "matsya", "name": "Matsya", "seat": "Viratanagara", "lead": "King Virata, Prince Uttara, the general Kichaka", "about": "Cattle-rich kingdom where the Pandavas hide for a year as servants.", "d1": "Keep the night watch in the palace", "d2": "Ride out to recover the raided herds", "d3": "Train horses in the royal stables", "gain": "Cattle wealth, a quiet base during the exile", "rep": 0, "src": "Epic (Virata Parva)."}, {"id": "trigarta", "name": "Trigarta", "seat": "Prasthala", "lead": "Susharma", "about": "Hill raiders and old enemies of Matsya. Their sworn band, the Samshaptakas, vow to kill Arjuna or die.", "d1": "Join a cattle raid", "d2": "Take the oath of the sworn band", "d3": "Hold a mountain pass", "gain": "Fast wealth and fear, at a cost in Dharma", "rep": 0, "src": "Epic."}, {"id": "forest", "name": "Forest peoples", "seat": "The forests", "lead": "Ekalavya of the Nishadas, Takshaka of the Nagas, Hidimbi and Ghatotkacha", "about": "Peoples outside the kingdoms. Their homes burn when Khandava forest is cleared. Ghatotkacha later fights for the Pandavas.", "d1": "Hunt with the Nishadas", "d2": "Warn a Naga village before the fire", "d3": "Guide travellers through the forest", "gain": "Tracking, hidden paths, night fighting", "rep": 1, "src": "Epic. Reading them as real forest tribes is an interpretation."}, {"id": "city", "name": "School, sutas and crafts", "seat": "Inside every city", "lead": "Drona and Kripa (school), Sanjaya and Adhiratha (sutas)", "about": "The groups inside the walls: the school of arms, the charioteer-bards who drive, sing and carry news, and the craft groups of chariot-makers, smiths, potters and weavers.", "d1": "Set targets at the school", "d2": "Drive for a suta", "d3": "Work a forge", "gain": "Weapon skills, the right to drive, better gear", "rep": 2, "src": "Epic and Vedic texts. Organised guilds are firmly attested only from about the 6th century BCE."}];
+var cur = D.filter(function (o) { return o.id === sel; })[0];
+var words = ['Unknown to them', 'Known', 'Trusted', 'Honoured', 'Sworn ally', 'Sworn ally'];
+return { name: cur.name, seat: cur.seat, lead: cur.lead, about: cur.about, d1: cur.d1, d2: cur.d2, d3: cur.d3, gain: cur.gain, src: cur.src, repText: words[cur.rep],
+pips: [0, 1, 2, 3, 4].map(function (i) { return { c: i < cur.rep ? '#D8A84A' : 'rgba(242, 238, 230, 0.08)' }; }),
+orgs: D.map(function (o) { var on = o.id === sel; return { name: o.name, seat: o.seat, border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.35)', bg: on ? 'rgba(216, 168, 74, 0.14)' : 'rgba(242, 238, 230, 0.04)', pressed: on ? 'true' : 'false', pick: function () { self.setState({ sel: o.id }); } }; }) };
+}
+}
+</script>
+</body>
+</html>

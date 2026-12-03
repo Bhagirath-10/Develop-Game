@@ -1,0 +1,567 @@
+import bpy, bmesh, math, numpy as np, mathutils
+V = mathutils.Vector
+
+# ---------- materials ----------
+def _pr(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
+
+def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, border=None, fold=0.35):
+    m, nt, p = _pr(name)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    uvw = 'UV' if border else 'Object'
+    # weave: two crossing wave textures
+    w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.bands_direction = 'X'; w1.inputs['Scale'].default_value = weave
+    w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.bands_direction = 'Y' if border else 'Z'; w2.inputs['Scale'].default_value = weave
+    for w in (w1, w2):
+        w.inputs['Distortion'].default_value = 1.5; w.inputs['Detail'].default_value = 1.0
+        nt.links.new(tc.outputs[uvw], w.inputs['Vector'])
+    mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
+    nt.links.new(w1.outputs['Color'], mx.inputs[1]); nt.links.new(w2.outputs['Color'], mx.inputs[2])
+    # large soft noise = dirt / dye variation and fold shading
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    base = nt.nodes.new('ShaderNodeMixRGB'); base.blend_type = 'MULTIPLY'; base.inputs[0].default_value = fold
+    base.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], base.inputs[2])
+    col_out = base.outputs[0]
+    if border:
+        sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['UV'], sep.inputs[0])
+        ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+        e = ramp.color_ramp.elements
+        e[0].position = 0.0; e[0].color = (*border[0], 1)
+        e[1].position = 0.035; e[1].color = (*border[1], 1)
+        a = e.new(0.085); a.color = (*border[0], 1)
+        b = e.new(0.10); b.color = (1, 1, 1, 1)
+        nt.links.new(sep.outputs['Y'], ramp.inputs[0])
+        mb = nt.nodes.new('ShaderNodeMixRGB'); mb.blend_type = 'MULTIPLY'; mb.inputs[0].default_value = 1
+        # white in ramp keeps base colour, coloured bands replace it
+        gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.10
+        nt.links.new(sep.outputs['Y'], gt.inputs[0])
+        sel = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(gt.outputs[0], sel.inputs[0])
+        nt.links.new(ramp.outputs[0], sel.inputs[1]); nt.links.new(base.outputs[0], sel.inputs[2])
+        col_out = sel.outputs[0]
+    nt.links.new(col_out, p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = rough
+    try:
+        p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
+    except Exception: pass
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.0006
+    nt.links.new(mx.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    return m
+
+def mat_gold(name='Gold', color=(0.83, 0.56, 0.18), rough=0.32):
+    m, nt, p = _pr(name)
+    p.inputs['Base Color'].default_value = (*color, 1); p.inputs['Metallic'].default_value = 1.0
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 180; nz.inputs['Detail'].default_value = 4
+    rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs[3].default_value = rough - 0.1; rr.inputs[4].default_value = rough + 0.2
+    nt.links.new(nz.outputs['Fac'], rr.inputs[0]); nt.links.new(rr.outputs[0], p.inputs['Roughness'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.2; bp.inputs['Distance'].default_value = 0.001
+    nt.links.new(nz.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    return m
+
+def mat_leather(name='Leather', color=(0.11, 0.055, 0.028), rough=0.55):
+    m, nt, p = _pr(name)
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 60; nz.inputs['Detail'].default_value = 8
+    vo = nt.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 500
+    mixc = nt.nodes.new('ShaderNodeMixRGB'); mixc.blend_type = 'MULTIPLY'; mixc.inputs[0].default_value = 0.6
+    mixc.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], mixc.inputs[2])
+    nt.links.new(mixc.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = rough
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; bp.inputs['Distance'].default_value = 0.0008
+    nt.links.new(vo.outputs['Distance'], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    return m
+
+def mat_wood(name='Wood', color=(0.16, 0.075, 0.03)):
+    m, nt, p = _pr(name)
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 25; nz.inputs['Detail'].default_value = 8
+    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 14); tc = nt.nodes.new('ShaderNodeTexCoord')
+    nt.links.new(tc.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], nz.inputs['Vector'])
+    mixc = nt.nodes.new('ShaderNodeMixRGB'); mixc.blend_type = 'MULTIPLY'; mixc.inputs[0].default_value = 0.7
+    mixc.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], mixc.inputs[2])
+    nt.links.new(mixc.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = 0.4
+    return m
+
+# ---------- helpers ----------
+def rest_co(body): return np.array([v.co[:] for v in body.data.vertices])
+
+def group_sum(body, keys):
+    names = [g.name for g in body.vertex_groups]
+    hit = [any(k in n for k in keys) and n.startswith('DEF-') for n in names]
+    w = np.zeros(len(body.data.vertices))
+    for v in body.data.vertices:
+        for g in v.groups:
+            if hit[g.group]: w[v.index] += g.weight
+    return w
+
+def bone_axis(rig, a, b):
+    h = np.array(rig.data.bones[a].head_local[:]); t = np.array(rig.data.bones[b].tail_local[:])
+    return h, t
+
+def band_bone(co, h, t, t0, t1, rmax):
+    ax = t - h; L = np.linalg.norm(ax); ax = ax / L
+    d = co - h; s = d @ ax / L
+    r = np.linalg.norm(d - np.outer(d @ ax, ax), axis=1)
+    return (s > t0) & (s < t1) & (r < rmax)
+
+def shell(body, name, keep, offset, thick, mat, disp=0.0, disp_scale=0.06, sub=True):
+    ob = body.copy(); ob.data = body.data.copy(); ob.name = name
+    for c in body.users_collection: c.objects.link(ob)
+    for m in list(ob.modifiers):
+        if m.type == 'PARTICLE_SYSTEM': ob.modifiers.remove(m)
+        elif m.type == 'SUBSURF' and not sub: ob.modifiers.remove(m)
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep[v.index]], context='VERTS')
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * offset
+    bm.to_mesh(ob.data); bm.free()
+    ob.data.materials.clear(); ob.data.materials.append(mat)
+    for p in ob.data.polygons: p.material_index = 0
+    s = ob.modifiers.new('sol', 'SOLIDIFY'); s.thickness = thick; s.offset = 1.0
+    if disp:
+        tex = bpy.data.textures.new(name + '_t', 'CLOUDS'); tex.noise_scale = disp_scale; tex.noise_depth = 2
+        d = ob.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = disp; d.mid_level = 0.25; d.texture_coords = 'LOCAL'
+    print('shell', name, 'verts', len(ob.data.vertices))
+    return ob
+
+def posed_co(body):
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg); me = ev.to_mesh()
+    co = np.array([(body.matrix_world @ v.co)[:] for v in me.vertices]); ev.to_mesh_clear()
+    return co
+
+def bone_world(rig, name):
+    pb = rig.pose.bones[name]; M = rig.matrix_world @ pb.matrix
+    return M, rig.matrix_world @ pb.head, rig.matrix_world @ pb.tail
+
+def _hull(P):
+    P = sorted(set(map(tuple, np.round(P, 5))))
+    if len(P) < 3: return np.array(P)
+    def cr(o, a, b): return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+    lo = []
+    for p in P:
+        while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0: lo.pop()
+        lo.append(p)
+    up = []
+    for p in reversed(P):
+        while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0: up.pop()
+        up.append(p)
+    return np.array(lo[:-1] + up[:-1])
+
+def _polar(H, c, K):
+    th = np.linspace(0, 2 * np.pi, K, endpoint=False); R = np.zeros(K)
+    A = H - c; B = np.roll(H, -1, axis=0) - c
+    for k, t in enumerate(th):
+        d = np.array([math.cos(t), math.sin(t)])
+        # ray c + s d hits segment A + u (B - A)
+        E = B - A
+        den = d[0] * E[:, 1] - d[1] * E[:, 0]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            s = (A[:, 0] * E[:, 1] - A[:, 1] * E[:, 0]) / den
+            u = (A[:, 0] * d[1] - A[:, 1] * d[0]) / den
+        ok = (np.abs(den) > 1e-9) & (s > 0) & (u >= -1e-6) & (u <= 1 + 1e-6)
+        R[k] = s[ok].max() if ok.any() else 0.0
+    return th, R
+
+def dhoti(body, rig, mat, z_top=None, z_hem=0.36, K=128, levels=48, margin=(0.012, 0.03), seed=3, name='dhoti'):
+    """Wrapped lower garment built around the posed legs (static for this pose)."""
+    co = posed_co(body)
+    arms = group_sum(body, ('arm', 'hand', 'f_', 'thumb', 'palm', 'shoulder'))
+    co = co[arms < 0.3]
+    _, ph, pt = bone_world(rig, 'DEF-spine.001')
+    if z_top is None: z_top = ph.z + 0.02
+    c = np.array([ph.x, ph.y])
+    zs = np.linspace(z_top, z_hem, levels); rng = np.random.default_rng(seed)
+    Rs = []; prev = None
+    for i, z in enumerate(zs):
+        f = i / (levels - 1)
+        P = co[(np.abs(co[:, 2] - z) < 0.02)][:, :2]
+        if len(P) >= 3:
+            H = _hull(P); th, R = _polar(H, c, K)
+        else: R = np.zeros(K)
+        R = R + margin[0] + (margin[1] - margin[0]) * f
+        if prev is not None: R = np.maximum(R, prev - 0.0035)
+        prev = R.copy(); Rs.append(R)
+    Rs = np.array(Rs)
+    # smooth around and down
+    for _ in range(3): Rs = (np.roll(Rs, 1, 1) + 2 * Rs + np.roll(Rs, -1, 1)) / 4
+    th = np.linspace(0, 2 * np.pi, K, endpoint=False)
+    front = -np.pi / 2                                   # -Y
+    verts = []; uvs = []
+    ph1, ph2 = rng.uniform(0, 6.28, 2)
+    for i, z in enumerate(zs):
+        f = i / (levels - 1)
+        dfront = np.angle(np.exp(1j * (th - front)))
+        fan = np.exp(-(dfront / 0.38) ** 2)             # pleat bundle at the front
+        pleat = (0.004 + 0.012 * f) * np.sin(th * 17 + ph1 + 1.5 * np.sin(z * 9)) * (0.4 + 0.6 * f)
+        pleat += fan * (0.006 + 0.022 * f) * np.sin(dfront * 46)
+        pleat += 0.006 * f * np.sin(th * 5 + ph2 + z * 4)
+        R = Rs[i] + pleat + fan * (0.006 + 0.02 * f)
+        for k in range(K):
+            verts.append((c[0] + R[k] * math.cos(th[k]), c[1] + R[k] * math.sin(th[k]), z))
+            uvs.append((k / K * 6.0, 1 - f))
+    faces = []
+    for i in range(levels - 1):
+        for k in range(K):
+            a = i * K + k; b = i * K + (k + 1) % K
+            faces.append((a, b, b + K, a + K))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        for li, vi in zip(p.loop_indices, p.vertices):
+            u, v = uvs[vi]
+            if vi % K == 0 and any(x % K == K - 1 for x in p.vertices): u = 6.0
+            uv.data[li].uv = (u, v)
+        p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    ob.modifiers.new('sub', 'SUBSURF').render_levels = 2
+    s = ob.modifiers.new('sol', 'SOLIDIFY'); s.thickness = 0.0025
+    tex = bpy.data.textures.new(name + '_t', 'CLOUDS'); tex.noise_scale = 0.09; tex.noise_depth = 3
+    d = ob.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = 0.012; d.mid_level = 0.3
+    return ob
+
+def cyl(p0, p1, r, mat, name='cyl', verts=16):
+    p0 = V(p0); p1 = V(p1); d = p1 - p0
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=d.length, location=(p0 + p1) / 2)
+    ob = bpy.context.object; ob.name = name
+    ob.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); ob.data.materials.append(mat)
+    bpy.ops.object.shade_smooth()
+    return ob
+
+def bow(center, up, fwd, mat, length=1.35, depth=0.22, name='bow'):
+    """Recurve-ish bow as a bevelled curve; `up` along the bow, `fwd` = direction of the belly."""
+    up = V(up).normalized(); fwd = V(fwd).normalized(); c = V(center)
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.013; cu.bevel_resolution = 4
+    sp = cu.splines.new('NURBS'); n = 9; sp.points.add(n - 1)
+    for i in range(n):
+        t = i / (n - 1) * 2 - 1
+        off = depth * (1 - t * t) - 0.05 * max(0, abs(t) - 0.8) / 0.2
+        p = c + up * (t * length / 2) + fwd * off
+        sp.points[i].co = (*p, 1); sp.points[i].radius = 1.0 - 0.55 * abs(t)
+    sp.use_endpoint_u = True; sp.order_u = 4
+    ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(mat)
+    a = c + up * (length / 2) + fwd * (-0.05); b = c - up * (length / 2) + fwd * (-0.05)
+    st = cyl(a, b, 0.0015, mat, name + '_string', 6)
+    return ob, st
+
+def quiver(top, bottom, leather, wood, feather, n=7, seed=2, name='quiver'):
+    top = V(top); bottom = V(bottom); ax = (top - bottom).normalized()
+    q = cyl(bottom, top, 0.036, leather, name, 20)
+    rim = cyl(top - ax * 0.02, top + ax * 0.004, 0.039, leather, name + '_rim', 20)
+    rng = np.random.default_rng(seed); out = [q, rim]
+    side = ax.orthogonal().normalized(); side2 = ax.cross(side)
+    for i in range(n):
+        a = rng.uniform(0, 6.28); r = rng.uniform(0, 0.022)
+        o = side * (r * math.cos(a)) + side2 * (r * math.sin(a))
+        tilt = (side * rng.uniform(-.04, .04) + side2 * rng.uniform(-.04, .04))
+        p0 = top + o - ax * 0.1; p1 = top + o + (ax + tilt).normalized() * rng.uniform(0.16, 0.24)
+        out.append(cyl(p0, p1, 0.0038, wood, name + '_arrow', 6))
+        out.append(cyl(p1 - (p1 - p0).normalized() * 0.09, p1 - (p1 - p0).normalized() * 0.01, 0.011, feather, name + '_fl', 5))
+    return out
+
+
+def _loft(rings, uvs_v, name, mat, closed=True, thick=0.004, sub=2, disp=0.0, disp_scale=0.04, ulen=3.0):
+    K = len(rings[0]); verts = [tuple(p) for r in rings for p in r]; faces = []
+    for i in range(len(rings) - 1):
+        for k in range(K if closed else K - 1):
+            a = i * K + k; b = i * K + (k + 1) % K
+            faces.append((a, b, b + K, a + K))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        wrap = closed and any(v % K == 0 for v in p.vertices) and any(v % K == K - 1 for v in p.vertices)
+        for li, vi in zip(p.loop_indices, p.vertices):
+            k = vi % K; u = (K if (wrap and k == 0) else k) / K * ulen
+            uv.data[li].uv = (u, uvs_v[vi // K])
+        p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat)
+    if sub: 
+        m = ob.modifiers.new('sub', 'SUBSURF'); m.render_levels = sub; m.levels = 1
+    if thick:
+        so = ob.modifiers.new('sol', 'SOLIDIFY'); so.thickness = thick; so.offset = 1.0
+    if disp:
+        tex = bpy.data.textures.new(name + '_t', 'CLOUDS'); tex.noise_scale = disp_scale; tex.noise_depth = 2
+        d = ob.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = disp; d.mid_level = 0.3
+    return ob
+
+def wrap_band(co, origin, n, e1, offsets, margins, mat, name, K=96, slab=0.012, thick=0.004, sub=2,
+              jitter=0.0, wave=None, disp=0.0, disp_scale=0.04, seed=1, min_pts=6):
+    """Taut band wrapped round a body part: convex hull of cross-sections on parallel planes."""
+    origin = np.array(origin, float); n = np.array(n, float); n /= np.linalg.norm(n)
+    e1 = np.array(e1, float); e1 -= n * (e1 @ n); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    rel = co - origin; dn = rel @ n
+    allP = rel[(dn > min(offsets) - slab) & (dn < max(offsets) + slab)]
+    if len(allP) < min_pts: print('wrap_band', name, 'no points'); return None
+    A2 = np.c_[allP @ e1, allP @ e2]; c2 = _hull(A2).mean(0)
+    rng = np.random.default_rng(seed); rings = []; th = np.linspace(0, 2 * np.pi, K, endpoint=False)
+    if np.isscalar(margins): margins = [margins] * len(offsets)
+    prevR = None
+    for off, mg in zip(offsets, margins):
+        sel = np.abs(dn - off) < slab; P = rel[sel]
+        if len(P) < min_pts:
+            R = prevR.copy() if prevR is not None else np.full(K, 0.05)
+        else:
+            _, R = _polar(_hull(np.c_[P @ e1, P @ e2]), c2, K)
+        prevR = R.copy()
+        R = R + mg + (rng.uniform(-jitter, jitter) if jitter else 0)
+        if wave: R = R + wave[0] * np.sin(th * wave[1] + rng.uniform(0, 6.28))
+        rings.append([origin + off * n + (c2[0] + R[k] * math.cos(th[k])) * e1 + (c2[1] + R[k] * math.sin(th[k])) * e2 for k in range(K)])
+    vs = [i / max(1, len(offsets) - 1) for i in range(len(offsets))]
+    return _loft(rings, vs, name, mat, True, thick, sub, disp, disp_scale)
+
+def P3(v): return np.array(v[:], float)
+
+def dress_hero(body, rig):
+    co = posed_co(body)
+    arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
+    gold = mat_gold(); leather = mat_leather()
+    red = mat_cloth('SashRed', (0.22, 0.012, 0.012), weave=700, fold=0.5)
+    saff = mat_cloth('Uttariya', (0.40, 0.11, 0.012), weave=700, fold=0.5)
+    cream = mat_cloth('DhotiCream', (0.55, 0.47, 0.34), border=((0.16, 0.012, 0.012), (0.55, 0.30, 0.04)), weave=1400, fold=0.3)
+    obs = []
+    torso = co[arm < 0.35]
+    _, s1h, s1t = bone_world(rig, 'DEF-spine.001'); up = P3(s1t - s1h); up /= np.linalg.norm(up)
+    waist = P3(s1h) + up * 0.0
+    obs.append(wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.055, 0.055, 7), [0.008, 0.016, 0.019, 0.015, 0.019, 0.016, 0.008],
+                         red, 'waist_sash', jitter=0.003, wave=(0.0015, 9), disp=0.006, disp_scale=0.02, thick=0.003))
+    obs.append(wrap_band(torso, waist + up * 0.004, up, (1, 0, 0), [-0.017, -0.006, 0.006, 0.017], 0.024, leather, 'belt', thick=0.004, sub=1))
+    # belt buckle
+    _, sh_h, sh_t = bone_world(rig, 'DEF-shoulder.L'); _, th_h, _ = bone_world(rig, 'DEF-thigh.R')
+    a = (P3(sh_h) + P3(sh_t)) / 2 + np.array([0, 0, 0.03]); b = P3(th_h) + np.array([-0.05, 0, 0.11])
+    d = b - a; d[1] = 0; d /= np.linalg.norm(d); nrm = np.array([d[2], 0, -d[0]])
+    _, nk_h, _ = bone_world(rig, 'DEF-spine.004')
+    tors2 = torso[torso[:, 2] < nk_h.z + 0.035]
+    obs.append(wrap_band(tors2, (a + b) / 2, nrm, d, np.linspace(-0.05, 0.05, 6), [0.004, 0.009, 0.011, 0.009, 0.011, 0.004],
+                         saff, 'uttariya', jitter=0.002, wave=(0.001, 7), disp=0.005, disp_scale=0.025, thick=0.003, slab=0.014))
+    for s in ('L', 'R'):
+        own = group_sum(body, (f'upper_arm.{s}',)); ua = co[own > 0.5]
+        _, h, _ = bone_world(rig, f'DEF-upper_arm.{s}'); _, _, t = bone_world(rig, f'DEF-upper_arm.{s}.001')
+        h = P3(h); t = P3(t); ax = t - h
+        obs.append(wrap_band(ua, h + ax * 0.50, ax, (0, 1, 0), [-0.020, -0.012, 0.0, 0.012, 0.020], [0.002, 0.006, 0.0085, 0.006, 0.002], gold, f'armlet_{s}', K=48, thick=0.003, slab=0.016))
+        own = group_sum(body, (f'forearm.{s}',)); fa = co[own > 0.5]
+        _, h, _ = bone_world(rig, f'DEF-forearm.{s}'); _, _, t = bone_world(rig, f'DEF-forearm.{s}.001')
+        h = P3(h); t = P3(t); ax = t - h; Lf = np.linalg.norm(ax)
+        obs.append(wrap_band(fa, h + ax * 0.70, ax, (0, 1, 0), np.linspace(-0.22, 0.22, 7) * Lf, 0.004, leather, f'bracer_{s}', K=48, thick=0.003, slab=0.018))
+        for tt in (0.47, 0.93):
+            obs.append(wrap_band(fa, h + ax * tt, ax, (0, 1, 0), [-0.007, 0.0, 0.007], [0.006, 0.009, 0.006], gold, f'bracer_rim_{s}', K=48, thick=0.002, slab=0.018))
+    # neck torque
+    neck = co[group_sum(body, ('spine.004', 'spine.005')) > 0.45]
+    _, nh, nt_ = bone_world(rig, 'DEF-spine.004'); nax = P3(nt_ - nh); nax /= np.linalg.norm(nax)
+    obs.append(wrap_band(neck, P3(nh) + nax * 0.022, nax + np.array([0, -0.35, 0]), (1, 0, 0), [-0.006, 0.0, 0.006], [0.004, 0.009, 0.004], gold, 'torque', K=64, thick=0.003, slab=0.014))
+    obs.append(sim_dhoti(body, rig, cream, z_top=float(waist[2]) + 0.01))
+    return [o for o in obs if o]
+
+def back_gear(rig):
+    """Quiver and bow on the back, placed from the posed chest bone."""
+    M, h, t = bone_world(rig, 'DEF-spine.003')
+    up = (t - h).normalized()
+    back = V((0, 1, 0)); back = (back - up * back.dot(up)).normalized()
+    right = V((-1, 0, 0)); right = (right - up * right.dot(up)).normalized()   # character faces -Y; its right is -X
+    leather = mat_leather('QuiverLeather', (0.07, 0.03, 0.014)); wood = mat_wood()
+    feather = mat_cloth('Feather', (0.6, 0.57, 0.5), weave=300)
+    mid = h + up * 0.10 + back * 0.125 + right * 0.02
+    ax = (up * 0.90 + right * 0.42).normalized()
+    q = quiver(mid + ax * 0.26, mid - ax * 0.26, leather, wood, feather)
+    bc = h + up * 0.06 + back * 0.115 - right * 0.03
+    bax = (up * 0.9 - right * 0.40).normalized()
+    b = bow(bc, bax, back, wood, length=1.25, depth=0.16)
+    return q, b
+
+def head_mask(body):
+    return group_sum(body, ('spine.006', 'lip', 'nose', 'chin', 'jaw', 'cheek', 'temple', 'ear', 'brow', 'forehead', 'lid')) > 0.5
+
+def turban(body, rig, mat, mat2=None, seed=4):
+    co = posed_co(body); hd = co[head_mask(body)]
+    _, h, t = bone_world(rig, 'DEF-spine.006'); h = P3(h); t = P3(t); ax = t - h; Lh = np.linalg.norm(ax); ax /= Lh
+    side = np.array([1.0, 0, 0]); side -= ax * (side @ ax); side /= np.linalg.norm(side)
+    obs = []
+    def tilt(a_side, a_front=0.0):
+        fr = np.cross(side, ax)
+        n = ax + side * math.tan(math.radians(a_side)) + fr * math.tan(math.radians(a_front)); return n / np.linalg.norm(n)
+    specs = [  # t along head bone, tilt side, tilt front (negative = front higher), half width, bulge
+        (0.80, 0, -9, 0.032, 0.022), (0.87, 20, -6, 0.034, 0.036), (0.87, -20, -6, 0.034, 0.040),
+        (0.92, 9, 5, 0.030, 0.042), (0.93, -7, -12, 0.028, 0.042)]
+    for i, (tt, a, f, hw, bl) in enumerate(specs):
+        offs = np.linspace(-hw, hw, 6)
+        mg = [bl * (0.35 + 0.65 * math.sin(math.pi * (j + 0.5) / 6)) for j in range(6)]
+        obs.append(wrap_band(hd, h + ax * (tt * Lh), tilt(a, f), side, offs, mg, mat2 if (mat2 and i == 2) else mat, f'turban_{i}', K=72,
+                             slab=0.012, thick=0.0, sub=2, jitter=0.004, wave=(0.0012, 5), disp=0.004, disp_scale=0.015, seed=seed + i))
+    # crown cap closing the top
+    rings = []; K = 72; th = np.linspace(0, 2 * np.pi, K, endpoint=False); fr = np.cross(ax, side)
+    c = h + ax * (0.97 * Lh) - fr * 0.012
+    for r, up in ((0.100, 0.0), (0.097, 0.026), (0.076, 0.048), (0.040, 0.060), (0.0, 0.063)):
+        rings.append([c + ax * up + (side * math.cos(a) * r * 0.90 + fr * math.sin(a) * r * 1.10) for a in th])
+    obs.append(_loft(rings, [0, .25, .5, .75, 1], 'turban_cap', mat, True, 0.0, 2, 0.010, 0.03))
+    return [o for o in obs if o]
+
+def shawl(body, rig, mat, z_lo_frac=0.55, seed=5, name='shawl'):
+    """Cloth round both shoulders: hull of neck -> shoulders+upper arms -> elbows."""
+    co = posed_co(body)
+    lower = group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm'))
+    head = head_mask(body)
+    P = co[(lower < 0.3) & (~head)]
+    _, nh, nt_ = bone_world(rig, 'DEF-spine.004'); _, s3h, _ = bone_world(rig, 'DEF-spine.003'); _, s2h, _ = bone_world(rig, 'DEF-spine.002')
+    z_top = nh.z - 0.004; z_bot = s2h.z - 0.02
+    zs = np.linspace(z_top, z_bot, 26); K = 120; th = np.linspace(0, 2 * np.pi, K, endpoint=False)
+    c = np.array([nh.x, nh.y + 0.0]); rng = np.random.default_rng(seed); rings = []; prev = None
+    ph = rng.uniform(0, 6.28, 3)
+    for i, z in enumerate(zs):
+        f = i / (len(zs) - 1)
+        S = P[np.abs(P[:, 2] - z) < 0.018][:, :2]
+        if len(S) >= 3: _, R = _polar(_hull(S), c, K)
+        else: R = prev.copy()
+        R = R + 0.010 + 0.022 * f
+        if prev is not None: R = np.maximum(R, prev - 0.004)
+        prev = R.copy()
+        Rw = R + (0.002 + 0.010 * f) * np.sin(th * 13 + ph[0] + 2 * math.sin(z * 11)) + 0.006 * f * np.sin(th * 5 + ph[1])
+        rings.append([np.array([c[0] + Rw[k] * math.cos(th[k]), c[1] + Rw[k] * math.sin(th[k]), z]) for k in range(K)])
+    R0 = np.array(rings)
+    for _ in range(2): R0 = (np.roll(R0, 1, 1) + 2 * R0 + np.roll(R0, -1, 1)) / 4
+    return _loft(list(R0), [1 - i / (len(zs) - 1) for i in range(len(zs))], name, mat, True, 0.003, 2, 0.008, 0.05, ulen=5.0)
+
+def torso_sash(body, rig, mat, name='uttariya', width=0.05, side='L'):
+    co = posed_co(body)
+    arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
+    torso = co[arm < 0.35]
+    o = 'R' if side == 'L' else 'L'; sx = 1 if side == 'L' else -1
+    _, sh_h, sh_t = bone_world(rig, f'DEF-shoulder.{side}'); _, th_h, _ = bone_world(rig, f'DEF-thigh.{o}')
+    a = (P3(sh_h) + P3(sh_t)) / 2 + np.array([0, 0, 0.03]); b = P3(th_h) + np.array([-0.05 * sx, 0, 0.11])
+    d = b - a; d[1] = 0; d /= np.linalg.norm(d); nrm = np.array([d[2], 0, -d[0]])
+    _, nk_h, _ = bone_world(rig, 'DEF-spine.004')
+    tors2 = torso[torso[:, 2] < nk_h.z + 0.035]
+    n = 6; offs = np.linspace(-width, width, n)
+    mg = [0.004 + 0.007 * math.sin(math.pi * (j + 0.5) / n) for j in range(n)]
+    return wrap_band(tors2, (a + b) / 2, nrm, d, offs, mg, mat, name, jitter=0.002, wave=(0.001, 7), disp=0.005, disp_scale=0.025, thick=0.003, slab=0.014)
+
+def dress_minister(body, rig):
+    white = mat_cloth('ShawlWhite', (0.50, 0.45, 0.36), weave=1300, fold=0.4)
+    saff = mat_cloth('TurbanSaffron', (0.46, 0.13, 0.015), weave=2600, fold=0.6, bump=0.5)
+    obs = [torso_sash(body, rig, white, width=0.085)]
+    base = turban(body, rig, saff)
+    for o in base:
+        if o.name != 'turban_0': bpy.data.objects.remove(o)
+    obs.append(rope_turban(body, rig, saff, turns=9.0, r_rope=0.019))
+    return obs
+
+def spear(rig, hand='R', length=2.3, name='spear'):
+    _, h, t = bone_world(rig, f'DEF-hand.{hand}')
+    p = (h + t) / 2; p = V((p.x, p.y - 0.03, 0))
+    wood = mat_wood('SpearWood', (0.10, 0.05, 0.02)); steel = mat_gold('SpearSteel', (0.55, 0.55, 0.56), 0.25)
+    a = cyl(p, p + V((0, 0, length)), 0.016, wood, name, 10)
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=0.035, depth=0.28, location=p + V((0, 0, length + 0.14)))
+    tip = bpy.context.object; tip.scale = (1, 0.35, 1); tip.data.materials.append(steel); bpy.ops.object.shade_smooth()
+    return [a, tip]
+
+def dress_guard(body, rig, seed=1):
+    co = posed_co(body)
+    arm = group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
+    leather = mat_leather('GuardLeather', (0.09, 0.045, 0.02))
+    blue = mat_cloth('GuardSash', (0.03, 0.06, 0.22), weave=700, fold=0.5)
+    cloth = mat_cloth('GuardDhoti', (0.36, 0.13, 0.03), border=((0.05, 0.02, 0.01), (0.5, 0.3, 0.05)), weave=1400, fold=0.35)
+    tur = mat_cloth('GuardTurban', (0.30, 0.03, 0.03), weave=2600, fold=0.6, bump=0.5)
+    torso = co[arm < 0.35]
+    _, s1h, s1t = bone_world(rig, 'DEF-spine.001'); up = P3(s1t - s1h); up /= np.linalg.norm(up); waist = P3(s1h)
+    obs = [wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.055, 0.055, 7), [0.008, 0.016, 0.019, 0.015, 0.019, 0.016, 0.008], blue, 'g_sash', jitter=0.003, disp=0.006, disp_scale=0.02, thick=0.003)]
+    obs.append(torso_sash(body, rig, leather, 'g_strap', width=0.03))
+    obs.append(dhoti(body, rig, cloth, z_top=float(waist[2]) + 0.01, seed=seed, name='g_dhoti'))
+    base = turban(body, rig, tur)
+    for o in base:
+        if o.name != 'turban_0': bpy.data.objects.remove(o)
+    obs.append(rope_turban(body, rig, tur, turns=7.0, r_rope=0.02, seed=seed))
+    obs += spear(rig)
+    return obs
+
+def append_character(path):
+    """Append a second character (body + rig) from another .blend; returns (body, rig)."""
+    before = set(bpy.data.objects)
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n in ('mb_male', 'mb_male_rig')]
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new: bpy.context.scene.collection.objects.link(o)
+    body = next(o for o in new if o.type == 'MESH'); rig = next(o for o in new if o.type == 'ARMATURE')
+    return body, rig
+
+def root_all(name='Root'):
+    """Parent every top-level object to one empty so the whole character can be moved."""
+    e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e)
+    for o in list(bpy.data.objects):
+        if o is not e and o.parent is None and o.type != 'CAMERA' and not o.get('is_root'): o.parent = e
+    e['is_root'] = True
+    return e
+
+# ---------- cloth simulation ----------
+def simulate(cloth_ob, body, pin_weights=None, frames=40, quality=6, bend=0.4, mass=0.25, dist=0.006, self_col=False, gravity=1.0):
+    """Run Blender's cloth solver on cloth_ob against the posed body, then bake the result into the mesh."""
+    sc = bpy.context.scene
+    if not any(m.type == 'COLLISION' for m in body.modifiers):
+        body.modifiers.new('col', 'COLLISION')
+    body.collision.thickness_outer = 0.004; body.collision.thickness_inner = 0.01; body.collision.cloth_friction = 25
+    others = [(m, m.show_viewport) for m in cloth_ob.modifiers]
+    for m, _ in others: m.show_viewport = False
+    if pin_weights is not None:
+        vg = cloth_ob.vertex_groups.new(name='pin')
+        for i, w in enumerate(pin_weights):
+            if w > 0: vg.add([i], float(w), 'REPLACE')
+    m = cloth_ob.modifiers.new('cloth', 'CLOTH'); s = m.settings
+    s.quality = quality; s.mass = mass; s.tension_stiffness = 20; s.compression_stiffness = 20; s.shear_stiffness = 8
+    s.bending_stiffness = bend; s.air_damping = 2.0; s.effector_weights.gravity = gravity
+    if pin_weights is not None: s.vertex_group_mass = 'pin'
+    cs = m.collision_settings; cs.use_collision = True; cs.distance_min = dist; cs.collision_quality = 3
+    cs.use_self_collision = self_col; cs.self_distance_min = 0.004
+    m.point_cache.frame_start = 1; m.point_cache.frame_end = frames
+    for f in range(1, frames + 1): sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get(); ev = cloth_ob.evaluated_get(dg); me = ev.to_mesh()
+    co = [v.co.copy() for v in me.vertices]; ev.to_mesh_clear()
+    cloth_ob.modifiers.remove(m)
+    assert len(co) == len(cloth_ob.data.vertices), (len(co), len(cloth_ob.data.vertices))
+    for v, c in zip(cloth_ob.data.vertices, co): v.co = c
+    for mm, sv in others: mm.show_viewport = sv
+    sc.frame_set(1)
+    return cloth_ob
+
+def sim_dhoti(body, rig, mat, **kw):
+    levels = 56; K = 144
+    ob = dhoti(body, rig, mat, K=K, levels=levels, **kw)
+    for m in ob.modifiers:
+        if m.type == 'DISPLACE': m.strength = 0.004
+    pins = [1.0 if i < 3 * K else 0.0 for i in range(len(ob.data.vertices))]
+    simulate(ob, body, pins, frames=35, bend=0.25)
+    return ob
+
+def rope_turban(body, rig, mat, turns=8.0, r_rope=0.017, seed=4, name='turban_rope'):
+    """Turban as a long twisted cloth rope wound round the posed head."""
+    co = posed_co(body); hd = co[head_mask(body)]
+    _, h, t = bone_world(rig, 'DEF-spine.006'); h = P3(h); t = P3(t); ax = t - h; Lh = np.linalg.norm(ax); ax /= Lh
+    side = np.array([1.0, 0, 0]); side -= ax * (side @ ax); side /= np.linalg.norm(side); fr = np.cross(ax, side)   # fr = back
+    rel = hd - h; hgt = rel @ ax
+    K = 72; ths = np.linspace(0, 2 * np.pi, K, endpoint=False)
+    tl = np.linspace(0.62, 0.96, 8); Rtab = []
+    cen = None
+    for tt in tl:
+        P = rel[np.abs(hgt - tt * Lh) < 0.014]
+        P2 = np.c_[P @ side, P @ fr]
+        if cen is None: cen = _hull(rel[np.abs(hgt - 0.8 * Lh) < 0.02] @ np.c_[side, fr]).mean(0)
+        if len(P2) < 6: Rtab.append(Rtab[-1] * 0.8); continue
+        _, R = _polar(_hull(P2), cen, K); Rtab.append(R)
+    Rtab = np.array(Rtab)
+    def Rat(tt, th):
+        i = np.clip((tt - tl[0]) / (tl[-1] - tl[0]) * (len(tl) - 1), 0, len(tl) - 1.001); i0 = int(i); f = i - i0
+        k = (th % (2 * np.pi)) / (2 * np.pi) * K; k0 = int(k) % K; k1 = (k0 + 1) % K; g = k - int(k)
+        a = Rtab[i0, k0] * (1 - g) + Rtab[i0, k1] * g; b = Rtab[i0 + 1, k0] * (1 - g) + Rtab[i0 + 1, k1] * g
+        return a * (1 - f) + b * f
+    rng = np.random.default_rng(seed); pts = []; N = int(turns * 40); U = turns * 2 * np.pi
+    ph = rng.uniform(0, 6.28)
+    for i in range(N + 1):
+        q = i / N; u = q * U
+        tt = 0.80 + 0.17 * q + 0.085 * (1 - 0.6 * q) * math.sin(u * 0.5 + ph + 2.0 * q)      # crossing wraps
+        tt_front_lift = 0.05 * max(0.0, -math.sin(u))                                       # keep brows clear at the front
+        tt = max(tt + tt_front_lift, 0.80 + 0.05 * max(0.0, -math.sin(u)))
+        shrink = 1.0 if q < 0.8 else 1.0 - 0.75 * ((q - 0.8) / 0.2) ** 1.2
+        Rr = (Rat(min(tt, 0.96), u) + 0.012) * shrink + r_rope * 0.9 + 0.012 * q
+        p = h + ax * (tt * Lh + (0.03 * ((q - 0.8) / 0.2) if q > 0.8 else 0)) + side * (cen[0] + Rr * math.cos(u)) + fr * (cen[1] + Rr * math.sin(u))
+        pts.append(p)
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r_rope; cu.bevel_resolution = 5; cu.use_fill_caps = True
+    sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts):
+        sp.points[i].co = (*p, 1); sp.points[i].radius = 1.0 + 0.12 * math.sin(i * 0.9)
+    sp.use_endpoint_u = True; sp.order_u = 4; sp.resolution_u = 4
+    ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(mat)
+    return ob

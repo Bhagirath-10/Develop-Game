@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Main menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<img src="/_blob/69596524eeb59bf2f5e616da8e153a30" alt="Path-traced 3D render: the hero, a bearded warrior in a white dhoti with gold armlets, bow and quiver, standing in sunlight before a carved stone lion wall" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 600px; height: 720px; background: linear-gradient(90deg, rgba(11, 13, 16, 0.94), rgba(11, 13, 16, 0))"></div>
+
+
+<div style="position: absolute; left: 88px; top: 96px; width: 600px">
+<h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 68px; line-height: 76px; letter-spacing: 8px">MAHARATHI</h1>
+<div style="margin-top: 6px; font-size: 14px; font-weight: 500; letter-spacing: 8px; text-transform: uppercase; color: {{accent}}">Path of Dharma</div>
+</div>
+
+<nav aria-label="Main menu" style="position: absolute; left: 88px; top: 262px; width: 420px; display: flex; flex-direction: column; gap: 2px">
+<button style="height: 68px; border: 0; background: transparent; color: #F2EEE6; text-align: left; padding: 0; display: flex; align-items: center; gap: 14px">
+<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 0 L12 6 L6 12 L0 6z" fill="{{accent}}"/></svg>
+<span style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 600; line-height: 30px">Continue</span><span style="font-size: 13px; line-height: 18px; color: #C9C4BA">Chapter 2 · City of the Kurus · Sainik, level 12</span></span>
+</button>
+<button style="height: 52px; border: 0; background: transparent; color: #C9C4BA; font-size: 20px; font-weight: 500; text-align: left; padding: 0 0 0 26px">New game</button>
+<button style="height: 52px; border: 0; background: transparent; color: #C9C4BA; font-size: 20px; font-weight: 500; text-align: left; padding: 0 0 0 26px; display: flex; align-items: center; gap: 14px"><span>Online</span><span style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; border: 1px solid #8D877C; border-radius: 3px; padding: 3px 7px">Coming later</span></button>
+<button style="height: 52px; border: 0; background: transparent; color: #C9C4BA; font-size: 20px; font-weight: 500; text-align: left; padding: 0 0 0 26px">Settings</button>
+<button style="height: 52px; border: 0; background: transparent; color: #C9C4BA; font-size: 20px; font-weight: 500; text-align: left; padding: 0 0 0 26px">Quit</button>
+</nav>
+
+<div style="position: absolute; left: 88px; right: 88px; bottom: 36px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA; border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 14px">
+<span>[STUDIO NAME] · Working title</span>
+<span>Path-traced 3D render · free models · not final art</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#D8A84A","options":["#D8A84A","#E2603A","#7FA3D9"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#D8A84A' };
+}
+}
+</script>
+</body>
+</html>

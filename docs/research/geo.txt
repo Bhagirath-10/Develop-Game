@@ -1,0 +1,91 @@
+MAHABHARATA WORLD FACT SHEET
+Tags: [TEXT] = epic (Ganguli section numbers), [ARCH] = excavation, [LATER] = later source.
+Caveats: sacred-texts.com and ibiblio.org are blocked in this session (need allowing in network settings), so quotes were checked against search snippets of the Ganguli text only. Items marked (mem) are from memory, unverified this session. Coordinates are approximate, from general knowledge.
+
+1. KINGDOMS AND CAPITALS
+kingdom | capital | modern place | lat,long | river | people | role
+- Kuru | Hastinapura | Hastinapur, Meerut dist, UP | 29.16,78.01 | Ganga (old bed) | Dhritarashtra, Bhishma, Duryodhana | Kaurava seat; dice game
+- Kuru (Pandava half) | Khandavaprastha/Indraprastha | Purana Qila, Delhi (traditional) | 28.61,77.24 | Yamuna | Yudhishthira | Pandava capital; Maya Sabha; Rajasuya
+- Kurukshetra | war field, no city | Kurukshetra/Thanesar, Haryana | 29.97,76.83 | Sarasvati, Drishadvati | - | 18-day war
+- South Panchala | Kampilya | Kampil, Farrukhabad dist, UP | 27.62,79.28 | Ganga | Drupada, Draupadi, Dhrishtadyumna | svayamvara; main Pandava ally
+- North Panchala | Ahichchhatra | Ramnagar, Bareilly dist, UP | 28.37,79.14 | near Ramganga | Drona, Ashvatthama | taken from Drupada
+- Matsya | Viratanagara | Bairat, Rajasthan | 27.45,76.18 | Banganga | Virata, Uttara, Kichaka | 13th year in disguise
+- Surasena | Mathura | Mathura, UP | 27.49,77.67 | Yamuna | Kamsa, Ugrasena, Yadavas | left under Jarasandha's pressure
+- Anarta/Yadavas | Dwaraka (Dwaravati, Kusasthali) | Dwarka, Gujarat | 22.24,68.97 | Arabian Sea | Krishna, Balarama | Krishna's city; drowned by sea
+- Magadha | Girivraja/Rajagriha | Rajgir, Bihar | 25.03,85.42 | none; five hills | Jarasandha, Sahadeva | Bhima kills Jarasandha
+- Anga | Champa | Champanagar, Bhagalpur, Bihar | 25.24,86.94 | Ganga | Karna | given to Karna
+- Kashi | Varanasi | Varanasi, UP | 25.32,83.03 | Ganga | Amba, Ambika, Ambalika | Bhishma abducts princesses
+- Kosala | Ayodhya | Ayodhya, UP | 26.80,82.20 | Sarayu | Brihadbala | Kaurava side
+- Videha | Mithila | Janakpur, Nepal (traditional) | 26.73,85.93 | Gandaki-Kosi plain | Janaka line | subdued by Bhima
+- Chedi | Shuktimati | UNCERTAIN: near Banda, UP (Pargiter) or Rewa, MP (Chakrabarti) | ~25.5,80.3 | Shuktimati (Ken?) | Shishupala, Dhrishtaketu | Shishupala slain at Rajasuya
+- Vidarbha | Kundina | Kaundinyapur, Amravati dist, Maharashtra | ~20.9,78.1 | Wardha | Bhishmaka, Rukmi, Rukmini; Damayanti | Rukmi stays neutral
+- Gandhara | Takshashila; Pushkalavati | Taxila; Charsadda, Pakistan | 33.75,72.82; 34.15,71.74 | Indus tributaries; Swat-Kabul | Shakuni, Gandhari | epic recited at Takshashila (Janamejaya)
+- Sindhu-Sauvira | not named in epic (Roruka in later texts) | Sindh, Pakistan | ~27.6,68.9 | Sindhu | Jayadratha | abducts Draupadi; killed by Arjuna
+- Madra | Shakala | Sialkot, Pakistan | 32.49,74.53 | Apaga (Aik) | Shalya, Madri | Shalya, last Kaurava commander
+- Trigarta | Prasthala (site uncertain) | Jalandhar-Kangra region | ~31.3,75.6 | Ravi-Beas-Sutlej | Susharma | raids Matsya cattle; Samsaptakas
+- Avanti | Ujjayini; Mahishmati (king Nila) | Ujjain; Maheshwar, MP (debated) | 23.18,75.78; 22.18,75.59 | Shipra; Narmada | Vinda, Anuvinda | Kaurava side
+- Pragjyotisha | Pragjyotisha | Guwahati, Assam (later tradition) | 26.15,91.74 | Lauhitya (Brahmaputra) | Bhagadatta | elephant corps
+- Varanavata | town | Barnawa, Baghpat, UP (traditional) | ~29.1,77.4 | Hindon-Krishni (mem) | Purochana | lac house
+- Ekachakra | town | UNCERTAIN (Birbhum, Arrah, Chakarnagar all claim it) | - | - | Baka | Bhima kills Baka
+- Dvaita, Kamyaka forests | - | UNCERTAIN; Haryana/north Rajasthan | - | Sarasvati | - | exile; Kamyaka "on the banks of the Saraswati", reached going west (Vana 5, mem)
+
+2. RIVERS AND ROUTES
+- [TEXT] Ganga (Hastinapura, Kampilya, Kashi, Champa); Yamuna (Indraprastha, Mathura, Khandava forest); Sarasvati and Drishadvati frame Kurukshetra; Sarasvati vanishes at Vinasana (Shalya Parva, mem). Charmanvati (Chambal) is South Panchala's southern limit (Adi, mem). Sarayu, Gandaki, Sona crossed en route to Girivraja (Sabha 20, mem). Narmada, Sindhu, the five Punjab rivers, Lauhitya.
+- [ARCH] Sarasvati/Drishadvati are usually identified with Ghaggar-Hakra and Chautang; debated.
+- [LATER] Uttarapatha: first attested in Panini 5.1.77 (c. 5th-4th c. BCE); ran Gandhara to Tamralipti. Dakshinapatha: route to Pratishthana in Sutta Nipata (unverified); start point disputed (Varanasi vs Shravasti). No built highway is attested for PGW times.
+
+3. HOW THE EPIC DESCRIBES THE CITIES [TEXT]
+- Hastinapura: founded by Hastin; "gates and arches dark as the clouds", "like a second Amaravati" (Adi 109, mem).
+- Indraprastha (Adi 209; file m01210): "surrounded by a trench wide as the sea"; walls "white as the fleecy clouds"; "Sataghnis" on battlements; turrets with armed men; streets "wide and laid out excellently"; "like unto Amaravati"; gardens with many trees. Gate panels like "wings of Garuda" and lotus lakes (mem).
+- Maya Sabha (Sabha 1-3): "columns of gold"; "an area of five thousand cubits"; materials from Vindu lake; tank with "lotuses with leaves of dark-coloured gems"; guarded by "eight thousand Rakshasas called Kinkaras"; built in fourteen months. Crystal floor fools Duryodhana (Sabha ~46, mem).
+- Dwaraka: fort near Raivataka (Sabha 14, mem). Siege footing (Vana 15): "pennons, and arches... walls and turrets, and engines, and miners, and streets barricaded"; entry only by agreed sign; drinking banned. Sea covers it (Mausala 7).
+- Lac house (Adi 146-150): "hemp and resin"; plaster of earth, "clarified butter and oil and fat" and lac; house named "Siva"; Vidura's miner digs a "large subterranean passage".
+
+4. WHAT ARCHAEOLOGY FOUND [ARCH]
+- Hastinapura (Lal 1950-52): five periods with gaps. Period II = PGW, dated by Lal c. 1100-800 BCE: mud and mud-brick walls, reed-impressed plaster (wattle-and-daub), copper tools, glass objects, bones of horse, cattle, pig; iron only as slag in top levels. No palaces, no burnt-brick houses. A flood deposit ends Period II; Lal linked it to the Puranic move to Kaushambi under Nichakshu. A 2021-22 dig reportedly mentions no flood.
+- Purana Qila (1954-55, 1969-73, 2013-14, 2017-18): sequence from Mauryan onward; only stray PGW sherds, no PGW layer. 2023 season: uncertain.
+- Ahichchhatra: OCP, then PGW, NBPW; brick fortification c. 6 km round; rampart date uncertain.
+- Kampil: PGW reported (IAR 1975-76); Italian mission 1997-99; Drupad Kila walls post-Mauryan.
+- Bairat (Sahni 1935-36): Mauryan circular chaitya and monastery, Ashokan inscriptions; nothing tied to Virata.
+- Mathura: earliest levels PGW; Sonkh from c. 8th c. BCE.
+- Dwarka: Rao dated submerged structures and anchors to c. 1500 BCE; NIO (Gaur, Sundaresh) date them historical to late medieval. Bet Dwarka has a Late Harappan settlement. Unresolved.
+- Sinauli (2018, Manjul): three solid-wheeled vehicles, legged wooden coffins, copper antenna swords; c. 2000-1800 BCE (OCP). Chariot vs ox-cart disputed (Parpola, Witzel). About 1000 years before PGW.
+- Dating: Witzel's Kuru state c. 1200-800 BCE; PGW c. 1200-600 BCE; war guesses 950 or 836 BCE (Lal), later per Parpola; tradition 3102 BCE; Hiltebeitel: essentially myth. Text mostly c. 500 BCE-400 CE.
+- PGW material culture: villages and small towns; mud, wattle-and-daub, thatch; mud embankments (Jakhera, 4.8 m base); iron, copper, ivory; domesticated horse; rice. No stone palaces, coins or writing.
+
+5. EARLY FORTIFIED CITY [LATER] (all centuries after PGW)
+- Arthashastra 2.3-2.4 (traditionally 4th c. BCE; many scholars later): three moats 14, 12, 10 dandas wide (danda about 6 ft); rampart with parapet and gate turrets; twelve gates; three royal roads east-west and three north-south; palace north of centre; teachers, priests, ministers to its north-east; guilds in the corners; cremation grounds outside, north or east; heretics and Chandalas beyond.
+- Megasthenes (c. 300 BCE, via Strabo 15.1.36, Arrian): Pataliputra 80 x 15 stadia; wooden wall with arrow loopholes; 570 towers, 64 gates; ditch 6 plethra (about 600 ft) wide, 30 cubits deep. [ARCH] wooden palisade found at Bulandi Bagh.
+- Bharhut (c. 125-100 BCE), Sanchi (1st c. BCE-1st c. CE): walled, moated cities, gatehouses, multi-storey wooden mansions, arched windows. Balconies, barrel-vaulted roofs, railings (mem).
+
+6. SOURCES (search results used)
+https://sacred-texts.com/hin/m01/m01210.htm - Ganguli Indraprastha passage (snippet)
+https://mahabharataonline.com/translation/mahabharata_02003.php - Ganguli Maya Sabha
+https://www.wisdomlib.org/hinduism/book/the-mahabharata-mohan/d/doc4318.html - Ganguli Sabha III
+https://mahabharataonline.com/translation/mahabharata_03015.php - Ganguli Dwaraka siege
+https://sacred-texts.com/hin/m01/m01149.htm - Ganguli lac house (snippet)
+https://en.wikipedia.org/wiki/Mausala_Parva - Dwaraka submergence summary
+https://www.lkouniv.ac.in/site/writereaddata/siteContent/202003281454237573durgesh_Hastinapur.pdf - Hastinapura periods summary
+https://en.wikipedia.org/wiki/Hastinapur - Hastinapur excavations overview
+https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_I%20silk%20road_the%20painted%20grey%20ware%20culture%20of%20the%20iron%20age.pdf - Lal on PGW
+https://en.wikipedia.org/wiki/Painted_Grey_Ware_culture - PGW chronology, traits
+https://hasp.ub.uni-heidelberg.de/journals/ejvs/article/view/823 - Witzel, Kuru state
+https://www.penn.museum/sites/expedition/the-buried-past-of-dehli/ - Purana Qila excavation
+https://livehistoryindia.com/story/monuments/ahichhatra - Ahichchhatra overview
+https://organiser.org/2017/03/14/118626/bharat/history-heritage-draupadi-s-birthplace-still-in-ruins - Kampil excavations (weak source)
+https://asijaipurcircle.nic.in/Bairat - Excavated site.html - ASI Bairat page
+https://hasp.ub.uni-heidelberg.de/catalog/view/934/1572/95114 - Sonkh excavation report
+https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/GujaratDwarka-Gaur2004.pdf - Gaur on Dwarka
+https://en.unesco.org/silkroad/silk-road-themes/underwater-heritage/dwarka - Dwarka dating debate
+https://www.cambridge.org/core/journals/radiocarbon/article/abs/royal-burials-and-chariots-from-sinauli-uttar-pradesh-india-radiocarbon-dating-and-isotopic-analysis-based-inferences/A33F911D8E6730AE557E1947A66A583C - Sinauli radiocarbon paper
+https://en.wikipedia.org/wiki/Sinauli - Sinauli finds, dispute
+https://en.wikipedia.org/wiki/Kurukshetra_War - war dating debate
+https://www.swaveda.com/texts/arthashastra/36/ - Arthashastra 2.3 forts
+https://www.wisdomlib.org/hinduism/book/kautilya-arthashastra/d/doc365604.html - Arthashastra 2.4 layout
+https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/15A3*.html - Strabo on Pataliputra
+https://en.wikipedia.org/wiki/Bulandi_Bagh - Pataliputra palisade excavation
+https://www.britannica.com/art/South-Asian-arts/Indian-sculpture-in-the-2nd-and-1st-centuries-bce-relief-sculpture-of-northern-and-central-India - Sanchi city reliefs
+https://en.wikipedia.org/wiki/Uttarapatha - Uttarapatha, Panini
+https://en.wikipedia.org/wiki/Dakshinapatha - Dakshinapatha route
+https://en.wikipedia.org/wiki/Suktimati - Shuktimati location debate
+https://en.wikipedia.org/wiki/Ekachakra - Ekachakra claims

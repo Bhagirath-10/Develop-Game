@@ -1,0 +1,65 @@
+name: Tests
+
+# Runs on every push and pull request:
+#   1. fast checks (no Blender): every script compiles, render.txt is valid, every texture
+#      and its licence line is in the repository, the design screens are written
+#   2. Blender check: builds the whole city and renders three small pictures (from the air,
+#      top-down map, street), then checks their pixels (not blank, not black, sky above)
+# The three small pictures are kept with the run as the artifact "smoke-pictures".
+# Build and render only: nothing is published and no secret is used.
+
+on:
+  push:
+    branches-ignore: [results]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - render.txt
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Fast checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fast checks
+        run: python tests/test_static.py
+
+  smoke:
+    name: Blender check (small pictures)
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build the city and render three small pictures
+        run: python tests/test_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-pictures
+          path: pipeline/out/smoke_*.jpg
+          if-no-files-found: ignore
+          retention-days: 14

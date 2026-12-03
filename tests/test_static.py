@@ -1,0 +1,50 @@
+"""Fast checks that need no Blender: every script compiles, render.txt is valid, every texture the code names is in the
+repository and listed in ASSETS.md, the design generators run and write the screens."""
+import os, py_compile, re, subprocess, sys, tempfile
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = os.path.join(REPO, 'pipeline')
+sys.path.insert(0, P)
+fails = []
+def check(ok, msg):
+    print(('ok    ' if ok else 'FAIL  ') + msg)
+    if not ok: fails.append(msg)
+
+# 1. scripts compile
+for d in ('pipeline', 'design', 'tests'):
+    for f in sorted(os.listdir(os.path.join(REPO, d))):
+        if f.endswith('.py'):
+            try: py_compile.compile(os.path.join(REPO, d, f), doraise=True); ok = True
+            except py_compile.PyCompileError as e: ok = False; print(e)
+            check(ok, 'compiles: %s/%s' % (d, f))
+
+# 2. render.txt
+import run_shot
+try:
+    S = run_shot.shots(); check(True, 'render.txt: %d pictures (%s)' % (len(S), ', '.join(sorted(S))))
+    for name, (script, env) in S.items():
+        w, h, spp = int(env.get('W', 960)), int(env.get('H', 540)), int(env.get('SPP', 32))
+        check(w <= 3840 and h <= 2160 and spp <= 1024, 'render.txt %s: size %dx%d, %d samples within limits' % (name, w, h, spp))
+except SystemExit as e:
+    check(False, 'render.txt: %s' % e)
+
+# 3. textures named in the code exist and have a licence line
+src = open(os.path.join(P, 'real.py')).read(); assets = open(os.path.join(REPO, 'ASSETS.md')).read()
+for f in sorted(set(re.findall(r"'([A-Za-z0-9_]+\.(?:jpg|png|hdr))'", src))):
+    where = 'tree/tex' if os.path.exists(os.path.join(P, 'tree/tex', f)) else 'tex'
+    check(os.path.exists(os.path.join(P, where, f)), 'texture in repository: %s/%s' % (where, f))
+for d in ('tex', 'tree/tex'):
+    for f in sorted(os.listdir(os.path.join(P, d))):
+        check(f in assets or re.sub(r'_(color|rough)\.jpg$', '_*.jpg', f) in assets, 'licence listed in ASSETS.md: %s/%s' % (d, f))
+for f in sorted(set(re.findall(r"\('(tree_[A-Za-z0-9_]+\.json)'", src))):
+    check(os.path.exists(os.path.join(P, 'tree', f + '.gz')), 'tree model in repository: %s.gz' % f)
+
+# 4. the design generators write the screens
+with tempfile.TemporaryDirectory() as tmp:
+    r = subprocess.run([sys.executable, os.path.join(REPO, 'design', 'gen_city.py')], env={**os.environ, 'DESIGN_OUT': tmp}, capture_output=True, text=True)
+    made = sorted(f for f in os.listdir(tmp) if f.endswith('.dc.html'))
+    check(r.returncode == 0, 'design generators run' + ('' if r.returncode == 0 else ': ' + r.stderr[-300:]))
+    for want in ('Orgs', 'Work', 'Levels', 'Sources', 'CityAir', 'CityStreet', 'CityMap'):
+        f = os.path.join(tmp, want + '.dc.html')
+        check(os.path.exists(f) and os.path.getsize(f) > 1500 and '</html>' in open(f, encoding='utf-8').read(), 'screen written: %s' % want)
+
+print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
+sys.exit(1 if fails else 0)

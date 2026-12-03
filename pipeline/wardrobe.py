@@ -1,0 +1,264 @@
+"""Outfit / head / prop styles for characters (uses lib_outfit + lib_scene)."""
+import bpy, math, numpy as np, mathutils
+import lib_scene as L, lib_outfit as O
+V = mathutils.Vector
+GOLD_B = ((0.50, 0.27, 0.035), (0.72, 0.46, 0.09))
+STYLES = {
+    'warrior': dict(dhoti=(0.55, 0.47, 0.34), border=((0.16, 0.012, 0.012), (0.55, 0.30, 0.04)), sash=(0.22, 0.012, 0.012), utt=(0.40, 0.11, 0.012),
+                    metal='gold', bracer='leather', belt=True, necklace=False, gear='bow', hem=0.36, turban=(0.46, 0.13, 0.015)),
+    'royal': dict(dhoti=(0.26, 0.008, 0.016), border=GOLD_B, sash=(0.55, 0.31, 0.03), utt=(0.60, 0.54, 0.42), metal='gold', bracer='gold',
+                  belt=False, necklace=True, gear=None, hem=0.27, silk=True, turban=(0.30, 0.01, 0.02), crown=True),
+    'forest': dict(dhoti=(0.17, 0.085, 0.03), border=None, sash=(0.06, 0.03, 0.014), utt=None, strap=True, metal=None, bracer='leather',
+                   belt=True, necklace=False, gear='bow', hem=0.50, turban=(0.20, 0.11, 0.05)),
+    'night': dict(dhoti=(0.010, 0.014, 0.045), border=((0.02, 0.02, 0.03), (0.12, 0.12, 0.16)), sash=(0.03, 0.03, 0.045), utt=(0.012, 0.016, 0.04),
+                  metal='steel', bracer='leather', belt=True, necklace=False, gear='bow', hem=0.36, turban=(0.02, 0.025, 0.06)),
+    'guard': dict(dhoti=(0.36, 0.13, 0.03), border=((0.05, 0.02, 0.01), (0.5, 0.3, 0.05)), sash=(0.03, 0.06, 0.22), utt=None, strap=True, metal='steel',
+                  bracer='leather', belt=True, necklace=False, gear='spear', hem=0.40),
+    'minister': dict(dhoti=(0.56, 0.50, 0.40), border=((0.20, 0.02, 0.015), (0.55, 0.32, 0.05)), sash=(0.46, 0.13, 0.015), utt=(0.50, 0.45, 0.36), uttw=0.085,
+                     metal=None, bracer=None, belt=False, necklace=True, bead=True, gear=None, hem=0.20),
+    'guru': dict(dhoti=(0.60, 0.56, 0.48), border=None, sash=(0.50, 0.20, 0.03), utt=(0.50, 0.20, 0.03), uttw=0.07, metal=None, bracer=None, belt=False,
+                 necklace=True, bead=True, gear='bow', hem=0.24),
+    'queen': dict(dhoti=(0.012, 0.10, 0.07), border=GOLD_B, sash=(0.30, 0.012, 0.03), utt=None, blouse=(0.30, 0.012, 0.03), metal='gold', bracer=None,
+                  belt=False, gold_belt=True, slim_waist=True, bangles=True, necklace=True, one_necklace=True, gear=None, hem=0.07, silk=True),
+    'prince': dict(dhoti=(0.12, 0.012, 0.03), border=GOLD_B, sash=(0.02, 0.09, 0.05), utt=(0.55, 0.31, 0.03), metal='gold', bracer='gold', belt=False,
+                   necklace=True, gear='mace', hem=0.27, silk=True),
+}
+
+def _metal(kind):
+    if kind == 'steel': return O.mat_gold('Steel', (0.20, 0.20, 0.22), 0.35)
+    return O.mat_gold('Gold', (0.83, 0.56, 0.18), 0.30)
+
+def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace'):
+    co = O.posed_co(body); _, nh, nt_ = O.bone_world(rig, 'DEF-spine.004')
+    P = co[(~O.head_mask(body)) & (np.abs(co[:, 0] - nh.x) < 0.085)]
+    n = np.array([0, -drop, 1.0])
+    return O.wrap_band(P, O.P3(nh) + np.array([0, 0, 0.018]), n, (1, 0, 0), [-0.005, 0.0, 0.005], [0.003, r, 0.003], mat, name, K=64, thick=0.003, slab=0.012)
+
+def circlet(body, rig, mat, name='circlet'):
+    co = O.posed_co(body); hd = co[O.head_mask(body)]
+    _, h, t = O.bone_world(rig, 'DEF-spine.006'); h = O.P3(h); t = O.P3(t); ax = t - h; Lh = np.linalg.norm(ax); ax /= Lh
+    fr = np.cross(np.array([1.0, 0, 0]), ax)
+    n = ax + fr * math.tan(math.radians(-10)); 
+    band = O.wrap_band(hd, h + ax * (0.78 * Lh), n, (1, 0, 0), [-0.014, -0.005, 0.005, 0.014], [0.014, 0.019, 0.019, 0.014], mat, name, K=72, thick=0.003, slab=0.012)
+    # front jewel
+    p = V(h + ax * (0.80 * Lh)) + V((0, -0.118, 0.012))
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.016, location=p); j = bpy.context.object; j.scale = (0.8, 0.5, 1.4)
+    m = bpy.data.materials.new('Ruby'); m.use_nodes = True; pr = m.node_tree.nodes['Principled BSDF']
+    pr.inputs['Base Color'].default_value = (0.35, 0.005, 0.01, 1); pr.inputs['Roughness'].default_value = 0.08
+    j.data.materials.append(m); bpy.ops.object.shade_smooth()
+    return [band, j]
+
+def mace(rig, mat, hand='R', name='mace'):
+    _, h, t = O.bone_world(rig, f'DEF-hand.{hand}')
+    p = (h + t) / 2; base = V((p.x, p.y - 0.04, 0.13))
+    wood = O.mat_wood('MaceShaft', (0.07, 0.035, 0.015))
+    sh = O.cyl(base, V((base.x, base.y, p.z + 0.10)), 0.02, wood, name, 12)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.13, location=base); hd = bpy.context.object
+    hd.scale = (1, 1, 1.15); hd.data.materials.append(mat); bpy.ops.object.shade_smooth()
+    out = [sh, hd]
+    for i in range(8):
+        a = i / 8 * 2 * math.pi
+        out.append(O.cyl(base + V((math.cos(a) * 0.125, math.sin(a) * 0.125, -0.11)), base + V((math.cos(a) * 0.125, math.sin(a) * 0.125, 0.11)), 0.012, mat, name + '_rib', 8))
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.035, depth=0.07, location=(base.x, base.y, p.z + 0.13)); c = bpy.context.object; c.data.materials.append(mat); out.append(c)
+    return out
+
+def blouse(body, rig, mat, name='blouse', offset=0.0035, sleeve=0.42, gold=None):
+    """Fitted short-sleeved blouse: the posed body surface cut by clean planes (under bust, neckline, sleeves), pushed out a little."""
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new(); bm.from_object(body, dg); bm.transform(body.matrix_world); bm.verts.ensure_lookup_table()
+    n0 = len(bm.verts)
+    armw = O.group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
+    low = O.group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm', 'thigh', 'shin', 'foot', 'toe'))
+    if len(armw) != n0: bm.free(); print('blouse: vertex count differs, skipped'); return None
+    co = np.array([v.co[:] for v in bm.verts])
+    _, nk, _ = O.bone_world(rig, 'DEF-spine.004'); _, c3, _ = O.bone_world(rig, 'DEF-spine.003')
+    tors = (armw < 0.2) & (np.abs(co[:, 0] - nk.x) < 0.16) & (co[:, 2] > c3.z - 0.12) & (co[:, 2] < nk.z - 0.04)
+    apex = co[tors][np.argmin(co[tors][:, 1])]                      # most forward point of the chest
+    z_lo = apex[2] - 0.085
+    fr = co[(armw < 0.2) & (np.abs(co[:, 0] - nk.x) < 0.03) & (np.abs(co[:, 2] - (nk.z - 0.02)) < 0.02)]
+    y_front = fr[:, 1].min() if len(fr) else apex[1] + 0.05
+    al = bm.verts.layers.float.new('armw')
+    for v in bm.verts: v[al] = armw[v.index]
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if low[v.index] > 0.5], context='VERTS')
+    def cut(geom, p, n, outer):
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=V(p), plane_no=V(n).normalized(), clear_outer=outer, clear_inner=not outer)
+    allg = lambda: bm.verts[:] + bm.edges[:] + bm.faces[:]
+    cut(allg(), (0, 0, z_lo), (0, 0, 1), False)                                   # keep above the under-bust line
+    cut(allg(), (nk.x, y_front, nk.z - 0.055), (0, -0.85, 1), True)               # scooped neckline, higher at the back
+    for sd in ('L', 'R'):
+        _, h, _ = O.bone_world(rig, f'DEF-upper_arm.{sd}'); _, _, t = O.bone_world(rig, f'DEF-upper_arm.{sd}.001')
+        ax = t - h; p = h + ax * sleeve; sx = 1 if sd == 'L' else -1
+        g = [f for f in bm.faces if all(v[al] > 0.45 for v in f.verts) and sx * (f.calc_center_median().x - nk.x) > 0]
+        ge = list({e for f in g for e in f.edges}); gv = list({v for f in g for v in f.verts})
+        r = bmesh.ops.bisect_plane(bm, geom=g + ge + gv, plane_co=p, plane_no=ax.normalized())
+        axn = ax.normalized()
+        dead = [v for v in bm.verts if v[al] > 0.45 and sx * (v.co.x - nk.x) > 0 and (v.co - p).dot(axn) > 1e-5]
+        bmesh.ops.delete(bm, geom=dead, context='VERTS')
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * offset
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    for pl in me.polygons: pl.use_smooth = True
+    s_ = ob.modifiers.new('sol', 'SOLIDIFY'); s_.thickness = 0.003; s_.offset = 1.0
+    ss = ob.modifiers.new('sub', 'SUBSURF'); ss.levels = 1; ss.render_levels = 2
+    print('blouse verts', len(me.vertices), 'z_lo', round(z_lo, 3))
+    return ob
+
+def dress(body, rig, st, sim=True, seed=3):
+    """Lower garment, sash, shoulder cloth, ornaments and gear from a style dict."""
+    co = O.posed_co(body)
+    arm = O.group_sum(body, ('upper_arm', 'forearm', 'hand', 'f_', 'thumb', 'palm'))
+    silk = st.get('silk', False)
+    ck = dict(rough=0.62, sheen=0.15, weave=1800, bump=0.15) if silk else dict(weave=1400)
+    cloth = O.mat_cloth('Dhoti', st['dhoti'], border=st.get('border'), fold=0.3, **ck)
+    sash = O.mat_cloth('Sash', st['sash'], weave=700, fold=0.5)
+    leather = O.mat_leather(); metal = _metal(st.get('metal')) if st.get('metal') else None
+    obs = []
+    torso = co[arm < 0.35]
+    _, s1h, s1t = O.bone_world(rig, 'DEF-spine.001'); up = O.P3(s1t - s1h); up /= np.linalg.norm(up); waist = O.P3(s1h)
+    if st.get('slim_waist'):
+        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), np.linspace(-0.035, 0.035, 5), [0.016, 0.019, 0.019, 0.013, 0.005],
+                               sash, 'waist_sash', jitter=0.002, wave=(0.001, 9), disp=0.003, disp_scale=0.02, thick=0.003))
+    else:
+        obs.append(O.wrap_band(torso, waist, up, (1, 0, 0), np.linspace(-0.06, 0.06, 7), [0.022, 0.030, 0.033, 0.030, 0.033, 0.030, 0.022],
+                               sash, 'waist_sash', jitter=0.003, wave=(0.0015, 9), disp=0.006, disp_scale=0.02, thick=0.003))
+    if st.get('belt'):
+        obs.append(O.wrap_band(torso, waist + up * 0.004, up, (1, 0, 0), [-0.017, -0.006, 0.006, 0.017], 0.038, leather, 'belt', thick=0.004, sub=1))
+    if st.get('blouse'):
+        obs.append(blouse(body, rig, O.mat_cloth('Choli', st['blouse'], rough=0.62, sheen=0.15, weave=1800, bump=0.12, fold=0.15)))
+    if st.get('gold_belt'):
+        gm = metal or _metal('gold')
+        obs.append(O.wrap_band(torso, waist - up * 0.012, up, (1, 0, 0), [-0.014, -0.005, 0.005, 0.014], [0.021, 0.025, 0.025, 0.021], gm, 'kamarband', thick=0.003, sub=1))
+    if st.get('bangles') and metal:
+        for s in ('L', 'R'):
+            fa = co[O.group_sum(body, (f'forearm.{s}',)) > 0.5]
+            _, h, _ = O.bone_world(rig, f'DEF-forearm.{s}'); _, _, t = O.bone_world(rig, f'DEF-forearm.{s}.001')
+            h = O.P3(h); t = O.P3(t); ax = t - h
+            for tt in (0.80, 0.86, 0.92):
+                obs.append(O.wrap_band(fa, h + ax * tt, ax, (0, 1, 0), [-0.005, 0.0, 0.005], [0.003, 0.006, 0.003], metal, f'bangle_{s}', K=48, thick=0.002, slab=0.012))
+    if st.get('chest'):
+        _, c3h, c3t = O.bone_world(rig, 'DEF-spine.003'); cu = O.P3(c3t - c3h); cu /= np.linalg.norm(cu)
+        obs.append(O.wrap_band(torso, O.P3(c3h) + cu * 0.045, cu, (1, 0, 0), np.linspace(-0.08, 0.08, 8), 0.006, O.mat_cloth('Choli', st['chest'], rough=0.62, sheen=0.15, weave=1800, bump=0.15, fold=0.3), 'choli', thick=0.003, slab=0.014))
+    if st.get('utt'):
+        obs.append(O.torso_sash(body, rig, O.mat_cloth('Uttariya', st['utt'], weave=700, fold=0.5), width=st.get('uttw', 0.05)))
+    if st.get('strap'):
+        obs.append(O.torso_sash(body, rig, leather, 'strap', width=0.022))
+    for s in ('L', 'R'):
+        if metal:
+            ua = co[O.group_sum(body, (f'upper_arm.{s}',)) > 0.5]
+            _, h, _ = O.bone_world(rig, f'DEF-upper_arm.{s}'); _, _, t = O.bone_world(rig, f'DEF-upper_arm.{s}.001')
+            h = O.P3(h); t = O.P3(t); ax = t - h
+            obs.append(O.wrap_band(ua, h + ax * 0.50, ax, (0, 1, 0), [-0.020, -0.012, 0.0, 0.012, 0.020], [0.002, 0.006, 0.0085, 0.006, 0.002], metal, f'armlet_{s}', K=48, thick=0.003, slab=0.016))
+        if st.get('bracer'):
+            fa = co[O.group_sum(body, (f'forearm.{s}',)) > 0.5]
+            _, h, _ = O.bone_world(rig, f'DEF-forearm.{s}'); _, _, t = O.bone_world(rig, f'DEF-forearm.{s}.001')
+            h = O.P3(h); t = O.P3(t); ax = t - h; Lf = np.linalg.norm(ax)
+            bm = metal if (st['bracer'] == 'gold' and metal) else leather
+            obs.append(O.wrap_band(fa, h + ax * 0.70, ax, (0, 1, 0), np.linspace(-0.22, 0.22, 7) * Lf, 0.004, bm, f'bracer_{s}', K=48, thick=0.003, slab=0.018))
+            if metal:
+                for tt in (0.47, 0.93):
+                    obs.append(O.wrap_band(fa, h + ax * tt, ax, (0, 1, 0), [-0.007, 0.0, 0.007], [0.006, 0.009, 0.006], metal, f'bracer_rim_{s}', K=48, thick=0.002, slab=0.018))
+    if st.get('necklace'):
+        if st.get('bead'):
+            bead = O.mat_leather('Rudraksha', (0.10, 0.035, 0.015), 0.6)
+            obs.append(necklace(body, rig, bead, drop=0.9, r=0.007, name='mala'))
+        else:
+            obs.append(necklace(body, rig, metal or _metal('gold'), drop=0.5, r=0.009))
+            if not st.get('one_necklace'): obs.append(necklace(body, rig, metal or _metal('gold'), drop=1.0, r=0.006, name='necklace2'))
+    kw = dict(z_top=float(waist[2]) + 0.01, z_hem=st.get('hem', 0.36), seed=seed)
+    obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
+    g = st.get('gear')
+    if g == 'bow': O.back_gear(rig)
+    elif g == 'spear': O.spear(rig)
+    elif g == 'mace': mace(rig, metal or _metal('gold'))
+    return [o for o in obs if o]
+
+def moustache_group(body, name='cm_moustache'):
+    me = body.data
+    wl = L.vg_weights(body, 'DEF-lip.T.L'); co = np.array([v.co[:] for v in me.vertices])
+    lc = (co * wl[:, None]).sum(0) / wl.sum(); dy, dz = lc[1] + 0.152, lc[2] - 1.535
+    vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name); n = 0
+    for v in me.vertices:
+        x, y, z = v.co; y -= dy; z -= dz; ax = abs(x); w = 0.0
+        if ax < 0.038 and 1.5385 < z < 1.548 and y < -0.134: w = 1.0
+        if ax < 0.030 and y > -0.136: w = 0.0
+        if w: vg.add([v.index], w, 'REPLACE'); n += 1
+    print(name, n)
+    return vg
+
+def head(body, rig, kind='short', beard='full', hair_col=None, turban_col=(0.46, 0.13, 0.015), l1='Caucasian'):
+    """kind: short | turban | crown | bald ; beard: full | stubble | moustache | long | none"""
+    hm = L.hair_mat('Hair', color=hair_col) if hair_col else L.hair_mat('Hair')
+    bm = L.hair_mat('Beard', color=hair_col) if hair_col else L.hair_mat('Beard', melanin=0.97)
+    scalp = body.vertex_groups['hair_' + l1]
+    if kind in ('short', 'crown'):
+        L.add_hair(body, scalp, 'hair', count=4500, length=1.0, normal=0.020, align=(0, 0.016, -0.004), children=45, mat=hm, rough=0.004, radius=0.00013, clump=0.35, len_group=L.hair_length_group(body))
+    elif kind == 'turban':
+        L.add_hair(body, scalp, 'hair', count=3000, length=1.0, normal=0.008, align=(0, 0.004, -0.008), children=20, mat=hm, rough=0.004, radius=0.00014)
+    if beard == 'full':
+        L.add_hair(body, L.beard_group(body), 'beard', count=3500, length=1.0, normal=0.0028, align=(0, -0.001, -0.0028), children=8, mat=bm, seed=7, rough=0.003, radius=0.00012, len_rand=0.5)
+    elif beard == 'stubble':
+        L.add_hair(body, L.beard_group(body), 'beard', count=2500, length=1.0, normal=0.0012, align=(0, 0, -0.0008), children=5, mat=bm, seed=7, rough=0.002, radius=0.00011, len_rand=0.5)
+    elif beard == 'long':
+        L.add_hair(body, L.beard_group(body), 'beard', count=4000, length=1.0, normal=0.006, align=(0, -0.004, -0.020), children=10, mat=bm, seed=7, rough=0.006, radius=0.00016, len_rand=0.5, clump=0.4)
+    elif beard == 'moustache':
+        L.add_hair(body, moustache_group(body), 'beard', count=900, length=1.0, normal=0.002, align=(0, -0.001, -0.003), children=8, mat=bm, seed=7, rough=0.003, radius=0.00013, len_rand=0.4)
+    obs = []
+    if kind == 'turban':
+        tm = O.mat_cloth('Turban', turban_col, weave=2600, fold=0.6, bump=0.5)
+        base = O.turban(body, rig, tm)
+        for o in base:
+            if o.name.split('.')[0] != 'turban_0': bpy.data.objects.remove(o)
+        obs.append(O.rope_turban(body, rig, tm, turns=8.5, r_rope=0.019))
+    elif kind == 'crown':
+        obs += circlet(body, rig, _metal('gold'))
+    return obs
+
+CHARS = {
+    'hero': dict(src='heroB.blend', skin=(0.30, 0.125, 0.065), style='warrior', head='short', beard='full'),
+    'minister': dict(src='minister.blend', skin=(0.33, 0.145, 0.08), style='minister', head='turban', beard='long', hair_col=(0.15, 0.145, 0.14), age=1.0),
+    'guard': dict(src='guard.blend', skin=(0.27, 0.115, 0.06), style='guard', head='turban', beard='moustache', turban_col=(0.30, 0.03, 0.03)),
+    'prince': dict(src='prince.blend', skin=(0.34, 0.15, 0.08), style='prince', head='crown', beard='moustache'),
+    'queen': dict(src='queen.blend', obj='mb_female', skin=(0.36, 0.16, 0.09), style='queen', head='own', beard='none', crown=True),
+    'guru': dict(src='guru.blend', skin=(0.31, 0.135, 0.07), style='guru', head='turban', beard='long', hair_col=(0.34, 0.33, 0.32), turban_col=(0.55, 0.52, 0.45), age=0.8),
+}
+
+def clear_face_hair(body, rig, half=0.062):
+    """Shrink the few fitted hair strands that fall across the face (they read as dark scratches in close-ups)."""
+    _, h, t = O.bone_world(rig, 'DEF-spine.006')
+    n = 0
+    for i, ps in enumerate(body.particle_systems):
+        if not ps.is_edited: continue
+        body.particle_systems.active_index = i
+        with bpy.context.temp_override(object=body): bpy.ops.particle.disconnect_hair()
+        try:
+            for p in ps.particles:
+                k = len(p.hair_keys); a = np.zeros(k * 3, np.float32); p.hair_keys.foreach_get('co_local', a); a = a.reshape(-1, 3)
+                hit = (np.abs(a[:, 0] - h.x) < half) & (a[:, 1] < h.y - 0.08) & (a[:, 2] > h.z - 0.02) & (a[:, 2] < h.z + 0.125)
+                if hit.any():
+                    d = a[1] - a[0]; L_ = np.linalg.norm(d) or 1.0
+                    for j in range(1, k): a[j] = a[0] + d / L_ * 0.0005 * j
+                    p.hair_keys.foreach_set('co_local', a.reshape(-1)); n += 1
+        finally:
+            with bpy.context.temp_override(object=body): bpy.ops.particle.connect_hair()
+    print('clear_face_hair: strands shrunk', n)
+
+def build(body, rig, spec, style=None, head_kind=None, beard=None, sim=True):
+    L.hide_helpers(); L.fix_eyes()
+    L.tune_skin(body, spec['skin'], rough=0.44, bump=1.0)
+    if spec.get('age') is not None:
+        for s in body.material_slots:
+            for n in s.material.node_tree.nodes:
+                if n.name == 'skin_age': n.outputs[0].default_value = spec['age']
+    dress(body, rig, STYLES[style or spec['style']], sim=sim)
+    kw = {}
+    if spec.get('hair_col'): kw['hair_col'] = spec['hair_col']
+    if spec.get('turban_col'): kw['turban_col'] = spec['turban_col']
+    stt = STYLES[style or spec['style']]
+    if stt.get('turban'): kw['turban_col'] = stt['turban']
+    head(body, rig, head_kind or spec['head'], beard or spec['beard'], **kw)
+    if (head_kind or spec['head']) == 'own': clear_face_hair(body, rig)
+    if spec.get('crown') or (stt.get('crown') and (head_kind or spec['head']) == 'short'): circlet(body, rig, _metal('gold'))
+    L.hide_helpers()

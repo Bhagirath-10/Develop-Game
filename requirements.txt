@@ -1,0 +1,4 @@
+# Blender as a Python module (needs Python 3.11), used to build and render the pictures
+bpy==4.2.23
+numpy==2.4.6
+pillow==11.3.0

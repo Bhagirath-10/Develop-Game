@@ -1,0 +1,119 @@
+name: Render pictures
+
+# The render farm, for speed: every line of render.txt is rendered on its own runner at the
+# same time (one picture takes 3 to 15 minutes; ten pictures still take about 15 minutes).
+#   1. plan:    reads render.txt and checks it
+#   2. render:  one job per picture, all at once
+#   3. publish: the finished pictures and a contact sheet go to the branch "results"
+#               (folder renders/, one commit that replaces what was there)
+# Runs when render.txt changes on a branch (the workflow of the branch itself is used, so
+# nothing is needed on main), or by hand from the Actions page.
+
+on:
+  push:
+    branches-ignore: [results]
+    paths:
+      - render.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Read render.txt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - id: list
+        run: echo "names=$(python pipeline/run_shot.py --list)" >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Picture ${{ matrix.name }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        name: ${{ fromJSON(needs.plan.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Render
+        env:
+          NAME: ${{ matrix.name }}
+        run: python pipeline/run_shot.py "$NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture-${{ matrix.name }}
+          path: |
+            pipeline/out/${{ matrix.name }}.jpg
+            pipeline/out/${{ matrix.name }}.txt
+          retention-days: 14
+
+  publish:
+    name: Pictures to the branch "results"
+    needs: [plan, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: picture-*
+          merge-multiple: true
+          path: pictures
+      - name: Contact sheet
+        run: |
+          pip install -q "$(grep -i '^pillow' requirements.txt)"
+          python pipeline/sheet.py pictures pictures/_sheet.jpg
+      - name: Pictures to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/res/renders"
+          cp pictures/*.jpg "$RUNNER_TEMP/res/renders/"
+          cd "$RUNNER_TEMP/res"
+          {
+            echo "# Rendered pictures"
+            echo
+            echo "Run ${GITHUB_RUN_NUMBER} of the workflow \"Render pictures\", from branch \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA})."
+            echo
+            echo '![all pictures](renders/_sheet.jpg)'
+            echo
+            echo "| picture | script | settings | time |"
+            echo "|---|---|---|---|"
+            cat "$GITHUB_WORKSPACE"/pictures/*.txt | sed 's/^/| /; s/$/ |/'
+          } > README.md
+          cat README.md >> "$GITHUB_STEP_SUMMARY"
+          git init -q -b results
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Pictures of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results
