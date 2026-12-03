@@ -251,8 +251,15 @@ def _polar(H, c, K):
         R[k] = s[ok].max() if ok.any() else 0.0
     return th, R
 
-def dhoti(body, rig, mat, z_top=None, z_hem=0.36, K=128, levels=48, margin=(0.012, 0.03), seed=3, name='dhoti'):
-    """Wrapped lower garment built around the posed legs (static for this pose)."""
+GHAGRA = dict(flare=0.16, front=0.06, pleats=11, fan=0.42, fan_hem=0.62, flutes=13, flute=0.042)
+
+def dhoti(body, rig, mat, z_top=None, z_hem=0.36, K=128, levels=48, margin=(0.012, 0.03), seed=3, name='dhoti', cut='dhoti', shape=None):
+    """Wrapped lower garment built around the posed legs (static for this pose).
+    cut='dhoti': a man's dhoti, close round the legs with a bundle of pleats in front.  cut='ghagra': a woman's long
+    wrapped skirt (antariya, worn like a ghagra), cut wide at the hem: close round the waist and hips, then flaring as
+    a cone (GHAGRA['flare'] m wider all round at the hem, more in front) with soft flutes round the body and a fan of
+    knife pleats tucked in at the navel that open toward the hem, so the legs walk and run inside it."""
+    if cut == 'ghagra': return _ghagra(body, rig, mat, z_top, z_hem, K, levels, margin, seed, name, dict(GHAGRA, **(shape or {})))
     co = posed_co(body)
     arms = group_sum(body, ('arm', 'hand', 'f_', 'thumb', 'palm', 'shoulder'))
     co = co[arms < 0.3]
@@ -307,6 +314,78 @@ def dhoti(body, rig, mat, z_top=None, z_hem=0.36, K=128, levels=48, margin=(0.01
     s = ob.modifiers.new('sol', 'SOLIDIFY'); s.thickness = 0.0025
     tex = bpy.data.textures.new(name + '_t', 'CLOUDS'); tex.noise_scale = 0.09; tex.noise_depth = 3
     d = ob.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = 0.012; d.mid_level = 0.3
+    return ob
+
+def _hull_rings(co, c, zs, K, margin):
+    """Body radius (convex hull of the body slice, seen from c) at every level zs, plus margin (n levels, K)."""
+    Rs = []
+    for i, z in enumerate(zs):
+        f = i / max(len(zs) - 1, 1)
+        P = co[(np.abs(co[:, 2] - z) < 0.02)][:, :2]
+        R = _polar(_hull(P), c, K)[1] if len(P) >= 3 else np.zeros(K)
+        Rs.append(R + margin[0] + (margin[1] - margin[0]) * f)
+    return np.array(Rs)
+
+def _ghagra(body, rig, mat, z_top, z_hem, K, levels, margin, seed, name, G):
+    co = posed_co(body)
+    arms = group_sum(body, ('arm', 'hand', 'f_', 'thumb', 'palm', 'shoulder'))
+    co = co[arms < 0.3]
+    _, ph, pt = bone_world(rig, 'DEF-spine.001')
+    if z_top is None: z_top = ph.z + 0.02
+    c = np.array([ph.x, ph.y]); rng = np.random.default_rng(seed)
+    zh = 0.5 * (bone_world(rig, 'DEF-thigh.L')[1].z + bone_world(rig, 'DEF-thigh.R')[1].z)      # hip joints
+    zs = np.linspace(z_top, z_hem, levels); th = np.linspace(0, 2 * np.pi, K, endpoint=False)
+    Rb = _hull_rings(co, c, zs, K, (margin[0], margin[0] + 0.006))
+    for _ in range(3): Rb = (np.roll(Rb, 1, 1) + 2 * Rb + np.roll(Rb, -1, 1)) / 4
+    # the widest ring round the hips (seat and belly) sets the top of the cone
+    top = [i for i, z in enumerate(zs) if zh - 0.16 < z < zh + 0.06]
+    ih = max(top, key=lambda i: Rb[i].mean()) if top else 0
+    Rhip = Rb[:ih + 1].max(0)
+    front = -np.pi / 2                                     # the character faces -Y
+    dfront = np.angle(np.exp(1j * (th - front)))
+    ph1, ph2, ph3 = rng.uniform(0, 6.28, 3)
+    verts, uvs = [], []
+    for i, z in enumerate(zs):
+        f = i / (levels - 1)
+        if i <= ih: R = np.maximum(Rb[i], Rb[i - 1] - 0.0035) if i else Rb[i].copy(); s = 0.0
+        else:
+            s = (zs[ih] - z) / max(zs[ih] - z_hem, 1e-3)            # 0 at the hips, 1 at the hem
+            cone = Rhip + (G['flare'] * (0.86 + 0.14 * np.cos(dfront) ** 2) + G['front'] * np.exp(-(dfront / 0.7) ** 2)) * s ** 1.15
+            R = np.maximum(cone, Rb[i] + 0.012 * s)
+        # knife pleats in front: tucked at the navel, a fan that opens toward the hem
+        w = G['fan'] + (G['fan_hem'] - G['fan']) * s
+        inside = np.abs(dfront) < w
+        u = (dfront + w) / (2 * w) * G['pleats']; saw = u - np.floor(u)
+        edge = np.clip(np.minimum(dfront + w, w - dfront) / 0.06, 0, 1)
+        pleat = inside * edge * (0.004 + 0.016 * f) * (saw - 0.5) * 2
+        # hanging folds round the rest of the skirt, growing with the flare: rounded crests, creased valleys, of uneven
+        # depth, leaning a little as they fall
+        x = 0.5 * G['flutes'] * (th + 0.10 * np.sin(2 * th + ph2) + 0.05 * np.sin(5 * th + ph3) + 0.04 * np.sin(3 * th + ph2) * f) + ph1 + 0.25 * f
+        amp = (0.002 + G['flute'] * s ** 1.3) * np.clip(0.6 + 0.25 * np.sin(3 * th + ph2 + 0.6 * f) + 0.2 * np.sin(7 * th + ph3 - f), 0.2, 1.0)
+        fl = (1 - inside * edge) * amp * (np.abs(np.sin(x)) - 0.64) * 2
+        R = R + pleat + fl + inside * edge * 0.006 * (0.3 + f)
+        for k in range(K):
+            verts.append((c[0] + R[k] * math.cos(th[k]), c[1] + R[k] * math.sin(th[k]), z))
+            uvs.append((k / K * 8.0, 1 - f))
+    faces = []
+    for i in range(levels - 1):
+        for k in range(K):
+            a = i * K + k; b = i * K + (k + 1) % K
+            faces.append((a, b, b + K, a + K))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update()
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        for li, vi in zip(p.loop_indices, p.vertices):
+            u, v = uvs[vi]
+            if vi % K == 0 and any(x % K == K - 1 for x in p.vertices): u = 8.0
+            uv.data[li].uv = (u, v)
+        p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat); ob['cut'] = 'ghagra'
+    ob.modifiers.new('sub', 'SUBSURF').render_levels = 2
+    sd = ob.modifiers.new('sol', 'SOLIDIFY'); sd.thickness = 0.0025
+    tex = bpy.data.textures.new(name + '_t', 'CLOUDS'); tex.noise_scale = 0.09; tex.noise_depth = 3
+    d = ob.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = 0.006; d.mid_level = 0.3
     return ob
 
 def cyl(p0, p1, r, mat, name='cyl', verts=16):
@@ -611,6 +690,8 @@ def simulate(cloth_ob, body, pin_weights=None, frames=40, quality=6, bend=0.4, m
     return cloth_ob
 
 def sim_dhoti(body, rig, mat, **kw):
+    if kw.get('cut') == 'ghagra':          # its folds are cut into it: a solver run lets the flare fall into a tube
+        return dhoti(body, rig, mat, K=240, levels=56, **kw)
     levels = 56; K = 144
     ob = dhoti(body, rig, mat, K=K, levels=levels, **kw)
     for m in ob.modifiers:

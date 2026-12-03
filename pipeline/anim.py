@@ -318,6 +318,7 @@ def helpers(P):
             h, f = pat % s, follow.replace('%s', s)
             if h in P.sk.rest and f in P.R: P.set(h, rpow(P.R[f], 0.5))
     skirt_helpers(P)
+    bow_off_ground(P)
 
 def upper_body(P, q):
     """Spine, neck and head from world targets: q['chest'] = (yaw, roll, pitch) of the chest, q['head'] = (yaw, roll,
@@ -643,7 +644,7 @@ MERGE_TO = (('DEF-lip.B', 'DEF-jaw_master'), ('DEF-f_pinky.', 'DEF-f_ring.'))   
 SKIRT = ('skirt_front', 'skirt_back', 'skirt_L', 'skirt_R')
 SOCKETS = ('socket_hand_L', 'socket_hand_R', 'socket_back')
 PROPS = ('prop_bow', 'prop_bow_string', 'prop_arrow')
-SKIRT_K = dict(front=1.15, back=0.85, side=0.9, own=0.75, hang=0.9, shin=0.8)
+SKIRT_K = dict(front=1.15, back=0.85, side=0.9, own=0.75, hang=0.9, shin=0.8, follow=1.0, reach=90.0, extra=45.0, lap=35.0, wide_ease=0.3)
 
 def game_skeleton(par, keep=GAME_KEEP):
     """par: {DEF bone: parent} (clean hierarchy).  -> (kept bones in order, their parents among the kept bones,
@@ -709,14 +710,16 @@ def add_game_bones(sk, props=None):
         add(n, 'DEF-spine', _frame(o, down, z), Lu)
         add(n + '.001', n, _frame(o + down * Lu, down, z), Lu)
     props = props or {}
+    if props.get('skirt'): sk.skirt_prof = props['skirt']; sk._skirt_tol = None
     if props.get('bow'):
         b = props['bow']; par = 'socket_back'
         add('prop_bow', par, _frame(b['grip'], b['up'], b['fwd']), 0.3)
+        sk.bow_len = float(b.get('length', 1.25)); sk.bow_brace = float(b.get('brace', 0.21))
         add('prop_bow_string', 'prop_bow', _frame(np.asarray(b['grip']) - unit(b['fwd']) * b['brace'], b['up'], b['fwd']), 0.2)
         if props.get('arrow'):
             a = props['arrow']; add('prop_arrow', par, _frame(a['nock'], a['dir'], a['up']), a['length'])
         doc['prop_bow'] = 'the bow (grip at the bone head, +Y up the bow, +Z toward the target): on the back, in the left hand in bow_draw / bow_hold / bow_release'
-    return dict(keep=kept, parent=gpar, merge=merge, extras=extras, sockets=doc, props=dict(props))
+    return dict(keep=kept, parent=gpar, merge=merge, extras=extras, sockets=doc, props={k: v for k, v in props.items() if k != 'skirt'})
 
 def skirt_weights(sk, X):
     """Skin weights of a long lower garment (dhoti, skirt) on the skirt bones, for rest points X (n,3), and how much of
@@ -754,50 +757,187 @@ def _sag(d):
     """Forward swing (deg) of a direction in pelvis axes: 0 straight down, + forward (-y)."""
     return math.degrees(math.atan2(-d[1], -d[2]))
 
+# leg sample points for the skirt clearance: (bone, fraction from head to tail, leg radius in m)
+LEG_SAMPLES = (('thigh', 0.35, 0.075), ('thigh', 0.7, 0.062), ('thigh', 1.0, 0.052), ('shin', 0.35, 0.05), ('shin', 0.7, 0.042),
+               ('shin', 1.0, 0.036))
+PANEL_AZ = {'front': 0.0, 'L': 90.0, 'back': 180.0, 'R': -90.0}
+
+def _tri(az, a, width=90.0):
+    return np.clip(1 - np.abs((az - a + 180) % 360 - 180) / width, 0, 1)
+
+def skirt_profile_default(sk):
+    """Cloth radius round the pelvis axis when the garment was not measured (anim tests): a dhoti close round the legs."""
+    zh = float(sk.pelvis_c[2]); z = np.array([sk.sole, zh])
+    return dict(z=z, r={'front': np.array([0.13, 0.13]), 'back': np.array([0.13, 0.13]), 'L': np.array([0.17, 0.17]), 'R': np.array([0.17, 0.17])},
+                hem=float(sk.sole + 0.35))
+
+def _prof_r(prof, az, z):
+    """Cloth radius at azimuths az (deg, 0 front, 90 left) and heights z (rest frame) from the measured profile."""
+    out = np.zeros(len(az)); wsum = np.zeros(len(az))
+    for k, a in PANEL_AZ.items():
+        w = _tri(az, a); out += w * np.interp(z, prof['z'], prof['r'][k]); wsum += w
+    return out / np.maximum(wsum, 1e-9)
+
+def _leg_points(P):
+    """Leg sample points in the pelvis frame (rest axes, as if the pelvis had not moved) and their radii."""
+    sk = P.sk; Di = np.linalg.inv(P.D('DEF-spine')); Q, rho = [], []
+    for s in 'LR':
+        for bone, u, r in LEG_SAMPLES:
+            a, b = (sk.hip[s], sk.knee[s]) if bone == 'thigh' else (sk.knee[s], sk.ankle[s])
+            bn = 'DEF-%s.%s' % (bone, s)
+            if bone == 'thigh' and u > 0.5 and 'DEF-thigh.%s.001' % s in sk.rest: bn = 'DEF-thigh.%s.001' % s
+            if bone == 'shin' and u > 0.5 and 'DEF-shin.%s.001' % s in sk.rest: bn = 'DEF-shin.%s.001' % s
+            w = P.pt(bn, a + (b - a) * u); Q.append((Di @ np.r_[w, 1.0])[:3]); rho.append(r)
+    return np.array(Q), np.array(rho)
+
+def _unrot(Q, h, Ru, Lu, Rl):
+    """Points Q (pelvis frame) taken back through a two-bone panel (upper turn Ru about h, lower world turn Rl about the
+    turned knee joint) to where the cloth that covers them was made.  -> (rest points, on the lower bone?)"""
+    Jr = h + np.array([0.0, 0.0, -Lu]); Jp = h + Ru @ (Jr - h)
+    q1 = h + (Q - h) @ Ru; low = q1[:, 2] < Jr[2]
+    q2 = Jr + (Q - Jp) @ Rl
+    return np.where(low[:, None], q2, q1), low
+
+def _outside(Q, rho, prof, c, w, tol=0.0, margin=0.012):
+    """How far each point (rest frame, with its radius) sticks out of the cloth (m, > 0: outside), less tol (how far
+    it already sticks out standing: the leg radii are rough), for the points that the panel covers (w > 0); points below
+    the hem or above the hips do not count."""
+    az = np.degrees(np.arctan2(Q[:, 0] - c[0], -(Q[:, 1] - c[1])))
+    r = np.hypot(Q[:, 0] - c[0], Q[:, 1] - c[1]) + rho + margin
+    v = r - _prof_r(prof, az, Q[:, 2]) - tol
+    ok = (w > 0.05) & (Q[:, 2] > prof['hem'] + 0.02) & (Q[:, 2] < prof['z'][-1])
+    return np.where(ok, v * np.maximum(w, 0.05), -1.0)
+
+def _solve(cands, cost, base, per_deg=0.0004):
+    """The candidate turn with the least leg left outside the cloth (sum of how far the points stick out, m), plus a
+    small price for every degree away from base (the turn the legs' swing alone asks for)."""
+    m = np.array([float(cost(a)) + per_deg * abs(a - base) for a in cands])
+    return float(cands[int(np.argmin(m))])
+
 def skirt_helpers(P):
     """Skirt bones from the legs: the front panel swings with the leg that is furthest forward, the back panel with the
     one furthest back, each side half way between its own thigh and the middle of the two panels, and out with its
     thigh; the lower (hem) bones hang back toward the vertical (so the hem stays about as wide as the cloth at the knees)
     and follow a shin that is ahead of them.  So the cloth between the legs moves as one piece instead of being torn
-    apart, and the turn is shared round the body instead of piling up between two panels."""
+    apart, and the turn is shared round the body instead of piling up between two panels.
+    On top of that every panel turns just as far as it must to keep the legs inside the cloth: the knees and shins are
+    taken back through the panel's turn to where the cloth was made and must lie inside the garment's measured radius
+    (sk.skirt_prof, from char_build; a wide skirt needs to swing less than a close dhoti).  Seated, the front panel lies
+    over the crossed shins and its hem falls to the ground in front of them, the sides over the knees."""
     sk = P.sk
     if 'skirt_front' not in sk.rest: return
     K = SKIRT_K; Rp = P.Rw('DEF-spine'); sw, shin, dl = {}, {}, {}
+    prof = getattr(sk, 'skirt_prof', None) or skirt_profile_default(sk)
     for s in 'LR':
         d0 = unit(sk.knee[s] - sk.hip[s]); d = Rp.T @ (P.Rw('DEF-thigh.' + s) @ d0); dl[s] = (d0, d)
         sw[s] = _sag(d) - _sag(d0)
         e0 = unit(sk.ankle[s] - sk.knee[s]); e = Rp.T @ (P.Rw('DEF-shin.' + s) @ e0)
         shin[s] = (_sag(e) - _sag(e0)) if -e[2] > 0.5 else None          # only a shin that hangs down pushes the cloth
-    f = min(max(sw['L'], sw['R'], 0.0) * K['front'], 95.0)      # past the horizontal the cloth lies on the thighs
-    b = min(sw['L'], sw['R'], 0.0) * K['back']
-    for n, a, pick in (('skirt_front', f, max), ('skirt_back', b, min)):
-        P.set(n, rx(-a))
-        low = a * (1 - K['hang'])
+    Q, rho = _leg_points(P); c = sk.pelvis_c
+    if getattr(sk, '_skirt_tol', None) is None:          # how far the rough leg samples stick out of the cloth standing
+        Q0, _ = _leg_points(Pose(sk)); sk._skirt_tol = np.maximum(_outside(Q0, rho, prof, c, np.ones(len(Q0))), 0.0)  # w = 1: plain metres
+    tol = sk._skirt_tol
+    azq = np.degrees(np.arctan2(Q[:, 0] - c[0], -(Q[:, 1] - c[1])))
+    Lu = float(sk.lengths.get('skirt_front', 0.4))
+    # seated (hips near the ground): the thighs go out to the sides, the front panel lies over the lap instead of
+    # following them up to the horizontal; the clearance below lifts it just over the crossed shins
+    hz = float(np.mean([P.pt('DEF-thigh.' + s, sk.hip[s])[2] for s in 'LR'])) - sk.sole
+    seat = smooth((0.45 - hz / (sk.L1['L'] + sk.L2['L'])) / 0.2)
+    # how far the panels may turn past the swing to keep the legs in: a wide skirt (hem radius well past the legs) all
+    # the way, a dhoti close round the legs only seated (walking, it would tear the narrow cloth apart for little gain);
+    # a wide skirt also need not swing as far as the legs do
+    wide = smooth((float(np.mean([prof['r'][k][0] for k in PANEL_AZ])) - 0.18) / 0.08)
+    extra = K['extra'] * max(wide, seat) + 30.0 * seat
+    follow = K['follow'] * (1 - K['wide_ease'] * wide)
+    f = min(max(sw['L'], sw['R'], 0.0) * K['front'], 95.0) * follow
+    f = f * (1 - seat) + K['lap'] * seat
+    b = min(sw['L'], sw['R'], 0.0) * K['back'] * follow
+    ang = {}
+    out = lambda Q2, ww: np.maximum(_outside(Q2, rho, prof, c, ww, tol), 0.0).sum()
+    for n, a0, sgn in (('skirt_front', f, 1.0), ('skirt_back', b, -1.0)):
+        h = sk.head(n); w = _tri(azq, 0.0 if sgn > 0 else 180.0, K['reach'])
+        pick = max if sgn > 0 else min
         sh = [v * K['shin'] for v in (shin['L'], shin['R']) if v is not None]
-        if sh: low = pick(low, pick(sh)) if n == 'skirt_front' else max(-30.0, pick(low, 0.5 * pick(sh)))
-        if n == 'skirt_front': low = min(low, a + 10.0)
-        P.set(n + '.001', rx(-(low - a)))
+        def low_of(a):                     # the hem bone: back toward the vertical, pushed on by a shin ahead of it
+            low = a * (1 - K['hang'])
+            if sh: low = pick(low, pick(sh)) if sgn > 0 else max(-30.0, pick(low, 0.5 * pick(sh)))
+            return min(low, a + 10.0) if sgn > 0 else low
+        # upper bone: the turn that leaves the least of the legs outside (the hem bone as the swing alone would put it)
+        top = min(a0 + extra, 105.0) if sgn > 0 else max(a0 - extra, -80.0)
+        cands = np.arange(a0, top, sgn) if (top - a0) * sgn > 1 else np.array([a0])
+        a = _solve(cands, lambda x: out(_unrot(Q, h, rx(-x), Lu, rx(-low_of(x)))[0], w), a0)
+        l0 = low_of(a)
+        a_l = np.arange(l0, l0 + extra * sgn, sgn) if extra > 1 else np.array([l0])
+        low = _solve(a_l, lambda x: out(*(lambda q, lw: (q, w * lw))(*_unrot(Q, h, rx(-a), Lu, rx(-x)))), l0)
+        P.set(n, rx(-a)); P.set(n + '.001', rx(-(low - a))); ang[n] = a
     # sides: half their own thigh, half the middle of the front and back panels (the leg slides along under a side
-    # panel), and out to the side with the thigh
-    mid = (f + b) / 2
-    for s in 'LR':
+    # panel), and out to the side with the thigh, and further out if a knee would come through
+    mid = (ang['skirt_front'] + ang['skirt_back']) / 2
+    for s, sx in (('L', 1.0), ('R', -1.0)):
+        n = 'skirt_' + s; h = sk.head(n); w = _tri(azq, 90.0 * sx, K['reach'])
         d0, d = dl[s]; lat0 = math.asin(max(-1.0, min(1.0, d0[0])))
-        lat = lat0 + K['side'] * (math.asin(max(-1.0, min(1.0, d[0]))) - lat0)
+        lat_t = lat0 + K['side'] * (math.asin(max(-1.0, min(1.0, d[0]))) - lat0)
         sg = math.radians(_sag(d0) + K['own'] * sw[s] + (1 - K['own']) * mid)
-        tgt = np.array([math.sin(lat), -math.cos(lat) * math.sin(sg), -math.cos(lat) * math.cos(sg)])
-        R = rot_between(d0, tgt)
-        P.set('skirt_' + s, R); P.set('skirt_%s.001' % s, rpow(R, -K['hang']))
-    # nothing goes through the ground (sitting): a bone whose end would be below the soles is raised toward the horizontal
-    zmin = sk.sole + 0.012
+        def R_of(lam):
+            lat = lat_t + sx * math.radians(lam)
+            tgt = np.array([math.sin(lat), -math.cos(lat) * math.sin(sg), -math.cos(lat) * math.cos(sg)])
+            return rot_between(d0, tgt)
+        def cost_u(lam):
+            R = R_of(lam); return out(_unrot(Q, h, R, Lu, R @ rpow(R, -K['hang']))[0], w)
+        lam = _solve(np.arange(0.0, extra, 1.0), cost_u, 0.0) if extra > 1 else 0.0
+        R = R_of(lam)
+        def cost_l(t):                     # t = 0: the hem bone hangs back toward the vertical, 1: straight on
+            q, lw = _unrot(Q, h, R, Lu, R @ rpow(R, -K['hang'] * (1 - t))); return out(q, w * lw)
+        t = _solve(np.arange(0.0, 1.0 + 1e-9, 0.05), cost_l, 0.0, per_deg=0.01) if extra > 1 else 0.0
+        P.set(n, R); P.set(n + '.001', rpow(R, -K['hang'] * (1 - t)))
+    # nothing goes through the ground (sitting): a bone whose cloth would be below the soles at its end (the cloth stands
+    # out from the bone by the garment's radius there) is raised outward, toward and if need be past the horizontal
+    zmin = sk.sole + 0.012; c = sk.pelvis_c
     for n in SKIRT:
+        k = n.split('_', 1)[1]
         for bn in (n, n + '.001'):
-            Rw = P.Rw(bn); d = Rw @ sk.rest[bn][:3, 1]; h = P.pt(bn, sk.head(bn)); L = float(sk.lengths.get(bn, 0.3))
-            need = (zmin - h[2]) / L
-            if d[2] >= need: continue
-            o = np.array([d[0], d[1], 0.0])
-            if np.linalg.norm(o) < 1e-3: o = Rw @ sk.rest[bn][:3, 2]; o[2] = 0.0
-            o = unit(o); need = max(-1.0, min(0.3, need)); d2 = o * math.sqrt(1 - need * need) + np.array([0, 0, need])
-            P.set_world(bn, rot_between(d, d2) @ Rw)
+            Rw = P.Rw(bn); y0 = sk.rest[bn][:3, 1]; z0 = sk.rest[bn][:3, 2]; h = P.pt(bn, sk.head(bn))
+            L = min(float(sk.lengths.get(bn, 0.3)), max(0.03, float(sk.head(bn)[2] - prof['hem'])))     # as far as the cloth goes
+            e0 = sk.head(bn) + y0 * L
+            r = float(_prof_r(prof, np.array([PANEL_AZ[k]]), np.array([e0[2]]))[0]) - abs(float(np.dot(sk.head(n)[:2] - c[:2], unit(z0[:2]))))
+            r = max(r, 0.0)
+            def low(R_): return float((h + R_ @ y0 * L)[2] + r * (R_ @ z0)[2]), float((h + R_ @ y0 * L)[2])
+            zc = zmin + 0.3 * r                    # the folds stand out past the measured (lower quartile) radius
+            if low(Rw)[1] >= zmin - (r if r > 0.05 else 0.0) and low(Rw)[0] >= zc: continue
+            # out the way the cloth faces (a wide skirt spreads round the sitter), or for cloth close round the bone (a
+            # dhoti's back panel) on the way the bone already leans (tucked under the seat, as the cloth is sat on)
+            d = Rw @ y0; o = Rw @ z0; o[2] = 0.0; dh = np.array([d[0], d[1], 0.0])
+            if r < 0.05 and np.linalg.norm(dh) > 1e-3: o = dh
+            if np.linalg.norm(o) < 1e-3: o = dh
+            o = unit(o); R2 = Rw
+            for ph in np.linspace(math.asin(max(-1.0, min(1.0, d[2]))), math.radians(35.0), 60):
+                d2 = o * math.cos(ph) + np.array([0, 0, math.sin(ph)]); R2 = rot_between(d, d2) @ Rw
+                lc, lb = low(R2)
+                if lc >= zc and lb >= zmin - (r if r > 0.05 else 0.0): break
+            P.set_world(bn, R2)
+
+def bow_off_ground(P, clear=0.05):
+    """A bow carried on the back (prop_bow at its rest place on socket_back) whose lower tip would go into the ground
+    (sitting, crouching) is turned about the axis through the back, flat against the back like a sword worn across it,
+    until both tips are clear of the ground: the bow stays on the back, only more slanted (the way it already leans)."""
+    sk = P.sk
+    if 'prop_bow' not in sk.rest or 'prop_bow' in P.R or 'prop_bow' in P.t: return
+    L = float(getattr(sk, 'bow_len', 1.25)); brace = float(getattr(sk, 'bow_brace', 0.21)); zmin = sk.sole + clear
+    rest = sk.rest['prop_bow']; g0 = rest[:3, 3]; y0, z0 = rest[:3, 1], rest[:3, 2]
+    tips = [g0 + y0 * (k * L / 2) - z0 * brace for k in (1, -1)]
+    def low(D): return min(float((D @ np.r_[t, 1.0])[2]) for t in tips)
+    D0 = P.D('prop_bow')
+    if low(D0) >= zmin: return
+    side = 1.0 if y0[0] * z0[1] - y0[1] * z0[0] >= 0 else -1.0      # turn the way the bow already leans
+    best = None
+    for k in (1.0, -1.0):
+        for deg in range(2, 92, 2):
+            R = rot(z0, k * side * deg); K = np.eye(4); K[:3, :3] = R; K[:3, 3] = g0 - R @ g0
+            if low(D0 @ K) >= zmin:
+                if best is None or deg < best[0]: best = (deg, R)
+                break
+    if best is None: best = (90, rot(z0, side * 90.0))
+    P.set('prop_bow', best[1])
 
 def bow_props(P, anchor, string=1.0, arrow=True):
     """Bow in the left hand (grip in the palm, arrow line from the jaw anchor through the bow hand, top canted a little to

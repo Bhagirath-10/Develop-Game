@@ -972,6 +972,7 @@ def dress(body, rig, st, sim=True, seed=3):
                 obs.append(necklace(body, rig, metal or _metal('gold'), drop=0.5, r=0.009))
                 if not st.get('one_necklace'): obs.append(necklace(body, rig, metal or _metal('gold'), drop=1.0, r=0.006, name='necklace2'))
     kw = dict(z_top=float(waist[2]) + 0.01, z_hem=st.get('hem', 0.36), seed=seed)
+    if female and kw['z_hem'] < 0.2: kw['cut'] = 'ghagra'        # a woman's long skirt: flared, front pleats (lib_outfit)
     obs.append(O.sim_dhoti(body, rig, cloth, **kw) if sim else O.dhoti(body, rig, cloth, **kw))
     g = st.get('gear')
     if g == 'bow': O.back_gear(rig)
