@@ -182,6 +182,21 @@ namespace Rathayuga.Core
         /// about +Y (clockwise seen from above): yaw = -rot * 57.29578.
         /// </summary>
         public static double YawDegFromBlenderRot(double rotRad) => -rotRad * RadToDeg;
+
+        /// <summary>
+        /// Yaw for a placed object whose prefab faces +Z (the usual Unity forward), from the tile
+        /// placements' "rot". Rule of pipeline/tile_build.py (ROTATION_RULE): a builder puts the
+        /// object's front towards its own -Y, so rot 0 faces south and the front direction in
+        /// (east, north) is (sin rot, -cos rot). Unity yaw = (180 - rot * 57.29578) mod 360:
+        /// rot 0 -> 180 (south), pi/2 -> 90 (east), pi -> 0 (north), -pi/2 -> 270 (west).
+        /// The placements json also carries this value as "yaw_deg".
+        /// </summary>
+        public static double PlacementYawDeg(double rotRad)
+        {
+            double y = (180.0 - rotRad * RadToDeg) % 360.0;
+            if (y < 0) y += 360.0;
+            return y > 359.999 ? 0.0 : y;   // 359.99999... from rounding is north
+        }
     }
 
     /// <summary>
