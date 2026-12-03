@@ -125,7 +125,7 @@ another field has the same word. **high** = a game, a big brand, or a famous wor
 | 7 | **Dhanurveda** | `"Dhanurveda" game OR app OR film OR brand` | Nothing found. Archery games exist (*Indian Archery: War of Legends*) but with other names. | **low** |
 | 8 | **Kurujangala** | `"Kurujangal" OR "Kurujangala" game OR film OR brand` | Nothing found. | **low** |
 | 9 | **Sarathi** | `"Sarathi" game OR app brand India` | **Sarathi is the Government of India's driving-licence system** (sarathi.parivahan.gov.in). Very well known in India. | **high** |
-| 10 | **Yuganta** | `"Yuganta" OR "Yugant" Irawati Karve book` | ***Yuganta: The End of an Epoch***, Irawati Karve's famous book **about the Mahabharata** (Sahitya Akademi award 1967). | **medium–high** (same subject) |
+| 10 | **Yuganta** | `"Yuganta" OR "Yugant" Irawati Karve book` | ***Yuganta: The End of an Epoch***, Irawati Karve's famous book **about the Mahabharata** (Sahitya Akademi Award for Marathi, 1968). | **medium–high** (same subject) |
 | — | **Maharathi — Path of Dharma** (working title) | `"Path of Dharma" game`, `"Rise of a Maharathi" OR "Maharathi: Path of Dharma"` | No work with the full title. "Path of Dharma": no game; near Buddhist games (*The Eightfold Path*, *Path of Zen*) and a common phrase. "Maharathi": see row 3. | **medium** |
 
 What we did **not** check (Part E lists them): the official trademark registers (IP India, USPTO,
@@ -265,7 +265,7 @@ Games and other titles
 - [Kurukshetra: Ascension, SteamDB](https://steamdb.info/app/1857540)
 - [Kurukshetra: Ascension tops 1 million players, Digit](https://www.digit.in/features/gaming/kurukshetra-ascension-tops-1-million-players-across-pc-android-and-ios-heres-why.html/amp/)
 - [Kurukshetra (itch.io, Alvis Games)](https://alvisgames.itch.io/kurukshetra)
-- [Kurukshetra (2019 film)](https://wikipedia.com/wiki/Kurukshetra_(2019_film))
+- [Kurukshetra (2019 film), Wikipedia](https://en.wikipedia.org/wiki/Kurukshetra_(2019_film)) (search result only; blocked here)
 - [Ranbhoomi Kurukshetra board game, Swarajya](https://swarajyamag.com/amp/story/culture/ranbhoomi-kurukshetra-a-board-game-thats-fun-and-introduces-kids-to-the-enchanting-world-of-mahabharata)
 - [Raji: An Ancient Epic released on PC, PS4, Xbox One, TechRadar](https://techradar.com/news/made-in-india-game-raji-an-ancient-epic-released-on-pc-ps4-xbox-one)
 - [Raji: An Ancient Epic, PlayStation](https://www.playstation.com/en-us/games/raji-an-ancient-epic/)
@@ -292,7 +292,7 @@ Games and other titles
 - [Maharathi (2008 film), Apple TV](https://tv.apple.com/us/movie/maharathi/umc.cmc.40ejteleo96ulxnp08ujkm2yi)
 - [Almighty Maharathi, trademark application 7900815 (RegisterKaro)](https://www.registerkaro.in/trademark-search/almighty-maharathi-7900815)
 - [Gandiva app, App Store](https://apps.apple.com/us/app/gandiva/id6458547701)
-- [Gandeevadhari Arjuna (2023 film)](https://en.wikipedia.com/wiki/Gandeevadhari_Arjuna)
+- [Gandeevadhari Arjuna (2023 film), Wikipedia](https://en.wikipedia.org/wiki/Gandeevadhari_Arjuna) (search result only; blocked here)
 - [GANDIVA US trademark 76220859 (cancelled), Markinton](https://markinton.com/trademark/gandiva-76220859)
 - [Gandiva.com, Inc. trademarks, Justia](https://trademarks.justia.com/owners/gandiva-com-inc-1052413)
 - [The Gandiva Expression Compiler, Apache Arrow](https://arrow.apache.org/docs/cpp/gandiva.html)
@@ -301,11 +301,13 @@ Games and other titles
 - [Ranokhetro / Ranakshetra (1998 film), AllMovie](https://www.allmovie.com/movie/ranokhetro-am463120)
 - [Akshohini, trademark application 5277161 (RegisterKaro)](https://www.registerkaro.in/trademark-search/akshohini-5277161)
 - [Sarathi, Parivahan driving-licence services, india.gov.in](https://services.india.gov.in/service/detail/driving-licence-services)
-- [Yuganta: The End of an Epoch](https://en.wikipedia.com/wiki/Yuganta:_The_End_of_an_Epoch)
+- [Yuganta: The End of an Epoch, Wikipedia](https://en.wikipedia.org/wiki/Yuganta:_The_End_of_an_Epoch) (search result only; blocked here)
+- [Sahitya Akademi Awards in Marathi (Yugant, 1968), IndiaNetzone](https://www.indianetzone.com/sahitya_akademi_awards_marathi)
+- [Irawati Karve, first woman to win the Marathi award (1968), Business Insider India](https://www.businessinsider.in/slideshows/these-11-indian-women-contributed-to-science-when-it-wasnt-easy-for-them/slidelist/74439340.cms)
 - [Dharmakshetra (TV series), TheTVDB](https://thetvdb.com/series/dharmakshetra)
 - [Dharmakshetra, Netflix](https://www.netflix.com/in/title/80102266)
 - [Kshatriya (1993), TMDB](https://themoviedb.org/movie/364525-kshatriya)
-- [Panchjanya (magazine), Wikiwand](https://wikiwand.com/EN/Panchjanya_(magazine))
+- [Panchjanya (magazine), Wikipedia](https://en.wikipedia.org/wiki/Panchjanya_(magazine)) (search result only; blocked here)
 - [Grant Morrison's 18 Days on YouTube, Publishers Weekly](https://www.publishersweekly.com/pw/by-topic/booknews/comics/article/58703-graphic-india-youtube-debut-grant-morrison-s-18-days.html)
 - [Jaya: An Illustrated Retelling of the Mahabharata, Goodreads note](https://www.goodreads.com/notes/19199728-jaya/33596114-prashanth-mysore/f53279c7-ce62-4752-8a13-6b16dfd98304)
 - [The Eightfold Path, itch.io](https://friendlyllama.itch.io/eightfold-path)
@@ -314,10 +316,10 @@ Games and other titles
 - [Yuga Labs offloads NFT games, Decrypt](https://decrypt.co/226844/bored-ape-creator-yuga-labs-offloaded-games)
 
 Meanings of the words
-- [Ratha (chariot)](https://en.wikipedia.com/wiki/Ratha)
-- [Yuga (age of the world)](https://en.Wikipedia.com/wiki/Yuga)
-- [Dvapara Yuga](https://wikipedia.com/wiki/Dwapara_Yuga)
-- [Akshauhini (army unit), Wikiwand](https://wikiwand.com/en/articles/Akshauhini)
-- [Gandiva (Arjuna's bow)](https://EN.wikipedia.com/wiki/Gandiva)
+- [Ratha (chariot), Wikipedia](https://en.wikipedia.org/wiki/Ratha) (search result only; blocked here)
+- [Yuga (age of the world), Wikipedia](https://en.wikipedia.org/wiki/Yuga) (search result only; blocked here)
+- [Dvapara Yuga, Wikipedia](https://en.wikipedia.org/wiki/Dwapara_Yuga) (search result only; blocked here)
+- [Akshauhini (army unit), Wikipedia](https://en.wikipedia.org/wiki/Akshauhini) (search result only; blocked here); the numbers are also in our `design/gen_boards.py` (Adi Parva 2)
+- [Gandiva (Arjuna's bow), Wikipedia](https://en.wikipedia.org/wiki/Gandiva) (search result only; blocked here)
 - [Maharatha / Maharathi meaning, Hindu Blog](https://www.hindu-blog.com/2014/08/maharatha-in-war-in-mahabharata-meaning.html)
 - Our own files: [`design/gen_boards.py`](../../design/gen_boards.py) (warrior grades from the Udyoga Parva, jobs, chapters)

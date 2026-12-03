@@ -183,7 +183,7 @@ road length = 1.2 × straight line, chariot 40 km/h **[DESIGN]**.
 | GTA V | about 76–80 km² | fast cars |
 | RDR2 | about 75 km² | about 16 min across on horseback **[GTA]** |
 | GTA VI | about 150–340 km² (ratio vs fan estimate) | fast cars, boats |
-| **ours: heartland** | **256 km²** | **16 km edge to edge: about 19 min at a gallop (50 km/h), 24 min by chariot on roads** |
+| **ours: heartland** | **256 km²** | **16 km edge to edge: about 19 min at a gallop (50 km/h); by chariot 24 min in a straight line, about 29 min on roads (road = 1.2 × straight line)** |
 | **ours: all** | **304 km²** | far realms by journey |
 
 **[DESIGN]** Our fastest transport (horse, chariot) is slower than a car, like RDR2. A 16 km map
@@ -406,8 +406,11 @@ Hiranvati; Duryodhana hides in the Dvaipayana lake on day 18 (`story.txt`).
 
 ## B9. What opens in which chapter
 
-Follows doc 02, B10. One change: Kurukshetra and the Trigarta hills open in chapter 8 as normal
-land, because the north road passes through them; the **war camps** still come in chapter 13.
+Follows doc 02, B10, with three changes: North Panchala (Ahichchhatra) opens in chapter 3 (Drona takes it
+as his fee); Kurukshetra and the Trigarta hills open in chapter 8 as normal land, because the north road
+passes through them (the **war camps** still come in chapter 13); and Dwaraka (`anarta`) is visited in
+chapter 13 for the story, with free roam there only in chapter 18. This table and `regions.json` are the
+final list.
 
 | ch | chapter | regions and places that open | where the story pulls you |
 |---|---|---|---|
@@ -605,6 +608,10 @@ place, all in one Blender scene. For the world it needs:
 5. **Village mode**: the same code without walls for villages and herders' camps.
 
 ## C5. Step 3 — stitch and publish (`pipeline/world_stitch.py`, one job) [DESIGN]
+
+> **Review note:** doc 06 (section 4.2) is the newer plan for the workflow: tiles are built in
+> **packs** (about 118 jobs, one matrix) and published to the branch **`results-world`**, not
+> `results`. Where C5 and C6 differ from doc 06, doc 06 wins.
 
 - Check: equal heights on every shared edge; every road and river continuous; every POI on land
   (not in a river); the "400 m / 1.5 km" emptiness rule (B10); budgets per tile; collectible

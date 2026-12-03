@@ -15,6 +15,7 @@ on:
     paths:
       - render.txt
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

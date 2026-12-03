@@ -252,7 +252,7 @@ Naming like GTA: `<kind>_<sex>_<age>_<region>_<role>`, for example `a_m_y_kuru_f
 - kind: `a` ambient (street), `s` service (guards, workers with a job), `c` story character, `p` player
 - sex: `m` / `f`
 - age: `c` child, `y` young, `m` middle, `o` old
-- region: `kuru`, `pancala`, `magadha`, `matsya`, `vrishni`, `gandhara`, `trigarta`, `forest`
+- region: `kuru`, `panchala`, `magadha`, `matsya`, `vrishni`, `gandhara`, `trigarta`, `forest`
   (same organisations as `design/gen_boards.py`)
 
 | group | roles (from our jobs and organisations) |
@@ -262,7 +262,7 @@ Naming like GTA: `<kind>_<sex>_<age>_<region>_<role>`, for example `a_m_y_kuru_f
 | River | Navika (ferryman), washer, fisher, bather |
 | Animals' people | Gopa (cattle guard), Ashvapala (horse-keeper), elephant keeper |
 | Court | guard, minister, Purohita (priest), Suta (charioteer-herald), Palagala (courier), Kshattri (chamberlain), dancer, musician |
-| Religious | brahmin student, guru, ascetic, temple helper |
+| Religious | brahmin student, guru, ascetic, fire-altar helper (no temples in this period, see `design/gen_boards.py`) |
 | Arena | Malla (wrestler), spectator, dice player (Aksha) |
 | Army (by rank, see `RK`) | Padati (foot soldier), archer, chariot warrior, elephant rider, stretcher bearer, torch bearer |
 | Forest peoples | Nishada hunter, Naga villager, guide |

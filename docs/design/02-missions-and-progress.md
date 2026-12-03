@@ -558,6 +558,8 @@ The grade changes how enemies treat you (they call you out to single fights), op
 | 14-17 | the battlefield (special rules) |
 | 18 | Dwaraka; free roam everywhere |
 
+**Note (review, see `00-review.md`):** the final chapter-by-chapter list is doc 04, B9, and `game/world/regions.json` (`unlock_chapter`). It adds three things to this table: North Panchala (Ahichchhatra) opens in chapter 3; Kurukshetra (as a holy plain) and the Trigarta hills open in chapter 8; Dwaraka (far realm `anarta`) is visited in chapter 13, with free roam there in chapter 18.
+
 Travel times use real distances from `docs/research/story.txt` (for example Hastinapura to Indraprastha about 96 km in a straight line), scaled down for play. **[DESIGN]**
 
 ## B11. Checkpoints, failing and replays
@@ -769,7 +771,7 @@ Full rules are in [`game/schema/mission.schema.json`](../../game/schema/mission.
 
 1. Engine: Unreal, Godot or Unity? The runner design works for all three; the JSON stays the same.
 2. Do we keep the elephant in the king's men level 5, given the doubt about war elephants this early?
-3. How long is a game day? We propose 48 real minutes (GTA uses 48 minutes too, from memory; to be checked).
+3. How long is a game day? We propose 48 real minutes. In GTA V one game minute is 2 real seconds, so a game day is 48 real minutes (several guides agree; not stated by Rockstar). [Expert Beacon](https://expertbeacon.com/how-long-is-day-and-night-in-gta/), [Sportskeeda](https://sportskeeda.com/gta/how-long-day-gta-online-a-deep-dive-los-santos-day-night-cycle)
 4. The Pandava/Kaurava split from chapter 10 doubles the mission writing for chapters 11-17. Is that affordable, or should the split only change givers and a few missions?
 5. Who voices the hero, and in which languages first?
 6. The real weight ratio of nishka to krishnala is unknown; our 1:100 is only for play.
@@ -809,8 +811,8 @@ Full rules are in [`game/schema/mission.schema.json`](../../game/schema/mission.
 - [Following RDR2 NPCs for a full day — Business Insider](https://businessinsider.nl/red-dead-redemption-2-following-npcs-for-full-day-video-2018-11)
 - [RDR2 "80-page scripts" report — Wccftech](https://wccftech.com/rockstar-worked-100-hours-weeks-rdr2/)
 - [GTA 6 launch trailer details — ExitLag](https://www.exitlag.com/blog/gta-6-launch-trailer-new-details/)
-- [Grand Theft Auto VI — Lucia (Rockstar Games)](https://www.rockstargames.com/VI/boobie)
-- [Grand Theft Auto VI — Jason (Rockstar Games)](https://www.rockstargames.com/VI/cal)
+- [Grand Theft Auto VI — official site, character page "Boobie Ike" (Rockstar Games)](https://www.rockstargames.com/VI/boobie)
+- [Grand Theft Auto VI — official site, character page "Cal Hampton" (Rockstar Games)](https://www.rockstargames.com/VI/cal)
 - [Grand Theft Auto VI launches to rave reviews — Al Jazeera](https://www.aljazeera.com/news/2026/11/19/grand-theft-auto-vi-launches-to-rave-reviews-after-13-year-wait)
 - [GTA 6 review — TechRadar](https://www.techradar.com/gaming/gta-6-review)
 - [Grand Theft Auto 6 review — VGC](https://www.videogameschronicle.com/review/grand-theft-auto-6/)
@@ -856,7 +858,6 @@ Full rules are in [`game/schema/mission.schema.json`](../../game/schema/mission.
 - [Adi Parva section 136 (Ganguli) — SriPedia](https://www.ibiblio.org/sripedia/ebooks/mb/m01/m01136.htm) (search extract only)
 - [Arjun and the bird's eye test (popular retelling) — The Story Museum](https://storymuseum.org.uk/1001-stories/arjun-and-the-birds-eye-test)
 - [Mahabharata Adi Parva chapter 63 (Uparichara Vasu and Indra's pole) — Krishnakosh](https://en.krishnakosh.org/krishna/Mahabharata_Adi_Parva_Chapter_63)
-- [Ancient Indian festivals (Indra festival)](https://bafybeiemxf5abjwjbikoz4mc3a3dla6ual3jsgpdr4cjr3oz3evfyavhwq.ipfs.4everland.io/wiki/Ancient_Indian_festivals.html)
 - [The Sacrifices of Rajasuya, Vajapeya and Ashvamedha (study) — wisdomlib](https://www.wisdomlib.org/hinduism/essay/sacrifices-ritualistic-study/d/doc1211272.html) (search extract only; site blocked here)
 - [Shalya Parva section 37 (Balarama's pilgrimage) — Mahabharata Online](https://mahabharataonline.com/translation/mahabharata_09037.php)
 - [Mahabharata and pilgrimage — University of Arizona SARI](https://sites.arizona.edu/sari/project/mahabharata-and-pilgrimage-brian-k-pennington-spring-2009)

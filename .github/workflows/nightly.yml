@@ -1,0 +1,84 @@
+name: Nightly farm
+
+# The whole content farm in one chain (doc 06, 4.6), with at most 20 runners busy:
+#   plan -> tests and data checks -> world tiles (10 at a time) and characters (9 at a time) side by side
+#        -> pictures of render.txt -> catalogue page on the branch "results-catalogue"
+# Each farm is the same workflow that also runs alone (world.yml, characters.yml, render.yml, catalogue.yml),
+# called here with workflow_call.  What to build is in nightly.txt.
+# Triggers: every night at 20:41 UTC (only once this file is on the default branch), a change of nightly.txt on
+# any branch (to run the chain on a branch), or by hand.  A second run waits for the first; it never cancels it.
+# Nothing secret is used: only the built-in token, for the publish jobs.
+
+on:
+  schedule:
+    - cron: '41 20 * * *'
+  push:
+    branches-ignore: [results, results-characters, results-world, results-catalogue]
+    paths:
+      - nightly.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Read nightly.txt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.cfg.outputs.parts }}
+      world: ${{ steps.cfg.outputs.world }}
+      characters: ${{ steps.cfg.outputs.characters }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - id: cfg
+        run: |
+          python pipeline/nightly_plan.py | tee -a "$GITHUB_OUTPUT"
+          python pipeline/nightly_plan.py >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    needs: plan
+    if: ${{ contains(needs.plan.outputs.parts, 'tests') }}
+    uses: ./.github/workflows/tests.yml
+
+  world:
+    needs: [plan, tests]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'world') }}
+    uses: ./.github/workflows/world.yml
+    permissions:
+      contents: write
+    with:
+      request: ${{ needs.plan.outputs.world }}
+      max_parallel: 10
+
+  characters:
+    needs: [plan, tests]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tests.result != 'failure' && contains(needs.plan.outputs.parts, 'characters') }}
+    uses: ./.github/workflows/characters.yml
+    permissions:
+      contents: write
+    with:
+      request: ${{ needs.plan.outputs.characters }}
+      max_parallel: 9
+
+  render:
+    needs: [plan, world, characters]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'render') }}
+    uses: ./.github/workflows/render.yml
+    permissions:
+      contents: write
+
+  catalogue:
+    needs: [plan, world, characters, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(needs.plan.outputs.parts, 'catalogue') }}
+    uses: ./.github/workflows/catalogue.yml
+    permissions:
+      contents: write

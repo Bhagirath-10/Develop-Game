@@ -1,0 +1,7 @@
+# Character farm request.  Changing this file on a branch starts the workflow "Build characters":
+# every chosen character of game/characters/roster.json is built on its own GitHub runner at the
+# same time (body, clothes, hair, a .glb game file and two pictures).  The pictures and a catalogue
+# go to the branch "results-characters"; the .glb and .blend files are kept with the run.
+#
+# One line:  priority 1  |  priority 2  |  ids bhima,kunti  |  all
+priority 1
