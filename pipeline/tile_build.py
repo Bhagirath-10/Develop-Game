@@ -6,13 +6,18 @@ Like GTA's streamed map pieces, each tile is made on its own (one GitHub job per
 tile edges is decided from world data, so neighbour tiles fit together:
   * height: one world-wide noise field in world coordinates, hills blended between tile centres, river beds carved
     from features.rivers -> both sides of an edge get the same heights (world_stitch.py checks this)
-  * rivers and roads: cut into 10 m pieces along the world polylines; a piece belongs to the tile holding its middle
+  * rivers: smooth meandering curves made from the world data alone (world_shape.py), so every tile gets the same
+    curve; the water is one ribbon per river cut exactly at the tile edge, with sandy banks, mud and reeds
+  * biomes: looked up through a noise-warped position (world_shape.biome_field), so borders wander across tiles and
+    blend over a few hundred metres; tree density and fields follow the blend, trees grow in groves and clearings
+  * roads: cut into 10 m pieces along the world polylines; a piece belongs to the tile holding its middle
   * settlements: laid out once from the settlement id (walls, gates, blocks, huts); a thing is built by the tile
     holding its anchor point, so a capital spread over 4 tiles is built in 4 jobs without double houses
-  * fields, trees: seeded from the tile id
+  * fields, trees, reeds: seeded from the tile id (density from the blended biomes)
 Outputs in pipeline/out/world/<id>/:
   <id>_terrain.glb      ground mesh (10 m grid)
-  <id>_placements.json  trees, buildings, fields, roads, markers (POIs) with positions, for the game engine; edge heights
+  <id>_placements.json  trees, buildings, fields, roads, markers (POIs), reeds ([x, y, size]) with positions, for the
+                        game engine; edge heights
   <id>_map.jpg          top-down picture (1 px ~ 1 m); world_stitch.py joins them into the world map
   <id>_view.jpg         low flying view
   <id>.json             short info line (counts, time)
@@ -20,6 +25,7 @@ Everything is made from fixed seeds, so building a tile again gives the same res
 import hashlib, json, math, os, random, sys, time
 ROOT = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(ROOT)
 sys.path.insert(0, ROOT)
+import world_shape as WS
 E = os.environ.get
 
 # ================================================================ world data (pure Python; tested in tests/test_world.py)
@@ -85,22 +91,59 @@ def biome_of(t, r=None): return biome_key(t.get('biome') or (r or {}).get('biome
 def amp_grid(W):
     return {(int(t['x']), int(t['y'])): float(t.get('hills_m', BIOMES[biome_of(t)]['hills'])) for t in W.get('tiles', []) if 'x' in t}
 
+_RIVERS = {}
 def rivers(W):
-    """[(id, [(x_km, y_km), ...], [width_m at each point])]: width grows smoothly from source to mouth (width_m: [w0, w1] or one number)."""
-    out = []
-    for rv in (W.get('features', {}) or {}).get('rivers', []) or W.get('rivers', []) or []:
-        pts = [tuple(map(float, p[:2])) for p in (rv.get('points') or rv.get('points_km') or [])]
-        if len(pts) < 2: continue
-        wm = rv.get('width_m', 100); w0, w1 = (wm, wm) if isinstance(wm, (int, float)) else (float(wm[0]), float(wm[-1]))
-        L = [math.dist(a, b) for a, b in zip(pts, pts[1:])]; tot = sum(L) or 1; acc = 0; ws = [w0]
-        for l in L: acc += l; ws.append(w0 + (w1 - w0) * acc / tot)
-        out.append((rv.get('id', 'river'), pts, ws))
-    return out
+    """[(id, [(x_km, y_km), ...], [water width m at each point])] (world_shape.river_lines): smooth meandering
+    curves about every 20 m; width grows smoothly from source to mouth (width_m: [w0, w1] or one number)."""
+    key = id(W)
+    if key not in _RIVERS or _RIVERS[key][0] is not W: _RIVERS[key] = (W, WS.river_lines(W))
+    return _RIVERS[key][1]
 
 def roads(W):
+    """[(id, [(x_km, y_km), ...], width m, class)]; a road that runs into a walled town is led to its nearest gate."""
     width = {'kings_road': 9.0, 'pilgrim_path': 4.0, 'village_track': 3.5}
-    return [(rd.get('id'), [tuple(map(float, p[:2])) for p in rd['points']], width.get(rd.get('cls'), 5.0), rd.get('cls'))
+    towns = [s for s in all_settlements(W) if str(s.get('kind')) in WALLED]
+    return [(rd.get('id'), through_gates([tuple(map(float, p[:2])) for p in rd['points']], towns), width.get(rd.get('cls'), 5.0), rd.get('cls'))
             for rd in (W.get('features', {}) or {}).get('roads', []) if len(rd.get('points', [])) >= 2]
+
+def gates_of(s):
+    """Gates of a walled settlement: [(x_m, y_m, rot)], one in each side (the same as settlement_plan builds); the
+    outside of a gate is (sin rot, -cos rot)."""
+    cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; half = settlement_radius_m(s) * 0.82; out = []
+    corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
+    for k in range(4):
+        a, b = corners[k], corners[(k + 1) % 4]; n = max(1, int(math.dist(a, b) / 60.0)); i = n // 2
+        out.append((a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, math.atan2(b[1] - a[1], b[0] - a[0])))
+    return out
+
+def through_gates(pts, towns, approach_m=60.0):
+    """The road polyline pts (km) changed so that where it crosses a town wall it does so at the nearest gate: it runs
+    to a point in front of the gate, through the gate to the town centre, and leaves the same way."""
+    for s in towns:
+        cx, cy = s['pos_km']; h = settlement_radius_m(s) * 0.82 / 1000.0; sq = (cx - h, cy - h, cx + h, cy + h)
+        ins = [inside(p, sq) for p in pts]
+        if not any(ins) and not any(clip_t(a, b, sq) for a, b in zip(pts, pts[1:])): continue
+        G = [((gx / 1000.0, gy / 1000.0), (gx / 1000.0 + math.sin(a) * approach_m / 1000.0, gy / 1000.0 - math.cos(a) * approach_m / 1000.0)) for gx, gy, a in gates_of(s)]
+        def gate_near(q): return min(G, key=lambda g: math.dist(g[0], q))
+        def around(a, b):                                                      # a corner waypoint if a-b would cut the town
+            if not clip_t(a, b, sq): return []
+            m = h + approach_m / 1000.0; mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            return [min(((cx + sx * m, cy + sy * m) for sx in (-1, 1) for sy in (-1, 1)), key=lambda c: math.dist(c, mid))]
+        first = next((i for i, a in enumerate(pts) if ins[i] or (i + 1 < len(pts) and clip_t(a, pts[i + 1], sq))), None)
+        last = max(i for i in range(len(pts)) if ins[i] or (i > 0 and clip_t(pts[i - 1], pts[i], sq)))
+        new = []
+        if not ins[first]:                                                     # comes in from outside
+            ct = clip_t(pts[first], pts[first + 1], sq); a, b = pts[first], pts[first + 1]
+            g = gate_near((a[0] + (b[0] - a[0]) * ct[0], a[1] + (b[1] - a[1]) * ct[0]))
+            new = pts[:first + 1] + around(pts[first], g[1]) + [g[1], g[0], (cx, cy)]
+        else: new = pts[:first] + [(cx, cy)] if first else [(cx, cy)]
+        if not ins[last]:                                                      # goes out again
+            ct = clip_t(pts[last - 1], pts[last], sq); a, b = pts[last - 1], pts[last]
+            g = gate_near((a[0] + (b[0] - a[0]) * ct[1], a[1] + (b[1] - a[1]) * ct[1]))
+            new += [g[0], g[1]] + around(g[1], pts[last]) + pts[last:]
+        elif last + 1 < len(pts): new += pts[last + 1:]
+        pts = [p for k, p in enumerate(new) if k == 0 or math.dist(p, new[k - 1]) > 1e-9]
+    return pts
 
 def seg_dist_t(px, py, ax, ay, bx, by):
     dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
@@ -116,12 +159,13 @@ def near_lines(lines, box, pad_km):
         pts = ln[1]
         if any(min(a[0], b[0]) - pad_km < x1 and max(a[0], b[0]) + pad_km > x0 and min(a[1], b[1]) - pad_km < y1 and max(a[1], b[1]) + pad_km > y0
                for a, b in zip(pts, pts[1:])): out.append(ln)
-    return out
+    return WS.RiverSet(out, lines.infos) if isinstance(lines, WS.RiverSet) else out
 
 def river_at(x, y, RV):
-    """(distance to the nearest river centre line in km, the river's width in m there)."""
+    """(distance to the nearest river centre line in km, the river's water width in m there)."""
+    if isinstance(RV, WS.RiverSet): return RV.nearest(x, y)
     best = (1e9, 0.0)
-    for rid, pts, ws in RV:
+    for rid, pts, ws, *_ in RV:
         for i in range(len(pts) - 1):
             d, t = seg_dist_t(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1])
             if d < best[0]: best = (d, ws[i] + (ws[i + 1] - ws[i]) * t)
@@ -165,12 +209,25 @@ def settlement_radius_m(s):
 def all_settlements(W):
     return [s for r in W.get('regions', []) for s in r.get('settlements', []) or [] if s.get('pos_km')]
 
-def settlement_plan(s, RV=()):
+CLEAR_M = {'school_of_arms': 90.0}          # POIs that need open ground for a hand-made set piece (doc 14 B4.2 P3)
+_CLEAR = {}
+def clear_spots(W=None):
+    """[(x_m, y_m, r_m)]: ground kept free of houses (POIs with clear_radius_m, or listed in CLEAR_M)."""
+    W = W or load_world(); key = id(W)
+    if key not in _CLEAR:
+        _CLEAR[key] = (W, [(p['pos_km'][0] * 1000.0, p['pos_km'][1] * 1000.0, float(p.get('clear_radius_m', CLEAR_M.get(p.get('id'), 0))))
+                           for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('pos_km') and (p.get('clear_radius_m') or p.get('id') in CLEAR_M)])
+    return _CLEAR[key][1]
+
+def settlement_plan(s, RV=(), clear=None):
     """Layout of one settlement in world metres, made only from its id (doc 04 C4: city_plan).  Items:
     ('wall', p0, p1, H), ('gate', p, rot), ('palace', p), ('lot', (x0, y0, x1, y1), rich), ('hut', p, rot, w, d),
     ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed."""
     sid = s.get('id', 'x'); R = random.Random(seed_of('settlement', sid)); kind = str(s.get('kind', 'village'))
     cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; rad = settlement_radius_m(s); items = []
+    CL = [c for c in (clear_spots() if clear is None else clear) if math.hypot(c[0] - cx, c[1] - cy) < rad + c[2]]
+    def kept_clear(x0_, y0_, x1_, y1_):
+        return any(math.hypot(max(x0_, min(c[0], x1_)) - c[0], max(y0_, min(c[1], y1_)) - c[1]) < c[2] for c in CL)
     def wet(x, y, pad):
         if not RV: return False
         d, w = river_at(x / 1000.0, y / 1000.0, RV); return d * 1000.0 < w / 2 + pad
@@ -193,7 +250,7 @@ def settlement_plan(s, RV=()):
                 mx, my = (lx0 + lx1) / 2, (ly0 + ly1) / 2
                 if pal and abs(mx - pal[0]) < 115 and abs(my - pal[1]) < 100: continue
                 if abs(mx - cx) < g / 2 and kind != 'fort': continue                       # main north-south street
-                if wet(mx, my, 30): continue
+                if wet(mx, my, 30) or kept_clear(lx0, ly0, lx1, ly1): continue
                 rich = 0.45 if math.hypot(mx - cx, my - cy) < half * 0.4 else 0.15
                 items.append(('lot', (lx0, ly0, lx1, ly1), rich))
     elif kind in CAMPS:
@@ -204,7 +261,7 @@ def settlement_plan(s, RV=()):
         cnt = int(max(5, min(70, (rad / 11) ** 1.5 / 1.6))) if kind != 'ashrama' else 6
         for k in range(cnt):
             a = R.uniform(0, 6.283); d = 10 + (rad - 10) * math.sqrt(R.random()); p = (cx + d * math.cos(a), cy + d * math.sin(a))
-            if wet(p[0], p[1], 15): continue
+            if wet(p[0], p[1], 15) or kept_clear(p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4): continue
             if R.random() < 0.45: items.append(('round_hut', p, R.uniform(1.8, 2.6)))
             else: items.append(('hut', p, R.uniform(0, 6.28), R.uniform(4, 7), R.uniform(3.5, 5)))
         items.append(('tree', (cx + 6, cy + 4), 2.3))
@@ -224,26 +281,47 @@ def pois_in(W, box):
     return out
 
 # ================================================================ Blender part
-GROUNDS = ('plain', 'forest', 'dry', 'rock', 'sand')
+GROUNDS = ('plain', 'forest', 'dry', 'rock', 'sand', 'town')
 PALETTE = {'plain': [(0.16, 0.13, 0.075), (0.085, 0.11, 0.035), (0.20, 0.165, 0.095), (0.06, 0.09, 0.03)],
            'forest': [(0.05, 0.065, 0.025), (0.09, 0.075, 0.04), (0.035, 0.055, 0.02), (0.07, 0.08, 0.035)],
            'dry': [(0.30, 0.23, 0.14), (0.22, 0.17, 0.10), (0.36, 0.29, 0.18), (0.15, 0.14, 0.07)],
            'rock': [(0.20, 0.19, 0.17), (0.13, 0.12, 0.11), (0.26, 0.24, 0.21), (0.08, 0.10, 0.05)],
-           'sand': [(0.42, 0.37, 0.27), (0.35, 0.30, 0.21), (0.48, 0.42, 0.31), (0.25, 0.24, 0.14)]}
+           'sand': [(0.42, 0.37, 0.27), (0.35, 0.30, 0.21), (0.48, 0.42, 0.31), (0.25, 0.24, 0.14)],
+           'town': [(0.24, 0.19, 0.125), (0.20, 0.16, 0.10), (0.28, 0.225, 0.15), (0.17, 0.14, 0.09)],      # packed earth and dust of streets
+           'silt': [(0.25, 0.215, 0.15), (0.20, 0.175, 0.12), (0.29, 0.25, 0.175), (0.17, 0.155, 0.10)],   # river sand and silt
+           'mud': [(0.075, 0.065, 0.045), (0.10, 0.085, 0.055), (0.06, 0.055, 0.04), (0.09, 0.08, 0.05)]}  # wet mud at the water
 
 def ground_grid(W):
     """Ground kind of every tile, keyed by its grid (x, y)."""
     return {(int(t['x']), int(t['y'])): BIOMES[biome_of(t)]['ground'] for t in W.get('tiles', []) if 'x' in t}
 
+def biome_grid(W):
+    """Biome key of every tile, keyed by its grid (x, y)."""
+    return {(int(t['x']), int(t['y'])): biome_of(t) for t in W.get('tiles', []) if 'x' in t}
+
+def biome_weights(W):
+    """weights(x_km, y_km) -> {biome key: weight}: each tile's biome in its middle, borders moved by world noise and
+    blended over ~400 m (world_shape.biome_field); the same at a point whatever tile asks."""
+    return WS.biome_field(biome_grid(W), 'plain', tile_km(W))
+
 def ground_weights(W):
-    """weights(x_km, y_km) -> {ground kind: weight}: each tile's ground in its middle, blended over about 300 m at
-    tile edges (smoothstep between tile centres), the same on both sides of an edge."""
-    G = ground_grid(W); K = tile_km(W)
-    def sm(u): u = min(1.0, max(0.0, (u - 0.35) / 0.3)); return u * u * (3 - 2 * u)
+    """weights(x_km, y_km) -> {ground kind: weight} (from biome_weights); packed earth ('town') inside town walls and,
+    patchy, around villages."""
+    bw = biome_weights(W)
+    towns = [(s['pos_km'][0], s['pos_km'][1], settlement_radius_m(s) / 1000.0, str(s.get('kind')) in WALLED) for s in all_settlements(W)]
     def weights(wx, wy):
-        fx, fy = wx / K - 0.5, wy / K - 0.5; i, j = math.floor(fx), math.floor(fy); u, w = sm(fx - i), sm(fy - j); out = {}
-        for (a, b, k) in ((i, j, (1 - u) * (1 - w)), (i + 1, j, u * (1 - w)), (i, j + 1, (1 - u) * w), (i + 1, j + 1, u * w)):
-            g = G.get((a, b), 'plain'); out[g] = out.get(g, 0.0) + k
+        out = {}
+        for k, v in bw(wx, wy).items(): g = BIOMES[k]['ground']; out[g] = out.get(g, 0.0) + v
+        t = 0.0
+        for (sx, sy, r, walled) in towns:
+            if walled:
+                h = r * 0.82; e = max(abs(wx - sx), abs(wy - sy)) - h               # km outside the wall line
+                if e < 0.04: t = max(t, 1.0 - WS.smooth((e + 0.01) / 0.05))
+            else:
+                e = math.hypot(wx - sx, wy - sy) - r * 0.8
+                if e < 0.05: t = max(t, 0.6 * (1.0 - WS.smooth(e / 0.05)) * WS.smooth(0.5 + WS.noise2(wx * 40.0, wy * 40.0, 61)))
+        if t > 0:
+            out = {g: v * (1 - t) for g, v in out.items()}; out['town'] = out.get('town', 0.0) + t
         return out
     return weights
 
@@ -267,7 +345,7 @@ def terrain_mat(offset=(0.0, 0.0)):
         mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Ln.new(fine.outputs['Fac'], mx.inputs['Factor']); Ln.new(r1.outputs['Color'], mx.inputs[6]); Ln.new(r2.outputs['Color'], mx.inputs[7])
         return mx.outputs[2]
     col = palette(PALETTE[GROUNDS[0]])
-    for g in GROUNDS[1:]:                                                       # sequential mix: f_g = w_g / (w_0 + ... + w_g)
+    for g in GROUNDS[1:] + ('silt', 'mud'):                                     # sequential mix: f_g = w_g / (w_0 + ... + w_g); then river banks
         at = N.new('ShaderNodeAttribute'); at.attribute_name = 'f_' + g
         mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Ln.new(at.outputs['Fac'], mx.inputs['Factor']); Ln.new(col, mx.inputs[6]); Ln.new(palette(PALETTE[g]), mx.inputs[7]); col = mx.outputs[2]
     ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 25.0
@@ -277,29 +355,58 @@ def terrain_mat(offset=(0.0, 0.0)):
     bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.25; Ln.new(fine.outputs['Fac'], bm.inputs['Height']); Ln.new(bm.outputs['Normal'], pr.inputs['Normal'])
     return m
 
+def river_mat():
+    """River water seen from above: dark green-brown in the deep middle, silty and lighter in the shallows at the shores
+    (mesh attribute 'shore'), slow ripples and smooth / rough patches stretched along the flow."""
+    import bpy
+    m = bpy.data.materials.new('river'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Ln = nt.links; pr = N['Principled BSDF']
+    at = N.new('ShaderNodeAttribute'); at.attribute_name = 'shore'
+    tc = N.new('ShaderNodeTexCoord')
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.02; nz.inputs['Detail'].default_value = 3; Ln.new(tc.outputs['Object'], nz.inputs['Vector'])
+    sh = N.new('ShaderNodeMath'); sh.operation = 'MULTIPLY'; Ln.new(at.outputs['Fac'], sh.inputs[0]); sh.inputs[1].default_value = 0.75
+    mixf = N.new('ShaderNodeMath'); mixf.operation = 'MULTIPLY_ADD'; Ln.new(nz.outputs['Fac'], mixf.inputs[0]); mixf.inputs[1].default_value = 0.25; Ln.new(sh.outputs[0], mixf.inputs[2])
+    rp = N.new('ShaderNodeValToRGB'); E_ = rp.color_ramp.elements
+    E_[0].position = 0.5; E_[0].color = (0.030, 0.045, 0.036, 1); E_[1].position = 0.98; E_[1].color = (0.085, 0.08, 0.055, 1)
+    mid = E_.new(0.8); mid.color = (0.045, 0.056, 0.042, 1)
+    Ln.new(mixf.outputs[0], rp.inputs['Fac']); Ln.new(rp.outputs['Color'], pr.inputs['Base Color'])
+    pr.inputs['Roughness'].default_value = 0.08
+    try: pr.inputs['Specular IOR Level'].default_value = 0.6
+    except Exception: pass
+    rip = N.new('ShaderNodeTexNoise'); rip.inputs['Scale'].default_value = 0.35; rip.inputs['Detail'].default_value = 4
+    bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.2; bm.inputs['Distance'].default_value = 0.5
+    Ln.new(tc.outputs['Object'], rip.inputs['Vector']); Ln.new(rip.outputs['Fac'], bm.inputs['Height']); Ln.new(bm.outputs['Normal'], pr.inputs['Normal'])
+    return m
+
 def make_height(W, box):
-    """height(x_km, y_km) in metres for points of this tile (and its border): world noise + blended hills + river beds."""
+    """height(x_km, y_km) in metres for points of this tile (and its border): world noise + blended hills (through the
+    same warped position as the biomes) + river beds."""
     from mathutils import noise, Vector
     AMP = amp_grid(W); K = tile_km(W); RV = near_lines(rivers(W), box, 1.0); BASE = 3.0      # land 3 m and more above the water line (z = 0)
     def amp_at(wx, wy):
-        fx, fy = wx / K - 0.5, wy / K - 0.5; i, j = math.floor(fx), math.floor(fy); u, w = fx - i, fy - j
+        px, py = WS.warp(wx, wy); fx, fy = px / K - 0.5, py / K - 0.5; i, j = math.floor(fx), math.floor(fy); u, w = fx - i, fy - j
         g = lambda a, b: AMP.get((a, b), BIOMES['plain']['hills'])
         return g(i, j) * (1 - u) * (1 - w) + g(i + 1, j) * u * (1 - w) + g(i, j + 1) * (1 - u) * w + g(i + 1, j + 1) * u * w
     def height(wx, wy):
         n0 = noise.fractal(Vector((wx * 0.35, wy * 0.35, 0.0)), 0.5, 2.0, 5, noise_basis='PERLIN_NEW') * 0.8 + 0.2 * noise.noise(Vector((wx * 2.1, wy * 2.1, 7.0)))
         h = BASE + amp_at(wx, wy) * (0.5 + 0.5 * max(-1.0, min(1.0, n0))) + 1.0 * noise.noise(Vector((wx * 6.0, wy * 6.0, 3.0)))
-        if RV:
-            d, w = river_at(wx, wy, RV); half = w / 2000.0
-            if d < half: h = 0.6 - 4.6 * (1 - (d / half) ** 2)                               # round bed; water line z = 0 near the edge
-            elif d < half + 0.15: k = (d - half) / 0.15; k = k * k * (3 - 2 * k); h = h * k + 0.6 * (1 - k)   # low sandy bank
+        if RV: h = RV.carve(wx, wy, h)                                                     # round bed under the water, low bank
         return h
     return height, RV
+
+def reed_clump(mb, x, y, s, rot, R_):
+    """A clump of reeds: thin blades leaning out from one root (2 m tall), so it reads from above as well."""
+    vs, fs = [], []
+    for k in range(7):
+        a = rot + k * 0.9 + R_.uniform(-0.3, 0.3); lean = s * R_.uniform(0.5, 1.1); h = s * R_.uniform(1.4, 2.4); w_ = 0.16 * s
+        c, sn = math.cos(a), math.sin(a); n = len(vs)
+        vs += [(x - sn * w_, y + c * w_, 0.0), (x + sn * w_, y - c * w_, 0.0), (x + c * lean, y + sn * lean, h)]; fs.append((n, n + 1, n + 2))
+    mb.add('reed', vs, fs)
 
 def build(tid):
     import bpy
     import city, real as RL
     W = load_world(); t = tile_by_id(W, tid); r = region_of(W, t); box = tile_box(W, t)
-    bk = biome_of(t, r); B = BIOMES[bk]; x0, y0, x1, y1 = box; S = (x1 - x0) * 1000.0; OX, OY = x0 * 1000.0, y0 * 1000.0
+    bk = biome_of(t, r); B = BIOMES[bk]; x0, y0, x1, y1 = box; biome_grid_ = biome_grid(W); S = (x1 - x0) * 1000.0; OX, OY = x0 * 1000.0, y0 * 1000.0
     R = random.Random(seed_of('tile', tid)); city.R.seed(seed_of('tile', tid, 'city'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     height, RV = make_height(W, box); RD = near_lines(roads(W), box, 0.2)
@@ -315,14 +422,23 @@ def build(tid):
         return a * (1 - u) * (1 - w) + b * u * (1 - w) + c * (1 - u) * w + d * u * w
     edges = dict(south=[round(Hz[i], 3) for i in range(n)], north=[round(Hz[(n - 1) * n + i], 3) for i in range(n)],
                  west=[round(Hz[j * n], 3) for j in range(n)], east=[round(Hz[j * n + n - 1], 3) for j in range(n)])
-    gw = ground_weights(W); fac = {g: [] for g in GROUNDS[1:]}
-    for (lx, ly, _) in v:
-        w = gw(x0 + lx / 1000.0, y0 + ly / 1000.0); acc = w.get(GROUNDS[0], 0.0)
+    bwt = biome_weights(W); gweights = ground_weights(W); fac = {g: [] for g in GROUNDS[1:] + ('silt', 'mud')}
+    for (lx, ly, lz) in v:
+        wx, wy = x0 + lx / 1000.0, y0 + ly / 1000.0; w = gweights(wx, wy); acc = w.get(GROUNDS[0], 0.0)
         for g in GROUNDS[1:]: acc += w.get(g, 0.0); fac[g].append(w.get(g, 0.0) / acc if acc > 1e-9 else 0.0)
+        silt = mud = 0.0                                                            # river banks: sand and silt, wet mud at the water
+        bk = RV.banks(wx, wy) if RV else None
+        if bk:
+            e, bank, fade, bare = bk; j = max(0.15, 1.0 + 0.9 * WS.noise2(wx * 6.0, wy * 6.0, 56) + 0.35 * WS.noise2(wx * 28.0, wy * 28.0, 55))
+            bank *= 1.0 - 0.55 * w.get('forest', 0.0)                                  # sand bars come and go along the bank
+            silt = 1.0 - WS.smooth((e - 0.55 * bank * j) / (0.6 * bank + 4.0))
+            mud = (1.0 - WS.smooth((e - bare - 1.5 - 2.5 * j) / 5.0)) * WS.smooth((fade - 0.25) / 0.4) * (lz < WS.WATER_Z + 1.2)
+        fac['silt'].append(silt); fac['mud'].append(mud)
     for g, vals in fac.items(): at = me.attributes.new('f_' + g, 'FLOAT', 'POINT'); at.data.foreach_set('value', vals)
-    M = city.materials(); RL.upgrade(M); M['river'] = M['water']
+    M = city.materials(); RL.upgrade(M); M['river'] = river_mat()
+    M['reed'] = city.tinted('reed', [(0.11, 0.13, 0.04), (0.20, 0.18, 0.08), (0.08, 0.11, 0.03), (0.25, 0.21, 0.10)], rough=0.8, n1=0.5, n2=3.0, bump=0.2, base_dirt=False, var=(0.7, 1.1))
     M['crop'] = city.tinted('crop_far', [(0.10, 0.13, 0.04), (0.20, 0.17, 0.075), (0.13, 0.14, 0.05), (0.16, 0.12, 0.07), (0.08, 0.11, 0.035), (0.22, 0.18, 0.085)], rough=0.9, n1=0.08, n2=2.0, bump=0.4, base_dirt=False, stripes=(9, 0.4, 1)); me.materials.append(terrain_mat((OX, OY)))
-    place = dict(trees=[], buildings=[], fields=[], settlements=[], roads=[], markers=pois_in(W, box))
+    place = dict(trees=[], buildings=[], fields=[], settlements=[], roads=[], markers=pois_in(W, box), reeds=[])
     mb = city.MB(); mb.trees = []
     loc = lambda p: (p[0] - OX, p[1] - OY)                                        # world metres -> tile metres
     # ---- roads: 10 m pieces of the world polylines whose middle is in this tile (inside town walls the streets take over)
@@ -342,28 +458,20 @@ def build(tid):
             mb.add('road', [(ax - nx_ - ex, ay - ny_ - ey, 0.1), (bx - nx_ + ex, by - ny_ + ey, 0.1), (bx + nx_ + ex, by + ny_ + ey, 0.1), (ax + nx_ - ex, ay + ny_ - ey, 0.1)], [(0, 1, 2, 3)], tint=0.5)
             n_in += 1
         if n_in: place['roads'].append(dict(id=rid, cls=cls, pieces=n_in))
-    # ---- river surfaces: one strip per river along the world polyline, cut at 10 m points (the same points in every
-    #      tile, so strips meet at tile edges); exact width, smooth edges, no overlapping faces
-    for rid, pts, ws in RV:
-        P = []                                                                     # (x_km, y_km, width_m) along the river
-        for i in range(len(pts) - 1):
-            pp = pieces([pts[i], pts[i + 1]])
-            for k, (pa, pb) in enumerate(pp): P.append((pa[0], pa[1], ws[i] + (ws[i + 1] - ws[i]) * k / len(pp)))
-        P.append((pts[-1][0], pts[-1][1], ws[-1]))
-        vs, fs, cache = [], [], {}
-        def frame(i):                                                              # centre, left normal, half width at point i (km, m)
-            j0, j1 = max(0, i - 1), min(len(P) - 1, i + 1); dx, dy = P[j1][0] - P[j0][0], P[j1][1] - P[j0][1]; L_ = math.hypot(dx, dy) or 1
-            return P[i][0], P[i][1], -dy / L_, dx / L_, P[i][2] / 2
-        def section(i, t):
-            key = (i, round(t, 9)) if t < 1 else (i + 1, 0.0)
-            if key in cache: return cache[key]
-            a_, b_ = frame(i), frame(min(i + 1, len(P) - 1)); f = [a_[k] + (b_[k] - a_[k]) * t for k in range(5)]
-            nl = math.hypot(f[2], f[3]) or 1; x, y = f[0] * 1000 - OX, f[1] * 1000 - OY; nx_, ny_ = f[2] / nl * f[4], f[3] / nl * f[4]
-            cache[key] = len(vs); vs.extend([(x - nx_, y - ny_, 0.65), (x + nx_, y + ny_, 0.65)]); return cache[key]
-        for i in range(len(P) - 1):
-            ct = clip_t(P[i], P[i + 1], box)
-            if ct: p0 = section(i, ct[0]); p1 = section(i, ct[1]); fs.append((p0, p1, p1 + 1, p0 + 1))
-        if fs: mb.add('river', vs, fs, tint=0.5)
+    river_shore = []                                                               # per water vertex: 0 mid-river .. 1 at the shore
+    # ---- river surfaces: one smooth ribbon per river (world_shape.ribbon), cut exactly at the tile edge, so the
+    #      ribbons of neighbour tiles meet; the bigger river lies on top where a tributary joins it
+    for order, (rid, pts, ws) in enumerate(sorted(RV, key=lambda r: -max(r[2]))):
+        vs, fs, idx, shore = [], [], {}, []; z = WS.WATER_Z - 0.01 * order
+        for poly in WS.ribbon(pts, ws, box):
+            f_ = []
+            for (px_, py_, sh_) in poly:
+                key = (round(px_, 7), round(py_, 7))
+                if key not in idx: idx[key] = len(vs); vs.append((px_ * 1000 - OX, py_ * 1000 - OY, z)); shore.append(sh_)
+                if not f_ or f_[-1] != idx[key]: f_.append(idx[key])
+            if len(f_) > 1 and f_[0] == f_[-1]: f_.pop()
+            if len(f_) >= 3: fs.append(tuple(f_))
+        if fs: mb.add('river', vs, fs, tint=0.5); river_shore.extend(shore)
     # ---- settlements: items whose anchor is in this tile
     for s in all_settlements(W):
         rad = settlement_radius_m(s); cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
@@ -385,6 +493,29 @@ def build(tid):
             elif k == 'tree': p = loc(it[1]); mb.trees.append((p[0], p[1], it[2], 0.1, 0.5))
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
+    # ---- reeds: clumps along the water's edge where it is not dry sand, off settlements and roads
+    if RV:
+        RR_ = random.Random(seed_of('reeds', tid))
+        for rid, pts, ws in RV:
+            info = RV.info(rid)
+            for i in range(len(pts) - 1):
+                a, b = pts[i], pts[i + 1]
+                if not (x0 - 0.1 < a[0] < x1 + 0.1 and y0 - 0.1 < a[1] < y1 + 0.1): continue
+                fade = info['fade'][i]
+                if fade < 0.5 or ws[i] < 2: continue
+                dx, dy = b[0] - a[0], b[1] - a[1]; L_ = math.hypot(dx, dy) or 1; nx_, ny_ = -dy / L_, dx / L_
+                for side in (-1, 1):
+                    for q in range(6):
+                        u = RR_.random(); off = ws[i] / 2 + RR_.uniform(-2.0, 6.0)
+                        px_ = (a[0] + dx * u) * 1000 + side * nx_ * off; py_ = (a[1] + dy * u) * 1000 + side * ny_ * off
+                        lx, ly = px_ - OX, py_ - OY; sz = RR_.uniform(0.7, 1.3); rot = RR_.uniform(0, 6.283)
+                        if not (0 <= lx < S and 0 <= ly < S): continue
+                        if WS.noise2(px_ / 45.0, py_ / 45.0, 77) < 0.0: continue             # reed beds come and go along the bank
+                        if gweights(px_ / 1000, py_ / 1000).get('sand', 0.0) > 0.5: continue
+                        if RV.banks(px_ / 1000, py_ / 1000)[0] < -2.0: continue            # not out in another river
+                        if any(math.hypot(lx - st['pos'][0], ly - st['pos'][1]) < st['radius'] for st in place['settlements']): continue
+                        if RD and road_dist_m(px_ / 1000, py_ / 1000, RD) < 6: continue
+                        reed_clump(mb, lx, ly, sz, rot, RR_); place['reeds'].append([round(lx, 1), round(ly, 1), round(sz, 2)])
     # ---- fields: blocks of plots beside villages and in the open, off rivers, roads and settlements
     def open_ground(x, y, pad=0.0):
         if not (5 < x < S - 5 and 5 < y < S - 5): return False
@@ -393,19 +524,28 @@ def build(tid):
             d, w = river_at(wx, wy, RV)
             if d * 1000 < w / 2 + 60: return False
         if RD and road_dist_m(wx, wy, RD) < 12: return False
-        return not any(math.hypot(x - st['pos'][0], y - st['pos'][1]) < st['radius'] + pad for st in place['settlements'])
-    villages = [st for st in place['settlements'] if st['kind'] not in WALLED]
-    nblock = int((S / 1000.0) ** 2 * 14 * B['fields']) + (3 * len(villages) if B['fields'] > 0.04 else 0)
+        return not any(math.hypot(x - st['pos'][0], y - st['pos'][1]) < st['radius'] + pad or
+                       (st['kind'] in WALLED and max(abs(x - st['pos'][0]), abs(y - st['pos'][1])) < st['radius'] * 0.82 + 30 + pad) for st in place['settlements'])
+    # how much of the land is under fields / trees here: the blended biomes (so both follow the wandering borders)
+    def share(lx, ly, what):
+        return sum(BIOMES[k_][what] * w_ for k_, w_ in bwt(x0 + lx / 1000.0, y0 + ly / 1000.0).items())
+    near_b = [BIOMES[biome_grid_[(int(t['x']) + dx, int(t['y']) + dy)]] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (int(t['x']) + dx, int(t['y']) + dy) in biome_grid_] or [B]
+    fmax = max(b_['fields'] for b_ in near_b)
+    villages = [st for st in place['settlements'] if st['kind'] not in WALLED and share(st['pos'][0], st['pos'][1], 'fields') > 0.04]
+    nblock = int((S / 1000.0) ** 2 * 14 * fmax) + 3 * len(villages)
     for k in range(nblock):
         if k < 3 * len(villages):
             st = villages[k // 3]; a0 = R.uniform(0, 6.28); dd = st['radius'] + R.uniform(60, 200); bx, by = st['pos'][0] + dd * math.cos(a0), st['pos'][1] + dd * math.sin(a0)
-        else: bx, by = R.uniform(0, S), R.uniform(0, S)
+        else:
+            bx, by = R.uniform(0, S), R.uniform(0, S)
+            if R.random() * fmax >= share(bx, by, 'fields'): continue
         a = R.uniform(-0.25, 0.25) + R.choice([0, 1.5708]); c, s_ = math.cos(a), math.sin(a)
-        pw, pd = R.uniform(35, 70), R.uniform(25, 50); nx_, ny_ = R.randint(2, 5), R.randint(2, 4); gap = 2.5
+        pw, pd = R.uniform(35, 70), R.uniform(25, 50); nx_, ny_ = R.randint(2, 5), R.randint(2, 4); gap = 2.5; nf0 = len(place['fields'])
         for i in range(nx_):
             for j in range(ny_):
                 lx = (i - (nx_ - 1) / 2) * (pw + gap); ly = (j - (ny_ - 1) / 2) * (pd + gap); cx = bx + lx * c - ly * s_; cy = by + lx * s_ + ly * c
                 if not all(open_ground(cx + qx * c - qy * s_, cy + qx * s_ + qy * c, 15) for qx in (-pw / 2, pw / 2) for qy in (-pd / 2, pd / 2)): continue
+                if any(math.hypot(cx - fl['pos'][0], cy - fl['pos'][1]) < 0.5 * (max(pw, pd) + max(fl['size'])) for fl in place['fields'][:nf0]): continue   # no plots on other blocks
                 vs, fs, q = [], [], 4                                                  # 4x4 grid so the plot follows the ground
                 for jj in range(q + 1):
                     for ii in range(q + 1):
@@ -414,17 +554,31 @@ def build(tid):
                     for ii in range(q): a_ = jj * (q + 1) + ii; fs.append((a_, a_ + 1, a_ + q + 2, a_ + q + 1))
                 mb.add('crop', vs, fs, tint=R.random()); place['fields'].append(dict(pos=[round(cx, 1), round(cy, 1)], size=[round(pw), round(pd)], rot=round(a, 3)))
     # ---- trees by biome density; none in rivers, on roads, in fields or inside settlements
-    ntree = int((S / 1000.0) ** 2 * B['trees'] * float(E('TREE_K', '1.0'))); big = B['trees'] > 500
+    #      candidates at the highest density around, kept by the local blended density; a grove noise thins them
+    #      into groves and clearings (strongest in the mixed belts between biomes); a belt of trees along rivers
+    RIP = 420.0 if RV else 0.0
+    dmax = max(b_['trees'] for b_ in near_b) + RIP
+    ntree = int((S / 1000.0) ** 2 * dmax * float(E('TREE_K', '1.0')))
     for k in range(ntree):
-        tx, ty = R.uniform(0, S), R.uniform(0, S); wx, wy = (tx + OX) / 1000, (ty + OY) / 1000
-        if any(math.hypot(tx - st['pos'][0], ty - st['pos'][1]) < st['radius'] * 0.9 for st in place['settlements']): continue
+        tx, ty = R.uniform(0, S), R.uniform(0, S); wx, wy = (tx + OX) / 1000, (ty + OY) / 1000; keep = R.random()
+        dens = share(tx, ty, 'trees'); big = dens > 500
+        if not big: dens *= 0.7
         if RV:
-            d, w = river_at(wx, wy, RV)
-            if d * 1000 < w / 2 + 8: continue
+            bk = RV.banks(wx, wy)
+            if bk:
+                if bk[0] < 8 or (bk[2] < 0.6 and bk[0] < 0.6 * bk[1]): continue             # not in the water nor on a dry sand bed
+                dens += RIP * (1.0 - WS.smooth((bk[0] - 25.0) / 90.0)) * (1.0 - gweights(wx, wy).get('sand', 0.0)) * WS.smooth(bk[2] / 0.5)
+        p_ = dens / dmax; grove = 0.5 + 0.5 * WS.fbm2(wx * 7.0, wy * 7.0, 333, 2) * 2.2
+        grove = min(1.0, max(0.0, grove)); p_ = min(1.0, max(0.0, p_ * (0.3 + 1.1 * grove) + (grove - 0.5) * 3.2 * p_ * (1 - p_)))
+        if keep >= p_: continue
+        if any(math.hypot(tx - st['pos'][0], ty - st['pos'][1]) < st['radius'] * 0.9 or
+               (st['kind'] in WALLED and max(abs(tx - st['pos'][0]), abs(ty - st['pos'][1])) < st['radius'] * 0.82 + 15) for st in place['settlements']): continue
         if RD and road_dist_m(wx, wy, RD) < 9: continue
         if any(abs(tx - fl['pos'][0]) < fl['size'][0] * 0.6 and abs(ty - fl['pos'][1]) < fl['size'][0] * 0.6 for fl in place['fields']): continue
-        if big or R.random() < 0.7: mb.trees.append((tx, ty, R.uniform(1.2, 2.3) if big else R.uniform(0.9, 1.9), R.random(), R.random()))
+        mb.trees.append((tx, ty, R.uniform(1.2, 2.3) if big else R.uniform(0.9, 1.9), R.random(), R.random()))
     obs = mb.build(M) if mb.d else {}
+    if 'river' in obs and len(river_shore) == len(obs['river'].data.vertices):
+        at = obs['river'].data.attributes.new('shore', 'FLOAT', 'POINT'); at.data.foreach_set('value', river_shore)
     for k_, o in obs.items():                                                        # set the built things onto the ground
         if k_ == 'river': continue
         mesh = o.data; co = [0.0] * (len(mesh.vertices) * 3); mesh.vertices.foreach_get('co', co)
@@ -448,6 +602,7 @@ def render(tid, out, B):
     sc.view_settings.look = 'AgX - Medium High Contrast'
     cam = L.camera((S / 2, S / 2, 3000), (S / 2, S / 2, 0), lens=50); cam.data.type = 'ORTHO'; cam.data.ortho_scale = S; cam.data.clip_end = 10000
     sc.render.filepath = os.path.join(out, tid + '_map.jpg'); bpy.ops.render.render(write_still=True)
+    if E('VIEW', '1') == '0': return                                                # VIEW=0: top-down picture only (quick local checks)
     sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     pts = [b['pos'] for b in B['place']['buildings'] if 'pos' in b] + [[(b['box'][0] + b['box'][2]) / 2, (b['box'][1] + b['box'][3]) / 2] for b in B['place']['buildings'] if 'box' in b]
     pts = [p for p in pts if 0 <= p[0] <= S and 0 <= p[1] <= S]

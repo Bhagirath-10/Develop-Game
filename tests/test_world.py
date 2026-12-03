@@ -4,7 +4,7 @@
 - rivers and roads: at least two points, inside the world
 - settlements: inside their region's map, a layout from settlement_plan, and every item built by exactly one tile
 - world_plan: the request in world.txt and the standard requests work; no matrix over 256 jobs"""
-import json, os, sys
+import json, math, os, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(REPO, 'pipeline'))
 import tile_build as T, world_plan as P
 
@@ -34,6 +34,31 @@ RV = T.rivers(W); RD = T.roads(W)
 check(len(RV) == len(W['features']['rivers']), '%d rivers read' % len(RV))
 check(len(RD) == len(W['features']['roads']), '%d roads read' % len(RD))
 check(all(-0.5 <= x <= sx + 0.5 and -0.5 <= y <= sy + 0.5 for _, pts, *_ in RV + RD for x, y in pts), 'rivers and roads inside the world')
+import world_shape as WS
+check(all(len(p) >= 20 for _, p, *_ in RV), 'rivers are smooth curves (sampled about every 20 m)')
+again = WS.river_lines(W)
+check(all(a[1] == b[1] and a[2] == b[2] for a, b in zip(RV, again)), 'river curves are the same every time')
+def max_turn(p):
+    t = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in zip(p, p[1:])]
+    return max((abs((v - u + math.pi) % (2 * math.pi) - math.pi) for u, v in zip(t, t[1:])), default=0)
+check(all(max_turn(p) < 0.35 for _, p, *_ in RV), 'no sharp kinks in any river (turn per 20 m below 20 degrees)')
+ids = {r[0]: r for r in RV}
+def ends_in(rid, other):
+    e = ids[rid][1][-1]; return min(math.dist(e, q) for q in ids[other][1]) < 0.03
+check(all(ends_in(a, b) for a, b in (('hindon', 'yamuna'), ('krishni', 'hindon'), ('ramganga', 'ganga'), ('hiranvati', 'drishadvati')) if a in ids and b in ids),
+      'tributaries end in their main river')
+sar = ids.get('sarasvati')
+check(not sar or (sar[2][-1] < 1.0 and max(sar[2]) > 50), 'the Sarasvati narrows to nothing at its end (sinks into the sand)')
+seams = []
+for tl in tiles:
+    b = T.tile_box(W, tl); nb = [b[2], b[1], b[2] + k, b[3]]                    # the tile to the east
+    for rid, pts, ws, *_ in RV:
+        ea = sorted((round(q[1], 6), round(q[2], 3)) for poly in WS.ribbon(pts, ws, b) for q in poly if abs(q[0] - b[2]) < 1e-9)
+        eb = sorted((round(q[1], 6), round(q[2], 3)) for poly in WS.ribbon(pts, ws, nb) for q in poly if abs(q[0] - nb[0]) < 1e-9)
+        if ea != eb: seams.append('%s %s' % (tl['id'], rid))
+check(not seams, 'river water meets on every tile edge' + ('' if not seams else ': ' + ', '.join(seams[:5])))
+bf = WS.biome_field({(0, 0): 'a', (1, 0): 'b'}, 'c')
+check(abs(sum(bf(1.0, 0.5).values()) - 1) < 1e-9 and bf(0.37, 1.2) == bf(0.37, 1.2), 'biome blend weights sum to 1 and repeat')
 S = T.all_settlements(W); sids = [s['id'] for s in S]
 check(len(sids) == len(set(sids)), '%d settlements, ids all different' % len(sids))
 boxes = {t['id']: T.tile_box(W, t) for t in tiles}
