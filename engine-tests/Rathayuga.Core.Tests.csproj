@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for the engine-neutral game code in unity/Assets/Rathayuga/Code/Runtime.
+    The Runtime .cs files are compiled straight into this test project (no Unity needed).
+    Run:  cd <repo root> && dotnet test engine-tests
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Unity 6 compiles C# 9. Keep the same level here so code that builds here also builds in Unity. -->
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Rathayuga.Tests</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The game code itself (every area: Core, World, Missions, Save ...). -->
+    <Compile Include="../unity/Assets/Rathayuga/Code/Runtime/**/*.cs" Link="Runtime/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Unity-only glue (MonoBehaviours) goes in folders named "Unity"; dotnet cannot build those. -->
+    <Compile Remove="../unity/Assets/Rathayuga/Code/Runtime/**/Unity/**" />
+    <!-- The .NET Standard 2.1 check project lives in a sub folder; never compile its files here. -->
+    <Compile Remove="runtime-check/**" />
+    <None Remove="runtime-check/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Build the same Runtime files once more for .NET Standard 2.1 (what Unity uses).
+      Its output is not referenced: it only makes the build fail if the code uses an API
+      that Unity does not have.
+    -->
+    <ProjectReference Include="runtime-check/Rathayuga.Runtime.Check.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

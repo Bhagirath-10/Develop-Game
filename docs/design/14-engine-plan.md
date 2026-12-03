@@ -789,6 +789,63 @@ Order of the first week: A1, A3, A4, A7, B1, B2 start on day 1 — they need not
 
 ---
 
+## Status: engine core (code)
+
+*Written 2026-12-03. This is what exists as code today, not a plan.*
+
+All of this is **plain C#** (no `UnityEngine`, C# 9, .NET Standard 2.1) under
+`unity/Assets/Rathayuga/Code/Runtime/<Area>/`, namespace `Rathayuga.<Area>`. The same files build in
+Unity and in dotnet. `engine-tests/` (xunit) tests them with the **real** `game/` JSON files:
+**201 tests pass, 5 are skipped** (they wait for `locations.json` and `kingdoms.json`). The build also
+compiles every file once more for .NET Standard 2.1 / C# 9, so an API Unity lacks breaks the build.
+CI runs it as the job **engine-core** in `.github/workflows/tests.yml` (no Blender, no Unity).
+
+### What exists in code now
+
+| area | files | what works |
+|---|---|---|
+| **Core** (lane B2) | `WorldPos`, `Vec3d`, `FloatingOrigin`, `GameClock`, `EventBus`, `ServiceHub`, `Services`, `GameData`, `SeededRandom` | world km ↔ local metres (B3), origin shift, 48-minute day, typed events, service interfaces, data loading, deterministic random |
+| **Data** (B3) | `DataJson`, `ItemDb`, `MountDb`, `Roster` | items and shops (prices, opening hours), mounts and speeds, characters / ambient / animals, npc id rules of decision 5 |
+| **World** (B3, B5 logic) | `WorldMap`, `LocationDb`, `Population`, `WeatherTable`, `KingdomDb`, `TileStreamer` | tiles, regions, places, roads; `loc_` → position; crowd tables per zone and 2-hour slot; weather picks and temperature; tile load/unload plan with 250 m hysteresis and mission pins (phone 3×3, PC 5×5) |
+| **Missions** (C1, C2 logic) | `MissionDb`, `MissionRunner`, `TriggerManager`, `ConditionEval`, `ActionExec`, `ObjectiveTracker`, 18 objective types, `SubtitleDialoguePlayer`, `MissionCtx`, `CleanupList`, `MissionLog`, `FlagStore` | **every mission file loads with 0 errors**; all 29 condition types, 30 actions, 18 objective types and 8 trigger types of the schema; checkpoints, warn-first fails, retry, skip after 3 fails, quit, pass with medals / outcomes / rewards; `ch01_school_of_arms` plays from start to PASSED in a test (both choices) |
+| **Save** (C6 logic, B10) | `CanonicalJson`, `SaveSlots`, `FileStores`, `SaveBody`, `SaveFile`, `SaveCodec`, `SaveMigrations`, `SaveValidator`, `SaveService`, `Saveables` | canonical JSON + SHA-256 equal to Python's (checked on `example_save.json`); gzip files; write `.tmp` → `.bak` → slot; load slot → `.bak` → newest autosave; 3 rotating autosaves, checkpoint and suspend slots; migrator chain |
+
+The test double `engine-tests/Missions/FakeWorld.cs` stands in for the world, NPCs, inventory, HUD,
+save and hero progress, and records every call.
+
+### What is stubbed or missing
+
+- **No Unity glue yet**: no MonoBehaviour calls `MissionRunner.Tick`, `TriggerManager.Tick`,
+  `TileStreamer.Update` or the dialogue player every frame; no `IWorld` / `INpcService` / `IInventory` /
+  `IHud` in Unity; no Boot scene.
+- Optional services fall back to simple behaviour: fades are instant, weather / messenger / minigame
+  requests are only events or log lines, text is always English.
+- Not built: awareness (detect meter, lane C3, so nothing sends `WatcherAlert`), the archery minigame
+  (C4), NPC movement for follow / escort, outfit and hero switch, `lock_area`, king's men limits during
+  a mission, cutscene camera and voice.
+- Save: no thumbnails, no cloud saves, no worker thread, and only the clock has Capture/Restore so far.
+- Data files that do not exist yet: `game/world/locations.json` (missions use about 230 `loc_` ids)
+  and `game/world/kingdoms.json`; their readers use a guessed format. 9 item ids used by missions are
+  not in `items.json` yet.
+
+### Next steps
+
+1. **Unity project (B1)**: create the project, packages (URP, Input System, Cinemachine,
+   `com.unity.nuget.newtonsoft-json`), and the `Rathayuga.Runtime` asmdef that already sits next to
+   the code.
+2. **Unity glue (MonoBehaviours)** in `Runtime/<Area>/Unity/` folders (dotnet leaves those out):
+   `GameBoot` (fills the `ServiceHub`, loads data from TextAssets), `MissionDriver` (ticks the runner,
+   triggers and dialogue), `TileStreamerBehaviour` (carries out a `StreamPlan` with Addressables),
+   `SaveDriver` (suspend on pause, snapshot on the main thread, write on a worker), and Unity
+   versions of `IWorld`, `INpcService`, `IInventory` and `IHud`.
+3. **Scenes**: `Boot`, `Dev_FirstPlayable` with tiles `t_08_09` and `t_09_09` and the school of arms
+   set piece.
+4. **Edit-mode tests in Unity** (B12.3): load `example_save.json` and compare the checksum on device;
+   all missions load.
+5. Data: write `locations.json` (open question 8) and `kingdoms.json`, then remove the skips.
+
+---
+
 ## Sources
 
 ### Rockstar games
