@@ -348,31 +348,219 @@ def _glb_set_extras(path, extras):
     out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack('<II', len(js), 0x4E4F534A) + js + rest
     open(path, 'wb').write(out)
 
+# ---------------------------------------------------------------- game skeleton, skin weights and props for the .glb
+LOWER_CLOTH = ('dhoti', 'skirt')        # long lower garments: skinned to the skirt bones (anim.skirt_weights)
+
+def _rig_D(rig):
+    """{bone: rest -> posed 4x4 in armature space} of the rig as it stands (the pose the clothes were made in)."""
+    import numpy as np
+    return {b.name: np.array(rig.pose.bones[b.name].matrix) @ np.linalg.inv(np.array(b.matrix_local)) for b in rig.data.bones}
+
+def _read_weights(ob):
+    """{group name: (vertex count,) weights} of a mesh object."""
+    import numpy as np
+    W = {g.name: np.zeros(len(ob.data.vertices)) for g in ob.vertex_groups}; nm = [g.name for g in ob.vertex_groups]
+    for v in ob.data.vertices:
+        for g in v.groups:
+            if g.group < len(nm): W[nm[g.group]][v.index] = g.weight
+    return W
+
+def _arm_space(ob, arm):
+    """Rest vertex positions of ob in the armature space of arm (n,3), and the 4x4 that takes armature space to mesh space."""
+    import numpy as np
+    Mo = np.array(ob.matrix_world); A = np.array(arm.matrix_world)
+    V = np.array([v.co[:] for v in ob.data.vertices]).reshape(-1, 3)
+    X = np.c_[V, np.ones(len(V))] @ (np.linalg.inv(A) @ Mo).T
+    return X[:, :3], np.linalg.inv(Mo) @ A
+
+def _blend_apply(W, names, D, X):
+    """Linear blend skinning: weights W (n,k) over bones names with transforms D {name: 4x4} applied to points X (n,3)."""
+    import numpy as np
+    M = np.einsum('nk,kij->nij', W, np.array([D[n] for n in names]))
+    return np.einsum('nij,nj->ni', M, np.c_[X, np.ones(len(X))])[:, :3], M
+
+def _posed_rig(ob, rig, Drig, Wd=None):
+    """Points of a mesh skinned to the rig, posed as the rig stands (armature space), by plain linear blend."""
+    import numpy as np
+    Wd = Wd or _read_weights(ob); names = [n for n in Wd if n in Drig and Wd[n].any()]
+    X, _ = _arm_space(ob, rig)
+    if not names: return X
+    W = np.stack([Wd[n] for n in names], 1); W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+    return _blend_apply(W, names, Drig, X)[0]
+
+def _pca(P):
+    import numpy as np
+    c = P.mean(0); _, _, vt = np.linalg.svd(P - c, full_matrices=False); return c, vt[0]
+
+def _prop_frames(rig, Drig):
+    """Where the bow, its string and an arrow sit on the back, in rest space below DEF-spine.003 (anim.add_game_bones)."""
+    import bpy, numpy as np
+    obs = {o.name.split('.')[0]: o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render}
+    bow = obs.get('bow')
+    if bow is None: return {}
+    P = _posed_rig(bow, rig, Drig); c, ax = _pca(P)
+    if ax[2] < 0: ax = -ax
+    t = (P - c) @ ax; L = t.max() - t.min()
+    mid, ends = P[np.abs(t) < 0.06 * L], P[np.abs(t) > 0.42 * L]
+    fwd = mid.mean(0) - ends.mean(0); fwd -= (fwd @ ax) * ax; fwd /= np.linalg.norm(fwd)
+    grip = mid.mean(0)
+    st = obs.get('bow_string'); brace = 0.21
+    if st is not None: brace = float((grip - _posed_rig(st, rig, Drig).mean(0)) @ fwd)
+    Di = np.linalg.inv(Drig['DEF-spine.003'])
+    pt = lambda p: (Di @ np.r_[p, 1.0])[:3]; dr = lambda d: Di[:3, :3] @ d
+    out = dict(bow=dict(grip=pt(grip), up=dr(ax), fwd=dr(fwd), brace=brace, length=float(L)))
+    q, rim = obs.get('quiver'), obs.get('quiver_rim')
+    if q is not None and rim is not None:
+        Q = _posed_rig(q, rig, Drig); qc, qa = _pca(Q); top = _posed_rig(rim, rig, Drig).mean(0)
+        if (top - qc) @ qa < 0: qa = -qa
+        nock = top + qa * 0.17; side = np.cross(qa, [1.0, 0, 0])
+        out['arrow'] = dict(nock=pt(nock), dir=dr(-qa), up=dr(side / np.linalg.norm(side)), length=0.78)
+    else:
+        out['arrow'] = dict(nock=out['bow']['grip'] - out['bow']['fwd'] * brace, dir=out['bow']['fwd'], up=out['bow']['up'], length=0.78)
+    return out
+
+def _arrow_mesh(skel, sk):
+    """A nocked arrow (shaft, iron head, three feathers) in rest space on the prop_arrow bone (temporary, for the .glb)."""
+    import bpy, bmesh, numpy as np, mathutils
+    R = sk.rest['prop_arrow']; o, y, z = R[:3, 3], R[:3, 1], R[:3, 2]; x = np.cross(y, z); L = sk.lengths['prop_arrow']
+    bm = bmesh.new()
+    def tube(a, b, r0, r1, k=6):
+        ring = lambda p, r: [bm.verts.new(p + (x * math.cos(q) + z * math.sin(q)) * r) for q in np.linspace(0, 2 * np.pi, k, endpoint=False)]
+        A, B = ring(a, r0), ring(b, r1)
+        for j in range(k): bm.faces.new((A[j], A[(j + 1) % k], B[(j + 1) % k], B[j]))
+        return A, B
+    tube(o, o + y * (L - 0.05), 0.0042, 0.0042)
+    _, B = tube(o + y * (L - 0.05), o + y * L, 0.0075, 0.0004)
+    for q in (0, 2 * np.pi / 3, 4 * np.pi / 3):
+        d = x * math.cos(q) + z * math.sin(q); p0 = o + y * 0.03; p1 = o + y * 0.14
+        bm.faces.new([bm.verts.new(v) for v in (p0, p1, p1 + d * 0.012, p0 + d * 0.018)])
+    me = bpy.data.meshes.new('arrow_glb'); bm.to_mesh(me); bm.free()
+    for mat, col in (('arrow_wood', (0.30, 0.18, 0.08)),):
+        m = bpy.data.materials.new(mat); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*col, 1)
+        me.materials.append(m)
+    ob = bpy.data.objects.new('arrow', me); (skel.users_collection[0]).objects.link(ob)
+    ob.parent = skel; ob.matrix_world = skel.matrix_world.copy()
+    vg = ob.vertex_groups.new(name='prop_arrow'); vg.add(list(range(len(me.vertices))), 1.0, 'REPLACE')
+    am = ob.modifiers.new('rig', 'ARMATURE'); am.object = skel
+    return ob
+
+def _game_weights(objs, rig, skel, sk, game, Drig, Dgame):
+    """Skin weights of every mesh for the game skeleton: the weights of bones left out go to the bones that carry them
+    (anim.game_skeleton), long lower garments get the skirt bones, the bow and its string the prop bones; at most 4
+    bones per vertex.  Garments and props whose weights change get a new rest shape, so that they stand exactly where
+    they were made in the build pose.  Returns a function that puts every weight and vertex back (for the renders)."""
+    import numpy as np, anim
+    gb = list(game['keep']) + [b for b in game['extras'] if not b.startswith('socket_')]; gi = {b: i for i, b in enumerate(gb)}
+    undo = []; report = []
+    for ob in objs:
+        if ob.type != 'MESH' or not any(m.type == 'ARMATURE' and m.object is skel for m in ob.modifiers): continue
+        Wd = _read_weights(ob); n = len(ob.data.vertices)
+        if not n: continue
+        G = np.zeros((n, len(gb)))
+        for name, w in Wd.items():
+            for dst, sh in game['merge'].get(name, ((name, 1.0),) if name in gi else ()):
+                G[:, gi[dst]] += sh * w
+        base = ob.name.split('.')[0]; custom = False
+        if base.startswith(LOWER_CLOTH):
+            # the weights follow the garment as it was made (the build pose, seen from the pelvis): its rest shape is
+            # bent out of shape by the old per-leg weights and would scramble them
+            P = _posed_rig(ob, rig, Drig, Wd); Di = np.linalg.inv(Dgame['DEF-spine'])
+            X = (np.c_[P, np.ones(n)] @ Di.T)[:, :3]
+            names, Ws, bl = anim.skirt_weights(sk, X)
+            S = np.zeros_like(G)
+            for k, nm in enumerate(names): S[:, gi[nm]] = Ws[:, k]
+            G = G / np.maximum(G.sum(1, keepdims=True), 1e-9)
+            G = G * (1 - bl[:, None]) + S * bl[:, None]
+            E = np.array([e.vertices[:] for e in ob.data.edges])                 # smooth along the cloth
+            if len(E):
+                deg = np.bincount(E.ravel(), minlength=n)[:, None]
+                for _ in range(4):
+                    acc = np.zeros_like(G); np.add.at(acc, E[:, 0], G[E[:, 1]]); np.add.at(acc, E[:, 1], G[E[:, 0]])
+                    G = np.where(deg > 0, 0.5 * G + 0.5 * acc / np.maximum(deg, 1), G)
+            custom = True
+        elif base == 'bow' and 'prop_bow' in gi:
+            G[:] = 0; G[:, gi['prop_bow']] = 1.0; custom = True
+        elif base == 'bow_string' and 'prop_bow' in gi:
+            P = _posed_rig(ob, rig, Drig, Wd); c, ax = _pca(P); t = (P - c) @ ax; t = (t - t.min()) / max(t.max() - t.min(), 1e-9)
+            w = np.clip(1 - np.abs(2 * t - 1), 0, 1)
+            G[:] = 0; G[:, gi['prop_bow_string']] = w; G[:, gi['prop_bow']] = 1 - w; custom = True
+        # at most 4 bones per vertex, weights summing to one
+        if G.shape[1] > 4:
+            cut = np.sort(G, 1)[:, -4][:, None]; G = np.where(G >= cut, G, 0.0)
+        G[G < 1e-3] = 0; G /= np.maximum(G.sum(1, keepdims=True), 1e-9)
+        if custom:                                   # new rest shape: posed place (old weights, build pose) -> new weights
+            P = _posed_rig(ob, rig, Drig, Wd)
+            used = [b for b in gb if G[:, gi[b]].any()]
+            _, M = _blend_apply(G[:, [gi[b] for b in used]], used, Dgame, np.zeros((n, 3)))
+            Xr = np.einsum('nij,nj->ni', np.linalg.inv(M), np.c_[P, np.ones(n)])
+            X0, A2M = _arm_space(ob, skel)
+            V = Xr @ A2M.T
+            old = np.array([v.co[:] for v in ob.data.vertices]).reshape(-1, 3)
+            ob.data.vertices.foreach_set('co', V[:, :3].ravel().astype(np.float32)); ob.data.update()
+            undo.append(('co', ob, old))
+            report.append('%s %.1f cm' % (ob.name, 100 * float(np.abs(V[:, :3] - old).max())))
+        for b in gb:
+            col = G[:, gi[b]]; vg = ob.vertex_groups.get(b)
+            if vg is None:
+                if not col.any(): continue
+                vg = ob.vertex_groups.new(name=b); undo.append(('new', ob, b))
+            else: undo.append(('vg', ob, b, Wd.get(b)))
+            vg.remove(list(range(n)))
+            nz = np.nonzero(col)[0]
+            for i in nz: vg.add([int(i)], float(col[i]), 'REPLACE')
+    print('glb: game skin weights on %d bones; new rest shape: %s' % (len(gb), ', '.join(report) or '-'))
+    def restore():
+        for u in reversed(undo):
+            ob = u[1]
+            if u[0] == 'co': ob.data.vertices.foreach_set('co', u[2].ravel().astype(np.float32)); ob.data.update()
+            elif u[0] == 'new': ob.vertex_groups.remove(ob.vertex_groups[u[2]])
+            else:
+                vg = ob.vertex_groups[u[2]]; vg.remove(list(range(len(ob.data.vertices))))
+                w = u[3]
+                if w is not None:
+                    for i in np.nonzero(w)[0]: vg.add([int(i)], float(w[i]), 'REPLACE')
+    return restore
+
 def _animation_skeleton(body, rig):
-    """The animation set (anim.py): a clean DEF-bone skeleton keyed with every clip.  Returns (skeleton, meta) or (None, None)."""
+    """The animation set (anim.py) on the game skeleton: the rig's DEF bones cut to about 60 (anim.add_game_bones), the
+    skirt bones, prop sockets and (archers) bow bones, keyed with every clip.  Returns (skeleton, info, sk, game) or Nones."""
     import bpy, anim
     try:
         female = body.name == 'mb_female'
         k = float(rig.matrix_world.to_scale()[0])
         sk, _ = anim.skeleton_from_rig(rig, body)
-        skel = anim.build_skeleton(rig, name=rig.name.replace('_rig', '') + '_skeleton')
+        game = anim.add_game_bones(sk, _prop_frames(rig, _rig_D(rig)))
+        skel = anim.build_skeleton(rig, name=rig.name.replace('_rig', '') + '_skeleton', sk=sk, game=game)
         names = [c for c in (E('ANIM_CLIPS') or ','.join(anim.CLIP_ORDER)).split(',') if c in anim.CLIP_ORDER]
-        meta = anim.make_clips(skel, sk, female, scale=k, names=names)
+        meta = anim.make_clips(skel, sk, female, scale=k, names=names, game=game)
         info = dict(fps=anim.FPS, root_motion='in_place', forward='+z', gait='female' if female else 'male',
                     note='speed: metres per second the character must move at for the feet not to slide (scale playback by actual/speed)',
-                    feet=anim.foot_pivots_world(sk, rig.matrix_world), clips=meta)
-        return skel, info
+                    feet=anim.foot_pivots_world(sk, rig.matrix_world), clips=meta,
+                    skeleton=dict(joints=len(game['keep']) + len(game['extras']), deform=len(game['keep']) + len([b for b in game['extras'] if not b.startswith('socket_')]),
+                                  sockets=game['sockets'],
+                                  props={'bow': dict(bone='prop_bow', string='prop_bow_string', arrow='prop_arrow' if 'prop_arrow' in sk.rest else None,
+                                                     in_hand=['bow_draw', 'bow_hold', 'bow_release'], hand_socket='socket_hand_L', back_socket='socket_back',
+                                                     note='bow and arrow are part of this file and move with the clips; the arrow is hidden (scale 0) from the loose in bow_release on')}
+                                  if 'prop_bow' in sk.rest else {}))
+        print('anim: game skeleton %d joints (%d deform)' % (info['skeleton']['joints'], info['skeleton']['deform']))
+        return skel, info, sk, game
     except Exception as e:
         import traceback; traceback.print_exc(); print('animations failed:', e)
-        return None, None
+        return None, None, None, None
 
 def export_glb(out, pid, body=None, rig=None):
     """The character as a .glb for the game: the skinned body in its rest pose with clothes, jewellery, props and a
     stand-in for the hair skinned to the same rig (so they stay on the body however the game poses it), and plain
     base colours on every material (Blender's node colours do not export).
-    With ANIM=1 (default) the .glb has the animation set of anim.py: the skin is bound to a clean skeleton of the
-    rig's DEF bones only (no Rigify control or helper chains) and every clip is a named animation; the clip speeds and
-    loop flags are in the scene extras ('rathayuga_clips') and in <id>_anims.json next to the .glb."""
+    With ANIM=1 (default) the .glb has the animation set of anim.py: the skin is bound to the game skeleton (about 60
+    of the rig's DEF bones, no face rig but the jaw and eyes, plus skirt bones, prop sockets and the bow bones of an
+    archer; anim.add_game_bones) and every clip is a named animation; the clip speeds and loop flags are in the scene
+    extras ('rathayuga_clips'), the skeleton, sockets and props in 'rathayuga_anim' / 'rathayuga_sockets', all of it
+    also in <id>_anims.json next to the .glb.
+    Props: the bow is skinned to the prop_bow bone (string: prop_bow_string, a nocked arrow: prop_arrow), which the
+    clips move: on the back in every clip, in the left hand in bow_draw / bow_hold / bow_release.  Keeping it in the
+    character file (instead of a separate prop .glb that the game re-parents per clip) means every viewer and the game
+    show it right with no code; other props (sword, spear, shield) can hang on socket_hand_R / socket_hand_L / socket_back."""
     import bpy, addon_utils
     addon_utils.enable('io_scene_gltf2', default_set=True)
     body = body or next((o for o in bpy.data.objects if o.type == 'MESH' and o.name in ('mb_male', 'mb_female')), None)
@@ -382,13 +570,19 @@ def export_glb(out, pid, body=None, rig=None):
         for o in [o for o in bpy.data.objects if o.type == 'CURVE' and not o.hide_render]:      # cords, turban rope: real meshes
             bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
             bpy.ops.object.convert(target='MESH')
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] == 'bow_string']:
+            import bmesh                                          # a ring in the middle, so the string can be drawn (prop_bow_string)
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            long_ = [e for e in bm.edges if e.calc_length() > 0.2]
+            if long_: bmesh.ops.subdivide_edges(bm, edges=long_, cuts=1, use_grid_fill=False); bm.to_mesh(o.data); o.data.update()
+            bm.free()
         tmp = _hair_proxies(body, rig, rig.parent)
         parts = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body and not o.name.startswith('WGT-')
                  and (not o.hide_render or o in tmp) and not any(m.type == 'ARMATURE' for m in o.modifiers)]
         _skin_to_rig(parts, body, rig)
-    skel, anim_info = (None, None)
+    skel, anim_info, sk, game = (None, None, None, None)
     if body is not None and rig is not None and E('ANIM', '1') == '1':
-        skel, anim_info = _animation_skeleton(body, rig)
+        skel, anim_info, sk, game = _animation_skeleton(body, rig)
     moved = []                                                   # (object, modifier or None, old parent) to put back
     if skel is not None:
         for o in bpy.data.objects:
@@ -398,6 +592,13 @@ def export_glb(out, pid, body=None, rig=None):
             for m in mods: m.object = skel; moved.append((o, m, None))
             if o.parent is rig:
                 mw = o.matrix_world.copy(); o.parent = skel; o.matrix_world = mw; moved.append((o, None, rig))
+    restore = None
+    if skel is not None:
+        import anim
+        Drig = _rig_D(rig); Pb = anim.pose_from_D(sk, Drig)
+        Dgame = {b: Pb.D(b) for b in list(game['keep']) + list(game['extras'])}
+        if 'prop_arrow' in sk.rest: tmp.append(_arrow_mesh(skel, sk))
+        restore = _game_weights([o for o in bpy.data.objects if o.type == 'MESH'], rig, skel, sk, game, Drig, Dgame)
     sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')
            and not (skel is not None and o is rig)]
     if skel is not None and skel not in sel: sel.append(skel)
@@ -424,9 +625,11 @@ def export_glb(out, pid, body=None, rig=None):
                                   export_jpeg_quality=85, **anim_opts)
         print('glb export %.0f s' % (time.time() - t0))
         if anim_info:
-            _glb_set_extras(path, {'rathayuga_clips': anim_info['clips'], 'rathayuga_anim': {k: v for k, v in anim_info.items() if k != 'clips'}})
+            _glb_set_extras(path, {'rathayuga_clips': anim_info['clips'], 'rathayuga_anim': {k: v for k, v in anim_info.items() if k != 'clips'},
+                                   'rathayuga_sockets': anim_info['skeleton']['sockets']})
             json.dump(anim_info, open(os.path.join(out, pid + '_anims.json'), 'w'), indent=1)
     finally:
+        if restore is not None: restore()
         for m in quiet: m.show_viewport = True
         for sl, m in swaps: sl.material = m
         for o, m, par in reversed(moved):

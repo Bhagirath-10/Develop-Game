@@ -1,8 +1,8 @@
 """Procedural animation set for the characters (doc 15 step 6, doc 14 lane A6).  Everything here is our own: no motion
 capture, no downloaded clip.  The clips are made from a small model of human movement and keyed in Blender.
 
-    char_build.export_glb() calls: sk, _ = skeleton_from_rig(rig, body); skel = build_skeleton(rig);
-                                    meta = make_clips(skel, sk, female, scale)      (Blender)
+    char_build.export_glb() calls: sk, _ = skeleton_from_rig(rig, body); game = add_game_bones(sk, props);
+                                    skel = build_skeleton(rig, sk=sk, game=game); meta = make_clips(skel, sk, female, scale, game=game)
     sample_clip(sk, name, female, scale) gives the poses of a clip without Blender (numpy only; used by the tests).
 
 Clips (all at 30 frames per second, in place: the hips stay over the origin and the game moves the character; every clip
@@ -33,7 +33,12 @@ narrower track, more pelvis turn and drop and less arm swing; men with a wider t
 Skeleton: the clips drive only the deform bones (DEF-*) of the MPFB / Rigify rig, as a clean hierarchy without
 constraints (build_skeleton()), which is what the .glb exports.  All maths is done here in numpy on the rest matrices,
 so the pose of a frame is exact and needs no Blender evaluation.  Helper bones (elbow, knee, shoulder, pelvis helpers)
-turn half as far as the joint they sit on, like the rig's corrective constraints."""
+turn half as far as the joint they sit on, like the rig's corrective constraints.
+
+Game skeleton (add_game_bones(), what the .glb exports): 58 deform bones of the rig (no face rig: the jaw and the eyes stay;
+the little finger rides on the ring finger), 8 skirt bones for long lower garments (skirt_front/back/L/R and their .001
+hem bones), the prop sockets socket_hand_L, socket_hand_R, socket_back and, for an archer, prop_bow, prop_bow_string and
+prop_arrow (the bow is on the back in every clip but bow_draw / bow_hold / bow_release, where it is in the left hand)."""
 import json, math
 import numpy as np
 
@@ -194,19 +199,34 @@ class Skeleton:
             self.tip[s] = self.ball[s] + np.array([0.0, -tl, 0.0])
         self.height = float(H('DEF-spine.006')[2] + 0.17)
 
+    def add(self, name, parent, rest, length=0.1):
+        """One more bone (game bones: sockets, skirt helpers, props) below parent."""
+        self.rest[name] = np.asarray(rest, float); self.parent[name] = parent; self.lengths[name] = float(length)
+        if name not in self.order: self.order.append(name)
+        self.children.setdefault(parent, []).append(name)
+
 
 class Pose:
-    """Local turns of the bones: R (3x3, armature rest axes, about the bone's head) and t (translation), relative to the
-    parent.  D(b) is the bone's full rest -> posed transform; basis(b) the Blender pose-bone matrix."""
+    """Local turns of the bones: R (3x3, armature rest axes, about the bone's head), t (translation) and s (uniform scale,
+    props only), relative to the parent.  D(b) is the bone's full rest -> posed transform; basis(b) the Blender pose-bone matrix."""
     def __init__(self, sk):
-        self.sk = sk; self.R = {}; self.t = {}; self._D = {}
+        self.sk = sk; self.R = {}; self.t = {}; self.s = {}; self._D = {}
     def set(self, b, R, t=None):
         if b not in self.sk.rest: return
         self.R[b] = np.asarray(R, float)
         if t is not None: self.t[b] = np.asarray(t, float)
         self._D = {}
+    def set_D(self, b, M):
+        """Give bone b the full rest -> posed transform M (4x4, rotation times uniform scale plus translation)."""
+        if b not in self.sk.rest: return
+        K = np.linalg.inv(self.D(self.sk.parent.get(b))) @ M; sc = float(np.cbrt(np.linalg.det(K[:3, :3])))
+        R = K[:3, :3] / sc; h = self.sk.head(b)
+        self.R[b] = R; self.t[b] = K[:3, 3] - (h - sc * (R @ h))
+        if abs(sc - 1.0) > 1e-9: self.s[b] = sc
+        else: self.s.pop(b, None)
+        self._D = {}
     def K(self, b):
-        h = self.sk.head(b); R = self.R.get(b, np.eye(3)); t = self.t.get(b, np.zeros(3))
+        h = self.sk.head(b); R = self.R.get(b, np.eye(3)) * self.s.get(b, 1.0); t = self.t.get(b, np.zeros(3))
         M = np.eye(4); M[:3, :3] = R; M[:3, 3] = h - R @ h + t
         return M
     def D(self, b):
@@ -218,8 +238,12 @@ class Pose:
     def set_world(self, b, Rw):
         """Turn bone b so its world (armature) rotation is Rw."""
         self.set(b, self.Rw(self.sk.parent.get(b)).T @ Rw)
-    def basis(self, b):
-        rest = self.sk.rest[b]; return np.linalg.inv(rest) @ self.K(b) @ rest
+    def basis(self, b, parent=False):
+        """Blender pose-bone matrix of b; parent: the bone's parent in the exported skeleton when that differs from the
+        full hierarchy (the game skeleton leaves bones out)."""
+        rest = self.sk.rest[b]
+        if parent is False: return np.linalg.inv(rest) @ self.K(b) @ rest
+        return np.linalg.inv(rest) @ np.linalg.inv(self.D(parent)) @ self.D(b) @ rest
 
 def two_bone(root, target, L1, L2, pole):
     """Joint position and the two bone directions of a 2-bone chain from root toward target, bending toward pole."""
@@ -293,6 +317,7 @@ def helpers(P):
         for s in 'LR':
             h, f = pat % s, follow.replace('%s', s)
             if h in P.sk.rest and f in P.R: P.set(h, rpow(P.R[f], 0.5))
+    skirt_helpers(P)
 
 def upper_body(P, q):
     """Spine, neck and head from world targets: q['chest'] = (yaw, roll, pitch) of the chest, q['head'] = (yaw, roll,
@@ -553,7 +578,7 @@ BOW_KEYS = {
     'follow': dict(bow=(0.01, -0.69, -0.03), string=('anchor', (-0.08, 0.25, 0.0)), curlR=0.1, lift=0.95),
 }
 
-def bow_pose(sk, key_a, key_b, u, female, tremble=0.0, breath=0.0):
+def bow_pose(sk, key_a, key_b, u, female, tremble=0.0, breath=0.0, string=1.0, arrow=True):
     """Blend of two bow key poses (u 0..1)."""
     A, B = BOW_KEYS[key_a], BOW_KEYS[key_b]
     lerp = lambda a, b: np.asarray(a, float) * (1 - u) + np.asarray(b, float) * u
@@ -578,6 +603,7 @@ def bow_pose(sk, key_a, key_b, u, female, tremble=0.0, breath=0.0):
     sp = string_pos(A) * (1 - u) + string_pos(B) * u
     arm_ik(P, 'R', sp, pole=np.array([-0.35, 1.0, 0.25 + 0.3 * lift]), twist=20)
     hand(P, 'R', curl=float(lerp(A['curlR'], B['curlR'])), thumb=0.5, wrist=(10 * lift, 0))
+    bow_props(P, anchor, string, arrow)
     return P
 
 def bow_clip(name, sk, t, female):
@@ -589,8 +615,8 @@ def bow_clip(name, sk, t, female):
         return bow_pose(sk, 'full', 'full', 0.0, female, tremble=0.0015 * math.sin(2 * math.pi * t * 3.0) * math.sin(math.pi * t / 2.0),
                         breath=0.3 * math.sin(2 * math.pi * t / 2.0))
     if name == 'bow_release':
-        if t < 0.07: return bow_pose(sk, 'full', 'loose', smooth(t / 0.07) ** 0.5, female)
-        return bow_pose(sk, 'loose', 'follow', smooth((t - 0.07) / 0.63), female)
+        if t < 0.07: return bow_pose(sk, 'full', 'loose', smooth(t / 0.07) ** 0.5, female, string=float(t < 0.03), arrow=t < 0.03)
+        return bow_pose(sk, 'loose', 'follow', smooth((t - 0.07) / 0.63), female, string=0.0, arrow=False)
     raise KeyError(name)
 
 def carry_arms(P, sk, female):
@@ -601,6 +627,200 @@ def carry_arms(P, sk, female):
         arm_ik(P, s, tgt, pole=np.array([sx * 0.7, 0.5, -1.0]), twist=-40)
         hand(P, s, curl=0.65, thumb=0.6, wrist=(-15, 0))
         P.set('DEF-shoulder.' + s, P.R.get('DEF-shoulder.' + s, np.eye(3)) @ ry(-sx * 2.0))
+
+# ---------------------------------------------------------------- game skeleton (doc 14 A4), sockets, skirt helpers, props
+# The rig has 181 deform bones, most of them the face rig.  The .glb gets a game skeleton: body, arms, legs and fingers
+# (the little finger rides on the ring finger), the jaw and the eyes for talking; every other bone's skin weight goes to
+# the bone that carries it (face -> head, lower lip / chin / tongue -> jaw, palm -> hand, corrective helpers half to the
+# bone above and half to the bone below, as they turn half way).  To that come 8 skirt bones that keep long lower
+# garments in one piece, 3 prop sockets and, for an archer, the bow / string / arrow bones.
+GAME_KEEP = tuple(['DEF-spine'] + ['DEF-spine.%03d' % i for i in range(1, 7)] + ['DEF-jaw_master', 'DEF-eye.L', 'DEF-eye.R'] +
+                  [b % s for s in 'LR' for b in ('DEF-shoulder.%s', 'DEF-upper_arm.%s', 'DEF-upper_arm.%s.001', 'DEF-forearm.%s',
+                                                  'DEF-forearm.%s.001', 'DEF-hand.%s')] +
+                  ['DEF-%s.%02d.%s' % (f, i, s) for s in 'LR' for f in ('thumb', 'f_index', 'f_middle', 'f_ring') for i in (1, 2, 3)] +
+                  [b % s for s in 'LR' for b in ('DEF-thigh.%s', 'DEF-thigh.%s.001', 'DEF-shin.%s', 'DEF-shin.%s.001', 'DEF-foot.%s', 'DEF-toe.%s')])
+MERGE_TO = (('DEF-lip.B', 'DEF-jaw_master'), ('DEF-f_pinky.', 'DEF-f_ring.'))     # name prefix -> bone (or prefix) it joins
+SKIRT = ('skirt_front', 'skirt_back', 'skirt_L', 'skirt_R')
+SOCKETS = ('socket_hand_L', 'socket_hand_R', 'socket_back')
+PROPS = ('prop_bow', 'prop_bow_string', 'prop_arrow')
+SKIRT_K = dict(front=1.15, back=0.85, side=0.9, own=0.75, hang=0.9, shin=0.8)
+
+def game_skeleton(par, keep=GAME_KEEP):
+    """par: {DEF bone: parent} (clean hierarchy).  -> (kept bones in order, their parents among the kept bones,
+    merge {every DEF bone: [(kept bone, share)]})."""
+    kept = [n for n in par if n in keep]
+    def up(n):
+        p = par.get(n)
+        while p is not None and p not in keep: p = par.get(p)
+        return p
+    gpar = {n: up(n) for n in kept}
+    merge = {}
+    for n in par:
+        if n in keep: merge[n] = [(n, 1.0)]; continue
+        to = None
+        for pre, dst in MERGE_TO:
+            if n.startswith(pre):
+                cand = dst + n[len(pre):] if dst.endswith('.') else dst
+                if cand in keep: to = [(cand, 1.0)]
+        if to is None:
+            for pat, (hp, follow) in HELPERS.items():
+                for s in 'LR':
+                    if n in (pat % s, pat.replace('-helper.', '-helper.front.') % s):
+                        a, b = hp.replace('%s', s), follow.replace('%s', s)
+                        a = a if a in keep else up(a); b = b if b in keep else up(b)
+                        if a and b: to = [(a, 0.5), (b, 0.5)]
+        if to is None:
+            a = up(n); to = [(a, 1.0)] if a else [('DEF-spine', 1.0)]
+        merge[n] = to
+    return kept, gpar, merge
+
+def _frame(o, y, z):
+    """4x4 bone frame at o: +Y along y, +Z toward z (made perpendicular), X = Y x Z."""
+    y = unit(y); z = unit(np.asarray(z, float) - np.dot(z, y) * y)
+    M = np.eye(4); M[:3, 0] = np.cross(y, z); M[:3, 1] = y; M[:3, 2] = z; M[:3, 3] = o; return M
+
+def palm_point(sk, s):
+    """Middle of the palm of hand s (rest), the palm normal and the hand's long axis."""
+    hb = sk.rest['DEF-hand.' + s]; y = hb[:3, 1]; L = float(sk.lengths.get('DEF-hand.' + s, 0.09))
+    fm = 'DEF-f_middle.01.' + s; n = sk.rest[fm][:3, 2] if fm in sk.rest else hb[:3, 2]     # fingers curl toward +Z
+    n = unit(n - np.dot(n, y) * y)
+    return hb[:3, 3] + y * (0.55 * L) + n * 0.022, n, y
+
+def add_game_bones(sk, props=None):
+    """Add the sockets, the skirt helpers and (props = {'bow': ..., 'arrow': ...} from char_build) the prop bones to sk.
+    Returns the game skeleton: dict(keep, parent, merge, extras, sockets) for build_skeleton / make_clips / the export."""
+    kept, gpar, merge = game_skeleton(sk.parent)
+    extras = []
+    def add(n, par, M, L):
+        sk.add(n, par, M, L); extras.append(n); gpar[n] = par
+    doc = {}
+    for s in 'LR':
+        p, nrm, y = palm_point(sk, s)
+        add('socket_hand_' + s, 'DEF-hand.' + s, _frame(p, y, nrm), 0.06)
+        doc['socket_hand_' + s] = 'middle of the %s palm; +Y along the fingers, +Z out of the palm, a grip runs along X' % ('left' if s == 'L' else 'right')
+    c3 = sk.rest['DEF-spine.003']; up = c3[:3, 1]; back = unit(np.array([0, 1.0, 0]) - np.dot([0, 1.0, 0], up) * up)
+    add('socket_back', 'DEF-spine.003', _frame(c3[:3, 3] + up * 0.09 + back * 0.13, up, back), 0.1)
+    doc['socket_back'] = 'between the shoulder blades, 13 cm behind the spine; +Y up the back, +Z backward (quiver, sheathed sword, bow)'
+    # skirt helpers: from the hip joints (sides) / the hip centre (front, back) down to the knee, a second bone to the hem
+    c = sk.pelvis_c; kz = (sk.knee['L'][2] + sk.knee['R'][2]) / 2; Lu = float(c[2] - kz)
+    down = np.array([0, 0, -1.0])
+    for n, o, z in (('skirt_front', c + np.array([0, -0.06, 0]), np.array([0, -1.0, 0])), ('skirt_back', c + np.array([0, 0.06, 0]), np.array([0, 1.0, 0])),
+                    ('skirt_L', sk.hip['L'], np.array([1.0, 0, 0])), ('skirt_R', sk.hip['R'], np.array([-1.0, 0, 0]))):
+        add(n, 'DEF-spine', _frame(o, down, z), Lu)
+        add(n + '.001', n, _frame(o + down * Lu, down, z), Lu)
+    props = props or {}
+    if props.get('bow'):
+        b = props['bow']; par = 'socket_back'
+        add('prop_bow', par, _frame(b['grip'], b['up'], b['fwd']), 0.3)
+        add('prop_bow_string', 'prop_bow', _frame(np.asarray(b['grip']) - unit(b['fwd']) * b['brace'], b['up'], b['fwd']), 0.2)
+        if props.get('arrow'):
+            a = props['arrow']; add('prop_arrow', par, _frame(a['nock'], a['dir'], a['up']), a['length'])
+        doc['prop_bow'] = 'the bow (grip at the bone head, +Y up the bow, +Z toward the target): on the back, in the left hand in bow_draw / bow_hold / bow_release'
+    return dict(keep=kept, parent=gpar, merge=merge, extras=extras, sockets=doc, props=dict(props))
+
+def skirt_weights(sk, X):
+    """Skin weights of a long lower garment (dhoti, skirt) on the skirt bones, for rest points X (n,3), and how much of
+    them to use (0 at the waist, where the body's own weights stay, 1 from just below the hip joints down).  Around the
+    body: front panel, back panel and the two sides blend as cos^2 / sin^2 of the angle; down the leg the upper bones give
+    way to the lower (hem) bones around the knee.  -> (bone names, W (n,8), blend (n,))"""
+    X = np.asarray(X, float); c = sk.pelvis_c
+    zh = (sk.hip['L'][2] + sk.hip['R'][2]) / 2; zk = (sk.knee['L'][2] + sk.knee['R'][2]) / 2
+    u = (zh - X[:, 2]) / max(zh - zk, 1e-3)
+    sm = lambda x: (lambda y: y * y * (3 - 2 * y))(np.clip(x, 0, 1))
+    blend = sm((u + 0.1) / 0.4); low = np.clip((u - 0.45) / 1.1, 0, 1)
+    ph = np.degrees(np.arctan2(X[:, 0] - c[0], -(X[:, 1] - c[1])))       # 0 front, 90 left side, +-180 back
+    tri = lambda a: np.clip(1 - np.abs((ph - a + 180) % 360 - 180) / 90.0, 0, 1)   # straight blend: even stretch round the body
+    pan = {'front': tri(0), 'back': tri(180), 'L': tri(90), 'R': tri(-90)}
+    names, cols = [], []
+    for k in ('front', 'back', 'L', 'R'):
+        names += ['skirt_' + k, 'skirt_%s.001' % k]; cols += [pan[k] * (1 - low), pan[k] * low]
+    W = np.stack(cols, 1); W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+    return names, W, blend
+
+def pose_from_D(sk, D):
+    """Pose whose bones have the rest -> posed transforms D {bone: 4x4} (a rig's pose); skirt bones follow the legs."""
+    P = Pose(sk)
+    for b in sk.order:
+        if b in D: P.set_D(b, np.asarray(D[b], float))
+    skirt_helpers(P)
+    return P
+
+def rot_between(a, b):
+    a, b = unit(a), unit(b); ax = np.cross(a, b); sn = np.linalg.norm(ax); cs = float(np.dot(a, b))
+    if sn < 1e-9: return np.eye(3)
+    return rot(ax / sn, math.degrees(math.atan2(sn, cs)))
+
+def _sag(d):
+    """Forward swing (deg) of a direction in pelvis axes: 0 straight down, + forward (-y)."""
+    return math.degrees(math.atan2(-d[1], -d[2]))
+
+def skirt_helpers(P):
+    """Skirt bones from the legs: the front panel swings with the leg that is furthest forward, the back panel with the
+    one furthest back, each side half way between its own thigh and the middle of the two panels, and out with its
+    thigh; the lower (hem) bones hang back toward the vertical (so the hem stays about as wide as the cloth at the knees)
+    and follow a shin that is ahead of them.  So the cloth between the legs moves as one piece instead of being torn
+    apart, and the turn is shared round the body instead of piling up between two panels."""
+    sk = P.sk
+    if 'skirt_front' not in sk.rest: return
+    K = SKIRT_K; Rp = P.Rw('DEF-spine'); sw, shin, dl = {}, {}, {}
+    for s in 'LR':
+        d0 = unit(sk.knee[s] - sk.hip[s]); d = Rp.T @ (P.Rw('DEF-thigh.' + s) @ d0); dl[s] = (d0, d)
+        sw[s] = _sag(d) - _sag(d0)
+        e0 = unit(sk.ankle[s] - sk.knee[s]); e = Rp.T @ (P.Rw('DEF-shin.' + s) @ e0)
+        shin[s] = (_sag(e) - _sag(e0)) if -e[2] > 0.5 else None          # only a shin that hangs down pushes the cloth
+    f = min(max(sw['L'], sw['R'], 0.0) * K['front'], 95.0)      # past the horizontal the cloth lies on the thighs
+    b = min(sw['L'], sw['R'], 0.0) * K['back']
+    for n, a, pick in (('skirt_front', f, max), ('skirt_back', b, min)):
+        P.set(n, rx(-a))
+        low = a * (1 - K['hang'])
+        sh = [v * K['shin'] for v in (shin['L'], shin['R']) if v is not None]
+        if sh: low = pick(low, pick(sh)) if n == 'skirt_front' else max(-30.0, pick(low, 0.5 * pick(sh)))
+        if n == 'skirt_front': low = min(low, a + 10.0)
+        P.set(n + '.001', rx(-(low - a)))
+    # sides: half their own thigh, half the middle of the front and back panels (the leg slides along under a side
+    # panel), and out to the side with the thigh
+    mid = (f + b) / 2
+    for s in 'LR':
+        d0, d = dl[s]; lat0 = math.asin(max(-1.0, min(1.0, d0[0])))
+        lat = lat0 + K['side'] * (math.asin(max(-1.0, min(1.0, d[0]))) - lat0)
+        sg = math.radians(_sag(d0) + K['own'] * sw[s] + (1 - K['own']) * mid)
+        tgt = np.array([math.sin(lat), -math.cos(lat) * math.sin(sg), -math.cos(lat) * math.cos(sg)])
+        R = rot_between(d0, tgt)
+        P.set('skirt_' + s, R); P.set('skirt_%s.001' % s, rpow(R, -K['hang']))
+    # nothing goes through the ground (sitting): a bone whose end would be below the soles is raised toward the horizontal
+    zmin = sk.sole + 0.012
+    for n in SKIRT:
+        for bn in (n, n + '.001'):
+            Rw = P.Rw(bn); d = Rw @ sk.rest[bn][:3, 1]; h = P.pt(bn, sk.head(bn)); L = float(sk.lengths.get(bn, 0.3))
+            need = (zmin - h[2]) / L
+            if d[2] >= need: continue
+            o = np.array([d[0], d[1], 0.0])
+            if np.linalg.norm(o) < 1e-3: o = Rw @ sk.rest[bn][:3, 2]; o[2] = 0.0
+            o = unit(o); need = max(-1.0, min(0.3, need)); d2 = o * math.sqrt(1 - need * need) + np.array([0, 0, need])
+            P.set_world(bn, rot_between(d, d2) @ Rw)
+
+def bow_props(P, anchor, string=1.0, arrow=True):
+    """Bow in the left hand (grip in the palm, arrow line from the jaw anchor through the bow hand, top canted a little to
+    the archer's right), the string's middle pulled to the right hand's fingers once they are behind it, the arrow on the
+    string resting on the bow hand (hidden by scale 0 once loosed: the game spawns the flying arrow)."""
+    sk = P.sk
+    if 'prop_bow' not in sk.rest: return
+    gL, _, _ = palm_point(sk, 'L'); G = P.pt('DEF-hand.L', gL)
+    fwd = unit(G - anchor); upw = unit(np.array([0, 0, 1.0]) - fwd[2] * fwd)
+    upw = rot(fwd, -7.0) @ upw
+    F = _frame(G, upw, fwd); P.set_D('prop_bow', F @ np.linalg.inv(sk.rest['prop_bow']))
+    Db = P.D('prop_bow'); rs = sk.rest['prop_bow_string'][:3, 3]; mid = (Db @ np.r_[rs, 1.0])[:3]
+    fi = 'DEF-f_index.02.R'; S = P.pt(fi, sk.head(fi)) if fi in sk.rest else P.pt('DEF-hand.R', palm_point(sk, 'R')[0])
+    d = S - mid; along = -float(d @ fwd); w = smooth(along / 0.04) * string
+    T = np.eye(4); T[:3, 3] = d * w
+    P.set_D('prop_bow_string', T @ Db)
+    if 'prop_arrow' in sk.rest:
+        nock = mid + d * w; rest = sk.rest['prop_arrow']
+        A = _frame(nock, unit(G + upw * 0.025 - nock), upw)
+        M = A @ np.linalg.inv(rest)
+        if not arrow:
+            Sc = np.eye(4); Sc[:3, :3] *= 1e-3; Sc[:3, 3] = nock - nock * 1e-3; M = Sc @ M
+        P.set_D('prop_arrow', M)
 
 # ---------------------------------------------------------------- clip table and sampling
 def clip_table(female):
@@ -647,16 +867,18 @@ def animated_bones(sk):
             keep.append(b)
     return keep
 
-def clip_curves(sk, poses, bones):
-    """{bone: (quaternions (n,4) with continuous sign, locations (n,3))} of the Blender pose-bone basis."""
+def clip_curves(sk, poses, bones, parent=None):
+    """{bone: (quaternions (n,4) with continuous sign, locations (n,3), scales (n,))} of the Blender pose-bone basis;
+    parent: the exported skeleton's hierarchy when it is not the full one (game skeleton)."""
     out = {}
     for b in bones:
-        Q = np.zeros((len(poses), 4)); Lc = np.zeros((len(poses), 3))
+        Q = np.zeros((len(poses), 4)); Lc = np.zeros((len(poses), 3)); Sc = np.ones(len(poses))
         for i, P in enumerate(poses):
-            M = P.basis(b); q = quat(M[:3, :3])
+            M = P.basis(b) if parent is None else P.basis(b, parent.get(b))
+            sc = float(np.cbrt(np.linalg.det(M[:3, :3]))); q = quat(M[:3, :3] / sc)
             if i and np.dot(q, Q[i - 1]) < 0: q = -q
-            Q[i] = q; Lc[i] = M[:3, 3]
-        out[b] = (Q, Lc)
+            Q[i] = q; Lc[i] = M[:3, 3]; Sc[i] = sc
+        out[b] = (Q, Lc, Sc)
     return out
 
 # ---------------------------------------------------------------- Blender
@@ -686,11 +908,13 @@ def skeleton_from_rig(rig, body=None):
             print('anim: heel from mesh failed', e); heel = None
     return Skeleton(rest, par, sole=sole, heel=heel, lengths={n: rig.data.bones[n].length for n in par}), par
 
-def build_skeleton(rig, name='skeleton'):
-    """A new armature with only the DEF bones of rig, in the clean hierarchy, same rest matrices, no constraints."""
+def build_skeleton(rig, name='skeleton', sk=None, game=None):
+    """A new armature with only the DEF bones of rig, in the clean hierarchy, same rest matrices, no constraints.
+    With game (add_game_bones()): only the game skeleton's bones, plus its sockets, skirt and prop bones (rest from sk)."""
     import bpy, mathutils
     bones = {b.name: (b.parent.name if b.parent else None) for b in rig.data.bones}
     par = clean_parents(bones)
+    if game is not None: par = {n: game['parent'][n] for n in game['keep'] + game['extras']}
     arm = bpy.data.armatures.new(name); ob = bpy.data.objects.new(name, arm)
     (rig.users_collection[0] if rig.users_collection else bpy.context.scene.collection).objects.link(ob)
     ob.parent = rig.parent; ob.matrix_parent_inverse = rig.matrix_parent_inverse.copy(); ob.matrix_basis = rig.matrix_basis.copy()
@@ -700,35 +924,50 @@ def build_skeleton(rig, name='skeleton'):
     bpy.ops.object.mode_set(mode='EDIT')
     eb = arm.edit_bones
     for n in par:
-        src = rig.data.bones[n]; b = eb.new(n)
-        b.head = src.head_local; b.tail = src.tail_local
-        b.matrix = src.matrix_local.copy(); b.length = max(src.length, 1e-3)
-        b.use_deform = True; b.bbone_segments = 1
+        b = eb.new(n)
+        if n in rig.data.bones:
+            src = rig.data.bones[n]
+            b.head = src.head_local; b.tail = src.tail_local
+            b.matrix = src.matrix_local.copy(); b.length = max(src.length, 1e-3)
+        else:
+            b.head = (0, 0, 0); b.tail = (0, 0.1, 0)
+            b.matrix = mathutils.Matrix(sk.rest[n].tolist()); b.length = max(sk.lengths.get(n, 0.1), 1e-3)
+        b.use_deform = not n.startswith('socket_'); b.bbone_segments = 1
     for n, p in par.items():
         if p: eb[n].parent = eb[p]; eb[n].use_connect = False
     bpy.ops.object.mode_set(mode='OBJECT')
     for pb in ob.pose.bones: pb.rotation_mode = 'QUATERNION'
     return ob
 
-def make_clips(skel_ob, sk, female, scale=1.0, names=CLIP_ORDER):
-    """Key every clip as its own action on skel_ob (in an NLA track named after the clip).  Returns the metadata."""
+def keyed_bones(sk, game=None):
+    """(bones with keys, bones whose location is keyed, bones whose scale is keyed)."""
+    bones = animated_bones(sk) + [b for b in sk.order if b.startswith(('skirt_', 'prop_'))]
+    if game is not None: bones = [b for b in bones if b in game['parent']]
+    loc = [b for b in bones if b == 'DEF-spine' or b.startswith('prop_')]
+    return bones, loc, [b for b in bones if b == 'prop_arrow']
+
+def make_clips(skel_ob, sk, female, scale=1.0, names=CLIP_ORDER, game=None):
+    """Key every clip as its own action on skel_ob (in an NLA track named after the clip).  Returns the metadata.
+    game: the game skeleton of add_game_bones() (keys are relative to its parents)."""
     import bpy
     sc = bpy.context.scene; sc.render.fps = FPS; sc.render.fps_base = 1.0
     if skel_ob.animation_data is None: skel_ob.animation_data_create()
     ad = skel_ob.animation_data
-    bones = [b for b in animated_bones(sk) if b in skel_ob.pose.bones]
+    bones, loc_b, scl_b = keyed_bones(sk, game)
+    bones = [b for b in bones if b in skel_ob.pose.bones]
     LINEAR = bpy.types.Keyframe.bl_rna.properties['interpolation'].enum_items['LINEAR'].value
     meta = {}; import time
     for name in names:
         t0 = time.time()
         poses, m = sample_clip(sk, name, female, scale)
-        cur = clip_curves(sk, poses, bones)
+        cur = clip_curves(sk, poses, bones, game['parent'] if game else None)
         act = bpy.data.actions.new(name); act.use_fake_user = True
         n = len(poses); fr = np.arange(n, dtype=np.float32)
         for b in bones:
-            Q, Lc = cur[b]
-            for path, arr, cnt in (('rotation_quaternion', Q, 4), ('location', Lc, 3)):
-                if path == 'location' and b != 'DEF-spine': continue
+            Q, Lc, Sc = cur[b]
+            for path, arr, cnt in (('rotation_quaternion', Q, 4), ('location', Lc, 3), ('scale', np.repeat(Sc[:, None], 3, 1), 3)):
+                if path == 'location' and b not in loc_b: continue
+                if path == 'scale' and b not in scl_b: continue
                 for k in range(cnt):
                     fc = act.fcurves.new('pose.bones["%s"].%s' % (b, path), index=k, action_group=b)
                     fc.keyframe_points.add(n)
