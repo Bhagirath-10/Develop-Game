@@ -6,6 +6,9 @@ name: Tests
 #      mission matches game/schema/mission.schema.json and its stages and talks are whole;
 #      every roster character can be planned for the character farm; the world map data and
 #      its tile plan are whole (test_world.py)
+#   1b. engine core (no Blender, no Unity): the plain C# game code in unity/Assets/Rathayuga/Code/Runtime
+#      is built for .NET 8 and for .NET Standard 2.1 / C# 9 (what Unity uses) and tested with xunit
+#      against the real game/ JSON files (dotnet test engine-tests)
 #   2. Blender checks: one world tile (tile_build.py, coarse), and the whole city and renders three small pictures (from the air,
 #      top-down map, street), then checks their pixels (not blank, not black, sky above)
 # The three small pictures are kept with the run as the artifact "smoke-pictures".
@@ -50,6 +53,21 @@ jobs:
           python tests/test_game_data.py
           if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
+
+  engine-core:
+    name: Engine core (C# tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and test the game code (net8.0 + netstandard2.1 check)
+        env:
+          DOTNET_NOLOGO: "1"
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+        run: dotnet test engine-tests
 
   smoke:
     name: Blender check (small pictures)

@@ -1,0 +1,269 @@
+using System;
+using Newtonsoft.Json.Linq;
+
+namespace Rathayuga.Missions
+{
+    // Objectives that wait for events from the world, the UI or a minigame.
+
+    /// <summary>talk_to: the player greeted the target with Namaskara (count times, default 1).</summary>
+    public sealed class TalkToObjective : Objective
+    {
+        private int _n;
+
+        protected override void OnStart()
+        {
+            Listen<TalkedTo>(t =>
+            {
+                if (!Ctx.Matches(Def.Target, t.EntityId, t.NpcId, null)) return;
+                _n++;
+                CountInto(1, "count_in");
+                if (_n >= Count()) RuleMet();
+            });
+        }
+    }
+
+    /// <summary>collect: picked up count (default 1) of the target (an item id, a prop, a group).</summary>
+    public sealed class CollectObjective : Objective
+    {
+        private int _n;
+
+        /// <summary>How many were picked up so far.</summary>
+        public int Picked => _n;
+
+        protected override void OnStart()
+        {
+            Listen<ItemPicked>(p =>
+            {
+                bool match = (p.ItemId != null && p.ItemId == Def.Target) || Ctx.Matches(Def.Target, p.EntityId, null, p.Tag);
+                if (!match) return;
+                int k = Math.Max(1, p.Count);
+                _n += k;
+                CountInto(k, "count_in");
+                if (_n >= Count()) RuleMet();
+            });
+        }
+    }
+
+    /// <summary>defeat: count (default 1) of the target group are down or fled.</summary>
+    public sealed class DefeatObjective : Objective
+    {
+        private int _n;
+
+        protected override void OnStart()
+        {
+            Listen<NpcDown>(d =>
+            {
+                if (!Matches(d)) return;
+                _n++;
+                CountInto(1, "count_in");
+                if (d.Killed) CountInto(1, "kill_counter", "count_kills_in");
+                if (d.Killed) SetFlagParam("on_kill_flag", true);
+                if (_n >= Count()) RuleMet();
+            });
+        }
+
+        private bool Matches(NpcDown d)
+        {
+            if (Ctx.Matches(Def.Target, d.EntityId, d.NpcId, d.Tag)) return true;
+            // params.group: extra local ids or groups that count for this objective.
+            if (Def.Params["group"] is JArray g)
+            {
+                foreach (JToken t in g) if (Ctx.Matches((string)t, d.EntityId, d.NpcId, d.Tag)) return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// hit_targets: count hits (default 1) on the target. With a minigame the round must also be
+    /// over (a MinigameResult for it), or every arrow (params.arrows) must have hit, so the
+    /// player can still go for a medal after the needed hits. Each hit adds 1 to params.count_hits_in.
+    /// </summary>
+    public sealed class HitTargetsObjective : Objective
+    {
+        private int _hits;
+        private bool _roundOver;
+
+        public int Hits => _hits;
+
+        protected override void OnStart()
+        {
+            RequestMinigame(Def.Minigame);
+            Listen<TargetHit>(h =>
+            {
+                if (Def.Target != null && h.Target != null && h.Target != Def.Target &&
+                    !Ctx.Matches(Def.Target, h.EntityId, null, h.Target)) return;
+                _hits++;
+                CountInto(1, "count_hits_in");
+                Check();
+            });
+            Listen<MinigameResult>(r =>
+            {
+                if (!IsMine(r, Def.Minigame)) return;
+                _roundOver = true;
+                Check();
+            });
+        }
+
+        private void Check()
+        {
+            if (_hits < Count()) return;
+            double arrows = Def.PNum("arrows", 0);
+            if (Def.Minigame == null || _roundOver || (arrows > 0 && _hits >= arrows)) RuleMet();
+        }
+    }
+
+    /// <summary>minigame: the minigame reported success (sets params.success_flag). A loss fails the objective.</summary>
+    public sealed class MinigameObjective : Objective
+    {
+        private string Game => Def.Minigame ?? Def.P("kind");
+
+        protected override void OnStart()
+        {
+            RequestMinigame(Game);
+            Listen<MinigameResult>(r =>
+            {
+                if (!IsMine(r, Game)) return;
+                if (r.Success)
+                {
+                    SetFlagParam("success_flag", true);
+                    RuleMet();
+                }
+                else Fail();
+            });
+        }
+    }
+
+    /// <summary>
+    /// recite: the spoken-message minigame passed. Each wrong word (ReciteMistake) adds 1 to the
+    /// counter in params.mistakes_counter (and count_mistakes_in); the mission fails on that
+    /// counter with its own check. A failed round fails the objective.
+    /// </summary>
+    public sealed class ReciteObjective : Objective
+    {
+        private string Game => Def.Minigame ?? Def.P("minigame") ?? "recite_message";
+
+        protected override void OnStart()
+        {
+            RequestMinigame(Game);
+            Listen<ReciteMistake>(m =>
+            {
+                if (m.ObjectiveId != null && m.ObjectiveId != Def.Id) return;
+                CountInto(1, "mistakes_counter", "count_mistakes_in");
+            });
+            Listen<MinigameResult>(r =>
+            {
+                if (!IsMine(r, Game)) return;
+                if (r.Success) RuleMet();
+                else Fail();
+            });
+        }
+    }
+
+    /// <summary>
+    /// Base of watch_cutscene and choose: finds the objective's conversation (params.conversation,
+    /// else the target if it is a conversation id) and starts it if nobody did:
+    /// - target is an NPC (npc_ id or a spawned id): when the player talks to it (TalkedTo);
+    /// - params.at is a place: when the player is within 5 m of it;
+    /// - otherwise at once.
+    /// </summary>
+    public abstract class ConversationObjective : Objective
+    {
+        protected string ConvId;
+        private bool _started;
+
+        protected void StartConversation()
+        {
+            ConvId = Def.P("conversation");
+            if (ConvId == null && Ctx.Def.GetConversation(Def.Target) != null) ConvId = Def.Target;
+            if (ConvId == null) return;
+            if (Ctx.FinishedConversations.Contains(ConvId) || Ctx.Choices.ContainsKey(ConvId)) { _started = true; return; }
+            if (Ctx.Dialogue != null && Ctx.Dialogue.IsQueuedOrPlaying(ConvId)) { _started = true; return; }
+
+            bool waitTalk = Def.Target != null && Def.Target != ConvId &&
+                            (Def.Target.StartsWith("npc_", StringComparison.Ordinal) || Ctx.FindSpawned(Def.Target) != null);
+            if (waitTalk)
+            {
+                Listen<TalkedTo>(t =>
+                {
+                    if (!_started && Ctx.Matches(Def.Target, t.EntityId, t.NpcId, null)) Play();
+                });
+                return;
+            }
+            if (Def.P("at") == null) Play();
+        }
+
+        protected override void OnTick(float dt)
+        {
+            if (!_started && ConvId != null && Def.P("at") != null && PlayerNear(Def.P("at"), 5)) Play();
+        }
+
+        private void Play()
+        {
+            _started = true;
+            Ctx.Actions.Run(new JObject { ["do"] = "play_dialogue", ["conversation"] = ConvId }, Ctx);
+        }
+    }
+
+    /// <summary>watch_cutscene: the conversation (target or params.conversation) finished.</summary>
+    public sealed class WatchCutsceneObjective : ConversationObjective
+    {
+        protected override void OnStart()
+        {
+            Listen<DialogueFinished>(d =>
+            {
+                if (d.Conversation == ConvId) RuleMet();
+            });
+            StartConversation();
+            if (ConvId != null && Ctx.FinishedConversations.Contains(ConvId)) RuleMet();
+        }
+    }
+
+    /// <summary>
+    /// choose: a choice was made in the objective's choice conversation; or, with target (or
+    /// params.from) "approaches", an approach was chosen (stored in ctx.Approach and the flag
+    /// "approach"); or with "crew", every crew role got an NPC.
+    /// </summary>
+    public sealed class ChooseObjective : ConversationObjective
+    {
+        private string Mode => Def.P("from") ?? (Def.Target == "approaches" || Def.Target == "crew" ? Def.Target : null);
+
+        protected override void OnStart()
+        {
+            if (Mode == "approaches")
+            {
+                Listen<ApproachChosen>(a =>
+                {
+                    if (Ctx.Def.Approaches.Count > 0 && !Ctx.Def.Approaches.Contains(a.ApproachId)) return;
+                    Ctx.Approach = a.ApproachId;
+                    Ctx.SetFlag("approach", a.ApproachId);
+                    RuleMet();
+                });
+                if (Ctx.Approach != null) RuleMet();
+                return;
+            }
+            if (Mode == "crew")
+            {
+                Listen<CrewChosen>(c =>
+                {
+                    Ctx.Crew[c.Role] = c.NpcId;
+                    CheckCrew();
+                });
+                CheckCrew();
+                return;
+            }
+            Listen<ChoiceMade>(c =>
+            {
+                if (c.Conversation == ConvId) RuleMet();
+            });
+            StartConversation();
+            if (ConvId != null && Ctx.Choices.ContainsKey(ConvId)) RuleMet();
+        }
+
+        private void CheckCrew()
+        {
+            foreach (string role in Ctx.Def.CrewRoles) if (!Ctx.Crew.ContainsKey(role)) return;
+            if (Ctx.Def.CrewRoles.Count > 0 || Ctx.Crew.Count > 0) RuleMet();
+        }
+    }
+}
