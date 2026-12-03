@@ -51,6 +51,8 @@ concurrency:
 
 jobs:
   plan:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Choose tiles
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -76,7 +78,7 @@ jobs:
   heartland:
     name: Tile ${{ matrix.tile }}
     needs: plan
-    if: ${{ needs.plan.outputs.heartland != '[]' }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.plan.outputs.heartland != '[]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -109,7 +111,7 @@ jobs:
   far:
     name: Far tile ${{ matrix.tile }}
     needs: plan
-    if: ${{ needs.plan.outputs.far != '[]' }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.plan.outputs.far != '[]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -142,7 +144,7 @@ jobs:
   stitch:
     name: World map to the branch "results-world"
     needs: [plan, heartland, far]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

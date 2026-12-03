@@ -37,6 +37,8 @@ concurrency:
 
 jobs:
   static:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Fast checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -55,6 +57,8 @@ jobs:
           if [ -f game/world/regions.json ]; then python tests/test_world.py; fi
 
   engine-core:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Engine core (C# tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -70,6 +74,8 @@ jobs:
         run: dotnet test engine-tests
 
   smoke:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Blender check (small pictures)
     needs: static
     runs-on: ubuntu-latest
@@ -96,6 +102,8 @@ jobs:
           retention-days: 14
 
   tile-smoke:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Blender check (one world tile)
     needs: static
     runs-on: ubuntu-latest

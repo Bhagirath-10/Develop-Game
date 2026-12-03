@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   page:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
     name: Catalogue page to the branch "results-catalogue"
     runs-on: ubuntu-latest
     timeout-minutes: 10

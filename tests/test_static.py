@@ -46,5 +46,15 @@ with tempfile.TemporaryDirectory() as tmp:
         f = os.path.join(tmp, want + '.dc.html')
         check(os.path.exists(f) and os.path.getsize(f) > 1500 and '</html>' in open(f, encoding='utf-8').read(), 'screen written: %s' % want)
 
+# 5. every job of every workflow runs only in a public repository (owner's rule: no Actions in a private repository)
+W = os.path.join(REPO, '.github', 'workflows')
+for f in sorted(os.listdir(W)):
+    if not f.endswith('.yml'): continue
+    text = open(os.path.join(W, f)).read().split('\njobs:\n', 1)[-1]
+    for job, body in re.findall(r'^  ([A-Za-z0-9_-]+):\s*\n((?:(?:    .*)?\n)*)', text, re.M):
+        cond = re.search(r'^    if:(.*)$', body, re.M)
+        check(bool(cond) and "github.event.repository.visibility == 'public'" in cond.group(1),
+              'workflow %s job %s: runs only in a public repository' % (f, job))
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
