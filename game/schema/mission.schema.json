@@ -1,0 +1,492 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/mission.schema.json",
+  "title": "Maharathi mission",
+  "description": "One mission of Maharathi - Path of Dharma. A mission is a state machine: it waits for a trigger, then runs stages one after another. Each stage has objectives, fail conditions, dialogue and actions. See docs/design/02-missions-and-progress.md.",
+  "type": "object",
+  "required": ["schema_version", "id", "kind", "title", "giver", "trigger", "start_stage", "stages", "rewards"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "id": { "$ref": "#/$defs/mission_id" },
+    "kind": {
+      "description": "story = main chapter mission; deed = big multi-part mission with preparation (our heist); prep = preparation mission of a deed; wanderer = recurring odd stranger (like Strangers and Freaks); job = repeatable work; activity = contest or pastime; random_event = short event in the open world.",
+      "enum": ["story", "deed", "prep", "wanderer", "job", "activity", "random_event"]
+    },
+    "title": { "$ref": "#/$defs/text" },
+    "summary": { "$ref": "#/$defs/text" },
+    "chapter": {
+      "description": "Chapter number 1-18 (design/gen_boards.py, CH list). Leave out for side content that is not tied to a chapter.",
+      "type": "integer", "minimum": 1, "maximum": 18
+    },
+    "kingdom": { "$ref": "#/$defs/org_id" },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }, "uniqueItems": true },
+
+    "giver": {
+      "description": "Who gives the mission and how it shows on the map.",
+      "type": "object",
+      "required": ["npc", "location", "blip"],
+      "additionalProperties": false,
+      "properties": {
+        "npc": { "$ref": "#/$defs/npc_id" },
+        "office": { "$ref": "#/$defs/office" },
+        "location": { "$ref": "#/$defs/location_id" },
+        "blip": { "$ref": "#/$defs/blip" }
+      }
+    },
+
+    "availability": {
+      "description": "When the mission can be started. All conditions in 'requires' must be true.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requires": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "hours": { "$ref": "#/$defs/hour_window" },
+        "repeatable": { "type": "boolean", "default": false },
+        "cooldown_hours": { "type": "number", "minimum": 0, "description": "Game hours before a repeatable mission comes back." },
+        "max_kings_men": { "type": "integer", "minimum": 0, "maximum": 5, "description": "The blip is hidden while the king's men level is above this." }
+      }
+    },
+
+    "trigger": {
+      "description": "What starts the mission once it is available.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["enter_blip", "talk_to_npc", "message_received", "enter_area", "time_of_day", "pick_up_item", "mission_passed", "random_spawn"] },
+        "npc": { "$ref": "#/$defs/npc_id" },
+        "location": { "$ref": "#/$defs/location_id" },
+        "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "mission": { "$ref": "#/$defs/mission_id" },
+        "item": { "$ref": "#/$defs/item_id" },
+        "hours": { "$ref": "#/$defs/hour_window" },
+        "spawn_chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ask_to_start": { "type": "boolean", "default": true, "description": "Show a prompt (press to start) instead of starting at once." }
+      }
+    },
+
+    "player": {
+      "description": "Who the player controls. 'hero' is the player character. A companion can be controlled in some deeds (switching).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start_as": { "type": "string", "default": "hero" },
+        "switch_to": { "type": "array", "items": { "$ref": "#/$defs/npc_id" } },
+        "outfit": { "$ref": "#/$defs/outfit" },
+        "loadout": { "type": "array", "items": { "$ref": "#/$defs/item_id" } },
+        "keep_loadout_after": { "type": "boolean", "default": true }
+      }
+    },
+
+    "approaches": {
+      "description": "Choices of how to do the mission (like the smart or loud approach of a GTA V heist). The chosen id is stored in the flag 'approach'.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/local_id" },
+          "title": { "$ref": "#/$defs/text" },
+          "description": { "$ref": "#/$defs/text" },
+          "prep_missions": { "type": "array", "items": { "$ref": "#/$defs/mission_id" } },
+          "requires": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+          "dharma": { "type": "integer", "minimum": -100, "maximum": 100, "description": "Dharma change when this approach is chosen." }
+        }
+      }
+    },
+
+    "crew": {
+      "description": "Roles to fill in a deed, with the NPCs who can take each role.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "candidates"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "enum": ["suta_driver", "archer", "spearman", "scout", "miner", "wrestler", "disguise_maker", "boatman"] },
+          "candidates": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["npc", "skill", "cut_percent"],
+              "additionalProperties": false,
+              "properties": {
+                "npc": { "$ref": "#/$defs/npc_id" },
+                "skill": { "type": "integer", "minimum": 1, "maximum": 100 },
+                "cut_percent": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "start_stage": { "$ref": "#/$defs/local_id" },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stage" }
+    },
+
+    "global_fail": {
+      "description": "Fail conditions checked in every stage.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/fail" }
+    },
+
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "enum": ["checkpoint", "start"], "default": "checkpoint" },
+        "skip_after_fails": { "type": "integer", "minimum": 0, "description": "Offer 'skip this part' after this many fails at the same checkpoint. 0 = never." },
+        "on_death": { "enum": ["fail_mission", "wake_at_healer"], "default": "fail_mission" }
+      }
+    },
+
+    "kings_men": {
+      "description": "How the king's men (our police) behave during the mission.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": { "type": "boolean", "default": true },
+        "max_level": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "clear_on_start": { "type": "boolean", "default": false }
+      }
+    },
+
+    "dialogue": {
+      "description": "All conversations of the mission. Stages and actions refer to them by id.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/conversation" }
+    },
+
+    "medals": {
+      "description": "Optional extra goals (like GTA V gold medal goals). They do not block passing.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "check"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/local_id" },
+          "text": { "$ref": "#/$defs/text" },
+          "check": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+
+    "rewards": { "$ref": "#/$defs/rewards" },
+
+    "outcomes": {
+      "description": "Different endings. The first outcome whose 'when' is true is used; its rewards are added to the base rewards.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/local_id" },
+          "when": { "$ref": "#/$defs/condition" },
+          "rewards": { "$ref": "#/$defs/rewards" },
+          "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+        }
+      }
+    },
+
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "despawn_mission_entities": { "type": "boolean", "default": true },
+        "keep": { "type": "array", "items": { "type": "string" }, "description": "Entity ids that stay in the world after the mission." }
+      }
+    },
+
+    "sources": {
+      "description": "Where the content comes from. kind: fact (from a text or a dig), guess (reasonable guess), design (our own invention).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["fact", "guess", "design"] },
+          "note": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
+    "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "npc_id": { "type": "string", "pattern": "^npc_[a-z0-9_]+$" },
+    "location_id": { "type": "string", "pattern": "^loc_[a-z0-9_]+$" },
+    "item_id": { "type": "string", "pattern": "^item_[a-z0-9_]+$" },
+    "flag_id": { "type": "string", "pattern": "^[a-z][a-z0-9_.]*$" },
+    "org_id": {
+      "description": "Organisation ids from design/gen_boards.py (ORG).",
+      "enum": ["kuru", "pandava", "panchala", "vrishni", "magadha", "gandhara", "matsya", "trigarta", "forest", "city"]
+    },
+    "office": {
+      "description": "Court offices (ratnins) from design/gen_boards.py (RAT), plus other givers.",
+      "enum": ["senani", "purohita", "suta", "gramani", "kshattri", "samgrahitri", "bhagadugha", "akshavapa", "palagala", "acharya", "guild_head", "herdsman", "huntsman", "boatman", "arena_master", "wanderer"]
+    },
+    "skill": {
+      "description": "Skills. dhanus = bow, gada = mace, khadga = sword, shakti = spear, malla = wrestling, ratha = chariot driving, ashva = riding, bala = stamina, gudha = stealth, vak = speech and memory, mriga = tracking and hunting, aksha = dice.",
+      "enum": ["dhanus", "gada", "khadga", "shakti", "malla", "ratha", "ashva", "bala", "gudha", "vak", "mriga", "aksha"]
+    },
+    "outfit": { "enum": ["own", "warrior", "guard", "forest", "night", "minister", "guru", "farmer", "porter", "merchant", "townsman", "brahmin_disguise"] },
+    "hour_window": {
+      "type": "object",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "number", "minimum": 0, "maximum": 24 },
+        "to": { "type": "number", "minimum": 0, "maximum": 24 }
+      }
+    },
+    "blip": {
+      "type": "object",
+      "required": ["icon"],
+      "additionalProperties": false,
+      "properties": {
+        "icon": { "enum": ["story", "deed", "job", "wanderer", "activity", "random", "shop", "property"] },
+        "letter": { "type": "string", "pattern": "^[A-Z]$", "description": "Letter shown on the story blip, one per giver (like M, F, T in GTA V)." },
+        "color": { "enum": ["gold", "white", "blue", "red", "green", "saffron"] },
+        "short_range": { "type": "boolean", "default": false, "description": "Only shown on the mini-map when near." }
+      }
+    },
+    "text": {
+      "description": "A piece of player-facing text. 'en' is required; other languages use their code (hi, sa, ta, ...). 'key' is the string table key.",
+      "type": "object",
+      "required": ["en"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9_.]+$" },
+        "en": { "type": "string", "minLength": 1 }
+      },
+      "patternProperties": { "^[a-z]{2}(-[A-Z]{2})?$": { "type": "string" } },
+      "additionalProperties": false
+    },
+
+    "condition": {
+      "description": "A test the mission runner checks. 'all', 'any' and 'not' combine other tests.",
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["all", "any", "not", "flag", "mission_passed", "chapter_at_least", "dharma_at_least", "dharma_at_most", "standing_at_least", "grade_at_least", "skill_at_least", "level_at_least", "nishka_at_least", "has_item", "objective_done", "stage_reached", "timer_expired", "time_between", "npc_dead", "npc_hurt_by_player", "entity_destroyed", "distance_greater", "distance_less", "kings_men_at_least", "player_dead", "player_in_area", "counter_at_least", "approach_is", "fails_at_least"]
+        },
+        "of": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
+        "flag": { "$ref": "#/$defs/flag_id" },
+        "equals": { "type": ["string", "number", "boolean"] },
+        "mission": { "$ref": "#/$defs/mission_id" },
+        "org": { "$ref": "#/$defs/org_id" },
+        "skill": { "$ref": "#/$defs/skill" },
+        "grade": { "$ref": "#/$defs/grade" },
+        "npc": { "$ref": "#/$defs/npc_id" },
+        "entity": { "type": "string" },
+        "item": { "$ref": "#/$defs/item_id" },
+        "objective": { "$ref": "#/$defs/local_id" },
+        "stage": { "$ref": "#/$defs/local_id" },
+        "timer": { "$ref": "#/$defs/local_id" },
+        "counter": { "$ref": "#/$defs/local_id" },
+        "approach": { "$ref": "#/$defs/local_id" },
+        "location": { "$ref": "#/$defs/location_id" },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "value": { "type": "number" },
+        "meters": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "grade": {
+      "description": "Warrior grades from the Udyoga Parva. 'padati' = no grade yet. The game puts maharathi on top.",
+      "enum": ["padati", "ardharathi", "rathi", "atirathi", "maharathi"]
+    },
+
+    "fail": {
+      "type": "object",
+      "required": ["id", "when", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/local_id" },
+        "when": { "$ref": "#/$defs/condition" },
+        "reason": { "$ref": "#/$defs/text" },
+        "warn_first": { "$ref": "#/$defs/text", "description": "Warning shown before failing (for example 'Go back to the school')." },
+        "warn_seconds": { "type": "number", "minimum": 0, "description": "Time the condition may stay true after the warning before the mission fails." }
+      }
+    },
+
+    "objective": {
+      "type": "object",
+      "required": ["id", "type", "hud"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/local_id" },
+        "type": {
+          "enum": ["go_to", "talk_to", "follow", "escort", "deliver", "collect", "defeat", "defend", "survive", "race", "hit_targets", "reach_unseen", "wait", "choose", "minigame", "drive_chariot", "recite", "watch_cutscene"]
+        },
+        "hud": { "$ref": "#/$defs/text", "description": "Short goal text at the bottom of the screen." },
+        "target": { "type": "string", "description": "An npc_, loc_, item_ or entity id." },
+        "location": { "$ref": "#/$defs/location_id" },
+        "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "count": { "type": "integer", "minimum": 1 },
+        "time_limit_s": { "type": "number", "exclusiveMinimum": 0 },
+        "optional": { "type": "boolean", "default": false },
+        "show_blip": { "type": "boolean", "default": true },
+        "minigame": { "enum": ["archery", "dice", "chariot_race", "wrestling", "recite_message", "forge", "wheel_fitting", "tracking"] },
+        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on)." },
+        "done_when": { "$ref": "#/$defs/condition", "description": "Use only when the normal rule of the type is not enough." }
+      }
+    },
+
+    "stage": {
+      "description": "One state of the mission state machine.",
+      "type": "object",
+      "required": ["id", "objectives", "next"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/local_id", "not": { "enum": ["pass", "fail"] } },
+        "checkpoint":{ "type": "boolean", "default": false, "description": "Save a retry point when this stage starts." },
+        "on_enter": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "objectives": { "type": "array", "items": { "$ref": "#/$defs/objective" } },
+        "complete_when": { "enum": ["all", "any"], "default": "all", "description": "Stage ends when all (or any) non-optional objectives are done." },
+        "fail": { "type": "array", "items": { "$ref": "#/$defs/fail" } },
+        "on_exit": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "next": {
+          "description": "Stage id, or the reserved words 'pass' (mission passed) and 'fail' (mission failed), or a list of branches checked in order. The last branch should have no 'if'. No stage may be called 'pass' or 'fail'.",
+          "oneOf": [
+            { "$ref": "#/$defs/local_id" },
+            {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["goto"],
+                "additionalProperties": false,
+                "properties": {
+                  "if": { "$ref": "#/$defs/condition" },
+                  "goto": { "$ref": "#/$defs/local_id" }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+
+    "action": {
+      "type": "object",
+      "required": ["do"],
+      "additionalProperties": false,
+      "properties": {
+        "do": {
+          "enum": ["spawn_npc", "spawn_prop", "despawn", "set_flag", "add_counter", "give_item", "take_item", "add_nishka", "add_cattle", "add_dharma", "add_standing", "add_skill_xp", "add_xp", "play_cutscene", "play_dialogue", "set_kings_men", "set_time", "set_weather", "show_hint", "start_timer", "stop_timer", "set_blip", "remove_blip", "open_area", "unlock_mission", "send_message", "fade_out", "fade_in", "set_npc_task", "lock_area"]
+        },
+        "id": { "type": "string", "description": "Entity id given to what is spawned, or the id of the thing the action works on." },
+        "npc": { "$ref": "#/$defs/npc_id" },
+        "model": { "type": "string", "description": "Character or prop model, for example a wardrobe style name from pipeline/wardrobe.py or extras.py." },
+        "location": { "$ref": "#/$defs/location_id" },
+        "item": { "$ref": "#/$defs/item_id" },
+        "flag": { "$ref": "#/$defs/flag_id" },
+        "value": { "type": ["string", "number", "boolean"] },
+        "amount": { "type": "number" },
+        "org": { "$ref": "#/$defs/org_id" },
+        "skill": { "$ref": "#/$defs/skill" },
+        "conversation": { "$ref": "#/$defs/local_id" },
+        "mission": { "$ref": "#/$defs/mission_id" },
+        "timer": { "$ref": "#/$defs/local_id" },
+        "counter": { "$ref": "#/$defs/local_id" },
+        "seconds": { "type": "number", "minimum": 0 },
+        "hour": { "type": "number", "minimum": 0, "maximum": 24 },
+        "text": { "$ref": "#/$defs/text" },
+        "task": { "enum": ["idle", "stand_guard", "walk_to", "follow_player", "flee", "fight_player", "train_archery", "work", "sit", "pray_at_fire", "sleep"] },
+        "outfit": { "$ref": "#/$defs/outfit" }
+      }
+    },
+
+    "conversation": {
+      "type": "object",
+      "required": ["id", "kind", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/local_id" },
+        "kind": {
+          "description": "cutscene = camera taken, player cannot move; scripted = spoken while the player plays (for example while riding); choice = player picks a reply; message = a spoken message brought by a runner (our phone).",
+          "enum": ["cutscene", "scripted", "choice", "message"]
+        },
+        "interrupt": {
+          "description": "What happens when the player is hit, falls or a fight starts during a scripted conversation. restart_line = say an interrupt line, then repeat the cut line from its start (GTA V style).",
+          "enum": ["restart_line", "next_line", "drop"],
+          "default": "restart_line"
+        },
+        "max_distance_m": { "type": "number", "exclusiveMinimum": 0, "description": "Pause the talk when the speakers are further apart than this." },
+        "lines": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["speaker", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "speaker": { "type": "string", "description": "npc_ id, 'hero', or 'narrator'." },
+              "text": { "$ref": "#/$defs/text" },
+              "audio": { "type": "string", "description": "Audio file id. Left out until the line is recorded." },
+              "mood": { "enum": ["neutral", "calm", "angry", "afraid", "proud", "sad", "amused", "stern", "urgent"] },
+              "anim": { "type": "string" }
+            }
+          }
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/local_id" },
+              "text": { "$ref": "#/$defs/text" },
+              "requires": { "$ref": "#/$defs/condition" },
+              "effects": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+              "then": { "$ref": "#/$defs/local_id", "description": "Conversation to play after this choice." }
+            }
+          }
+        }
+      }
+    },
+
+    "rewards": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nishka": { "type": "number", "minimum": 0 },
+        "krishnala": { "type": "integer", "minimum": 0, "description": "Small gold unit. 100 krishnala = 1 nishka in the game (our design)." },
+        "cattle": { "type": "integer", "minimum": 0 },
+        "grain_measures": { "type": "integer", "minimum": 0 },
+        "xp": { "type": "integer", "minimum": 0 },
+        "dharma": { "type": "integer", "minimum": -100, "maximum": 100 },
+        "standing": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/org_id" },
+          "additionalProperties": { "type": "integer", "minimum": -5, "maximum": 5 }
+        },
+        "skill_xp": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/skill" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item_id" } },
+        "unlocks": {
+          "description": "Missions, jobs, areas or activities that open.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(mission|job|area|activity|property|outfit):[a-z0-9_]+$" }
+        },
+        "flags": { "type": "object", "propertyNames": { "$ref": "#/$defs/flag_id" } }
+      }
+    }
+  }
+}
