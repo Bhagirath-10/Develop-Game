@@ -69,6 +69,7 @@
     "loadout": [],
     "keep_loadout_after": false
   },
+  "replay": { "allowed": true},
   "start_stage": "chamber",
   "stages": [
     {

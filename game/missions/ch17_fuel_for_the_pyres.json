@@ -1,0 +1,500 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_fuel_for_the_pyres",
+  "kind": "story",
+  "title": {
+    "key": "m.ch17_fuel_for_the_pyres.title",
+    "en": "Fuel for the Pyres",
+    "hi": "चिताओं के लिए ईंधन"
+  },
+  "summary": {
+    "key": "m.ch17_fuel_for_the_pyres.summary",
+    "en": "Yudhishthira orders every one of the dead burned with the rites, those with kin and those without, and Vidura is among those who must see it done. Bring ghee and sandalwood from the carts to the pyre grounds, gather the names the widows can give for the priests to call, and help a woman who cannot find her husband.",
+    "hi": "युधिष्ठिर आदेश देते हैं कि हर मृत को विधि से जलाया जाए, जिनके सगे हैं और जिनके नहीं, और विदुर उनमें हैं जिन्हें यह पूरा करना है। गाड़ियों से घी और चंदन चिता-भूमि तक लाओ, विधवाओं के बताए नाम पुरोहितों तक पहुँचाओ, और उस स्त्री की मदद करो जो अपने पति को नहीं ढूँढ पा रही।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "rites",
+    "kurukshetra",
+    "widows",
+    "pyres",
+    "vidura",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "location": "loc_kurukshetra_pyre_grounds",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_women_on_the_field.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kurukshetra_pyre_grounds",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_kurukshetra_pyre_grounds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.watch_brief",
+            "en": "Hear Vidura.",
+            "hi": "विदुर की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "carts"
+    },
+    {
+      "id": "carts",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_fuel",
+          "model": "ghee_and_sandalwood",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "start_timer",
+          "timer": "noon",
+          "seconds": 1200
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_carts",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.to_carts",
+            "en": "Go to the supply carts in the middle of the field.",
+            "hi": "मैदान के बीच रसद की गाड़ियों तक जाओ।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 15
+        },
+        {
+          "id": "take_fuel",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.take_fuel",
+            "en": "Take the ghee jars and sandalwood.",
+            "hi": "घी के घड़े और चंदन लो।"
+          },
+          "target": "obj_fuel",
+          "count": 3,
+          "location": "loc_field_middle",
+          "radius_m": 8
+        },
+        {
+          "id": "bring_fuel",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.bring_fuel",
+            "en": "Bring them to the pyre grounds on the Hiranvati.",
+            "hi": "उन्हें हिरण्वती के किनारे चिता-भूमि तक लाओ।"
+          },
+          "target": "obj_fuel",
+          "location": "loc_kurukshetra_pyre_grounds",
+          "radius_m": 5
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "noon"
+        }
+      ],
+      "next": "names"
+    },
+    {
+      "id": "names",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "widows_both_houses_x20",
+          "location": "loc_kurukshetra_pyre_grounds"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widow",
+          "npc": "npc_x_unknown_widow",
+          "model": "widow",
+          "location": "loc_kurukshetra_pyre_grounds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "learn_names",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.learn_names",
+            "en": "Learn the names the widows give you, and pass them to the priests.",
+            "hi": "विधवाओं के बताए नाम याद करो, और पुरोहितों तक पहुँचाओ।"
+          },
+          "location": "loc_kurukshetra_pyre_grounds",
+          "radius_m": 5,
+          "params": {
+            "seconds": 25,
+            "activity": "listen"
+          }
+        },
+        {
+          "id": "meet_widow",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.meet_widow",
+            "en": "Speak to the woman who cannot find her husband.",
+            "hi": "उस स्त्री से बात करो जो अपने पति को नहीं ढूँढ पा रही।"
+          },
+          "target": "npc_x_unknown_widow",
+          "location": "loc_kurukshetra_pyre_grounds",
+          "radius_m": 3
+        },
+        {
+          "id": "help_widow",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.help_widow",
+            "en": "Answer her.",
+            "hi": "उसे उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_widow"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_fuel_for_the_pyres.o.watch_end",
+            "en": "The fires are lit.",
+            "hi": "चिताएँ जलती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_unknown_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_fuel_for_the_pyres.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_brief.1",
+            "en": "The king has ordered every one of the dead burned with the rites, those with kin and those without. Sanjaya, Yuyutsu, Dhaumya and I are to see it done.",
+            "hi": "राजा ने आदेश दिया है कि हर मृत को विधि से जलाया जाए, जिनके सगे हैं और जिनके नहीं। संजय, युयुत्सु, धौम्य और मैं इसे पूरा करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_brief.2",
+            "en": "There is not enough wood in all Kurukshetra. Bring the ghee and sandalwood from the carts, and learn every name the widows can give you, so the priests can call them at the fires.",
+            "hi": "पूरे कुरुक्षेत्र में पर्याप्त लकड़ी नहीं है। गाड़ियों से घी और चंदन लाओ, और हर वह नाम याद करो जो विधवाएँ बता सकें, ताकि पुरोहित चिताओं पर उन्हें पुकार सकें।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_brief.3",
+            "en": "And the ones nobody names?",
+            "hi": "और वे जिनका कोई नाम न ले?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_brief.4",
+            "en": "They burn with the same fire.",
+            "hi": "वे भी उसी आग में जलेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_widow",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_unknown_widow",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_widow.1",
+            "en": "My husband was a spearman of the Trigartas. I cannot find him. They say the ones without names are burned together. He had a name. Rudra. He had a name.",
+            "hi": "मेरे पति त्रिगर्तों के भालाधारी थे। मैं उन्हें ढूँढ नहीं पा रही। कहते हैं जिनके नाम नहीं, वे साथ जलाए जाते हैं। उनका नाम था। रुद्र। उनका नाम था।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "search",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_widow.choice.search",
+            "en": "Then we look for him together, until the light goes.",
+            "hi": "तो हम साथ उन्हें ढूँढेंगे, जब तक उजाला है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.fp_searched",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.fp_widow",
+              "value": "search"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_widow.choice.name",
+            "en": "Then I will give his name to the priests, and they will call it at the fire.",
+            "hi": "तो मैं उनका नाम पुरोहितों को दूँगी, और वे चिता पर उसे पुकारेंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.fp_widow",
+              "value": "name"
+            }
+          ]
+        },
+        {
+          "id": "plain",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_widow.choice.plain",
+            "en": "The fire does not ask names, mother. He will burn with honour.",
+            "hi": "आग नाम नहीं पूछती, माँ। वे सम्मान के साथ जलेंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.fp_widow",
+              "value": "plain"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_fuel_for_the_pyres.c_end.1",
+            "en": "Thousands, and three hundred names called at the fires. It is three hundred more than the fire would have known.",
+            "hi": "हज़ारों, और चिताओं पर पुकारे गए तीन सौ नाम। आग जितने जानती, उससे तीन सौ ज़्यादा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "by_noon",
+      "text": {
+        "key": "m.ch17_fuel_for_the_pyres.medal.by_noon",
+        "en": "Bring the fuel before noon.",
+        "hi": "दोपहर से पहले ईंधन ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "noon"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a_name",
+      "text": {
+        "key": "m.ch17_fuel_for_the_pyres.medal.a_name",
+        "en": "Keep the spearman's name.",
+        "hi": "भालाधारी का नाम सँजो लो।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.fp_widow",
+            "equals": "search"
+          },
+          {
+            "type": "flag",
+            "flag": "ch17.fp_widow",
+            "equals": "name"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 360,
+    "skill_xp": {
+      "vak": 30
+    },
+    "dharma": 2
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_fuel_for_the_pyres.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Yudhishthira orders Sudharma, Dhaumya, Sanjaya, Vidura, Yuyutsu and others to perform the funeral rites of all the fallen, and the bodies of those without kin are gathered and burned with ghee and fragrant wood (Stri Parva, Ganguli section 26; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The names called at the fires and the Trigarta widow are our invention (spoken, not written: doc 10 B5); ch17_water_for_karna follows."
+    }
+  ]
+}

@@ -62,6 +62,11 @@ namespace Rathayuga.Missions
         public string PlayerVehicle;
         /// <summary>Real seconds since the mission started.</summary>
         public double ElapsedSeconds;
+        /// <summary>
+        /// True while the mission runs as a replay from the journal (MissionRunner.StartReplay): a
+        /// sandbox. Everything it changes is put back at the end; only medals and the best time stay.
+        /// </summary>
+        public bool IsReplay;
 
         public readonly CleanupList Cleanup = new CleanupList();
         /// <summary>HUD blip ids this mission set (cleared at the end).</summary>

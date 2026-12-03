@@ -174,6 +174,8 @@ namespace Rathayuga.Missions
     public struct MissionStarted
     {
         public string MissionId;
+        /// <summary>A replay from the journal (a sandbox), not the first play.</summary>
+        public bool Replay;
     }
 
     public struct StageStarted
@@ -203,6 +205,8 @@ namespace Rathayuga.Missions
         public string MissionId;
         public string OutcomeId;
         public string[] Medals;
+        /// <summary>A replay from the journal: nothing in the save changed but medals and the best time.</summary>
+        public bool Replay;
     }
 
     /// <summary>The mission is over and cleaned up (passed or quit).</summary>
@@ -210,6 +214,8 @@ namespace Rathayuga.Missions
     {
         public string MissionId;
         public bool Passed;
+        /// <summary>The mission was a replay (everything it changed is put back).</summary>
+        public bool Replay;
     }
 
     /// <summary>The hero died in a mission with on_death = wake_at_healer.</summary>

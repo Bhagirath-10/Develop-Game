@@ -35,7 +35,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch16_the_sunken_wheel.done",
+        "flag": "ch16_kripas_counsel.done",
         "equals": true
       },
       {
@@ -65,6 +65,7 @@
     ],
     "keep_loadout_after": false
   },
+  "replay": { "allowed": true},
   "start_stage": "news",
   "stages": [
     {

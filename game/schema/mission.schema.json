@@ -157,6 +157,17 @@
       }
     },
 
+    "replay": {
+      "description": "Replay from the journal (Smriti) after the first pass (doc 02 B11, doc 11 C8, doc 16 M4). A replay is a sandbox: when it ends, every flag, Dharma, standing, skill, XP, item, money, cattle and king's men change it made is put back, nothing is unlocked and nothing is saved; only new medals and a better time are kept. Travel legs with params.fast_travel_after_km can be skipped at once in a replay. Leave out = no replay (the safe default). Never allow it on a one-time choice mission (a choose objective with cannot_skip or great_choice, or the chapter's lasting choice, tag dharma_choice): give allowed false and the reason.",
+      "type": "object",
+      "required": ["allowed"],
+      "additionalProperties": false,
+      "properties": {
+        "allowed": { "type": "boolean", "default": false, "description": "True: the journal offers the mission again once it is passed." },
+        "reason": { "type": "string", "description": "Why the mission cannot be replayed (for allowed false)." }
+      }
+    },
+
     "dialogue": {
       "description": "All conversations of the mission. Stages and actions refer to them by id.",
       "type": "array",
@@ -341,7 +352,7 @@
         "optional": { "type": "boolean", "default": false },
         "show_blip": { "type": "boolean", "default": true },
         "minigame": { "enum": ["archery", "dice", "chariot_race", "wrestling", "recite_message", "forge", "wheel_fitting", "tracking"] },
-        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on)." },
+        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on). fast_travel_after_km (number > 0, travel legs go_to / deliver / drive_chariot / escort / follow with a location): the player may skip the rest of the journey once he has travelled that many km on the leg, or at once after the first play (doc 16 M6); never with the king's men after him." },
         "done_when": { "$ref": "#/$defs/condition", "description": "Use only when the normal rule of the type is not enough." }
       }
     },

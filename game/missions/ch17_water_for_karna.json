@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch17_the_women_on_the_field.done",
+        "flag": "ch17_fuel_for_the_pyres.done",
         "equals": true
       }
     ],
@@ -64,6 +64,7 @@
     ],
     "keep_loadout_after": false
   },
+  "replay": { "allowed": true},
   "start_stage": "the_order",
   "stages": [
     {

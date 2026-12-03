@@ -1,0 +1,543 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_a_bride_comes_to_hastinapura",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_a_bride_comes_to_hastinapura.title",
+    "en": "A Bride Comes to Hastinapura",
+    "hi": "हस्तिनापुर में वधू का आगमन"
+  },
+  "summary": {
+    "key": "m.ch06_a_bride_comes_to_hastinapura.summary",
+    "en": "Vidura brings the sons of Pandu home from Panchala with their mother and their bride, and the whole city is on the road. Hang the queens' garlands at the palace gate before they arrive, ready the guest rooms, and dress Draupadi's hair while she asks who in this house wishes them well.",
+    "hi": "विदुर पांडु के पुत्रों को उनकी माता और वधू के साथ पांचाल से घर ला रहे हैं, और पूरा नगर सड़क पर है। उनके आने से पहले महल के द्वार पर रानियों की मालाएँ टाँगो, अतिथि-कक्ष तैयार करो, और द्रौपदी के केश सँवारो जब वह पूछे कि इस घर में कौन उनका भला चाहता है।"
+  },
+  "chapter": 6,
+  "kingdom": "kuru",
+  "tags": [
+    "court",
+    "palace",
+    "draupadi",
+    "homecoming",
+    "hair",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_the_half_kingdom.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "steward",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_brief",
+            "en": "Hear Vidura's steward.",
+            "hi": "विदुर के कारिंदे की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "garlands"
+    },
+    {
+      "id": "garlands",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_garlands",
+          "model": "garland_baskets",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "start_timer",
+          "timer": "before_them",
+          "seconds": 900
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_x_townswoman",
+          "model": "townswoman",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "buy_garlands",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.buy_garlands",
+            "en": "Fetch the queens' garlands from the market lane.",
+            "hi": "बाज़ार की गली से रानियों की मालाएँ लाओ।"
+          },
+          "target": "obj_garlands",
+          "count": 3,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        },
+        {
+          "id": "hang_garlands",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.hang_garlands",
+            "en": "Hang them at the palace gate.",
+            "hi": "उन्हें महल के द्वार पर टाँगो।"
+          },
+          "target": "obj_garlands",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8
+        },
+        {
+          "id": "watch_arrival",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_arrival",
+            "en": "The sons of Pandu come home.",
+            "hi": "पांडु के पुत्र घर आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arrival"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "before_them"
+        }
+      ],
+      "next": "rooms"
+    },
+    {
+      "id": "rooms",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_rooms",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.to_rooms",
+            "en": "Go to the guest rooms in the palace.",
+            "hi": "महल के अतिथि-कक्षों में जाओ।"
+          },
+          "location": "loc_raja_nivesana",
+          "radius_m": 6
+        },
+        {
+          "id": "ready_rooms",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.ready_rooms",
+            "en": "Set out water, lamps and fresh mats.",
+            "hi": "पानी, दीपक और नई चटाइयाँ सजाओ।"
+          },
+          "optional": true,
+          "location": "loc_raja_nivesana",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "arrange"
+          }
+        },
+        {
+          "id": "dress_hair",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.dress_hair",
+            "en": "Dress the new bride's hair.",
+            "hi": "नई वधू के केश सँवारो।"
+          },
+          "target": "npc_draupadi",
+          "location": "loc_raja_nivesana",
+          "radius_m": 3,
+          "params": {
+            "service": "hair",
+            "listen": true
+          }
+        },
+        {
+          "id": "answer_bride",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.answer_bride",
+            "en": "Answer Draupadi.",
+            "hi": "द्रौपदी को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_draupadi"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_a_bride_comes_to_hastinapura.o.watch_end",
+            "en": "Draupadi's word.",
+            "hi": "द्रौपदी की बात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sumukha"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch06_a_bride_comes_to_hastinapura.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_brief.1",
+            "en": "My master brings them home today: the sons of Pandu, their mother, and the daughter of Drupada. The whole city will be on the road.",
+            "hi": "मेरे स्वामी आज उन्हें घर ला रहे हैं: पांडु के पुत्र, उनकी माता, और द्रुपद की पुत्री। पूरा नगर सड़क पर होगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_brief.2",
+            "en": "The queens want garlands at the gate and the guest rooms ready. And the new bride will want her hair done by someone who knows the house.",
+            "hi": "रानियाँ द्वार पर मालाएँ चाहती हैं और अतिथि-कक्ष तैयार। और नई वधू चाहेगी कि उसके केश कोई ऐसा सँवारे जो इस घर को जानता हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_brief.3",
+            "en": "Someone who knows the house. I see.",
+            "hi": "कोई जो इस घर को जानता हो। समझ गई।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arrival",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_townswoman",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_arrival.1",
+            "en": "They live! They live! The sons of Pandu have come back from the fire!",
+            "hi": "वे जीवित हैं! वे जीवित हैं! पांडु के पुत्र आग से लौट आए!"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_arrival.2",
+            "en": "Hastinapura, your princes. And the daughter of Panchala, their wife.",
+            "hi": "हस्तिनापुर, ये तुम्हारे राजकुमार। और पांचाल की पुत्री, इनकी पत्नी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_draupadi",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.1",
+            "en": "Your hands are quick, and your eyes are quicker. Tell me, sairandhri: who in this house wishes us well?",
+            "hi": "तुम्हारे हाथ फुर्तीले हैं, और आँखें उनसे भी फुर्तीली। बताओ, सैरंध्री: इस घर में कौन हमारा भला चाहता है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "elders",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.elders",
+            "en": "The grandsire, the teacher, and my master Vidura. Count on them.",
+            "hi": "पितामह, आचार्य, और मेरे स्वामी विदुर। इन पर भरोसा करना।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.bc_answer",
+              "value": "elders"
+            }
+          ]
+        },
+        {
+          "id": "warn",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.warn",
+            "en": "Fewer than are smiling today, queen. Watch the uncle from Gandhara.",
+            "hi": "जितने आज मुस्करा रहे हैं, उनसे कम, रानी। गांधार वाले मामा पर नज़र रखना।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.bc_answer",
+              "value": "warn"
+            }
+          ]
+        },
+        {
+          "id": "everyone",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_draupadi.choice.everyone",
+            "en": "Everyone, queen. It is a happy day.",
+            "hi": "सब, रानी। आज ख़ुशी का दिन है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.bc_answer",
+              "value": "everyone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_a_bride_comes_to_hastinapura.c_end.1",
+            "en": "Then I know whom to thank, and whom to watch. Come again tomorrow, sairandhri. My hair is long and this house is longer.",
+            "hi": "तो मैं जानती हूँ किसे धन्यवाद देना है, और किस पर नज़र रखनी है। कल फिर आना, सैरंध्री। मेरे केश लंबे हैं और यह घर उनसे भी लंबा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_them",
+      "text": {
+        "key": "m.ch06_a_bride_comes_to_hastinapura.medal.before_them",
+        "en": "Have the garlands up before the procession arrives.",
+        "hi": "जुलूस आने से पहले मालाएँ टाँग दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "before_them"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rooms",
+      "text": {
+        "key": "m.ch06_a_bride_comes_to_hastinapura.medal.rooms",
+        "en": "Ready the guest rooms as well.",
+        "hi": "अतिथि-कक्ष भी तैयार करो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "ready_rooms"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 200,
+    "skill_xp": {
+      "vak": 30,
+      "gudha": 10
+    },
+    "standing": {
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_a_bride_comes_to_hastinapura.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.draupadi.knows_vasanti",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Vidura goes to Drupada with gifts and brings the Pandavas, Kunti and Draupadi back to Hastinapura, where the citizens welcome them; then Dhritarashtra gives them Khandavaprastha (Adi Parva, Viduragamana, Ganguli sections 207-209; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The garlands, the guest rooms and Draupadi's question are our invention. It is Vasanti's first meeting with Draupadi."
+    }
+  ]
+}

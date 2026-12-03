@@ -35,7 +35,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch12.done",
+        "flag": "ch13_the_wedding_at_upaplavya.done",
         "equals": true
       }
     ],
@@ -62,6 +62,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "orders",
   "stages": [
     {

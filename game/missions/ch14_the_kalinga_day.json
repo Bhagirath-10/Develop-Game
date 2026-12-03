@@ -33,21 +33,7 @@
   },
   "availability": {
     "requires": [
-      {
-        "type": "any",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch14_the_first_morning_p.done",
-            "equals": true
-          },
-          {
-            "type": "flag",
-            "flag": "ch14_the_first_morning_k.done",
-            "equals": true
-          }
-        ]
-      }
+      { "type": "flag", "flag": "ch14_linen_for_the_field.done", "equals": true }
     ],
     "hours": {
       "from": 4,
@@ -72,6 +58,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "lent",
   "stages": [
     {

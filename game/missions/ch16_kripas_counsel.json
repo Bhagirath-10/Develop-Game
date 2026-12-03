@@ -1,0 +1,466 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_kripas_counsel",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_kripas_counsel.title",
+    "en": "Kripa's Counsel",
+    "hi": "कृपाचार्य की सलाह"
+  },
+  "summary": {
+    "key": "m.ch16_kripas_counsel.summary",
+    "en": "The night after Karna falls, the Kaurava council sits in Duryodhana's tent and no woman may go in, except the one who fills the lamps. Fetch the oil, fill the lamps slowly, and hear Kripa beg the king to make peace, and the king refuse. Then decide what to tell Queen Bhanumati.",
+    "hi": "कर्ण के गिरने के बाद की रात, कौरवों की सभा दुर्योधन के तंबू में बैठी है और कोई स्त्री भीतर नहीं जा सकती, सिवाय उसके जो दीपक भरती है। तेल लाओ, धीरे-धीरे दीपक भरो, और सुनो कि कृपाचार्य राजा से संधि की विनती करते हैं, और राजा मना करते हैं। फिर तय करो कि रानी भानुमती को क्या बताना है।"
+  },
+  "chapter": 16,
+  "kingdom": "kuru",
+  "tags": [
+    "war",
+    "kaurava_camp",
+    "council",
+    "listening",
+    "kripa",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_bhanumati",
+    "location": "loc_kaurava_women_quarter",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch16_the_sunken_wheel.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_women_quarter",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_shuttered_lamp"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanumati",
+          "npc": "npc_bhanumati",
+          "model": "queen",
+          "location": "loc_kaurava_women_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.watch_brief",
+            "en": "Hear Queen Bhanumati.",
+            "hi": "रानी भानुमती की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "oil"
+    },
+    {
+      "id": "oil",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_oil",
+          "model": "oil_jar",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "guru",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_armoured",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_armoured",
+          "location": "loc_kaurava_council_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_oil",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.take_oil",
+            "en": "Fetch lamp oil from the store tents.",
+            "hi": "भंडार के तंबुओं से दीपक का तेल लाओ।"
+          },
+          "target": "obj_oil",
+          "count": 1,
+          "location": "loc_kaurava_stores",
+          "radius_m": 8
+        },
+        {
+          "id": "to_tent",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.to_tent",
+            "en": "Go to Duryodhana's council tent.",
+            "hi": "दुर्योधन के सभा-तंबू जाओ।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 6
+        },
+        {
+          "id": "fill_lamps",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.fill_lamps",
+            "en": "Fill the lamps slowly, and listen.",
+            "hi": "धीरे-धीरे दीपक भरो, और सुनो।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 5,
+          "params": {
+            "seconds": 25,
+            "activity": "fill_lamps"
+          }
+        },
+        {
+          "id": "watch_council",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.watch_council",
+            "en": "The council after Karna.",
+            "hi": "कर्ण के बाद की सभा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.back",
+            "en": "Go back to the women's tents.",
+            "hi": "स्त्रियों के तंबुओं में लौटो।"
+          },
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 6
+        },
+        {
+          "id": "tell_queen",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_kripas_counsel.o.tell_queen",
+            "en": "Tell the queen.",
+            "hi": "रानी को बताओ।"
+          },
+          "params": {
+            "conversation": "c_queen"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhanumati"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_shalya"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch16_kripas_counsel.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_brief.1",
+            "en": "Karna is dead. The council sits in my husband's tent tonight, and no woman is to go in.",
+            "hi": "कर्ण मर गए। आज रात मेरे पति के तंबू में सभा बैठी है, और किसी स्त्री को भीतर जाने की अनुमति नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_brief.2",
+            "en": "Except the one who fills the lamps. Fill them slowly, Vasanti, and tell me what they decide.",
+            "hi": "सिवाय उसके जो दीपक भरती है। धीरे-धीरे भरना, वसंती, और मुझे बताना कि वे क्या तय करते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_council.1",
+            "en": "Bhishma is down, Drona is dead, Karna is dead. I say it because I love you, king: make peace with the sons of Pandu while you still have a kingdom to share.",
+            "hi": "भीष्म गिर गए, द्रोण मर गए, कर्ण मर गए। मैं यह इसलिए कहता हूँ क्योंकि तुमसे प्रेम करता हूँ, राजा: पांडु के पुत्रों से संधि कर लो, जब तक बाँटने को राज्य बचा है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_council.2",
+            "en": "So that they can give me a village out of pity? After my brothers died for me? No, teacher. I will fight, and if I die, I die as a king.",
+            "hi": "ताकि वे दया करके मुझे एक गाँव दे दें? जब मेरे भाई मेरे लिए मर गए? नहीं, आचार्य। मैं लड़ूँगा, और अगर मरूँ, तो राजा की तरह मरूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_council.3",
+            "en": "Shalya of Madra will command tomorrow.",
+            "hi": "कल मद्र के शल्य सेनापति होंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queen",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_queen.1",
+            "en": "Well? Will there be peace?",
+            "hi": "तो? क्या संधि होगी?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_queen.choice.all",
+            "en": "Kripa begged him to make peace, queen. He said no. Shalya commands tomorrow.",
+            "hi": "कृपाचार्य ने उनसे संधि की विनती की, रानी। उन्होंने मना कर दिया। कल शल्य सेनापति होंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch16.kc_tell",
+              "value": "all"
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_queen.choice.fight",
+            "en": "The king will fight on, queen. Shalya commands tomorrow.",
+            "hi": "राजा लड़ते रहेंगे, रानी। कल शल्य सेनापति होंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.kc_tell",
+              "value": "fight"
+            }
+          ]
+        },
+        {
+          "id": "spare",
+          "text": {
+            "key": "d.ch16_kripas_counsel.c_queen.choice.spare",
+            "en": "They talked late, queen. Sleep. You will hear it all in the morning.",
+            "hi": "उन्होंने देर तक बात की, रानी। सो जाइए। सुबह सब सुन लेंगी।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch16.kc_tell",
+              "value": "spare"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "whole_truth",
+      "text": {
+        "key": "m.ch16_kripas_counsel.medal.whole_truth",
+        "en": "Tell the queen everything.",
+        "hi": "रानी को सब कुछ बताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch16.kc_tell",
+        "equals": "all"
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch16_kripas_counsel.medal.unseen",
+        "en": "Hear the whole council.",
+        "hi": "पूरी सभा सुनो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "fill_lamps"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 340,
+    "skill_xp": {
+      "gudha": 30,
+      "vak": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_kripas_counsel.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After Karna's death Kripa urges Duryodhana to make peace; Duryodhana refuses, saying he cannot rule by the Pandavas' mercy after so many died for him, and Shalya is made commander (Shalya Parva, Ganguli sections 4-6; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti filling the lamps and her report to Bhanumati are our invention; ch16_the_road_of_the_women follows the next day."
+    }
+  ]
+}

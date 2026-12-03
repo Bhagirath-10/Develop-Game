@@ -87,6 +87,8 @@ namespace Rathayuga.Missions
         private readonly List<IDisposable> _subs = new List<IDisposable>();
         private Phase _phase;
         private MissionCheckpoint _startCp;
+        // A replay's snapshot from before anything (loadout, king's men) changed: put back at the end.
+        private MissionCheckpoint _replayCp;
         private MissionCheckpoint _cp;
         private JObject _cpJson;
         private bool _failWasGlobal;
@@ -119,6 +121,7 @@ namespace Rathayuga.Missions
                 if (Ctx != null) Ctx.PlayerVehicle = _vehicle;
             }));
             _subs.Add(hub.Bus.Subscribe<EntityDestroyed>(e => { if (Ctx != null && e.EntityId != null) Ctx.Destroyed.Add(e.EntityId); }));
+            _subs.Add(hub.Bus.Subscribe<JourneySkipRequested>(e => SkipJourney(e.ObjectiveId)));
         }
 
         public bool IsBusy => State != MissionState.Idle;
@@ -126,7 +129,45 @@ namespace Rathayuga.Missions
         // ------------------------------------------------------------ start
 
         /// <summary>Starts a mission (the trigger fired and the player accepted). False if one is running or the id is unknown.</summary>
-        public bool Start(string missionId)
+        public bool Start(string missionId) => StartMission(missionId, false);
+
+        // ------------------------------------------------------------ replay (doc 02 B11, doc 11 C8, doc 16 M4)
+
+        /// <summary>
+        /// True when the journal may offer this mission again: its file says replay.allowed and it
+        /// was passed at least once.
+        /// </summary>
+        public bool CanReplay(string missionId)
+        {
+            MissionDef def = Db.Get(missionId);
+            return def != null && def.Replay.Allowed && Log.IsPassed(def.Id);
+        }
+
+        /// <summary>The passed missions the journal can replay, in the order they were passed.</summary>
+        public List<string> ReplayableMissions()
+        {
+            var list = new List<string>();
+            foreach (PassedRecord r in Log.Passed) if (CanReplay(r.Id)) list.Add(r.Id);
+            return list;
+        }
+
+        /// <summary>
+        /// Plays a passed mission again from the journal, in a sandbox: when it ends (pass or quit)
+        /// every flag, Dharma, standing, skill, XP, item, money, cattle and king's men change it made is
+        /// put back, nothing is unlocked, no checkpoint or auto save is written, and the log keeps its
+        /// first outcome. Only new medals and a better time are kept (MissionLog.RecordReplay).
+        /// False when the mission cannot be replayed (CanReplay) or another mission runs.
+        /// </summary>
+        public bool StartReplay(string missionId)
+        {
+            if (!CanReplay(missionId)) return false;
+            return StartMission(missionId, true);
+        }
+
+        /// <summary>True while the running mission is a replay.</summary>
+        public bool IsReplaying => Ctx != null && Ctx.IsReplay;
+
+        private bool StartMission(string missionId, bool replay)
         {
             if (State != MissionState.Idle) return false;
             MissionDef def = Db.Get(missionId);
@@ -137,11 +178,13 @@ namespace Rathayuga.Missions
             }
 
             Ctx = NewCtx(def);
+            Ctx.IsReplay = replay;
             State = MissionState.Starting;
             LastResult = null;
             _cp = null;
             _cpJson = null;
-            Hub.Bus.Publish(new MissionStarted { MissionId = def.Id });
+            _replayCp = replay ? Ctx.TakeCheckpoint(def.StartStage) : null;
+            Hub.Bus.Publish(new MissionStarted { MissionId = def.Id, Replay = replay });
 
             // STARTING: clear the king's men, give the loadout. (Outfit and hero switch: the
             // character lane does them; logged as "not yet".)
@@ -199,7 +242,7 @@ namespace Rathayuga.Missions
                 {
                     _cp = ctx.TakeCheckpoint(stageId);
                     _cpJson = ctx.ToActiveJson();
-                    if (!_resuming) Hub.Save?.WriteCheckpoint((JObject)_cpJson.DeepClone());
+                    if (!_resuming && !ctx.IsReplay) Hub.Save?.WriteCheckpoint((JObject)_cpJson.DeepClone());
                 }
             }
 
@@ -378,6 +421,60 @@ namespace Rathayuga.Missions
             return true;
         }
 
+        // ------------------------------------------------------------ skip journey (params.fast_travel_after_km)
+
+        /// <summary>The open travel leg whose journey can be skipped now (see JourneyLeg), or null.</summary>
+        public Objective OpenJourney(string objectiveId = null)
+        {
+            if (State != MissionState.Stage || Ctx == null || _phase != Phase.Running) return null;
+            foreach (Objective o in Tracker.Active)
+            {
+                if (o.State != ObjectiveState.Active || o.Journey == null) continue;
+                if (objectiveId != null && o.Def.Id != objectiveId) continue;
+                if (o.Journey.IsOpen(Ctx)) return o;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Skips the rest of a travel leg (JourneyLeg): puts the player at its end, lets game time
+        /// pass for the road left, sends JourneySkipped (the world brings the escorted target and the
+        /// vehicle along) and counts the objective as done. False when no leg is open.
+        /// </summary>
+        public bool SkipJourney(string objectiveId = null)
+        {
+            Objective o = OpenJourney(objectiveId);
+            if (o == null) return false;
+            MissionCtx ctx = Ctx;
+            JourneyLeg leg = o.Journey;
+            if (!ctx.TryResolveLocation(leg.Destination, out WorldPos goal)) return false;
+            double km = ctx.PlayerPosition.FlatDistanceKm(goal);
+            double minutes = leg.GameMinutesFor(km, leg.IsMounted(ctx));
+
+            var carry = new List<string>();
+            if ((o.Def.Type == "escort" || o.Def.Type == "follow") && o.Def.Target != null)
+            {
+                foreach (SpawnedEntity e in ctx.EntitiesFor(o.Def.Target)) carry.Add(e.EntityId);
+                if (carry.Count == 0) carry.Add(ctx.EntityIdOf(o.Def.Target));
+            }
+            if (!string.IsNullOrEmpty(ctx.PlayerVehicle)) carry.Add(ctx.PlayerVehicle);
+
+            Hub.World?.TeleportPlayer(goal, Hub.World.PlayerHeadingDeg);
+            Hub.Clock?.AdvanceGameMinutes(minutes);
+            leg.Skipped = true;
+            Logger?.Invoke("[missions] " + ctx.Def.Id + ": journey of " + o.Def.Id + " skipped (" + km.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " km)");
+            Hub.Bus.Publish(new JourneySkipped
+            {
+                MissionId = ctx.Def.Id, ObjectiveId = o.Def.Id, LocationId = leg.Destination,
+                Carry = carry.ToArray(), GameMinutes = minutes, SkippedKm = km,
+            });
+            o.CompleteBySkip();
+            // Move on at once when that was the last objective: no fail check may see the escorted
+            // target "left behind" before the world has brought it along.
+            if (Ctx == ctx && _phase == Phase.Running && Tracker.IsComplete) BeginExit();
+            return true;
+        }
+
         // ------------------------------------------------------------ player choices after a fail
 
         /// <summary>Retry from the last checkpoint (or from the start when retry.from is "start").</summary>
@@ -476,13 +573,14 @@ namespace Rathayuga.Missions
             }
 
             GameClock clock = Hub.Clock;
-            Log.MarkPassed(def.Id, ctx.HeroId, clock != null ? clock.Day : 1, clock != null ? clock.AbsoluteMinute : 0,
+            if (ctx.IsReplay) Log.RecordReplay(def.Id, result.Medals, (int)ctx.ElapsedSeconds);
+            else Log.MarkPassed(def.Id, ctx.HeroId, clock != null ? clock.Day : 1, clock != null ? clock.AbsoluteMinute : 0,
                 result.Medals, result.OutcomeId, (int)ctx.ElapsedSeconds);
             LastResult = result;
-            Hub.Bus.Publish(new MissionPassed { MissionId = def.Id, OutcomeId = result.OutcomeId, Medals = result.Medals.ToArray() });
+            Hub.Bus.Publish(new MissionPassed { MissionId = def.Id, OutcomeId = result.OutcomeId, Medals = result.Medals.ToArray(), Replay = ctx.IsReplay });
 
             EndMission(true);
-            Hub.Save?.AutoSave("mission passed: " + def.Id);
+            if (!ctx.IsReplay) Hub.Save?.AutoSave("mission passed: " + def.Id);
         }
 
         /// <summary>
@@ -550,11 +648,12 @@ namespace Rathayuga.Missions
             Hub.Hud?.SetObjective(null);
 
             ICollection<string> keep = null;
-            if (passed) keep = ctx.Def.CleanupDespawn ? (ICollection<string>)ctx.Def.CleanupKeep : AllLocalIds(ctx);
+            if (passed && !ctx.IsReplay) keep = ctx.Def.CleanupDespawn ? (ICollection<string>)ctx.Def.CleanupKeep : AllLocalIds(ctx);
             ctx.Cleanup.DespawnAll(Hub.Npcs, Hub.World, keep);
 
-            if (!passed && _startCp != null) ctx.RestoreCheckpoint(_startCp);
-            if (passed && !ctx.Def.Player.KeepLoadoutAfter && Hub.Inventory != null)
+            if (ctx.IsReplay && _replayCp != null) ctx.RestoreCheckpoint(_replayCp); // the sandbox: put everything back
+            else if (!passed && _startCp != null) ctx.RestoreCheckpoint(_startCp);
+            if (passed && !ctx.IsReplay && !ctx.Def.Player.KeepLoadoutAfter && Hub.Inventory != null)
             {
                 foreach (string item in ctx.Def.Player.Loadout) Hub.Inventory.Take(ctx.HeroId, item, 1);
             }
@@ -565,9 +664,10 @@ namespace Rathayuga.Missions
             _cp = null;
             _cpJson = null;
             _startCp = null;
+            _replayCp = null;
             CanSkip = false;
             State = MissionState.Idle;
-            Hub.Bus.Publish(new MissionEnded { MissionId = ctx.Def.Id, Passed = passed });
+            Hub.Bus.Publish(new MissionEnded { MissionId = ctx.Def.Id, Passed = passed, Replay = ctx.IsReplay });
         }
 
         private static HashSet<string> AllLocalIds(MissionCtx ctx)
@@ -639,7 +739,8 @@ namespace Rathayuga.Missions
                 body["missions"] = missions;
             }
             Log.WriteTo(missions);
-            if (Ctx != null && (State == MissionState.Stage || State == MissionState.Failed))
+            // A replay is never saved as the active mission: loading puts the player back in the canon game.
+            if (Ctx != null && !Ctx.IsReplay && (State == MissionState.Stage || State == MissionState.Failed))
             {
                 JObject active = _cpJson != null ? (JObject)_cpJson.DeepClone()
                     : new JObject { ["id"] = Ctx.Def.Id, ["checkpoint_stage"] = Ctx.Def.StartStage };

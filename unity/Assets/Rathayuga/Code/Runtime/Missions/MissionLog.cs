@@ -59,6 +59,21 @@ namespace Rathayuga.Missions
             return r;
         }
 
+        /// <summary>
+        /// A replay from the journal passed (doc 16 M4): new medals and a better time are kept;
+        /// the hero, day, outcome and pass count of the first play stay as they were.
+        /// Returns null when the mission was never passed (then it cannot be a replay).
+        /// </summary>
+        public PassedRecord RecordReplay(string missionId, IEnumerable<string> medals, int timeS)
+        {
+            PassedRecord r = GetPassed(missionId);
+            if (r == null) return null;
+            if (medals != null) r.Medals.UnionWith(medals);
+            if (timeS >= 0 && (r.BestTimeS < 0 || timeS < r.BestTimeS)) r.BestTimeS = timeS;
+            ClearFails(missionId);
+            return r;
+        }
+
         // ------------------------------------------------------------ fails per checkpoint
 
         public static string FailKey(string missionId, string stageId) => missionId + ":" + stageId;

@@ -13,7 +13,7 @@
   "tags": ["maya_sabha", "duryodhana", "shakuni", "chariot", "night_drive", "dharma_choice", "bhanu"],
   "giver": {"npc": "npc_duryodhana", "location": "loc_maya_sabha", "blip": {"icon": "story", "letter": "U", "color": "gold"}},
   "availability": {
-    "requires": [{"type": "flag", "flag": "ch09_the_first_honour.done", "equals": true}],
+    "requires": [{"type": "flag", "flag": "ch09_the_ladies_of_chedi.done", "equals": true}],
     "hours": {"from": 9, "to": 15},
     "repeatable": false,
     "max_kings_men": 0
@@ -22,6 +22,7 @@
   "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad", "item_cl_uttariya_dyed"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
   "start_stage": "the_hall",
   "stages": [
     {

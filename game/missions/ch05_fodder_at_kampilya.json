@@ -1,0 +1,627 @@
+{
+  "schema_version": "1.0",
+  "id": "ch05_fodder_at_kampilya",
+  "kind": "story",
+  "title": {
+    "key": "m.ch05_fodder_at_kampilya.title",
+    "en": "Fodder at Kampilya",
+    "hi": "कांपिल्य में चारा"
+  },
+  "summary": {
+    "key": "m.ch05_fodder_at_kampilya.summary",
+    "en": "Every king of the land is camped round Kampilya for Draupadi's svayamvara, and Karna's horses have eaten nothing since the ferry. Buy fodder in a market that has tripled its prices, water the horses at the crowded kings' well, and tell Karna what you think of the bow no suta may string.",
+    "hi": "द्रौपदी के स्वयंवर के लिए धरती का हर राजा कांपिल्य के चारों ओर डेरा डाले है, और कर्ण के घोड़ों ने नाव से उतरने के बाद कुछ नहीं खाया। तिगुने दाम वाले बाज़ार से चारा ख़रीदो, भीड़ भरे राजाओं के कुएँ पर घोड़ों को पानी पिलाओ, और कर्ण को बताओ कि उस धनुष के बारे में तुम क्या सोचते हो जिसे कोई सूत नहीं चढ़ा सकता।"
+  },
+  "chapter": 5,
+  "kingdom": "panchala",
+  "tags": [
+    "horses",
+    "errand",
+    "svayamvara",
+    "kampilya",
+    "karna",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_kuru_camp_kampilya",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch05_the_potters_guests.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kuru_camp_kampilya",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "king_anga",
+          "location": "loc_kuru_camp_kampilya"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.watch_brief",
+            "en": "Hear Karna.",
+            "hi": "कर्ण की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "market"
+    },
+    {
+      "id": "market",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "seller",
+          "npc": "npc_x_fodder_seller",
+          "model": "farmer",
+          "location": "loc_kampilya_market"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_fodder",
+          "model": "fodder_bundles",
+          "location": "loc_kampilya_market"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_market",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.to_market",
+            "en": "Go to the market of Kampilya.",
+            "hi": "कांपिल्य के बाज़ार जाओ।"
+          },
+          "location": "loc_kampilya_market",
+          "radius_m": 10
+        },
+        {
+          "id": "find_seller",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.find_seller",
+            "en": "Find a fodder seller.",
+            "hi": "चारे वाले को ढूँढो।"
+          },
+          "target": "npc_x_fodder_seller",
+          "location": "loc_kampilya_market",
+          "radius_m": 3
+        },
+        {
+          "id": "bargain",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.bargain",
+            "en": "Settle the price.",
+            "hi": "दाम तय करो।"
+          },
+          "params": {
+            "conversation": "c_seller"
+          }
+        },
+        {
+          "id": "load_fodder",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.load_fodder",
+            "en": "Load the fodder.",
+            "hi": "चारा लादो।"
+          },
+          "target": "obj_fodder",
+          "count": 3,
+          "location": "loc_kampilya_market",
+          "radius_m": 8
+        }
+      ],
+      "next": "camp"
+    },
+    {
+      "id": "camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_x_kosala_groom",
+          "model": "groom",
+          "location": "loc_kings_camp_well"
+        },
+        {
+          "do": "start_timer",
+          "timer": "thirsty",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "feed",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.feed",
+            "en": "Bring the fodder to the Kuru horse lines.",
+            "hi": "चारा कुरु घोड़ों की पाँत तक लाओ।"
+          },
+          "target": "obj_fodder",
+          "location": "loc_kuru_camp_kampilya",
+          "radius_m": 5
+        },
+        {
+          "id": "water",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.water",
+            "en": "Water the horses at the kings' well.",
+            "hi": "राजाओं के कुएँ पर घोड़ों को पानी पिलाओ।"
+          },
+          "location": "loc_kings_camp_well",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "water_horses"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "thirsty"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_well"
+        }
+      ],
+      "next": "answer"
+    },
+    {
+      "id": "answer",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.back",
+            "en": "Go back to Karna.",
+            "hi": "कर्ण के पास लौटो।"
+          },
+          "location": "loc_kuru_camp_kampilya",
+          "radius_m": 6
+        },
+        {
+          "id": "answer_karna",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.answer_karna",
+            "en": "Answer Karna.",
+            "hi": "कर्ण को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_karna"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_fodder_at_kampilya.o.watch_end",
+            "en": "Karna's last word.",
+            "hi": "कर्ण की अंतिम बात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_fodder_seller"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_kosala_groom"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch05_fodder_at_kampilya.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_brief.1",
+            "en": "Every king of the land is camped round Kampilya, and every king's horses are eating Kampilya's grass.",
+            "hi": "धरती का हर राजा कांपिल्य के चारों ओर डेरा डाले है, और हर राजा के घोड़े कांपिल्य की घास खा रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_brief.2",
+            "en": "Ours have eaten nothing since the ferry. Find fodder, water them at the kings' well, and keep your temper with the Kosala grooms.",
+            "hi": "हमारे घोड़ों ने नाव से उतरने के बाद कुछ नहीं खाया। चारा ढूँढो, राजाओं के कुएँ पर पानी पिलाओ, और कोसल के साईसों से उलझना मत।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_brief.3",
+            "en": "My temper is the calmest thing in this camp, lord.",
+            "hi": "स्वामी, इस डेरे में सबसे शांत चीज़ मेरा मिज़ाज है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_seller",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_fodder_seller",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_seller.1",
+            "en": "Fodder? For the Kurus? Then the price is a Kuru price. Three times yesterday's.",
+            "hi": "चारा? कुरुओं के लिए? तो दाम भी कुरुओं वाला है। कल का तिगुना।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "haggle",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_seller.choice.haggle",
+            "en": "Yesterday's price, and I sing your daughter's wedding for nothing.",
+            "hi": "कल का दाम, और तुम्हारी बेटी के ब्याह में मैं मुफ़्त गाऊँगा।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 10
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_price",
+              "value": "haggle"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_seller.choice.pay",
+            "en": "Three times, then. The horses cannot wait for a bargain.",
+            "hi": "तिगुना ही सही। घोड़े सौदे का इंतज़ार नहीं कर सकते।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_price",
+              "value": "pay"
+            }
+          ]
+        },
+        {
+          "id": "threaten",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_seller.choice.threaten",
+            "en": "The king of Anga will remember who starved his horses.",
+            "hi": "अंगराज याद रखेंगे कि उनके घोड़ों को किसने भूखा रखा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_price",
+              "value": "threaten"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_well",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_kosala_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_well.1",
+            "en": "Wait your turn, Anga. Kosala drinks first.",
+            "hi": "अपनी बारी की राह देखो, अंग। पहले कोसल पिएगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_well.2",
+            "en": "Drink, friend. Horses are patient. Drivers less so.",
+            "hi": "पियो, मित्र। घोड़े धैर्यवान होते हैं। सारथी कम।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_karna",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_karna.1",
+            "en": "They say in the camp that the bow is iron and the target turns, and that no suta's son may even rise to try it. What do you say?",
+            "hi": "डेरे में कहते हैं कि धनुष लोहे का है और निशाना घूमता है, और किसी सूतपुत्र को उठकर कोशिश करने की भी अनुमति नहीं। तुम क्या कहते हो?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "rise",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_karna.choice.rise",
+            "en": "I say a bow does not ask who strings it. Rise.",
+            "hi": "मैं कहता हूँ धनुष नहीं पूछता कि उसे कौन चढ़ाता है। उठिए।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_answer",
+              "value": "rise"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_karna.choice.wait",
+            "en": "I say wait and watch the kings fail first. It costs nothing.",
+            "hi": "मैं कहता हूँ पहले राजाओं को हारते देखिए। उसमें कुछ नहीं जाता।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_answer",
+              "value": "wait"
+            }
+          ]
+        },
+        {
+          "id": "song",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_karna.choice.song",
+            "en": "I say I will make a song of it, whatever happens.",
+            "hi": "मैं कहता हूँ जो भी हो, मैं उसका गीत बनाऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.fk_answer",
+              "value": "song"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_fodder_at_kampilya.c_end.1",
+            "en": "Then make it a good one. Rub them down. Tomorrow they carry a king to a wedding.",
+            "hi": "तो अच्छा गीत बनाना। इन्हें मल दो। कल ये एक राजा को ब्याह में ले जाएँगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fair_price",
+      "text": {
+        "key": "m.ch05_fodder_at_kampilya.medal.fair_price",
+        "en": "Get the fodder at yesterday's price.",
+        "hi": "कल के दाम पर चारा लो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch05.fk_price",
+        "equals": "haggle"
+      }
+    },
+    {
+      "id": "quick_water",
+      "text": {
+        "key": "m.ch05_fodder_at_kampilya.medal.quick_water",
+        "en": "Feed and water the horses without delay.",
+        "hi": "बिना देर किए घोड़ों को खिलाओ-पिलाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "thirsty"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 160,
+    "skill_xp": {
+      "ashva": 25,
+      "vak": 15
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_fodder_at_kampilya.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Kings from many lands, Karna and Duryodhana among them, come to Drupada's city for Draupadi's svayamvara; the bow is hard to string and the target is high. Adi Parva, Svayamvara (Ganguli sections 185-187; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The fodder, the kings' well and Bhanu's answer are our invention. The svayamvara itself is played in ch05_the_bow_contest and ch05_karna_at_the_bow."
+    }
+  ]
+}

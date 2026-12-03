@@ -1,0 +1,571 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_kamboja_horses",
+  "kind": "story",
+  "title": {
+    "key": "m.ch08_the_kamboja_horses.title",
+    "en": "The Kamboja Horses",
+    "hi": "कंबोज के घोड़े"
+  },
+  "summary": {
+    "key": "m.ch08_the_kamboja_horses.summary",
+    "en": "Arjuna is sending Kamboja horses home from his northern conquest, and Duryodhana will not drive behind his cousin's horses. Ride to the cattle fair, judge the Gandhara trader's horses by their teeth and legs, strike a deal, and lead four nervous northern horses through the city to the royal stables.",
+    "hi": "अर्जुन उत्तर की विजय से कंबोज के घोड़े भेज रहा है, और दुर्योधन अपने भाई के घोड़ों के पीछे रथ नहीं चलाएगा। पशु-मेले जाओ, गांधार के व्यापारी के घोड़ों को दाँत और पैर देखकर परखो, सौदा करो, और चार घबराए उत्तरी घोड़ों को नगर से होकर राजकीय अस्तबल ले जाओ।"
+  },
+  "chapter": 8,
+  "kingdom": "kuru",
+  "tags": [
+    "horses",
+    "trade",
+    "cattle_fair",
+    "digvijaya",
+    "duryodhana",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_duryodhana",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch08_the_tribute_column.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.watch_brief",
+            "en": "Hear Duryodhana.",
+            "hi": "दुर्योधन की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "fair"
+    },
+    {
+      "id": "fair",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "paktha",
+          "npc": "npc_o_w_horse_trader",
+          "model": "gandhara",
+          "location": "loc_cattle_fair"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_fair",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.to_fair",
+            "en": "Ride to the cattle fair.",
+            "hi": "पशु-मेले जाओ।"
+          },
+          "location": "loc_cattle_fair",
+          "radius_m": 12,
+          "params": {
+            "fast_travel_after_km": 2
+          }
+        },
+        {
+          "id": "find_trader",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.find_trader",
+            "en": "Find Paktha the horse trader.",
+            "hi": "घोड़ों के व्यापारी पक्थ को ढूँढो।"
+          },
+          "target": "npc_o_w_horse_trader",
+          "location": "loc_cattle_fair",
+          "radius_m": 3
+        },
+        {
+          "id": "look_teeth",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.look_teeth",
+            "en": "Look at the horses' teeth, legs and wind.",
+            "hi": "घोड़ों के दाँत, पैर और साँस देखो।"
+          },
+          "location": "loc_cattle_fair",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "inspect_horse"
+          }
+        },
+        {
+          "id": "deal",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.deal",
+            "en": "Strike a deal.",
+            "hi": "सौदा तय करो।"
+          },
+          "params": {
+            "conversation": "c_trader"
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "horses",
+          "npc": "npc_s_ashvapala",
+          "model": "horse_string_x6",
+          "location": "loc_cattle_fair"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "horses",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_horse_boy",
+          "model": "groom",
+          "location": "loc_cattle_fair"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        },
+        {
+          "do": "start_timer",
+          "timer": "calm_walk",
+          "seconds": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_home",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.lead_home",
+            "en": "Lead the four horses through the city to the royal stables.",
+            "hi": "चारों घोड़ों को नगर से होकर राजकीय अस्तबल ले जाओ।"
+          },
+          "target": "npc_s_ashvapala",
+          "location": "loc_royal_stables",
+          "radius_m": 10,
+          "params": {
+            "fast_travel_after_km": 2
+          }
+        },
+        {
+          "id": "to_prince",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.to_prince",
+            "en": "Report to Duryodhana.",
+            "hi": "दुर्योधन को सूचना दो।"
+          },
+          "location": "loc_raja_nivesana",
+          "radius_m": 6
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch08_the_kamboja_horses.o.watch_end",
+            "en": "Duryodhana sees his horses.",
+            "hi": "दुर्योधन अपने घोड़े देखता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "calm_walk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_horse_trader"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_horse_boy"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch08_the_kamboja_horses.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_brief.1",
+            "en": "Arjuna sends horses home from the north. Kamboja horses, the colour of parrots, they say, a whole string of them, for my cousin's stable.",
+            "hi": "अर्जुन उत्तर से घोड़े भेज रहा है। कंबोज के घोड़े, तोतों के रंग के, कहते हैं, पूरी क़तार, मेरे भाई के अस्तबल के लिए।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_brief.2",
+            "en": "A Gandhara trader is at the cattle fair with Kamboja horses of his own. Buy me the best four. I will not drive behind my cousin's horses.",
+            "hi": "पशु-मेले में गांधार का एक व्यापारी अपने कंबोज घोड़े लेकर आया है। मेरे लिए सबसे अच्छे चार ख़रीदो। मैं अपने भाई के घोड़ों के पीछे रथ नहीं चलाऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_brief.3",
+            "en": "And the price, prince?",
+            "hi": "और दाम, राजकुमार?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_brief.4",
+            "en": "Is not your concern. But if you waste my gold, it becomes your concern.",
+            "hi": "तुम्हारी चिंता नहीं। पर अगर तुमने मेरा सोना बर्बाद किया, तो तुम्हारी चिंता बन जाएगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trader",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_trader.1",
+            "en": "Paktha's horses! Born on the snow, fed on barley, faster than gossip. For a prince? Forty nishka each.",
+            "hi": "पक्थ के घोड़े! बर्फ़ पर जन्मे, जौ पर पले, अफ़वाह से तेज़। राजकुमार के लिए? चालीस निष्क एक।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "haggle",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_trader.choice.haggle",
+            "en": "That one is lame behind and this one is old. Twenty-five, and I will not tell the fair.",
+            "hi": "उसका पिछला पैर लंगड़ा है और यह बूढ़ा है। पच्चीस, और मैं मेले में किसी को नहीं बताऊँगा।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "ashva",
+            "value": 10
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "ashva",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch08.kh_deal",
+              "value": "haggle"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_trader.choice.pay",
+            "en": "Forty. The prince does not bargain.",
+            "hi": "चालीस। राजकुमार मोल-भाव नहीं करते।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch08.kh_deal",
+              "value": "pay"
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_trader.choice.lean",
+            "en": "The prince's uncle is from Gandhara too. Shall I ask him what you charge your own?",
+            "hi": "राजकुमार के मामा भी गांधार से हैं। क्या मैं उनसे पूछूँ कि तुम अपनों से कितना लेते हो?"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch08.kh_deal",
+              "value": "lean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_horse_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_road.1",
+            "en": "They pull, they pull! They have never seen a city.",
+            "hi": "ये खींच रहे हैं, खींच रहे हैं! इन्होंने कभी नगर नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_road.2",
+            "en": "Short rein, soft voice. Walk with them, not against them.",
+            "hi": "लगाम छोटी, आवाज़ धीमी। इनके साथ चलो, इनके ख़िलाफ़ नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_end.1",
+            "en": "These? These are better than Arjuna's. Say it, suta.",
+            "hi": "ये? ये अर्जुन वालों से अच्छे हैं। कहो, सूत।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch08_the_kamboja_horses.c_end.2",
+            "en": "They are good horses, prince. On a good road they will keep up with anyone's.",
+            "hi": "अच्छे घोड़े हैं, राजकुमार। अच्छी सड़क पर ये किसी के भी घोड़ों के बराबर चलेंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "good_bargain",
+      "text": {
+        "key": "m.ch08_the_kamboja_horses.medal.good_bargain",
+        "en": "Talk the price down like a horseman.",
+        "hi": "घुड़सवार की तरह दाम घटवाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch08.kh_deal",
+        "equals": "haggle"
+      }
+    },
+    {
+      "id": "calm_walk",
+      "text": {
+        "key": "m.ch08_the_kamboja_horses.medal.calm_walk",
+        "en": "Get the horses home without a long struggle.",
+        "hi": "घोड़ों को बिना लंबी खींचतान के घर लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "calm_walk"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 200,
+    "skill_xp": {
+      "ashva": 30,
+      "vak": 15
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "bargain",
+      "when": {
+        "type": "flag",
+        "flag": "ch08.kh_deal",
+        "equals": "haggle"
+      },
+      "rewards": {
+        "nishka": 4
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch08_the_kamboja_horses.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch08_the_kamboja_horses.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In his conquest of the north Arjuna takes horses as tribute, among them horses of the colour of parrots' feathers; Kamboja horses are praised in the Sabha Parva (Ganguli sections 27-28, 51; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Duryodhana's jealousy of the Pandavas' wealth grows with the conquests and the rajasuya (Sabha Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "Duryodhana's errand, Paktha's horses and the deal are our invention."
+    }
+  ]
+}

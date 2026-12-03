@@ -34,7 +34,7 @@ namespace Rathayuga.Tests.Robot
             var results = new List<RobotMissionResult>();
             foreach (MissionDef m in db.All.OrderBy(x => x.Id, System.StringComparer.Ordinal)) results.Add(robot.Play(m));
 
-            string report = RobotReport.Markdown(results);
+            string report = RobotReport.Markdown(results, db);
             File.WriteAllText(TestPaths.InRepo("engine-tests", "robot-report.md"), report);
 
             _out.WriteLine("mission robot: " + results.Count + " missions — passed " + results.Count(r => r.Outcome == RobotOutcome.Passed) +

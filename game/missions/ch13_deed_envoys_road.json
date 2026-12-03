@@ -213,6 +213,7 @@
       ]
     }
   ],
+  "replay": { "allowed": true},
   "start_stage": "the_plan",
   "stages": [
     {

@@ -69,6 +69,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "arrival",
   "stages": [
     {

@@ -14,7 +14,7 @@
 
   "giver": { "npc": "npc_duryodhana", "location": "loc_royal_stables", "blip": { "icon": "story", "letter": "U", "color": "gold" } },
 
-  "availability": { "requires": [ { "type": "flag", "flag": "ch12_the_night_watch.done", "equals": true } ], "hours": { "from": 5, "to": 12 }, "repeatable": false, "max_kings_men": 0 },
+  "availability": { "requires": [ { "type": "flag", "flag": "ch12_thirteen_days.done", "equals": true } ], "hours": { "from": 5, "to": 12 }, "repeatable": false, "max_kings_men": 0 },
 
   "trigger": { "type": "enter_blip", "location": "loc_royal_stables", "radius_m": 4, "ask_to_start": true },
 
@@ -24,6 +24,7 @@
 
   "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
 
+  "replay": { "allowed": true},
   "start_stage": "orders",
 
   "stages": [

@@ -1,0 +1,465 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_the_ladies_of_chedi",
+  "kind": "story",
+  "title": {
+    "key": "m.ch09_the_ladies_of_chedi.title",
+    "en": "The Ladies of Chedi",
+    "hi": "चेदि की स्त्रियाँ"
+  },
+  "summary": {
+    "key": "m.ch09_the_ladies_of_chedi.summary",
+    "en": "Shishupala is dead, and the women of Chedi wait in their tents to hear what happens to them. Vidura sends Vasanti, whose face they know, with food. Answer the question of a lady you once served, and walk with her to see Yudhishthira crown the dead king's son.",
+    "hi": "शिशुपाल मर चुका है, और चेदि की स्त्रियाँ अपने तंबुओं में प्रतीक्षा कर रही हैं कि उनका क्या होगा। विदुर वसंती को, जिसका चेहरा वे जानती हैं, भोजन के साथ भेजते हैं। उस देवी के प्रश्न का उत्तर दो जिसकी तुमने कभी सेवा की थी, और उसके साथ जाकर देखो कि युधिष्ठिर मृत राजा के पुत्र का अभिषेक करते हैं।"
+  },
+  "chapter": 9,
+  "kingdom": "kuru",
+  "tags": [
+    "court",
+    "rajasuya",
+    "chedi",
+    "women",
+    "vidura",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "location": "loc_vidura_lodging_ip",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch09_the_first_honour.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 8,
+      "to": 14
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_lodging_ip",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_lodging_ip"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.watch_brief",
+            "en": "Hear Vidura.",
+            "hi": "विदुर की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "food"
+    },
+    {
+      "id": "food",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_food",
+          "model": "food_baskets",
+          "location": "loc_cook_lines_ip"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "lady",
+          "npc": "npc_x_chedi_lady",
+          "model": "queen",
+          "location": "loc_chedi_ladies_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_food",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.take_food",
+            "en": "Fetch food baskets from the cook fires.",
+            "hi": "रसोई की आग से भोजन की टोकरियाँ लाओ।"
+          },
+          "target": "obj_food",
+          "count": 2,
+          "location": "loc_cook_lines_ip",
+          "radius_m": 8
+        },
+        {
+          "id": "bring_food",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.bring_food",
+            "en": "Take them to the tent of the Chedi ladies.",
+            "hi": "उन्हें चेदि की स्त्रियों के तंबू तक ले जाओ।"
+          },
+          "target": "obj_food",
+          "location": "loc_chedi_ladies_tent",
+          "radius_m": 5
+        },
+        {
+          "id": "meet_lady",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.meet_lady",
+            "en": "Speak to the lady you served before.",
+            "hi": "उस देवी से बात करो जिसकी तुमने पहले सेवा की थी।"
+          },
+          "target": "npc_x_chedi_lady",
+          "location": "loc_chedi_ladies_tent",
+          "radius_m": 3
+        },
+        {
+          "id": "tell_her",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.tell_her",
+            "en": "Answer her.",
+            "hi": "उन्हें उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_lady"
+          }
+        }
+      ],
+      "next": "crowning"
+    },
+    {
+      "id": "crowning",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "lady",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhi",
+          "npc": "npc_yudhishthira",
+          "model": "king_consecrated",
+          "location": "loc_rajasuya_sadas"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk_lady",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.walk_lady",
+            "en": "Walk with the lady to the assembly enclosure.",
+            "hi": "देवी के साथ सभा-मंडप तक चलो।"
+          },
+          "target": "npc_x_chedi_lady",
+          "location": "loc_rajasuya_sadas",
+          "radius_m": 10
+        },
+        {
+          "id": "watch_crown",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch09_the_ladies_of_chedi.o.watch_crown",
+            "en": "The son of Shishupala is crowned.",
+            "hi": "शिशुपाल के पुत्र का अभिषेक।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_crown"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_chedi_lady"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch09_the_ladies_of_chedi.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_brief.1",
+            "en": "The king of Chedi insulted Krishna a hundred times, and at the hundred and first the discus took his head. His women are in their tents, waiting to be told what happens to them.",
+            "hi": "चेदि के राजा ने कृष्ण का सौ बार अपमान किया, और एक सौ एकवीं बार चक्र ने उसका सिर ले लिया। उसकी स्त्रियाँ अपने तंबुओं में हैं, इस प्रतीक्षा में कि उनका क्या होगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_brief.2",
+            "en": "Nothing happens to them. Yudhishthira crowns the dead king's son today. Go to them with food, Vasanti. They know your face.",
+            "hi": "उनका कुछ नहीं होगा। युधिष्ठिर आज मृत राजा के पुत्र का अभिषेक कर रहे हैं। भोजन लेकर उनके पास जाओ, वसंती। वे तुम्हारा चेहरा जानती हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_brief.3",
+            "en": "They knew me as a woman who dressed their hair and listened. Now they will know what I listened for.",
+            "hi": "वे मुझे एक ऐसी स्त्री के रूप में जानती थीं जो केश सँवारती थी और सुनती थी। अब वे जानेंगी कि मैं किसलिए सुनती थी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_lady",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_lady.1",
+            "en": "You. The one with the ivory comb. Tell me how he died. The men will only say 'as Krishna willed'.",
+            "hi": "तुम। हाथीदाँत की कंघी वाली। बताओ वह कैसे मरा। पुरुष तो बस इतना कहेंगे, 'जैसी कृष्ण की इच्छा'।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_lady.choice.truth",
+            "en": "He stood up in the hall and would not stop. Krishna counted, and then it was over. Quickly.",
+            "hi": "वह सभा में खड़ा हुआ और रुका नहीं। कृष्ण गिनते रहे, और फिर सब ख़त्म हो गया। जल्दी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch09.lc_answer",
+              "value": "truth"
+            }
+          ]
+        },
+        {
+          "id": "kind",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_lady.choice.kind",
+            "en": "He died standing, lady, with his head high.",
+            "hi": "वह खड़े-खड़े मरा, देवी, सिर ऊँचा किए।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch09.lc_answer",
+              "value": "kind"
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_lady.choice.silent",
+            "en": "That is for your new king to tell you, lady. I brought food.",
+            "hi": "यह आपके नए राजा बताएँगे, देवी। मैं भोजन लाई हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch09.lc_answer",
+              "value": "silent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_crown",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_crown.1",
+            "en": "Dhrishtaketu, son of Shishupala: Chedi is yours, as it was your father's. Rule it well.",
+            "hi": "शिशुपाल के पुत्र धृष्टकेतु: चेदि तुम्हारा है, जैसे तुम्हारे पिता का था। अच्छे से राज करो।"
+          }
+        },
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_ladies_of_chedi.c_crown.2",
+            "en": "He crowns the son of the man who cursed him. Your Yudhishthira is a strange king, sairandhri.",
+            "hi": "जिसने उसे शाप दिए, उसी के पुत्र का वह अभिषेक कर रहा है। तुम्हारा युधिष्ठिर विचित्र राजा है, सैरंध्री।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "truth",
+      "text": {
+        "key": "m.ch09_the_ladies_of_chedi.medal.truth",
+        "en": "Tell the lady the truth.",
+        "hi": "देवी को सच बताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch09.lc_answer",
+        "equals": "truth"
+      }
+    },
+    {
+      "id": "with_her",
+      "text": {
+        "key": "m.ch09_the_ladies_of_chedi.medal.with_her",
+        "en": "Stay at the lady's side to the end.",
+        "hi": "अंत तक देवी के साथ रहो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "walk_lady"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 220,
+    "skill_xp": {
+      "vak": 30
+    },
+    "standing": {
+      "pandava": 1
+    },
+    "dharma": 1
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch09_the_ladies_of_chedi.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Shishupala insults Krishna in the assembly and is killed by the discus; Yudhishthira then installs Shishupala's son Dhrishtaketu as king of Chedi (Sabha Parva, Shishupala-vadha, Ganguli sections 44-45; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Krishna had promised Shishupala's mother to forgive him a hundred offences (Sabha Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "The Chedi lady is the one of ch09_whispers_in_the_camps; her question and the food are our invention."
+    }
+  ]
+}

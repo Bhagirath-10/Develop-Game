@@ -1,0 +1,544 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_wheels_for_the_levy",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_wheels_for_the_levy.title",
+    "en": "Wheels for the Levy",
+    "hi": "सेना के लिए पहिए"
+  },
+  "summary": {
+    "key": "m.ch03_wheels_for_the_levy.summary",
+    "en": "Drona asks his pupils for his fee: King Drupada, brought to him in bonds. Karna rides out with the Kuru princes at noon, and his left wheel is cracked. Get a sound wheel from the chariot-maker in the sutas' quarter, fit it before the levy leaves, and answer Karna's question about the teacher's fee.",
+    "hi": "द्रोण अपने शिष्यों से दक्षिणा माँगते हैं: राजा द्रुपद, बंधे हुए। कर्ण दोपहर को कुरु राजकुमारों के साथ निकलेगा, और उसका बायाँ पहिया फटा है। सूतों के मोहल्ले के रथकार से पक्का पहिया लाओ, सेना निकलने से पहले चढ़ाओ, और गुरु-दक्षिणा पर कर्ण के प्रश्न का उत्तर दो।"
+  },
+  "chapter": 3,
+  "kingdom": "kuru",
+  "tags": [
+    "chariot",
+    "errand",
+    "drona_fee",
+    "panchala",
+    "levy",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_school_of_arms",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch02.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_school_of_arms",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "king_anga",
+          "location": "loc_school_of_arms"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_school_of_arms"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.watch_brief",
+            "en": "Hear Karna.",
+            "hi": "कर्ण की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "wheel"
+    },
+    {
+      "id": "wheel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "wright",
+          "npc": "npc_x_wheelwright",
+          "model": "artisan",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wheel",
+          "model": "spare_wheel",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pins",
+          "model": "linchpin_bundle",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "start_timer",
+          "timer": "noon",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_quarter",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.to_quarter",
+            "en": "Go to the chariot-maker in the sutas' quarter.",
+            "hi": "सूतों के मोहल्ले में रथकार के पास जाओ।"
+          },
+          "location": "loc_suta_quarter",
+          "radius_m": 8
+        },
+        {
+          "id": "ask_wright",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.ask_wright",
+            "en": "Ask the chariot-maker for a wheel.",
+            "hi": "रथकार से पहिया माँगो।"
+          },
+          "target": "npc_x_wheelwright",
+          "location": "loc_suta_quarter",
+          "radius_m": 3
+        },
+        {
+          "id": "take_wheel",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.take_wheel",
+            "en": "Take the new wheel.",
+            "hi": "नया पहिया उठाओ।"
+          },
+          "target": "obj_wheel",
+          "count": 1,
+          "location": "loc_suta_quarter",
+          "radius_m": 8
+        },
+        {
+          "id": "buy_pins",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.buy_pins",
+            "en": "Buy fresh linchpins in the market lane.",
+            "hi": "बाज़ार की गली से नई धुरी-कीलें ख़रीदो।"
+          },
+          "optional": true,
+          "target": "obj_pins",
+          "count": 1,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wright"
+        }
+      ],
+      "next": "fit"
+    },
+    {
+      "id": "fit",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "bring_wheel",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.bring_wheel",
+            "en": "Bring the wheel to Karna's chariot at the school of arms.",
+            "hi": "पहिया शस्त्रशाला में कर्ण के रथ तक ले जाओ।"
+          },
+          "target": "obj_wheel",
+          "location": "loc_school_of_arms",
+          "radius_m": 5
+        },
+        {
+          "id": "fit_wheel",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.fit_wheel",
+            "en": "Fit the wheel and drive the pins home.",
+            "hi": "पहिया चढ़ाओ और कीलें ठोक दो।"
+          },
+          "location": "loc_school_of_arms",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "fit_wheel"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "noon"
+        }
+      ],
+      "next": "answer"
+    },
+    {
+      "id": "answer",
+      "objectives": [
+        {
+          "id": "answer_karna",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.answer_karna",
+            "en": "Answer Karna.",
+            "hi": "कर्ण को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_karna"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_wheels_for_the_levy.o.watch_end",
+            "en": "Karna's order.",
+            "hi": "कर्ण का आदेश।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_wheelwright"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch03_wheels_for_the_levy.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.1",
+            "en": "Bhanu. The teacher has asked for his fee: King Drupada of Panchala, brought before him in bonds.",
+            "hi": "भानु। गुरु ने अपनी दक्षिणा माँगी है: पांचाल के राजा द्रुपद, बंधे हुए, उनके सामने।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.2",
+            "en": "A teacher's fee used to be a cow.",
+            "hi": "गुरु-दक्षिणा तो पहले एक गाय हुआ करती थी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.3",
+            "en": "Not this teacher's. The princes ride at noon, and my left wheel rings like a cracked pot. Get me a sound one.",
+            "hi": "इन गुरु की नहीं। राजकुमार दोपहर को निकलेंगे, और मेरा बायाँ पहिया फूटे घड़े-सा बजता है। मुझे एक पक्का पहिया लाकर दो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_brief.4",
+            "en": "The chariot-maker in the sutas' quarter owes your father a favour. Spend it.",
+            "hi": "सूतों के मोहल्ले का रथकार तुम्हारे पिता का एहसान मानता है। आज वह एहसान काम में लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wright",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_wright.1",
+            "en": "Dyuman's boy, in a hurry. Everyone is in a hurry today. Half the city wants wheels for Panchala.",
+            "hi": "द्युमान का बेटा, जल्दी में। आज सब जल्दी में हैं। आधा नगर पांचाल के लिए पहिए माँग रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_wright.2",
+            "en": "This one is seasoned shisham, twelve spokes. Take it, and buy fresh pins in the market lane; mine are all sold.",
+            "hi": "यह पका हुआ शीशम है, बारह आरे। ले जाओ, और बाज़ार की गली से नई कीलें ले लेना; मेरी सब बिक गईं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_karna",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_karna.1",
+            "en": "The wheel is true. Tell me, Bhanu: is it right, to drag an old king to his old friend in bonds?",
+            "hi": "पहिया सीधा है। बताओ भानु: क्या यह ठीक है, एक बूढ़े राजा को बाँधकर उसके पुराने मित्र के आगे घसीटना?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "duty",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_karna.choice.duty",
+            "en": "A pupil pays what the teacher asks. That is the whole law of it.",
+            "hi": "शिष्य वही चुकाता है जो गुरु माँगे। पूरा नियम यही है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.wl_answer",
+              "value": "duty"
+            }
+          ]
+        },
+        {
+          "id": "grudge",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_karna.choice.grudge",
+            "en": "It is an old man's grudge, and we are the rope he ties it with.",
+            "hi": "यह एक बूढ़े की पुरानी रंजिश है, और हम वह रस्सी हैं जिससे वह उसे बाँधता है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.wl_answer",
+              "value": "grudge"
+            }
+          ]
+        },
+        {
+          "id": "glory",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_karna.choice.glory",
+            "en": "Right or not, Anga's chariot will be the first through Drupada's gate.",
+            "hi": "ठीक हो या नहीं, अंग का रथ द्रुपद के द्वार से सबसे पहले जाएगा।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.wl_answer",
+              "value": "glory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_wheels_for_the_levy.c_end.1",
+            "en": "Then drive. We go first, with the prince. The sons of Pandu wait behind, as if they knew something we do not.",
+            "hi": "तो चलाओ। हम राजकुमार के साथ सबसे आगे चलेंगे। पांडु के पुत्र पीछे रुके हैं, जैसे उन्हें कुछ पता हो जो हमें नहीं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_noon",
+      "text": {
+        "key": "m.ch03_wheels_for_the_levy.medal.before_noon",
+        "en": "Fit the wheel well before noon.",
+        "hi": "दोपहर से काफ़ी पहले पहिया चढ़ा दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "noon"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fresh_pins",
+      "text": {
+        "key": "m.ch03_wheels_for_the_levy.medal.fresh_pins",
+        "en": "Buy fresh linchpins for the new wheel.",
+        "hi": "नए पहिये के लिए नई कीलें ख़रीदो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "buy_pins"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 150,
+    "skill_xp": {
+      "ratha": 30,
+      "vak": 10
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_wheels_for_the_levy.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Drona asks for Drupada as his fee; the Kauravas and Karna attack first and are driven back, then Arjuna takes Drupada. Adi Parva, Drona's fee (Ganguli sections 137-138; from memory, to be checked)."
+    },
+    {
+      "kind": "guess",
+      "note": "Chariot-makers (rathakara) and sutas lived close to each other; a driver would know the wheelwrights."
+    },
+    {
+      "kind": "design",
+      "note": "The cracked wheel, the wheelwright and Karna's question are our invention."
+    }
+  ]
+}

@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch15.done",
+        "flag": "ch16_water_for_the_womens_tents.done",
         "equals": true
       },
       {
@@ -70,6 +70,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "orders",
   "stages": [
     {

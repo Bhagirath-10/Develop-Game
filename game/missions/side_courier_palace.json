@@ -46,6 +46,7 @@
     }
   ],
 
+  "replay": { "allowed": true},
   "start_stage": "learn_message",
 
   "stages": [

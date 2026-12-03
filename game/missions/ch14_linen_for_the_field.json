@@ -1,0 +1,526 @@
+{
+  "schema_version": "1.0",
+  "id": "ch14_linen_for_the_field",
+  "kind": "story",
+  "title": {
+    "key": "m.ch14_linen_for_the_field.title",
+    "en": "Linen for the Field",
+    "hi": "मैदान के लिए कपड़ा"
+  },
+  "summary": {
+    "key": "m.ch14_linen_for_the_field.summary",
+    "en": "The second day of the war. The supply carts leave for Kurukshetra at dusk and the palace has no linen left for bandages. Buy cloth from a weaver whose son fights on the other side, tear it into strips with the maids, and see it onto the carts before the road gets dark.",
+    "hi": "युद्ध का दूसरा दिन। रसद की गाड़ियाँ साँझ को कुरुक्षेत्र जाएँगी और महल में पट्टियों के लिए कपड़ा नहीं बचा। उस बुनकर स्त्री से कपड़ा ख़रीदो जिसका बेटा दूसरी ओर लड़ रहा है, सेविकाओं के साथ उसे पट्टियों में फाड़ो, और सड़क पर अँधेरा होने से पहले उसे गाड़ियों पर चढ़वाओ।"
+  },
+  "chapter": 14,
+  "kingdom": "kuru",
+  "tags": [
+    "war",
+    "home_front",
+    "palace",
+    "bandages",
+    "hastinapura",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_o_sharada",
+    "location": "loc_maids_hall",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14_the_first_morning_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch14_the_first_morning_k.done",
+            "equals": true
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 13
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_maids_hall",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "head_maid",
+          "location": "loc_maids_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.watch_brief",
+            "en": "Hear Sharada.",
+            "hi": "शारदा की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "weavers"
+    },
+    {
+      "id": "weavers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "weaver",
+          "npc": "npc_x_weaver_woman",
+          "model": "village_woman",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cloth",
+          "model": "cloth_bolts",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_lane",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.to_lane",
+            "en": "Go to the weavers in the market lane.",
+            "hi": "बाज़ार की गली के बुनकरों के पास जाओ।"
+          },
+          "location": "loc_market_lane",
+          "radius_m": 8
+        },
+        {
+          "id": "meet_weaver",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.meet_weaver",
+            "en": "Speak to the weaver woman.",
+            "hi": "बुनकर स्त्री से बात करो।"
+          },
+          "target": "npc_x_weaver_woman",
+          "location": "loc_market_lane",
+          "radius_m": 3
+        },
+        {
+          "id": "buy_cloth",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.buy_cloth",
+            "en": "Buy her cloth.",
+            "hi": "उसका कपड़ा ख़रीदो।"
+          },
+          "params": {
+            "conversation": "c_weaver"
+          }
+        },
+        {
+          "id": "take_cloth",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.take_cloth",
+            "en": "Take the bolts of linen.",
+            "hi": "कपड़े के थान उठाओ।"
+          },
+          "target": "obj_cloth",
+          "count": 3,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        }
+      ],
+      "next": "tear"
+    },
+    {
+      "id": "tear",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "maids",
+          "npc": "npc_s_queen_attendants",
+          "model": "maid_group",
+          "location": "loc_maids_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cart_master",
+          "npc": "npc_x_cart_master",
+          "model": "porter",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "start_timer",
+          "timer": "dusk",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_maids",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.to_maids",
+            "en": "Bring the linen to the maids' hall.",
+            "hi": "कपड़ा सेविकाओं के कक्ष तक लाओ।"
+          },
+          "target": "obj_cloth",
+          "location": "loc_maids_hall",
+          "radius_m": 5
+        },
+        {
+          "id": "tear_strips",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.tear_strips",
+            "en": "Tear the linen into bandages with the maids.",
+            "hi": "सेविकाओं के साथ कपड़े को पट्टियों में फाड़ो।"
+          },
+          "location": "loc_maids_hall",
+          "radius_m": 5,
+          "params": {
+            "seconds": 25,
+            "activity": "tear_cloth"
+          }
+        },
+        {
+          "id": "to_store",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.to_store",
+            "en": "Fetch the oil and the lamps from the store.",
+            "hi": "भंडार से तेल और दीपक लाओ।"
+          },
+          "optional": true,
+          "location": "loc_palace_store_room",
+          "radius_m": 6
+        },
+        {
+          "id": "to_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.to_gate",
+            "en": "See the bandages onto the carts at the palace gate.",
+            "hi": "महल के द्वार पर पट्टियों को गाड़ियों पर चढ़वाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "watch_carts",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.watch_carts",
+            "en": "The carts leave for the field.",
+            "hi": "गाड़ियाँ मैदान के लिए निकलती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_carts"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sharada"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_weaver_woman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_cart_master"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch14_linen_for_the_field.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_brief.1",
+            "en": "The carts go to Kurukshetra at dusk. Rice, oil, and bandages. There is no linen left in the palace, so we buy it.",
+            "hi": "गाड़ियाँ साँझ को कुरुक्षेत्र जाएँगी। चावल, तेल, और पट्टियाँ। महल में कपड़ा नहीं बचा, तो हम ख़रीदेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_brief.2",
+            "en": "Go to the weavers in the market lane. The maids will tear it into strips. Then see it onto the carts.",
+            "hi": "बाज़ार की गली के बुनकरों के पास जाओ। सेविकाएँ उसे पट्टियों में फाड़ेंगी। फिर देखना कि वह गाड़ियों पर चढ़े।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_brief.3",
+            "en": "One day of war, and the city is already out of cloth.",
+            "hi": "युद्ध का एक दिन, और नगर में कपड़ा ख़त्म।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_weaver",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_weaver_woman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_weaver.1",
+            "en": "Cloth to bind Kaurava wounds? My son went with the Matsya levy. He is on the other side of that field.",
+            "hi": "कौरवों के घाव बाँधने के लिए कपड़ा? मेरा बेटा मत्स्य की सेना के साथ गया है। वह उस मैदान के दूसरी ओर है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "no_side",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_weaver.choice.no_side",
+            "en": "A wound bleeds the same on both sides. Maybe some woman over there is tearing linen for your son.",
+            "hi": "घाव दोनों ओर एक जैसा बहता है। शायद उधर कोई स्त्री तुम्हारे बेटे के लिए कपड़ा फाड़ रही हो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.lf_weaver",
+              "value": "no_side"
+            }
+          ]
+        },
+        {
+          "id": "double",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_weaver.choice.double",
+            "en": "Then sell it at twice the price, and buy your son a prayer.",
+            "hi": "तो दुगुने दाम पर बेचो, और अपने बेटे के लिए एक प्रार्थना ख़रीदो।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.lf_weaver",
+              "value": "double"
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_weaver.choice.order",
+            "en": "It is the queen's order. The cloth, now.",
+            "hi": "यह रानी का आदेश है। कपड़ा, अभी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.lf_weaver",
+              "value": "order"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_carts",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_cart_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_carts.1",
+            "en": "Bandages, oil, rice. And the queen's lamps for the grandsire's tent. Go, go, before the road gets dark.",
+            "hi": "पट्टियाँ, तेल, चावल। और पितामह के तंबू के लिए रानी के दीपक। चलो, चलो, सड़क पर अँधेरा होने से पहले।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_dusk",
+      "text": {
+        "key": "m.ch14_linen_for_the_field.medal.before_dusk",
+        "en": "Have the bandages on the carts before dusk.",
+        "hi": "साँझ से पहले पट्टियाँ गाड़ियों पर चढ़ा दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "dusk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "store",
+      "text": {
+        "key": "m.ch14_linen_for_the_field.medal.store",
+        "en": "Bring the oil and lamps from the store as well.",
+        "hi": "भंडार से तेल और दीपक भी लाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "to_store"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 320,
+    "skill_xp": {
+      "vak": 25,
+      "bala": 10
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_linen_for_the_field.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "guess",
+      "note": "Both armies were supplied from their cities and allies: the Udyoga Parva describes the Kaurava camp with stores of oil, bandages, weapons and physicians (Ganguli sections 151, 195; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Matsya fights on the Pandava side; families of the Kuru country had men on both sides."
+    },
+    {
+      "kind": "design",
+      "note": "The weaver woman and the carts are our invention."
+    }
+  ]
+}

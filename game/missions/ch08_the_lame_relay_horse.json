@@ -1,0 +1,563 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_lame_relay_horse",
+  "kind": "story",
+  "title": {
+    "key": "m.ch08_the_lame_relay_horse.title",
+    "en": "The Lame Relay Horse",
+    "hi": "डाक का लंगड़ा घोड़ा"
+  },
+  "summary": {
+    "key": "m.ch08_the_lame_relay_horse.summary",
+    "en": "One of the relay horses Bhanu rode in the race from Magadha came back lame, and the relay master of the Doab wants it mended or paid for. Get a salve from the physician, ride out to the station, treat the horse yourself, and settle who pays for a year of a horse.",
+    "hi": "मगध से होड़ में भानु ने जिन डाक-घोड़ों की सवारी की, उनमें से एक लंगड़ा लौटा, और दोआब की डाक-चौकी का मुखिया चाहता है कि उसका इलाज हो या दाम मिले। वैद्य से लेप लो, चौकी तक जाओ, ख़ुद घोड़े का इलाज करो, और तय करो कि एक घोड़े के एक साल का दाम कौन देगा।"
+  },
+  "chapter": 8,
+  "kingdom": "kuru",
+  "tags": [
+    "horses",
+    "relay",
+    "doab",
+    "errand",
+    "duryodhana",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_duryodhana",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch08_word_from_anga.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.watch_brief",
+            "en": "Hear Duryodhana.",
+            "hi": "दुर्योधन की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "salve"
+    },
+    {
+      "id": "salve",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhishak",
+          "npc": "npc_o_w_physician",
+          "model": "physician",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_salve",
+          "model": "salve_pot",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_physician",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.to_physician",
+            "en": "Go to the horse physician in the market lane.",
+            "hi": "बाज़ार की गली में घोड़ों के वैद्य के पास जाओ।"
+          },
+          "location": "loc_market_lane",
+          "radius_m": 8
+        },
+        {
+          "id": "ask_physician",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.ask_physician",
+            "en": "Ask Bhishak for a salve for a strained leg.",
+            "hi": "भिषक से खिंची टाँग का लेप माँगो।"
+          },
+          "target": "npc_o_w_physician",
+          "location": "loc_market_lane",
+          "radius_m": 3
+        },
+        {
+          "id": "take_salve",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.take_salve",
+            "en": "Take the salve and bandages.",
+            "hi": "लेप और पट्टियाँ लो।"
+          },
+          "target": "obj_salve",
+          "count": 1,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        }
+      ],
+      "next": "relay"
+    },
+    {
+      "id": "relay",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "master",
+          "npc": "npc_x_relay_master",
+          "model": "courier",
+          "location": "loc_doab_relay"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "lame_horse",
+          "npc": "npc_s_ashvapala",
+          "model": "horse_riding_bay",
+          "location": "loc_doab_relay"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_relay",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.to_relay",
+            "en": "Ride to the courier relay station of the Doab.",
+            "hi": "दोआब की डाक-चौकी जाओ।"
+          },
+          "location": "loc_doab_relay",
+          "radius_m": 15,
+          "params": {
+            "fast_travel_after_km": 4
+          }
+        },
+        {
+          "id": "see_master",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.see_master",
+            "en": "Find the relay master.",
+            "hi": "डाक-चौकी के मुखिया को ढूँढो।"
+          },
+          "target": "npc_x_relay_master",
+          "location": "loc_doab_relay",
+          "radius_m": 3
+        },
+        {
+          "id": "treat_leg",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.treat_leg",
+            "en": "Rub the salve into the lame leg and bind it.",
+            "hi": "लंगड़ी टाँग पर लेप मलो और पट्टी बाँधो।"
+          },
+          "location": "loc_doab_relay",
+          "radius_m": 5,
+          "params": {
+            "seconds": 25,
+            "activity": "salve_horse"
+          }
+        },
+        {
+          "id": "walk_horse",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.walk_horse",
+            "en": "Walk the horse slowly to the station well and back.",
+            "hi": "घोड़े को धीरे-धीरे चौकी के कुएँ तक टहलाकर लाओ।"
+          },
+          "optional": true,
+          "location": "loc_doab_station_well",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "walk_horse"
+          }
+        }
+      ],
+      "next": "settle"
+    },
+    {
+      "id": "settle",
+      "objectives": [
+        {
+          "id": "who_pays",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.who_pays",
+            "en": "Settle who pays for the horse.",
+            "hi": "तय करो कि घोड़े का दाम कौन देगा।"
+          },
+          "params": {
+            "conversation": "c_master"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.watch_end",
+            "en": "The relay master's word.",
+            "hi": "डाक-मुखिया की बात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_physician"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_relay_master"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch08_the_lame_relay_horse.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_brief.1",
+            "en": "The relay master of the Doab has written to me. Me! About a horse.",
+            "hi": "दोआब की डाक-चौकी के मुखिया ने मुझे लिखा है। मुझे! एक घोड़े के बारे में।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_brief.2",
+            "en": "You changed horses at his station when you raced my uncle's man home, and one came back lame. He wants it mended or paid for.",
+            "hi": "जब तुम मेरे मामा के आदमी से होड़ लगाकर लौटे, तुमने उसकी चौकी पर घोड़े बदले, और एक लंगड़ा होकर लौटा। वह चाहता है कि उसका इलाज हो या दाम मिले।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_brief.3",
+            "en": "It was a good horse, prince. It gave everything it had.",
+            "hi": "अच्छा घोड़ा था, राजकुमार। उसने अपना सब कुछ दे दिया।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_brief.4",
+            "en": "Then you broke it, and you mend it. I have kings to count.",
+            "hi": "तो तुमने तोड़ा, तुम ही ठीक करो। मुझे राजाओं को गिनना है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_road.1",
+            "en": "Salve of sesame oil and turmeric, a cloth bandage, and patience. The physician said patience twice.",
+            "hi": "तिल के तेल और हल्दी का लेप, कपड़े की पट्टी, और धैर्य। वैद्य ने धैर्य दो बार कहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_master",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_master.1",
+            "en": "It will walk again. It will not run the relay again this year. Who pays for a year of a horse?",
+            "hi": "यह फिर चलेगा। इस साल फिर डाक नहीं दौड़ेगा। एक घोड़े के एक साल का दाम कौन देगा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "own_purse",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_master.choice.own_purse",
+            "en": "I rode it. I pay. Here, from my own purse.",
+            "hi": "मैंने उस पर सवारी की। मैं दूँगा। यह लो, अपनी थैली से।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -3
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch08.lr_pay",
+              "value": "own_purse"
+            }
+          ]
+        },
+        {
+          "id": "prince",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_master.choice.prince",
+            "en": "The prince pays. Write it to the treasury, and write it large.",
+            "hi": "राजकुमार देंगे। ख़ज़ाने को लिखो, और बड़े अक्षरों में लिखो।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch08.lr_pay",
+              "value": "prince"
+            }
+          ]
+        },
+        {
+          "id": "kanaka",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_master.choice.kanaka",
+            "en": "Shakuni's man pushed me off the road at your station. Write to his master.",
+            "hi": "शकुनि के आदमी ने तुम्हारी चौकी पर मुझे सड़क से धकेला था। उसके स्वामी को लिखो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch08.lr_pay",
+              "value": "kanaka"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_master",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_end.1",
+            "en": "Hm. You stayed with the horse till it stood. Most riders never look back at a relay horse.",
+            "hi": "हम्म। तुम घोड़े के पास तब तक रुके जब तक वह खड़ा नहीं हो गया। ज़्यादातर सवार डाक के घोड़े को मुड़कर भी नहीं देखते।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "walked",
+      "text": {
+        "key": "m.ch08_the_lame_relay_horse.medal.walked",
+        "en": "Walk the horse to the well and back.",
+        "hi": "घोड़े को कुएँ तक टहलाकर लाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "walk_horse"
+      }
+    },
+    {
+      "id": "own_purse",
+      "text": {
+        "key": "m.ch08_the_lame_relay_horse.medal.own_purse",
+        "en": "Pay for the horse from your own purse.",
+        "hi": "घोड़े का दाम अपनी थैली से दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch08.lr_pay",
+        "equals": "own_purse"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 160,
+    "skill_xp": {
+      "ashva": 30,
+      "vak": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "paid",
+      "when": {
+        "type": "flag",
+        "flag": "ch08.lr_pay",
+        "equals": "own_purse"
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch08_the_lame_relay_horse.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.relay_master.trusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch08_the_lame_relay_horse.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Royal relay messengers changed horses at stations; 80 km a day and more with relays (docs/research/story.txt, section 3)."
+    },
+    {
+      "kind": "design",
+      "note": "Follows ch08_word_from_anga. The lame horse, the relay master and who pays are our invention."
+    }
+  ]
+}

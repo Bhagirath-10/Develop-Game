@@ -35,7 +35,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch02.done",
+        "flag": "ch03_wheels_for_the_levy.done",
         "equals": true
       }
     ],
@@ -73,6 +73,7 @@
     "skip_after_fails": 3,
     "on_death": "fail_mission"
   },
+  "replay": { "allowed": true},
   "start_stage": "the_fee",
   "stages": [
     {

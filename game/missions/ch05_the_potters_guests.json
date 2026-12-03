@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch05_the_kings_camp.done",
+        "flag": "ch05_a_stall_in_the_market.done",
         "equals": true
       }
     ],
@@ -72,6 +72,7 @@
     "skip_after_fails": 3,
     "on_death": "fail_mission"
   },
+  "replay": { "allowed": true},
   "start_stage": "orders",
   "stages": [
     {

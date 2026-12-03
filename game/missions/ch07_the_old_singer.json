@@ -1,0 +1,517 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_the_old_singer",
+  "kind": "story",
+  "title": {
+    "key": "m.ch07_the_old_singer.title",
+    "en": "The Old Singer",
+    "hi": "बूढ़ा गायक"
+  },
+  "summary": {
+    "key": "m.ch07_the_old_singer.summary",
+    "en": "Bhanu's father says a suta who cannot sing the line of his masters is half a suta. Fetch old Ruru's lute from the mender in the market lane, learn the verses of the Kurus from Shantanu to the sons of Pandu, and choose where your own song ends.",
+    "hi": "भानु के पिता कहते हैं कि जो सूत अपने स्वामियों का वंश नहीं गा सकता, वह आधा सूत है। बाज़ार की गली के मरम्मत वाले से बूढ़े रुरु की वीणा लाओ, शांतनु से पांडु के पुत्रों तक कुरुओं के श्लोक सीखो, और चुनो कि तुम्हारा अपना गीत कहाँ समाप्त हो।"
+  },
+  "chapter": 7,
+  "kingdom": "kuru",
+  "tags": [
+    "bard",
+    "song",
+    "errand",
+    "suta_quarter",
+    "genealogy",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_dyuman",
+    "location": "loc_royal_stables",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 16
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_royal_stables",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dyuman",
+          "npc": "npc_o_dyuman",
+          "model": "suta_old",
+          "location": "loc_royal_stables"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.watch_brief",
+            "en": "Hear your father.",
+            "hi": "अपने पिता की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "lute"
+    },
+    {
+      "id": "lute",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "mender",
+          "npc": "npc_x_lute_mender",
+          "model": "artisan",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_lute",
+          "model": "lute",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ruru",
+          "npc": "npc_o_w_singing_suta",
+          "model": "suta_old",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_mender",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.to_mender",
+            "en": "Go to the lute mender in the market lane.",
+            "hi": "बाज़ार की गली में वीणा की मरम्मत करने वाले के पास जाओ।"
+          },
+          "location": "loc_market_lane",
+          "radius_m": 8
+        },
+        {
+          "id": "pay_mender",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.pay_mender",
+            "en": "Fetch Ruru's lute.",
+            "hi": "रुरु की वीणा लो।"
+          },
+          "target": "npc_x_lute_mender",
+          "location": "loc_market_lane",
+          "radius_m": 3
+        },
+        {
+          "id": "take_lute",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.take_lute",
+            "en": "Take the lute.",
+            "hi": "वीणा उठाओ।"
+          },
+          "target": "obj_lute",
+          "count": 1,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        },
+        {
+          "id": "bring_lute",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.bring_lute",
+            "en": "Bring it to old Ruru in the sutas' quarter.",
+            "hi": "उसे सूतों के मोहल्ले में बूढ़े रुरु के पास ले जाओ।"
+          },
+          "target": "obj_lute",
+          "location": "loc_suta_quarter",
+          "radius_m": 5
+        }
+      ],
+      "next": "learn"
+    },
+    {
+      "id": "learn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ruru"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "learn_verses",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.learn_verses",
+            "en": "Learn the verses of the Kuru line.",
+            "hi": "कुरु वंश के श्लोक सीखो।"
+          },
+          "location": "loc_suta_quarter",
+          "radius_m": 5,
+          "params": {
+            "seconds": 30,
+            "activity": "learn_verses"
+          }
+        },
+        {
+          "id": "sing_back",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.sing_back",
+            "en": "Sing the verses back without a slip.",
+            "hi": "बिना चूके श्लोक वापस गाओ।"
+          },
+          "optional": true,
+          "location": "loc_suta_quarter",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "sing"
+          }
+        },
+        {
+          "id": "end_verse",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.end_verse",
+            "en": "Choose where your song ends.",
+            "hi": "चुनो कि तुम्हारा गीत कहाँ समाप्त हो।"
+          },
+          "params": {
+            "conversation": "c_end_verse"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch07_the_old_singer.o.watch_end",
+            "en": "Ruru's verdict.",
+            "hi": "रुरु का निर्णय।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dyuman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_singing_suta"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_lute_mender"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch07_the_old_singer.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_brief.1",
+            "en": "You drive like the wind and you sing like a crow. A suta who cannot sing the line of his masters is half a suta.",
+            "hi": "तुम हवा जैसे रथ चलाते हो और कौए जैसे गाते हो। जो सूत अपने स्वामियों का वंश नहीं गा सकता, वह आधा सूत है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_brief.2",
+            "en": "Father, the princes do not ask me to sing. They ask me to arrive first.",
+            "hi": "पिताजी, राजकुमार मुझसे गाने को नहीं कहते। वे कहते हैं पहले पहुँचो।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_brief.3",
+            "en": "Old Ruru knows the whole line of the Kurus, from Puru to the sons of Pandu. His lute is at the mender's. Take it to him, and do not come back until you know the verses.",
+            "hi": "बूढ़ा रुरु कुरुओं का पूरा वंश जानता है, पुरु से लेकर पांडु के पुत्रों तक। उसकी वीणा मरम्मत वाले के पास है। उसे ले जाओ, और जब तक श्लोक याद न हों, लौटना मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ruru",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_ruru.1",
+            "en": "Dyuman's boy, with my lute! Sit. We begin with Shantanu, who met a woman by the Ganga and asked no questions.",
+            "hi": "द्युमान का बेटा, मेरी वीणा लेकर! बैठो। हम शांतनु से शुरू करेंगे, जो गंगा किनारे एक स्त्री से मिले और कोई प्रश्न नहीं पूछा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_ruru.2",
+            "en": "Then Devavrata, who gave up a throne and a wife so his father could marry, and the gods called him Bhishma for it.",
+            "hi": "फिर देवव्रत, जिन्होंने पिता के विवाह के लिए राज्य और पत्नी दोनों त्याग दिए, और देवताओं ने इसी कारण उन्हें भीष्म कहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_verse",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_end_verse.1",
+            "en": "Now you. A singer chooses how to end. End it where you like, and I will hear what kind of suta you are.",
+            "hi": "अब तुम। गायक तय करता है कि अंत कहाँ हो। जहाँ चाहो अंत करो, और मैं सुनूँगा कि तुम कैसे सूत हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "bhishma",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_end_verse.choice.bhishma",
+            "en": "With Bhishma's vow. Nothing in the line is greater.",
+            "hi": "भीष्म की प्रतिज्ञा पर। वंश में उससे बड़ा कुछ नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch07.os_verse",
+              "value": "bhishma"
+            }
+          ]
+        },
+        {
+          "id": "arena",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_end_verse.choice.arena",
+            "en": "With the day of the arena, when a suta's son stood up against Arjuna.",
+            "hi": "अखाड़े के उस दिन पर, जब एक सूतपुत्र अर्जुन के सामने खड़ा हुआ।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch07.os_verse",
+              "value": "arena"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_end_verse.choice.open",
+            "en": "I leave it open. The line is not finished yet.",
+            "hi": "मैं इसे खुला छोड़ता हूँ। वंश अभी पूरा नहीं हुआ।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch07.os_verse",
+              "value": "open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch07_the_old_singer.c_end.1",
+            "en": "Good. A suta remembers for kings who forget. Go and tell your father you are a whole suta now. Nearly.",
+            "hi": "अच्छा। सूत उन राजाओं के लिए याद रखता है जो भूल जाते हैं। जाओ, अपने पिता से कहो कि अब तुम पूरे सूत हो। लगभग।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_slip",
+      "text": {
+        "key": "m.ch07_the_old_singer.medal.no_slip",
+        "en": "Sing the verses back without a slip.",
+        "hi": "बिना चूके श्लोक वापस गाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "sing_back"
+      }
+    },
+    {
+      "id": "open_end",
+      "text": {
+        "key": "m.ch07_the_old_singer.medal.open_end",
+        "en": "Leave the song open.",
+        "hi": "गीत को खुला छोड़ो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch07.os_verse",
+        "equals": "open"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 160,
+    "skill_xp": {
+      "vak": 40
+    },
+    "items": [
+      "item_lute"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch07_the_old_singer.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "bhanu.knows_the_line",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sutas were the bards and keepers of royal lines; the Mahabharata itself is told by the suta Ugrashravas (Adi Parva 1)."
+    },
+    {
+      "kind": "fact",
+      "note": "Shantanu meets Ganga by the river; Devavrata gives up the throne and marriage for his father and is called Bhishma (Adi Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "Old Ruru, the lute and the lesson are our invention."
+    }
+  ]
+}
