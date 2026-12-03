@@ -5,7 +5,8 @@
      on the prop_bow bone, in the left hand during bow_draw / bow_hold and on the back in the other clips;
    - cloth (dhoti / skirt, sashes): the longest edge stretch over every frame of walk, run, sprint, sit_cross and the bow
      clips stays under a limit (skinned here in numpy exactly as a game engine does: 4 weights per vertex);
-   - looping clips close without a jump and the planted feet do not slide in walk and run.
+   - looping clips close without a jump and the planted feet do not slide in walk and run;
+   - seated (sit_cross) nothing goes through the ground: not the bow on the back, not the long lower garment.
 Needs numpy; skips when numpy is missing or no .glb is built.  CHAR_GLB=<file>[,<file>] picks files.
    python3 tests/test_char_export.py            (python3 tests/test_char_export.py --stretch <glb>: print the stretch table)"""
 import json, os, struct, sys
@@ -18,10 +19,11 @@ except ImportError:
 BONES_MIN, BONES_MAX = 55, 80
 SOCKETS = ('socket_hand_L', 'socket_hand_R', 'socket_back')
 STRETCH_CLIPS = ('walk', 'run', 'sprint', 'sit_cross', 'bow_draw')
-# (longest edge, 99 % of the edges) stretch limits per clip, as a fraction of the standing length.  A tube skirt cannot
+# (longest edge, 99 % of the edges) stretch limits per clip, as a fraction of the standing length.  A close dhoti cannot
 # follow a sprinting stride without stretching (or the legs coming through), so the running limits are wide; the skin
 # weights of the first animated .glb files (one per leg, the cloth between the legs torn apart) stretched 25-70 x in walk,
-# run, sprint and sit_cross and 4-5 x for 99 % of the edges, the skirt bones bring that to a fifth or less.
+# run, sprint and sit_cross and 4-5 x for 99 % of the edges, the skirt bones bring that to a fifth or less.  Women's long
+# skirts are cut flared (lib_outfit 'ghagra'), with room for the legs, and stretch far less (walk under +100 %).
 STRETCH_LIM = {'walk': (4.0, 1.0), 'run': (7.0, 2.0), 'sprint': (8.5, 2.5), 'sit_cross': (6.0, 2.5), 'bow_draw': (1.0, 0.3)}
 LOWER = ('dhoti', 'skirt', 'waist_sash')                # long lower garments
 SLIDE_MAX, SLIDE_MEAN = 0.12, 0.03
@@ -214,6 +216,15 @@ def check_glb(path):
         dw = max(float(np.linalg.norm(W[ib][:3, 3] - W[ibk][:3, 3])) for W in map(g.world, pw))
         check(dh < 0.12, '%s.glb: bow in the left hand in bow_hold (grip %.3f m from socket_hand_L)' % (cid, dh))
         check(dw < 0.35, '%s.glb: bow on the back in walk (grip %.3f m from socket_back)' % (cid, dw))
+    # seated: the bow on the back and the long lower garment stay above the ground
+    if 'sit_cross' in g.anims and body:
+        ground = g.skinned(g.skin_data(body[0]), g.world(g.frames('idle', step=1000)[1][0]))[:, 1].min()
+        _, ps = g.frames('sit_cross', step=40)
+        for pre, tol, what in ((('bow',), 0.01, 'bow on the back'), (('dhoti', 'skirt'), 0.06, 'long lower garment')):
+            nds = [nd for nd in g.mesh_nodes(pre) if g.nodes[nd].get('name', '').split('.')[0] in ('bow', 'dhoti', 'skirt')]
+            if not nds: continue
+            lo = min(float(g.skinned(g.skin_data(nd), g.world(pz))[:, 1].min()) for nd in nds for pz in ps) - ground
+            check(lo > -tol, '%s.glb sit_cross: %s above the ground (lowest point %+.3f m)' % (cid, what, lo))
     # cloth stretch
     st = edge_stretch(g)
     if not st: print('skip  %s: no long lower garment' % cid)

@@ -350,6 +350,7 @@ def _glb_set_extras(path, extras):
 
 # ---------------------------------------------------------------- game skeleton, skin weights and props for the .glb
 LOWER_CLOTH = ('dhoti', 'skirt')        # long lower garments: skinned to the skirt bones (anim.skirt_weights)
+WAIST_BANDS = ('waist_sash', 'belt', 'kamarband')     # bands round the waist: on the spine bones only
 
 def _rig_D(rig):
     """{bone: rest -> posed 4x4 in armature space} of the rig as it stands (the pose the clothes were made in)."""
@@ -419,6 +420,28 @@ def _prop_frames(rig, Drig):
         out['arrow'] = dict(nock=out['bow']['grip'] - out['bow']['fwd'] * brace, dir=out['bow']['fwd'], up=out['bow']['up'], length=0.78)
     return out
 
+def _skirt_profile(rig, Drig, sk):
+    """Radius of the long lower garment round the pelvis axis, by height, in front, behind and at the sides (the
+    pelvis frame of the rest skeleton), for the skirt bones' leg clearance (anim.skirt_helpers).  The lower quartile
+    of each band, so folds and pleats do not count as room.  None without such a garment."""
+    import bpy, numpy as np, anim
+    obs = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o.name.split('.')[0].startswith(LOWER_CLOTH)]
+    if not obs: return None
+    Di = np.linalg.inv(Drig['DEF-spine'])
+    X = np.concatenate([(np.c_[P, np.ones(len(P))] @ Di.T)[:, :3] for P in (_posed_rig(o, rig, Drig) for o in obs)])
+    c = sk.pelvis_c; az = np.degrees(np.arctan2(X[:, 0] - c[0], -(X[:, 1] - c[1]))); r = np.hypot(X[:, 0] - c[0], X[:, 1] - c[1])
+    hem = float(np.percentile(X[:, 2], 2)); ztop = float(c[2] + 0.04)
+    z = np.linspace(hem, ztop, 24); out = {}
+    for k, a in anim.PANEL_AZ.items():
+        m0 = np.abs((az - a + 180) % 360 - 180) < 30
+        rr = np.array([np.percentile(r[m0 & (np.abs(X[:, 2] - zz) < 0.03)], 25) if (m0 & (np.abs(X[:, 2] - zz) < 0.03)).sum() > 8 else np.nan for zz in z])
+        ok = ~np.isnan(rr)
+        rr = np.interp(z, z[ok], rr[ok]) if ok.any() else np.full(len(z), 0.15)
+        out[k] = np.convolve(np.r_[rr[0], rr, rr[-1]], [0.25, 0.5, 0.25], 'valid')
+    print('skirt profile: hem %.2f m, radius at the hem %s, at the hips %s' % (hem, ', '.join('%s %.2f' % (k, v[0]) for k, v in out.items()),
+                                                                          ', '.join('%s %.2f' % (k, v[-1]) for k, v in out.items())))
+    return dict(z=z, r=out, hem=hem)
+
 def _arrow_mesh(skel, sk):
     """A nocked arrow (shaft, iron head, three feathers) in rest space on the prop_arrow bone (temporary, for the .glb)."""
     import bpy, bmesh, numpy as np, mathutils
@@ -478,6 +501,15 @@ def _game_weights(objs, rig, skel, sk, game, Drig, Dgame):
                     acc = np.zeros_like(G); np.add.at(acc, E[:, 0], G[E[:, 1]]); np.add.at(acc, E[:, 1], G[E[:, 0]])
                     G = np.where(deg > 0, 0.5 * G + 0.5 * acc / np.maximum(deg, 1), G)
             custom = True
+        elif base in WAIST_BANDS and G.sum() > 0:
+            # a band round the waist rides on the spine only: the thighs' share of its lower edge would drag it down
+            # into the lap when the legs come up (sitting, running)
+            legs = [gi[b] for b in gb if b.startswith(('DEF-thigh', 'DEF-shin'))]
+            if G[:, legs].any():
+                keep = G.sum(1) > 0; G[:, legs] = 0.0
+                lost = keep & (G.sum(1) < 1e-6)
+                if lost.any() and 'DEF-spine' in gi: G[lost, gi['DEF-spine']] = 1.0
+                custom = True
         elif base == 'bow' and 'prop_bow' in gi:
             G[:] = 0; G[:, gi['prop_bow']] = 1.0; custom = True
         elif base == 'bow_string' and 'prop_bow' in gi:
@@ -529,7 +561,10 @@ def _animation_skeleton(body, rig):
         female = body.name == 'mb_female'
         k = float(rig.matrix_world.to_scale()[0])
         sk, _ = anim.skeleton_from_rig(rig, body)
-        game = anim.add_game_bones(sk, _prop_frames(rig, _rig_D(rig)))
+        Drig = _rig_D(rig); props = _prop_frames(rig, Drig)
+        prof = _skirt_profile(rig, Drig, sk)
+        if prof: props['skirt'] = prof
+        game = anim.add_game_bones(sk, props)
         skel = anim.build_skeleton(rig, name=rig.name.replace('_rig', '') + '_skeleton', sk=sk, game=game)
         names = [c for c in (E('ANIM_CLIPS') or ','.join(anim.CLIP_ORDER)).split(',') if c in anim.CLIP_ORDER]
         meta = anim.make_clips(skel, sk, female, scale=k, names=names, game=game)
