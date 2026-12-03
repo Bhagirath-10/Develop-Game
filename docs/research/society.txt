@@ -1,0 +1,77 @@
+MAHABHARATA / LATER VEDIC FACT SHEET
+Method note: sacred-texts.com and other sites could not be opened (session network block), so everything rests on search excerpts of the pages in section 7. Items marked (unverified) come from memory of Ganguli and need a check against the text.
+
+1. HOW A KINGDOM WAS RUN
+- Raja: hereditary by the later Vedic period; the Kuru realm is called the first "state" in India (Witzel) and linked to Painted Grey Ware, c.1200-600 BCE [HIST]. No standing army; kin and clan levies [HIST].
+- Sabha (small council/court of nobles, also the dicing hall) and samiti (wider assembly) survive but lose power to the king; vidatha disappears [HIST; summaries disagree on whether the samiti lapsed entirely].
+- Ratnins ("jewel-holders"), whose houses the king visits at the rajasuya, Shatapatha Br. 5.3.1 [VEDIC]: senani (army commander), purohita (chaplain), mahishi (chief queen), suta (court bard/charioteer-herald), gramani (headman), kshattri (chamberlain), samgrahitri (Eggeling "charioteer"; textbooks "treasurer"), bhagadugha (Eggeling "carver"; textbooks "collector of the king's share"), akshavapa (keeper of the dice), govikartana (huntsman; meaning disputed), palagala (courier), parivrikti (discarded wife). The text counts eleven "jewels". Other lists add takshan (carpenter) and rathakara (chariot-maker).
+- Epic office-holders [TEXT]: Vidura = kshattri; Sanjaya = suta; Dhaumya = Pandava purohita; Kichaka = Virata's senapati (a suta); Dhrishtadyumna = Pandava senapati; Kaurava senapatis Bhishma, Drona, Karna, Shalya in turn.
+- Sanghas/ganas: the Andhaka-Vrishni-Bhoja-Kukura league of the Yadavas, with Krishna as sangha-mukhya (Shanti Parva 81) [TEXT]; Panini lists the Vrishnis as a sangha, and Arthashastra 11.1 lists Kukura, Kuru, Panchala, Licchavi and Malla sanghas "living by the title raja" [LATER SOURCE].
+- Rajasuya [VEDIC]: unction, ratnin offerings, mock cattle raid on a kinsman, chariot drive, ritual dice game the king must win. In the epic the four brothers conquer the quarters and kings bring tribute (Kamboja: horses, skins, woollen blankets) [TEXT]. Ashvamedha: Arjuna escorts the roaming horse for a year [TEXT].
+
+2. THE ARMY
+- Chaturanga: chariots, elephants, cavalry, foot.
+- Ladder, Adi Parva 2 [TEXT]: patti = 1 chariot, 1 elephant, 3 horse, 5 foot. Then x3 each step: senamukha, gulma, gana, vahini, pritana, chamu, anikini; 10 anikini = 1 akshauhini = 21,870 chariots, 21,870 elephants, 65,610 horse, 109,350 foot. Kauravas 11, Pandavas 7.
+- Grades (Udyoga Parva, Ganguli sections 166-173) [TEXT]. The passage gives no numeric definitions. A Ganguli footnote glosses maharatha as one who can fight 10,000 bowmen; the popular "1 atirathi = 12 rathis" ladders are not in the text, and whether atiratha or maharatha ranks higher is uncertain.
+  - Ardharatha: Karna (Bhishma's insult); Kshatradharman (unverified).
+  - Ratha: Yudhishthira, Nakula, Sahadeva, Shakuni, Uttara, Sudakshina of Kamboja. Bhima = 8 rathas.
+  - Atiratha: Kritavarman, Shalya, Dhrishtadyumna.
+  - Maharatha: Ashvatthama (with the flaw that he loves life), Draupadi's five sons, Rochamana; Virata and Drupada (unverified).
+  - Above these, "leader of leaders of chariot-divisions": Abhimanyu, Satyaki, Ghatotkacha; Drona and Kripa (unverified). Arjuna is beyond ranking (unverified).
+- Vyuhas (Kaurava vs Pandava) [TEXT via secondary tables; days 4, 8 and 10 uncertain]: day 1 Pandava Vajra; day 2 Pandava Krauncha; day 3 Garuda vs Ardhachandra; day 5 Makara vs Shyena; day 6 Krauncha vs Makara; day 7 Mandala vs Vajra; day 9 Kaurava Sarvatobhadra; day 11 Shakata vs Krauncha; day 12 Garuda vs half-circle; day 13 Chakravyuha (Abhimanyu); day 14 Shakata + Chakra/Padma + Suchi guarding Jayadratha.
+- Dharma-yuddha covenant, Bhishma Parva 1 [TEXT]: equals fight equals (chariot vs chariot, elephant vs elephant, horse vs horse, foot vs foot); words answered with words; strike only after notice; never strike one unprepared, panicked, fleeing, seeking quarter, disarmed, unarmoured or engaged with another; never those who left the ranks, charioteers, animals, weapon-carriers, drummers or conch-blowers. Goodwill after fighting ends (unverified).
+- Real for the period [HIST]: bow and iron-tipped arrows, spear, lance, dagger, sword, mace, axe, hide/metal armour, two-wheeled spoked chariot; iron arrowheads and spearheads at Atranjikhera, Hastinapura, Jakhera. War elephants and massed cavalry in this period: uncertain.
+- Mythic: Brahmastra, Pashupata, Narayanastra, Agneyastra, Vasavi shakti.
+
+3. GROUPS TO JOIN OR DEAL WITH
+- Shreni: firmly attested only from c. 6th-5th century BCE (Jatakas' "18 guilds", Panini) [LATER SOURCE/HIST]; later Vedic texts name craft groups, not organised guilds. Heads: jyeshthaka/jetthaka, pamukha; shreshthin/setthi = merchant-banker (Jataka detail unverified). Crafts: woodworkers, smiths, leatherworkers, weavers. The epic's shreni and shreni-bala (guild troops) are probably later layers [HIST, uncertain].
+- Sarthavaha: caravan leader [LATER SOURCE]; Damayanti joins a caravan in the Nala story [TEXT, unverified].
+- Gurukula/ashrama: Drona's school at Hastinapura; Parashurama teaches Karna; pupils serve, tend cattle, pay guru-dakshina (Ekalavya's thumb) [TEXT].
+- Sutas: charioteer-bards and royal confidants (Sanjaya, Adhiratha, Kichaka, the reciter Ugrashravas); low status in the epic ("suta-putra" Karna) but a ratnin earlier [TEXT/VEDIC].
+- Spies, Arthashastra 1.11-12 [LATER SOURCE]: stationary (samstha) kapatika (false student), udasthita (lapsed ascetic), grihapatika (householder), vaidehaka (merchant), tapasa (ascetic); roving (sanchara) sattri, tikshna (assassin), rasada (poisoner), bhikshuki (nun).
+- Forest peoples [TEXT]: Nishadas (prince Ekalavya); Nagas (Takshaka, Khandava forest burned by Arjuna and Krishna); Kiratas (Shiva appears as a Kirata to Arjuna); Rakshasas (Hidimba, his sister Hidimbi and her son Ghatotkacha; Baka at Ekachakra). Reading them as real forest tribes is interpretation [HIST, uncertain].
+- Malla: Bhima vs Jarasandha at Girivraja, about 13 days; Bhima kills the wrestler Jimuta at Virata's festival [TEXT].
+
+4. WORK AND DAILY LIFE
+- Occupations attested [VEDIC/TEXT]: rathakara, takshan, karmara (smith), kulala (potter), weaver (vaya - term unverified), gopa/gopala, ferryman (navika; Satyavati rows a ferry), physician (bhishaj), suta/magadha bards, akshavapa, horse-keeper, elephant-keeper, hunter, fisherman, duta (Sanjaya, Uluka, Krishna as envoys), cook, barber, washerman.
+- Virata disguises [TEXT]: Yudhishthira = Kanka, brahmin dice-companion; Bhima = Vallabha, cook and wrestler; Arjuna = Brihannala, eunuch dance teacher; Nakula = Granthika, horse-keeper; Sahadeva = Tantripala, cattle overseer; Draupadi = sairandhri (maid/hairdresser), called Malini. Secret names: Jaya, Jayanta, Vijaya, Jayatsena, Jayadbala.
+- Go-grahana [TEXT]: Susharma of Trigarta raids Matsya cattle and seizes Virata; the Kauravas raid from the other side; Uttara with Brihannala as charioteer recovers the herd.
+- Dice [VEDIC/HIST]: vibhitaka nuts (Terminalia bellirica), not cubes; a heap (150 in ritual) is grabbed and counted off by fours; remainder 0 = krita (win), 3 treta, 2 dvapara, 1 kali (lose). Rigveda 10.34 is the gambler's lament. Exact epic mechanic: uncertain; the stake is the glaha and Shakuni is "krita-hasta".
+- Contests: Draupadi's svayamvara (string a stiff bow, shoot through a revolving device at a mark); chariot race of the vajapeya [VEDIC]; hunting (mrigaya); wrestling.
+
+5. MONEY AND ECONOMY
+- No coins. Wealth = cattle, gold, horses, slaves, grain; barter [HIST]. Units of gold by weight: nishka (also a neck ornament), shatamana (100 krishnala), krishnala (gunja seed), suvarna [VEDIC].
+- Punch-marked coins: usually dated from c. 6th-5th century BCE; Cribb argues mid-4th century BCE [HIST]. Either way they postdate the Kuru-Panchala period.
+- Taxes: bali (tribute, becoming customary), bhaga (share of produce), shulka (toll) [VEDIC/HIST]. One-sixth is the norm of the dharma texts and Arthashastra [LATER SOURCE]; also in Shanti Parva (unverified).
+- Goods: rice (vrihi), barley (yava), wheat (godhuma), sesame, beans; cattle; iron tools; Painted Grey Ware; horses and woollens from Kamboja [TEXT]; Sindhu/Bahlika/Gandhara horses (unverified).
+
+6. CLOTHES, FOOD, BUILDINGS
+- Unstitched cloth: lower wrap (Vedic vasas, later antariya), upper wrap (adhivasa, later uttariya), nivi under-cloth, ushnisha turban (the last unverified). Wool and linen; skins and bark for ascetics [VEDIC/TEXT].
+- Ornaments: nishka and rukma at the neck, kundala earrings, armlets; gold above all.
+- Food: odana (grain boiled with milk, curd or ghee), apupa cakes, barley groats, milk products, honey, meat for guests and rites. Drink: sura (grain beer); soma is ritual and already scarce.
+- Houses: wattle-and-daub and mud walls, some mud-brick; one 13-room house at Bhagwanpura [HIST]. No stone palaces; Maya's jewelled hall is poetry [TEXT].
+
+7. SOURCES (via search excerpts)
+https://sacred-texts.com/hin/m05/m05166.htm - Ganguli, Kaurava warrior grades
+https://sacred-texts.com/hin/m05/m05170.htm - Ganguli, Pandava warrior grades
+https://sacred-texts.com/hin/m05/m05172.htm - Ganguli, Dhrishtadyumna atiratha
+https://sacred-texts.com/hin/m05/m05173.htm - Ganguli, Ghatotkacha, Rochamana
+https://sacred-texts.com/hin/m06/m06001.htm - Bhishma Parva war covenant
+https://sacred-texts.com/hin/sbr/sbe41/sbe4113.htm - Shatapatha Brahmana ratnin offerings
+https://mahabharataonline.com/translation/mahabharata_02050.php - Sabha Parva tribute list
+https://en.wikipedia.org/wiki/Akshauhini - Unit ladder and numbers
+https://en.wikipedia.org/wiki/Vyuha - Formations by day
+https://www.wikipedia.com/wiki/Drona_Parva - Days 11-14 formations
+https://en.wikipedia.org/wiki/Virata_Parva - Disguises and cattle raid
+https://www.ambuda.org/proofing/political-concepts-in-ancient-india/161/revision/7773 - Ratnin glosses, variant lists
+https://hasp.ub.uni-heidelberg.de/journals/ejvs/article/view/823 - Witzel, Kuru state
+https://www.gktoday.in/polity-in-the-later-vedic-period - Later Vedic polity summary
+https://en.wikipedia.org/wiki/Painted_Grey_Ware_culture - Painted Grey Ware overview
+https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_I%20silk%20road_the%20painted%20grey%20ware%20culture%20of%20the%20iron%20age.pdf - B.B. Lal on Painted Grey Ware
+https://en.wikipedia.org/wiki/Punch-marked_coins - Coin dating debate
+https://en.wikipedia.org/wiki/Shreni - Guilds overview
+https://franpritchett.com/00litlinks/kautilya/book11.htm - Arthashastra on sanghas
+https://www.wisdomlib.org/hinduism/book/kautilya-arthashastra/d/doc365589.html - Arthashastra spy types
+https://EN.wikipedia.com/wiki/Gambler%27s_Lament - Vedic dice game
+https://en.wikipedia.org/wiki/Rajasuya - Rajasuya ritual elements
+https://www.Wikipedia.org/wiki/Epic_Age - Vedic period food, Kuru state

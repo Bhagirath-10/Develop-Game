@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<div style="position: absolute; left: 32px; top: 22px; display: flex; align-items: baseline; gap: 18px">
+<h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 28px; line-height: 36px; letter-spacing: 5px">WORK</h1>
+<div style="font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">Side jobs in and around the city · click a job</div>
+</div>
+<div style="position: absolute; left: 32px; top: 84px; width: 700px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="12">
+<button onClick="{{ j.pick }}" aria-pressed="{{ j.pressed }}" style="height: 132px; box-sizing: border-box; padding: 12px 14px; border-radius: 4px; border: {{ j.border }}; background: {{ j.bg }}; color: #F2EEE6; display: flex; flex-direction: column; gap: 5px; text-align: left">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #D8A84A">{{ j.sk }}</span>
+<span style="font-size: 17px; font-weight: 600; line-height: 22px">{{ j.en }}</span>
+<span style="font-size: 12px; line-height: 16px; color: #C9C4BA">{{ j.where }}</span>
+<span style="margin-top: auto; font-size: 13px; font-weight: 600; color: #E6BE6A">{{ j.pay }}</span>
+</button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 768px; top: 84px; width: 480px; display: flex; flex-direction: column; gap: 12px">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">{{ sk }}</div>
+<h2 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 34px; line-height: 40px; letter-spacing: 2px">{{ en }}</h2>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 26px; color: #E4DFD5">{{ how }}</p>
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Where</div>
+<div style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ where }}</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Who gives the work</div>
+<div style="margin-top: 4px; font-size: 15px; line-height: 22px">{{ giver }}</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Pay</div><div style="margin-top: 4px; font-size: 16px; font-weight: 600; color: #E6BE6A">{{ pay }}</div></div>
+<div><div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Opens in</div><div style="margin-top: 4px; font-size: 16px; font-weight: 600">{{ opens }}</div></div>
+</div>
+<div style="border: 1px solid rgba(242, 238, 230, 0.3); border-radius: 4px; padding: 10px 12px; background: rgba(242, 238, 230, 0.04)">
+<div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">Where this comes from</div>
+<div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #E4DFD5">{{ src }}</div>
+</div>
+<div style="font-size: 12px; line-height: 18px; color: #A9A59C">Pay is in nishka (gold by weight) and cattle. Coins did not exist yet: stamped coins appear in India centuries later.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var st = this.state || {};
+var self = this;
+var sel = st.sel || 'palagala';
+var D = [{"id": "palagala", "sk": "Palagala", "en": "Courier", "where": "Palace, every city", "pay": "2 nishka a run", "how": "Carry a spoken message between cities. There is no writing, so you must repeat it word for word. Fresh horses wait at each stage.", "giver": "The chamberlain (kshattri)", "opens": "Chapter 1", "src": "Vedic texts list the palagala among the offices of the court. Envoys in the epic speak their messages."}, {"id": "gopa", "sk": "Gopa", "en": "Cattle guard", "where": "Cattle pens outside the walls", "pay": "1 cow for every 10 brought back", "how": "Guard the herds at pasture. When raiders drive them off, ride out and bring them back.", "giver": "The cattle overseer", "opens": "Chapter 1", "src": "Epic: the two raids on the cattle of Matsya (Virata Parva)."}, {"id": "suta", "sk": "Suta", "en": "Charioteer", "where": "Royal stables, arena road", "pay": "3 nishka a race", "how": "Drive a two-horse chariot. Start with races on the arena road, then drive a warrior in battle.", "giver": "The master of the sutas", "opens": "Chapter 2", "src": "Vedic: the chariot race of the vajapeya rite. Epic: Sanjaya and Adhiratha."}, {"id": "aksha", "sk": "Aksha", "en": "Dice", "where": "Dice hall by the palace", "pay": "The stake you bring", "how": "Grab a handful from the heap of vibhitaka nuts. The handful is counted off in fours: nothing left over wins (krita), one left over loses (kali).", "giver": "The keeper of the dice (akshavapa)", "opens": "Chapter 2", "src": "Vedic: the gambler's lament, Rigveda 10.34. The exact rules in the epic are uncertain."}, {"id": "malla", "sk": "Malla", "en": "Wrestler", "where": "Arena", "pay": "5 nishka a bout", "how": "Grapple in the sand ring before a crowd. No weapons. Win bouts to face the champion.", "giver": "The arena master", "opens": "Chapter 2", "src": "Epic: Bhima against Jimuta at the festival of Virata, and against Jarasandha."}, {"id": "rathakara", "sk": "Rathakara", "en": "Chariot-maker", "where": "Craft quarter", "pay": "1 nishka a wheel", "how": "Fit spoked wheels, axles and yoke poles. Better work gives a faster, stronger chariot.", "giver": "The master wheelwright", "opens": "Chapter 3", "src": "Vedic texts name the rathakara among the honoured crafts."}, {"id": "karmara", "sk": "Karmara", "en": "Smith", "where": "Craft quarter", "pay": "1 nishka for 20 arrowheads", "how": "Forge arrowheads and spear blades. Iron is new and costly. Copper is still common.", "giver": "The smith", "opens": "Chapter 3", "src": "Archaeology: iron arrowheads and spearheads at Atranjikhera, Hastinapura and Jakhera."}, {"id": "navika", "sk": "Navika", "en": "Ferryman", "where": "River steps on the Ganga", "pay": "A measure of grain a crossing", "how": "Row people, cattle and carts across the river and learn where the fords are.", "giver": "The head boatman", "opens": "Chapter 1", "src": "Epic: Satyavati rows a ferry on the river."}, {"id": "mrigaya", "sk": "Mrigaya", "en": "Hunter", "where": "Forests", "pay": "Paid by the hide", "how": "Track deer and boar with bow and dogs for a lord's hunting party.", "giver": "The huntsman", "opens": "Chapter 1", "src": "Epic: royal hunts. The hunt in which the dog finds Ekalavya."}, {"id": "ashva", "sk": "Ashvapala", "en": "Horse-keeper", "where": "Royal stables", "pay": "2 nishka a week", "how": "Break in and tend horses brought from the north-west.", "giver": "The master of horse", "opens": "Chapter 3", "src": "Epic: Nakula serves as Granthika, keeper of Virata's horses."}, {"id": "bali", "sk": "Bali", "en": "King's share escort", "where": "Villages around the city", "pay": "3 nishka a trip", "how": "Ride with the collector who gathers the king's share of the harvest and bring it in safely.", "giver": "The collector (bhagadugha)", "opens": "Chapter 4", "src": "Vedic: bali and bhaga. The one-sixth rule comes from later law books."}, {"id": "gudha", "sk": "Gudhapurusha", "en": "Secret watcher", "where": "Any city", "pay": "6 nishka a report", "how": "Follow a person in disguise, as a student, a merchant or an ascetic, and report by mouth.", "giver": "The chamberlain (kshattri)", "opens": "Chapter 4", "src": "Later text: the spy types of the Arthashastra. Used here as a game system."}];
+var cur = D.filter(function (o) { return o.id === sel; })[0];
+return { sk: cur.sk, en: cur.en, how: cur.how, where: cur.where, giver: cur.giver, pay: cur.pay, opens: cur.opens, src: cur.src,
+jobs: D.map(function (o) { var on = o.id === sel; return { sk: o.sk, en: o.en, where: o.where, pay: o.pay, border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.35)', bg: on ? 'rgba(216, 168, 74, 0.14)' : 'rgba(242, 238, 230, 0.04)', pressed: on ? 'true' : 'false', pick: function () { self.setState({ sel: o.id }); } }; }) };
+}
+}
+</script>
+</body>
+</html>

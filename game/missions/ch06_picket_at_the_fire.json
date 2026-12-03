@@ -1,0 +1,1237 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_picket_at_the_fire",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_picket_at_the_fire.title",
+    "en": "Picket at the Fire",
+    "hi": "आग पर पहरा"
+  },
+  "summary": {
+    "key": "m.ch06_picket_at_the_fire.summary",
+    "en": "Khandava burns for days. Stand picket with the settlers on the side of the new city: cut the firebreak, beat out the sparks before they reach the fields, and see Maya the builder run out of the fire. When a family of the forest comes to your post at night, the order and your conscience say different things.",
+    "hi": "खांडव कई दिनों तक जलता है। नए नगर की ओर बसने वालों के साथ पहरे पर खड़े रहो: आग रोकने की पट्टी काटो, खेतों तक पहुँचने से पहले चिंगारियाँ बुझाओ, और शिल्पी मय को आग से भागते देखो। जब रात में वन का एक परिवार तुम्हारी चौकी पर आए, तो आदेश और तुम्हारा मन अलग-अलग बातें कहते हैं।"
+  },
+  "chapter": 6,
+  "kingdom": "pandava",
+  "tags": [
+    "khandava",
+    "fire",
+    "picket",
+    "dharma_choice",
+    "maya",
+    "sainik",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_o_vishvaka",
+    "office": "guild_head",
+    "location": "loc_settlers_grama",
+    "blip": {
+      "icon": "story",
+      "letter": "B",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_warn_the_naga_village.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 14,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_settlers_grama",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "farmer",
+    "loadout": [
+      "item_spear"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "muster",
+  "stages": [
+    {
+      "id": "muster",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vishvaka",
+          "npc": "npc_o_vishvaka",
+          "model": "artisan",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_s_padati",
+          "model": "guard",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_muster"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_muster",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.watch_muster",
+            "en": "Take your post on the picket line.",
+            "hi": "पहरे की पंक्ति पर अपनी चौकी संभालो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_muster"
+          }
+        }
+      ],
+      "next": "firebreak"
+    },
+    {
+      "id": "firebreak",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_axe"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_firebreak_brush",
+          "model": "brush_stretch_8",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "start_timer",
+          "timer": "brush",
+          "seconds": 240
+        },
+        {
+          "do": "start_timer",
+          "timer": "brush_fast",
+          "seconds": 160
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_brush",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.cut_brush",
+            "en": "Cut the brush for the firebreak (8 stretches).",
+            "hi": "आग रोकने की पट्टी के लिए झाड़ियाँ काटो (8 हिस्से)।"
+          },
+          "target": "obj_firebreak_brush",
+          "count": 8,
+          "location": "loc_khandava_firebreak",
+          "time_limit_s": 240
+        }
+      ],
+      "fail": [
+        {
+          "id": "brush_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "brush"
+          },
+          "reason": {
+            "key": "m.ch06_picket_at_the_fire.f.brush_late",
+            "en": "The fire reached the line before the break was cut.",
+            "hi": "पट्टी कटने से पहले आग रेखा तक पहुँच गई।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "brush"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "brush_fast"
+        }
+      ],
+      "next": "sparks"
+    },
+    {
+      "id": "sparks",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_wet_blanket"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_settlers_fields",
+          "model": "barley_fields_edge",
+          "location": "loc_khandava_firebreak"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "beat_sparks",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.beat_sparks",
+            "en": "Beat out the sparks that land in the barley. Keep the fields from catching.",
+            "hi": "जौ में गिरती चिंगारियाँ बुझाओ। खेतों में आग न पकड़ने दो।"
+          },
+          "target": "obj_settlers_fields",
+          "time_limit_s": 180,
+          "params": {
+            "tool": "item_wet_blanket",
+            "singe_flag": "ch06.field_singed"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "fields_burned",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_settlers_fields"
+          },
+          "reason": {
+            "key": "m.ch06_picket_at_the_fire.f.fields_burned",
+            "en": "The fire jumped the break. The settlers' barley is burning.",
+            "hi": "आग पट्टी लाँघ गई। बसने वालों का जौ जल रहा है।"
+          }
+        }
+      ],
+      "next": "run_north"
+    },
+    {
+      "id": "run_north",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "maya",
+          "npc": "npc_maya",
+          "model": "artisan",
+          "location": "loc_maya_escape"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior",
+          "location": "loc_maya_escape"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_maya_escape"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_north_end",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.to_north_end",
+            "en": "A shout from the north end of the line. Run there.",
+            "hi": "पंक्ति के उत्तरी छोर से पुकार। वहाँ दौड़ो।"
+          },
+          "location": "loc_maya_escape",
+          "radius_m": 60
+        },
+        {
+          "id": "see_maya",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.see_maya",
+            "en": "Watch.",
+            "hi": "देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_maya"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_maya"
+        }
+      ],
+      "next": "the_family"
+    },
+    {
+      "id": "the_family",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "naga_son",
+          "npc": "npc_a_naga",
+          "model": "naga_chief",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "naga_father",
+          "npc": "npc_a_elder",
+          "model": "townsman",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_family"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.decide",
+            "en": "Night. Someone is coming out of the smoke towards your post.",
+            "hi": "रात। धुएँ में से कोई तुम्हारी चौकी की ओर आ रहा है।"
+          },
+          "params": {
+            "conversation": "c_family"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch06.family_spared",
+            "equals": true
+          },
+          "goto": "river_path"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch06.family_to_gap",
+            "equals": true
+          },
+          "goto": "to_the_pool"
+        },
+        {
+          "goto": "the_rain"
+        }
+      ]
+    },
+    {
+      "id": "river_path",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "picket_men",
+          "npc": "npc_s_padati",
+          "model": "guard",
+          "location": "loc_khandava_firebreak"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_naga_family",
+          "model": "escort_group_2",
+          "location": "loc_khandava_firebreak"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.lead_unseen",
+            "en": "Lead the family along the river path to the Yamuna ferry, past the other pickets.",
+            "hi": "परिवार को दूसरे पहरों से बचाते हुए नदी के रास्ते यमुना घाट तक ले चलो।"
+          },
+          "target": "obj_naga_family",
+          "location": "loc_ip_ferry",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "picket_men"
+            ],
+            "escort": [
+              "naga_son",
+              "naga_father"
+            ],
+            "detect_flag": "ch06.family_seen",
+            "half_seen_flag": "ch06.family_half_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "family_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.family_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_picket_at_the_fire.f.family_seen",
+            "en": "Another picket saw you lead them out, and the captain's men took them.",
+            "hi": "दूसरे पहरे ने तुम्हें उन्हें बाहर ले जाते देख लिया, और सरदार के लोग उन्हें ले गए।"
+          }
+        }
+      ],
+      "next": "the_rain"
+    },
+    {
+      "id": "to_the_pool",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_naga_family",
+          "model": "escort_group_2",
+          "location": "loc_khandava_firebreak"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_to_pool",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.lead_to_pool",
+            "en": "Bring the family round the fire's edge to the pool of the Nagas. Quickly: the wind is turning.",
+            "hi": "परिवार को आग के किनारे-किनारे नागों के ताल तक ले चलो। जल्दी: हवा मुड़ रही है।"
+          },
+          "target": "obj_naga_family",
+          "location": "loc_serpent_pool",
+          "radius_m": 12,
+          "params": {
+            "fire_front": "west",
+            "lost_flag": "ch06.family_lost_at_pool"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_at_pool",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.family_lost_at_pool",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_picket_at_the_fire.f.lost_at_pool",
+            "en": "The wind turned and the fire cut the path.",
+            "hi": "हवा मुड़ी और आग ने रास्ता काट दिया।"
+          }
+        }
+      ],
+      "next": "the_rain"
+    },
+    {
+      "id": "the_rain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "storm_far"
+        },
+        {
+          "do": "fade_in"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_rain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_rain",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.watch_rain",
+            "en": "Dawn on the picket line.",
+            "hi": "पहरे की पंक्ति पर भोर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_rain"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "npc_o_vishvaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_vishvaka",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_picket_at_the_fire.o.to_vishvaka",
+            "en": "Report to Vishvaka at the settlers' village.",
+            "hi": "बसने वालों के गाँव में विश्वक को सूचना दो।"
+          },
+          "target": "npc_o_vishvaka",
+          "location": "loc_settlers_grama",
+          "radius_m": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_khandava_firebreak",
+        "meters": 2500
+      },
+      "reason": {
+        "key": "m.ch06_picket_at_the_fire.f.deserted",
+        "en": "You left the picket line.",
+        "hi": "तुमने पहरे की पंक्ति छोड़ दी।"
+      },
+      "warn_first": {
+        "key": "m.ch06_picket_at_the_fire.w.deserted",
+        "en": "Go back to your post.",
+        "hi": "अपनी चौकी पर लौटो।"
+      },
+      "warn_seconds": 15
+    },
+    {
+      "id": "into_fire",
+      "when": {
+        "type": "distance_less",
+        "location": "loc_fire_start",
+        "meters": 200
+      },
+      "reason": {
+        "key": "m.ch06_picket_at_the_fire.f.into_fire",
+        "en": "You went into the burning forest.",
+        "hi": "तुम जलते वन में चले गए।"
+      },
+      "warn_first": {
+        "key": "m.ch06_picket_at_the_fire.w.into_fire",
+        "en": "Turn back from the fire.",
+        "hi": "आग से पीछे मुड़ो।"
+      },
+      "warn_seconds": 6
+    },
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_vishvaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_maya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_naga"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_elder"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch06_picket_at_the_fire.f.hurt_people",
+        "en": "You struck someone on the line who did you no harm.",
+        "hi": "तुमने पंक्ति पर किसी ऐसे पर हाथ उठाया जिसने तुम्हारा कुछ नहीं बिगाड़ा।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch06_picket_at_the_fire.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_muster",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.1",
+            "en": "Wind from the west, and the fire with it. Between the forest and our barley there is one line, and it is us.",
+            "hi": "पश्चिम से हवा, और उसके साथ आग। वन और हमारे जौ के बीच एक ही रेखा है, और वह हम हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.2",
+            "en": "Cut the brush back to bare earth. Wet blankets at every post. If a spark lands in the fields, beat it out before it becomes a fire.",
+            "hi": "झाड़ियाँ काटकर नंगी धरती कर दो। हर चौकी पर गीले कंबल। खेत में चिंगारी गिरे, तो आग बनने से पहले बुझा दो।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.3",
+            "en": "And hear the word that came down the line: nothing comes out of the forest. Whatever comes, turn it back.",
+            "hi": "और पंक्ति में आया आदेश सुनो: वन से कुछ भी बाहर नहीं आएगा। जो भी आए, वापस लौटा दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.4",
+            "en": "Whatever comes? Deer? People?",
+            "hi": "जो भी आए? हिरन? लोग?"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.5",
+            "en": "Whatever comes.",
+            "hi": "जो भी आए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.6",
+            "en": "I heard the word.",
+            "hi": "मैंने आदेश सुन लिया।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_muster.7",
+            "en": "The city needed land, and the fire needed food. I measure walls, soldier. I did not measure this.",
+            "hi": "नगर को भूमि चाहिए थी, और आग को भोजन। मैं दीवारें नापता हूँ, सैनिक। यह मैंने नहीं नापा था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_maya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_maya",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.1",
+            "en": "Arjuna! Son of Kunti! Save me! Save me!",
+            "hi": "अर्जुन! कुंतीपुत्र! मुझे बचाओ! मुझे बचाओ!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.2",
+            "en": "A man ran out of the fire, there, and the Vrishni chief has raised his discus.",
+            "hi": "आग से एक आदमी भागकर निकला, वहाँ, और वृष्णि-प्रमुख ने अपना चक्र उठा लिया है।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.3",
+            "en": "Do not fear. You will live.",
+            "hi": "डरो मत। तुम जीवित रहोगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.4",
+            "en": "And the discus came down, and the man lived. Arjuna had given his word, and Krishna would not break it.",
+            "hi": "और चक्र नीचे आ गया, और वह मनुष्य जीवित रहा। अर्जुन ने वचन दे दिया था, और कृष्ण उसे तोड़ने वाले नहीं थे।"
+          }
+        },
+        {
+          "speaker": "npc_maya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.5",
+            "en": "I am Maya, a builder of the Danavas. I owe you my life, son of Kunti. Ask me for a thing, and I will build it.",
+            "hi": "मैं मय हूँ, दानवों का शिल्पी। मैं आपके प्राणों का ऋणी हूँ, कुंतीपुत्र। कुछ माँगिए, और मैं उसे बनाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_maya.6",
+            "en": "A builder. Out of all that fire, a builder walks out. I will want to meet that man.",
+            "hi": "एक शिल्पी। उस सारी आग में से एक शिल्पी निकल आया। मैं उस आदमी से मिलना चाहूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_family",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_naga",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.1",
+            "en": "Soldier, please. My father cannot walk any more. Let us pass. We only want the river.",
+            "hi": "सैनिक, कृपा करो। मेरे पिता अब और नहीं चल सकते। हमें जाने दो। हमें बस नदी चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_a_elder",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.2",
+            "en": "We have done nothing. Our house was there yesterday.",
+            "hi": "हमने कुछ नहीं किया। कल तक हमारा घर वहाँ था।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.3",
+            "en": "Post seven! What is moving there? Turn it back!",
+            "hi": "सातवीं चौकी! वहाँ क्या हिल रहा है? वापस लौटाओ!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.4",
+            "en": "Brother. Whatever you do, do it now.",
+            "hi": "भाई। जो भी करना है, अभी करो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_pass",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.choice.let_pass",
+            "en": "Go. Keep low and follow the river path to the ferry. I will walk ahead.",
+            "hi": "जाओ। झुककर चलो और नदी के रास्ते घाट तक जाओ। मैं आगे चलूँगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 8
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.family_spared",
+              "value": true
+            }
+          ],
+          "then": "c_family_go"
+        },
+        {
+          "id": "the_gap",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.choice.the_gap",
+            "en": "There is a gap by the pool of the Nagas. Nila's people wait there. Go now.",
+            "hi": "नागों के ताल के पास एक रास्ता है। नीला के लोग वहाँ प्रतीक्षा कर रहे हैं। अभी जाओ।"
+          },
+          "requires": {
+            "type": "flag",
+            "flag": "ch06.kept_river_gap",
+            "equals": true
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 8
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.family_to_gap",
+              "value": true
+            }
+          ],
+          "then": "c_family_gap"
+        },
+        {
+          "id": "obey",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family.choice.obey",
+            "en": "Captain! Here!",
+            "hi": "सरदार! यहाँ!"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -12
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.family_turned_back",
+              "value": true
+            }
+          ],
+          "then": "c_family_obey"
+        }
+      ]
+    },
+    {
+      "id": "c_family_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_naga",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family_go.1",
+            "en": "May the river remember you kindly.",
+            "hi": "नदी तुम्हें अच्छे से याद रखे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_family_gap",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_elder",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family_gap.1",
+            "en": "Nila's people. Yes. From there we know the way.",
+            "hi": "नीला के लोग। हाँ। वहाँ से रास्ता हम जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_family_obey",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family_obey.1",
+            "en": "Good man. Back! Back into the forest!",
+            "hi": "शाबाश। पीछे! वन में वापस!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_family_obey.2",
+            "en": "I will not look. I am not looking.",
+            "hi": "मैं नहीं देखूँगा। मैं नहीं देख रहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rain",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.1",
+            "en": "On the second day clouds came up over the forest, black as a bruise, and rain began to fall on Khandava.",
+            "hi": "दूसरे दिन वन के ऊपर बादल उमड़ आए, चोट जैसे काले, और खांडव पर वर्षा होने लगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.2",
+            "en": "The settlers say Indra himself sends the rain, because the Naga king is his friend.",
+            "hi": "बसने वाले कहते हैं इंद्र स्वयं वर्षा भेज रहे हैं, क्योंकि नाग राजा उनका मित्र है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.3",
+            "en": "And Arjuna shot into the sky, and shot, and shot, until the rain no longer reached the fire. I saw the arrows go up. I did not see where they went.",
+            "hi": "और अर्जुन आकाश में बाण चलाते रहे, चलाते रहे, जब तक वर्षा आग तक पहुँचना बंद न हो गई। मैंने बाण ऊपर जाते देखे। कहाँ गए, नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.4",
+            "en": "Fifteen days, they say it will burn. Fifteen days and nights.",
+            "hi": "पंद्रह दिन, कहते हैं, यह जलेगा। पंद्रह दिन और रात।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.5",
+            "en": "What will be left?",
+            "hi": "क्या बचेगा?"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.6",
+            "en": "Ash for the fields. Land for the city. And the few who walked out.",
+            "hi": "खेतों के लिए राख। नगर के लिए भूमि। और वे थोड़े-से जो बाहर निकल आए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_rain.7",
+            "en": "Not many.",
+            "hi": "ज़्यादा नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_after.1",
+            "en": "The line held. The barley is green. You did your duty, soldier, all of it that a man could see.",
+            "hi": "रेखा टिकी रही। जौ हरा है। तुमने अपना कर्तव्य किया, सैनिक, उतना जितना एक मनुष्य देख सके।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_after.2",
+            "en": "Now the stranger from the fire, Maya, wants to see the city's drawings. He says our walls are crooked. Come; you will carry things again.",
+            "hi": "अब आग से निकला वह अजनबी, मय, नगर के नक्शे देखना चाहता है। कहता है हमारी दीवारें टेढ़ी हैं। चलो; तुम्हें फिर चीज़ें ढोनी होंगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_picket_at_the_fire.c_after.3",
+            "en": "From smoke to stones. Some life, brother.",
+            "hi": "धुएँ से पत्थरों तक। क्या ज़िंदगी है, भाई।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_break",
+      "text": {
+        "key": "m.ch06_picket_at_the_fire.medal.fast_break",
+        "en": "Cut the firebreak in under 160 seconds.",
+        "hi": "160 सेकंड से कम में आग रोकने की पट्टी काटो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "brush_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_barley",
+      "text": {
+        "key": "m.ch06_picket_at_the_fire.medal.green_barley",
+        "en": "Let no spark take hold in the barley.",
+        "hi": "जौ में एक भी चिंगारी न पकड़ने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.field_singed",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost_line",
+      "text": {
+        "key": "m.ch06_picket_at_the_fire.medal.ghost_line",
+        "en": "Lead the family past the pickets without anyone looking twice.",
+        "hi": "बिना किसी के दोबारा देखे परिवार को पहरों के पार ले जाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.family_spared",
+            "equals": true
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch06.family_half_seen",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 300,
+    "skill_xp": {
+      "bala": 50,
+      "shakti": 15,
+      "gudha": 20
+    },
+    "standing": {
+      "pandava": 1
+    },
+    "unlocks": [
+      "area:khandava_burned"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "spared",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.family_spared",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch06.family_to_gap",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "forest": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_picket_at_the_fire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch06.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch06.naga_family_lives",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "turned_back",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.family_turned_back",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_picket_at_the_fire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch06.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch06.naga_family_lives",
+          "value": false
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_picket_at_the_fire.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch06.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Krishna and Arjuna guard the burning forest from two sides and let no creature escape; Indra sends rain to save the forest of his friend Takshaka, and Arjuna holds it off with a canopy of arrows; the forest burns for fifteen days. Maya the Danava runs out, Krishna raises his discus, Maya cries to Arjuna, Arjuna says 'do not fear' and Krishna holds back; Maya offers to do something in return (later he builds the hall). Adi Parva, Khandava-daha and Maya-darshana sub-parvas (Ganguli about sections 225-233). [CHECK] sections; dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "The soldier's place in this event is a cordon picket (docs/research/story.txt, event 10)."
+    },
+    {
+      "kind": "design",
+      "note": "The settlers' picket, the firebreak, the sparks, the picket captain, the order passed down the line (we do not put it in Krishna's or Arjuna's mouth), the Naga family and the choice are our own invention. The rain and the arrows are told in the Sainik's words, not shown as magic (doc 03, Part 8). No child is in the family; the game never lets the player harm a child."
+    }
+  ]
+}

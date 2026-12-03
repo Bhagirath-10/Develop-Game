@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compile-only check: builds the Runtime game code for .NET Standard 2.1 with C# 9,
+    the same API level and language level Unity 6 (IL2CPP) uses.
+    It is built automatically by the test project. It has no tests of its own.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Rathayuga.Runtime</AssemblyName>
+    <RootNamespace>Rathayuga</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../unity/Assets/Rathayuga/Code/Runtime/**/*.cs" Link="Runtime/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Unity-only glue (MonoBehaviours) goes in folders named "Unity"; dotnet cannot build those. -->
+    <Compile Remove="../../unity/Assets/Rathayuga/Code/Runtime/**/Unity/**" />
+  </ItemGroup>
+
+</Project>

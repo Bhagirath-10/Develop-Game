@@ -1,0 +1,1140 @@
+{
+  "schema_version": "1.0",
+  "id": "ch05_the_kings_camp",
+  "kind": "story",
+  "title": {
+    "key": "m.ch05_the_kings_camp.title",
+    "en": "The Kings' Camp",
+    "hi": "राजाओं का शिविर"
+  },
+  "summary": {
+    "key": "m.ch05_the_kings_camp.summary",
+    "en": "Drupada of Panchala calls the kings of the land to his daughter's svayamvara. Hire on as a retainer of the Kosala captain, bring his gift carts over the Ganga and down the Kampilya road, raise his tents in the kings' camp, and keep the peace at the one good well.",
+    "hi": "पांचाल के द्रुपद ने अपनी पुत्री के स्वयंवर में देश भर के राजाओं को बुलाया है। कोसल के सेनानायक के अनुचर बनो, उसकी भेंट की गाड़ियाँ गंगा पार कराकर कांपिल्य मार्ग से लाओ, राजाओं के शिविर में उसके तंबू खड़े करो, और एकमात्र अच्छे कुएँ पर शांति बनाए रखो।"
+  },
+  "chapter": 5,
+  "kingdom": "panchala",
+  "tags": [
+    "svayamvara",
+    "escort",
+    "defuse",
+    "kampilya",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_dirghabahu",
+    "office": "senani",
+    "location": "loc_ganga_grama_s",
+    "blip": {
+      "icon": "story",
+      "letter": "K",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 16
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_ganga_grama_s",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_spear",
+      "item_hide_shield"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "hired",
+  "stages": [
+    {
+      "id": "hired",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dirghabahu",
+          "npc": "npc_o_dirghabahu",
+          "model": "guard",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kosala_king",
+          "npc": "npc_s_vassal_king",
+          "model": "royal",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_hired"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_hired",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.watch_hired",
+            "en": "Listen to the captain of Kosala.",
+            "hi": "कोसल के सेनानायक की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hired"
+          }
+        }
+      ],
+      "next": "cross_river"
+    },
+    {
+      "id": "cross_river",
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_gift_cart_1",
+          "model": "ox_cart_gifts",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_gift_cart_2",
+          "model": "ox_cart_gifts",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ferry_raft",
+          "model": "ferry_raft_large",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ferryman",
+          "npc": "npc_s_navika",
+          "model": "porter",
+          "location": "loc_ganga_grama_s"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ferry"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "board",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.board",
+            "en": "Lead the oxen of the gift carts onto the ferry raft.",
+            "hi": "भेंट की गाड़ियों के बैलों को बेड़े पर चढ़ाओ।"
+          },
+          "target": "obj_ferry_raft",
+          "location": "loc_ganga_grama_s",
+          "radius_m": 6
+        },
+        {
+          "id": "crossing",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.crossing",
+            "en": "Keep the oxen calm while the ferrymen pole across the Ganga.",
+            "hi": "जब तक माँझी गंगा पार कराएँ, बैलों को शांत रखो।"
+          },
+          "params": {
+            "seconds": 25,
+            "calm_animals": [
+              "obj_gift_cart_1",
+              "obj_gift_cart_2"
+            ]
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_in_river",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "entity_destroyed",
+                "entity": "obj_gift_cart_1"
+              },
+              {
+                "type": "entity_destroyed",
+                "entity": "obj_gift_cart_2"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.cart_in_river",
+            "en": "An ox panicked and a gift cart went into the Ganga.",
+            "hi": "एक बैल बिदका और भेंट की गाड़ी गंगा में चली गई।"
+          }
+        }
+      ],
+      "next": "escort_carts"
+    },
+    {
+      "id": "escort_carts",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "loc_kings_camp_kampilya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chedi_column",
+          "npc": "npc_s_padati",
+          "model": "guard",
+          "location": "loc_kampilya_ferry"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch05_the_kings_camp.hint.road",
+            "en": "The chariots of Chedi want the whole road. Keep the oxen moving and do not strike a king's men on a festival road.",
+            "hi": "चेदि के रथ पूरा मार्ग चाहते हैं। बैलों को चलाते रहो, और उत्सव के मार्ग पर किसी राजा के आदमी पर हाथ मत उठाओ।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.escort",
+            "en": "Bring the gift carts down the Kampilya road to the kings' camp.",
+            "hi": "भेंट की गाड़ियों को कांपिल्य मार्ग से राजाओं के शिविर तक पहुँचाओ।"
+          },
+          "target": "obj_gift_cart_1",
+          "location": "loc_kings_camp_kampilya",
+          "radius_m": 10,
+          "params": {
+            "convoy": [
+              "obj_gift_cart_1",
+              "obj_gift_cart_2"
+            ],
+            "ditch_flag": "ch05.cart_ditched",
+            "road_rivals": "chedi_column"
+          }
+        },
+        {
+          "id": "lift_wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.lift_wheel",
+            "en": "A cart is in the ditch. Lift the wheel out.",
+            "hi": "एक गाड़ी गड्ढे में है। पहिया उठाओ।"
+          },
+          "optional": true,
+          "params": {
+            "kind": "lift_heavy",
+            "only_if_flag": "ch05.cart_ditched"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_broken",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "entity_destroyed",
+                "entity": "obj_gift_cart_1"
+              },
+              {
+                "type": "entity_destroyed",
+                "entity": "obj_gift_cart_2"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.cart_broken",
+            "en": "A gift cart was smashed on the road.",
+            "hi": "रास्ते में भेंट की गाड़ी टूट गई।"
+          }
+        },
+        {
+          "id": "left_carts",
+          "when": {
+            "type": "distance_greater",
+            "entity": "obj_gift_cart_1",
+            "meters": 80
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.left_carts",
+            "en": "You left the king's gifts on the road.",
+            "hi": "तुमने राजा की भेंट रास्ते में छोड़ दी।"
+          },
+          "warn_first": {
+            "key": "m.ch05_the_kings_camp.w.left_carts",
+            "en": "Go back to the carts.",
+            "hi": "गाड़ियों के पास लौटो।"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "raise_tents"
+    },
+    {
+      "id": "raise_tents",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_tent_poles",
+          "model": "tent_pole_group_6",
+          "location": "loc_kings_camp_kampilya"
+        },
+        {
+          "do": "start_timer",
+          "timer": "tents",
+          "seconds": 240
+        },
+        {
+          "do": "start_timer",
+          "timer": "tents_fast",
+          "seconds": 150
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_camp_talk"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "poles",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.poles",
+            "en": "Set up the king's tent poles (6) before the evening fires.",
+            "hi": "साँझ के अलाव से पहले राजा के तंबू के खंभे (6) गाड़ो।"
+          },
+          "target": "obj_tent_poles",
+          "count": 6,
+          "location": "loc_kings_camp_kampilya",
+          "time_limit_s": 240
+        }
+      ],
+      "fail": [
+        {
+          "id": "tents_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "tents"
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.tents_late",
+            "en": "Night fell and the king of Kosala had no tent.",
+            "hi": "रात हो गई और कोसल-नरेश के लिए तंबू नहीं था।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "tents"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "tents_fast"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_kosala_tent",
+          "model": "royal_tent_kosala",
+          "location": "loc_kings_camp_kampilya"
+        }
+      ],
+      "next": "the_well"
+    },
+    {
+      "id": "the_well",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_chedi_grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "suta",
+          "location": "loc_kings_camp_well"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kosala_grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "suta",
+          "location": "loc_kings_camp_well"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_well_shouting"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "calm_grooms",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.calm_grooms",
+            "en": "Calm the grooms at the well (Defuse).",
+            "hi": "कुएँ पर साईसों को शांत करो।"
+          },
+          "target": "npc_s_ashvapala",
+          "location": "loc_kings_camp_well",
+          "radius_m": 4,
+          "done_when": {
+            "type": "flag",
+            "flag": "ch05.well_calmed",
+            "equals": true
+          }
+        },
+        {
+          "id": "beat_grooms",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.beat_grooms",
+            "en": "Or push them back with your bare hands. No iron.",
+            "hi": "या खाली हाथों से उन्हें पीछे धकेलो। कोई हथियार नहीं।"
+          },
+          "target": "obj_chedi_grooms",
+          "count": 4,
+          "params": {
+            "unarmed": true,
+            "weapon_drawn_flag": "ch05.blade_drawn_at_well"
+          }
+        }
+      ],
+      "complete_when": "any",
+      "fail": [
+        {
+          "id": "blade_drawn",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.blade_drawn_at_well",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.blade_drawn",
+            "en": "You drew iron at a well, in a guest-king's camp. Panchala's guards take you away.",
+            "hi": "तुमने अतिथि-राजा के शिविर में, कुएँ पर, शस्त्र निकाला। पांचाल के रक्षक तुम्हें ले गए।"
+          }
+        },
+        {
+          "id": "groom_killed",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.groom_killed",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_the_kings_camp.f.groom_killed",
+            "en": "A groom is dead over a bucket of water.",
+            "hi": "पानी की एक बाल्टी के लिए एक साईस मर गया।"
+          }
+        }
+      ],
+      "next": "the_terms"
+    },
+    {
+      "id": "the_terms",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_terms"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "choose_terms",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.choose_terms",
+            "en": "Settle who drinks first.",
+            "hi": "तय करो कि पहले कौन पिएगा।"
+          },
+          "params": {
+            "conversation": "c_terms"
+          }
+        }
+      ],
+      "next": "the_herald"
+    },
+    {
+      "id": "the_herald",
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "npc_o_dirghabahu"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herald",
+          "npc": "npc_s_herald",
+          "model": "herald",
+          "location": "loc_kings_camp_kampilya"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_herald"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.report",
+            "en": "Report to the captain at the king's tent.",
+            "hi": "राजा के तंबू पर सेनानायक को सूचना दो।"
+          },
+          "target": "npc_o_dirghabahu",
+          "location": "loc_kings_camp_kampilya",
+          "radius_m": 4
+        },
+        {
+          "id": "hear_herald",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_the_kings_camp.o.hear_herald",
+            "en": "Hear the herald of Panchala.",
+            "hi": "पांचाल के घोषक को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_herald"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_patron",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dirghabahu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_vassal_king"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch05_the_kings_camp.f.hurt_patron",
+        "en": "You struck the men you serve.",
+        "hi": "तुमने उन्हीं पर हाथ उठाया जिनकी सेवा करते हो।"
+      }
+    },
+    {
+      "id": "wanted",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.ch05_the_kings_camp.f.wanted",
+        "en": "Drupada's watchmen are after you. Kosala will not keep a hunted man.",
+        "hi": "द्रुपद के पहरेदार तुम्हारे पीछे हैं। कोसल किसी भगोड़े को नहीं रखेगा।"
+      },
+      "warn_first": {
+        "key": "m.ch05_the_kings_camp.w.wanted",
+        "en": "Lose the watchmen quickly.",
+        "hi": "पहरेदारों से जल्दी पीछा छुड़ाओ।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "left_kampilya",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_kampilya",
+        "meters": 4000
+      },
+      "reason": {
+        "key": "m.ch05_the_kings_camp.f.left_kampilya",
+        "en": "You walked away from your hire.",
+        "hi": "तुम अपनी नौकरी छोड़कर चले गए।"
+      },
+      "warn_first": {
+        "key": "m.ch05_the_kings_camp.w.left_kampilya",
+        "en": "Go back to the Kampilya road.",
+        "hi": "कांपिल्य मार्ग पर लौटो।"
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch05_the_kings_camp.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_hired",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.1",
+            "en": "You. The one with the spear and the Kuru accent. Can you walk behind an ox and keep your mouth shut?",
+            "hi": "तुम। भाला लिए, कुरु बोली वाले। बैल के पीछे चल सकते हो और मुँह बंद रख सकते हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.2",
+            "en": "I can do both. I have pushed heavier carts than these.",
+            "hi": "दोनों कर सकता हूँ। इनसे भारी गाड़ियाँ धकेली हैं मैंने।"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.3",
+            "en": "My king of Kosala goes to Kampilya. Drupada gives his daughter to the man who strings his bow, and every king with a crown has come to try.",
+            "hi": "मेरे कोसल-नरेश कांपिल्य जा रहे हैं। द्रुपद अपनी पुत्री उसे देंगे जो उनका धनुष चढ़ा दे, और हर मुकुटधारी राजा आज़माने आया है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.4",
+            "en": "And every king brings fifty grooms, a hundred cooks and one well's worth of thirst.",
+            "hi": "और हर राजा साथ लाता है पचास साईस, सौ रसोइये, और एक कुएँ भर की प्यास।"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.5",
+            "en": "Two nishka for the road, two more when the festival ends. Kosala pays on time. Kosala also remembers thieves.",
+            "hi": "मार्ग के दो निष्क, उत्सव समाप्त होने पर दो और। कोसल समय पर देता है। कोसल चोरों को भी याद रखता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.6",
+            "en": "Kshema. The big brahmin of Ekachakra said his family goes to Panchala too. To see the festival, he said.",
+            "hi": "क्षेम। एकचक्रा का वह बड़ा ब्राह्मण कह रहा था, उसका परिवार भी पांचाल जा रहा है। उत्सव देखने, उसने कहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_hired.7",
+            "en": "Brahmins go where the food is. And there will be food.",
+            "hi": "ब्राह्मण वहीं जाते हैं जहाँ भोजन हो। और वहाँ भोजन होगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ferry",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_s_navika",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.1",
+            "en": "Hold the near ox by the horn. If he steps back, we all swim.",
+            "hi": "पास वाले बैल का सींग पकड़े रहो। वह पीछे हटा, तो हम सब तैरेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.2",
+            "en": "They say Drupada had a bow made that no man can bend. And the target hangs high, behind a device that turns.",
+            "hi": "कहते हैं द्रुपद ने ऐसा धनुष बनवाया है जिसे कोई झुका न सके। और लक्ष्य ऊँचा टँगा है, एक घूमते यंत्र के पीछे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.3",
+            "en": "Who would build a test no one can pass?",
+            "hi": "ऐसी परीक्षा कौन बनाता है जिसे कोई पार न कर सके?"
+          }
+        },
+        {
+          "speaker": "npc_s_navika",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.4",
+            "en": "A father who wants one man only. The whole river knows Drupada wanted the son of Pandu for her, and the son of Pandu is ash at Varanavata.",
+            "hi": "वह पिता जिसे केवल एक ही पुरुष चाहिए। पूरी नदी जानती है, द्रुपद उसके लिए पांडु का पुत्र चाहते थे, और पांडु का पुत्र वारणावत में राख हो गया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.5",
+            "en": "Ash. Yes. So they say.",
+            "hi": "राख। हाँ। ऐसा ही कहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_ferry.6",
+            "en": "You have a face like a man holding back a sneeze.",
+            "hi": "तुम्हारा चेहरा ऐसा है जैसे छींक रोके खड़े हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_camp_talk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_camp_talk.1",
+            "en": "Poles in a square, the king's door to the east. The sun should find him before it finds the king of Chedi.",
+            "hi": "खंभे चौकोर, राजा का द्वार पूर्व की ओर। सूरज चेदि-नरेश से पहले उन्हें मिले।"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_camp_talk.2",
+            "en": "Shishupala of Chedi is camped beside us, and Jarasandha's men are past him. Keep our grooms away from both.",
+            "hi": "चेदि के शिशुपाल हमारे बगल में डेरा डाले हैं, और उनके आगे जरासंध के लोग। हमारे साईसों को दोनों से दूर रखना।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_camp_talk.3",
+            "en": "One well for three kings. Somebody planned this camp with his eyes shut.",
+            "hi": "तीन राजाओं के लिए एक कुआँ। किसी ने आँखें बंद करके यह शिविर बसाया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_well_shouting",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_well_shouting.1",
+            "en": "Chedi's horses drink first! Our king is the friend of Magadha!",
+            "hi": "पहले चेदि के घोड़े पिएँगे! हमारे राजा मगध के मित्र हैं!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_well_shouting.2",
+            "en": "Kosala's grooms have their sticks out. Get between them before it turns to blades!",
+            "hi": "कोसल के साईसों ने लाठियाँ निकाल ली हैं। बीच में पहुँचो, इससे पहले कि बात हथियारों तक जाए!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_terms",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms.1",
+            "en": "All right, Kuru man. You stopped it. Now say it: who drinks first?",
+            "hi": "ठीक है, कुरु वाले। तुमने रोक दिया। अब बोलो: पहले कौन पिएगा?"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms.2",
+            "en": "Kosala drinks first. Say it.",
+            "hi": "पहले कोसल पिएगा। कह दो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms.choice.share",
+            "en": "By turns. Chedi at dawn, Kosala at midday, Magadha at dusk. Water is not a crown.",
+            "hi": "बारी-बारी से। भोर में चेदि, दोपहर में कोसल, साँझ को मगध। पानी कोई मुकुट नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "panchala",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.well_shared",
+              "value": true
+            }
+          ],
+          "then": "c_terms_shared"
+        },
+        {
+          "id": "kosala_first",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms.choice.kosala_first",
+            "en": "Kosala first. Then whoever is left.",
+            "hi": "पहले कोसल। फिर जो बचे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "add_nishka",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.well_kosala_first",
+              "value": true
+            }
+          ],
+          "then": "c_terms_kosala"
+        }
+      ]
+    },
+    {
+      "id": "c_terms_shared",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms_shared.1",
+            "en": "You give away my king's water like a priest gives away ghee.",
+            "hi": "मेरे राजा का पानी तुम ऐसे बाँटते हो जैसे पुरोहित घी बाँटता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms_shared.2",
+            "en": "Fine. The Panchala steward heard you say it. That is worth something too.",
+            "hi": "ठीक है। पांचाल के कारिंदे ने तुम्हें कहते सुना। उसका भी मोल है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_terms_kosala",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_terms_kosala.1",
+            "en": "Remember this on the field, Kosala. Chedi remembers.",
+            "hi": "मैदान में यह याद रखना, कोसल। चेदि याद रखता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herald",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_herald",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.1",
+            "en": "Hear, kings and the men of kings! Drupada, lord of Panchala, holds the festival of his daughter's choosing!",
+            "hi": "सुनो, राजाओ और राजाओं के लोगो! पांचालपति द्रुपद अपनी पुत्री के स्वयंवर का उत्सव मना रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.2",
+            "en": "Days of feasting, of music and of gifts for the brahmins. On the sixteenth day the princess comes to the field.",
+            "hi": "भोज, संगीत और ब्राह्मणों को दान के दिन। सोलहवें दिन राजकुमारी मैदान में आएँगी।"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.3",
+            "en": "Let no blade be drawn in the camps. Drupada's peace is over all of you.",
+            "hi": "शिविरों में कोई शस्त्र न निकले। द्रुपद की शांति तुम सब पर है।"
+          }
+        },
+        {
+          "speaker": "npc_o_dirghabahu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.4",
+            "en": "Sixteen days of feeding horses. Good. You will earn your pay, Kuru man.",
+            "hi": "सोलह दिन घोड़ों को खिलाना। अच्छा। अपना वेतन कमाओगे, कुरु वाले।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.5",
+            "en": "Look at the brahmins by the river gate. More of them every hour. Is there one as big as a bull among them?",
+            "hi": "नदी-द्वार के पास ब्राह्मणों को देखो। हर घड़ी और आ रहे हैं। उनमें कोई साँड जितना बड़ा भी है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_the_kings_camp.c_herald.6",
+            "en": "If there is, I did not see him. And neither did you.",
+            "hi": "हो भी, तो मैंने नहीं देखा। और तुमने भी नहीं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_road",
+      "text": {
+        "key": "m.ch05_the_kings_camp.medal.clean_road",
+        "en": "Bring both carts in without either going into the ditch.",
+        "hi": "दोनों गाड़ियाँ बिना गड्ढे में गिरे पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch05.cart_ditched",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_tents",
+      "text": {
+        "key": "m.ch05_the_kings_camp.medal.fast_tents",
+        "en": "Raise the tent in under 150 seconds.",
+        "hi": "150 सेकंड से कम में तंबू खड़ा करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "tents_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_blows",
+      "text": {
+        "key": "m.ch05_the_kings_camp.medal.no_blows",
+        "en": "End the quarrel at the well with words alone.",
+        "hi": "कुएँ का झगड़ा केवल शब्दों से समाप्त करो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch05.well_calmed",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 180,
+    "skill_xp": {
+      "shakti": 20,
+      "vak": 25,
+      "bala": 30
+    },
+    "standing": {
+      "panchala": 1
+    },
+    "unlocks": [
+      "mission:ch05_the_potters_guests",
+      "area:kampilya",
+      "activity:archery_range_panchala"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "shared_well",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.well_shared",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_the_kings_camp.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kosala_first",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.well_kosala_first",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_the_kings_camp.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.chedi_grooms.hostile",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_the_kings_camp.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_kosala_tent"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Kings from many lands gather at Kampilya for the svayamvara of Drupada's daughter; Drupada has a very hard bow made and a turning device (yantra) with the target above it; the festival lasts many days and the princess enters on the sixteenth day. Shishupala of Chedi and Jarasandha of Magadha are among the kings. Adi Parva, Svayamvara sub-parva (Ganguli about sections 185-187). [CHECK] section numbers and the sixteen days."
+    },
+    {
+      "kind": "fact",
+      "note": "Drupada had always wished to give his daughter to Arjuna (Adi Parva). The ferryman's words are our paraphrase of this."
+    },
+    {
+      "kind": "design",
+      "note": "The king of Kosala at the svayamvara (the epic lists many kings; Kosala is our pick, [CHECK]), his captain Dirghabahu, the ferry, the well quarrel, the herald's words and all pay are our own invention. The Sainik already knows the brothers live: he pushed Baka's cart with Bhima in chapter 4."
+    }
+  ]
+}

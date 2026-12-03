@@ -1,0 +1,756 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_word_to_hastinapura",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_word_to_hastinapura.title",
+    "en": "Word to Hastinapura",
+    "hi": "हस्तिनापुर को समाचार"
+  },
+  "summary": {
+    "key": "m.ch03_word_to_hastinapura.summary",
+    "en": "Watch Drona take his fee and give half of it back. Then carry Kripa's spoken message to the herald at the palace gate of Hastinapura, faster than Ashu, who carries a different story for Shakuni.",
+    "hi": "द्रोण को अपनी दक्षिणा लेते और उसका आधा लौटाते देखो। फिर कृप का मौखिक संदेश हस्तिनापुर के राजद्वार के घोषक तक पहुँचाओ, आशु से तेज़, जो शकुनि के लिए दूसरी कहानी ले जा रहा है।"
+  },
+  "chapter": 3,
+  "kingdom": "kuru",
+  "tags": [
+    "chariot_race",
+    "courier",
+    "recite",
+    "bhanu",
+    "drupada"
+  ],
+  "giver": {
+    "npc": "npc_kripa",
+    "office": "acharya",
+    "location": "loc_levy_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch03_the_second_assault.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_levy_camp",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "fee_paid",
+  "stages": [
+    {
+      "id": "fee_paid",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drupada",
+          "npc": "npc_drupada",
+          "model": "king_captive",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "guru",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fee_paid"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_fee",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.watch_fee",
+            "en": "Hold Karna's horses and watch.",
+            "hi": "कर्ण के घोड़े थामो और देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fee_paid"
+          }
+        }
+      ],
+      "next": "learn_message"
+    },
+    {
+      "id": "learn_message",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_message"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch03.kripa_message_words",
+          "value": "drupada|taken|alive|teachers_fee|paid|land|north|of|ganga|is|drona_s|princes|home|in|ten|days"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "learn",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.learn",
+            "en": "Listen, then say Kripa's message back to him.",
+            "hi": "सुनो, फिर कृप को उनका संदेश दोहराकर सुनाओ।"
+          },
+          "target": "npc_kripa",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "ch03.kripa_message_words",
+            "show_words_s": 6,
+            "mistakes_counter": "mistakes",
+            "practice": true
+          }
+        }
+      ],
+      "next": "race_south"
+    },
+    {
+      "id": "race_south",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "start_timer",
+          "timer": "road",
+          "seconds": 420
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_doab_relay"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_relay",
+          "type": "race",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.to_relay",
+            "en": "Race Ashu to the courier relay of the Doab and change horses there.",
+            "hi": "आशु से दौड़ लगाकर दोआब के दूत-पड़ाव तक पहुँचो और वहाँ घोड़े बदलो।"
+          },
+          "target": "npc_o_ashu",
+          "location": "loc_doab_relay",
+          "radius_m": 12,
+          "params": {
+            "vehicle": "obj_bhanu_chariot",
+            "rival_rams": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wrecked",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_bhanu_chariot"
+          },
+          "reason": {
+            "key": "m.ch03_word_to_hastinapura.f.wrecked",
+            "en": "Ashu forced you off the road. The chariot is wrecked."
+          }
+        }
+      ],
+      "next": "the_trade"
+    },
+    {
+      "id": "the_trade",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trade"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer_ashu",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.answer_ashu",
+            "en": "Ashu offers a trade at the relay.",
+            "hi": "पड़ाव पर आशु एक सौदा रखता है।"
+          },
+          "params": {
+            "conversation": "c_trade"
+          }
+        },
+        {
+          "id": "fresh_horses",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.fresh_horses",
+            "en": "Wait while the grooms change the horses.",
+            "hi": "साईस घोड़े बदल रहे हैं, प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 10
+          }
+        }
+      ],
+      "next": "race_home"
+    },
+    {
+      "id": "race_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_gate",
+          "type": "race",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.to_gate",
+            "en": "Race to the palace gate of Hastinapura.",
+            "hi": "हस्तिनापुर के राजद्वार तक दौड़ो।"
+          },
+          "target": "npc_o_ashu",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8,
+          "params": {
+            "vehicle": "obj_bhanu_chariot",
+            "ford": "loc_hastina_ferry",
+            "win_flag": "ch03.ashu_beaten_home"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wrecked2",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_bhanu_chariot"
+          },
+          "reason": {
+            "key": "m.ch03_word_to_hastinapura.f.wrecked2",
+            "en": "The chariot is wrecked on the road."
+          }
+        }
+      ],
+      "next": "say_it"
+    },
+    {
+      "id": "say_it",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "stop_timer",
+          "timer": "road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herald",
+          "npc": "npc_s_herald",
+          "model": "herald",
+          "location": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "recite",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch03_word_to_hastinapura.o.recite",
+            "en": "Say the message to the herald, word for word.",
+            "hi": "घोषक को संदेश शब्दशः सुनाओ।"
+          },
+          "target": "npc_s_herald",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "ch03.kripa_message_words",
+            "altered_flag": "ch03.message_altered",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_herald"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "too_slow",
+      "when": {
+        "type": "timer_expired",
+        "timer": "road"
+      },
+      "reason": {
+        "key": "m.ch03_word_to_hastinapura.f.too_slow",
+        "en": "Ashu and the rumours of the market reached the city before you."
+      }
+    },
+    {
+      "id": "forgot",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "mistakes",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch03_word_to_hastinapura.f.forgot",
+        "en": "You forgot the message. A suta who forgets is no suta."
+      }
+    },
+    {
+      "id": "wanted",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.ch03_word_to_hastinapura.f.wanted",
+        "en": "The king's men are after you. No herald takes news from a hunted man."
+      },
+      "warn_first": {
+        "key": "m.ch03_word_to_hastinapura.w.wanted",
+        "en": "Lose the king's men quickly."
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch03_word_to_hastinapura.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_fee_paid",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.1",
+            "en": "Drupada. Do you know me? You said a king cannot be the friend of a man without a kingdom.",
+            "hi": "द्रुपद। मुझे पहचानते हो? तुमने कहा था, राजा उसका मित्र नहीं हो सकता जिसके पास राज्य न हो।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.2",
+            "en": "Now your kingdom is mine. But I do not want your life. I want what you once promised me: friendship, and half.",
+            "hi": "अब तुम्हारा राज्य मेरा है। पर मुझे तुम्हारे प्राण नहीं चाहिए। मुझे वही चाहिए जिसका तुमने कभी वचन दिया था: मित्रता, और आधा।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.3",
+            "en": "I keep the land north of the Ganga. You rule the south. Now we are equals, and equals can be friends.",
+            "hi": "गंगा के उत्तर की भूमि मैं रखूँगा। दक्षिण पर तुम राज करो। अब हम बराबर हैं, और बराबर वाले मित्र हो सकते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_drupada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.4",
+            "en": "You are generous, son of Bharadvaja. I accept. I will be your friend.",
+            "hi": "आप उदार हैं, भरद्वाजपुत्र। मुझे स्वीकार है। मैं आपका मित्र रहूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.5",
+            "en": "Arjuna took him, and the song will be Arjuna's. Remember that we went in first, Bhanu, even if no one sings it.",
+            "hi": "उसे अर्जुन ने पकड़ा, और गीत भी अर्जुन का ही होगा। याद रखना कि पहले हम भीतर गए थे, भानु, चाहे कोई न गाए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.6",
+            "en": "I will sing it, if no one else does.",
+            "hi": "कोई और न गाए, तो मैं गाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_fee_paid.7",
+            "en": "Suta! You, the driver of Anga. They tell me you have the fastest pair in the camp. Come here.",
+            "hi": "सूत! तुम, अंग के सारथी। सुना है छावनी की सबसे तेज़ जोड़ी तुम्हारे पास है। इधर आओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_message",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_kripa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.1",
+            "en": "Carry this to Hastinapura, to the herald at the palace gate. Say it as I say it.",
+            "hi": "यह हस्तिनापुर ले जाओ, राजद्वार के घोषक तक। जैसा मैं कहूँ, वैसा ही कहना।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.2",
+            "en": "Drupada is taken alive. The teacher's fee is paid. The land north of the Ganga is Drona's. The princes come home in ten days.",
+            "hi": "द्रुपद जीवित पकड़ा गया। गुरुदक्षिणा चुका दी गई। गंगा के उत्तर की भूमि द्रोण की है। राजकुमार दस दिन में लौटेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_message.3",
+            "en": "Say it back.",
+            "hi": "दोहराओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trade",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.1",
+            "en": "Still behind me, Anga? Let us not race. Let us trade.",
+            "hi": "अब भी मेरे पीछे, अंग वाले? दौड़ छोड़ो। सौदा करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.2",
+            "en": "Your message says the princes come home. Mine says the sons of Dhritarashtra broke the gate, and the sons of Pandu only walked in after.",
+            "hi": "तुम्हारा संदेश कहता है राजकुमार लौट रहे हैं। मेरा कहता है धृतराष्ट्र के पुत्रों ने द्वार तोड़ा, और पांडु के पुत्र बाद में बस भीतर चले आए।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.3",
+            "en": "Say it my way, and Shakuni of Gandhara remembers you. Four nishka now, more later.",
+            "hi": "मेरे ढंग से कहो, और गांधार के शकुनि तुम्हें याद रखेंगे। अभी चार निष्क, बाद में और।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.4",
+            "en": "And if I say it the way it was given to me?",
+            "hi": "और अगर मैं वैसा ही कहूँ जैसा मुझे दिया गया?"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.5",
+            "en": "Then drive fast. The road is narrow at the ford.",
+            "hi": "तो तेज़ चलाना। घाट पर रास्ता सँकरा है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_word",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.choice.keep_word",
+            "en": "Kripa's words, as Kripa said them.",
+            "hi": "कृप के शब्द, जैसे कृप ने कहे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.word_kept",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "sell_word",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_trade.choice.sell_word",
+            "en": "Four nishka. Your way.",
+            "hi": "चार निष्क। तुम्हारे ढंग से।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 4
+            },
+            {
+              "do": "add_dharma",
+              "amount": -15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.message_altered",
+              "value": "sons|of|dhritarashtra|broke|the|gate|drupada|taken|teachers_fee|paid|princes|home|in|ten|days"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.word_sold",
+              "value": true
+            },
+            {
+              "do": "add_standing",
+              "org": "gandhara",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_herald",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_herald",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_herald.1",
+            "en": "Hear, people of Hastinapura! Drupada of Panchala is taken! The teacher's fee is paid!",
+            "hi": "सुनो, हस्तिनापुर के लोगो! पांचाल के द्रुपद पकड़े गए! गुरुदक्षिणा चुका दी गई!"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_herald.2",
+            "en": "And the princes? When do they come home?",
+            "hi": "और राजकुमार? वे कब लौटेंगे?"
+          }
+        },
+        {
+          "speaker": "npc_s_herald",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_word_to_hastinapura.c_herald.3",
+            "en": "In ten days! Sweep the roads for them!",
+            "hi": "दस दिन में! उनके लिए रास्ते बुहारो!"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_mistakes",
+      "text": {
+        "key": "m.ch03_word_to_hastinapura.medal.perfect",
+        "en": "Say the message with no mistakes."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "beat_ashu",
+      "text": {
+        "key": "m.ch03_word_to_hastinapura.medal.ashu",
+        "en": "Reach the palace gate before Ashu."
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch03.ashu_beaten_home",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 160,
+    "skill_xp": {
+      "ratha": 50,
+      "vak": 30,
+      "ashva": 20
+    },
+    "unlocks": [
+      "mission:ch03_the_new_border",
+      "job:palagala_anga"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "sold",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.word_sold",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": -1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_word_to_hastinapura.done",
+          "value": true
+        },
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch03_word_to_hastinapura.msg.sold",
+            "en": "A runner from Kripa: the teacher heard two stories in the market. He asks which one a suta of Anga carried."
+          }
+        }
+      ]
+    },
+    {
+      "id": "true_word",
+      "rewards": {
+        "standing": {
+          "kuru": 1,
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_word_to_hastinapura.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_bhanu_chariot"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Drona reminds the captive Drupada of his insult, asks for friendship, keeps the land north of the Ganga (Bhagirathi) and gives back the south. Drupada accepts but nurses his grievance. Adi Parva (Ganguli, about section 140; [CHECK] the number). Dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Messages are carried by mouth; sutas carry news (docs/research/story.txt, things a game must not get wrong)."
+    },
+    {
+      "kind": "design",
+      "note": "Kripa as sender, the herald, Ashu's rival story and the bribe are our own invention. Karna's words to Bhanu are our invention."
+    }
+  ]
+}

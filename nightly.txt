@@ -1,0 +1,7 @@
+# What the "Nightly farm" builds (doc 06, 4.6). Changing this file on a branch runs the whole chain there.
+# parts: any of tests, world, characters, render, catalogue (in this order of the chain)
+parts: tests, world, characters, render, catalogue
+# world: the request for the world tiles (see world.txt): chapter N | settlement a | region a,b | tiles a,b | all
+world: chapter 1 + settlement indraprastha
+# characters: the request for the characters (see characters.txt): priority N | ids a,b | all
+characters: priority 1

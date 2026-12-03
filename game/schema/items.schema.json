@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/items.schema.json",
+  "title": "RATHAYUGA items and shops",
+  "description": "Every item (weapons, armour, clothes, ornaments, hair, marks, tools, food, medicine, gifts, trade goods, materials, bags, upgrades, collectibles, mission props) and every shop kind. See docs/design/10-items-and-shops.md. Prices are in nishka of gold by weight (doc 02 B8); 0.01 nishka = 1 krishnala. Mounts and vehicles are in mounts.json.",
+  "type": "object",
+  "required": ["schema_version", "about", "units", "price_rules", "bag_levels", "shops", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "units": { "type": "object", "description": "Words that explain each unit and slot. Read by people only." },
+    "price_rules": { "$ref": "#/$defs/price_rules" },
+    "bag_levels": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/bag_level" }
+    },
+    "shops": {
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "#/$defs/shop" }
+    },
+    "items": {
+      "type": "array", "minItems": 120,
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "tag": { "enum": ["EPIC", "ARCH", "GUESS", "DESIGN"] },
+    "chapter": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "hero": { "enum": ["p_sainik", "p_bhanu", "p_vasanti"] },
+    "item_id": { "type": "string", "pattern": "^item_[a-z0-9_]{2,40}$" },
+    "shop_id": { "type": "string", "pattern": "^shop_[a-z0-9_]{2,40}$" },
+    "nishka": {
+      "description": "nishka with at most 2 decimals (krishnala); the test checks the decimals",
+      "type": "number", "minimum": 0, "maximum": 1000
+    },
+    "kind": {
+      "enum": ["bow", "arrow", "quiver", "melee", "thrown", "shield", "armour", "clothing", "ornament", "mark",
+               "hairstyle", "beard", "food", "drink", "medicine", "animal_care", "tool", "gift", "material", "trade",
+               "bag", "upgrade", "collectible", "reward", "quest"]
+    },
+    "slot": {
+      "description": "Where it is worn or kept. Doc 01 slots: facial_hair 1, hair and head_cover 2, upper 3, lower 4, waist 5, arms 6, neck 7, feet 8, armour_body and armour_head 9, marks 10, back 11, hand = prop 0, ears = prop 1. Others: shield_arm, quiver, bag, horse, cart, none.",
+      "enum": ["facial_hair", "hair", "head_cover", "upper", "lower", "waist", "arms", "neck", "feet", "armour_body",
+               "armour_head", "marks", "back", "hand", "ears", "shield_arm", "quiver", "bag", "horse", "cart", "none"]
+    },
+    "bag_group": { "enum": ["food", "medicine", "material", "trade_small", "gift", "tool"] },
+    "skill": { "enum": ["dhanus", "gada", "khadga", "shakti", "malla", "ratha", "ashva", "bala", "gudha", "vak", "mriga", "aksha"] },
+    "grade": { "enum": ["padati", "ardharathi", "rathi", "atirathi", "maharathi"] },
+    "pct": { "type": "number", "minimum": -100, "maximum": 100 },
+    "core": { "type": "number", "minimum": -100, "maximum": 100 },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skill": { "$ref": "#/$defs/skill" },
+        "draw": { "enum": ["light", "medium", "heavy"] },
+        "arrow_speed_ms": { "type": "number", "minimum": 10, "maximum": 100 },
+        "draw_speed_pct": { "$ref": "#/$defs/pct" },
+        "damage": { "type": "number", "minimum": 0, "maximum": 200 },
+        "damage_light": { "type": "number", "minimum": 0, "maximum": 200 },
+        "damage_heavy": { "type": "number", "minimum": 0, "maximum": 200 },
+        "dmg_type": { "enum": ["cut", "pierce", "blunt", "fire", "poison"] },
+        "reach_m": { "type": "number", "minimum": 0, "maximum": 5 },
+        "range_m": { "type": "number", "minimum": 0, "maximum": 200 },
+        "speed_s": { "type": "number", "minimum": 0.1, "maximum": 3 },
+        "bala_light": { "type": "number", "minimum": 0, "maximum": 100 },
+        "bala_heavy": { "type": "number", "minimum": 0, "maximum": 100 },
+        "battle_ok": { "type": "boolean", "description": "allowed on battle days under the rules of fair war (doc 08 C12.4)" },
+        "armour_ignore_pct": { "$ref": "#/$defs/pct" },
+        "bleed_pct": { "$ref": "#/$defs/pct" },
+        "holds": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "durability": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "conceal": { "type": "boolean", "description": "can be hidden in clothes (no trespass at court)" },
+        "special": { "type": "string" },
+        "block_arc_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "melee_block_pct": { "$ref": "#/$defs/pct" },
+        "block_bala_pct": { "$ref": "#/$defs/pct" },
+        "sprint_pct": { "$ref": "#/$defs/pct" },
+        "cut_pct": { "$ref": "#/$defs/pct" },
+        "pierce_pct": { "$ref": "#/$defs/pct" },
+        "blunt_pct": { "$ref": "#/$defs/pct" },
+        "head_mult": { "type": "number", "minimum": 1, "maximum": 3 },
+        "bala_refill_pct": { "$ref": "#/$defs/pct" },
+        "noise_mult": { "type": "number", "minimum": 0.1, "maximum": 3 },
+        "look": { "enum": [0, 1, 2] },
+        "warmth": { "type": "integer", "minimum": -2, "maximum": 2 },
+        "recog_weight": { "type": "integer", "minimum": 0, "maximum": 40 },
+        "disguise": { "enum": ["student", "ascetic", "herdsman", "merchant"] },
+        "grip_pct": { "$ref": "#/$defs/pct" },
+        "gold_nishka": { "type": "number", "minimum": 0, "maximum": 100 },
+        "lasts_days": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "min_length": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "set_length": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "prana": { "$ref": "#/$defs/core" },
+        "bala": { "$ref": "#/$defs/core" },
+        "dhyana": { "$ref": "#/$defs/core" },
+        "prana_core": { "$ref": "#/$defs/core" },
+        "bala_core": { "$ref": "#/$defs/core" },
+        "dhyana_core": { "$ref": "#/$defs/core" },
+        "horse_cores": { "$ref": "#/$defs/core" },
+        "horse_health": { "type": "number", "minimum": 0, "maximum": 200 },
+        "spoil_days": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "drunk": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "cures": { "type": "array", "items": { "enum": ["bleeding", "burn", "poison"] }, "uniqueItems": true },
+        "use_s": { "type": "number", "minimum": 0, "maximum": 30 },
+        "effect_s": { "type": "number", "minimum": 0, "maximum": 3600 },
+        "uses": { "type": "integer", "minimum": 0, "maximum": 100, "description": "0 = never used up" },
+        "repair": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "light_m": { "type": "number", "minimum": 0, "maximum": 50 },
+        "heat_pct": { "$ref": "#/$defs/pct" },
+        "morale": { "type": "integer", "minimum": -20, "maximum": 20 },
+        "dharma": { "type": "integer", "minimum": -25, "maximum": 10 },
+        "standing": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "weight_kg": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "animal": { "type": "string", "description": "animal id of roster.json" },
+        "markets": {
+          "type": "object", "additionalProperties": false, "required": ["cheap", "dear"],
+          "properties": {
+            "cheap": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+            "dear": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true }
+          }
+        },
+        "level": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "fits": { "type": "array", "items": { "$ref": "#/$defs/item_id" }, "minItems": 1, "uniqueItems": true },
+        "mods": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "damage_pct": { "$ref": "#/$defs/pct" },
+            "wear_pct": { "$ref": "#/$defs/pct" },
+            "bala_pct": { "$ref": "#/$defs/pct" },
+            "durability_pct": { "$ref": "#/$defs/pct" },
+            "speed_s": { "type": "number", "minimum": -1, "maximum": 1 },
+            "sway_pct": { "$ref": "#/$defs/pct" },
+            "arrow_speed_pct": { "$ref": "#/$defs/pct" },
+            "blunt_pct": { "$ref": "#/$defs/pct" },
+            "warmth": { "type": "integer", "minimum": -2, "maximum": 2 },
+            "look": { "enum": [0, 1, 2] },
+            "recog_pct": { "$ref": "#/$defs/pct" }
+          }
+        },
+        "total": { "type": "integer", "minimum": 1, "maximum": 500 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "slot", "stats", "price_nishka", "unit", "chapter", "shops", "heroes", "sellable", "basis", "period"],
+      "properties": {
+        "id": { "$ref": "#/$defs/item_id" },
+        "name": { "type": "string", "minLength": 2 },
+        "kind": { "$ref": "#/$defs/kind" },
+        "slot": { "$ref": "#/$defs/slot" },
+        "bag_group": { "$ref": "#/$defs/bag_group" },
+        "stats": { "$ref": "#/$defs/stats" },
+        "price_nishka": { "oneOf": [{ "$ref": "#/$defs/nishka" }, { "type": "null" }] },
+        "unit": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "chapter": { "$ref": "#/$defs/chapter" },
+        "shops": { "type": "array", "items": { "$ref": "#/$defs/shop_id" }, "uniqueItems": true },
+        "heroes": { "type": "array", "items": { "$ref": "#/$defs/hero" }, "minItems": 1, "uniqueItems": true },
+        "requires": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "grade": { "$ref": "#/$defs/grade" },
+            "skills": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/skill" },
+              "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 100 }
+            },
+            "items": { "type": "array", "items": { "$ref": "#/$defs/item_id" }, "minItems": 1 }
+          }
+        },
+        "same_as": {
+          "description": "This id is another name (used by mission files) for `count` pieces of `item`.",
+          "type": "object", "additionalProperties": false, "required": ["item", "count"],
+          "properties": {
+            "item": { "$ref": "#/$defs/item_id" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        },
+        "craft": {
+          "type": "object", "additionalProperties": false, "required": ["needs", "makes", "at"],
+          "properties": {
+            "needs": {
+              "type": "object", "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/item_id" },
+              "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 50 }
+            },
+            "makes": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "at": { "enum": ["anywhere", "fire", "home"] }
+          }
+        },
+        "sellable": { "type": "boolean" },
+        "basis": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "minItems": 1, "uniqueItems": true },
+        "period": { "type": "string", "minLength": 4, "description": "period note: what is known, what is a guess" }
+      }
+    },
+    "service": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "price_nishka", "note"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^svc_[a-z0-9_]{2,40}$" },
+        "name": { "type": "string" },
+        "price_nishka": { "oneOf": [{ "$ref": "#/$defs/nishka" }, { "type": "null" }] },
+        "note": { "type": "string" }
+      }
+    },
+    "shop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "keeper", "settlement_kinds", "chapter", "hours", "sells_kinds", "services", "buys_kinds", "basis", "period"],
+      "properties": {
+        "id": { "$ref": "#/$defs/shop_id" },
+        "name": { "type": "string" },
+        "keeper": { "type": "string", "description": "ambient type or character id of roster.json, or none" },
+        "settlement_kinds": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "chapter": { "$ref": "#/$defs/chapter" },
+        "hours": {
+          "description": "[open, close] in game hours 0-24",
+          "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 24 }, "minItems": 2, "maxItems": 2
+        },
+        "sells_kinds": { "type": "array", "items": { "$ref": "#/$defs/kind" }, "uniqueItems": true },
+        "buys_kinds": { "type": "array", "items": { "$ref": "#/$defs/kind" }, "uniqueItems": true },
+        "services": { "type": "array", "items": { "$ref": "#/$defs/service" } },
+        "basis": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "minItems": 1, "uniqueItems": true },
+        "period": { "type": "string" }
+      }
+    },
+    "bag_level": {
+      "type": "object", "additionalProperties": false, "required": ["level", "item", "stacks"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "item": { "$ref": "#/$defs/item_id" },
+        "stacks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["food", "medicine", "material", "trade_small", "gift", "tool"],
+          "properties": {
+            "food": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "medicine": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "material": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "trade_small": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "gift": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "tool": { "type": "integer", "minimum": 1, "maximum": 99 }
+          }
+        }
+      }
+    },
+    "price_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["krishnala_per_nishka", "cow_nishka", "grain_measure_nishka", "market_factor", "sell_ratio", "sell_ratio_used", "fence_ratio", "settlement_factor", "dharma_factor", "haggle_max_pct", "toll_pct", "repair_nishka_per_point"],
+      "properties": {
+        "krishnala_per_nishka": { "const": 100 },
+        "cow_nishka": { "type": "number" },
+        "grain_measure_nishka": { "type": "number" },
+        "market_factor": {
+          "type": "object", "additionalProperties": false, "required": ["cheap", "normal", "dear"],
+          "properties": { "cheap": { "type": "number" }, "normal": { "type": "number" }, "dear": { "type": "number" } }
+        },
+        "sell_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sell_ratio_used": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fence_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "settlement_factor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0.5, "maximum": 2 } },
+        "dharma_factor": {
+          "type": "object", "additionalProperties": false, "required": ["cruel", "crooked", "ordinary", "upright", "righteous"],
+          "properties": {
+            "cruel": { "type": "number" }, "crooked": { "type": "number" }, "ordinary": { "type": "number" },
+            "upright": { "type": "number" }, "righteous": { "type": "number" }
+          }
+        },
+        "haggle_max_pct": { "type": "number", "minimum": 0, "maximum": 50 },
+        "toll_pct": { "type": "number", "minimum": 0, "maximum": 50 },
+        "repair_nishka_per_point": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

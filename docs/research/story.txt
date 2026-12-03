@@ -1,0 +1,101 @@
+MAHABHARATA FACT SHEET (for chapter/mission design)
+Method note: page fetches were blocked in this session (sacred-texts.com, en.wikipedia.org, wisdomlib.org, ibiblio.org are outside the network allowlist), so this rests on search extracts of those pages plus the standard Ganguli narrative. Lines marked [unverified] were not confirmed by a search hit.
+
+1. THE 18 PARVAS
+1 Adi - origins, princes' youth, lac house, Draupadi's marriage, Indraprastha, Khandava fire.
+2 Sabha - Maya's hall, Jarasandha, digvijaya, rajasuya, dice game.
+3 Vana (Aranyaka) - 12 forest years.
+4 Virata - 13th year in disguise in Matsya.
+5 Udyoga - embassies fail, armies muster.
+6 Bhishma - war days 1-10, Bhagavad Gita, Bhishma falls.
+7 Drona - days 11-15.
+8 Karna - days 16-17.
+9 Shalya - day 18, mace duel.
+10 Sauptika - Ashvatthama's night massacre.
+11 Stri - women's lament, funeral rites.
+12 Shanti - Yudhishthira crowned; Bhishma on kingship.
+13 Anushasana - further teaching; Bhishma dies.
+14 Ashvamedhika - horse sacrifice; Parikshit born.
+15 Ashramavasika - elders retire to the forest and die in a fire.
+16 Mausala - Yadavas destroy themselves; Dwaraka sinks.
+17 Mahaprasthanika - Pandavas' last journey.
+18 Svargarohana - heaven.
+
+2. EVENT TIMELINE (event | parva | place | people | soldier's role)
+1. Princes train under Drona | Adi | Hastinapura | Drona, Kripa, Pandavas, Kauravas, Ashvatthama | armoury boy, target setter.
+2. Ekalavya gives his thumb | Adi | forest near Hastinapura | Ekalavya (Nishada), Drona, Arjuna | kennel hand on the hunt.
+3. Display of arms; Karna challenges Arjuna, is made king of Anga | Adi | Hastinapura arena | Karna, Duryodhana, Adhiratha, Kunti | crowd guard at the arena.
+4. Guru-dakshina raid: Drupada captured, Panchala halved | Adi | Kampilya | Drona, Arjuna, Drupada | foot levy. Ganguli: Kauravas attack first and fail; critical edition is shorter.
+5. Lac house: Purochana builds it for Duryodhana; Vidura warns and sends a miner (khanaka, unnamed) who digs the tunnel; Bhima fires the house; Vidura's boatman ferries them over the Ganga [boat detail unverified] | Adi | Varanavata | escort guard, tunnel labourer.
+6. Hidimba killed; Ghatotkacha born | Adi | forest | Bhima, Hidimbi | none; hear it later as rumour.
+7. Baka killed | Adi | Ekachakra | Bhima, Kunti, brahmin host | villager carting the food tribute.
+8. Draupadi's svayamvara; Arjuna, disguised as a brahmin, wins | Adi | Kampilya | Drupada, Dhrishtadyumna, Krishna, Karna | retainer of a visiting king in the brawl.
+9. Partition; Pandavas get Khandavaprastha, build Indraprastha | Adi | Hastinapura to the Yamuna | Dhritarashtra, Bhishma, Vidura | settler, wall builder.
+10. Khandava forest burned for Agni | Adi | Khandava | Arjuna, Krishna, Maya, Takshaka's kin | cordon picket.
+11. Maya builds the sabha (14 months) | Sabha | Indraprastha | Maya, Yudhishthira | hauling materials.
+12. Jarasandha killed in a wrestling duel | Sabha | Girivraja (Rajgir) | Bhima, Krishna, Arjuna (as snataka brahmins) | captive kings' guard or freed prisoner.
+13. Digvijaya: Arjuna north, Bhima east, Sahadeva south, Nakula west | Sabha | four quarters | tribute column soldier.
+14. Rajasuya; Krishna beheads Shishupala of Chedi over the first honour | Sabha | Indraprastha | gate steward, camp servant.
+15. Dice game: Shakuni plays for Duryodhana; Draupadi dragged in by Dushasana; replay sets exile at 12 forest years plus a 13th unrecognised, else 12 more | Sabha | Hastinapura | hall doorkeeper.
+16. Forest years: Kirmira slain; ghosha-yatra (gandharvas capture Duryodhana); Jayadratha abducts Draupadi | Vana | Kamyaka, Dvaita lake | loyal follower, Kaurava cattle-camp guard.
+17. Arjuna fights Shiva as the Kirata, wins the Pashupata, spends 5 years with Indra | Vana | Indrakila, Himalaya | none (mountain porter at most).
+18. Yaksha's questions: four brothers fall, Yudhishthira answers Dharma | Vana | lake near Dvaita | none; hear of it.
+19. Year in disguise: Kanka, Ballava, Brihannala, Granthika, Tantipala, Sairandhri | Virata | Matsya capital | palace guard.
+20. Bhima kills Kichaka | Virata | dancing hall | night watch finding the body.
+21. Cattle raid: Susharma's Trigartas from the south, then the Kurus from the north; Arjuna with prince Uttara routs them | Virata | Matsya borders | herdsman-soldier on either side.
+22. Krishna's choice: Arjuna takes Krishna unarmed, Duryodhana the Narayani army | Udyoga | Dwaraka | escort rider.
+23. Embassies: Drupada's priest, then Sanjaya to Upaplavya, then Krishna to Hastinapura (five villages refused, seizure attempt); Karna refuses Krishna and Kunti | Udyoga | messenger's escort.
+24. Muster: 7 Pandava against 11 Kaurava akshauhinis; rules of war agreed | Udyoga | Kurukshetra, Hiranvati river | digging camp ditches.
+25. Days 1-10, Bhishma commands (Dhrishtadyumna leads the Pandavas throughout). D1 Gita; Pandava Vajra; Uttara (by Shalya) and Shveta (by Bhishma) die. D2 Krauncha against Garuda; Bhima destroys the Kalingas. D3 Garuda against half-moon. D5 Makara against Shyena. D6 Makara against Krauncha. D7 Mandala against Vajra. D8 Iravan killed by Alambusha. D9 Sarvatobhadra; Krishna nearly breaks his vow. D10 Bhishma falls to Arjuna behind Shikhandi | Bhishma | line infantry, stretcher bearer.
+26. D11-12, Drona commands: Shakata against Krauncha; tries to seize Yudhishthira; Samshaptakas (Trigartas) draw Arjuna away; D12 Bhagadatta and his elephant fall | Drona | elephant-screen spearman.
+27. D13 Chakravyuha: Abhimanyu enters alone, Jayadratha blocks the rescue, Abhimanyu is killed | Drona | soldier shut outside the breach.
+28. D14 Drona's cart-lotus-needle array; Arjuna kills Jayadratha at sunset; Bhurishravas dies; night battle by torchlight, Karna spends Indra's dart on Ghatotkacha | Drona | torch bearer.
+29. D15 Drona kills Drupada and Virata; "Ashvatthama is dead" ruse; Dhrishtadyumna beheads Drona | Drona | hears the false cry pass down the line.
+30. D16-17, Karna commands, Shalya drives him on D17: Bhima kills Dushasana; Arjuna kills Karna, wheel sunk | Karna | arrow carrier.
+31. D18 Shalya commands, killed by Yudhishthira; Sahadeva kills Shakuni; Duryodhana hides in the Dvaipayana lake, Bhima breaks his thighs | Shalya | searcher at the lake.
+32. Night raid: Ashvatthama, with Kripa and Kritavarma at the gate, kills Dhrishtadyumna, Shikhandi and Draupadi's five sons | Sauptika | Pandava camp | sentry survivor.
+33. Laments, Gandhari's curse, rites at the Ganga; coronation; Bhishma teaches, dies at the solstice | Stri, Shanti, Anushasana | pyre builder.
+34. Ashvamedha: Arjuna follows the horse for a year (Trigarta, Sindhu, Babhruvahana at Manipura) | Ashvamedhika | horse escort.
+35. 36th year: drunken slaughter with eraka reeds; Balarama dies; Krishna shot by the hunter Jara; the sea takes Dwaraka; Abhiras rob Arjuna's refugee column | Mausala | Prabhasa, Dwaraka | caravan guard.
+36. Parikshit crowned; the Pandavas, Draupadi and a dog walk north and fall one by one | Mahaprasthanika | Himalaya | watching them leave the city.
+Formation names per day differ between sources (days 1, 8, 14 and 17 especially); the pairs above follow the Wikipedia Vyuha table and Ganguli-based lists.
+
+3. DISTANCES AND TRAVEL
+- Army: Arthashastra 10.2 gives 1, 1.5 or 2 yojanas a day by quality; the yojana is uncertain (about 8-14 km). Use 12-20 km a day.
+- Chariot horses: Arthashastra gives 6, 9, 12 yojanas (about 50-100 km); riding horses about 40-80 km. Use 40-60 km sustained, 80+ for a relay messenger.
+- Bullock cart: about 3 km/h loaded, so 15-20 km a day. An ordinary day's journey in old Indian itineraries is about 14 miles (22 km).
+- Straight-line km, my calculation from modern site coordinates (add 20-30% for roads): Hastinapura-Indraprastha 96; Hastinapura-Kampilya 212; Hastinapura-Kurukshetra (Thanesar) 142; Indraprastha-Mathura 131; Mathura-Dwaraka 1,054; Hastinapura-Girivraja (Rajgir) 865; Hastinapura-Takshashila 711.
+
+4. THINGS A GAME MUST NOT GET WRONG
+- No temples or idols: worship is fire sacrifice on freshly consecrated open ground (Britannica, Vedic religion). Tirthas are bathing places.
+- No coins: wealth is cattle, gold, grain, servants; nishka is a unit of value; punch-marked coins come in the 6th-4th century BCE (Wikipedia, Punch-marked coins).
+- No stirrups or built saddles: toe loop about 2nd century BCE, true stirrup 4th century CE China (Wikipedia, Stirrup).
+- Chariot archers are the elite; the army is fourfold (chariots, elephants, horse, foot) and the bow is the hero's weapon (Bhishma and Drona parvas).
+- Iron is new: "dark metal" appears in later Vedic texts around 1000 BCE alongside copper and bronze (Vedic period, Painted Grey Ware articles).
+- Modest real scale: Lal's Hastinapura dig (1950-52) found mud and mud-brick walls, not stone palaces; the epic's jewelled halls are poetry, so pick a style knowingly.
+- Krishna is not a king: the Vrishni-Andhakas are a sangha, Ugrasena holds the royal title, Krishna is sangha-chief (Shanti 81); his own army and Kritavarma fight for Duryodhana, and Balarama stays out.
+- Karna does not fight on days 1-10; fighting stops at sunset except the night of day 14; survivors are few (five Pandavas, Krishna, Satyaki; Ashvatthama, Kripa, Kritavarma).
+- No letters: envoys carry messages by mouth (Sanjaya, Uluka); writing is unattested in India before Ashoka [unverified].
+- Screen-famous scenes differ by version: Draupadi rejecting Karna at the svayamvara and Krishna named as source of the endless cloth are reported absent from the critical edition [unverified].
+
+5. SOURCES
+https://sacred-texts.com/hin/m01/m01150.htm - Ganguli, Vidura's miner
+https://sacred-texts.com/hin/m02/m02025.htm - Ganguli, Digvijaya Parva
+https://en.wikipedia.org/wiki/Sabha_Parva - Sabha Parva summary
+https://www.ibiblio.org/sripedia/ebooks/mb/m03/m03034.htm - Ganguli, exile terms
+https://en.wikipedia.org/wiki/Ajnatavasa - thirteenth year rules
+https://en.wikipedia.org/wiki/Vy%C5%ABha - day-by-day formation table
+https://en.wikipedia.org/wiki/Kurukshetra_War - war overview
+https://en.wikipedia.org/wiki/Bhishma_Parva - days 1-10
+https://en.wikipedia.org/wiki/Drona_Parva - days 11-15
+https://en.wikipedia.org/wiki/Mausala_Parva - end of the Yadavas
+https://www.ibiblio.org/sripedia/ebooks/mb/m16/m16007.htm - Ganguli, Dwaraka and Abhiras
+https://franpritchett.com/00litlinks/kautilya/book10.htm - Arthashastra army march rates
+https://tamilandvedas.com/tag/chariot - Arthashastra horse daily distances
+https://jainqq.org/explore/032540/27 - Indian Antiquary, day's journey
+https://en.wikipedia.org/wiki/Bullock_cart - cart speed
+https://www.britannica.com/topic/Vedic-religion - no temples or images
+https://en.wikipedia.org/wiki/Punch-marked_coin - first Indian coins
+https://en.wikipedia.org/wiki/Stirrup - stirrup dating
+https://en.wikipedia.org/wiki/Hastinapur - Lal excavation, Painted Grey Ware
+https://en.wikipedia.org/wiki/Yadava - Vrishni sangha, Krishna's status

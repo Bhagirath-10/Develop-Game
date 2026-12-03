@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wardrobe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0D10; font-family: 'Inter', system-ui, sans-serif; color: #F2EEE6">
+<div style="position: absolute; left: 0; top: 0; width: 760px; height: 720px; overflow: hidden">
+<img src="{{image}}" alt="{{imageAlt}}" style="position: absolute; left: -106px; top: -140px; width: 972px; height: 972px">
+</div>
+<div aria-hidden="true" style="position: absolute; left: 560px; top: 0; width: 200px; height: 720px; background: linear-gradient(90deg, rgba(11, 13, 16, 0), #0B0D10)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 760px; height: 120px; background: linear-gradient(180deg, rgba(11, 13, 16, 0.7), rgba(11, 13, 16, 0))"></div>
+
+<div style="position: absolute; left: 40px; top: 30px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9)">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">Sainik · Level 12</div>
+<div style="margin-top: 4px; font-size: 14px; color: #C9C4BA">46 nishka</div>
+</div>
+<div style="position: absolute; left: 40px; bottom: 28px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9)">3D render · free models · not final art</div>
+
+<div style="position: absolute; left: 780px; top: 36px; width: 452px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: 34px; line-height: 40px; letter-spacing: 5px">WARDROBE</h1>
+<div style="margin-top: 4px; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">Change clothes and style</div>
+</div>
+
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">Outfit</div>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{outfits}}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="min-height: 96px; box-sizing: border-box; text-align: left; padding: 12px 14px; border-radius: 4px; border: {{ o.border }}; background: {{ o.bg }}; color: #F2EEE6; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; gap: 5px">
+<span style="width: 22px; height: 10px; background: {{ o.c1 }}; border: 1px solid rgba(242, 238, 230, 0.5)"></span>
+<span style="width: 22px; height: 10px; background: {{ o.c2 }}; border: 1px solid rgba(242, 238, 230, 0.5)"></span>
+<span style="width: 22px; height: 10px; background: {{ o.c3 }}; border: 1px solid rgba(242, 238, 230, 0.5)"></span>
+</span>
+<span style="font-size: 16px; font-weight: 600; line-height: 20px">{{ o.name }}</span>
+<span style="font-size: 12px; line-height: 16px; color: #C9C4BA">{{ o.line }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #D8A84A">Head</div>
+<div style="margin-top: 10px; display: flex; gap: 10px">
+<sc-for list="{{heads}}" as="h" hint-placeholder-count="2">
+<button onClick="{{ h.pick }}" aria-pressed="{{ h.pressed }}" style="flex: 1 1 0; height: 48px; border-radius: 4px; border: {{ h.border }}; background: {{ h.bg }}; color: #F2EEE6; font-size: 15px; font-weight: 600">{{ h.name }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="border-top: 1px solid rgba(242, 238, 230, 0.25); padding-top: 14px">
+<div style="font-size: 18px; font-weight: 600; line-height: 24px">{{ pickedName }}</div>
+<div style="margin-top: 4px; font-size: 14px; line-height: 20px; color: #C9C4BA">{{ pickedEffect }}</div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #C9C4BA">{{ pickedPrice }}</div>
+<button style="min-width: 190px; height: 52px; border-radius: 4px; border: 1px solid #D8A84A; background: #D8A84A; color: #14110A; font-size: 16px; font-weight: 600; letter-spacing: 1px">{{ actionLabel }}</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var st = this.state || {};
+var outfit = st.outfit || 'warrior';
+var head = st.head || 'short';
+var self = this;
+var IMG = {
+warrior_short: '/_blob/1fcd34cbbbdd0e9e934f81431d41dc5f', warrior_turban: '/_blob/fa7680cf7bf82071cb339d5d91177298',
+royal_short: '/_blob/9e018c2df67f41a1841a6b8742470658', royal_turban: '/_blob/202f00625cb41b00c86ec430094b9dbe',
+forest_short: '/_blob/e9f0bcad01762aab9845c93c32b8df04', forest_turban: '/_blob/7c71d98f2038935ab01cc7f1b473fa7e',
+night_short: '/_blob/8587d3229850b0eee4cfa770e8fbe82c', night_turban: '/_blob/8a6b91d3dba809fca2abba5528ee5390'
+};
+var OUT = [
+{ id: 'warrior', name: 'Kshatriya Warrior', line: 'Cotton dhoti, saffron cloth, gold armlets', c1: '#C9B892', c2: '#B5541A', c3: '#8E1616', effect: 'Balanced. Bow and quiver on the back.', price: 'Owned', owned: true },
+{ id: 'royal', name: 'Royal Court', line: 'Crimson silk, gold bracers, necklaces', c1: '#7A1420', c2: '#C8952C', c3: '#D9CDB4', effect: 'Palace guards let you pass. No bow allowed inside.', price: '8 nishka', owned: false },
+{ id: 'forest', name: 'Forest Exile', line: 'Bark-brown cloth, leather strap, no gold', c1: '#6B4424', c2: '#3A2414', c3: '#8A6A44', effect: 'Harder to notice outside the cities.', price: 'Owned', owned: true },
+{ id: 'night', name: 'Night Raid', line: 'Indigo cloth, dark steel armlets', c1: '#1B2140', c2: '#2A2C36', c3: '#6E7078', effect: 'Harder to see after dark.', price: '5 nishka', owned: false }
+];
+var HEADS = [{ id: 'short', name: 'Short hair' }, { id: 'turban', name: 'Turban' }];
+var picked = OUT.filter(function (o) { return o.id === outfit; })[0];
+var headName = head === 'turban' ? 'turban' : 'short hair';
+return {
+image: IMG[outfit + '_' + head],
+imageAlt: '3D render of the hero wearing the ' + picked.name + ' outfit with ' + headName,
+outfits: OUT.map(function (o) {
+var on = o.id === outfit;
+return { name: o.name, line: o.line, c1: o.c1, c2: o.c2, c3: o.c3, pressed: on ? 'true' : 'false',
+border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.4)',
+bg: on ? 'rgba(216, 168, 74, 0.14)' : 'rgba(242, 238, 230, 0.04)',
+pick: function () { self.setState({ outfit: o.id }); } };
+}),
+heads: HEADS.map(function (h) {
+var on = h.id === head;
+return { name: h.name, pressed: on ? 'true' : 'false',
+border: on ? '2px solid #D8A84A' : '1px solid rgba(242, 238, 230, 0.4)',
+bg: on ? 'rgba(216, 168, 74, 0.14)' : 'rgba(242, 238, 230, 0.04)',
+pick: function () { self.setState({ head: h.id }); } };
+}),
+pickedName: picked.name + ' · ' + (head === 'turban' ? 'Turban' : 'Short hair'),
+pickedEffect: picked.effect,
+pickedPrice: picked.price,
+actionLabel: picked.owned ? 'Wear' : 'Buy · ' + picked.price
+};
+}
+}
+</script>
+</body>
+</html>

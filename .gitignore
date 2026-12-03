@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.blend1
+pipeline/out/
+node_modules/
+.venv/
+venv/
+
+# fetched character tools (CharMorph, MPFB2, MakeHuman data)
+vendor/
+
+# dotnet build output of the engine tests
+engine-tests/bin/
+engine-tests/obj/
+engine-tests/runtime-check/bin/
+engine-tests/runtime-check/obj/
