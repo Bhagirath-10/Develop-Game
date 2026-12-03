@@ -20,7 +20,7 @@ button{font-family:inherit;cursor:pointer}
 <div style="font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #C9C4BA">City map · north is up · click a number</div>
 </div>
 <div style="position: absolute; left: 32px; top: 76px; width: 880px; height: 495px; overflow: hidden; border: 1px solid rgba(242, 238, 230, 0.35)">
-<img src="/_blob/8399c09d3dc944ec84c4c04cf49535b8" alt="Top-down 3D render of the city: square moat and wall, street grid, palace compound in the north, round arena in the south-east, the river on the right" style="position: absolute; left: 0; top: 0; width: 880px; height: 495px">
+<img src="/_blob/78a8c868e12a167aef89ca04dddbaca0" alt="Top-down 3D render of the city: square moat and wall, street grid, palace compound in the north, round arena in the south-east, the river on the right" style="position: absolute; left: 0; top: 0; width: 880px; height: 495px">
 </div>
 <sc-for list="{{pins}}" as="p" hint-placeholder-count="16">
 <button onClick="{{ p.pick }}" aria-pressed="{{ p.pressed }}" aria-label="{{ p.label }}" style="position: absolute; left: {{ p.l }}; top: {{ p.t }}; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: {{ p.border }}; background: {{ p.bg }}; color: {{ p.col }}; font-size: 12px; font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7)">{{ p.n }}</button>
