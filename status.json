@@ -1,0 +1,18 @@
+{
+ "run": "1",
+ "branch": "game-pipeline",
+ "sha": "2cad66c9b22a15933d486fc7e6d4c5e482bb51c5",
+ "data": {
+  "missions": 2,
+  "kinds": {
+   "story": 1,
+   "job": 1
+  },
+  "dialogue_lines": 31
+ },
+ "world": {
+  "built": 12,
+  "total": 304,
+  "edge_problems": 0
+ }
+}
