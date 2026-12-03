@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "id": "side_courier_palace",
+  "kind": "job",
+  "title": { "key": "m.side_courier_palace.title", "en": "Palagala: The Chamberlain's Word", "hi": "पालागल: क्षत्ता का संदेश" },
+  "summary": {
+    "key": "m.side_courier_palace.summary",
+    "en": "There is no writing. Learn a spoken message from the chamberlain's steward, carry it to the head boatman at the Ganga steps, say it word for word, and bring the answer back before the gate closes."
+  },
+  "kingdom": "kuru",
+  "tags": ["courier", "palagala", "repeatable", "memory", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_chamberlain_steward",
+    "office": "kshattri",
+    "location": "loc_hastinapura_palace_gate",
+    "blip": { "icon": "job", "letter": "P", "color": "white" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "mission_passed", "mission": "ch01_school_of_arms" } ],
+    "hours": { "from": 6, "to": 17 },
+    "repeatable": true,
+    "cooldown_hours": 12,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "talk_to_npc", "npc": "npc_chamberlain_steward", "location": "loc_hastinapura_palace_gate", "radius_m": 3, "ask_to_start": true },
+
+  "player": { "start_as": "hero", "outfit": "own" },
+
+  "kings_men": { "allowed": true, "max_level": 5, "clear_on_start": false },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 0, "on_death": "wake_at_healer" },
+
+  "approaches": [
+    {
+      "id": "royal_road",
+      "title": { "key": "m.courier.a.road", "en": "The king's road" },
+      "description": { "key": "m.courier.a.road.d", "en": "Longer, but watched by the king's men. Few surprises." }
+    },
+    {
+      "id": "forest_track",
+      "title": { "key": "m.courier.a.forest", "en": "The forest track" },
+      "description": { "key": "m.courier.a.forest.d", "en": "A third shorter. Robbers wait where the track crosses the stream." }
+    }
+  ],
+
+  "start_stage": "learn_message",
+
+  "stages": [
+    {
+      "id": "learn_message",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_message" },
+        { "do": "set_flag", "flag": "courier.message_words", "value": "chamberlain|asks|head_boatman|twenty|boats|at|eastern_steps|before|dawn|king's_herds|cross" }
+      ],
+      "objectives": [
+        {
+          "id": "hear", "type": "recite",
+          "hud": { "key": "m.courier.o.hear", "en": "Listen, then say the message back to the steward." },
+          "target": "npc_chamberlain_steward", "minigame": "recite_message",
+          "params": { "message_flag": "courier.message_words", "show_words_s": 6, "mistakes_counter": "mistakes", "practice": true }
+        }
+      ],
+      "next": "choose_route"
+    },
+    {
+      "id": "choose_route",
+      "objectives": [
+        { "id": "route", "type": "choose", "hud": { "key": "m.courier.o.route", "en": "Choose your way to the river." }, "target": "approaches" }
+      ],
+      "next": [
+        { "if": { "type": "approach_is", "approach": "forest_track" }, "goto": "travel_forest" },
+        { "goto": "travel_road" }
+      ]
+    },
+    {
+      "id": "travel_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "go", "seconds": 360 },
+        { "do": "set_blip", "id": "loc_ganga_eastern_steps" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_steps", "type": "go_to",
+          "hud": { "key": "m.courier.o.reach", "en": "Go to the eastern steps on the Ganga." },
+          "location": "loc_ganga_eastern_steps", "radius_m": 8, "time_limit_s": 360
+        }
+      ],
+      "next": "at_the_steps"
+    },
+    {
+      "id": "travel_forest",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "go", "seconds": 240 },
+        { "do": "set_blip", "id": "loc_ganga_eastern_steps" },
+        { "do": "spawn_npc", "id": "robber_1", "npc": "npc_robber_generic", "model": "forest", "location": "loc_forest_stream_crossing" },
+        { "do": "spawn_npc", "id": "robber_2", "npc": "npc_robber_generic", "model": "forest", "location": "loc_forest_stream_crossing" },
+        { "do": "set_npc_task", "id": "robber_1", "task": "fight_player" },
+        { "do": "set_npc_task", "id": "robber_2", "task": "fight_player" }
+      ],
+      "objectives": [
+        {
+          "id": "reach_steps", "type": "go_to",
+          "hud": { "key": "m.courier.o.reach", "en": "Go to the eastern steps on the Ganga." },
+          "location": "loc_ganga_eastern_steps", "radius_m": 8, "time_limit_s": 240
+        },
+        {
+          "id": "beat_robbers", "type": "defeat", "optional": true,
+          "hud": { "key": "m.courier.o.robbers", "en": "Drive off the robbers, or outrun them." },
+          "target": "robber_group", "count": 2
+        }
+      ],
+      "next": "at_the_steps"
+    },
+    {
+      "id": "at_the_steps",
+      "on_enter": [
+        { "do": "stop_timer", "timer": "go" },
+        { "do": "spawn_npc", "id": "merchant", "npc": "npc_grain_merchant", "model": "merchant", "location": "loc_ganga_eastern_steps" },
+        { "do": "play_dialogue", "conversation": "c_tempter" }
+      ],
+      "objectives": [
+        { "id": "answer_merchant", "type": "choose", "hud": { "key": "m.courier.o.merchant", "en": "A grain merchant stops you." }, "target": "c_tempter" }
+      ],
+      "next": "deliver"
+    },
+    {
+      "id": "deliver",
+      "checkpoint": true,
+      "on_enter": [ { "do": "spawn_npc", "id": "boatman", "npc": "npc_head_boatman", "model": "porter", "location": "loc_ganga_eastern_steps" } ],
+      "objectives": [
+        {
+          "id": "say_message", "type": "recite",
+          "hud": { "key": "m.courier.o.say", "en": "Say the chamberlain's message to the head boatman, word for word." },
+          "target": "npc_head_boatman", "minigame": "recite_message",
+          "params": { "message_flag": "courier.message_words", "altered_flag": "courier.message_altered", "mistakes_counter": "mistakes", "show_words_s": 0 }
+        }
+      ],
+      "on_exit": [
+        { "do": "play_dialogue", "conversation": "c_reply" },
+        { "do": "start_timer", "timer": "back", "seconds": 300 }
+      ],
+      "next": "return"
+    },
+    {
+      "id": "return",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back_to_gate", "type": "go_to",
+          "hud": { "key": "m.courier.o.back", "en": "Take the answer back to the palace gate before it closes." },
+          "location": "loc_hastinapura_palace_gate", "radius_m": 4, "time_limit_s": 300
+        },
+        {
+          "id": "say_reply", "type": "recite",
+          "hud": { "key": "m.courier.o.reply", "en": "Give the boatman's answer to the steward." },
+          "target": "npc_chamberlain_steward", "minigame": "recite_message",
+          "params": { "message_text": "boats|ready|but|river|high|send|herds|at|second|watch", "mistakes_counter": "mistakes", "show_words_s": 0 }
+        }
+      ],
+      "fail": [
+        {
+          "id": "late_back",
+          "when": { "type": "timer_expired", "timer": "back" },
+          "reason": { "key": "m.courier.f.gate", "en": "The gate closed for the night. The answer came too late." }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "too_slow",
+      "when": { "type": "timer_expired", "timer": "go" },
+      "reason": { "key": "m.courier.f.slow", "en": "The herds reached the river before your message did." }
+    },
+    {
+      "id": "forgot",
+      "when": { "type": "counter_at_least", "counter": "mistakes", "value": 3 },
+      "reason": { "key": "m.courier.f.forgot", "en": "You forgot the message. A courier who forgets is no courier." }
+    },
+    {
+      "id": "wanted",
+      "when": { "type": "kings_men_at_least", "value": 2 },
+      "reason": { "key": "m.courier.f.wanted", "en": "The king's men are hunting you. No one takes a message from a hunted man." },
+      "warn_first": { "key": "m.courier.w.wanted", "en": "Lose the king's men quickly." },
+      "warn_seconds": 30
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_message",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        { "speaker": "npc_chamberlain_steward", "mood": "urgent", "text": { "key": "d.courier.msg.1", "en": "Listen well, I say it once more only. From the chamberlain to the head boatman:" } },
+        { "speaker": "npc_chamberlain_steward", "mood": "stern", "text": { "key": "d.courier.msg.2", "en": "Twenty boats at the eastern steps before dawn. The king's herds will cross." } },
+        { "speaker": "npc_chamberlain_steward", "mood": "neutral", "text": { "key": "d.courier.msg.3", "en": "Say it back to me." } }
+      ]
+    },
+    {
+      "id": "c_tempter",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_grain_merchant", "mood": "calm", "text": { "key": "d.courier.tempt.1", "en": "A palace runner! Going to old Bhadra the boatman? I need his boats tomorrow for my grain." } },
+        { "speaker": "npc_grain_merchant", "mood": "amused", "text": { "key": "d.courier.tempt.2", "en": "Tell him the palace wants ten boats, not twenty. Who will know? Three nishka, here, in your hand." } }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": { "key": "d.courier.tempt.refuse", "en": "The chamberlain's word is not for sale." },
+          "effects": [ { "do": "add_dharma", "amount": 3 } ]
+        },
+        {
+          "id": "accept",
+          "text": { "key": "d.courier.tempt.accept", "en": "Ten boats it is." },
+          "effects": [
+            { "do": "add_nishka", "amount": 3 },
+            { "do": "add_dharma", "amount": -15 },
+            { "do": "set_flag", "flag": "courier.message_altered", "value": "chamberlain|asks|head_boatman|ten|boats|at|eastern_steps|before|dawn|king's_herds|cross" },
+            { "do": "set_flag", "flag": "courier.lied", "value": true }
+          ]
+        },
+        {
+          "id": "report",
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 20 },
+          "text": { "key": "d.courier.tempt.report", "en": "Say that again, louder, so the boatman hears it too." },
+          "effects": [
+            { "do": "add_dharma", "amount": 5 },
+            { "do": "set_flag", "flag": "courier.exposed_merchant", "value": true },
+            { "do": "set_npc_task", "id": "merchant", "task": "flee" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_reply",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        { "speaker": "npc_head_boatman", "mood": "neutral", "text": { "key": "d.courier.reply.1", "en": "Tell the chamberlain: the boats will be ready, but the river is high." } },
+        { "speaker": "npc_head_boatman", "mood": "stern", "text": { "key": "d.courier.reply.2", "en": "Send the herds at the second watch, not before. Go, boy, the gate will not wait for you." } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "no_mistakes",
+      "text": { "key": "m.courier.medal.perfect", "en": "Say both messages with no mistakes." },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 2,
+    "xp": 40,
+    "skill_xp": { "vak": 30, "ashva": 15, "bala": 10 }
+  },
+
+  "outcomes": [
+    {
+      "id": "exposed",
+      "when": { "type": "flag", "flag": "courier.exposed_merchant", "equals": true },
+      "rewards": { "nishka": 1, "standing": { "kuru": 1, "city": 1 } }
+    },
+    {
+      "id": "lied",
+      "when": { "type": "flag", "flag": "courier.lied", "equals": true },
+      "rewards": { "standing": { "kuru": -1 } },
+      "actions": [
+        { "do": "unlock_mission", "mission": "re_boats_short_at_ford" },
+        { "do": "send_message", "text": { "key": "msg.courier.lie_found", "en": "A runner from the palace: the chamberlain wants to know why only ten boats came. Come to the gate." } }
+      ]
+    },
+    {
+      "id": "honest",
+      "rewards": { "standing": { "kuru": 1 } }
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "The palagala (courier) is one of the court offices (ratnins) in the Shatapatha Brahmana; Vidura is the kshattri (chamberlain) of the Kurus (docs/research/society.txt)." },
+    { "kind": "fact", "note": "Envoys in the epic carry their messages by mouth (Sanjaya, Uluka). Writing in India is not attested before Ashoka (unverified, docs/research/story.txt)." },
+    { "kind": "fact", "note": "Ferrymen on the Ganga are part of the epic world: Satyavati rows a ferry; the job 'Navika' in design/gen_boards.py." },
+    { "kind": "design", "note": "Pay of 2 nishka a run comes from the JOBS list in design/gen_boards.py. The merchant, the bribe, the timers and the message words are our own design." }
+  ]
+}

@@ -2,7 +2,9 @@ name: Tests
 
 # Runs on every push and pull request:
 #   1. fast checks (no Blender): every script compiles, render.txt is valid, every texture
-#      and its licence line is in the repository, the design screens are written
+#      and its licence line is in the repository, the design screens are written; every
+#      mission matches game/schema/mission.schema.json and its stages and talks are whole;
+#      every roster character can be planned for the character farm
 #   2. Blender check: builds the whole city and renders three small pictures (from the air,
 #      top-down map, street), then checks their pixels (not blank, not black, sky above)
 # The three small pictures are kept with the run as the artifact "smoke-pictures".
@@ -37,6 +39,11 @@ jobs:
           python-version: "3.11"
       - name: Fast checks
         run: python tests/test_static.py
+      - name: Game data (missions, roster, world)
+        run: |
+          pip install -q jsonschema==4.26.0
+          python tests/test_game_data.py
+          if [ -f game/characters/roster.json ]; then python tests/test_characters.py; fi
 
   smoke:
     name: Blender check (small pictures)
