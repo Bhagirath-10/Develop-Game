@@ -4,4 +4,4 @@
 # go to the branch "results-characters"; the .glb and .blend files are kept with the run.
 #
 # One line:  priority 1  |  priority 2  |  ids bhima,kunti  |  all
-priority 1
+all
