@@ -57,7 +57,41 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | views | `O` overview, `V` low flight, `N` next person, `Esc` back | — |
 | other | `T` time of day, `L` names on/off | — |
 
-Page options: `?q=low` (no shadows, for slow computers), `?shadows=0`, `?hero=bhima`, `?tiles=t_08_09,t_09_09`.
+Page options: `?q=low` (no shadows, for slow computers), `?shadows=0`, `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
+`?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi).
+
+## Playable mission slice: ch01 "The School of Arms"
+
+The page also plays the first story mission, `game/missions/ch01_school_of_arms.json`, read as it is.
+`npm run build` copies `game/missions/*.json`, `game/world/locations.json` and `game/items/items.json`
+to `site/assets/game/` (`src/game/copy_data.mjs`; that folder is not in git). `src/game/mission.js` is a
+JavaScript port of the C# mission core in `game/` (runner states, stages, action queue, objectives,
+conditions, fail checks with warnings, checkpoints and retry, timers, counters, medals, outcomes, rewards,
+subtitle dialogue with choices); it keeps the C# rules, so what plays here is what the data says.
+
+Walk to the yellow beam near the start and press `E`. Then: carry the bows to the range with the armoury
+master, place the wooden bird in the tree without the princes seeing you, watch Drona's test, collect the
+twelve arrows before the timer runs out, shoot five arrows at the straw targets in Kripa's lesson, report
+to the armoury master and answer the retainer. Failing (dropping the bows, being seen, the timer) shows
+"Mission failed" with the reason and Retry from the last checkpoint. At the end: "Mission passed",
+medals, rewards and the outcome.
+
+| mission keys | keyboard / mouse | phone |
+|---|---|---|
+| start / talk / pick up | `E` | tap the prompt |
+| next subtitle line / retry | `Enter` | tap the subtitle |
+| skip a cutscene | `Space` | — |
+| aim the bow | hold right mouse, or `Q` to toggle | `AIM` |
+| draw and shoot | hold left mouse to draw, let go to shoot | hold `DRAW`, let go |
+| drop what you carry | `G` | — |
+| answer | `1`–`9` or click | tap |
+| English / Hindi | `H` | — |
+| mission debug panel | `I` | — |
+
+Arrows fly with gravity and a little wind (fixed 1/120 s steps). The characters that have not been built
+yet (Drona, Kripa, the armoury master, Yudhishthira, Duryodhana, the retainer) are stand-ins on a built
+body with other clothes colours, marked "stand-in" over their heads. The Hindi text is a preview
+translation (`src/game/text.js`), not reviewed.
 
 ## Automatic test
 
@@ -72,6 +106,20 @@ stand on the ground, that the two tiles meet at x = 9 km, and that there are no 
 Results: `out/report.json` (FPS, errors, positions). It exits with 1 when a check fails.
 With software WebGL (no GPU) expect about 1 FPS; the checks allow for that.
 
+```bash
+cd preview && npm run build && npm run test:mission      # node test_mission.mjs
+```
+
+The mission test plays ch01 from start to end with keys and the mouse: start blip and prompt, the start
+card, dialogue (also in Hindi), carrying (and a deliberate drop: fail and retry), the stealth part, the
+test cutscene (the bird's head must come off), the arrow timer (a deliberate timeout: fail and retry),
+picking up the arrows, five shots in the archery lesson, the report and the choice. It fails unless the
+mission ends "passed" with the honest outcome, the rewards, two medals or more, and no page errors.
+To keep the run short with software WebGL it uses test hooks in `window.__preview.game`: `teleport`
+(walk distances), `aimAt` (the mouse aim at a target; drawing and letting go still use the mouse) and
+`tick` (fast-forward a timer). Screenshots `out/mission/m01_start_blip.png` … and `out/mission/report.json`.
+`MISSION_Q=high` runs it with shadows.
+
 ## Files
 
 - `build_assets.py` — collects tiles and characters from `pipeline/out/` into `site/assets/` + `manifest.json`
@@ -80,3 +128,7 @@ With software WebGL (no GPU) expect about 1 FPS; the checks allow for that.
 - `src/people.js` — characters: colours, arm pose, rigid clothes hung on bones, walk cycle, name tags
 - `src/materials.js` — town and ground materials (box-projected photo textures)
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
+- `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,
+  archery, cutscene cameras, blips; `hud.js` — objective, subtitles, timers, start card, fail and pass screens;
+  `archery.js` — bow, arrows, straw target, wooden bird; `text.js` — names and the Hindi text;
+  `copy_data.mjs` — copies the game data for the page; `test_mission.mjs` — the mission test
