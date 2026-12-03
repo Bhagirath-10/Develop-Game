@@ -41,6 +41,7 @@ def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, borde
         nt.links.new(ramp.outputs[0], sel.inputs[1]); nt.links.new(base.outputs[0], sel.inputs[2])
         col_out = sel.outputs[0]
     nt.links.new(col_out, p.inputs['Base Color'])
+    m['cm_color'] = tuple(c * (1 - 0.5 * fold) for c in color)      # plain colour for the .glb export
     p.inputs['Roughness'].default_value = rough
     try:
         p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
@@ -66,6 +67,7 @@ def mat_leather(name='Leather', color=(0.11, 0.055, 0.028), rough=0.55):
     mixc = nt.nodes.new('ShaderNodeMixRGB'); mixc.blend_type = 'MULTIPLY'; mixc.inputs[0].default_value = 0.6
     mixc.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], mixc.inputs[2])
     nt.links.new(mixc.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = rough
+    m['cm_color'] = tuple(c * 0.75 for c in color)
     bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.35; bp.inputs['Distance'].default_value = 0.0008
     nt.links.new(vo.outputs['Distance'], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
     return m
@@ -78,6 +80,7 @@ def mat_wood(name='Wood', color=(0.16, 0.075, 0.03)):
     mixc = nt.nodes.new('ShaderNodeMixRGB'); mixc.blend_type = 'MULTIPLY'; mixc.inputs[0].default_value = 0.7
     mixc.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], mixc.inputs[2])
     nt.links.new(mixc.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = 0.4
+    m['cm_color'] = tuple(c * 0.7 for c in color)
     return m
 
 # ---------- helpers ----------

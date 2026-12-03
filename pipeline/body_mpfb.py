@@ -160,22 +160,60 @@ def _remove_helpers(body):
             body.vertex_groups.remove(g)
     print('mpfb body verts', len(body.data.vertices))
 
-def relaxed_pose(rig, down=26.0, elbow=10.0, shoulder=7.0):
+def stance(pid):
+    """Seeded natural standing pose of one character (same id -> same pose): which leg carries the weight, how far the
+    hips shift and tilt over it, the shoulders' counter-tilt, a slight turn of the head and small differences between
+    the arms.  Kept small: a relaxed stance, not a gesture, so clothes and props still fit."""
+    import hashlib
+    r = np.random.default_rng(int(hashlib.md5(('pose:' + str(pid)).encode()).hexdigest()[:12], 16))
+    return dict(side=1 if r.random() < 0.5 else -1, shift=float(r.uniform(0.014, 0.024)), hip=float(r.uniform(2.0, 3.5)),
+                chest=float(r.uniform(1.2, 2.4)), yaw=float(r.uniform(-4.0, 4.0)), tilt=float(r.uniform(-1.5, 1.5)),
+                down=(float(r.uniform(-2.5, 2.5)), float(r.uniform(-2.5, 2.5))), elbow=(float(r.uniform(-3, 5)), float(r.uniform(-3, 5))))
+
+def _rot_world(pb, axis, ang, pivot=None):
+    import bpy, mathutils
+    bpy.context.view_layer.update()
+    M = pb.matrix.copy(); hd = (pivot if pivot is not None else M.translation).copy()
+    R = mathutils.Matrix.Rotation(math.radians(ang), 4, axis)
+    pb.matrix = mathutils.Matrix.Translation(hd) @ R @ mathutils.Matrix.Translation(-hd) @ M
+
+def relaxed_pose(rig, down=26.0, elbow=10.0, shoulder=7.0, pid=None):
     """MPFB's rest pose is an A pose (upper arms ~50 degrees below horizontal): bring the arms a little further down
-    along the body, drop the shoulders a little and bend the elbows slightly, with the Rigify FK controls."""
+    along the body, drop the shoulders a little and bend the elbows slightly, with the Rigify FK controls.
+    With a character id, also a natural stance (stance()): weight on one leg (the hips shift over it and tilt, the IK
+    legs keep the feet planted, so the other knee bends a little), shoulders tilted the other way, head turned a little."""
     import bpy, mathutils
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode='POSE')
+    st = stance(pid) if pid is not None else None
+    chest_roll = 0.0
+    if st:
+        sd = st['side']
+        for s in ('L', 'R'):
+            tp = rig.pose.bones.get(f'thigh_parent.{s}')
+            if tp is not None and 'IK_Stretch' in tp.keys(): tp['IK_Stretch'] = 0.0        # legs bend, never stretch
+        to = rig.pose.bones.get('torso'); hp = rig.pose.bones.get('hips'); ch = rig.pose.bones.get('chest')
+        if to is not None:
+            bpy.context.view_layer.update()
+            to.matrix = mathutils.Matrix.Translation((sd * st['shift'], 0.0, -0.006)) @ to.matrix
+        if hp is not None: _rot_world(hp, 'Y', -sd * st['hip'])                        # the hip over the weight leg rises
+        if ch is not None: _rot_world(ch, 'Y', sd * st['chest']); chest_roll = sd * st['chest']   # shoulders tilt back the other way
+        hb = rig.pose.bones.get('head')
+        if hb is not None:
+            _rot_world(hb, 'Z', st['yaw']); _rot_world(hb, 'Y', st['tilt'] - 0.5 * chest_roll)
     for s, sx in (('L', 1), ('R', -1)):
         par = rig.pose.bones.get(f'upper_arm_parent.{s}')
         if par is not None and 'IK_FK' in par.keys(): par['IK_FK'] = 1.0       # 1 = FK
-        for bn, ang, ax in ((f'shoulder.{s}', shoulder, 'Y'), (f'upper_arm_fk.{s}', down, 'Y'), (f'forearm_fk.{s}', elbow, 'X')):
+        j = 0 if s == 'L' else 1
+        dn = down + (st['down'][j] if st else 0.0); el = elbow + (st['elbow'][j] if st else 0.0)
+        for bn, ang, ax in ((f'shoulder.{s}', shoulder, 'Y'), (f'upper_arm_fk.{s}', dn, 'Y'), (f'forearm_fk.{s}', el, 'X')):
             pb = rig.pose.bones.get(bn)
             if pb is None: print('pose: no bone', bn); continue
             bpy.context.view_layer.update()
             M = pb.matrix.copy(); hd = M.translation.copy()
             if ax == 'Y':
-                R = mathutils.Matrix.Rotation(math.radians(ang * sx), 4, 'Y')     # world Y: lowers the arm towards the body
+                a_ = ang * sx - (chest_roll if bn.startswith('upper_arm') else 0.0)      # arms hang plumb whatever the chest does
+                R = mathutils.Matrix.Rotation(math.radians(a_), 4, 'Y')     # world Y: lowers the arm towards the body
             else:
                 # bend about the elbow axis: perpendicular to the forearm and to the body's forward direction
                 fa = (M.to_3x3() @ mathutils.Vector((0, 1, 0))).normalized()
@@ -185,6 +223,7 @@ def relaxed_pose(rig, down=26.0, elbow=10.0, shoulder=7.0):
     curl_fingers(rig)
     bpy.ops.object.mode_set(mode='OBJECT')
     bpy.context.view_layer.update()
+    if st: print('stance', st)
 
 FINGER_CURL = {'index': (10, 16, 10), 'middle': (13, 19, 12), 'ring': (16, 22, 14), 'pinky': (19, 25, 16)}
 
@@ -253,14 +292,17 @@ def make_body(p):
     for m in body.modifiers:
         if m.type == 'ARMATURE': m.object = rig
     sub = body.modifiers.new('subdiv', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1    # render only, like CharMorph's 'RO'
-    relaxed_pose(rig)
+    relaxed_pose(rig, pid=p['id'] if E('NATURAL_POSE', '1') == '1' else None)
     import lib_scene as L
     L.tune_skin_mpfb(body, p['skin'])
     L.fix_eyes_mpfb()
     L.scalp_group_mpfb(body, rig, 'hair_Caucasian')
     L.eyebrows(body, color=p.get('hair_col'), thin=0.75 if p['female'] else 1.0)
     if p['female'] and p['head'] == 'own':
-        L.long_hair_bun(body, rig, color=p.get('hair_col'))
+        import hashlib
+        seed = int(hashlib.md5(('hair:' + p['id']).encode()).hexdigest()[:8], 16)
+        L.long_hair(body, rig, kind=p.get('long_hair') or 'bun', grey=p.get('grey', 0.0), flowers=p.get('flowers', False),
+                    seed=seed, length=p.get('hair_len'), curl=p.get('curl', 0.0))
     bpy.context.view_layer.objects.active = body
     print('mpfb body ready %.1fs' % (time.time() - t0))
     return body, rig

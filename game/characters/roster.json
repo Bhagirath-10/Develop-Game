@@ -1119,7 +1119,7 @@
    "skin_name": "very dark",
    "hair": "matted grey locks piled on the head (jata)",
    "beard": "long",
-   "head": "turban",
+   "head": "jata",
    "style": "ascetic",
    "style_spec": {
     "dhoti": [
@@ -1190,7 +1190,7 @@
    "skin_name": "medium",
    "hair": "grey, top knot",
    "beard": "long",
-   "head": "turban",
+   "head": "jata",
    "style": "guru",
    "props": [
     "fire ladle",
@@ -2375,7 +2375,7 @@
    "skin_name": "dark",
    "hair": "very long, dark, curly; left unbound after the dice hall",
    "beard": "none",
-   "head": "own",
+   "head": "braid_front",
    "style": "queen",
    "props": [
     "lotus garland (bride)",
@@ -2819,7 +2819,7 @@
    "skin_name": "very dark",
    "hair": "shaved head, wild beard",
    "beard": "full",
-   "head": "bald",
+   "head": "wild",
    "style": "rakshasa",
    "style_spec": {
     "dhoti": [
@@ -2947,7 +2947,7 @@
    "skin_name": "very dark",
    "hair": "shaved head, wild beard",
    "beard": "full",
-   "head": "bald",
+   "head": "wild",
    "style": "rakshasa",
    "style_spec": {
     "dhoti": [
@@ -3007,7 +3007,7 @@
    "skin_name": "very dark",
    "hair": "shaved head, wild beard",
    "beard": "full",
-   "head": "bald",
+   "head": "wild",
    "style": "rakshasa",
    "style_spec": {
     "dhoti": [
@@ -5238,7 +5238,7 @@
    "skin_name": "very dark",
    "hair": "shaved head, wild beard",
    "beard": "full",
-   "head": "bald",
+   "head": "wild",
    "style": "rakshasa",
    "style_spec": {
     "dhoti": [
@@ -5621,7 +5621,7 @@
    "skin_name": "very dark",
    "hair": "matted, piled high",
    "beard": "full",
-   "head": "turban",
+   "head": "jata",
    "style": "forest",
    "props": [
     "bow",
@@ -5660,7 +5660,7 @@
    "skin_name": "medium dark",
    "hair": "long white",
    "beard": "long",
-   "head": "own",
+   "head": "jata",
    "style": "ascetic",
    "style_spec": {
     "dhoti": [
@@ -5720,7 +5720,7 @@
    "skin_name": "medium light",
    "hair": "matted white locks",
    "beard": "long",
-   "head": "turban",
+   "head": "jata",
    "style": "ascetic",
    "style_spec": {
     "dhoti": [
@@ -7446,7 +7446,7 @@
    "skin_name": "dark",
    "hair": "grey",
    "beard": "long",
-   "head": "turban",
+   "head": "jata",
    "style": "ascetic",
    "style_spec": {
     "dhoti": [
