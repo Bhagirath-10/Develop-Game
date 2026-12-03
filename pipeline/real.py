@@ -8,6 +8,14 @@ def img(path, cs='sRGB'):
     if path not in _IM:
         im = bpy.data.images.load(path, check_existing=True); im.colorspace_settings.name = cs; _IM[path] = im
     return _IM[path]
+_MEAN = {}
+def mean_lum(path):
+    """Average brightness of a texture (linear), so a multiply by it can be made neutral."""
+    if path not in _MEAN:
+        c = img(path).copy(); c.scale(64, 64); a = np.empty(64 * 64 * 4, dtype=np.float32); c.pixels.foreach_get(a); bpy.data.images.remove(c)
+        a = a.reshape(-1, 4)[:, :3]; lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+        _MEAN[path] = float((lin * np.array([0.2126, 0.7152, 0.0722])).sum(axis=1).mean())
+    return _MEAN[path]
 def _n(nt, t, **kw):
     n = nt.nodes.new(t)
     for k, v in kw.items(): setattr(n, k, v)
@@ -25,14 +33,14 @@ def photo(m, file, scale=0.5, gain=1.0, bump=0.25, dist=0.02, lum=True, fac=1.0,
     src = t.outputs['Color']
     bw = _n(nt, 'ShaderNodeRGBToBW'); L.new(src, bw.inputs[0])
     if lum: src = bw.outputs[0]
-    g = _n(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); g.inputs[0].default_value = 1.0; L.new(src, g.inputs[1]); g.inputs[2].default_value = (gain, gain, gain, 1)
+    g = _n(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); g.inputs[0].default_value = 1.0; L.new(src, g.inputs[1]); gain = gain / max(mean_lum(TEX + file), 0.02); g.inputs[2].default_value = (gain, gain, gain, 1)
     if base is None:
         rgb = _n(nt, 'ShaderNodeRGB'); rgb.outputs[0].default_value = pr.inputs['Base Color'].default_value; base = rgb.outputs[0]
     mx = _n(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); mx.inputs[0].default_value = fac; L.new(base, mx.inputs[1]); L.new(g.outputs[0], mx.inputs[2]); last = mx.outputs[0]
     if streaks:   # rain streaks: dark vertical runs under eaves
-        gg = _n(nt, 'ShaderNodeNewGeometry'); mp = _n(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (5.0, 5.0, 0.22); L.new(gg.outputs['Position'], mp.inputs['Vector'])
-        no = _n(nt, 'ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1.0; no.inputs['Detail'].default_value = 5; L.new(mp.outputs[0], no.inputs['Vector'])
-        mr = _n(nt, 'ShaderNodeMapRange'); mr.inputs[1].default_value = 0.42; mr.inputs[2].default_value = 0.72; mr.inputs[3].default_value = 1.0; mr.inputs[4].default_value = 1.0 - streaks; L.new(no.outputs['Fac'], mr.inputs[0])
+        gg = _n(nt, 'ShaderNodeNewGeometry'); mp = _n(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.7, 1.7, 0.16); L.new(gg.outputs['Position'], mp.inputs['Vector'])
+        no = _n(nt, 'ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1.0; no.inputs['Detail'].default_value = 8; no.inputs['Roughness'].default_value = 0.7; L.new(mp.outputs[0], no.inputs['Vector'])
+        mr = _n(nt, 'ShaderNodeMapRange'); mr.inputs[1].default_value = 0.5; mr.inputs[2].default_value = 0.8; mr.inputs[3].default_value = 1.0; mr.inputs[4].default_value = 1.0 - streaks; L.new(no.outputs['Fac'], mr.inputs[0])
         m2 = _n(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); m2.inputs[0].default_value = 1.0; L.new(last, m2.inputs[1]); L.new(mr.outputs[0], m2.inputs[2]); last = m2.outputs[0]
     L.new(last, pr.inputs['Base Color'])
     if bump:
@@ -78,17 +86,18 @@ def thatch(m):
     except Exception: pass
 
 def upgrade(M):
-    photo(M['mud'], 'PaintedPlaster017_Color.jpg', 0.45, 1.45, bump=0.45, dist=0.03, streaks=0.35)
-    photo(M['lime'], 'PaintedPlaster017_Color.jpg', 0.35, 1.4, bump=0.35, dist=0.02, streaks=0.3)
-    photo(M['ochre'], 'PaintedPlaster017_Color.jpg', 0.35, 1.4, bump=0.3, dist=0.02, streaks=0.2)
-    photo(M['timber'], 'Wood049_Color.jpg', 0.9, 2.6, bump=0.5, dist=0.01)
-    photo(M['brick'], 'PaintedPlaster017_Color.jpg', 0.6, 1.4, bump=0.35, dist=0.02, streaks=0.3)
-    photo(M['street'], 'sand_albedo.jpg', 0.33, 2.2, bump=0.5, dist=0.02)
-    for k, s in (('road', 0.21), ('yard', 0.27), ('sand', 0.19)): photo(M[k], 'sand_albedo.jpg', s, 2.2, bump=0.4, dist=0.02)
-    photo(M['ground'], 'sand_albedo.jpg', 0.11, 2.2, bump=0.3, dist=0.05)
-    photo(M['earthwork'], 'sand_albedo.jpg', 0.4, 2.1, bump=0.5, dist=0.03)
-    photo(M['cloth'], 'wool_albedo.jpg', 7.0, 4.2, bump=0.25, dist=0.002)
-    photo(M['pot'], 'PaintedPlaster017_Color.jpg', 2.0, 1.45, bump=0.2, dist=0.004)
+    P = 'PaintedPlaster017_Color.jpg'; S = 'sand_albedo.jpg'
+    photo(M['mud'], P, 0.45, 1.0, bump=0.45, dist=0.03, streaks=0.3)
+    photo(M['lime'], P, 0.35, 1.0, bump=0.35, dist=0.02, streaks=0.28)
+    photo(M['ochre'], P, 0.35, 1.0, bump=0.3, dist=0.02, streaks=0.2)
+    photo(M['brick'], P, 0.6, 1.0, bump=0.35, dist=0.02, streaks=0.3)
+    photo(M['timber'], 'Wood049_Color.jpg', 0.9, 1.0, bump=0.5, dist=0.01)
+    photo(M['street'], S, 0.33, 1.05, bump=0.5, dist=0.02)
+    for k, sc in (('road', 0.21), ('yard', 0.27), ('sand', 0.19)): photo(M[k], S, sc, 1.0, bump=0.4, dist=0.02)
+    photo(M['ground'], S, 0.11, 1.0, bump=0.3, dist=0.05)
+    photo(M['earthwork'], S, 0.4, 1.0, bump=0.5, dist=0.03)
+    photo(M['cloth'], 'wool_albedo.jpg', 7.0, 1.0, bump=0.25, dist=0.002)
+    photo(M['pot'], P, 2.0, 1.0, bump=0.2, dist=0.004)
     thatch(M['thatch'])
     # cloth lets some light through, so awnings glow from below
     cl = M['cloth']; nt = cl.node_tree; pr = nt.nodes['Principled BSDF']; out = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0]
@@ -160,6 +169,7 @@ def plant(trees):
 
 # ---------------------------------------------------------------- sky
 def sky_hdri(file='industrial_sunset_puresky_2k.hdr', az=240.0, strength=1.0, sun_u=0.602, sat=1.0):
+    az = float(os.environ.get('HAZ', az))          # HAZ turns the sky picture on its own (the sun lamp keeps AZ)
     """HDRI sky, turned so that its sun sits at compass azimuth `az` (direction the light comes from)."""
     sc = bpy.context.scene; w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']
     tc = _n(nt, 'ShaderNodeTexCoord'); mp = _n(nt, 'ShaderNodeMapping'); env = _n(nt, 'ShaderNodeTexEnvironment'); env.image = img(TEX + file, 'Linear Rec.709')

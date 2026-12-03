@@ -13,6 +13,16 @@ CAST = [  # name, style, head, beard, x, y, rot(deg; 0 faces south, 180 faces no
     ('prince', 'royal', None, None, 1.4, -15.0, 185),
     ('minister', None, None, None, -3.3, -12.0, 95),
 ]
+XTRA = [  # extra townspeople: figure, x, y, rot
+    ('merchant_a', 3.3, -37.2, 100), ('townsman_c', -0.9, -31.5, 175), ('farmer_a', 2.6, -33.4, 150), ('guard_b', -4.1, -27.0, 0), ('guard_b', 4.1, -27.0, 0),
+    ('townsman_a', -1.6, -26.6, 170), ('porter_a', 0.9, -24.5, 30), ('merchant_a', -3.2, -25.0, -90), ('merchant_b', -3.0, -20.5, 60), ('townsman_b', 1.8, -19.5, 200),
+    ('farmer_a', -1.8, -17.0, 20), ('merchant_b', 3.0, -16.5, -100), ('townsman_c', 1.2, -12.2, 185), ('townsman_b', -0.6, -9.5, 0), ('townsman_a', 2.2, -9.0, -10),
+    ('porter_a', -2.2, -6.0, 200), ('guard_b', -4.4, 2.5, 0), ('guard_b', 4.4, 2.5, 0), ('townsman_c', 0.4, -2.0, 170), ('farmer_a', 1.6, 4.0, 190),
+]
+NX = int(E('NEXTRA', str(len(XTRA)))); XC = ROOT + '/out/extras'
+if NX > 0:
+    import extras
+    extras.make_all(sorted(set(x[0] for x in XTRA[:NX])), XC)
 n = int(E('NCAST', '6')); first = True
 if n == 0: bpy.ops.wm.read_factory_settings(use_empty=True)
 for (who, style, head, beard, x, y, rot) in CAST[:n]:
@@ -39,6 +49,7 @@ for (who, style, head, beard, x, y, rot) in CAST[:n]:
                     if m.type == 'SUBSURF': m.render_levels = min(m.render_levels, 1)
     r = O.root_all('Root_' + who); r.location = (x, y, 0.07); r.rotation_euler = (0, 0, math.radians(rot)); bpy.context.view_layer.update(); print('CAST', who)
 REAL = E('REAL', '1') == '1'
+for (xn, xx, xy, xr) in XTRA[:NX]: extras.place(xn, xx, xy, xr, XC)
 for im in bpy.data.images:          # the character files name their skin textures by a path of the computer they were made on
     if im.source == 'FILE' and 'CharMorph-db/' in im.filepath:
         im.filepath = ROOT + '/chars/db/' + im.filepath.split('CharMorph-db/')[1]; im.reload()
