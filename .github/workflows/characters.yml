@@ -12,7 +12,7 @@ name: Build characters
 
 on:
   push:
-    branches-ignore: [results, results-characters, results-world]
+    branches-ignore: [results, results-characters, results-world, "wip-*"]
     paths:
       - characters.txt
   workflow_dispatch:

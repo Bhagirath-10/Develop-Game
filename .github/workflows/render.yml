@@ -11,7 +11,7 @@ name: Render pictures
 
 on:
   push:
-    branches-ignore: [results]
+    branches-ignore: [results, "wip-*"]
     paths:
       - render.txt
   workflow_dispatch:
