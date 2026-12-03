@@ -275,7 +275,7 @@
       "on_enter": [
         {
           "do": "set_kings_men",
-          "value": 2
+          "amount": 2
         }
       ],
       "objectives": [

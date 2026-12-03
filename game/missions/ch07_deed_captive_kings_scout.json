@@ -98,7 +98,7 @@
         { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland and wait by the stall. Count the gate watch when it changes.", "hi": "एक माला ख़रीदो और दुकान के पास रुको। पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
       ],
       "fail": [
-        { "id": "lost_shona", "when": { "type": "distance_greater", "location": "loc_girivraja", "meters": 400 }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.lost", "en": "You lost Shona in the market. A stranger alone at the gate is questioned.", "hi": "तुम बाज़ार में शोण से बिछड़ गए। द्वार पर अकेले अजनबी से पूछताछ होती है।" }, "warn_first": { "key": "m.ch07_deed_captive_kings_scout.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 12 }
+        { "id": "lost_shona", "when": { "type": "distance_greater", "location": "loc_girivraja", "meters": 900 }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.lost", "en": "You lost Shona in the market. A stranger alone at the gate is questioned.", "hi": "तुम बाज़ार में शोण से बिछड़ गए। द्वार पर अकेले अजनबी से पूछताछ होती है।" }, "warn_first": { "key": "m.ch07_deed_captive_kings_scout.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 12 }
       ],
       "next": "prison_wall"
     },

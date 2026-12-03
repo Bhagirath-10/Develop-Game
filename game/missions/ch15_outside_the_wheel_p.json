@@ -205,7 +205,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "sindhu_wall",
+          "id": "obj_sindhu_wall",
           "npc": "npc_s_padati",
           "model": "sindhu_shield_wall_x20",
           "location": "loc_chakravyuha_mouth",
@@ -250,7 +250,7 @@
             "en": "Pull down Sindhu shield-men.",
             "hi": "सिंधु ढालधारियों को गिराओ।"
           },
-          "target": "npc_s_padati",
+          "target": "obj_sindhu_wall",
           "count": 8
         }
       ],

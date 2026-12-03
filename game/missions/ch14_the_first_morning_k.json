@@ -396,7 +396,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "enemy_foot",
+          "id": "obj_enemy_foot",
           "npc": "npc_s_padati",
           "model": "soldier",
           "location": "loc_kurukshetra_middle"
@@ -446,7 +446,7 @@
             "en": "Drive back the foot soldiers who come in behind the chariots (10).",
             "hi": "रथों के पीछे आने वाले पैदल सैनिकों को पीछे धकेलो (10)।"
           },
-          "target": "npc_s_padati",
+          "target": "obj_enemy_foot",
           "count": 10,
           "params": {
             "rule_counter": "rule_breaks",

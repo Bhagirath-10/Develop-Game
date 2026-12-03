@@ -229,18 +229,6 @@
           "count": 1,
           "time_limit_s": 120,
           "params": {"chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
-        },
-        {
-          "id": "return_gold",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch09_gates_of_the_rajasuya.o.return_gold",
-            "en": "Give the nishka back to the tribute bearer.",
-            "hi": "निष्क कर लाने वाले को लौटाओ।"
-          },
-          "target": "item_orn_nishka",
-          "location": "loc_rajasuya_gate",
-          "radius_m": 4
         }
       ],
       "fail": [
@@ -262,7 +250,25 @@
           }
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "thief"}, {"do": "stop_timer", "timer": "thief_fast"}],
+      "on_exit": [{"do": "stop_timer", "timer": "thief"}, {"do": "stop_timer", "timer": "thief_fast"}, {"do": "give_item", "item": "item_orn_nishka"}],
+      "next": "the_return"
+    },
+    {
+      "id": "the_return",
+      "objectives": [
+        {
+          "id": "return_gold",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.return_gold",
+            "en": "Give the nishka back to the tribute bearer.",
+            "hi": "निष्क कर लाने वाले को लौटाओ।"
+          },
+          "target": "item_orn_nishka",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 4
+        }
+      ],
       "next": "report"
     },
     {

@@ -139,12 +139,6 @@
             "seen_flag": "ch09.vasanti_seen",
             "half_seen_flag": "ch09.vasanti_half_seen"
           }
-        },
-        {
-          "id": "listen",
-          "type": "wait",
-          "hud": {"key": "m.ch09_whispers_in_the_camps.o.listen", "en": "Listen at the tent wall.", "hi": "तंबू की दीवार से कान लगाकर सुनो।"},
-          "params": {"seconds": 50, "conversation": "c_council", "stay_in_radius_m": 3}
         }
       ],
       "fail": [
@@ -156,6 +150,21 @@
             "en": "The Chedi guards caught a sairandhri behind the king's tent.",
             "hi": "चेदि के पहरेदारों ने राजा के तंबू के पीछे एक सैरंध्री को पकड़ लिया।"
           }
+        }
+      ],
+      "next": "the_listening"
+    },
+    {
+      "id": "the_listening",
+      "on_enter": [
+        {"do": "play_dialogue", "conversation": "c_council"}
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "wait",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.listen", "en": "Listen at the tent wall.", "hi": "तंबू की दीवार से कान लगाकर सुनो।"},
+          "params": {"seconds": 50, "stay_in_radius_m": 3}
         }
       ],
       "next": "kanaka"

@@ -59,7 +59,7 @@
           "model": "chariot_column_pandava",
           "location": "loc_great_banyan_kuru"
         },
-        {"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to"},
+        {"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_hindon_ford"},
         {"do": "play_dialogue", "conversation": "c_drive"},
         {"do": "start_timer", "timer": "ford", "seconds": 300},
         {"do": "start_timer", "timer": "ford_fast", "seconds": 200},
@@ -148,7 +148,7 @@
     {
       "id": "lead_back",
       "checkpoint": true,
-      "on_enter": [{"do": "play_dialogue", "conversation": "c_usher"}],
+      "on_enter": [{"do": "set_npc_task", "id": "obj_pandava_column", "task": "walk_to", "location": "loc_sabha_hall_door"}, {"do": "play_dialogue", "conversation": "c_usher"}],
       "objectives": [
         {
           "id": "lead_column",
@@ -161,7 +161,7 @@
           "target": "obj_pandava_column",
           "location": "loc_sabha_hall_door",
           "radius_m": 20,
-          "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "leash_flag": "ch10.lost_column", "fast_travel_after_km": 3}
+          "params": {"lead": true, "road": ["road_hastina_indraprastha"], "leash_m": 120, "lost_flag": "ch10.lost_column", "fast_travel_after_km": 3}
         }
       ],
       "fail": [

@@ -157,7 +157,7 @@
       "objectives": [
         {
           "id": "seller",
-          "type": "talk_to",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_singing_suta.o.seller",
             "en": "Find the garland seller who stood at the arena gate that day.",
@@ -172,7 +172,7 @@
         },
         {
           "id": "doorkeeper",
-          "type": "talk_to",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_singing_suta.o.doorkeeper",
             "en": "Find the old doorkeeper of the arena.",
@@ -187,7 +187,7 @@
         },
         {
           "id": "driver",
-          "type": "talk_to",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_singing_suta.o.driver",
             "en": "Find a charioteer at the royal stables who saw the old man come in.",
@@ -770,7 +770,7 @@
             },
             {
               "do": "set_kings_men",
-              "value": 1
+              "amount": 1
             },
             {
               "do": "set_flag",

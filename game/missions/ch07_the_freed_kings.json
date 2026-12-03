@@ -98,11 +98,11 @@
       "on_enter": [
         { "do": "set_time", "hour": 21 },
         { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" },
-        { "do": "start_timer", "timer": "fever", "seconds": 180 }
+        { "do": "start_timer", "timer": "fever", "seconds": 900 }
       ],
       "objectives": [
         { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
-        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3, "time_limit_s": 180 },
+        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3, "time_limit_s": 900 },
         { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
       ],
       "fail": [

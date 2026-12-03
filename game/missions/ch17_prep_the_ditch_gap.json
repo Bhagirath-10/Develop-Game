@@ -79,6 +79,11 @@
           "value": "clear_no_moon"
         },
         {
+          "do": "start_timer",
+          "timer": "moonrise",
+          "seconds": 600
+        },
+        {
           "do": "spawn_prop",
           "id": "obj_drain",
           "model": "drain_choked_with_earth",

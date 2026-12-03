@@ -137,7 +137,7 @@
       "fail": [
         {
           "id": "disturbed",
-          "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 40 },
+          "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 80 },
           "reason": { "key": "m.ch01a.f.rite", "en": "You walked off in the middle of the offering.", "hi": "तुम आहुति के बीच में ही चले गए।" },
           "warn_first": { "key": "m.ch01a.w.rite", "en": "Go back and stand with the workers.", "hi": "लौटकर मज़दूरों के साथ खड़े हो।" },
           "warn_seconds": 8

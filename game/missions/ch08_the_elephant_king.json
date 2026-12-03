@@ -95,7 +95,7 @@
         { "do": "spawn_npc", "id": "mahout", "npc": "npc_s_mahout", "model": "mahout", "location": "loc_terai_grama" },
         { "do": "spawn_npc", "id": "villagers", "npc": "npc_a_farmer", "model": "villager_terai", "location": "loc_terai_grama" },
         { "do": "spawn_npc", "id": "small_boy", "npc": "npc_a_child", "model": "child_terai", "location": "loc_terai_grama" },
-        { "do": "start_timer", "timer": "village", "seconds": 120 },
+        { "do": "start_timer", "timer": "village", "seconds": 300 },
         { "do": "play_dialogue", "conversation": "c_runaway" }
       ],
       "objectives": [

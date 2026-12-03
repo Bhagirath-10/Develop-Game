@@ -330,6 +330,11 @@
           "id": "obj_runaway_chariot",
           "model": "chariot_arjuna_runaway",
           "location": "loc_manipura_field"
+        },
+        {
+          "do": "start_timer",
+          "timer": "runaway_fast",
+          "seconds": 60
         }
       ],
       "objectives": [
@@ -373,6 +378,12 @@
           },
           "location": "loc_manipura_field",
           "radius_m": 20
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "runaway_fast"
         }
       ],
       "next": "the_gem"

@@ -365,6 +365,11 @@
         {
           "do": "play_dialogue",
           "conversation": "c_satyaki"
+        },
+        {
+          "do": "start_timer",
+          "timer": "haul",
+          "seconds": 300
         }
       ],
       "objectives": [
@@ -404,6 +409,12 @@
             "heavy": true,
             "time_limit_s": 300
           }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "haul"
         }
       ],
       "next": "the_meeting"

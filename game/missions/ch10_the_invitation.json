@@ -78,7 +78,7 @@
             "road": ["road_hastina_indraprastha"],
             "mount": "obj_riding_horse",
             "leash_m": 60,
-            "leash_flag": "ch10.vidura_left_behind",
+            "lost_flag": "ch10.vidura_left_behind",
             "fast_travel_after_km": 2
           }
         }

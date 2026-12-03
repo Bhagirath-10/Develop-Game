@@ -392,7 +392,49 @@
             "mount": "obj_riding_horse",
             "white_cloth": true
           }
+        }
+      ],
+      "fail": [
+        {
+          "id": "answered",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "answered_taunts",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.answered",
+            "en": "You answered the taunts from the bank, and an envoy's guard became a brawler.",
+            "hi": "तुमने किनारे के तानों का उत्तर दिया, और दूत का रक्षक झगड़ालू बन गया।"
+          }
         },
+        {
+          "id": "struck_riders",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_rider"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_soldier"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.struck_riders",
+            "en": "You struck first under a white cloth. Words are answered with words.",
+            "hi": "तुमने सफ़ेद कपड़े के नीचे पहला वार किया। शब्दों का उत्तर शब्दों से दिया जाता है।"
+          }
+        }
+      ],
+      "next": "ditch_wait"
+    },
+    {
+      "id": "ditch_wait",
+      "objectives": [
         {
           "id": "wait",
           "type": "wait",
@@ -406,7 +448,49 @@
             "stay_in_radius_m": 20,
             "taunt_counter": "answered_taunts"
           }
+        }
+      ],
+      "fail": [
+        {
+          "id": "answered",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "answered_taunts",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.answered",
+            "en": "You answered the taunts from the bank, and an envoy's guard became a brawler.",
+            "hi": "तुमने किनारे के तानों का उत्तर दिया, और दूत का रक्षक झगड़ालू बन गया।"
+          }
         },
+        {
+          "id": "struck_riders",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_rider"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_soldier"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.struck_riders",
+            "en": "You struck first under a white cloth. Words are answered with words.",
+            "hi": "तुमने सफ़ेद कपड़े के नीचे पहला वार किया। शब्दों का उत्तर शब्दों से दिया जाता है।"
+          }
+        }
+      ],
+      "next": "uluka_back"
+    },
+    {
+      "id": "uluka_back",
+      "objectives": [
         {
           "id": "ride_back",
           "type": "escort",

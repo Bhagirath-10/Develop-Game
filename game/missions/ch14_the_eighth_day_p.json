@@ -173,7 +173,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "gandhara_horse",
+          "id": "obj_gandhara_horse",
           "npc": "npc_s_cavalry",
           "model": "gandhara_rider",
           "location": "loc_gandhara_horse_k"
@@ -208,7 +208,7 @@
             "en": "Break the Gandhara horse (8). Horse fights horse.",
             "hi": "गांधार घुड़सेना को तोड़ो (8)। घोड़ा घोड़े से लड़े।"
           },
-          "target": "npc_s_cavalry",
+          "target": "obj_gandhara_horse",
           "count": 8,
           "params": {
             "rule_counter": "rule_breaks",

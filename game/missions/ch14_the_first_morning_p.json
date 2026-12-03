@@ -346,7 +346,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "enemy_foot",
+          "id": "obj_enemy_foot",
           "npc": "npc_s_padati",
           "model": "soldier",
           "location": "loc_kurukshetra_middle"
@@ -380,7 +380,7 @@
             "en": "The conch! The Vajra goes forward. Break the foot soldiers in front of your prong (12).",
             "hi": "शंख! वज्र आगे बढ़ता है। अपनी नोक के सामने के पैदल सैनिकों को तोड़ो (12)।"
           },
-          "target": "npc_s_padati",
+          "target": "obj_enemy_foot",
           "count": 12,
           "params": {
             "rule_counter": "rule_breaks",

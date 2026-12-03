@@ -458,7 +458,33 @@
             "variant": "cut_traces",
             "difficulty": 2
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "cut"
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.too_slow",
+            "en": "You are still sawing at the traces when the hill men reach the wreck.",
+            "hi": "तुम अभी रस्से काट ही रहे थे कि पहाड़ी लोग टूटे रथ तक आ पहुँचे।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "cut"
+        }
+      ],
+      "next": "the_escape"
+    },
+    {
+      "id": "the_escape",
+      "objectives": [
         {
           "id": "out",
           "type": "reach_unseen",
@@ -492,24 +518,6 @@
             "en": "The hill men pull you off the horse. You join the prince among the prisoners.",
             "hi": "पहाड़ी लोग तुम्हें घोड़े से खींच लेते हैं। तुम भी राजकुमार के साथ बंदी हो।"
           }
-        },
-        {
-          "id": "too_slow",
-          "when": {
-            "type": "timer_expired",
-            "timer": "cut"
-          },
-          "reason": {
-            "key": "m.ch11_the_cattle_expedition.f.too_slow",
-            "en": "You are still sawing at the traces when the hill men reach the wreck.",
-            "hi": "तुम अभी रस्से काट ही रहे थे कि पहाड़ी लोग टूटे रथ तक आ पहुँचे।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "stop_timer",
-          "timer": "cut"
         }
       ],
       "next": "the_message"

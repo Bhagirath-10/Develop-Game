@@ -83,7 +83,7 @@
         { "id": "escort_shona", "type": "escort", "hud": { "key": "m.ch07_the_road_to_girivraja.o.escort", "en": "Ride with Shona down the road to Kampilya and on to the east road village.", "hi": "शोण के साथ कांपिल्य की राह और आगे पूर्वी राह के गाँव तक घोड़ा दौड़ाओ।" }, "target": "npc_o_shona", "location": "loc_east_grama", "radius_m": 25, "params": { "mount": "horse_riding", "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 3 } }
       ],
       "fail": [
-        { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 6000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
+        { "id": "left_shona", "when": { "type": "distance_greater", "location": "loc_east_grama", "meters": 12000 }, "reason": { "key": "m.ch07_the_road_to_girivraja.f.lost", "en": "You lost Shona on the road.", "hi": "तुमने शोण को रास्ते में खो दिया।" }, "warn_first": { "key": "m.ch07_the_road_to_girivraja.w.lost", "en": "Stay with Shona.", "hi": "शोण के साथ रहो।" }, "warn_seconds": 20 }
       ],
       "next": "night_camp"
     },

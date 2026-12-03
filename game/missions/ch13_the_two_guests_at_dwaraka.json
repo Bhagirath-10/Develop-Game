@@ -125,7 +125,7 @@
         {
           "do": "start_timer",
           "timer": "west",
-          "seconds": 720
+          "seconds": 1200
         },
         {
           "do": "play_dialogue",
@@ -144,7 +144,7 @@
           "target": "obj_chariot",
           "location": "loc_west_road_relay",
           "radius_m": 12,
-          "time_limit_s": 720,
+          "time_limit_s": 1200,
           "params": {
             "passenger": "duryodhana",
             "fast_travel_after_km": 4,

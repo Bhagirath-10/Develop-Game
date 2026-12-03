@@ -136,20 +136,6 @@
           },
           "location": "loc_arrow_bed",
           "radius_m": 25
-        },
-        {
-          "id": "wait_back",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.wait_back",
-            "en": "Wait with the horses at a distance.",
-            "hi": "घोड़ों के साथ कुछ दूर प्रतीक्षा करो।"
-          },
-          "params": {
-            "seconds": 20,
-            "stay_in_radius_m": 30,
-            "conversation": "c_blessing"
-          }
         }
       ],
       "fail": [
@@ -167,10 +153,44 @@
           }
         }
       ],
-      "on_exit": [
+      "next": "blessing"
+    },
+    {
+      "id": "blessing",
+      "on_enter": [
         {
           "do": "play_cutscene",
           "conversation": "c_blessing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wait_back",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.wait_back",
+            "en": "Wait with the horses at a distance.",
+            "hi": "घोड़ों के साथ कुछ दूर प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 20,
+            "stay_in_radius_m": 30
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blessing_disturbed",
+          "when": {
+            "type": "distance_less",
+            "entity": "bhishma_bed",
+            "meters": 6
+          },
+          "reason": {
+            "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
+            "en": "You walked in on a private farewell. Karna sends you back to the camp.",
+            "hi": "तुम एक निजी विदा के बीच में चले गए। कर्ण तुम्हें शिविर लौटा देते हैं।"
+          }
         }
       ],
       "next": "council"

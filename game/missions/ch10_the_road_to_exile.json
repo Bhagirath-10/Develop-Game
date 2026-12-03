@@ -60,6 +60,13 @@
         {"do": "spawn_npc", "id": "jeerers", "npc": "npc_x_kaurava_retainer_balcony", "model": "s_palace_guard", "location": "loc_market_lane"},
         {"do": "spawn_npc", "id": "stone_man", "npc": "npc_x_angry_potter", "model": "s_potter", "location": "loc_market_lane"},
         {"do": "set_npc_task", "id": "obj_mourners", "task": "walk_to"},
+        {"do": "set_npc_task", "id": "yudhishthira", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "bhima", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "arjuna", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "nakula", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "sahadeva", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "draupadi", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
+        {"do": "set_npc_task", "id": "dhaumya", "task": "walk_to", "location": "loc_hastinapura_west_gate"},
         {"do": "play_dialogue", "conversation": "c_walk"},
         {
           "do": "show_hint",
@@ -79,7 +86,7 @@
             "en": "Keep a lane open for the Pandavas through the city to the west gate.",
             "hi": "नगर से पश्चिमी द्वार तक पांडवों के लिए रास्ता खुला रखो।"
           },
-          "target": "obj_pandava_walk",
+          "target": "yudhishthira",
           "location": "loc_hastinapura_west_gate",
           "radius_m": 15,
           "params": {

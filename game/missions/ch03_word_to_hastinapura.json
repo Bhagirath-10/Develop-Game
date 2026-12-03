@@ -187,7 +187,7 @@
         {
           "do": "start_timer",
           "timer": "road",
-          "seconds": 420
+          "seconds": 840
         },
         {
           "do": "set_blip",

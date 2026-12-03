@@ -99,7 +99,7 @@
       ],
       "objectives": [
         { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam has fallen on a carpenter. Run to him.", "hi": "एक बढ़ई पर शहतीर गिर गया है। उसकी ओर दौड़ो।" }, "location": "loc_hall_scaffold", "radius_m": 3 },
-        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Lift the beam while the others pull him free (hold).", "hi": "शहतीर उठाए रखो, तब तक दूसरे उसे खींच निकालें (दबाए रखो)।" }, "target": "obj_fallen_beam", "time_limit_s": 45, "params": { "hold_button_s": 6, "uses_core": "bala" } }
+        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Lift the beam while the others pull him free (hold).", "hi": "शहतीर उठाए रखो, तब तक दूसरे उसे खींच निकालें (दबाए रखो)।" }, "target": "obj_fallen_beam", "params": { "seconds": 6, "hold_button_s": 6, "uses_core": "bala" } }
       ],
       "fail": [
         { "id": "too_late", "when": { "type": "timer_expired", "timer": "beam" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.too_late", "en": "You came too late. The carpenter's leg is crushed.", "hi": "तुम देर से पहुँचे। बढ़ई का पैर कुचल गया।" } }

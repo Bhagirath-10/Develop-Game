@@ -323,6 +323,10 @@
         {
           "do": "play_cutscene",
           "conversation": "c_news"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_door"
         }
       ],
       "objectives": [
@@ -351,7 +355,6 @@
           "radius_m": 6,
           "params": {
             "seconds": 60,
-            "conversation": "c_door",
             "fail_flag": "ch14.nn_left_door"
           }
         },

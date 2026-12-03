@@ -154,20 +154,7 @@
             "en": "Listen from the gallery. Do not move while they look up.",
             "hi": "दीर्घा से सुनो। जब वे ऊपर देखें तो हिलना मत।"
           },
-          "params": {"seconds": 60, "conversation": "c_plot", "stay_in_radius_m": 2, "freeze_prompts": 2, "moved_flag": "ch10.vasanti_moved"}
-        },
-        {
-          "id": "see_board",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch10_the_eve_of_the_game.o.see_board",
-            "en": "Lean out and see where the board is laid and the seats are set.",
-            "hi": "झुककर देखो कि बिसात कहाँ बिछी है और आसन कहाँ लगे हैं।"
-          },
-          "optional": true,
-          "location": "loc_sabha_women_gallery",
-          "radius_m": 1,
-          "params": {"look_at": "loc_dice_board_sabha", "risk": "high"}
+          "params": {"seconds": 60, "stay_in_radius_m": 2, "freeze_prompts": 2, "moved_flag": "ch10.vasanti_moved"}
         }
       ],
       "fail": [
@@ -188,6 +175,19 @@
       "checkpoint": true,
       "on_enter": [{"do": "set_npc_task", "id": "kanaka", "task": "walk_to"}, {"do": "play_dialogue", "conversation": "c_kanaka"}],
       "objectives": [
+        {
+          "id": "see_board",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.see_board",
+            "en": "Lean out and see where the board is laid and the seats are set.",
+            "hi": "झुककर देखो कि बिसात कहाँ बिछी है और आसन कहाँ लगे हैं।"
+          },
+          "optional": true,
+          "location": "loc_sabha_women_gallery",
+          "radius_m": 1,
+          "params": {"look_at": "loc_dice_board_sabha", "risk": "high"}
+        },
         {
           "id": "get_out",
           "type": "reach_unseen",

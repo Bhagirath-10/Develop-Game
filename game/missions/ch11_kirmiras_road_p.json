@@ -721,7 +721,7 @@
       "when": {
         "type": "distance_greater",
         "location": "loc_kamyaka_forest_road",
-        "meters": 6000
+        "meters": 9000
       },
       "reason": {
         "key": "m.ch11_kirmiras_road_p.f.left",

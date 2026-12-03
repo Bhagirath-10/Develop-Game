@@ -326,7 +326,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "trigartas",
+          "id": "obj_trigartas",
           "npc": "npc_s_cavalry",
           "model": "trigarta_riders_x14",
           "location": "loc_trigarta_pass_road",
@@ -380,7 +380,7 @@
             "en": "Hold the pass. Unhorse and disarm the Trigarta riders (10). Kill no king.",
             "hi": "दर्रा थामो। त्रिगर्त सवारों को घोड़ों से गिराओ और निःशस्त्र करो (10)। किसी राजा को मत मारो।"
           },
-          "target": "npc_s_cavalry",
+          "target": "obj_trigartas",
           "count": 10,
           "params": {
             "nonlethal_bonus": true

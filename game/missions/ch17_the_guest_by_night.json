@@ -282,7 +282,8 @@
           "id": "barged_in",
           "when": {
             "type": "player_in_area",
-            "location": "loc_gandhari_inner_room"
+            "location": "loc_gandhari_inner_room",
+            "meters": 6
           },
           "reason": {
             "key": "m.ch17_the_guest_by_night.f.barged_in",

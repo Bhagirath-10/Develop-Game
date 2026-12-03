@@ -376,7 +376,7 @@
         {
           "do": "start_timer",
           "timer": "moonset",
-          "seconds": 240
+          "seconds": 600
         },
         {
           "do": "play_dialogue",
@@ -394,7 +394,7 @@
           },
           "location": "loc_matsya_ghosha_1",
           "radius_m": 20,
-          "time_limit_s": 240
+          "time_limit_s": 600
         }
       ],
       "fail": [

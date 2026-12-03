@@ -335,6 +335,12 @@
           "task": "stand_guard"
         },
         {
+          "do": "spawn_prop",
+          "id": "obj_kitava_cows",
+          "model": "cow_x3",
+          "location": "loc_dhanaka_pen"
+        },
+        {
           "do": "add_dharma",
           "amount": -5
         },
@@ -401,6 +407,12 @@
           }
         }
       ],
+      "on_exit": [
+        {
+          "do": "despawn",
+          "id": "obj_kitava_cows"
+        }
+      ],
       "next": "herd"
     },
     {
@@ -443,7 +455,7 @@
         },
         {
           "id": "stop_him",
-          "type": "talk_to",
+          "type": "watch_cutscene",
           "hud": {
             "key": "m.side_w_gambler.o.stop_him",
             "en": "Optional: Kitava is turning back towards the dice hall. Stop him.",

@@ -22,7 +22,7 @@ namespace Rathayuga.Tests.Robot
             sb.AppendLine("starts the mission, and drives each objective like a player (walks, greets, picks up, knocks down,");
             sb.AppendLine("escorts, wins minigames and races, waits out timers). Variant *k* takes the *k*-th reply in every");
             sb.AppendLine("choice conversation (and the *k*-th deed approach); a mission is played once per reply of its widest");
-            sb.AppendLine("choice (at most 4 times). The `loc_` places are laid out on a 12 m grid (there is no `locations.json` yet).");
+            sb.AppendLine("choice (at most 4 times). The `loc_` places are laid out on a 12 m grid.");
             sb.AppendLine();
             sb.AppendLine("Result of a mission: **exception** if any play threw (the only thing that fails the test), else **stuck** if");
             sb.AppendLine("any play got stuck, else **passed** if any play passed (a reply may fail a mission on purpose), else **failed**.");

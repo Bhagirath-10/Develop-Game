@@ -447,7 +447,7 @@
       "when": {
         "type": "distance_greater",
         "location": "loc_kampilya",
-        "meters": 1500
+        "meters": 3000
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.fled",

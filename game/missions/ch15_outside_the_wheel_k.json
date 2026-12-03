@@ -255,7 +255,7 @@
         },
         {
           "do": "spawn_npc",
-          "id": "pandava_foot",
+          "id": "obj_pandava_foot",
           "npc": "npc_s_padati",
           "model": "panchala_footmen_x16",
           "location": "loc_field_middle",
@@ -285,7 +285,7 @@
             "en": "Turn back the footmen who follow the chariots.",
             "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ।"
           },
-          "target": "npc_s_padati",
+          "target": "obj_pandava_foot",
           "count": 12
         }
       ],

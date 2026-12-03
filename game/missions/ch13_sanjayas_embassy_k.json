@@ -272,10 +272,6 @@
           "do": "set_npc_task",
           "id": "bhima",
           "task": "idle"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_jeers"
         }
       ],
       "objectives": [
@@ -294,7 +290,42 @@
             "mount": "obj_riding_horse",
             "fast_travel_after_km": 3
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "brawl",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_soldier"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_bhima"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_k.f.brawl",
+            "en": "You struck a man in the camp you came to as an envoy's guard. Words are answered with words.",
+            "hi": "जिस शिविर में तुम दूत के रक्षक बनकर आए, वहाँ तुमने एक आदमी को मारा। शब्दों का उत्तर शब्दों से दिया जाता है।"
+          }
+        }
+      ],
+      "next": "gate_wait"
+    },
+    {
+      "id": "gate_wait",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_jeers"
+        }
+      ],
+      "objectives": [
         {
           "id": "wait",
           "type": "wait",
@@ -550,15 +581,6 @@
           "npc": "npc_vidura",
           "model": "minister",
           "location": "loc_vidura_house"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_door"
-        },
-        {
-          "do": "start_timer",
-          "timer": "vidura_run",
-          "seconds": 120
         }
       ],
       "objectives": [
@@ -576,7 +598,19 @@
           "params": {
             "fast_travel_after_km": 3
           }
-        },
+        }
+      ],
+      "next": "kings_call"
+    },
+    {
+      "id": "kings_call",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_door"
+        }
+      ],
+      "objectives": [
         {
           "id": "hear_door",
           "type": "watch_cutscene",
@@ -589,7 +623,21 @@
           "params": {
             "conversation": "c_door"
           }
-        },
+        }
+      ],
+      "next": "vidura_run"
+    },
+    {
+      "id": "vidura_run",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "vidura_run",
+          "seconds": 120
+        }
+      ],
+      "objectives": [
         {
           "id": "fetch_vidura",
           "type": "go_to",
