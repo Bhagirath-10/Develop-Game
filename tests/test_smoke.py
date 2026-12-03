@@ -8,7 +8,7 @@ SMALL = dict(W='480', H='270', SPP='12')
 SHOTS = [
     ('smoke_air', 'city_shot.py', dict(CAM='-430,-330,105', TGT='40,30,25', LENS='30', AIR='0.00006', AIRH='120', SUN='7', SKY='1.0', ELEV='14', AZ='245', KELVIN='4300'), True),
     ('smoke_map', 'city_shot.py', dict(ORTHO='800', TGT='60,0,0', AIR='0', SUN='5', SKY='0.6', ELEV='42', AZ='225', KELVIN='5200', EXP='-0.6', PEOPLE='0', HDRI='0'), False),
-    ('smoke_street', 'street.py', dict(NCAST=os.environ.get('SMOKE_NCAST', '1'), SUN='7', SKY='1.0', AIR='0.00025', ELEV='20', AZ='240', KELVIN='4300', CAM='1.9,-47.4,1.95', TGT='-0.4,10,2.4', LENS='36', FOC='9.4'), True),
+    ('smoke_street', 'street.py', dict(NCAST=os.environ.get('SMOKE_NCAST', '1'), NEXTRA='2', HAZ='285', SUN='7', SKY='1.0', AIR='0.00025', ELEV='20', AZ='240', KELVIN='4300', CAM='1.9,-47.4,1.95', TGT='-0.4,10,2.4', LENS='36', FOC='9.4'), True),
 ]
 fails = []
 def check(ok, msg):

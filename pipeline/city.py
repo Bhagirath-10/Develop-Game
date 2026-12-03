@@ -190,7 +190,7 @@ def materials():
     M['crop'] = tinted('crop', [(0.07, 0.17, 0.02), (0.36, 0.30, 0.05), (0.10, 0.20, 0.03), (0.17, 0.12, 0.07), (0.05, 0.13, 0.025), (0.40, 0.31, 0.07), (0.09, 0.19, 0.04)], rough=0.9, n1=0.08, n2=2.0, bump=0.4, base_dirt=False, stripes=(9, 0.4, 1))
     M['pot'] = tinted('pot', [(0.30, 0.12, 0.06), (0.16, 0.15, 0.15), (0.38, 0.20, 0.10)], rough=0.6, base_dirt=False, bump=0.05)
     M['people'] = tinted('people', [(0.62, 0.56, 0.44), (0.50, 0.10, 0.04), (0.60, 0.33, 0.05), (0.62, 0.58, 0.48), (0.10, 0.12, 0.30)], rough=0.8, base_dirt=False, bump=0.0, var=(0.9, 1.05))
-    M['skin'] = tinted('skin', [(0.20, 0.10, 0.06), (0.26, 0.14, 0.08)], rough=0.6, base_dirt=False, bump=0.0, var=(0.9, 1.05))
+    M['skin'] = tinted('skin', [(0.15, 0.078, 0.046), (0.19, 0.10, 0.06)], rough=0.6, base_dirt=False, bump=0.0, var=(0.9, 1.05))
     M['cow'] = tinted('cow', [(0.62, 0.58, 0.50), (0.25, 0.14, 0.08), (0.50, 0.45, 0.38), (0.10, 0.08, 0.07)], rough=0.8, base_dirt=False, bump=0.0, var=(0.85, 1.05))
     M['ground'] = mat_ground('ground', [(0.12, 0.105, 0.055), (0.17, 0.14, 0.075), (0.20, 0.17, 0.09)], 0.012, grass=[(0.05, 0.085, 0.022), (0.10, 0.125, 0.04)])
     M['yard'] = mat_ground('yard', [(0.19, 0.14, 0.085), (0.25, 0.19, 0.115), (0.21, 0.16, 0.10)], 0.05)
@@ -608,10 +608,15 @@ def build(people=True, quiet_box=None, real=False):
             x, y = R.uniform(-7, 7), R.uniform(qy0 + 5, qy1 - 5)
             if abs(x) < 1.2 and R.random() < 0.7: continue
             mb.add(R.choice(['pot', 'thatch', 'earthwork', 'earthwork']), *blob(R.uniform(0.03, 0.09), x, y, 0.1, sq=0.5, jit=0.3))
+        if real:
+            import dressing
+            dressing.street(mb, box, cyl)
     M = materials()
     if real:
         import real as RL
         RL.upgrade(M)
-    obs = mb.build(M); obs['_mb'] = mb
+        import dressing
+        dressing.materials(M, tinted)
+    obs = mb.build(M, smooth=('leaf', 'water', 'gold', 'people', 'street', 'goods', 'skin') + (dressing.SMOOTH if real else ())); obs['_mb'] = mb
     if real: RL.plant(mb.trees)
     return obs, gates
