@@ -1,0 +1,193 @@
+"""CC0 body backend for char_build.py: MPFB2 (MakeHuman for Blender) instead of CharMorph / MB-Lab.
+
+    BODY_BACKEND=mpfb python pipeline/char_build.py <character id>
+
+`make_body(p)` takes the plan dict of char_build.plan() and returns (body, rig) named like CharMorph's
+('mb_male' / 'mb_female' and '<that>_rig', a Rigify rig with the DEF-* bones and vertex groups wardrobe.py uses), already
+in a relaxed standing pose, with brown skin, brown eyes, eyebrows, a scalp vertex group 'hair_Caucasian' for wardrobe.head()
+and, for women with head == 'own', particle hair gathered into a bun.
+
+Everything it loads is CC0 (MakeHuman / MPFB2 assets); the MPFB2 code is GPL-3 and is only used as a tool.  No MB-Lab or
+CharMorph-db file is used.
+
+What it needs (pinned, so a GitHub runner builds the same bodies):
+  * MPFB2: https://github.com/makehumancommunity/mpfb2 at commit d9648f3257a0b9712281d466245f30d656250154.
+    Its src/mpfb folder is the Blender extension (code + CC0 data: base mesh, targets, rigify.human rig and weights,
+    skin node trees, procedural eye node tree).  Either install it as a user extension, e.g.
+        ln -s $PWD/vendor/mpfb2/src/mpfb ~/.config/blender/4.2/extensions/user_default/mpfb
+    or set MPFB_DIR=<...>/src/mpfb and make_body() creates that link itself.  Default: the installed extension.
+    The Rigify add-on (bundled with Blender) must be available.
+  * MakeHuman: https://github.com/makehumancommunity/makehuman at commit a8bc2d54ff0ac92e78ff71431b1023eda42bf482,
+    only the folders makehuman/data/eyes (high-poly eye mesh) and makehuman/data/skins (default.mhmat).
+    Set MAKEHUMAN_DATA to the folder that holds eyes/ and skins/.  Default: <repo>/vendor/makehuman/data if it
+    exists, else /home/user/gh/makehuman/makehuman/data.
+    Sparse checkout for CI:
+        git clone --filter=blob:none --no-checkout https://github.com/makehumancommunity/makehuman vendor/mh
+        git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
+        git -C vendor/mh checkout a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+        mkdir -p vendor/makehuman && ln -s ../mh/makehuman/data vendor/makehuman/data
+"""
+import math, os, sys, time
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
+E = os.environ.get
+EXT = 'bl_ext.user_default.mpfb'
+
+def makehuman_data():
+    d = E('MAKEHUMAN_DATA')
+    if d: return d
+    v = os.path.join(REPO, 'vendor', 'makehuman', 'data')
+    return v if os.path.isdir(v) else '/home/user/gh/makehuman/makehuman/data'
+
+def enable_mpfb():
+    import bpy, addon_utils
+    addon_utils.enable('rigify', default_set=True)
+    src = E('MPFB_DIR')
+    if src:
+        ext = bpy.utils.user_resource('EXTENSIONS', path='user_default', create=True)
+        link = os.path.join(ext, 'mpfb')
+        if os.path.realpath(link) != os.path.realpath(src):
+            if os.path.islink(link): os.unlink(link)
+            if not os.path.exists(link): os.symlink(os.path.abspath(src), link)
+            else: print('MPFB_DIR: %s exists and is not a link to %s; using it as it is' % (link, src))
+    addon_utils.enable(EXT, default_set=True)
+    import importlib
+    return importlib.import_module(EXT)
+
+# ---------------------------------------------------------------- plan -> MPFB macros
+# CharMorph body preset -> (muscle shift, weight shift, proportions)
+BUILD = {
+    'type_lightbody': (-0.05, -0.08, 0.55), 'type_slender01': (-0.05, -0.10, 0.55),
+    'type_average01': (0.0, 0.0, 0.5), 'type_normobody': (0.0, 0.0, 0.5),
+    'type_athletic': (0.05, -0.05, 0.65), 'type_heavybody': (-0.05, 0.12, 0.4),
+    'type_vigorous01': (0.05, 0.02, 0.7), 'type_giant_muscled': (0.08, 0.05, 0.7),
+}
+
+def mpfb_age(a):
+    """CharMorph-style age (-0.35..1, 0 = 25 years, 1 = 75) -> MPFB age macro (0.5 = 25 years, 1.0 = 90)."""
+    years = 25.0 + 50.0 * a
+    if years >= 25: return min(1.0, 0.5 + 0.5 * (years - 25.0) / 65.0)
+    return max(0.0, 0.1875 + (0.5 - 0.1875) * (years - 11.0) / 14.0)
+
+def macros(p):
+    dm, dw, prop = BUILD.get(p['body'], (0.0, 0.0, 0.5))
+    fem = p['female']
+    h_ref = 162.0 if fem else 175.0
+    m = dict(gender=0.0 if fem else 1.0, age=mpfb_age(p['age']),
+             muscle=min(1.0, max(0.0, 0.28 + 0.62 * p['tone'] + dm)),
+             weight=min(1.0, max(0.0, 0.42 + 0.45 * p['mass'] + dw)),
+             height=min(1.0, max(0.0, 0.5 + (p['height'] - h_ref) / 120.0)),
+             proportions=prop, cupsize=0.5, firmness=0.5 if p['age'] < 0.3 else 0.35)
+    m['race'] = {'caucasian': 0.55, 'african': 0.30, 'asian': 0.15}
+    return m
+
+# ---------------------------------------------------------------- body
+def _remove_helpers(body):
+    """Bake the MPFB shape keys into the mesh and delete the helper geometry (what the 'Hide helpers' mask hides),
+    so body.data.vertices, the evaluated mesh and the vertex groups all agree (wardrobe.py relies on it)."""
+    import bpy, bmesh
+    if body.data.shape_keys:
+        body.shape_key_add(name='bake', from_mix=True)
+        ks = body.data.shape_keys.key_blocks
+        for k in [k for k in ks if k.name != 'bake']: body.shape_key_remove(k)
+        body.shape_key_remove(body.data.shape_keys.key_blocks['bake'])
+    gi = body.vertex_groups['body'].index
+    keep = np.zeros(len(body.data.vertices), bool)
+    for v in body.data.vertices:
+        for g in v.groups:
+            if g.group == gi and g.weight > 0.5: keep[v.index] = True
+    bm = bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep[v.index]], context='VERTS')
+    bm.to_mesh(body.data); bm.free(); body.data.update()
+    for m in list(body.modifiers):
+        if m.type == 'MASK': body.modifiers.remove(m)
+    for g in list(body.vertex_groups):
+        if g.name.startswith(('helper-', 'joint-', 'Delete.')) or g.name in ('HelperGeometry', 'JointCubes', 'Mid', 'Left', 'Right'):
+            body.vertex_groups.remove(g)
+    print('mpfb body verts', len(body.data.vertices))
+
+def relaxed_pose(rig, down=26.0, elbow=10.0, shoulder=7.0):
+    """MPFB's rest pose is an A pose (upper arms ~50 degrees below horizontal): bring the arms a little further down
+    along the body, drop the shoulders a little and bend the elbows slightly, with the Rigify FK controls."""
+    import bpy, mathutils
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='POSE')
+    for s, sx in (('L', 1), ('R', -1)):
+        par = rig.pose.bones.get(f'upper_arm_parent.{s}')
+        if par is not None and 'IK_FK' in par.keys(): par['IK_FK'] = 1.0       # 1 = FK
+        for bn, ang, ax in ((f'shoulder.{s}', shoulder, 'Y'), (f'upper_arm_fk.{s}', down, 'Y'), (f'forearm_fk.{s}', elbow, 'X')):
+            pb = rig.pose.bones.get(bn)
+            if pb is None: print('pose: no bone', bn); continue
+            bpy.context.view_layer.update()
+            M = pb.matrix.copy(); hd = M.translation.copy()
+            if ax == 'Y':
+                R = mathutils.Matrix.Rotation(math.radians(ang * sx), 4, 'Y')     # world Y: lowers the arm towards the body
+            else:
+                # bend about the elbow axis: perpendicular to the forearm and to the body's forward direction
+                fa = (M.to_3x3() @ mathutils.Vector((0, 1, 0))).normalized()
+                hinge = fa.cross(mathutils.Vector((0, -1, 0))).normalized()
+                R = mathutils.Matrix.Rotation(math.radians(ang), 4, hinge)
+            pb.matrix = mathutils.Matrix.Translation(hd) @ R @ mathutils.Matrix.Translation(-hd) @ M
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.context.view_layer.update()
+
+def _neck_like_charmorph(meta, above=0.035):
+    """MPFB's rigify.human starts the neck (spine.004) about 11 cm below the shoulder joints, CharMorph's a little above
+    them.  wardrobe.py places necklines, necklaces and the shoulder cloth from that joint, so move it up along the neck
+    bone to `above` m over the shoulder joints (rest pose only; the loaded weights are unchanged)."""
+    import bpy
+    bpy.ops.object.select_all(action='DESELECT'); meta.select_set(True); bpy.context.view_layer.objects.active = meta
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = meta.data.edit_bones
+    s3, s4, ua = eb.get('spine.003'), eb.get('spine.004'), eb.get('upper_arm.L')
+    if s3 and s4 and ua:
+        z = ua.head.z + above
+        h, t = s4.head.copy(), s4.tail.copy()
+        if h.z < z < t.z - 0.03:
+            q = h + (t - h) * ((z - h.z) / (t.z - h.z))
+            s3.tail = q; s4.head = q
+            print('neck joint moved up %.3f m' % (q.z - h.z))
+        else: print('neck joint left (spine.004 %.3f..%.3f, target %.3f)' % (h.z, t.z, z))
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+def make_body(p):
+    import bpy
+    t0 = time.time()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    enable_mpfb()
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
+    from bl_ext.user_default.mpfb.services.rigservice import RigService
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    MH = makehuman_data()
+    mi = TargetService.get_default_macro_info_dict()
+    mm = macros(p); mi.update({k: v for k, v in mm.items() if k != 'race'}); mi['race'] = mm['race']
+    print('MPFB macros', mm)
+    body = HumanService.create_human(macro_detail_dict=mi)
+    body['body_backend'] = 'mpfb'
+    HumanService.set_character_skin(os.path.join(MH, 'skins', 'default.mhmat'), body, skin_type='LAYERED')
+    meta = HumanService.add_builtin_rig(body, 'rigify.human')
+    _neck_like_charmorph(meta)
+    rig = RigService.generate_rigify_rig(meta, meta_rig_action='delete')
+    eyes = HumanService.add_mhclo_asset(os.path.join(MH, 'eyes', 'high-poly', 'high-poly.mhclo'), body, asset_type='Eyes',
+                                        subdiv_levels=1, material_type='PROCEDURAL_EYES')
+    _remove_helpers(body)
+    on = p['model']
+    body.name = on; body.data.name = on; rig.name = on + '_rig'; rig.data.name = on + '_rig'
+    eyes.name = on + '_eyes'
+    for o in bpy.data.objects:
+        if o.name.startswith('WGT-'): o.hide_render = True; o.hide_viewport = True
+    for m in body.modifiers:
+        if m.type == 'ARMATURE': m.object = rig
+    sub = body.modifiers.new('subdiv', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1    # render only, like CharMorph's 'RO'
+    relaxed_pose(rig)
+    import lib_scene as L
+    L.tune_skin_mpfb(body, p['skin'])
+    L.fix_eyes_mpfb()
+    L.scalp_group_mpfb(body, rig, 'hair_Caucasian')
+    L.eyebrows(body, color=p.get('hair_col'), thin=0.75 if p['female'] else 1.0)
+    if p['female'] and p['head'] == 'own':
+        L.long_hair_bun(body, rig, color=p.get('hair_col'))
+    bpy.context.view_layer.objects.active = body
+    print('mpfb body ready %.1fs' % (time.time() - t0))
+    return body, rig
