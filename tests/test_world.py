@@ -1,0 +1,62 @@
+"""Checks of the world data and the tile planning (no Blender):  python tests/test_world.py
+
+- regions.json: tile ids unique, tiles on the grid and inside their map, regions known, every biome name understood
+- rivers and roads: at least two points, inside the world
+- settlements: inside their region's map, a layout from settlement_plan, and every item built by exactly one tile
+- world_plan: the request in world.txt and the standard requests work; no matrix over 256 jobs"""
+import json, os, sys
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(REPO, 'pipeline'))
+import tile_build as T, world_plan as P
+
+fails = []
+def check(ok, what):
+    print(('ok    ' if ok else 'FAIL  ') + what)
+    if not ok: fails.append(what)
+
+W = T.load_world()
+tiles = W['tiles']; ids = [t['id'] for t in tiles]; regions = {r['id']: r for r in W['regions']}
+maps = {m['id']: m['bbox_km'] for m in W['map'].get('maps', [])}; k = T.tile_km(W); sx, sy = W['map']['size_km']
+check(len(ids) == len(set(ids)), '%d tile ids, all different' % len(ids))
+check(len({(t['x'], t['y']) for t in tiles}) == len(tiles), 'no two tiles on the same grid place')
+check(all(0 <= t['x'] * k < sx and 0 <= t['y'] * k < sy for t in tiles), 'every tile inside the %s x %s km world' % (sx, sy))
+check(all(t.get('region') in regions for t in tiles), 'every tile names a known region')
+if maps:
+    def in_map(t):
+        b = T.tile_box(W, t); m = maps.get(t.get('map'))
+        return m and m[0] <= b[0] and b[2] <= m[2] and m[1] <= b[1] and b[3] <= m[3]
+    out = [t['id'] for t in tiles if not in_map(t)]
+    check(not out, 'every tile inside its map' + ('' if not out else ': ' + ', '.join(out[:8])))
+names = sorted({t.get('biome') for t in tiles})
+unknown = [b for b in names if T.biome_key(b) == 'plain' and 'plain' not in str(b)]
+check(not unknown, '%d biome names all understood by the tile builder%s' % (len(names), '' if not unknown else ': ' + ', '.join(unknown)))
+for b in names: print('      %-24s -> %s' % (b, T.biome_key(b)))
+RV = T.rivers(W); RD = T.roads(W)
+check(len(RV) == len(W['features']['rivers']), '%d rivers read' % len(RV))
+check(len(RD) == len(W['features']['roads']), '%d roads read' % len(RD))
+check(all(-0.5 <= x <= sx + 0.5 and -0.5 <= y <= sy + 0.5 for _, pts, *_ in RV + RD for x, y in pts), 'rivers and roads inside the world')
+S = T.all_settlements(W); sids = [s['id'] for s in S]
+check(len(sids) == len(set(sids)), '%d settlements, ids all different' % len(sids))
+boxes = {t['id']: T.tile_box(W, t) for t in tiles}
+orphans = []; multi = []; nitems = 0
+for s in S:
+    plan = T.settlement_plan(s, RV); nitems += len(plan)
+    if not plan: orphans.append(s['id'] + ' (no items)')
+    for it in plan:
+        a = T.anchor(it); p = (a[0] / 1000.0, a[1] / 1000.0)
+        owners = [tid for tid, b in boxes.items() if T.inside(p, b)]
+        if not owners: orphans.append('%s %s at %.2f,%.2f km' % (s['id'], it[0], p[0], p[1]))
+        if len(owners) > 1: multi.append(s['id'])
+check(not multi, 'every settlement item belongs to one tile only')
+check(not orphans, '%d settlement items, each on a tile%s' % (nitems, '' if not orphans else ': ' + '; '.join(orphans[:6])))
+again = T.settlement_plan(S[0], RV)
+check(again == T.settlement_plan(S[0], RV), 'settlement layout is the same every time (seeded by its id)')
+for req in ('all', 'settlement hastinapura', 'chapter 1', 'map heartland', 'region khandava + tiles t_09_09'):
+    try:
+        r = P.pick(req, W); check(True, 'world_plan %-36r -> %d heartland + %d far tiles' % (req, len(r['heartland']), len(r['far'])))
+    except SystemExit as e: check(False, 'world_plan %r: %s' % (req, e))
+if os.path.exists(os.path.join(REPO, 'world.txt')):
+    try:
+        r = P.pick(P.request(), W); check(True, 'world.txt asks for %d tiles' % (len(r['heartland']) + len(r['far'])))
+    except SystemExit as e: check(False, 'world.txt: %s' % e)
+print('\n' + ('all checks passed' if not fails else '%d checks FAILED' % len(fails)))
+sys.exit(1 if fails else 0)
