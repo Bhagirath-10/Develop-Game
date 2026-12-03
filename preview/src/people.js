@@ -1,8 +1,13 @@
-// Characters from pipeline/out/chars: loading, colours, and a simple walk cycle made in code.
+// Characters from pipeline/out/chars: loading, colours, and their animations.
 //
-// The glb files have a skinned body (Rigify "DEF-" bones) and rigid clothes and props (dhoti, armlets, quiver ...),
-// and no animations yet.  To let the hero walk without tearing the clothes, every rigid piece is hung on the bone
-// it sits on (dhoti on the pelvis, armlets on the upper arm ...), then a few bones are swung.
+// A character .glb made by char_build.py with the animation set of pipeline/anim.py has a clean skeleton of the Rigify
+// "DEF-" bones, every mesh skinned to it, and named clips (idle, walk, run, sprint, carry, crouch_walk, bow_draw,
+// bow_hold, bow_release, talk, sit_cross).  The clips are in place; the scene extras ('rathayuga_clips') give each one's
+// speed in m/s.  They are played with a three.js AnimationMixer: idle when standing, walk / run / sprint blended by the
+// speed the character really moves at, all three kept on one shared step phase so the feet do not slide while blending.
+//
+// Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
+// few bones are swung in code (the fallback walk cycle below).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -120,6 +125,14 @@ export async function loadCharacter(url, colours) {
   const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
   paint(root, colours || {});
+  const clips = (g.animations || []).filter((c) => c.tracks.length);
+  if (clips.length) {
+    hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
+    const box = new THREE.Box3().setFromObject(root);
+    const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
+    rig.anim = makeAnimator(root, clips, root.userData.rathayuga_clips || {});
+    return rig;
+  }
   poseArms(root, bones);         // 1. the arms where Blender posed them, so the armlets and bracers fit
   hangRigidParts(root, bones);   // 2. hang the rigid pieces on the bones
   relaxForearms(root, bones);    // 3. then let the forearms hang naturally; the bracers go with them
@@ -131,14 +144,108 @@ export async function loadCharacter(url, colours) {
   return rig;
 }
 
-// Walk cycle: phase in radians, amount 0 (standing) .. 1 (walking) .. 1.6 (running).
+// ---------------------------------------------------------------- clips (AnimationMixer)
+// Speeds used when a .glb has clips but no speed table (m/s, as pipeline/anim.py makes them for men).
+const DEFAULT_SPEED = { walk: 1.4, run: 4.5, sprint: 7.5, carry: 1.1, crouch_walk: 0.9 };
+const LOCO = ['walk', 'run', 'sprint'];
+
+function makeAnimator(root, clips, meta) {
+  const mixer = new THREE.AnimationMixer(root);
+  const by = {}; for (const c of clips) by[c.name] = c;
+  const A = { mixer, by, meta, act: {}, w: {}, phase: Math.random(), lastT: null, lastPos: null, speed: 0, override: null, loco: [] };
+  const add = (n) => {
+    if (!by[n] || A.act[n]) return;
+    const a = mixer.clipAction(by[n]);
+    const loop = meta[n] ? meta[n].loop !== false : !/^bow_draw|^bow_release/.test(n);
+    a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !loop;
+    a.play(); a.setEffectiveWeight(0); A.act[n] = a; A.w[n] = 0;
+  };
+  add('idle');
+  for (const n of LOCO) if (by[n]) {
+    add(n);
+    const d = by[n].duration, v = (meta[n] && meta[n].speed) || DEFAULT_SPEED[n];
+    A.act[n].timeScale = 0;                         // their time is set from the shared phase
+    A.loco.push({ n, v, d, stride: v * d });
+  }
+  A.loco.sort((a, b) => a.v - b.v);
+  if (A.act.idle) { A.act.idle.time = Math.random() * by.idle.duration; A.w.idle = 1; A.act.idle.setEffectiveWeight(1); }
+  else if (A.loco.length) A.w[A.loco[0].n] = 1;
+  return A;
+}
+
+// target weights for a speed: idle below a slow walk, then walk -> run -> sprint by speed
+function locoWeights(A, s) {
+  const w = {}; for (const n in A.w) w[n] = 0;
+  const L = A.loco;
+  if (!L.length) { if ('idle' in w) w.idle = 1; return w; }
+  const k = Math.min(1, Math.max(0, (s - 0.08) / (0.45 * L[0].v)));       // 0 standing .. 1 walking
+  if ('idle' in w) w.idle = 1 - k;
+  const moving = 'idle' in w ? k : 1;
+  if (s <= L[0].v) { w[L[0].n] = moving; return w; }
+  for (let i = 0; i < L.length - 1; i++) {
+    if (s <= L[i + 1].v) { const f = (s - L[i].v) / (L[i + 1].v - L[i].v); w[L[i].n] = moving * (1 - f); w[L[i + 1].n] = moving * f; return w; }
+  }
+  w[L[L.length - 1].n] = moving; return w;
+}
+
+function updateAnimator(rig, hintSpeed) {
+  const A = rig.anim;
+  const now = performance.now() / 1000;
+  const dt = A.lastT === null ? 0 : Math.min(0.25, Math.max(0, now - A.lastT)); A.lastT = now;
+  const p = rig.root.getWorldPosition(new THREE.Vector3());
+  let s = A.speed;
+  if (A.lastPos && dt > 1e-4) {
+    const d = Math.hypot(p.x - A.lastPos.x, p.z - A.lastPos.z) / dt;
+    if (d < 25) s = d;                              // a jump (floating origin shift, teleport) is not a speed
+  } else if (hintSpeed !== null) s = hintSpeed;
+  A.lastPos = p;
+  A.speed += (s - A.speed) * Math.min(1, dt * 10);
+  if (A.override) {                                 // a one-off clip (bow, talk, sit ...) chosen by the page
+    for (const n in A.w) A.w[n] += ((n === A.override ? 1 : 0) - A.w[n]) * Math.min(1, dt * 8);
+  } else {
+    const tw = locoWeights(A, A.speed);
+    for (const n in A.w) A.w[n] += ((tw[n] || 0) - A.w[n]) * Math.min(1, dt * 6);
+  }
+  // one shared phase for the gait clips: it advances by the distance walked over the blended stride
+  let wl = 0, stride = 0;
+  for (const c of A.loco) { wl += A.w[c.n]; stride += A.w[c.n] * c.stride; }
+  stride = wl > 1e-3 ? stride / wl : (A.loco[0] ? A.loco[0].stride : 1);
+  const sp = Math.max(A.speed, A.loco.length && A.speed > 0.08 ? 0.5 * A.loco[0].v : 0);   // a slow shuffle still steps
+  A.phase = (A.phase + (dt * sp) / stride) % 1;
+  for (const c of A.loco) A.act[c.n].time = A.phase * c.d;
+  let sum = 0; for (const n in A.w) sum += A.w[n];
+  for (const n in A.w) A.act[n].setEffectiveWeight(sum > 1e-6 ? A.w[n] / sum : 0);
+  A.mixer.update(dt);
+}
+
+// Play a clip by name on its own (e.g. 'bow_draw', 'talk', 'sit_cross'), or null to go back to idle / walking.
+export function setClip(rig, name) {
+  const A = rig && rig.anim; if (!A) return false;
+  if (name && !A.by[name]) return false;
+  if (name && !A.act[name]) {
+    const a = A.mixer.clipAction(A.by[name]);
+    const loop = A.meta[name] ? A.meta[name].loop !== false : true;
+    a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !loop;
+    a.play(); a.setEffectiveWeight(0); A.act[name] = a; A.w[name] = 0;
+  }
+  if (name) A.act[name].reset().play();
+  A.override = name || null;
+  return true;
+}
+export function clipNames(rig) { return rig && rig.anim ? Object.keys(rig.anim.by) : []; }
+
+// Fallback walk cycle: phase in radians, amount 0 (standing) .. 1 (walking) .. 1.6 (running).
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 const tmp = new THREE.Quaternion();
 function turn(rig, name, axis, angle) {
   const b = rig.bones[name]; if (!b || !rig.rest[name]) return;
   b.quaternion.copy(rig.rest[name]).multiply(tmp.setFromAxisAngle(axis, angle));
 }
+// pose(): called every frame for every character.  With clips it drives the mixer (the speed is measured from how far
+// the character moved; `amount`, the page's speed / walking speed, is only a first guess); without clips it is the
+// fallback walk cycle made in code.
 export function pose(rig, phase, amount, breath = 0) {
+  if (rig.anim) { updateAnimator(rig, amount > 0 ? amount * (rig.anim.loco[0] ? rig.anim.loco[0].v : 1.4) : 0); return; }
   const s = Math.sin(phase), k = Math.min(1.6, amount);
   const legSwing = 0.38 * k, kneeBend = 0.55 * k, armSwing = 0.32 * k;
   turn(rig, 'DEF-thigh.L', X, legSwing * s);

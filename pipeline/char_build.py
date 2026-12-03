@@ -271,6 +271,13 @@ def _skin_to_rig(objs, body, rig):
             j = gi.get(g.group)
             if j is not None: W[v.index, j] = g.weight
     W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+    # clothes, hair and cords follow the trunk and legs, never the arms: a sash end that hangs by the hand in the
+    # standing pose must not be dragged along when the arm moves (animations).  A second tree without the arm vertices.
+    arm_j = [j for j, g in enumerate(defs) if g.name.startswith(('DEF-upper_arm', 'DEF-forearm', 'DEF-hand', 'DEF-f_', 'DEF-thumb', 'DEF-palm', 'DEF-elbow'))]
+    no_arm = np.nonzero(W[:, arm_j].sum(1) < 0.05)[0] if arm_j else np.arange(len(co))
+    kd2 = KDTree(len(no_arm))
+    for i in no_arm: kd2.insert(co[int(i)], int(i))
+    kd2.balance()
     pvm = next((m for m in body.modifiers if m.type == 'ARMATURE' and m.use_multi_modifier and m.vertex_group), None)
     Wpv = None
     if pvm is not None and pvm.vertex_group in body.vertex_groups:      # MPFB blends in volume-preserving skinning there
@@ -287,8 +294,8 @@ def _skin_to_rig(objs, body, rig):
         bpy.context.view_layer.update()
         Mo = np.array(ob.matrix_world); Moi = np.linalg.inv(Mo)
         V = np.array([v.co[:] for v in ob.data.vertices]); P = V @ Mo[:3, :3].T + Mo[:3, 3]
-        near = np.array([kd.find(p)[1] for p in P])
         cloth = ob.name.split('.')[0].startswith(SKIN_CLOTH + ('hair_long', 'hair_wild', 'hair_jata'))
+        near = np.array([(kd2 if cloth else kd).find(p)[1] for p in P])
         if cloth: Wv = W[near]
         else:
             j = int(np.argmax(W[near].sum(0))); Wv = np.zeros((len(V), len(defs)), np.float32); Wv[:, j] = 1.0
@@ -329,10 +336,43 @@ def _skin_to_rig(objs, body, rig):
     bpy.context.view_layer.update()
     print('glb: %d meshes skinned to the rig' % n_done)
 
+def _glb_set_extras(path, extras):
+    """Write extras into the first scene of a .glb (three.js GLTFLoader puts them in gltf.scene.userData)."""
+    import struct
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); rest = b[20 + n:]
+    sc = J.setdefault('scenes', [{}])[J.get('scene', 0)]; sc.setdefault('extras', {}).update(extras)
+    for a in J.get('animations', []):
+        m = extras.get('rathayuga_clips', {}).get(a.get('name'))
+        if m: a.setdefault('extras', {}).update(m)
+    js = json.dumps(J, separators=(',', ':')).encode(); js += b' ' * ((4 - len(js) % 4) % 4)
+    out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack('<II', len(js), 0x4E4F534A) + js + rest
+    open(path, 'wb').write(out)
+
+def _animation_skeleton(body, rig):
+    """The animation set (anim.py): a clean DEF-bone skeleton keyed with every clip.  Returns (skeleton, meta) or (None, None)."""
+    import bpy, anim
+    try:
+        female = body.name == 'mb_female'
+        k = float(rig.matrix_world.to_scale()[0])
+        sk, _ = anim.skeleton_from_rig(rig, body)
+        skel = anim.build_skeleton(rig, name=rig.name.replace('_rig', '') + '_skeleton')
+        names = [c for c in (E('ANIM_CLIPS') or ','.join(anim.CLIP_ORDER)).split(',') if c in anim.CLIP_ORDER]
+        meta = anim.make_clips(skel, sk, female, scale=k, names=names)
+        info = dict(fps=anim.FPS, root_motion='in_place', forward='+z', gait='female' if female else 'male',
+                    note='speed: metres per second the character must move at for the feet not to slide (scale playback by actual/speed)',
+                    feet=anim.foot_pivots_world(sk, rig.matrix_world), clips=meta)
+        return skel, info
+    except Exception as e:
+        import traceback; traceback.print_exc(); print('animations failed:', e)
+        return None, None
+
 def export_glb(out, pid, body=None, rig=None):
     """The character as a .glb for the game: the skinned body in its rest pose with clothes, jewellery, props and a
     stand-in for the hair skinned to the same rig (so they stay on the body however the game poses it), and plain
-    base colours on every material (Blender's node colours do not export)."""
+    base colours on every material (Blender's node colours do not export).
+    With ANIM=1 (default) the .glb has the animation set of anim.py: the skin is bound to a clean skeleton of the
+    rig's DEF bones only (no Rigify control or helper chains) and every clip is a named animation; the clip speeds and
+    loop flags are in the scene extras ('rathayuga_clips') and in <id>_anims.json next to the .glb."""
     import bpy, addon_utils
     addon_utils.enable('io_scene_gltf2', default_set=True)
     body = body or next((o for o in bpy.data.objects if o.type == 'MESH' and o.name in ('mb_male', 'mb_female')), None)
@@ -346,7 +386,21 @@ def export_glb(out, pid, body=None, rig=None):
         parts = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body and not o.name.startswith('WGT-')
                  and (not o.hide_render or o in tmp) and not any(m.type == 'ARMATURE' for m in o.modifiers)]
         _skin_to_rig(parts, body, rig)
-    sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')]
+    skel, anim_info = (None, None)
+    if body is not None and rig is not None and E('ANIM', '1') == '1':
+        skel, anim_info = _animation_skeleton(body, rig)
+    moved = []                                                   # (object, modifier or None, old parent) to put back
+    if skel is not None:
+        for o in bpy.data.objects:
+            if o.type != 'MESH': continue
+            mods = [m for m in o.modifiers if m.type == 'ARMATURE' and m.object is rig]
+            if not mods: continue
+            for m in mods: m.object = skel; moved.append((o, m, None))
+            if o.parent is rig:
+                mw = o.matrix_world.copy(); o.parent = skel; o.matrix_world = mw; moved.append((o, None, rig))
+    sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')
+           and not (skel is not None and o is rig)]
+    if skel is not None and skel not in sel: sel.append(skel)
     cache = {}; swaps = []
     for o in sel:
         if o.type != 'MESH': continue
@@ -357,11 +411,32 @@ def export_glb(out, pid, body=None, rig=None):
             if col is None: continue
             swaps.append((sl, m)); sl.material = _flat_material(m, col, cache)
     for o in bpy.data.objects: o.select_set(o in sel)
+    quiet = [m for o in bpy.data.objects for m in o.modifiers if m.type == 'PARTICLE_SYSTEM' and m.show_viewport]
+    for m in quiet: m.show_viewport = False                    # particles do not export; skip them while clips are sampled
     path = os.path.join(out, pid + '.glb')
+    anim_opts = dict(export_animations=False)
+    if skel is not None:
+        anim_opts = dict(export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=E('ANIM_SAMPLING', '0') == '1', export_frame_step=1,
+                         export_anim_slide_to_zero=False, export_optimize_animation_size=True, export_reset_pose_bones=True)
     try:
-        bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_animations=False, export_image_format='JPEG', export_jpeg_quality=85)
+        t0 = time.time()
+        bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_image_format='JPEG',
+                                  export_jpeg_quality=85, **anim_opts)
+        print('glb export %.0f s' % (time.time() - t0))
+        if anim_info:
+            _glb_set_extras(path, {'rathayuga_clips': anim_info['clips'], 'rathayuga_anim': {k: v for k, v in anim_info.items() if k != 'clips'}})
+            json.dump(anim_info, open(os.path.join(out, pid + '_anims.json'), 'w'), indent=1)
     finally:
+        for m in quiet: m.show_viewport = True
         for sl, m in swaps: sl.material = m
+        for o, m, par in reversed(moved):
+            if m is not None: m.object = rig
+            elif par is not None:
+                mw = o.matrix_world.copy(); o.parent = par; o.matrix_world = mw
+        if skel is not None:
+            acts = [t.strips[0].action for t in skel.animation_data.nla_tracks if t.strips] if skel.animation_data else []
+            arm = skel.data; bpy.data.objects.remove(skel); bpy.data.armatures.remove(arm)
+            for a in acts: bpy.data.actions.remove(a)
         for o in tmp: bpy.data.objects.remove(o)
     return path
 
