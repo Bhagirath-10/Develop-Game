@@ -43,6 +43,10 @@
             "poi": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
           }
         },
+        "clear_radius_m": {
+          "description": "Ground in metres round this place that the world builder keeps free of houses, for a hand-made set piece.",
+          "type": "number", "minimum": 0, "maximum": 300
+        },
         "offset_m": {
           "description": "[east, north] in metres from the anchor's pos_km. Height comes from the terrain.",
           "type": "array",

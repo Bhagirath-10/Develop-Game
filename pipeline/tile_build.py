@@ -247,9 +247,23 @@ def clear_spots(W=None):
     """[(x_m, y_m, r_m)]: ground kept free of houses (POIs with clear_radius_m, or listed in CLEAR_M)."""
     W = W or load_world(); key = id(W)
     if key not in _CLEAR:
-        _CLEAR[key] = (W, [(p['pos_km'][0] * 1000.0, p['pos_km'][1] * 1000.0, float(p.get('clear_radius_m', CLEAR_M.get(p.get('id'), 0))))
-                           for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('pos_km') and (p.get('clear_radius_m') or p.get('id') in CLEAR_M)])
+        spots = [(p['pos_km'][0] * 1000.0, p['pos_km'][1] * 1000.0, float(p.get('clear_radius_m', CLEAR_M.get(p.get('id'), 0))))
+                 for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('pos_km') and (p.get('clear_radius_m') or p.get('id') in CLEAR_M)]
+        _CLEAR[key] = (W, spots + location_clear_spots(W))
     return _CLEAR[key][1]
+
+def location_clear_spots(W, path=None):
+    """[(x_m, y_m, r_m)] for game/world/locations.json places with clear_radius_m, at their POI plus offset_m."""
+    path = path or os.path.join(REPO, 'game', 'world', 'locations.json')
+    if not os.path.exists(path): return []
+    poi = {p['id']: p['pos_km'] for r in W.get('regions', []) for p in r.get('poi', []) or [] if p.get('id') and p.get('pos_km')}
+    out = []
+    for l in json.load(open(path, encoding='utf-8')).get('locations', []):
+        at = (l.get('at') or {}).get('poi')
+        if l.get('clear_radius_m') and at in poi:
+            off = l.get('offset_m') or [0, 0]
+            out.append((poi[at][0] * 1000.0 + off[0], poi[at][1] * 1000.0 + off[1], float(l['clear_radius_m'])))
+    return out
 
 # city.py sizes the town walls need (copied: this file runs without Blender; tests/test_world.py checks they match)
 GATE_HALF_M = 11.25          # city.gate_half_width(): half the gatehouse width along the wall, at the ground
