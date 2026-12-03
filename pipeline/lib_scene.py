@@ -199,3 +199,239 @@ def hair_length_group(body, name='cm_hairlen', lo=0.35):
         t = min(1.0, max(0.0, (v.co.z - z0) / (z1 - z0))); t = t * t * (3 - 2 * t)
         vg.add([v.index], lo + (1 - lo) * t, 'REPLACE')
     return vg
+
+
+# ---------------------------------------------------------------- MPFB (MakeHuman) bodies: see body_mpfb.py
+def _ss(a, b, x):
+    import numpy as np
+    t = np.clip((x - a) / (b - a), 0.0, 1.0); return t * t * (3 - 2 * t)
+
+def tune_skin_mpfb(body, color=(0.30, 0.125, 0.065), rough=0.5, k=0.6):
+    """MPFB layered skin: base colour from `color` (linear RGB, scaled by k: the MPFB skin shader renders lighter and
+    pinker than CharMorph's for the same value), lips darker and redder, darker eyelids, less red subsurface."""
+    c = tuple(v * k for v in color)
+    lips = (c[0] * 0.78, c[1] * 0.50, c[2] * 0.52)
+    lid = (c[0] * 0.70, c[1] * 0.62, c[2] * 0.62)
+    dark = (c[0] * 0.55, c[1] * 0.45, c[2] * 0.42)
+    nail = (min(1, c[0] * 1.6 + 0.08), min(1, c[1] * 1.6 + 0.06), min(1, c[2] * 1.6 + 0.05))
+    n = 0
+    for s in body.material_slots:
+        if not s.material or not s.material.node_tree: continue
+        for nd in s.material.node_tree.nodes:
+            if nd.type != 'GROUP' or not nd.node_tree: continue
+            g = nd.node_tree.name; I = nd.inputs
+            def put(k, v):
+                if k in I: I[k].default_value = v if not isinstance(v, tuple) else (*v, 1.0)
+            if g == 'MpfbSkinMasterColor':
+                put('SkinColor', c); put('LipsColor', lips); put('LipsOverride', 0.0); put('EyelidColor', lid); put('EyelidOverride', 0.0)
+                put('AureolaeColor', dark); put('NavelCenterColor', dark); put('GenitalsColor', lid)
+                put('FingernailsColor', nail); put('ToenailsColor', nail); put('SpotColor', (c[0] * 0.4, c[1] * 0.3, c[2] * 0.25))
+                n += 1
+            elif g in ('MpfbBody', 'MpfbFace', 'MpfbEars'):
+                put('Roughness', rough); put('VeinStrength', 0.02); put('SSSWeight', 0.05)
+            elif g == 'MpfbLips':
+                put('LipsRoughness', 0.38)
+    print('tune_skin_mpfb: master colour nodes', n)
+
+def fix_eyes_mpfb(iris=(0.075, 0.032, 0.012), iris2=(0.028, 0.012, 0.005), white=(0.62, 0.58, 0.54)):
+    """MPFB procedural eyes: brown / dark brown iris, slightly warm whites."""
+    for m in bpy.data.materials:
+        if not m.node_tree: continue
+        for nd in m.node_tree.nodes:
+            if nd.type == 'GROUP' and nd.node_tree and nd.node_tree.name == 'EnhancedEye':
+                for k, v in (('IrisMajorColor', iris), ('IrisMinorColor', iris2), ('IrisSection4Color', (0.012, 0.006, 0.003)), ('EyeWhiteColor', white)):
+                    if k in nd.inputs: nd.inputs[k].default_value = (*v, 1.0)
+
+def _wsum(body, prefixes):
+    import numpy as np
+    names = [g.name for g in body.vertex_groups]; hit = [n.startswith(prefixes) for n in names]
+    w = np.zeros(len(body.data.vertices))
+    for v in body.data.vertices:
+        for g in v.groups:
+            if hit[g.group]: w[v.index] += g.weight
+    return w
+
+def head_landmarks(body):
+    """Rest-pose landmarks of a Rigify-weighted head (face looks to -Y)."""
+    import numpy as np
+    co = np.array([v.co[:] for v in body.data.vertices])
+    def cen(pref):
+        w = _wsum(body, pref); return (co * w[:, None]).sum(0) / max(w.sum(), 1e-9)
+    hd = _wsum(body, ('DEF-spine.006',)) > 0.3
+    return dict(co=co, brow=cen(('DEF-brow.T.',)), lip=cen(('DEF-lip.T.',)), ear=cen(('DEF-ear.L',)), top=co[hd][:, 2].max(),
+                front=co[hd][:, 1].min(), back=co[hd][:, 1].max())
+
+def scalp_group_mpfb(body, rig, name='hair_Caucasian'):
+    """Scalp density group with a natural hairline: forehead line above the brows, temples, short sideburns in front
+    of the ears, above the ears, and down to the nape at the back."""
+    import numpy as np
+    lm = head_landmarks(body); co = lm['co']; x, y, z = co[:, 0], co[:, 1], co[:, 2]
+    head = _wsum(body, ('DEF-spine.006', 'DEF-spine.005', 'DEF-forehead', 'DEF-temple'))
+    face = _wsum(body, ('DEF-brow', 'DEF-lid', 'DEF-nose', 'DEF-cheek', 'DEF-lip', 'DEF-chin', 'DEF-jaw'))
+    ears = _wsum(body, ('DEF-ear',))
+    bz, ey, ez, lz = lm['brow'][2], lm['ear'][1], lm['ear'][2], lm['lip'][2]
+    ax = np.abs(x)
+    # hairline height as a function of y (front to back) and x (temples recede a little)
+    front_line = bz + 0.052 + 0.012 * _ss(0.025, 0.06, ax)              # forehead, higher at the temples
+    side_line = ez - 0.005                                              # sideburns reach about mid-ear
+    t = _ss(ey - 0.055, ey - 0.030, y)                                  # 0 in front of the temple, 1 at the ear
+    line = front_line * (1 - t) + side_line * t
+    over_ear = (y > ey - 0.032) & (y < ey + 0.028)
+    line = np.where(over_ear, np.maximum(line, ez + 0.040 - 0.040 * _ss(ey + 0.005, ey + 0.028, y)), line)
+    back = _ss(ey + 0.010, ey + 0.045, y)
+    line = line * (1 - back) + (lz - 0.005) * back                      # nape at the back
+    w = _ss(line - 0.002, line + 0.010, z) * _ss(0.2, 0.6, head) * (1 - _ss(0.15, 0.4, face)) * (1 - _ss(0.1, 0.3, ears))
+    w *= (1 - _ss(0.08, 0.15, ax + 0.06 * (y < ey - 0.02)))           # nothing on the cheek side of the face
+    vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
+    idx = np.nonzero(w > 0.02)[0]
+    for i in idx: vg.add([int(i)], float(w[i]), 'REPLACE')
+    print(name, 'scalp verts', len(idx))
+    return vg
+
+def _group_from(body, name, w):
+    import numpy as np
+    vg = body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
+    for i in np.nonzero(w > 0.02)[0]: vg.add([int(i)], float(w[i]), 'REPLACE')
+    return vg
+
+def eyebrows(body, color=None, count=420, thin=1.0):
+    """Short dark particle eyebrows on the brow ridge (from DEF-brow.T.* weights), and upper eyelashes."""
+    import numpy as np, bmesh
+    co = np.array([v.co[:] for v in body.data.vertices]); x, z = co[:, 0], co[:, 2]
+    m = hair_mat('Brows', melanin=0.95, red=0.25, rough=0.4, color=color)
+    out = []
+    for s, sx in (('L', 1), ('R', -1)):
+        wb = _wsum(body, (f'DEF-brow.T.{s}',))
+        sel = wb > 0.25
+        if not sel.any(): continue
+        # brow arc: a band around the weighted height at each x, thinner towards the tail
+        xs = np.abs(x)
+        P = co[sel]; c = np.polyfit(np.abs(P[:, 0]), P[:, 2], 2, w=wb[sel])
+        zc = np.polyval(c, xs) + 0.002
+        half = (0.0055 - 0.0025 * _ss(0.03, 0.068, xs)) * thin
+        w = _ss(0.15, 0.4, wb) * (1 - _ss(half * 0.6, half, np.abs(z - zc))) * _ss(0.012, 0.018, xs) * (1 - _ss(0.064, 0.072, xs))
+        w *= (sx * x > 0)
+        vg = _group_from(body, 'cm_brow_' + s, w)
+        out.append(add_hair(body, vg, 'brow_' + s, count=int(count * thin), length=1.0, normal=0.0018, align=(0.0055 * sx, -0.001, 0.0016), children=6,
+                            mat=m, seed=11 if s == 'L' else 12, rough=0.0015, radius=0.00006, len_rand=0.4))
+    # upper lashes: the MakeHuman lid folds into the socket (no open edge), so take, per 1.5 mm slice across each upper lid,
+    # the lowest vertex of the lid's front surface: that is the lid margin
+    lid = _wsum(body, ('DEF-lid.T.',))
+    cand = np.nonzero(lid > 0.4)[0]
+    lw = np.zeros(len(co))
+    if len(cand):
+        bins = np.floor(co[cand, 0] / 0.0015).astype(int)
+        for bi in np.unique(bins):
+            cc = cand[bins == bi]; fr_ = cc[co[cc, 1] < co[cc, 1].min() + 0.0025]   # front surface of the lid
+            lw[fr_[np.argmin(co[fr_, 2])]] = 1.0                                       # its lowest point = margin
+    if lw.sum() > 6:
+        me = body.data; nb = lw.copy()
+        for e in me.edges:
+            a_, b_ = e.vertices
+            if lw[a_] > 0.5 or lw[b_] > 0.5:
+                nb[a_] = max(nb[a_], 0.5); nb[b_] = max(nb[b_], 0.5)
+        vg = _group_from(body, 'cm_lashes', nb)
+        lm = hair_mat('Lashes', rough=0.4, color=(0.008, 0.006, 0.005))
+        out.append(add_hair(body, vg, 'lashes', count=320, length=1.0, normal=0.0003, align=(0, -0.0045, 0.0018), children=4,
+                            mat=lm, seed=13, rough=0.0004, radius=0.00006, len_rand=0.3))
+        print('lashes: margin verts', int(lw.sum()))
+    return out
+
+def long_hair_bun(body, rig, color=None, n=40000, seg=10, bun_n=9000, seed=5, name='hair_bun'):
+    """Long hair combed back over the head and gathered into a coiled bun low at the back: a Curves hair object
+    (explicit strands, rendered by Cycles like particle hair), parented to the head bone.  Uses the scalp group."""
+    import numpy as np, mathutils
+    from mathutils.bvhtree import BVHTree
+    rng = np.random.default_rng(seed)
+    lm = head_landmarks(body); co = lm['co']; me = body.data
+    w = vg_weights(body, 'hair_Caucasian')
+    me.calc_loop_triangles()
+    tris = np.array([t.vertices[:] for t in me.loop_triangles]); A = co[tris]
+    cr = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); area = 0.5 * np.linalg.norm(cr, axis=1)
+    fn = cr / np.maximum(np.linalg.norm(cr, axis=1), 1e-12)[:, None]
+    pr = area * w[tris].mean(1); pr /= pr.sum()
+    ti = rng.choice(len(tris), n, p=pr); u = rng.random((n, 2)); m = u.sum(1) > 1; u[m] = 1 - u[m]
+    R = A[ti, 0] + (A[ti, 1] - A[ti, 0]) * u[:, :1] + (A[ti, 2] - A[ti, 0]) * u[:, 1:]; N = fn[ti]
+    hd = _wsum(body, ('DEF-spine.006',)) > 0.3; H = co[hd]
+    c = (H.min(0) + H.max(0)) / 2; c[2] = lm['ear'][2] + 0.01
+    B = np.array([0.0, lm['back'] + 0.010, lm['ear'][2] + 0.030]); rb = 0.030
+    bvh = BVHTree.FromPolygons([tuple(v) for v in co], [p.vertices[:] for p in me.polygons])
+    # strand ends on the bun's rim, on the side the strand comes from
+    phi = np.arctan2(R[:, 2] - B[2], R[:, 0] - B[0]) + rng.normal(0, 0.12, n)
+    T = B + np.c_[np.cos(phi) * rb, np.full(n, -0.006), np.sin(phi) * rb] * rng.uniform(0.75, 1.0, n)[:, None]
+    ts = np.linspace(0, 1, seg)
+    sx = np.where(R[:, 0] >= 0, 1.0, -1.0)
+    part = 0.022 * _ss(lm['ear'][1] - 0.01, lm['front'] + 0.03, R[:, 1]) * _ss(lm['ear'][2] + 0.03, lm['top'] - 0.03, R[:, 2])
+    ear_top = lm['ear'][2] + 0.035
+    lift = np.clip(ear_top + 0.012 - R[:, 2], 0, None) * 1.0 * (R[:, 1] < lm['ear'][1] + 0.01) * (np.abs(R[:, 0]) > 0.04)
+    P = np.zeros((n, seg, 3))
+    for i in range(n):
+        a = R[i] - c; b = T[i] - c; ra, rb_ = np.linalg.norm(a), np.linalg.norm(b); a /= ra; b /= rb_
+        om = math.acos(max(-1.0, min(1.0, float(a @ b))))
+        for k, t in enumerate(ts):
+            if k == 0: P[i, 0] = R[i]; continue
+            if om < 1e-4: d = a
+            else: d = (math.sin((1 - t) * om) * a + math.sin(t * om) * b) / math.sin(om)
+            q = c + d * (ra * (1 - t) + rb_ * t)
+            q[0] += sx[i] * part[i] * math.sin(math.pi * min(1.0, t * 1.6))      # combed out to the side from a centre parting
+            q[2] += lift[i] * math.sin(math.pi * t)                                 # temples: over the ear, not through it
+            off = 0.0015 + 0.0055 * t if k > 1 else 0.0018
+            loc, nor, _, _ = bvh.find_nearest(mathutils.Vector(q))
+            if loc is not None:
+                lv = np.array(loc[:]); nv = np.array(nor[:])
+                if (q - lv) @ nv < off: q = lv + nv * off
+            P[i, k] = q
+    # a little waviness / clumping so it does not look combed with a ruler
+    P[:, 1:] += rng.normal(0, 0.0008, (n, seg - 1, 3)) * ts[None, 1:, None]
+    # the bun: a coiled rope of hair (torus) low at the back, strands twisting round the rope, plus a few across its middle
+    bs = 16; Q = np.zeros((bun_n, bs, 3))
+    Rm, rm = 0.020, 0.0145
+    ax_ = np.array([0.0, 1.0, 0.0]); e1 = np.array([1.0, 0, 0]); e2 = np.array([0, 0, 1.0])
+    u0 = rng.uniform(0, 2 * np.pi, bun_n); us = rng.uniform(0.5, 1.1, bun_n) * np.pi
+    v0 = rng.uniform(0, 2 * np.pi, bun_n); tw = rng.uniform(1.6, 2.4, bun_n); rr = rm * rng.uniform(0.80, 1.08, bun_n)
+    core = rng.random(bun_n) < 0.12
+    Bc = B + ax_ * 0.010
+    for k in range(bs):
+        f = k / (bs - 1); u = u0 + us * f; v = v0 + tw * us * f
+        rad = Rm + rr * np.cos(v)
+        P_ = Bc + (rad * np.cos(u))[:, None] * e1 + (rad * np.sin(u))[:, None] * e2 + (rr * np.sin(v))[:, None] * ax_
+        # strands crossing the centre of the coil
+        cu = u0 + np.pi * f; cr_ = Rm * 0.9 * (2 * f - 1)
+        C_ = Bc + ax_ * (rm * 0.75) + (cr_ * np.cos(u0))[:, None] * e1 + (cr_ * np.sin(u0))[:, None] * e2 + (0.003 * np.sin(np.pi * f) * np.ones(bun_n))[:, None] * ax_
+        Q[:, k] = np.where(core[:, None], C_, P_)
+    crv = bpy.data.hair_curves.new(name)
+    sizes = [seg] * n + [bs] * bun_n
+    crv.add_curves(sizes)
+    pos = np.concatenate([P.reshape(-1, 3), Q.reshape(-1, 3)]).astype(np.float32)
+    crv.position_data.foreach_set('vector', pos.reshape(-1))
+    rad = np.concatenate([np.tile(np.linspace(0.00011, 0.00004, seg), n), np.full(bun_n * bs, 0.0001)]).astype(np.float32)
+    ra_ = crv.attributes.get('radius') or crv.attributes.new('radius', 'FLOAT', 'POINT')
+    ra_.data.foreach_set('value', rad)
+    ob = bpy.data.objects.new(name, crv); bpy.context.scene.collection.objects.link(ob)
+    crv.materials.append(hair_mat('HairLong', melanin=0.93, red=0.25, rough=0.32, color=color))
+    ob.parent = rig; ob.parent_type = 'BONE'; ob.parent_bone = 'DEF-spine.006'
+    bpy.context.view_layer.update(); ob.matrix_world = body.matrix_world.copy()
+    hair_cap(body, rig, w, color)
+    print(name, 'strands', n, '+ bun', bun_n)
+    return ob
+
+def hair_cap(body, rig, w, color=None, offset=0.0008, name='hair_cap'):
+    """Thin dark shell over the scalp under the hair, so skin does not shine through combed-flat hair (and the
+    exported .glb, which has no hair strands, gets a hair colour on the head)."""
+    import bmesh, numpy as np
+    bm = bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if w[v.index] < 0.5], context='VERTS')
+    bm.normal_update()
+    for v in bm.verts: v.co += v.normal * offset
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    m = bpy.data.materials.new('HairCap'); m.use_nodes = True; pr = m.node_tree.nodes['Principled BSDF']
+    c = color or (0.018, 0.012, 0.009)
+    pr.inputs['Base Color'].default_value = (c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, 1); pr.inputs['Roughness'].default_value = 0.9
+    try: pr.inputs['Specular IOR Level'].default_value = 0.2
+    except Exception: pass
+    me.materials.append(m)
+    ob.parent = rig; ob.parent_type = 'BONE'; ob.parent_bone = 'DEF-spine.006'
+    bpy.context.view_layer.update(); ob.matrix_world = body.matrix_world.copy()
+    return ob

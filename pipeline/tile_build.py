@@ -86,14 +86,14 @@ def amp_grid(W):
     return {(int(t['x']), int(t['y'])): float(t.get('hills_m', BIOMES[biome_of(t)]['hills'])) for t in W.get('tiles', []) if 'x' in t}
 
 def rivers(W):
-    """[(id, [(x_km, y_km), ...], [width_m per segment])]: width grows from source to mouth (width_m: [w0, w1] or one number)."""
+    """[(id, [(x_km, y_km), ...], [width_m at each point])]: width grows smoothly from source to mouth (width_m: [w0, w1] or one number)."""
     out = []
     for rv in (W.get('features', {}) or {}).get('rivers', []) or W.get('rivers', []) or []:
         pts = [tuple(map(float, p[:2])) for p in (rv.get('points') or rv.get('points_km') or [])]
         if len(pts) < 2: continue
         wm = rv.get('width_m', 100); w0, w1 = (wm, wm) if isinstance(wm, (int, float)) else (float(wm[0]), float(wm[-1]))
-        L = [math.dist(a, b) for a, b in zip(pts, pts[1:])]; tot = sum(L) or 1; acc = 0; ws = []
-        for l in L: ws.append(w0 + (w1 - w0) * (acc + l / 2) / tot); acc += l
+        L = [math.dist(a, b) for a, b in zip(pts, pts[1:])]; tot = sum(L) or 1; acc = 0; ws = [w0]
+        for l in L: acc += l; ws.append(w0 + (w1 - w0) * acc / tot)
         out.append((rv.get('id', 'river'), pts, ws))
     return out
 
@@ -102,10 +102,12 @@ def roads(W):
     return [(rd.get('id'), [tuple(map(float, p[:2])) for p in rd['points']], width.get(rd.get('cls'), 5.0), rd.get('cls'))
             for rd in (W.get('features', {}) or {}).get('roads', []) if len(rd.get('points', [])) >= 2]
 
-def seg_dist(px, py, ax, ay, bx, by):
+def seg_dist_t(px, py, ax, ay, bx, by):
     dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
     t = 0.0 if L == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L))
-    return math.hypot(px - ax - t * dx, py - ay - t * dy)
+    return math.hypot(px - ax - t * dx, py - ay - t * dy), t
+
+def seg_dist(px, py, ax, ay, bx, by): return seg_dist_t(px, py, ax, ay, bx, by)[0]
 
 def near_lines(lines, box, pad_km):
     """Only the lines with a segment near the box (keeps the per-point distance tests cheap)."""
@@ -117,12 +119,12 @@ def near_lines(lines, box, pad_km):
     return out
 
 def river_at(x, y, RV):
-    """(distance to the nearest river centre line in km, its width in m there)."""
+    """(distance to the nearest river centre line in km, the river's width in m there)."""
     best = (1e9, 0.0)
     for rid, pts, ws in RV:
-        for (a, b), w in zip(zip(pts, pts[1:]), ws):
-            d = seg_dist(x, y, a[0], a[1], b[0], b[1])
-            if d < best[0]: best = (d, w)
+        for i in range(len(pts) - 1):
+            d, t = seg_dist_t(x, y, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1])
+            if d < best[0]: best = (d, ws[i] + (ws[i + 1] - ws[i]) * t)
     return best
 
 def road_dist_m(x, y, RD):
@@ -137,6 +139,19 @@ def pieces(pts, step_km=0.01):
             t0, t1 = i / n, (i + 1) / n
             out.append(((a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0), (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)))
     return out
+
+def clip_t(a, b, box):
+    """Part [t0, t1] of the segment a-b (km) inside the box (Liang-Barsky), or None.  Both neighbour tiles get the same
+    cut point on their shared edge, so strips cut there meet exactly."""
+    t0, t1 = 0.0, 1.0; dx, dy = b[0] - a[0], b[1] - a[1]
+    for p_, q_ in ((-dx, a[0] - box[0]), (dx, box[2] - a[0]), (-dy, a[1] - box[1]), (dy, box[3] - a[1])):
+        if p_ == 0:
+            if q_ < 0: return None
+        else:
+            r = q_ / p_
+            if p_ < 0: t0 = max(t0, r)
+            else: t1 = min(t1, r)
+    return (t0, t1) if t1 - t0 > 1e-9 else None
 
 def inside(p, box): return box[0] <= p[0] < box[2] and box[1] <= p[1] < box[3]
 
@@ -209,28 +224,55 @@ def pois_in(W, box):
     return out
 
 # ================================================================ Blender part
-def terrain_mat(kind):
-    """Ground seen from far: soil and grass patches at 10-300 m scale (no small photo tiles that repeat), darker in hollows."""
+GROUNDS = ('plain', 'forest', 'dry', 'rock', 'sand')
+PALETTE = {'plain': [(0.16, 0.13, 0.075), (0.085, 0.11, 0.035), (0.20, 0.165, 0.095), (0.06, 0.09, 0.03)],
+           'forest': [(0.05, 0.065, 0.025), (0.09, 0.075, 0.04), (0.035, 0.055, 0.02), (0.07, 0.08, 0.035)],
+           'dry': [(0.30, 0.23, 0.14), (0.22, 0.17, 0.10), (0.36, 0.29, 0.18), (0.15, 0.14, 0.07)],
+           'rock': [(0.20, 0.19, 0.17), (0.13, 0.12, 0.11), (0.26, 0.24, 0.21), (0.08, 0.10, 0.05)],
+           'sand': [(0.42, 0.37, 0.27), (0.35, 0.30, 0.21), (0.48, 0.42, 0.31), (0.25, 0.24, 0.14)]}
+
+def ground_grid(W):
+    """Ground kind of every tile, keyed by its grid (x, y)."""
+    return {(int(t['x']), int(t['y'])): BIOMES[biome_of(t)]['ground'] for t in W.get('tiles', []) if 'x' in t}
+
+def ground_weights(W):
+    """weights(x_km, y_km) -> {ground kind: weight}: each tile's ground in its middle, blended over about 300 m at
+    tile edges (smoothstep between tile centres), the same on both sides of an edge."""
+    G = ground_grid(W); K = tile_km(W)
+    def sm(u): u = min(1.0, max(0.0, (u - 0.35) / 0.3)); return u * u * (3 - 2 * u)
+    def weights(wx, wy):
+        fx, fy = wx / K - 0.5, wy / K - 0.5; i, j = math.floor(fx), math.floor(fy); u, w = sm(fx - i), sm(fy - j); out = {}
+        for (a, b, k) in ((i, j, (1 - u) * (1 - w)), (i + 1, j, u * (1 - w)), (i, j + 1, (1 - u) * w), (i + 1, j + 1, u * w)):
+            g = G.get((a, b), 'plain'); out[g] = out.get(g, 0.0) + k
+        return out
+    return weights
+
+def terrain_mat(offset=(0.0, 0.0)):
+    """Ground seen from far: soil and grass patches at 10-300 m scale (no small photo tiles that repeat), darker in hollows.
+    One palette per ground kind, mixed by the mesh attributes f_<kind> (see build); noise in WORLD metres (object
+    position + tile offset), so the pattern runs on across tile edges."""
     import bpy
-    C = {'plain': [(0.16, 0.13, 0.075), (0.085, 0.11, 0.035), (0.20, 0.165, 0.095), (0.06, 0.09, 0.03)],
-         'forest': [(0.05, 0.065, 0.025), (0.09, 0.075, 0.04), (0.035, 0.055, 0.02), (0.07, 0.08, 0.035)],
-         'dry': [(0.30, 0.23, 0.14), (0.22, 0.17, 0.10), (0.36, 0.29, 0.18), (0.15, 0.14, 0.07)],
-         'rock': [(0.20, 0.19, 0.17), (0.13, 0.12, 0.11), (0.26, 0.24, 0.21), (0.08, 0.10, 0.05)],
-         'sand': [(0.42, 0.37, 0.27), (0.35, 0.30, 0.21), (0.48, 0.42, 0.31), (0.25, 0.24, 0.14)]}[kind]
-    m = bpy.data.materials.new('terrain_' + kind); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Ln = nt.links; pr = N['Principled BSDF']
-    tc = N.new('ShaderNodeTexCoord')
+    m = bpy.data.materials.new('terrain'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Ln = nt.links; pr = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); off = N.new('ShaderNodeVectorMath'); off.operation = 'ADD'; off.inputs[1].default_value = (offset[0], offset[1], 0.0)
+    Ln.new(tc.outputs['Object'], off.inputs[0])
     def nz(scale, det=4, rough=0.6):
         n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = rough
-        Ln.new(tc.outputs['Object'], n.inputs['Vector']); return n
+        Ln.new(off.outputs['Vector'], n.inputs['Vector']); return n
     big, mid, fine = nz(0.004, 5, 0.55), nz(0.03, 6, 0.6), nz(0.4, 3, 0.5)
-    r1 = N.new('ShaderNodeValToRGB'); r1.color_ramp.elements[0].color = C[0] + (1,); r1.color_ramp.elements[1].color = C[1] + (1,)
-    r1.color_ramp.elements[0].position = 0.38; r1.color_ramp.elements[1].position = 0.62; Ln.new(big.outputs['Fac'], r1.inputs['Fac'])
-    r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].color = C[2] + (1,); r2.color_ramp.elements[1].color = C[3] + (1,)
-    r2.color_ramp.elements[0].position = 0.35; r2.color_ramp.elements[1].position = 0.65; Ln.new(mid.outputs['Fac'], r2.inputs['Fac'])
-    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Ln.new(fine.outputs['Fac'], mx.inputs['Factor']); Ln.new(r1.outputs['Color'], mx.inputs[6]); Ln.new(r2.outputs['Color'], mx.inputs[7])
+    def palette(C):
+        r1 = N.new('ShaderNodeValToRGB'); r1.color_ramp.elements[0].color = C[0] + (1,); r1.color_ramp.elements[1].color = C[1] + (1,)
+        r1.color_ramp.elements[0].position = 0.38; r1.color_ramp.elements[1].position = 0.62; Ln.new(big.outputs['Fac'], r1.inputs['Fac'])
+        r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].color = C[2] + (1,); r2.color_ramp.elements[1].color = C[3] + (1,)
+        r2.color_ramp.elements[0].position = 0.35; r2.color_ramp.elements[1].position = 0.65; Ln.new(mid.outputs['Fac'], r2.inputs['Fac'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Ln.new(fine.outputs['Fac'], mx.inputs['Factor']); Ln.new(r1.outputs['Color'], mx.inputs[6]); Ln.new(r2.outputs['Color'], mx.inputs[7])
+        return mx.outputs[2]
+    col = palette(PALETTE[GROUNDS[0]])
+    for g in GROUNDS[1:]:                                                       # sequential mix: f_g = w_g / (w_0 + ... + w_g)
+        at = N.new('ShaderNodeAttribute'); at.attribute_name = 'f_' + g
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; Ln.new(at.outputs['Fac'], mx.inputs['Factor']); Ln.new(col, mx.inputs[6]); Ln.new(palette(PALETTE[g]), mx.inputs[7]); col = mx.outputs[2]
     ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 25.0
     mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 0.5
-    Ln.new(mx.outputs[2], mul.inputs[6]); Ln.new(ao.outputs['AO'], mul.inputs[7]); Ln.new(mul.outputs[2], pr.inputs['Base Color'])
+    Ln.new(col, mul.inputs[6]); Ln.new(ao.outputs['AO'], mul.inputs[7]); Ln.new(mul.outputs[2], pr.inputs['Base Color'])
     pr.inputs['Roughness'].default_value = 0.95
     bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.25; Ln.new(fine.outputs['Fac'], bm.inputs['Height']); Ln.new(bm.outputs['Normal'], pr.inputs['Normal'])
     return m
@@ -273,10 +315,13 @@ def build(tid):
         return a * (1 - u) * (1 - w) + b * u * (1 - w) + c * (1 - u) * w + d * u * w
     edges = dict(south=[round(Hz[i], 3) for i in range(n)], north=[round(Hz[(n - 1) * n + i], 3) for i in range(n)],
                  west=[round(Hz[j * n], 3) for j in range(n)], east=[round(Hz[j * n + n - 1], 3) for j in range(n)])
-    M = city.materials(); RL.upgrade(M); me.materials.append(terrain_mat(B['ground']))
-    if min(Hz) < 0:
-        wm = bpy.data.meshes.new('water'); wm.from_pydata([(0, 0, 0), (S, 0, 0), (S, S, 0), (0, S, 0)], [], [(0, 1, 2, 3)])
-        wo = bpy.data.objects.new('water_' + tid, wm); wm.materials.append(M['water']); bpy.context.scene.collection.objects.link(wo)
+    gw = ground_weights(W); fac = {g: [] for g in GROUNDS[1:]}
+    for (lx, ly, _) in v:
+        w = gw(x0 + lx / 1000.0, y0 + ly / 1000.0); acc = w.get(GROUNDS[0], 0.0)
+        for g in GROUNDS[1:]: acc += w.get(g, 0.0); fac[g].append(w.get(g, 0.0) / acc if acc > 1e-9 else 0.0)
+    for g, vals in fac.items(): at = me.attributes.new('f_' + g, 'FLOAT', 'POINT'); at.data.foreach_set('value', vals)
+    M = city.materials(); RL.upgrade(M); M['river'] = M['water']
+    M['crop'] = city.tinted('crop_far', [(0.10, 0.13, 0.04), (0.20, 0.17, 0.075), (0.13, 0.14, 0.05), (0.16, 0.12, 0.07), (0.08, 0.11, 0.035), (0.22, 0.18, 0.085)], rough=0.9, n1=0.08, n2=2.0, bump=0.4, base_dirt=False, stripes=(9, 0.4, 1)); me.materials.append(terrain_mat((OX, OY)))
     place = dict(trees=[], buildings=[], fields=[], settlements=[], roads=[], markers=pois_in(W, box))
     mb = city.MB(); mb.trees = []
     loc = lambda p: (p[0] - OX, p[1] - OY)                                        # world metres -> tile metres
@@ -285,8 +330,10 @@ def build(tid):
     for rid, pts, wid, cls in RD:
         n_in = 0
         for a, b in pieces(pts):
+            ct = clip_t(a, b, box)
+            if not ct: continue
+            a, b = (a[0] + (b[0] - a[0]) * ct[0], a[1] + (b[1] - a[1]) * ct[0]), (a[0] + (b[0] - a[0]) * ct[1], a[1] + (b[1] - a[1]) * ct[1])
             mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            if not inside(mid, box): continue
             if any(abs(mid[0] - wx_) < h_ and abs(mid[1] - wy_) < h_ for wx_, wy_, h_ in walls): continue
             d, w = river_at(mid[0], mid[1], RV) if RV else (1e9, 0)
             if d * 1000 < w / 2: continue                                            # fords and ferries: the road stops at the water
@@ -295,6 +342,28 @@ def build(tid):
             mb.add('road', [(ax - nx_ - ex, ay - ny_ - ey, 0.1), (bx - nx_ + ex, by - ny_ + ey, 0.1), (bx + nx_ + ex, by + ny_ + ey, 0.1), (ax + nx_ - ex, ay + ny_ - ey, 0.1)], [(0, 1, 2, 3)], tint=0.5)
             n_in += 1
         if n_in: place['roads'].append(dict(id=rid, cls=cls, pieces=n_in))
+    # ---- river surfaces: one strip per river along the world polyline, cut at 10 m points (the same points in every
+    #      tile, so strips meet at tile edges); exact width, smooth edges, no overlapping faces
+    for rid, pts, ws in RV:
+        P = []                                                                     # (x_km, y_km, width_m) along the river
+        for i in range(len(pts) - 1):
+            pp = pieces([pts[i], pts[i + 1]])
+            for k, (pa, pb) in enumerate(pp): P.append((pa[0], pa[1], ws[i] + (ws[i + 1] - ws[i]) * k / len(pp)))
+        P.append((pts[-1][0], pts[-1][1], ws[-1]))
+        vs, fs, cache = [], [], {}
+        def frame(i):                                                              # centre, left normal, half width at point i (km, m)
+            j0, j1 = max(0, i - 1), min(len(P) - 1, i + 1); dx, dy = P[j1][0] - P[j0][0], P[j1][1] - P[j0][1]; L_ = math.hypot(dx, dy) or 1
+            return P[i][0], P[i][1], -dy / L_, dx / L_, P[i][2] / 2
+        def section(i, t):
+            key = (i, round(t, 9)) if t < 1 else (i + 1, 0.0)
+            if key in cache: return cache[key]
+            a_, b_ = frame(i), frame(min(i + 1, len(P) - 1)); f = [a_[k] + (b_[k] - a_[k]) * t for k in range(5)]
+            nl = math.hypot(f[2], f[3]) or 1; x, y = f[0] * 1000 - OX, f[1] * 1000 - OY; nx_, ny_ = f[2] / nl * f[4], f[3] / nl * f[4]
+            cache[key] = len(vs); vs.extend([(x - nx_, y - ny_, 0.65), (x + nx_, y + ny_, 0.65)]); return cache[key]
+        for i in range(len(P) - 1):
+            ct = clip_t(P[i], P[i + 1], box)
+            if ct: p0 = section(i, ct[0]); p1 = section(i, ct[1]); fs.append((p0, p1, p1 + 1, p0 + 1))
+        if fs: mb.add('river', vs, fs, tint=0.5)
     # ---- settlements: items whose anchor is in this tile
     for s in all_settlements(W):
         rad = settlement_radius_m(s); cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
@@ -356,7 +425,8 @@ def build(tid):
         if any(abs(tx - fl['pos'][0]) < fl['size'][0] * 0.6 and abs(ty - fl['pos'][1]) < fl['size'][0] * 0.6 for fl in place['fields']): continue
         if big or R.random() < 0.7: mb.trees.append((tx, ty, R.uniform(1.2, 2.3) if big else R.uniform(0.9, 1.9), R.random(), R.random()))
     obs = mb.build(M) if mb.d else {}
-    for o in obs.values():                                                           # set the built things onto the ground
+    for k_, o in obs.items():                                                        # set the built things onto the ground
+        if k_ == 'river': continue
         mesh = o.data; co = [0.0] * (len(mesh.vertices) * 3); mesh.vertices.foreach_get('co', co)
         for q in range(0, len(co), 3): co[q + 2] += hz(co[q], co[q + 1])
         mesh.vertices.foreach_set('co', co); mesh.update()

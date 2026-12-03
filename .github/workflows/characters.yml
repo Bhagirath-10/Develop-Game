@@ -3,7 +3,8 @@ name: Build characters
 # The character farm: every chosen character of game/characters/roster.json is built on its own
 # GitHub runner at the same time (one character takes about 4 to 8 minutes).
 #   1. plan:    reads characters.txt ("priority 1", "ids a,b" or "all") and lists the characters
-#   2. build:   one job per character: body (CharMorph), clothes, hair, .glb, portrait + full body
+#   2. build:   one job per character: body (MPFB2 / MakeHuman, CC0; or CharMorph for test pictures),
+#               clothes, hair, .glb, portrait + full body
 #   3. publish: pictures + catalogue (README with a table) to the branch "results-characters"
 #               (one commit that replaces what was there); .glb and .blend stay with the run
 # Runs when characters.txt changes on a branch, or by hand from the Actions page.
@@ -20,6 +21,10 @@ on:
         description: 'priority 1 | ids bhima,kunti | all (empty: use characters.txt)'
         required: false
         default: ''
+      body_backend:
+        description: 'mpfb (CC0 MakeHuman bodies, for the game) or charmorph (MB-Lab bodies, AGPL: test pictures only)'
+        required: false
+        default: 'mpfb'
   workflow_call:
     inputs:
       request:
@@ -32,6 +37,10 @@ on:
         type: number
         required: false
         default: 20
+      body_backend:
+        type: string
+        required: false
+        default: 'mpfb'
 
 permissions:
   contents: read
@@ -41,6 +50,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  BODY_BACKEND: ${{ inputs.body_backend || 'mpfb' }}
+  MPFB_SHA: d9648f3257a0b9712281d466245f30d656250154
+  MAKEHUMAN_SHA: a8bc2d54ff0ac92e78ff71431b1023eda42bf482
   CHARMORPH_SHA: ec5e13dcd5a7330b35fa7474b3abd2f406d77bd2
   CHARMORPH_DB_SHA: a8512ac299c0cb1724c7b5417267c94bef024d64
 
@@ -86,12 +98,32 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
           pip install -q -r requirements.txt
       - uses: actions/cache@v4
+        id: mp
+        if: env.BODY_BACKEND == 'mpfb'
+        with:
+          path: |
+            vendor/mpfb2
+            vendor/makehuman
+          key: mpfb-${{ env.MPFB_SHA }}-${{ env.MAKEHUMAN_SHA }}
+      - name: MPFB2 and the MakeHuman eyes and skins (CC0 data)
+        if: env.BODY_BACKEND == 'mpfb' && steps.mp.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          fetch() { mkdir -p "$2"; git -C "$2" init -q; git -C "$2" remote add origin "$1"; git -C "$2" fetch -q --depth 1 origin "$3"; git -C "$2" checkout -q FETCH_HEAD; rm -rf "$2/.git"; }
+          fetch https://github.com/makehumancommunity/mpfb2 vendor/mpfb2 "$MPFB_SHA"
+          mkdir -p vendor/mh && git -C vendor/mh init -q && git -C vendor/mh remote add origin https://github.com/makehumancommunity/makehuman
+          git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
+          git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
+          mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
+          du -sh vendor/mpfb2 vendor/makehuman
+      - uses: actions/cache@v4
         id: cm
+        if: env.BODY_BACKEND == 'charmorph'
         with:
           path: vendor
           key: charmorph-${{ env.CHARMORPH_SHA }}-${{ env.CHARMORPH_DB_SHA }}
       - name: CharMorph and its character database
-        if: steps.cm.outputs.cache-hit != 'true'
+        if: env.BODY_BACKEND == 'charmorph' && steps.cm.outputs.cache-hit != 'true'
         run: |
           set -e
           fetch() { mkdir -p "$2"; git -C "$2" init -q; git -C "$2" remote add origin "$1"; git -C "$2" fetch -q --depth 1 origin "$3"; git -C "$2" checkout -q FETCH_HEAD; rm -rf "$2/.git"; }
@@ -102,6 +134,7 @@ jobs:
       - name: Build
         env:
           ID: ${{ matrix.id }}
+          MPFB_DIR: ${{ github.workspace }}/vendor/mpfb2/src/mpfb
         run: python pipeline/char_build.py "$ID" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -80; test -f "pipeline/out/chars/$ID/$ID.json"
       - uses: actions/upload-artifact@v4
         with:

@@ -62,6 +62,24 @@ def mace(rig, mat, hand='R', name='mace'):
     bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=0.035, depth=0.07, location=(base.x, base.y, p.z + 0.13)); c = bpy.context.object; c.data.materials.append(mat); out.append(c)
     return out
 
+def _drop_islands(bm, keep_frac=0.2):
+    """Delete the small loose parts of a bmesh (everything but the islands with at least keep_frac of the largest one)."""
+    import bmesh
+    seen = set(); islands = []
+    for v0 in bm.verts:
+        if v0 in seen: continue
+        st = [v0]; isl = []; seen.add(v0)
+        while st:
+            v = st.pop(); isl.append(v)
+            for e in v.link_edges:
+                o = e.other_vert(v)
+                if o not in seen: seen.add(o); st.append(o)
+        islands.append(isl)
+    if len(islands) < 2: return
+    big = max(len(i) for i in islands)
+    dead = [v for i in islands if len(i) < keep_frac * big for v in i]
+    if dead: bmesh.ops.delete(bm, geom=dead, context='VERTS'); print('blouse: dropped loose verts', len(dead))
+
 def blouse(body, rig, mat, name='blouse', offset=0.0035, sleeve=0.42, gold=None):
     """Fitted short-sleeved blouse: the posed body surface cut by clean planes (under bust, neckline, sleeves), pushed out a little."""
     import bmesh
@@ -95,6 +113,22 @@ def blouse(body, rig, mat, name='blouse', offset=0.0035, sleeve=0.42, gold=None)
         axn = ax.normalized()
         dead = [v for v in bm.verts if v[al] > 0.45 and sx * (v.co.x - nk.x) > 0 and (v.co - p).dot(axn) > 1e-5]
         bmesh.ops.delete(bm, geom=dead, context='VERTS')
+    if body.get('body_backend') == 'mpfb':
+        _drop_islands(bm)                                                   # MPFB arm weights leave slivers at the sleeve cuts
+        # cloth does not follow small body details (nipples, navel, ribs): smooth the shape, keep the cut edges, sit further out
+        # smooth the shape, then push each point back out by a SMOOTHED copy of the distance it moved: large curves
+        # (shoulders) come back, small bumps do not, and the cloth never sinks into the body
+        bm.normal_update(); bm.verts.index_update(); vs_ = bm.verts[:]
+        orig = np.array([v.co[:] for v in vs_]); nrm = np.array([v.normal[:] for v in vs_])
+        inner = [v for v in vs_ if not v.is_boundary]
+        for _ in range(14): bmesh.ops.smooth_vert(bm, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        sm = np.array([v.co[:] for v in vs_]); d = np.einsum('ij,ij->i', orig - sm, nrm)
+        nb = [[e.other_vert(v).index for e in v.link_edges] for v in vs_]
+        ds = np.minimum(d, np.percentile(d, 80))                              # peaks do not spread into the push-out
+        for _ in range(10): ds = np.array([0.5 * ds[i] + 0.5 * (ds[nb[i]].mean() if nb[i] else ds[i]) for i in range(len(vs_))])
+        ds = np.maximum(ds, d - 0.011)                                        # small peaks (under 11 mm) are smoothed away
+        for i, v in enumerate(vs_): v.co = V(sm[i] + nrm[i] * max(ds[i], 0.0))
+        offset = max(offset, 0.0075); print('blouse: smoothed, push-out mm max %.1f, cut peaks over %.1f' % (ds.max() * 1000, np.percentile(d, 80) * 1000))
     bm.normal_update()
     for v in bm.verts: v.co += v.normal * offset
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
