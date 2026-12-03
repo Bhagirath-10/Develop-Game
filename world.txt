@@ -1,0 +1,4 @@
+# Which world tiles the "Build world tiles" workflow makes (doc 04, part C).
+# One line: tiles t_09_09,t_08_09 | region hastinapura,khandava | settlement hastinapura | chapter 1 | map heartland | all
+# Join several with " + ".
+chapter 1

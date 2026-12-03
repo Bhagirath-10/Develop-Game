@@ -1,0 +1,166 @@
+name: Build world tiles
+
+# The map farm (doc 04, part C): every chosen 1 km tile of game/world/regions.json is built on its own GitHub
+# runner at the same time (20 at once on the free plan).
+#   1. plan:      reads world.txt ("chapter 1", "settlement hastinapura", "region a,b", "tiles a,b", "all")
+#   2. heartland: one job per heartland tile (at most 256: the GitHub matrix limit)
+#      far:       one job per tile of the far realms (Magadha, Anarta, Gandhara), a second matrix
+#   3. stitch:    checks that neighbour tiles have the same heights on their shared edge, joins the top-down
+#                 pictures into one world map, and puts map, views and report on the branch "results-world"
+# Tile data (.glb ground, placements .json) stays with the run as artifacts (14 days).
+# Runs when world.txt changes on a branch, or by hand from the Actions page.  Nothing secret is used.
+
+on:
+  push:
+    branches-ignore: [results, results-characters, results-world]
+    paths:
+      - world.txt
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'chapter 1 | settlement hastinapura | region khandava | tiles t_09_09 | all (empty: use world.txt)'
+        required: false
+        default: ''
+      spp:
+        description: 'render samples for the preview pictures'
+        required: false
+        default: '32'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Choose tiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      heartland: ${{ steps.list.outputs.heartland }}
+      far: ${{ steps.list.outputs.far }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: World data checks
+        run: python tests/test_world.py
+      - id: list
+        env:
+          REQUEST: ${{ github.event.inputs.request }}
+        run: |
+          python pipeline/world_plan.py "$REQUEST" > plan.json
+          echo "heartland=$(python -c 'import json;print(json.dumps(json.load(open("plan.json"))["heartland"]))')" >> "$GITHUB_OUTPUT"
+          echo "far=$(python -c 'import json;print(json.dumps(json.load(open("plan.json"))["far"]))')" >> "$GITHUB_OUTPUT"
+          echo "Tiles: $(cat plan.json)" >> "$GITHUB_STEP_SUMMARY"
+
+  heartland:
+    name: Tile ${{ matrix.tile }}
+    needs: plan
+    if: ${{ needs.plan.outputs.heartland != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.heartland) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build
+        env:
+          TILE: ${{ matrix.tile }}
+          SPP: ${{ github.event.inputs.spp || '32' }}
+        run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tile-${{ matrix.tile }}
+          path: pipeline/out/world/${{ matrix.tile }}/
+          retention-days: 14
+
+  far:
+    name: Far tile ${{ matrix.tile }}
+    needs: plan
+    if: ${{ needs.plan.outputs.far != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        tile: ${{ fromJSON(needs.plan.outputs.far) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build
+        env:
+          TILE: ${{ matrix.tile }}
+          SPP: ${{ github.event.inputs.spp || '32' }}
+        run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tile-${{ matrix.tile }}
+          path: pipeline/out/world/${{ matrix.tile }}/
+          retention-days: 14
+
+  stitch:
+    name: World map to the branch "results-world"
+    needs: [plan, heartland, far]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tile-*
+          path: tiles
+      - name: Stitch and check
+        id: stitch
+        run: |
+          pip install -q "$(grep -i '^pillow' requirements.txt)"
+          mkdir -p "$RUNNER_TEMP/res"
+          set +e
+          python pipeline/world_stitch.py tiles "$RUNNER_TEMP/res" "${GITHUB_RUN_NUMBER}" "${GITHUB_REF_NAME}" "${GITHUB_SHA}"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/res/README.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pictures to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/res"
+          git init -q -b results-world
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "World tiles of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-world
+      - name: Edge check result
+        if: ${{ steps.stitch.outputs.code != '0' }}
+        run: |
+          echo "Neighbour tiles do not meet at the same height (see the report)."
+          exit 1
