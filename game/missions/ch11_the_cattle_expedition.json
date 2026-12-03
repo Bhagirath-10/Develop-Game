@@ -1,0 +1,1386 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_cattle_expedition",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_the_cattle_expedition.title",
+    "en": "The Cattle Expedition",
+    "hi": "घोष-यात्रा"
+  },
+  "summary": {
+    "key": "m.ch11_the_cattle_expedition.summary",
+    "en": "Karna and Shakuni talk the prince into a royal cattle count at Dvaita lake, where the exiles live. Drive Karna there in splendour. When the hill people of Chitrasena take the prince prisoner, it is Karna's driver who must ride to the bark huts and ask the sons of Pandu for help.",
+    "hi": "कर्ण और शकुनि राजकुमार को द्वैत सरोवर पर राजकीय पशु-गणना के लिए मना लेते हैं, जहाँ निर्वासित रहते हैं। कर्ण को शान से वहाँ ले चलो। जब चित्रसेन के पहाड़ी लोग राजकुमार को बंदी बना लेते हैं, तब कर्ण के सारथी को ही वल्कल की झोंपड़ियों तक जाकर पांडु के पुत्रों से सहायता माँगनी होगी।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": [
+    "chariot",
+    "procession",
+    "battle",
+    "chase",
+    "dvaita",
+    "ghosha_yatra",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_royal_stables",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11_the_kings_regret.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_royal_stables",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad",
+      "item_drivers_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "harness",
+  "stages": [
+    {
+      "id": "harness",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_tack",
+          "model": "tack_set_x3",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "gandhara",
+          "location": "loc_royal_stables"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "parts",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.parts",
+            "en": "Fetch the yoke pads, the long reins and Karna's standard from the tack room (3).",
+            "hi": "साज़-घर से जुए की गद्दियाँ, लंबी रासें और कर्ण का ध्वज लाओ (3)।"
+          },
+          "target": "obj_tack",
+          "count": 3,
+          "location": "loc_royal_stables",
+          "radius_m": 40
+        },
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.orders",
+            "en": "Karna comes down to the yard with the prince.",
+            "hi": "कर्ण राजकुमार के साथ आँगन में आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "procession"
+    },
+    {
+      "id": "procession",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "procession",
+          "npc": "npc_c_kaurava_brother",
+          "model": "warrior_prince",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vikarna",
+          "npc": "npc_vikarna",
+          "model": "warrior_prince",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.drive",
+            "en": "Drive Karna in the procession to the cattle camp by Dvaita lake. Keep your place: behind the prince, never beside him.",
+            "hi": "शोभायात्रा में कर्ण को द्वैत सरोवर के गो-शिविर तक ले चलो। अपनी जगह बनाए रखो: राजकुमार के पीछे, कभी उनके बराबर नहीं।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 40,
+          "params": {
+            "road": [
+              "road_hastina_kurukshetra",
+              "road_indraprastha_kurukshetra"
+            ],
+            "keep_slot": "behind_duryodhana",
+            "slot_counter": "out_of_place",
+            "fast_travel_after_km": 4
+          }
+        },
+        {
+          "id": "crowd",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.crowd",
+            "en": "Optional: slow for the herdsmen's children who run beside the chariots.",
+            "hi": "वैकल्पिक: रथों के साथ दौड़ते ग्वालों के बच्चों के लिए धीमे हो जाओ।"
+          },
+          "optional": true,
+          "params": {
+            "slow_zone": true,
+            "count_in": "slowed_for_children"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "rude_driver",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "out_of_place",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.rude_driver",
+            "en": "You pulled level with the prince three times. Karna sends you back to the wagons.",
+            "hi": "तुम तीन बार राजकुमार के बराबर आ गए। कर्ण तुम्हें छकड़ों में वापस भेज देते हैं।"
+          }
+        }
+      ],
+      "next": "count_the_herds"
+    },
+    {
+      "id": "count_the_herds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_herd",
+          "model": "cattle_herd_x4",
+          "location": "loc_dvaita_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herders",
+          "npc": "npc_s_gopa",
+          "model": "farmer",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_counting"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "circle",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.circle",
+            "en": "Drive round the four great herds so the counters can mark the calves (4).",
+            "hi": "चारों बड़े झुंडों के चारों ओर रथ घुमाओ ताकि गिनने वाले बछड़ों पर चिह्न लगा सकें (4)।"
+          },
+          "target": "obj_herd",
+          "count": 4,
+          "location": "loc_dvaita_pastures",
+          "radius_m": 400,
+          "params": {
+            "circle_herd": true,
+            "max_speed": "trot"
+          }
+        },
+        {
+          "id": "boys_race",
+          "type": "race",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.boys_race",
+            "en": "Optional: race the cowherd boys round the lake shore.",
+            "hi": "वैकल्पिक: झील के किनारे ग्वालों के लड़कों से दौड़ लगाओ।"
+          },
+          "optional": true,
+          "location": "loc_dvaita_lake",
+          "minigame": "chariot_race",
+          "params": {
+            "rivals": "cowherd_boys",
+            "place": 1,
+            "prize_krishnala": 50
+          }
+        }
+      ],
+      "next": "the_grove"
+    },
+    {
+      "id": "the_grove",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandharvas",
+          "npc": "npc_a_gandharva",
+          "model": "gandharva_band_x12",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_x_gandharva_captain",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_grove",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.to_grove",
+            "en": "Drive Karna ahead of the builders to the grove on the lake shore.",
+            "hi": "कर्ण को कारीगरों से आगे झील किनारे के कुंज तक ले चलो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_gandharva_grove",
+          "radius_m": 30
+        },
+        {
+          "id": "barred",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.barred",
+            "en": "Armed men stand under the trees.",
+            "hi": "पेड़ों के नीचे शस्त्रधारी खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_grove"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_grove"
+        }
+      ],
+      "next": "battle"
+    },
+    {
+      "id": "battle",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "battle",
+          "seconds": 120
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandharvas",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_battle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keep_in_range",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.keep_in_range",
+            "en": "Keep Karna within bowshot of the hill men while their arrows come down (120 s).",
+            "hi": "जब तक पहाड़ियों के तीर बरस रहे हैं, कर्ण को उनकी तीर-मार दूरी में बनाए रखो (120 से.)।"
+          },
+          "target": "obj_karna_chariot",
+          "time_limit_s": 120,
+          "params": {
+            "mode": "battle_weave",
+            "range_m": [
+              40,
+              120
+            ],
+            "damage_counter": "chariot_damage",
+            "karna_shoots": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wrecked_early",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "chariot_damage",
+            "value": 6
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.wrecked_early",
+            "en": "The chariot breaks up under you before Karna can do anything.",
+            "hi": "कर्ण कुछ कर पाएँ, उससे पहले ही रथ तुम्हारे नीचे टूट गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "battle"
+        }
+      ],
+      "next": "the_wheel"
+    },
+    {
+      "id": "the_wheel",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_wheel"
+        },
+        {
+          "do": "start_timer",
+          "timer": "cut",
+          "seconds": 40
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wheel",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.wheel",
+            "en": "The axle cracks.",
+            "hi": "धुरा चटक जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_wheel"
+          }
+        },
+        {
+          "id": "cut_horse",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.cut_horse",
+            "en": "Cut the near horse out of the broken yoke.",
+            "hi": "टूटे जुए से पास वाले घोड़े को काटकर अलग करो।"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "time_limit_s": 40,
+          "params": {
+            "variant": "cut_traces",
+            "difficulty": 2
+          }
+        },
+        {
+          "id": "out",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.out",
+            "en": "Ride the horse bare-backed out of the grove. The hill men are taking prisoners.",
+            "hi": "बिना काठी घोड़े पर बैठकर कुंज से निकलो। पहाड़ी लोग बंदी बना रहे हैं।"
+          },
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 30,
+          "params": {
+            "watchers": [
+              "gandharvas"
+            ],
+            "detect_meter_s": 1.5,
+            "mounted": true,
+            "seen_flag": "ch11.b_taken_prisoner"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "taken",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.b_taken_prisoner",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.taken",
+            "en": "The hill men pull you off the horse. You join the prince among the prisoners.",
+            "hi": "पहाड़ी लोग तुम्हें घोड़े से खींच लेते हैं। तुम भी राजकुमार के साथ बंदी हो।"
+          }
+        },
+        {
+          "id": "too_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "cut"
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.too_slow",
+            "en": "You are still sawing at the traces when the hill men reach the wreck.",
+            "hi": "तुम अभी रस्से काट ही रहे थे कि पहाड़ी लोग टूटे रथ तक आ पहुँचे।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "cut"
+        }
+      ],
+      "next": "the_message"
+    },
+    {
+      "id": "the_message",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "minister",
+          "npc": "npc_x_old_kuru_minister",
+          "model": "minister",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_minister"
+        },
+        {
+          "do": "start_timer",
+          "timer": "ride",
+          "seconds": 180
+        }
+      ],
+      "objectives": [
+        {
+          "id": "minister",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.minister",
+            "en": "The camp is in pieces.",
+            "hi": "शिविर बिखर गया है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_minister"
+          }
+        },
+        {
+          "id": "ride",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.ride",
+            "en": "Ride to the hermitage of the sons of Pandu on the far shore before sunset.",
+            "hi": "सूर्यास्त से पहले झील के उस पार पांडु के पुत्रों के आश्रम तक घोड़ा दौड़ाओ।"
+          },
+          "location": "loc_dvaita_ashrama",
+          "radius_m": 15,
+          "time_limit_s": 180,
+          "params": {
+            "mount": "bareback",
+            "route_hint": "lake_shore"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "sunset",
+          "when": {
+            "type": "timer_expired",
+            "timer": "ride"
+          },
+          "reason": {
+            "key": "m.ch11_the_cattle_expedition.f.sunset",
+            "en": "The sun sets. The hill men take their prisoners up into the hills in the dark.",
+            "hi": "सूरज डूब गया। पहाड़ी लोग अँधेरे में बंदियों को पहाड़ों में ले गए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "ride"
+        }
+      ],
+      "next": "the_ask"
+    },
+    {
+      "id": "the_ask",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_travel",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince_travel",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ask"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.ask",
+            "en": "Stand before the eldest son of Pandu.",
+            "hi": "पांडु के ज्येष्ठ पुत्र के सामने खड़े हो।"
+          },
+          "params": {
+            "conversation": "c_ask"
+          }
+        },
+        {
+          "id": "answer",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_cattle_expedition.o.answer",
+            "en": "The eldest answers.",
+            "hi": "ज्येष्ठ उत्तर देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_105"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_105"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_masters",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vikarna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_cattle_expedition.f.hurt_masters",
+        "en": "A driver who strikes a prince does not drive again.",
+        "hi": "जो सारथी राजकुमार पर हाथ उठाए, वह फिर रथ नहीं हाँकता।"
+      }
+    },
+    {
+      "id": "hurt_child",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_a_child"
+      },
+      "reason": {
+        "key": "m.ch11_the_cattle_expedition.f.hurt_child",
+        "en": "You ran down a herd child. The game will not let that be.",
+        "hi": "तुमने एक ग्वाले के बच्चे को कुचल दिया। खेल ऐसा नहीं होने देगा।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_the_cattle_expedition.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.1",
+            "en": "The herds near Dvaita lake must be counted and the calves marked. A royal duty. Your father agrees.",
+            "hi": "द्वैत सरोवर के पास के झुंडों की गिनती होनी है और बछड़ों पर चिह्न लगने हैं। राजकीय कर्तव्य। आपके पिता सहमत हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.2",
+            "en": "He agrees on one condition: that we do not go near the sons of Pandu. And the sons of Pandu live by Dvaita lake.",
+            "hi": "वे एक शर्त पर सहमत हैं: कि हम पांडु के पुत्रों के पास न जाएँ। और पांडु के पुत्र द्वैत सरोवर के पास रहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.3",
+            "en": "We will not go near them. We will only be where they can see us. In silk, with music, with all of Hastinapura's wives.",
+            "hi": "हम उनके पास नहीं जाएँगे। बस वहाँ होंगे जहाँ वे हमें देख सकें। रेशम में, संगीत के साथ, हस्तिनापुर की सारी रानियों के साथ।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.4",
+            "en": "Bhanu. The white pair, the elephant rope on the standard. I want to be seen from the far shore.",
+            "hi": "भानु। सफ़ेद जोड़ी, ध्वज पर हाथी की रस्सी। मैं चाहता हूँ उस पार से दिखूँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.5",
+            "en": "From the far shore, master, the bark huts will see us, and we will see the bark huts.",
+            "hi": "उस पार से, स्वामी, वल्कल की झोंपड़ियाँ हमें देखेंगी, और हम वल्कल की झोंपड़ियों को।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_orders.6",
+            "en": "A suta who answers back. My father would have whipped you. Harness the horses.",
+            "hi": "पलटकर जवाब देने वाला सूत। मेरे पिता तुम्हें कोड़े लगाते। घोड़े जोतो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_road.1",
+            "en": "Do you know why I asked for this, Bhanu?",
+            "hi": "जानते हो मैंने यह क्यों माँगा, भानु?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_road.2",
+            "en": "To see Arjuna in bark cloth.",
+            "hi": "अर्जुन को वल्कल में देखने।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_road.3",
+            "en": "To make him see me in gold. In the arena they asked me whose son I was. Let them ask now.",
+            "hi": "मुझे सोने में देखें, इसलिए। अखाड़े में उन्होंने पूछा था मैं किसका पुत्र हूँ। अब पूछें।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_road.4",
+            "en": "They will not ask, master. They will look away. That is what people in huts do when silk goes by.",
+            "hi": "वे नहीं पूछेंगे, स्वामी। वे नज़रें फेर लेंगे। जब रेशम गुज़रता है तो झोंपड़ी वाले यही करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_road.5",
+            "en": "...Drive.",
+            "hi": "...हाँको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_counting",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_counting.1",
+            "en": "Sixty thousand head in the near pastures, my lord, and the calves this year are fat.",
+            "hi": "पास के चरागाहों में साठ हज़ार पशु, स्वामी, और इस साल बछड़े मोटे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vikarna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_counting.2",
+            "en": "Count them twice. My brother will want to say a bigger number at dinner.",
+            "hi": "दो बार गिनो। मेरे भाई रात के भोजन पर बड़ी संख्या बोलना चाहेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_grove",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_gandharva_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.1",
+            "en": "Turn your builders round. Chitrasena, lord of our people, has come down from the hills to bathe here with his household.",
+            "hi": "अपने कारीगरों को लौटाओ। हमारे लोगों के स्वामी चित्रसेन अपने परिवार के साथ यहाँ स्नान करने पहाड़ों से उतरे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.2",
+            "en": "This lake lies in the land of the Kurus. The prince wants pleasure houses on this shore.",
+            "hi": "यह सरोवर कुरुओं की भूमि में है। राजकुमार इस किनारे पर विहार-भवन चाहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_gandharva_captain",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.3",
+            "en": "Then the prince can want. The lake is taken. Go and tell him so.",
+            "hi": "तो राजकुमार चाहते रहें। सरोवर पर हमारा अधिकार है। जाकर उनसे कह दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_kuru_runner",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.4",
+            "en": "Lord Karna! The prince says: drive them out. They are hill singers, not soldiers.",
+            "hi": "स्वामी कर्ण! राजकुमार कहते हैं: इन्हें भगा दो। ये पहाड़ी गायक हैं, सैनिक नहीं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.5",
+            "en": "(Hill singers. Every one of them has a bow, and they are already spreading through the trees.)",
+            "hi": "(पहाड़ी गायक। हर एक के पास धनुष है, और वे पेड़ों में फैलने लगे हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_grove.6",
+            "en": "Bhanu. Forward, at a walk. Then at a run when I lift my hand.",
+            "hi": "भानु। आगे, धीमे क़दम। जब मैं हाथ उठाऊँ, तब दौड़ाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_battle",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_battle.1",
+            "en": "Closer! They hide behind trees like rabbits.",
+            "hi": "और पास! ये ख़रगोशों की तरह पेड़ों के पीछे छिपते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_battle.2",
+            "en": "Master, they are on both sides of us now!",
+            "hi": "स्वामी, अब वे हमारे दोनों ओर हैं!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_battle.3",
+            "en": "Then turn and give me the left!",
+            "hi": "तो मोड़ो और मुझे बायाँ भाग दो!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_battle.4",
+            "en": "The left horse is hit! Hold on!",
+            "hi": "बायाँ घोड़ा घायल है! सँभलिए!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_wheel.1",
+            "en": "(A stone, a root, too many arrows. The axle cracks like a bone and the chariot drops on one side.)",
+            "hi": "(एक पत्थर, एक जड़, बहुत सारे तीर। धुरा हड्डी जैसा चटकता है और रथ एक ओर गिर जाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_vikarna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_wheel.2",
+            "en": "Karna! My chariot! Jump!",
+            "hi": "कर्ण! मेरे रथ पर! कूदो!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_wheel.3",
+            "en": "Bhanu, get out of here! That is an order!",
+            "hi": "भानु, यहाँ से निकलो! यह आदेश है!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_wheel.4",
+            "en": "(He is gone, on Vikarna's chariot, out of the grove. You are alone with a broken car and two frightened horses.)",
+            "hi": "(वे चले गए, विकर्ण के रथ पर, कुंज से बाहर। तुम टूटे रथ और दो डरे घोड़ों के साथ अकेले हो।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_minister",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_old_kuru_minister",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_minister.1",
+            "en": "They have taken the prince. His brothers. The ladies. All of them, tied, up into the hills.",
+            "hi": "उन्होंने राजकुमार को पकड़ लिया। उनके भाई। रानियाँ। सबको, बाँधकर, पहाड़ों की ओर।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_minister.2",
+            "en": "And Karna?",
+            "hi": "और कर्ण?"
+          }
+        },
+        {
+          "speaker": "npc_x_old_kuru_minister",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_minister.3",
+            "en": "Gone. Most of the army is gone. There is one place left where there are warriors.",
+            "hi": "चले गए। ज़्यादातर सेना भाग गई। बस एक जगह बची है जहाँ योद्धा हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_minister.4",
+            "en": "The far shore.",
+            "hi": "उस पार।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_kuru_minister",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_minister.5",
+            "en": "You are a suta. Words are your work. Go and ask the sons of Pandu to save the man who came here to laugh at them.",
+            "hi": "तुम सूत हो। शब्द तुम्हारा काम हैं। जाओ और पांडु के पुत्रों से कहो उस आदमी को बचाएँ जो यहाँ उन पर हँसने आया था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ask",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_ask.1",
+            "en": "A driver of Karna's, on a bare horse, without a chariot. Brother, look. The gods have a sense of humour.",
+            "hi": "कर्ण का एक सारथी, बिना काठी के घोड़े पर, बिना रथ के। भैया, देखिए। देवताओं को भी परिहास आता है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_ask.2",
+            "en": "Be quiet, Bhima. Speak, suta.",
+            "hi": "चुप रहो, भीम। बोलो, सूत।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "kneel",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_ask.choice.kneel",
+            "en": "Kneel and tell it plainly: the prince, his brothers and the ladies are prisoners. Please help them.",
+            "hi": "घुटने टेककर सीधे कहो: राजकुमार, उनके भाई और रानियाँ बंदी हैं। कृपया उनकी सहायता करें।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_ask",
+              "value": "humble"
+            }
+          ]
+        },
+        {
+          "id": "proud",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_ask.choice.proud",
+            "en": "Stand and say it as Karna would: the Kurus are attacked by strangers, and you are Kurus too.",
+            "hi": "खड़े होकर वैसे कहो जैसे कर्ण कहते: कुरुओं पर अजनबियों ने हमला किया है, और आप भी कुरु हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_ask",
+              "value": "proud"
+            }
+          ]
+        },
+        {
+          "id": "women",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_ask.choice.women",
+            "en": "Speak only of the ladies: the hill men took the queens of Hastinapura. Women of your own house.",
+            "hi": "बस रानियों की बात करो: पहाड़ी लोग हस्तिनापुर की रानियों को ले गए। आपके अपने घर की स्त्रियाँ।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 35
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 25
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_ask",
+              "value": "women"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_105",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.1",
+            "en": "They came to mock us in our rags, and someone else has done our work for us. Let them sit in the hills a while.",
+            "hi": "वे हमारे फटे कपड़ों पर हँसने आए थे, और किसी और ने हमारा काम कर दिया। उन्हें कुछ दिन पहाड़ों में बैठने दो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.2",
+            "en": "No, Bhima. Among ourselves we may be five against a hundred. Against strangers, we are a hundred and five.",
+            "hi": "नहीं, भीम। आपस में हम पाँच हैं और वे सौ। पर बाहर वालों के सामने हम एक सौ पाँच हैं।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.3",
+            "en": "Arjuna. Bhima. Go and bring our cousins back. Ask first. Use the bow only if they will not listen.",
+            "hi": "अर्जुन। भीम। जाओ और अपने भाइयों को लौटा लाओ। पहले कहकर देखना। धनुष तभी उठाना जब वे न सुनें।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.4",
+            "en": "If those are Chitrasena's people, they will listen. I learned music from him once, far from here.",
+            "hi": "अगर वे चित्रसेन के लोग हैं, तो सुनेंगे। मैंने कभी, यहाँ से बहुत दूर, उनसे संगीत सीखा था।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.5",
+            "en": "Give the suta water. He has ridden a long way to ask for something hard.",
+            "hi": "सूत को पानी दो। वह कठिन बात माँगने बहुत दूर से आया है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_cattle_expedition.c_105.6",
+            "en": "(You drink. Across the lake the smoke of the camp is still rising. You will have to tell Karna who saved his friend.)",
+            "hi": "(तुम पानी पीते हो। झील के उस पार शिविर का धुआँ अब भी उठ रहा है। तुम्हें कर्ण को बताना होगा कि उनके मित्र को किसने बचाया।)"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "in_place",
+      "text": {
+        "key": "m.ch11_the_cattle_expedition.medal.in_place",
+        "en": "Keep your place in the procession the whole way.",
+        "hi": "पूरे रास्ते शोभायात्रा में अपनी जगह बनाए रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "out_of_place",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "steady_hands",
+      "text": {
+        "key": "m.ch11_the_cattle_expedition.medal.steady_hands",
+        "en": "Come through the battle with the chariot hit no more than twice.",
+        "hi": "युद्ध से निकलो और रथ पर दो से ज़्यादा चोट न लगे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "chariot_damage",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "cowherd_king",
+      "text": {
+        "key": "m.ch11_the_cattle_expedition.medal.cowherd_king",
+        "en": "Win the race against the cowherd boys.",
+        "hi": "ग्वाले लड़कों से दौड़ जीतो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "boys_race"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 8,
+    "xp": 380,
+    "skill_xp": {
+      "ratha": 50,
+      "ashva": 30,
+      "vak": 20
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1
+    },
+    "unlocks": [
+      "area:dvaita",
+      "activity:cattle_count_dvaita"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "humble",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.b_ask",
+        "equals": "humble"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_cattle_expedition.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.knows_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "for_the_ladies",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.b_ask",
+        "equals": "women"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_cattle_expedition.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.draupadi.knows_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_cattle_expedition.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ghosha-yatra: Karna and Shakuni urge Duryodhana to go and show his wealth to the Pandavas in the forest; the pretext is inspecting the cattle stations near Dvaita lake; Dhritarashtra allows it on condition they do not go near the Pandavas. The herds are counted and calves marked. Duryodhana orders pleasure houses at the lake; the gandharvas of Chitrasena already hold it and turn the builders back; in the battle Karna's chariot is broken and he flees on Vikarna's chariot; Duryodhana, his brothers and the royal women are taken. Kuru soldiers go to Yudhishthira for help; Bhima mocks; Yudhishthira sends Arjuna and Bhima. Vana Parva, Ghosha-yatra sub-parva (sections 236-246, Ganguli; [CHECK] details)."
+    },
+    {
+      "kind": "fact",
+      "note": "Yudhishthira's saying that in quarrels among themselves they are five against a hundred, but against others they are a hundred and five, is widely quoted from this episode. [CHECK] exact place and wording; ours is a paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Chitrasena the gandharva taught Arjuna music and dance during his stay in Indra's heaven (Vana Parva; [CHECK]). Karna's standard shows an elephant rope (roster)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu as Karna's driver and as the rider who asks for help, the old minister, the gandharva captain, the cowherd race and the camp numbers are our invention. The gandharvas are shown as a hill people of musicians and fighters (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_royal_stables = royal stables of Hastinapura; loc_kaurava_cattle_camp = settlement kaurava_cattle_camp (region dvaita); loc_dvaita_pastures = open pastures 600 m north of the cattle camp; loc_dvaita_lake = poi dvaita_lake; loc_gandharva_grove = poi gandharva_grove; loc_dvaita_ashrama = the Pandavas' hermitage on the far (south-west) shore of Dvaita lake, near poi dvaita_view."
+    }
+  ]
+}

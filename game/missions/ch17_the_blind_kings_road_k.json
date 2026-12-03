@@ -1,0 +1,1059 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_the_blind_kings_road_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch17_the_blind_kings_road_k.title",
+    "en": "The Blind King's Road",
+    "hi": "अंधे राजा का मार्ग"
+  },
+  "summary": {
+    "key": "m.ch17_the_blind_kings_road_k.summary",
+    "en": "You walked home from the burning gate. Now the blind king goes out to the field of his dead sons, with Gandhari and the widows of the Kurus in a line of carts, and Vidura asks you, a Kuru spear, to lead the escort. Keep the carts moving through a weeping city, meet the three warriors on the road for the last time, haul an iron figure out of the dead prince's practice yard at Krishna's quiet word, and decide what you do with your spear when you stand in front of the sons of Pandu.",
+    "hi": "तुम जलते फाटक से पैदल घर लौटे। अब अंधे राजा अपने मृत पुत्रों के मैदान की ओर जाते हैं, गांधारी और कुरु विधवाओं के साथ गाड़ियों की पंक्ति में, और विदुर तुमसे, एक कुरु भाले से, रक्षकदल का नेतृत्व करने को कहते हैं। रोते नगर से गाड़ियाँ आगे बढ़ाओ, रास्ते में तीनों योद्धाओं से अंतिम बार मिलो, कृष्ण के धीमे संकेत पर मृत राजकुमार के अभ्यास-आँगन से एक लोहे की मूर्ति खींच लाओ, और तय करो कि पांडुपुत्रों के सामने खड़े होकर अपने भाले का क्या करोगे।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "stri_parva",
+    "sainik",
+    "kaurava_side",
+    "escort",
+    "procession"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "office": "kshattri",
+    "location": "loc_hastinapura_palace_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_guest_by_night.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch17_deed_night_raid.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_hastinapura_palace_gate",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_guard_staff"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "muster",
+  "stages": [
+    {
+      "id": "muster",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister_old",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "blind_king_mourning",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_mourning",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasanti",
+          "npc": "npc_p_vasanti",
+          "model": "sairandhri_mourning",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta_minister",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yuyutsu",
+          "npc": "npc_yuyutsu",
+          "model": "prince_plain",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drivers",
+          "npc": "npc_s_cart_driver",
+          "model": "cart_drivers_x4",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "kuru_widows_x12",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drivers",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.drivers",
+            "en": "Find drivers for the carts. Most of the grooms have run away (4).",
+            "hi": "गाड़ियों के लिए चालक खोजो। अधिकतर साईस भाग गए हैं (4)।"
+          },
+          "target": "npc_s_cart_driver",
+          "count": 4
+        },
+        {
+          "id": "widows",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.widows",
+            "en": "Help the widows of the Kurus into the carts.",
+            "hi": "कुरु विधवाओं को गाड़ियों में बैठने में सहायता करो।"
+          },
+          "target": "npc_a_widow",
+          "count": 6,
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 12
+        },
+        {
+          "id": "king",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.king",
+            "en": "Lead the blind king to his chariot.",
+            "hi": "अंधे राजा को उनके रथ तक ले चलो।"
+          },
+          "target": "npc_dhritarashtra",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 5,
+          "params": {
+            "walk_only": true,
+            "hand_on_arm": true
+          }
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "citizens",
+          "npc": "npc_a_townsman",
+          "model": "mourning_citizens_x30",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.lead",
+            "en": "Lead the procession out by the west gate and along the Kurukshetra road. Keep the carts together.",
+            "hi": "शोभायात्रा को पश्चिमी फाटक से निकालकर कुरुक्षेत्र मार्ग पर ले चलो। गाड़ियों को साथ रखो।"
+          },
+          "target": "npc_dhritarashtra",
+          "location": "loc_kurujangala_road_shrine",
+          "radius_m": 30,
+          "params": {
+            "convoy": 8,
+            "max_spread_m": 120
+          }
+        },
+        {
+          "id": "citizens",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.citizens",
+            "en": "Weeping citizens crowd the road. Ask them to walk behind, not in front (3).",
+            "hi": "रोते नागरिक सड़क पर भीड़ लगाते हैं। उनसे आगे नहीं, पीछे चलने को कहो (3)।"
+          },
+          "target": "npc_a_townsman",
+          "count": 3,
+          "params": {
+            "skill": "vak",
+            "gentle": true
+          }
+        },
+        {
+          "id": "wheel",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.wheel",
+            "en": "A cart wheel cracks. Change it before the line stops.",
+            "hi": "एक गाड़ी का पहिया टूटता है। पंक्ति रुकने से पहले बदलो।"
+          },
+          "minigame": "wheel_fitting",
+          "optional": true,
+          "params": {
+            "item": "item_spare_wheel",
+            "time_limit_s": 60
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "carts_lost",
+          "when": {
+            "type": "distance_greater",
+            "entity": "dhritarashtra",
+            "meters": 400
+          },
+          "reason": {
+            "key": "m.ch17_the_blind_kings_road_k.f.carts_lost",
+            "en": "You left the king's procession on the road.",
+            "hi": "तुमने राजा की शोभायात्रा को रास्ते में छोड़ दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch17_the_blind_kings_road_k.f.carts_lost.warn",
+            "en": "Go back to the procession.",
+            "hi": "शोभायात्रा के पास लौटो।"
+          },
+          "warn_seconds": 30
+        }
+      ],
+      "next": "the_three"
+    },
+    {
+      "id": "the_three",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "old_acharya_warrior",
+          "location": "loc_kurujangala_road_shrine"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "yadava_warrior",
+          "location": "loc_kurujangala_road_shrine"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin_ash",
+          "location": "loc_kurujangala_road_shrine"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "riders",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.riders",
+            "en": "Three riders on the road ahead. Ride out to meet them.",
+            "hi": "आगे सड़क पर तीन सवार। उनसे मिलने आगे जाओ।"
+          },
+          "location": "loc_kurujangala_road_shrine",
+          "radius_m": 15
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.hear",
+            "en": "The three warriors speak to the king.",
+            "hi": "तीनों योद्धा राजा से बोलते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_three"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_three"
+        }
+      ],
+      "next": "the_iron"
+    },
+    {
+      "id": "the_iron",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "yadava_warrior",
+          "location": "loc_kurujangala_road_shrine"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_iron_bhima",
+          "model": "iron_statue_bhima",
+          "location": "loc_duryodhana_practice_yard"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ox",
+          "npc": "npc_ox_draught",
+          "model": "ox_cart_pair",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_satyaki"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "word",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.word",
+            "en": "Satyaki rides up with a quiet word from Krishna.",
+            "hi": "सात्यकि कृष्ण का एक धीमा संदेश लेकर आते हैं।"
+          },
+          "target": "npc_satyaki"
+        },
+        {
+          "id": "yard",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.yard",
+            "en": "Go to Duryodhana's practice yard in the empty Kaurava camp.",
+            "hi": "खाली कौरव शिविर में दुर्योधन के अभ्यास-आँगन जाओ।"
+          },
+          "location": "loc_duryodhana_practice_yard",
+          "radius_m": 12
+        },
+        {
+          "id": "haul",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.haul",
+            "en": "Load the iron figure of Bhima on an ox cart and bring it to the meeting place.",
+            "hi": "भीम की लोहे की मूर्ति बैलगाड़ी पर लादो और मिलन-स्थल तक लाओ।"
+          },
+          "target": "obj_iron_bhima",
+          "location": "loc_kurukshetra_meeting_ground",
+          "params": {
+            "vehicle": "ox_cart",
+            "heavy": true,
+            "time_limit_s": 300
+          }
+        }
+      ],
+      "next": "the_meeting"
+    },
+    {
+      "id": "the_meeting",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_mourning",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_travel",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_spear"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "spear",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.spear",
+            "en": "The sons of Pandu stand in front of you. You hold a Kuru spear.",
+            "hi": "पांडुपुत्र तुम्हारे सामने खड़े हैं। तुम कुरु भाला थामे हो।"
+          },
+          "params": {
+            "conversation": "c_spear"
+          }
+        },
+        {
+          "id": "embrace",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_the_blind_kings_road_k.o.embrace",
+            "en": "The blind king asks to embrace Bhima.",
+            "hi": "अंधे राजा भीम को गले लगाना चाहते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_iron"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_iron"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yuyutsu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyaki"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_vasanti"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_the_blind_kings_road_k.f.hurt_lords",
+        "en": "You raised your spear at the meeting of two families in mourning.",
+        "hi": "तुमने शोक में डूबे दो परिवारों के मिलन पर भाला उठाया।"
+      }
+    },
+    {
+      "id": "hurt_widow",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townsman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_the_blind_kings_road_k.f.hurt_widow",
+        "en": "You struck a mourner.",
+        "hi": "तुमने एक शोक करने वाले पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_the_blind_kings_road_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.1",
+            "en": "You came home. Good. There are not many Kuru spears left in this city.",
+            "hi": "तुम घर आ गए। अच्छा। इस नगर में अब बहुत कुरु भाले नहीं बचे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.2",
+            "en": "Lord, I was at the gate last night.",
+            "hi": "प्रभु, कल रात मैं फाटक पर था।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.3",
+            "en": "I know where you were. Kripa came in at dawn. Say nothing of it to the king today. Today he goes to see his sons.",
+            "hi": "मैं जानता हूँ तुम कहाँ थे। कृप भोर में आए। आज राजा से इसकी कोई बात मत करना। आज वे अपने पुत्रों को देखने जाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.4",
+            "en": "Vidura? Who is there?",
+            "hi": "विदुर? वहाँ कौन है?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.5",
+            "en": "A soldier of yours, brother. He will lead your carts.",
+            "hi": "आपका एक सैनिक, भाई। वह आपकी गाड़ियों का नेतृत्व करेगा।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_vidura.6",
+            "en": "A soldier of mine. Then I still have one.",
+            "hi": "मेरा एक सैनिक। तो अब भी मेरे पास एक है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_road.1",
+            "en": "I cannot see the field any more, soldier. When the king's son died, the sight the sage gave me went with him.",
+            "hi": "मैं अब मैदान नहीं देख सकता, सैनिक। जब राजपुत्र मरे, तो ऋषि की दी हुई दृष्टि उनके साथ चली गई।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_road.2",
+            "en": "Then I will tell you what the road looks like, Sanjaya. Grey. And full of people.",
+            "hi": "तो मैं आपको बताऊँगा कि रास्ता कैसा दिखता है, संजय। धूसर। और लोगों से भरा।"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_road.3",
+            "en": "They do not look at me. I am the son of the king who fought for the other side.",
+            "hi": "वे मेरी ओर नहीं देखते। मैं राजा का वह पुत्र हूँ जो दूसरी ओर से लड़ा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_road.4",
+            "en": "And the only one who is alive to walk beside him, lord.",
+            "hi": "और एकमात्र जो उनके बगल में चलने को जीवित है, प्रभु।"
+          }
+        }
+      ],
+      "interrupt": "restart_line",
+      "max_distance_m": 20
+    },
+    {
+      "id": "c_three",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kripa",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.1",
+            "en": "King, your son is dead. Before he died we told him that the Panchalas and the sons of Draupadi were dead in their sleep. He died glad.",
+            "hi": "राजन्, आपका पुत्र मर गया। मरने से पहले हमने उसे बताया कि पांचाल और द्रौपदी के पुत्र नींद में मारे गए। वह प्रसन्न होकर मरा।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.2",
+            "en": "Glad. My son died glad.",
+            "hi": "प्रसन्न। मेरा पुत्र प्रसन्न होकर मरा।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.3",
+            "en": "The sons of Pandu will come after us. We cannot stay. I go to my own country.",
+            "hi": "पांडुपुत्र हमारे पीछे आएँगे। हम रुक नहीं सकते। मैं अपने देश जाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.4",
+            "en": "I go to Hastinapura. Drona's son goes to the sage on the Ganga.",
+            "hi": "मैं हस्तिनापुर जाता हूँ। द्रोणपुत्र गंगा पर ऋषि के पास जाता है।"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.5",
+            "en": "(to the Sainik) You. You were at the gate. Remember it.",
+            "hi": "(सैनिक से) तुम। तुम फाटक पर थे। याद रखना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_three.6",
+            "en": "I will never forget it, lord.",
+            "hi": "मैं इसे कभी नहीं भूलूँगा, प्रभु।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_satyaki",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_satyaki",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_satyaki.1",
+            "en": "Kuru. Krishna says: the blind king will ask to embrace Bhima. In the dead prince's practice yard there is an iron Bhima he used to beat with his mace. Bring it. Quietly.",
+            "hi": "कुरु। कृष्ण कहते हैं: अंधे राजा भीम को गले लगाना चाहेंगे। मृत राजकुमार के अभ्यास-आँगन में लोहे का एक भीम है जिसे वे गदा से पीटते थे। उसे लाओ। चुपचाप।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_satyaki.2",
+            "en": "Why?",
+            "hi": "क्यों?"
+          }
+        },
+        {
+          "speaker": "npc_satyaki",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_satyaki.3",
+            "en": "Because a father who has lost a hundred sons has a hundred sons of strength in his arms.",
+            "hi": "क्योंकि जिस पिता ने सौ पुत्र खोए हैं, उसकी बाँहों में सौ पुत्रों का बल है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spear",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_spear.1",
+            "en": "A Kuru soldier, still armed, at the king's side.",
+            "hi": "एक कुरु सैनिक, अब भी सशस्त्र, राजा के बगल में।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_spear.2",
+            "en": "Let him be, brother. The war is over.",
+            "hi": "उसे रहने दो, भाई। युद्ध ख़त्म हो गया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "lay_down",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_spear.choice.lay_down",
+            "en": "Lay the spear at Yudhishthira's feet.",
+            "hi": "भाला युधिष्ठिर के चरणों में रख दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.k_spear",
+              "value": "laid_down"
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ],
+          "then": "c_laid"
+        },
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_spear.choice.keep",
+            "en": "Keep the spear. Step back behind your king.",
+            "hi": "भाला रखो। अपने राजा के पीछे हट जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.k_spear",
+              "value": "kept"
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 2
+            }
+          ],
+          "then": "c_kept"
+        }
+      ]
+    },
+    {
+      "id": "c_laid",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_laid.1",
+            "en": "Pick it up, soldier. A man who walked home after that night and then led his king's carts is no enemy of mine.",
+            "hi": "इसे उठा लो, सैनिक। जो आदमी उस रात के बाद पैदल घर लौटा और फिर अपने राजा की गाड़ियाँ ले आया, वह मेरा शत्रु नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kept",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_kept.1",
+            "en": "Proud.",
+            "hi": "घमंडी।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_kept.2",
+            "en": "Loyal, Bhima. We could have used more of that, on both sides.",
+            "hi": "निष्ठावान, भीम। दोनों ओर इसकी और आवश्यकता थी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_iron",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.1",
+            "en": "Where is Bhima? Let me hold him too.",
+            "hi": "भीम कहाँ है? मुझे उसे भी गले लगाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.2",
+            "en": "Krishna took Bhima by the arm and moved him aside, and pushed the iron figure forward into the old king's arms.",
+            "hi": "कृष्ण ने भीम की बाँह पकड़कर उन्हें एक ओर किया, और लोहे की मूर्ति को वृद्ध राजा की बाँहों में आगे कर दिया।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.3",
+            "en": "The blind king closed his arms, and the iron broke. Then he fell down weeping: \"Bhima! What have I done?\"",
+            "hi": "अंधे राजा ने बाँहें कसीं, और लोहा टूट गया। फिर वे रोते हुए गिर पड़े: \"भीम! यह मैंने क्या किया?\""
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.4",
+            "en": "King, Bhima lives. That was iron. Your grief had to break something. Better iron than your brother's son.",
+            "hi": "राजन्, भीम जीवित हैं। वह लोहा था। आपके शोक को कुछ तोड़ना ही था। आपके भतीजे से अच्छा लोहा।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.5",
+            "en": "Bhima. Come here. Truly, now. I will not hurt you.",
+            "hi": "भीम। यहाँ आओ। सचमुच, अब। मैं तुम्हें चोट नहीं पहुँचाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_satyaki",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_blind_kings_road_k.c_iron.6",
+            "en": "(to the Sainik) Good haul, Kuru.",
+            "hi": "(सैनिक से) अच्छी ढुलाई, कुरु।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "together",
+      "text": {
+        "key": "m.ch17_the_blind_kings_road_k.medal.together",
+        "en": "Keep the carts together all the way.",
+        "hi": "पूरे रास्ते गाड़ियों को साथ रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "convoy_spread",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "on_time",
+      "text": {
+        "key": "m.ch17_the_blind_kings_road_k.medal.on_time",
+        "en": "Bring the iron figure before the procession reaches the field.",
+        "hi": "शोभायात्रा के मैदान पहुँचने से पहले लोहे की मूर्ति ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "haul"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 600,
+    "skill_xp": {
+      "vak": 25,
+      "bala": 25,
+      "shakti": 5
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_the_blind_kings_road_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.dhritarashtra.knows_sainik",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva 9-13 (Ganguli): Dhritarashtra sets out from Hastinapura with the women and Vidura; the citizens follow lamenting; on the road Kripa, Kritavarma and Ashvatthama meet him and tell him of the night raid, then part (Kripa to Hastinapura, Kritavarma to his own country, Ashvatthama to Vyasa's hermitage); the Pandavas meet him; Krishna puts forward an iron image of Bhima, earlier made for Duryodhana's practice, and Dhritarashtra crushes it in his embrace, then weeps; Krishna explains. Sanjaya's divine sight ends with Duryodhana's death (Sauptika Parva 9).",
+      "url": "https://sacred-texts.com/hin/m11/index.htm"
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik leading the escort, Satyaki's message, the Sainik hauling the iron figure, the carts, the citizens and the spear choice are our invention. Yuyutsu walking with his father is a guess (he escorts the royal women to Hastinapura on day 18 and is with the family after the war)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_palace_gate, loc_kings_chamber, loc_market_lane, loc_hastinapura_west_gate (settlement hastinapura); loc_kurujangala_road_shrine = a roadside resting place with an old fig tree on road_hastina_kurukshetra in region kurujangala; loc_duryodhana_practice_yard = the mace practice yard inside settlement kaurava_camp; loc_kaurava_camp = settlement kaurava_camp; loc_kurukshetra_meeting_ground = the open ground near poi samantapanchaka where the families meet (region kurukshetra)."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

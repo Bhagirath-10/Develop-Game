@@ -1,0 +1,1226 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_sanjayas_embassy_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_sanjayas_embassy_p.title",
+    "en": "The Envoy in Upaplavya",
+    "hi": "उपप्लव्य में दूत"
+  },
+  "summary": {
+    "key": "m.ch13_sanjayas_embassy_p.summary",
+    "en": "You followed the sons of Pandu. Sanjaya comes to Upaplavya with the blind king's words. Keep your own camp from shaming the envoy, stand at the door while Yudhishthira asks for five villages, turn away a spy in the dark and see the envoy safe to the border.",
+    "hi": "तुम पांडु-पुत्रों के साथ गए। संजय अंधे राजा के शब्द लेकर उपप्लव्य आते हैं। अपने ही शिविर को दूत का अपमान करने से रोको, द्वार पर खड़े रहो जब युधिष्ठिर पाँच गाँव माँगते हैं, अँधेरे में एक गुप्तचर को लौटाओ और दूत को सुरक्षित सीमा तक पहुँचाओ।"
+  },
+  "chapter": 13,
+  "kingdom": "pandava",
+  "tags": [
+    "udyoga",
+    "envoy",
+    "escort",
+    "crowd",
+    "pandava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_dridha",
+    "office": "palagala",
+    "location": "loc_upaplavya_hall",
+    "blip": {
+      "icon": "story",
+      "letter": "E",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_two_guests_at_dwaraka.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_upaplavya_hall",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_guard_staff",
+      "item_spear",
+      "item_shield_hide"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "council",
+  "stages": [
+    {
+      "id": "council",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dridha",
+          "npc": "npc_o_dridha",
+          "model": "captain",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wedding_garlands",
+          "model": "drying_line_white_cloth",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_council"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_council",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.watch_council",
+            "en": "Meet Dridha outside the hall of Upaplavya.",
+            "hi": "उपप्लव्य की सभा के बाहर दृढ़ से मिलो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council"
+          }
+        }
+      ],
+      "next": "meet_envoy"
+    },
+    {
+      "id": "meet_envoy",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "suta",
+          "location": "loc_matsya_border_stone"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_sanjaya_chariot",
+          "model": "chariot_two_horse_canopy",
+          "location": "loc_matsya_border_stone"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_greet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_border",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.ride_border",
+            "en": "Ride out to the border stone and meet the Kuru envoy.",
+            "hi": "सीमा के पत्थर तक घोड़ा चलाओ और कुरु दूत से मिलो।"
+          },
+          "location": "loc_matsya_border_stone",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse"
+          }
+        },
+        {
+          "id": "greet",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.greet",
+            "en": "Greet Sanjaya.",
+            "hi": "संजय को नमस्कार करो।"
+          },
+          "target": "npc_sanjaya"
+        },
+        {
+          "id": "bring_in",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.bring_in",
+            "en": "Bring the envoy's chariot to Upaplavya.",
+            "hi": "दूत का रथ उपप्लव्य तक लाओ।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_upaplavya_gate",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "fast_travel_after_km": 2
+          }
+        }
+      ],
+      "next": "the_crowd"
+    },
+    {
+      "id": "the_crowd",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "angry_soldiers",
+          "npc": "npc_x_angry_soldier",
+          "model": "panchala_citizen_armed",
+          "location": "loc_upaplavya_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_crowd"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_sanjayas_embassy_p.hint.defuse",
+            "en": "Use Calm on a shouting man to send him off without a blow.",
+            "hi": "चिल्लाते आदमी पर 'शांत करो' दबाओ, ताकि वह बिना मार के चला जाए।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold_line",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.hold_line",
+            "en": "Soldiers of the camp crowd the road to jeer at the Kuru chariot. Push them back without drawing a blade (5).",
+            "hi": "शिविर के सैनिक कुरु रथ पर ताने कसने सड़क पर भीड़ लगाते हैं। बिना शस्त्र निकाले उन्हें पीछे धकेलो (5)।"
+          },
+          "target": "npc_x_angry_soldier",
+          "count": 5,
+          "params": {
+            "nonlethal": true,
+            "staff_across": true,
+            "hurt_counter": "soldiers_hurt"
+          }
+        },
+        {
+          "id": "protect",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.protect",
+            "en": "Nothing may touch the envoy's chariot.",
+            "hi": "दूत के रथ को कुछ नहीं छूना चाहिए।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "params": {
+            "seconds": 75,
+            "hit_counter": "insults"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_many_insults",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "insults",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.too_many_insults",
+            "en": "Dung and stones hit the envoy's chariot. The camp has shamed itself, and you let it.",
+            "hi": "दूत के रथ पर गोबर और पत्थर पड़े। शिविर ने स्वयं को लज्जित किया, और तुमने होने दिया।"
+          }
+        },
+        {
+          "id": "blade_drawn",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "soldiers_hurt",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.blade_drawn",
+            "en": "You wounded men of your own camp. Suketu takes your spear.",
+            "hi": "तुमने अपने ही शिविर के आदमियों को घायल किया। सुकेतु तुम्हारा भाला ले लेते हैं।"
+          }
+        }
+      ],
+      "next": "hall_door"
+    },
+    {
+      "id": "hall_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "despawn",
+          "id": "angry_soldiers"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_upaplavya_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_door",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.guard_door",
+            "en": "Guard the door of the hall while the envoy speaks.",
+            "hi": "दूत के बोलते समय सभा के द्वार की रक्षा करो।"
+          },
+          "location": "loc_upaplavya_hall",
+          "radius_m": 6,
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 6
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.hear",
+            "en": "Listen at the door.",
+            "hi": "द्वार पर सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hall"
+          }
+        }
+      ],
+      "next": "night_offer"
+    },
+    {
+      "id": "night_offer",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "spy_merchant",
+          "location": "loc_upaplavya_guest_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kanaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rounds",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.rounds",
+            "en": "Night. Walk the rounds by the guest house where the envoy sleeps.",
+            "hi": "रात। उस अतिथि-गृह के पास पहरा दो जहाँ दूत सो रहे हैं।"
+          },
+          "location": "loc_upaplavya_guest_house",
+          "radius_m": 10
+        },
+        {
+          "id": "kanaka",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.kanaka",
+            "en": "One of the envoy's servants wants a word in the dark.",
+            "hi": "दूत का एक सेवक अँधेरे में एक बात करना चाहता है।"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        }
+      ],
+      "next": "dawn_road"
+    },
+    {
+      "id": "dawn_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dasyus",
+          "npc": "npc_x_dasyu",
+          "model": "bandit",
+          "location": "loc_envoy_road_thicket"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dasyu_chief",
+          "npc": "npc_x_dasyu_chief",
+          "model": "ravine_robber_chief",
+          "location": "loc_envoy_road_thicket"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dasyus"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.escort_out",
+            "en": "Dawn. Ride ahead of the envoy's chariot on the road out of Matsya.",
+            "hi": "भोर। मत्स्य से बाहर के रास्ते पर दूत के रथ के आगे चलो।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_envoy_road_thicket",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "ride_ahead_m": 60
+          }
+        },
+        {
+          "id": "dasyus",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.dasyus",
+            "en": "Dasyus in the thorns want the envoy's gifts. Drive them off (6).",
+            "hi": "काँटों में छिपे दस्यु दूत के उपहार चाहते हैं। उन्हें भगाओ (6)।"
+          },
+          "target": "npc_x_dasyu",
+          "count": 6
+        },
+        {
+          "id": "chariot_safe",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.chariot_safe",
+            "en": "Keep them off Sanjaya's horses.",
+            "hi": "उन्हें संजय के घोड़ों से दूर रखो।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "params": {
+            "seconds": 60
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "chariot_lost",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "obj_sanjaya_chariot"
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.chariot_lost",
+            "en": "The dasyus reached the envoy's chariot.",
+            "hi": "दस्यु दूत के रथ तक पहुँच गए।"
+          }
+        },
+        {
+          "id": "sanjaya_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_sanjaya"
+          },
+          "reason": {
+            "key": "m.ch13_sanjayas_embassy_p.f.sanjaya_dead",
+            "en": "Sanjaya fell on the road out of the camp that promised him safety.",
+            "hi": "संजय उस शिविर से निकलते रास्ते पर गिर गए जिसने उन्हें सुरक्षा का वचन दिया था।"
+          }
+        }
+      ],
+      "next": "farewell"
+    },
+    {
+      "id": "farewell",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_farewell"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_border",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.to_border",
+            "en": "Bring the envoy to the border stone.",
+            "hi": "दूत को सीमा के पत्थर तक पहुँचाओ।"
+          },
+          "target": "obj_sanjaya_chariot",
+          "location": "loc_matsya_border_stone",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse"
+          }
+        },
+        {
+          "id": "word_home",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_sanjayas_embassy_p.o.word_home",
+            "en": "Sanjaya offers to carry a word to Hastinapura for you.",
+            "hi": "संजय तुम्हारे लिए हस्तिनापुर तक एक संदेश ले जाने की पेशकश करते हैं।"
+          },
+          "params": {
+            "conversation": "c_farewell"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_envoy",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dridha"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_p.f.hurt_envoy",
+        "en": "You struck the envoy or his captain. Yudhishthira's word is broken by your hand.",
+        "hi": "तुमने दूत या उनके कप्तान पर हाथ उठाया। युधिष्ठिर का वचन तुम्हारे हाथ से टूट गया।"
+      }
+    },
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_p.f.hurt_lords",
+        "en": "You raised a hand in the king's hall.",
+        "hi": "तुमने राजा की सभा में हाथ उठाया।"
+      }
+    },
+    {
+      "id": "left_envoy",
+      "when": {
+        "type": "distance_greater",
+        "entity": "sanjaya",
+        "meters": 300
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_p.f.left_envoy",
+        "en": "You left the envoy alone.",
+        "hi": "तुमने दूत को अकेला छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch13_sanjayas_embassy_p.f.left_envoy.warn",
+        "en": "Go back to Sanjaya.",
+        "hi": "संजय के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_sanjayas_embassy_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.1",
+            "en": "The wedding garlands are still on the doors and already the drums are for war. Prince Abhimanyu had one good week.",
+            "hi": "विवाह की मालाएँ अभी द्वारों पर हैं और ढोल पहले से युद्ध के लिए बज रहे हैं। राजकुमार अभिमन्यु को एक अच्छा सप्ताह मिला।"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.2",
+            "en": "Sanjaya comes from Hastinapura with the blind king's words. I command the envoys' escort, and I need men of this camp who know how to hold their tongues.",
+            "hi": "संजय हस्तिनापुर से अंधे राजा के शब्द लेकर आ रहे हैं। मैं दूतों के रक्षक दल का प्रमुख हूँ, और मुझे इस शिविर के ऐसे लोग चाहिए जो अपनी ज़बान रोकना जानते हों।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.3",
+            "en": "This one stood at the door of the dice hall. He knows what holding a tongue costs.",
+            "hi": "यह द्यूत-सभा के द्वार पर खड़ा था। यह जानता है कि ज़बान रोकने की क्या कीमत है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.4",
+            "en": "Who guards an envoy from his enemies' camp?",
+            "hi": "शत्रुओं के शिविर में दूत की रक्षा कौन करता है?"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.5",
+            "en": "We do. An envoy is no man's enemy. If he is hurt in Upaplavya, Yudhishthira loses more than Dhritarashtra.",
+            "hi": "हम करते हैं। दूत किसी का शत्रु नहीं। यदि उपप्लव्य में उसे चोट लगी, तो धृतराष्ट्र से अधिक युधिष्ठिर खोएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_council.6",
+            "en": "Thirteen years we waited to hear from Hastinapura. Now we have to protect the man who brings it.",
+            "hi": "तेरह वर्ष हमने हस्तिनापुर से समाचार की प्रतीक्षा की। अब हमें उसी आदमी की रक्षा करनी है जो उसे ला रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_greet",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_greet.1",
+            "en": "A Kuru face in a Pandava camp. I know you: the door of the hall, the day of the game.",
+            "hi": "पांडव शिविर में एक कुरु चेहरा। मैं तुम्हें जानता हूँ: सभा का द्वार, खेल का दिन।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_greet.2",
+            "en": "I chose a side that day, lord Sanjaya.",
+            "hi": "उस दिन मैंने एक पक्ष चुना, स्वामी संजय।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_greet.3",
+            "en": "Many did. I am trying to make them unchoose it.",
+            "hi": "बहुतों ने चुना। मैं उन्हें वह चुनाव वापस लेने को मनाने आया हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_crowd",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_angry_soldier",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_crowd.1",
+            "en": "The blind king's mouth! What did he send this time, another game of dice?",
+            "hi": "अंधे राजा का मुँह! इस बार क्या भेजा है, एक और पासों का खेल?"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_crowd.2",
+            "en": "Staffs across! Push, don't strike!",
+            "hi": "डंडे आड़े करो! धकेलो, मारो मत!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_crowd.3",
+            "en": "Let them shout. Shouting is the cheapest part of a war.",
+            "hi": "चिल्लाने दो। चिल्लाना युद्ध का सबसे सस्ता हिस्सा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_crowd.4",
+            "en": "Nothing touches the chariot. Nothing!",
+            "hi": "रथ को कुछ नहीं छुएगा। कुछ नहीं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.1",
+            "en": "The king of the Kurus wishes for peace. War destroys both sides, son of Pandu. Even living by begging is better than winning a kingdom by killing your kin.",
+            "hi": "कुरुओं के राजा शांति चाहते हैं। युद्ध दोनों पक्षों को नष्ट करता है, पांडु-पुत्र। अपने संबंधियों को मारकर राज्य जीतने से भिक्षा माँगकर जीना भी अच्छा है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.2",
+            "en": "I want no war, Sanjaya. Give us back Indraprastha. Or give the five of us five villages: Avisthala, Vrikasthala, Makandi, Varanavata, and any fifth. That is enough for peace.",
+            "hi": "मैं युद्ध नहीं चाहता, संजय। हमें इंद्रप्रस्थ लौटा दो। या हम पाँचों को पाँच गाँव दे दो: अविस्थल, वृकस्थल, माकंदी, वारणावत, और कोई पाँचवाँ। शांति के लिए इतना काफ़ी है।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.3",
+            "en": "I want the good of both houses, Sanjaya, as much as you do. But a man who takes what is not his and calls it peace is not asking for peace.",
+            "hi": "मैं दोनों कुलों का भला चाहता हूँ, संजय, उतना ही जितना तुम। पर जो किसी और का लेकर उसे शांति कहे, वह शांति नहीं माँग रहा।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.4",
+            "en": "Tell Duryodhana this from me, in the hall, before all of them: give back what is ours, or meet the Gandiva.",
+            "hi": "दुर्योधन से मेरी ओर से यह कहना, सभा में, सबके सामने: जो हमारा है लौटा दो, या गांडीव का सामना करो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.5",
+            "en": "And tell Duhshasana I have not forgotten my oath. Not one word of it.",
+            "hi": "और दुःशासन से कहना मैं अपनी शपथ नहीं भूला। उसका एक शब्द भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.6",
+            "en": "(beside you, low) Five villages. Will they give five villages?",
+            "hi": "(तुम्हारे पास, धीमे) पाँच गाँव। क्या वे पाँच गाँव देंगे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_hall.7",
+            "en": "(low) I have seen the prince's face when he wins. No.",
+            "hi": "(धीमे) मैंने राजकुमार का चेहरा देखा है जब वे जीतते हैं। नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_kanaka.1",
+            "en": "A Kuru-born soldier, walking rounds for the Pandavas. They do not pay you much, I think.",
+            "hi": "एक कुरु में जन्मा सैनिक, पांडवों के लिए पहरा देता हुआ। मुझे लगता है वे तुम्हें ज़्यादा नहीं देते।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_kanaka.2",
+            "en": "How many chariots came from Panchala? How many from Matsya? Ten nishka for a number, twenty for the truth.",
+            "hi": "पांचाल से कितने रथ आए? मत्स्य से कितने? एक संख्या के दस निष्क, सच के बीस।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_kanaka.choice.refuse",
+            "en": "Go back to your mat, servant. Envoys' men do not trade.",
+            "hi": "अपनी चटाई पर लौटो, सेवक। दूतों के लोग सौदा नहीं करते।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sp_kanaka",
+              "value": "refused"
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_kanaka.choice.report",
+            "en": "(Agree, then bring Dridha to hear him repeat it.)",
+            "hi": "(हाँ कहो, फिर दृढ़ को बुलाओ ताकि वे उसे दोहराते सुनें।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sp_kanaka",
+              "value": "reported"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.o_kanaka.knows_sainik",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_kanaka.choice.sell",
+            "en": "(Give him a false number and take the gold.)",
+            "hi": "(उसे झूठी संख्या दो और सोना ले लो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_nishka",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.sp_kanaka",
+              "value": "false_number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_dasyus",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_dasyu_chief",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_dasyus.1",
+            "en": "A Kuru canopy, and only a handful of riders! The gifts of a king, brothers!",
+            "hi": "कुरु की छतरी, और बस मुट्ठी भर घुड़सवार! एक राजा के उपहार, भाइयों!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_dasyus.2",
+            "en": "Out of the thorns! Close on the chariot!",
+            "hi": "काँटों से निकल रहे हैं! रथ के पास सिमटो!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_dasyus.3",
+            "en": "Mind the horses! A box of cloth is not worth a horse.",
+            "hi": "घोड़ों का ध्यान रखो! कपड़े का संदूक एक घोड़े के बराबर नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_farewell",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_farewell.1",
+            "en": "Here our roads part. I go back to tell a blind man what he already knows.",
+            "hi": "यहाँ हमारे रास्ते अलग होते हैं। मैं एक अंधे व्यक्ति को वह बताने लौट रहा हूँ जो वे पहले से जानते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_farewell.2",
+            "en": "Your mother still lives by the potters' kilns, I think. A suta carries words for anyone. What shall I tell her?",
+            "hi": "मुझे लगता है तुम्हारी माँ अब भी कुम्हारों के भट्ठों के पास रहती हैं। सूत किसी के भी शब्द ले जाता है। उनसे क्या कहूँ?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "alive",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_farewell.choice.alive",
+            "en": "Tell her I am alive, and I eat well.",
+            "hi": "उनसे कहना मैं जीवित हूँ, और ठीक से खाता हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.word_to_gauri",
+              "value": "alive"
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_farewell.choice.leave",
+            "en": "Tell her to go to her sister's village before the armies march.",
+            "hi": "उनसे कहना कि सेनाएँ चलने से पहले अपनी बहन के गाँव चली जाएँ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.word_to_gauri",
+              "value": "leave_city"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "text": {
+            "key": "d.ch13_sanjayas_embassy_p.c_farewell.choice.nothing",
+            "en": "Tell her nothing. It is easier for her if she does not wait.",
+            "hi": "उनसे कुछ मत कहना। यदि वे प्रतीक्षा न करें तो उनके लिए आसान है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.word_to_gauri",
+              "value": "nothing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "untouched",
+      "text": {
+        "key": "m.ch13_sanjayas_embassy_p.medal.untouched",
+        "en": "Let nothing at all hit the envoy's chariot.",
+        "hi": "दूत के रथ पर कुछ भी मत पड़ने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "insults",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_bruises",
+      "text": {
+        "key": "m.ch13_sanjayas_embassy_p.medal.no_bruises",
+        "en": "Push back the crowd without hurting one man of your camp.",
+        "hi": "अपने शिविर के एक भी आदमी को चोट पहुँचाए बिना भीड़ को पीछे करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "soldiers_hurt",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 450,
+    "skill_xp": {
+      "vak": 30,
+      "malla": 20,
+      "ashva": 20,
+      "shakti": 15
+    },
+    "standing": {
+      "pandava": 1,
+      "matsya": 1
+    },
+    "unlocks": [
+      "job:envoy_escort",
+      "area:upaplavya"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "sold_false",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.sp_kanaka",
+        "equals": "false_number"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kanaka.paid_sainik",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.envoy_escort_joined",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "caught_spy",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.sp_kanaka",
+        "equals": "reported"
+      },
+      "rewards": {
+        "nishka": 5,
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.envoy_escort_joined",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_sanjayas_embassy_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.envoy_escort_joined",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Abhimanyu marries Uttaraa at Upaplavya and the council of the allies follows. Dhritarashtra sends Sanjaya; he urges Yudhishthira that even living on alms is better than a war with kin; Yudhishthira asks for Indraprastha or five villages (Avisthala, Vrikasthala, Makandi, Varanavata and one more); Krishna and Arjuna answer too. Virata Parva 72 and Udyoga Parva 22-31 (Ganguli). [CHECK] wording; lines are paraphrases.",
+      "url": "https://sacred-texts.com/hin/m05/m05031.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Bhima's oath against Duhshasana is from the dice hall (Sabha Parva); the game only lets him recall it."
+    },
+    {
+      "kind": "design",
+      "note": "The envoys' escort, Dridha, Suketu, Kshema, the jeering crowd, Kanaka's offer, the dasyus and Sanjaya's word for the Sainik's mother are our invention. No attack on Sanjaya is told in the epic."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_upaplavya_hall = the council hall in settlement upaplavya; loc_upaplavya_gate = its east gate; loc_upaplavya_guest_house = the guest house by the hall where envoys sleep; loc_matsya_border_stone = a boundary stone on the road 3 km north-east of upaplavya at the edge of region matsya; loc_envoy_road_thicket = thorn thicket on the same road 1.5 km north-east of upaplavya."
+    }
+  ]
+}

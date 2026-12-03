@@ -1,0 +1,1098 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_the_elephant_screen_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_the_elephant_screen_k.title",
+    "en": "The Elephant of Pragjyotisha (Kaurava side)",
+    "hi": "प्राग्ज्योतिष का हाथी (कौरव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch15_the_elephant_screen_k.summary",
+    "en": "Day 12. The Samshaptakas draw Arjuna away and Drona drives at the king. Your patti walks at the legs of Bhagadatta's great elephant Supratika: keep the Pandava axes off her legs, keep the mahout alive, decide the fate of a pinned enemy, and bring the old king home when Arjuna returns.",
+    "hi": "बारहवाँ दिन। संशप्तक अर्जुन को दूर ले जाते हैं और द्रोण राजा पर धावा करते हैं। तुम्हारी पत्ति भगदत्त के विशाल हाथी सुप्रतीक की टाँगों के पास चलती है: पांडव कुल्हाड़ियों को उसकी टाँगों से दूर रखो, महावत को जीवित रखो, एक दबे हुए शत्रु का भाग्य तय करो, और अर्जुन के लौटने पर वृद्ध राजा को घर लाओ।"
+  },
+  "chapter": 15,
+  "kingdom": "kuru",
+  "tags": [
+    "drona_parva",
+    "day_12",
+    "battle",
+    "elephant",
+    "sainik",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_kaurava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch15_karna_takes_the_field.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 7
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "oath",
+  "stages": [
+    {
+      "id": "oath",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "captain",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "supratika",
+          "npc": "npc_elephant_supratika",
+          "model": "war_elephant_supratika",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhagadatta",
+          "npc": "npc_bhagadatta",
+          "model": "king_old_on_elephant",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mahout",
+          "npc": "npc_s_mahout",
+          "model": "mahout",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_samshaptaka_fires",
+          "model": "oath_fire_group_6",
+          "location": "loc_field_south_flank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_elephant",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.to_elephant",
+            "en": "Take your patti to the elephant lines.",
+            "hi": "अपनी पत्ति को हाथियों की पंक्ति तक ले चलो।"
+          },
+          "location": "loc_field_kaurava_front",
+          "radius_m": 25,
+          "params": {
+            "lead_unit": "patti"
+          }
+        },
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.orders",
+            "en": "Bhadra gives the orders of the day.",
+            "hi": "भद्र दिन के आदेश देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "screen"
+    },
+    {
+      "id": "screen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rally"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_axes",
+          "npc": "npc_s_padati",
+          "model": "panchala_footmen_axes_x12",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keep_legs",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.keep_legs",
+            "en": "Walk at Supratika's left legs as she advances. Stay within fifteen paces.",
+            "hi": "सुप्रतीक के आगे बढ़ने पर उसकी बाईं टाँगों के पास चलो। पंद्रह कदम के भीतर रहो।"
+          },
+          "target": "npc_elephant_supratika",
+          "location": "loc_field_middle",
+          "radius_m": 20,
+          "params": {
+            "keep_distance_m": [
+              3,
+              15
+            ]
+          }
+        },
+        {
+          "id": "axemen",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.axemen",
+            "en": "Stop the Pandava footmen trying to reach the legs.",
+            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको।"
+          },
+          "target": "npc_s_padati",
+          "count": 10
+        },
+        {
+          "id": "satyajit",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.satyajit",
+            "en": "News from the centre.",
+            "hi": "केंद्र से समाचार।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_satyajit"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "legs_cut",
+          "when": {
+            "type": "entity_destroyed",
+            "entity": "supratika_leg"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.legs_cut",
+            "en": "A Pandava axe found the elephant's leg. Supratika goes down.",
+            "hi": "एक पांडव कुल्हाड़ी हाथी की टाँग तक पहुँच गई। सुप्रतीक गिर पड़ती है।"
+          }
+        },
+        {
+          "id": "left_screen",
+          "when": {
+            "type": "distance_greater",
+            "entity": "supratika",
+            "meters": 60
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.left_screen",
+            "en": "You left the elephant's legs unguarded.",
+            "hi": "तुमने हाथी की टाँगें अरक्षित छोड़ दीं।"
+          },
+          "warn_first": {
+            "key": "m.ch15_the_elephant_screen_k.f.left_screen.warn",
+            "en": "Back to the legs!",
+            "hi": "टाँगों के पास लौटो!"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_satyajit"
+        }
+      ],
+      "next": "bhima"
+    },
+    {
+      "id": "bhima",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "set_weather",
+          "value": "dust_heavy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_archers",
+          "npc": "npc_s_archer",
+          "model": "pandava_archers_x10",
+          "location": "loc_field_pandava_front",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rout",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.rout",
+            "en": "Supratika crushes into the Pandava line. Bhima's chariot comes at her. Keep up and stay alive.",
+            "hi": "सुप्रतीक पांडव पंक्ति में घुस जाती है। भीम का रथ उसकी ओर आता है। साथ रहो और जीवित रहो।"
+          },
+          "params": {
+            "seconds": 90
+          }
+        },
+        {
+          "id": "mahout_safe",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.mahout_safe",
+            "en": "Keep the Pandava archers off the mahout.",
+            "hi": "पांडव धनुर्धरों को महावत से दूर रखो।"
+          },
+          "target": "npc_s_mahout",
+          "params": {
+            "seconds": 90
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "mahout_dead",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_s_mahout"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.mahout_dead",
+            "en": "The mahout fell. Without him Supratika is a frightened animal in a crowd.",
+            "hi": "महावत गिर पड़ा। उसके बिना सुप्रतीक भीड़ में एक डरा हुआ जानवर है।"
+          }
+        },
+        {
+          "id": "struck_bhima",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_k.f.struck_bhima",
+            "en": "Bhima is for the old king, not for a foot soldier's spear. Your strike was against the rules of war: equals fight equals.",
+            "hi": "भीम वृद्ध राजा के लिए हैं, किसी पैदल सैनिक के भाले के लिए नहीं। तुम्हारा प्रहार युद्ध के नियमों के विरुद्ध था: समान समान से लड़ते हैं।"
+          }
+        }
+      ],
+      "next": "mercy"
+    },
+    {
+      "id": "mercy",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "pinned",
+          "npc": "npc_x_pinned_padati",
+          "model": "soldier_wounded",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_mercy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find_pinned",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.find_pinned",
+            "en": "A Pandava footman is pinned under a broken chariot in the elephant's path.",
+            "hi": "एक पांडव पैदल सैनिक हाथी के रास्ते में टूटे रथ के नीचे दबा है।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 8
+        },
+        {
+          "id": "decide_pinned",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.decide_pinned",
+            "en": "Decide.",
+            "hi": "निर्णय करो।"
+          },
+          "params": {
+            "conversation": "c_mercy"
+          }
+        }
+      ],
+      "next": "arjuna"
+    },
+    {
+      "id": "arjuna",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bearers",
+          "npc": "npc_s_stretcher",
+          "model": "stretcher_pair",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arjuna"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see_fall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.see_fall",
+            "en": "Arjuna comes back from the south.",
+            "hi": "अर्जुन दक्षिण से लौटते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arjuna"
+          }
+        },
+        {
+          "id": "cover",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.cover",
+            "en": "Arrows fall around the dying elephant. Get your men behind the shields.",
+            "hi": "मरते हाथी के चारों ओर बाण गिरते हैं। अपने आदमियों को ढालों के पीछे करो।"
+          },
+          "params": {
+            "seconds": 45
+          }
+        },
+        {
+          "id": "bear_king",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.bear_king",
+            "en": "Bring Bhagadatta's body back to the Kaurava camp with honour.",
+            "hi": "भगदत्त का शरीर सम्मान के साथ कौरव शिविर तक लाओ।"
+          },
+          "target": "npc_s_stretcher",
+          "location": "loc_kaurava_camp",
+          "radius_m": 20,
+          "params": {
+            "walk_only": true
+          }
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.report",
+            "en": "Report to Bhadra.",
+            "hi": "भद्र को सूचना दो।"
+          },
+          "target": "npc_o_bhadra",
+          "location": "loc_kaurava_camp",
+          "radius_m": 5
+        },
+        {
+          "id": "words",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_k.o.words",
+            "en": "The evening count.",
+            "hi": "सांझ की गिनती।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dusk"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhagadatta"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_mahout"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_k.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "bad_war",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "fair_war_broken",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_k.f.bad_war",
+        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
+        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 400
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_k.f.deserted",
+        "en": "You left your patti on the field.",
+        "hi": "तुमने अपनी पत्ति को रणभूमि में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch15_the_elephant_screen_k.f.deserted.warn",
+        "en": "Go back to your men.",
+        "hi": "अपने आदमियों के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.1",
+            "en": "You see the Trigartas there, pouring water on their own heads? They have done their own funeral rites. Today they are already dead men.",
+            "hi": "वहाँ त्रिगर्तों को देखते हो, अपने ही सिर पर जल डालते? उन्होंने अपना ही अंतिम संस्कार कर लिया है। आज वे पहले से मरे हुए लोग हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.2",
+            "en": "And we? What are we today?",
+            "hi": "और हम? आज हम क्या हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.3",
+            "en": "Feet. The feet of a mountain. The king of Pragjyotisha rides Supratika today, and your patti walks at its left legs.",
+            "hi": "पैर। एक पर्वत के पैर। आज प्राग्ज्योतिष के राजा सुप्रतीक पर सवार हैं, और तुम्हारी पत्ति उसकी बाईं टाँगों के पास चलेगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.4",
+            "en": "To guard an elephant? It is the size of a house.",
+            "hi": "एक हाथी की रक्षा के लिए? वह तो घर जितना बड़ा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.5",
+            "en": "A house with soft feet. One axe at the back of the leg and the house comes down on us all. No Pandava footman gets within a spear of those legs.",
+            "hi": "कोमल पैरों वाला घर। टाँग के पीछे एक कुल्हाड़ी और घर हम सब पर गिर पड़ेगा। कोई पांडव पैदल सैनिक उन टाँगों के एक भाले की दूरी तक न पहुँचे।"
+          }
+        },
+        {
+          "speaker": "npc_s_mahout",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_orders.6",
+            "en": "And do not shout near her ears. She is old, like the king. She does not like shouting.",
+            "hi": "और उसके कानों के पास चिल्लाना मत। वह बूढ़ी है, राजा की तरह। उसे चिल्लाना पसंद नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_satyajit",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_satyajit.1",
+            "en": "O king, the teacher broke through to Yudhishthira's guard, and Satyajit of Panchala fell before him.",
+            "hi": "हे राजन, आचार्य युधिष्ठिर के रक्षकों तक भेद गए, और पांचाल के सत्यजित उनके आगे गिर पड़े।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_satyajit.2",
+            "en": "But the Pandava king turned back into his line, and the hand of Drona closed on empty air.",
+            "hi": "पर पांडव राजा अपनी पंक्ति में लौट गए, और द्रोण का हाथ खाली हवा में बंद हुआ।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_satyajit.3",
+            "en": "Now! Supratika goes in. Feet, feet, keep to the feet!",
+            "hi": "अब! सुप्रतीक भीतर जाती है। पैर, पैर, पैरों के पास रहो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rally",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 50,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_rally.1",
+            "en": "Footmen with axes, coming under the dust on the left!",
+            "hi": "कुल्हाड़ी वाले पैदल सैनिक, बाईं ओर धूल के नीचे से आ रहे हैं!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_rally.2",
+            "en": "Spears low! Keep them off the legs!",
+            "hi": "भाले नीचे! उन्हें टाँगों से दूर रखो!"
+          }
+        },
+        {
+          "speaker": "npc_s_mahout",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_rally.3",
+            "en": "Bhima! That is Bhima's chariot. He is going under her!",
+            "hi": "भीम! वह भीम का रथ है। वे उसके नीचे जा रहे हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_mercy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_pinned_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_mercy.1",
+            "en": "My leg is under the chariot. I cannot stand. I am not fighting you!",
+            "hi": "मेरा पैर रथ के नीचे है। मैं खड़ा नहीं हो सकता। मैं तुमसे नहीं लड़ रहा!"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_mercy.2",
+            "en": "Clear the path! The elephant cannot step around every Pandava who lies down.",
+            "hi": "मार्ग साफ़ करो! हाथी हर लेटे हुए पांडव के चारों ओर से नहीं चल सकता।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "lift",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_mercy.choice.lift",
+            "en": "(Lift the chariot off him and drag him aside.)",
+            "hi": "(उस पर से रथ उठाओ और उसे एक ओर खींच लो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "spared"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "bala",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_mercy.choice.bind",
+            "en": "(Drag him clear and bind his hands. A prisoner.)",
+            "hi": "(उसे खींचकर हटाओ और उसके हाथ बाँधो। एक बंदी।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "bound"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "kill",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_mercy.choice.kill",
+            "en": "(Obey the captain.)",
+            "hi": "(नायक की आज्ञा मानो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "killed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_arjuna",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_arjuna.1",
+            "en": "Then, O king, Arjuna came back from the Trigartas, and the old king of Pragjyotisha turned his elephant to meet him.",
+            "hi": "तब, हे राजन, अर्जुन त्रिगर्तों से लौटे, और प्राग्ज्योतिष के वृद्ध राजा ने अपने हाथी को उनकी ओर मोड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_arjuna.2",
+            "en": "Bhagadatta hurled a weapon no warrior could turn. Keshava stood up in the chariot and took it on his own chest, and it lay there like a garland.",
+            "hi": "भगदत्त ने ऐसा अस्त्र फेंका जिसे कोई योद्धा नहीं मोड़ सकता था। केशव रथ में खड़े हुए और उसे अपनी छाती पर ले लिया, और वह वहाँ माला की तरह पड़ा रहा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_arjuna.3",
+            "en": "The old king's eyelids were tied up with a cloth, so heavy were his years. Arjuna cut the cloth, then the elephant fell, and then the king.",
+            "hi": "वृद्ध राजा की पलकें कपड़े से बँधी थीं, इतनी भारी थी उनकी आयु। अर्जुन ने कपड़ा काटा, फिर हाथी गिरा, फिर राजा।"
+          }
+        },
+        {
+          "speaker": "npc_s_mahout",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_arjuna.4",
+            "en": "Supratika... she carried his father too. Fifty years.",
+            "hi": "सुप्रतीक... उसने उनके पिता को भी ढोया था। पचास वर्ष।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dusk",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_dusk.1",
+            "en": "We kept her feet. It was not her feet that failed.",
+            "hi": "हमने उसके पैर बचाए। विफल उसके पैर नहीं हुए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_dusk.2",
+            "en": "The mahout will not leave her. He has been sitting by her head since the conch.",
+            "hi": "महावत उसे नहीं छोड़ेगा। शंख बजने के बाद से वह उसके सिर के पास बैठा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_dusk.3",
+            "en": "Let him sit. Bring the old king's body to the camp with honour. He fought at an age when my father was sitting in the sun.",
+            "hi": "उसे बैठने दो। वृद्ध राजा का शरीर सम्मान के साथ शिविर ले आओ। वे उस आयु में लड़े जब मेरे पिता धूप में बैठा करते थे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_k.c_dusk.4",
+            "en": "Twice the teacher reached for the king, and twice Arjuna was there. They say tomorrow the teacher will make a shape no one can leave.",
+            "hi": "दो बार आचार्य ने राजा को पकड़ना चाहा, और दो बार अर्जुन वहाँ थे। कहते हैं कल आचार्य ऐसा व्यूह बनाएँगे जिससे कोई निकल न सके।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_losses",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_k.medal.no_losses",
+        "en": "Lose no more than two men of your patti.",
+        "hi": "अपनी पत्ति के दो से अधिक आदमी मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "patti_lost",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "mercy",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_k.medal.mercy",
+        "en": "Spare the one who asks for mercy.",
+        "hi": "दया माँगने वाले को छोड़ दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch15.es_boy",
+        "equals": "spared"
+      }
+    },
+    {
+      "id": "clean_legs",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_k.medal.clean_legs",
+        "en": "No Pandava footman touches Supratika's legs.",
+        "hi": "कोई पांडव पैदल सैनिक सुप्रतीक की टाँगों को न छुए।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "legs_touched",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 650,
+    "skill_xp": {
+      "shakti": 40,
+      "dhanus": 20,
+      "vak": 15,
+      "bala": 20
+    },
+    "standing": {
+      "kuru": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "spared",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.es_boy",
+            "equals": "spared"
+          },
+          {
+            "type": "flag",
+            "flag": "ch15.es_boy",
+            "equals": "bound"
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.trusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "killed",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.es_boy",
+        "equals": "killed"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.uneasy_with_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 12: Susharma of Trigarta and his brothers swear to kill Arjuna or die (the Samshaptakas), perform rites for themselves as if already dead, and draw Arjuna to the south of the field. Drona attacks Yudhishthira; the Panchala prince Satyajit, left to guard the king, is killed by Drona. Bhagadatta of Pragjyotisha on his elephant Supratika routs the Pandava ranks and attacks Bhima. Arjuna returns; Bhagadatta hurls a weapon that Krishna receives on his chest; Arjuna kills the elephant and then Bhagadatta, whose aged eyelids were tied up with a cloth band. Drona Parva 17-29 (Ganguli, from memory, [CHECK] details).",
+      "url": "https://sacred-texts.com/hin/m07/m07029.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 50: D11-12, Drona commands; Samshaptakas draw Arjuna away; D12 Bhagadatta and his elephant fall; player role: elephant-screen spearman."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of fair war: do not strike one who is disarmed, fleeing or asking for mercy (Bhishma Parva 1); doc 02 B6."
+    },
+    {
+      "kind": "guess",
+      "note": "Foot guards around the legs of a war elephant (padarakshas) are known from later Indian warfare; using them here is a reasonable guess for the period (docs/research/society.txt notes that war elephants in this period are uncertain)."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Bhadra, Kshema, the Sainik's patti, the mahout, the pinned Pandava footman and all the Sainik's tasks are our invention. Sanjaya's lines are his report to Dhritarashtra, used as narrator. Krishna's taking of the weapon is told only in Sanjaya's words, never shown as spectacle (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kaurava_camp = settlement kaurava_camp; loc_field_kaurava_front = the Kaurava front line before kaurava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
+    }
+  ]
+}

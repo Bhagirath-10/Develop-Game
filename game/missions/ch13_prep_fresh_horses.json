@@ -1,0 +1,693 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_prep_fresh_horses",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch13_prep_fresh_horses.title",
+    "en": "The Envoy's Road: Fresh Horses",
+    "hi": "दूत का मार्ग: ताज़े घोड़े"
+  },
+  "summary": {
+    "key": "m.ch13_prep_fresh_horses.summary",
+    "en": "Preparation for both roads. Vidura asks the king for fresh horses at the relays for Krishna's embassy, and Karna lends Bhanu. Pick six sound horses where someone has hidden lame ones, and drive the string by night to the relay station while riders try to scatter it.",
+    "hi": "दोनों रास्तों की तैयारी। विदुर कृष्ण के दूतमंडल के लिए पड़ावों पर ताज़े घोड़े माँगते हैं, और कर्ण भानु को भेजते हैं। उन घोड़ों में से छह स्वस्थ घोड़े चुनो जहाँ किसी ने लँगड़े छिपा दिए हैं, और रात में कतार को पड़ाव तक ले चलो जबकि घुड़सवार उसे बिखेरने की कोशिश करते हैं।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "deed",
+    "prep",
+    "envoys_road",
+    "horses",
+    "chariot",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "location": "loc_royal_stables",
+    "blip": {
+      "icon": "deed",
+      "letter": "V",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_deed_envoys_road_scout.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 14,
+      "to": 19
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_royal_stables",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_horse_brush"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "steward",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_horse_line",
+          "model": "horse_string_x6",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.watch_brief",
+            "en": "Vidura's steward comes to the royal stables.",
+            "hi": "विदुर का प्रबंधक शाही अस्तबल आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "pick_horses"
+    },
+    {
+      "id": "pick_horses",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ashu_watch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "inspect",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.inspect",
+            "en": "Walk the line and pick six sound horses: look at the hooves, the eyes, the breath (6).",
+            "hi": "कतार में चलो और छह स्वस्थ घोड़े चुनो: खुर, आँखें, साँस देखो (6)।"
+          },
+          "target": "obj_sound_horse",
+          "count": 6,
+          "params": {
+            "inspect": true,
+            "horses_in_line": 9,
+            "lame_hidden": 2,
+            "wrong_pick_flag": "ch13.fh_lame_picked"
+          }
+        }
+      ],
+      "next": "night_drive"
+    },
+    {
+      "id": "night_drive",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_horse_string",
+          "model": "horse_string_x6",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu_riders",
+          "npc": "npc_x_ashu_rider",
+          "model": "gandhara_rider",
+          "location": "loc_doab_relay"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_riders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.drive",
+            "en": "Drive with the string of six tied behind to the relay station on the Kampilya road.",
+            "hi": "छह घोड़ों की कतार पीछे बाँधकर कांपिल्य मार्ग के पड़ाव तक रथ चलाओ।"
+          },
+          "location": "loc_doab_relay",
+          "radius_m": 12,
+          "params": {
+            "towing": "obj_horse_string",
+            "horse_stamina": true
+          }
+        },
+        {
+          "id": "riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.riders",
+            "en": "Riders out of the dark try to scatter the string. Drive them off (3).",
+            "hi": "अँधेरे से आए घुड़सवार कतार को तितर-बितर करना चाहते हैं। उन्हें भगाओ (3)।"
+          },
+          "target": "npc_x_ashu_rider",
+          "count": 3,
+          "params": {
+            "from_chariot": true
+          }
+        },
+        {
+          "id": "keep_string",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.keep_string",
+            "en": "Keep the string together.",
+            "hi": "कतार को एक साथ रखो।"
+          },
+          "target": "obj_horse_string",
+          "params": {
+            "seconds": 90,
+            "loose_counter": "horses_loose"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "string_lost",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "horses_loose",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch13_prep_fresh_horses.f.string_lost",
+            "en": "Three horses ran off into the fields. The relay will be short.",
+            "hi": "तीन घोड़े खेतों में भाग गए। पड़ाव पर घोड़े कम पड़ेंगे।"
+          }
+        }
+      ],
+      "next": "relay"
+    },
+    {
+      "id": "relay",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_fodder_green"
+        },
+        {
+          "do": "give_item",
+          "item": "item_horse_salve"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "relay_keeper",
+          "npc": "npc_x_relay_keeper",
+          "model": "s_ashvapala",
+          "location": "loc_doab_relay"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_relay"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "deliver_fodder",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.deliver_fodder",
+            "en": "Give the relay keeper the fodder and settle the horses.",
+            "hi": "पड़ाव-रक्षक को चारा दो और घोड़ों को बसाओ।"
+          },
+          "target": "item_fodder_green",
+          "location": "loc_doab_relay",
+          "radius_m": 5
+        },
+        {
+          "id": "rub",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.rub",
+            "en": "Salve the leg of the mare who kicked the rider.",
+            "hi": "उस घोड़ी के पैर पर मरहम लगाओ जिसने सवार को लात मारी।"
+          },
+          "target": "item_horse_salve",
+          "location": "loc_doab_relay",
+          "radius_m": 5
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_prep_fresh_horses.o.tell",
+            "en": "Ashu's mark is on one of the riders' saddles. What will you do with it?",
+            "hi": "एक सवार की काठी पर आशु का चिह्न है। तुम इसका क्या करोगे?"
+          },
+          "params": {
+            "conversation": "c_choice"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_court",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sumukha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_relay_keeper"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_prep_fresh_horses.f.hurt_court",
+        "en": "You struck a man of the household.",
+        "hi": "तुमने घर के एक आदमी पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "killed_ashu",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_o_ashu"
+      },
+      "reason": {
+        "key": "m.ch13_prep_fresh_horses.f.killed_ashu",
+        "en": "Ashu is dead by your hand. A suta killed by a suta: Anga will not hear the end of it.",
+        "hi": "आशु तुम्हारे हाथ से मरा। एक सूत दूसरे सूत के हाथों: अंग में इसकी चर्चा कभी ख़त्म नहीं होगी।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_prep_fresh_horses.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_brief.1",
+            "en": "My master has asked the king for fresh horses at every relay from the Yamuna to the city. Keshava is the guest of the Kurus, whatever else he is.",
+            "hi": "मेरे स्वामी ने राजा से यमुना से नगर तक हर पड़ाव पर ताज़े घोड़े माँगे हैं। केशव कुरुओं के अतिथि हैं, और चाहे जो भी हों।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_brief.2",
+            "en": "A guest's horses are the host's honour. Take Bhanu. He will not give the Yadava a horse that limps.",
+            "hi": "अतिथि के घोड़े मेज़बान का सम्मान हैं। भानु को ले जाइए। वह यादव को लँगड़ाता घोड़ा नहीं देगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_brief.3",
+            "en": "And the prince? He will not thank us for making Krishna's road easy.",
+            "hi": "और राजकुमार? वे कृष्ण का रास्ता आसान करने के लिए हमें धन्यवाद नहीं देंगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_brief.4",
+            "en": "The prince will thank us for not shaming his father. Go.",
+            "hi": "राजकुमार हमें इस बात का धन्यवाद देंगे कि हमने उनके पिता को लज्जित नहीं किया। जाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_brief.5",
+            "en": "(at the end of the line, brushing a grey) Take the grey, Bhanu. Best in the stable.",
+            "hi": "(कतार के अंत में, एक सलेटी घोड़े को ब्रश करते हुए) सलेटी लो, भानु। अस्तबल में सबसे अच्छा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ashu_watch",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_ashu_watch.1",
+            "en": "(lifting a hoof) Warm. A stone bruise, packed with clay to hide it. The best in the stable, Ashu?",
+            "hi": "(खुर उठाते हुए) गरम। पत्थर की चोट, छिपाने के लिए मिट्टी भरी हुई। अस्तबल में सबसे अच्छा, आशु?"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_ashu_watch.2",
+            "en": "Is it? The grooms are so careless these days.",
+            "hi": "अच्छा? आजकल सईस कितने लापरवाह हो गए हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_riders",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_ashu_rider",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_riders.1",
+            "en": "Cut the lead rope! Scatter them into the barley!",
+            "hi": "मुख्य रस्सी काटो! उन्हें जौ के खेतों में बिखेर दो!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_riders.2",
+            "en": "Easy, easy, my beauties, stay with me... Ha!",
+            "hi": "धीरे, धीरे, मेरे सुंदरों, मेरे साथ रहो... हा!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_relay",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_x_relay_keeper",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_relay.1",
+            "en": "Six horses, all sound, at night, and only one rider in the ditch. Anga trains its sutas well.",
+            "hi": "छह घोड़े, सब स्वस्थ, रात में, और खाई में सिर्फ़ एक सवार। अंग अपने सूतों को अच्छा सिखाता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_relay.2",
+            "en": "The one in the ditch wears a Gandhara saddle.",
+            "hi": "जो खाई में है, उसकी काठी गांधार की है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_keeper",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_choice.1",
+            "en": "That is a Shakuni stable mark. What do you want done with it?",
+            "hi": "यह शकुनि के अस्तबल का चिह्न है। तुम इसका क्या करवाना चाहते हो?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_karna",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_choice.choice.tell_karna",
+            "en": "Send the saddle to Karna. He will know what to say to the prince.",
+            "hi": "काठी कर्ण के पास भेजो। उन्हें पता होगा कि राजकुमार से क्या कहना है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.fh_saddle",
+              "value": "karna"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.karna.proud_of_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "tell_dridha",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_choice.choice.tell_dridha",
+            "en": "Send word to the envoys' escort. They should know who rides at night.",
+            "hi": "दूतों के रक्षक दल को खबर भेजो। उन्हें पता होना चाहिए कि रात में कौन घोड़ा चलाता है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_standing",
+              "org": "city",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.fh_saddle",
+              "value": "escort"
+            }
+          ]
+        },
+        {
+          "id": "bury",
+          "text": {
+            "key": "d.ch13_prep_fresh_horses.c_choice.choice.bury",
+            "en": "Bury it. Ashu is a fool, but he is a suta, like you.",
+            "hi": "इसे गाड़ दो। आशु मूर्ख है, पर तुम्हारी तरह सूत है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.fh_saddle",
+              "value": "buried"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.o_ashu.owes_bhanu",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "sound_horses",
+      "text": {
+        "key": "m.ch13_prep_fresh_horses.medal.sound_horses",
+        "en": "Pick nine sound horses with no lame one among them.",
+        "hi": "नौ स्वस्थ घोड़े चुनो, उनमें एक भी लंगड़ा न हो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.fh_lame_picked",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "none_loose",
+      "text": {
+        "key": "m.ch13_prep_fresh_horses.medal.none_loose",
+        "en": "Drive the night road without a single horse breaking loose.",
+        "hi": "रात के मार्ग पर एक भी घोड़ा छूटे बिना हाँको।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horses_loose",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 200,
+    "skill_xp": {
+      "ratha": 30,
+      "ashva": 25,
+      "mriga": 10
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "lame_horse",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.fh_lame_picked",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_prep_fresh_horses.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.relay_one_lame",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_prep_fresh_horses.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhritarashtra orders that Krishna be received with honour on the road and in the city; Vidura is his host. Udyoga Parva 85-89 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, the relay horses, Ashu's lame horses and night riders are our invention (doc 02 B3: find fresh horses). Relay stations follow docs/research/story.txt (relay messenger 80+ km a day)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_royal_stables = Hastinapura royal stables (existing); loc_doab_relay = poi doab_relay (courier relay station, region doab_villages)."
+    }
+  ]
+}

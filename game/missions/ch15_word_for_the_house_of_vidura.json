@@ -1,0 +1,1110 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_word_for_the_house_of_vidura",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_word_for_the_house_of_vidura.title",
+    "en": "Word for the House of Vidura",
+    "hi": "विदुर के घर के लिए समाचार"
+  },
+  "summary": {
+    "key": "m.ch15_word_for_the_house_of_vidura.summary",
+    "en": "Night of day 13, Hastinapura. Tend the blind king's lamps while Sanjaya tells him of Abhimanyu's death. Then slip out of the palace through the war-time curfew to Vidura's house, where Kunti, the boy's grandmother, is waiting, and tell her exactly what happened. Vidura has one more task for you.",
+    "hi": "तेरहवें दिन की रात, हस्तिनापुर। जब संजय अंधे राजा को अभिमन्यु की मृत्यु बताते हैं, उनके दीपक सँभालो। फिर युद्धकाल के प्रतिबंध के बीच महल से निकलकर विदुर के घर जाओ, जहाँ बालक की दादी कुंती प्रतीक्षा कर रही हैं, और उन्हें ठीक-ठीक बताओ कि क्या हुआ। विदुर के पास तुम्हारे लिए एक और काम है।"
+  },
+  "chapter": 15,
+  "kingdom": "kuru",
+  "tags": [
+    "drona_parva",
+    "day_13",
+    "hastinapura",
+    "stealth",
+    "message",
+    "vasanti",
+    "court"
+  ],
+  "giver": {
+    "npc": "npc_dhritarashtra",
+    "location": "loc_kings_chamber",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15_outside_the_wheel_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch15_outside_the_wheel_k.done",
+            "equals": true
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kings_chamber",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "start_stage": "chamber",
+  "stages": [
+    {
+      "id": "chamber",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind_old",
+          "location": "loc_kings_chamber",
+          "task": "sit"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "minister",
+          "location": "loc_hastinapura_palace_gate",
+          "task": "walk_to"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chamber_lamps",
+          "model": "clay_lamp_group_4",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "give_item",
+          "item": "item_water_jar"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lamps",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.lamps",
+            "en": "Tend the lamps in the king's chamber (4).",
+            "hi": "राजा के कक्ष में दीपक सँभालो (4)।"
+          },
+          "target": "obj_chamber_lamps",
+          "count": 4
+        },
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.water",
+            "en": "Bring the king water.",
+            "hi": "राजा के लिए जल लाओ।"
+          },
+          "target": "item_water_jar",
+          "location": "loc_kings_chamber",
+          "radius_m": 3
+        },
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.listen",
+            "en": "Sanjaya comes to the king.",
+            "hi": "संजय राजा के पास आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_report"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dropped_jar",
+          "when": {
+            "type": "not",
+            "of": [
+              {
+                "type": "has_item",
+                "item": "item_water_jar"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.dropped_jar",
+            "en": "You dropped the king's water. The steward sends you back to the kitchens for the night.",
+            "hi": "तुमने राजा का जल गिरा दिया। प्रबंधक तुम्हें रात भर के लिए रसोई लौटा देता है।"
+          },
+          "warn_first": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.dropped_jar.warn",
+            "en": "Pick up the jar.",
+            "hi": "घड़ा उठाओ।"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_report"
+        }
+      ],
+      "next": "slip_out"
+    },
+    {
+      "id": "slip_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22.5
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhritarashtra",
+          "task": "sleep"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "corridor_guards",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_palace_corridor_women",
+          "task": "stand_guard"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_curfew"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "shawl",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.shawl",
+            "en": "Take a dark wool shawl from the washing court.",
+            "hi": "धुलाई-आँगन से एक गहरी ऊनी शॉल लो।"
+          },
+          "target": "item_cl_wool_shawl",
+          "count": 1,
+          "location": "loc_bathing_court"
+        },
+        {
+          "id": "corridor",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.corridor",
+            "en": "Get past the guards of the women's corridor without being seen.",
+            "hi": "स्त्रियों के गलियारे के पहरेदारों के सामने आए बिना निकल जाओ।"
+          },
+          "location": "loc_servants_stair",
+          "radius_m": 5,
+          "params": {
+            "seen_flag": "ch15.wv_seen",
+            "watchers": "corridor_guards"
+          }
+        },
+        {
+          "id": "gate",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.gate",
+            "en": "Leave the palace by the servants' door at the change of the watch.",
+            "hi": "पहरा बदलते समय सेवकों के द्वार से महल से निकलो।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8,
+          "params": {
+            "seen_flag": "ch15.wv_seen",
+            "wait_for": "watch_change"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch15.wv_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.seen",
+            "en": "A guard saw a sairandhri leaving at night. Tomorrow the whole palace will ask why.",
+            "hi": "एक पहरेदार ने रात में एक सैरंध्री को जाते देखा। कल पूरा महल पूछेगा क्यों।"
+          }
+        }
+      ],
+      "next": "streets"
+    },
+    {
+      "id": "streets",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "night_watch",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_market_lane",
+          "task": "walk_to"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widow",
+          "npc": "npc_a_widow",
+          "model": "village_woman",
+          "location": "loc_market_lane",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_vidura",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.to_vidura",
+            "en": "Cross the silent city to Vidura's house. Keep away from the watchmen's torches.",
+            "hi": "शांत नगर पार कर विदुर के घर तक जाओ। पहरेदारों की मशालों से दूर रहो।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 8,
+          "params": {
+            "avoid": "night_watch"
+          }
+        },
+        {
+          "id": "widow",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.widow",
+            "en": "Optional: a woman sits at her door with a lamp.",
+            "hi": "वैकल्पिक: एक स्त्री दीपक लिए अपने द्वार पर बैठी है।"
+          },
+          "optional": true,
+          "target": "npc_a_widow",
+          "params": {
+            "conversation": "c_widow",
+            "start_on_talk_to": "npc_a_widow"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught",
+          "when": {
+            "type": "kings_men_at_least",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.caught",
+            "en": "The night watch chased you through the city. You cannot lead them to Vidura's door.",
+            "hi": "रात का पहरा नगर भर में तुम्हारे पीछे पड़ा। तुम उन्हें विदुर के द्वार तक नहीं ला सकतीं।"
+          }
+        }
+      ],
+      "next": "kunti"
+    },
+    {
+      "id": "kunti",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "royal_white",
+          "location": "loc_vidura_house",
+          "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kunti"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "knock",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.knock",
+            "en": "Knock the way Sumukha taught you: two, then one.",
+            "hi": "वैसे खटखटाओ जैसे सुमुख ने सिखाया था: दो, फिर एक।"
+          },
+          "target": "npc_vidura",
+          "location": "loc_vidura_house",
+          "radius_m": 4
+        },
+        {
+          "id": "say_it",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.say_it",
+            "en": "Say Sanjaya's report, word for word.",
+            "hi": "संजय का समाचार, शब्दशः कहो।"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "mistakes_counter": "wv_mistakes",
+            "words": [
+              "wheel",
+              "alone",
+              "Arjuna away",
+              "Sindhu king",
+              "door",
+              "six"
+            ]
+          }
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.tell",
+            "en": "Kunti asks for the names.",
+            "hi": "कुंती नाम पूछती हैं।"
+          },
+          "params": {
+            "conversation": "c_kunti"
+          }
+        },
+        {
+          "id": "task",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.task",
+            "en": "Vidura has a task for you.",
+            "hi": "विदुर के पास तुम्हारे लिए एक काम है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vidura_task"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "garbled",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "wv_mistakes",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.garbled",
+            "en": "You garbled the report. Vidura cannot trust a message that changes in the mouth.",
+            "hi": "तुमने समाचार गड़बड़ा दिया। विदुर ऐसे संदेश पर भरोसा नहीं कर सकते जो मुँह में बदल जाए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura_task"
+        }
+      ],
+      "next": "return"
+    },
+    {
+      "id": "return",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 3.5
+        },
+        {
+          "do": "start_timer",
+          "timer": "dawn",
+          "seconds": 240
+        },
+        {
+          "do": "start_timer",
+          "timer": "dawn_gold",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_in",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.back_in",
+            "en": "Get back to your mat in the women's quarters before the dawn conch.",
+            "hi": "भोर के शंख से पहले स्त्रियों के कक्ष में अपनी चटाई तक लौट आओ।"
+          },
+          "location": "loc_palace_corridor_women",
+          "radius_m": 5,
+          "params": {
+            "seen_flag": "ch15.wv_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dawn_came",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dawn"
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.dawn_came",
+            "en": "The dawn conch sounded and your mat was empty.",
+            "hi": "भोर का शंख बजा और तुम्हारी चटाई खाली थी।"
+          }
+        },
+        {
+          "id": "seen_back",
+          "when": {
+            "type": "flag",
+            "flag": "ch15.wv_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.seen_back",
+            "en": "A guard saw you coming back in.",
+            "hi": "एक पहरेदार ने तुम्हें वापस आते देख लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dawn"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "dawn_gold"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_household",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch15_word_for_the_house_of_vidura.f.hurt_household",
+        "en": "You raised a hand in the king's household.",
+        "hi": "तुमने राज-परिवार पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "hurt_guard",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_s_palace_guard"
+      },
+      "reason": {
+        "key": "m.ch15_word_for_the_house_of_vidura.f.hurt_guard",
+        "en": "You struck a palace guard. A watcher who fights is a watcher who has been found.",
+        "hi": "तुमने महल के पहरेदार पर प्रहार किया। जो गुप्तचर लड़े, वह पकड़ा जा चुका है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_word_for_the_house_of_vidura.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_report",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.1",
+            "en": "Sanjaya? You are late tonight. Your voice is heavy before you have even spoken. Tell me.",
+            "hi": "संजय? आज रात तुम देर से आए। बोलने से पहले ही तुम्हारी आवाज़ भारी है। बताओ।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.2",
+            "en": "O king, today the teacher drew the wheel, and Arjuna's son broke into it alone. Jayadratha held the door, and none of the Pandavas could follow.",
+            "hi": "हे राजन, आज आचार्य ने चक्र बनाया, और अर्जुन का पुत्र अकेला उसमें घुस गया। जयद्रथ ने द्वार थाम लिया, और कोई पांडव पीछे न जा सका।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.3",
+            "en": "He killed your grandson Lakshmana. Then six of your great warriors came at him together, and he died in the dust, a broken wheel in his hands.",
+            "hi": "उसने आपके पौत्र लक्ष्मण को मारा। फिर आपके छह महारथी एक साथ उस पर टूट पड़े, और वह धूल में मरा, हाथों में एक टूटा पहिया लिए।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.4",
+            "en": "Six. Against one boy. And Arjuna? What did Arjuna say when he came back?",
+            "hi": "छह। एक बालक के विरुद्ध। और अर्जुन? जब अर्जुन लौटे तो उन्होंने क्या कहा?"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.5",
+            "en": "He has sworn to kill Jayadratha before tomorrow's sunset, or to burn himself.",
+            "hi": "उन्होंने शपथ ली है कि कल के सूर्यास्त से पहले जयद्रथ को मार देंगे, या स्वयं को जला देंगे।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.6",
+            "en": "Jayadratha is married to my daughter. Duhshala will be a widow by tomorrow night, or the Pandavas will lose their best. Either way I lose. Leave me. No, stay. Girl, the lamp is smoking.",
+            "hi": "जयद्रथ मेरी पुत्री का पति है। कल रात तक दुःशला विधवा होगी, या पांडव अपना सर्वश्रेष्ठ खो देंगे। दोनों ओर मेरी ही हानि है। जाओ। नहीं, रुको। लड़की, दीपक धुआँ दे रहा है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_report.7",
+            "en": "(She trims the wick. Her hand is steady. Her mind is already in Vidura's house, where the boy's grandmother sleeps.)",
+            "hi": "(वह बत्ती काटती है। उसका हाथ स्थिर है। उसका मन पहले से विदुर के घर में है, जहाँ बालक की दादी सोई हैं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_curfew",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_curfew.1",
+            "en": "No one leaves the women's side after the second watch. Orders of the prince, while the war lasts.",
+            "hi": "दूसरे प्रहर के बाद स्त्रियों की ओर से कोई बाहर नहीं जाएगा। युद्ध चलने तक राजकुमार की आज्ञा।"
+          }
+        },
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_curfew.2",
+            "en": "They say the Pandavas have eyes inside these walls. Funny. Who would they be, the cooks?",
+            "hi": "कहते हैं पांडवों की आँखें इन दीवारों के भीतर हैं। मज़ेदार। कौन होंगे, रसोइए?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_widow",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_widow",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_widow.1",
+            "en": "You are from the palace, I can see your bangles. Is there news? My son is with the Kuru foot, the levy of the east gate.",
+            "hi": "तुम महल से हो, तुम्हारी चूड़ियों से पता चलता है। कोई समाचार है? मेरा बेटा कुरु पैदल सेना में है, पूर्वी द्वार की टुकड़ी में।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "kind",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_widow.choice.kind",
+            "en": "The levies were far from the wheel today, mother. Light your lamp for him and sleep.",
+            "hi": "आज टुकड़ियाँ चक्र से दूर थीं, माँ। उसके लिए दीपक जलाओ और सो जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.wv_widow",
+              "value": "kind"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_widow.choice.truth",
+            "en": "I do not know, mother. Nobody in the palace knows the names of the foot soldiers.",
+            "hi": "मैं नहीं जानती, माँ। महल में कोई पैदल सैनिकों के नाम नहीं जानता।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.wv_widow",
+              "value": "truth"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "hush",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_widow.choice.hush",
+            "en": "(Put a finger to your lips and walk on.)",
+            "hi": "(होंठों पर उँगली रखो और आगे बढ़ो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.wv_widow",
+              "value": "hushed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_kunti",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.1",
+            "en": "Vasanti. At this hour, it can only be bad. Speak it once, exactly, the way Sanjaya said it.",
+            "hi": "वसंती। इस समय, यह केवल बुरा ही हो सकता है। एक बार कहो, ठीक वैसे जैसे संजय ने कहा।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.2",
+            "en": "Which of my sons?",
+            "hi": "मेरे किस पुत्र का?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.3",
+            "en": "Not your sons, lady. Your grandson. Abhimanyu fell inside the teacher's wheel today. Arjuna was away. The king of Sindhu held the door.",
+            "hi": "आपके पुत्रों का नहीं, देवी। आपके पौत्र का। अभिमन्यु आज आचार्य के चक्र के भीतर गिरे। अर्जुन दूर थे। सिंधु राजा ने द्वार थामा।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.4",
+            "en": "Subhadra's boy. He used to pull my hair when he was small, to see if it was real.",
+            "hi": "सुभद्रा का बेटा। जब वह छोटा था तो मेरे बाल खींचता था, देखने के लिए कि असली हैं या नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.5",
+            "en": "Who killed him? Say all the names. I want to hear them all.",
+            "hi": "उसे किसने मारा? सारे नाम बताओ। मैं सब सुनना चाहती हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.6",
+            "en": "(Vidura looks at you. He knows what you know about the lady and the son of the suta. He says nothing.)",
+            "hi": "(विदुर तुम्हारी ओर देखते हैं। वे जानते हैं कि तुम देवी और सूतपुत्र के बारे में क्या जानती हो। वे कुछ नहीं कहते।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.choice.all",
+            "en": "Drona, Kripa, Ashvatthama, Kritavarma, Brihadbala... and Karna. It was Karna who cut his bow from behind.",
+            "hi": "द्रोण, कृप, अश्वत्थामा, कृतवर्मा, बृहद्बल... और कर्ण। कर्ण ने ही पीछे से उसका धनुष काटा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.wv_told",
+              "value": "all"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ],
+          "then": "c_kunti_all"
+        },
+        {
+          "id": "soft",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti.choice.soft",
+            "en": "Six of the great warriors together, lady. Sanjaya did not say every name.",
+            "hi": "छह महारथी एक साथ, देवी। संजय ने हर नाम नहीं लिया।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.wv_told",
+              "value": "soft"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ],
+          "then": "c_kunti_soft"
+        }
+      ]
+    },
+    {
+      "id": "c_kunti_all",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_all.1",
+            "en": "Karna.",
+            "hi": "कर्ण।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_all.2",
+            "en": "Then one of my sons did kill him, Vasanti. You were right to say it. Lies are what brought this house here.",
+            "hi": "तो मेरे ही एक पुत्र ने उसे मारा, वसंती। तुमने ठीक कहा। झूठ ही इस घर को यहाँ तक लाए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_all.3",
+            "en": "Sit, sister. Sit down. Vasanti, water.",
+            "hi": "बैठो, बहन। बैठ जाओ। वसंती, जल।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kunti_soft",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_soft.1",
+            "en": "You are kind, child, and you are lying. Sanjaya says every name; he cannot help it. Never mind. I will hear it tomorrow from someone less kind.",
+            "hi": "तुम दयालु हो, बच्ची, और झूठ बोल रही हो। संजय हर नाम लेते हैं; वे रोक नहीं सकते। कोई बात नहीं। कल किसी कम दयालु से सुन लूँगी।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_kunti_soft.2",
+            "en": "Water, Vasanti.",
+            "hi": "जल, वसंती।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura_task",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.1",
+            "en": "Listen to me now. This war will not last many more days. Tomorrow Arjuna kills the Sindhu king or dies. Either way the end comes faster.",
+            "hi": "अब मेरी सुनो। यह युद्ध अब बहुत दिन नहीं चलेगा। कल अर्जुन सिंधु राजा को मारेंगे या मरेंगे। दोनों ओर से अंत जल्दी आएगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.2",
+            "en": "In the Kaurava camp there are women: the wife of the prince, Bhanumati, and her attendants, and the wives of the brothers. When the end comes, nobody will think of them.",
+            "hi": "कौरव शिविर में स्त्रियाँ हैं: राजकुमार की पत्नी भानुमती, उनकी सेविकाएँ, और भाइयों की पत्नियाँ। जब अंत आएगा, कोई उनके बारे में नहीं सोचेगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.3",
+            "en": "You want me in the camp.",
+            "hi": "आप मुझे शिविर में चाहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.4",
+            "en": "The queen Gandhari is sending an attendant to her daughter-in-law. I will see that it is you. Watch, and when the moment comes, bring them home.",
+            "hi": "महारानी गांधारी अपनी पुत्रवधू के पास एक सेविका भेज रही हैं। मैं देखूँगा कि वह तुम हो। देखती रहना, और जब समय आए, उन्हें घर ले आना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.5",
+            "en": "And the palace? Who will be your ears here?",
+            "hi": "और महल? यहाँ आपके कान कौन होंगे?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_word_for_the_house_of_vidura.c_vidura_task.6",
+            "en": "The palace has nothing left to tell me that Sanjaya will not say aloud. Go before the conch.",
+            "hi": "महल के पास मुझे बताने को अब कुछ नहीं बचा जो संजय ज़ोर से नहीं कहेंगे। शंख से पहले जाओ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch15_word_for_the_house_of_vidura.medal.ghost",
+        "en": "Never fill a watcher's meter half way.",
+        "hi": "किसी पहरेदार का मापक आधा भी न भरे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.wv_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "exact",
+      "text": {
+        "key": "m.ch15_word_for_the_house_of_vidura.medal.exact",
+        "en": "Say the report with no mistake.",
+        "hi": "समाचार बिना एक भी भूल के कहो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "wv_mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "before_dawn",
+      "text": {
+        "key": "m.ch15_word_for_the_house_of_vidura.medal.before_dawn",
+        "en": "Be back on your mat with time to spare.",
+        "hi": "समय बचाकर अपनी चटाई पर लौट आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "dawn_gold"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 500,
+    "skill_xp": {
+      "gudha": 50,
+      "vak": 25
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "told_all",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.wv_told",
+        "equals": "all"
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_word_for_the_house_of_vidura.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.kunti.trusts_vasanti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "vasanti.sent_to_kaurava_camp",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_word_for_the_house_of_vidura.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "vasanti.sent_to_kaurava_camp",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sanjaya, given divine sight by Vyasa, reports each day of the battle to the blind Dhritarashtra; Kunti stays in Vidura's house in Hastinapura during the exile and the war; Duhshala, Dhritarashtra's daughter, is the wife of Jayadratha. Bhishma Parva 2 and Udyoga/Sabha Parva (from memory, [CHECK] where Kunti stays during the war)."
+    },
+    {
+      "kind": "fact",
+      "note": "The names of those who attack Abhimanyu together and the cutting of his bow by Karna: Drona Parva 48 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, the curfew, the widow at the door, Kunti's words, the knock of Sumukha and Vidura's plan to send Vasanti to the Kaurava camp as an attendant of Bhanumati are our invention. Vasanti's knowledge of Kunti and Karna comes from ch13_the_mother_at_the_river (flag npc.p_vasanti.shares_secret_with_bhanu)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kings_chamber = Dhritarashtra's chamber in the palace of Hastinapura; loc_bathing_court = the washing and bathing court of the palace; loc_palace_corridor_women = the corridor of the women's quarters; loc_servants_stair = the servants' stair down to the palace yard; loc_hastinapura_palace_gate = the palace gate; loc_market_lane = the market lane of Hastinapura; loc_vidura_house = Vidura's house in the city (all settlement hastinapura, already used by earlier chapters)."
+    }
+  ]
+}

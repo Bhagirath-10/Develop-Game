@@ -1,0 +1,937 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_the_women_on_the_field",
+  "kind": "story",
+  "title": {
+    "key": "m.ch17_the_women_on_the_field.title",
+    "en": "The Women on the Field",
+    "hi": "रणभूमि पर स्त्रियाँ"
+  },
+  "summary": {
+    "key": "m.ch17_the_women_on_the_field.summary",
+    "en": "The women of both houses walk onto Kurukshetra to find their dead. Vyasa gives the blindfolded Gandhari sight to see the field. As Vasanti, walk at the queen's side, keep the jackals and the looters off the dead, bring water to women who fall, help Bhanumati find her husband by the lake, and stand close when Gandhari, in her grief, turns to Krishna.",
+    "hi": "दोनों कुलों की स्त्रियाँ अपने मृतकों को खोजने कुरुक्षेत्र पर आती हैं। व्यास आँखों पर पट्टी बाँधे गांधारी को मैदान देखने की दृष्टि देते हैं। वसंती के रूप में रानी के साथ चलो, मृतकों से सियारों और लुटेरों को दूर रखो, गिरती स्त्रियों को जल दो, भानुमती को सरोवर पर उनके पति को खोजने में सहायता करो, और पास खड़ी रहो जब गांधारी अपने शोक में कृष्ण की ओर मुड़ें।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "stri_parva",
+    "vasanti",
+    "court",
+    "escort",
+    "lament"
+  ],
+  "giver": {
+    "npc": "npc_o_sharada",
+    "office": "kshattri",
+    "location": "loc_kurukshetra_meeting_ground",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17_the_jewel_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch17_the_blind_kings_road_k.done",
+            "equals": true
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 9,
+      "to": 15
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kurukshetra_meeting_ground",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_water_jar",
+      "item_cl_uttariya_plain",
+      "item_staff"
+    ],
+    "keep_loadout_after": false
+  },
+  "start_stage": "the_queen",
+  "stages": [
+    {
+      "id": "the_queen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold_mourning",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vyasa",
+          "npc": "npc_vyasa",
+          "model": "sage_vyasa",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_mourning",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother_mourning",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen_mourning",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "head_attendant_old",
+          "location": "loc_kurukshetra_meeting_ground"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_toe"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_queen",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.to_queen",
+            "en": "Go to Gandhari's side.",
+            "hi": "गांधारी के पास जाओ।"
+          },
+          "location": "loc_kurukshetra_meeting_ground",
+          "radius_m": 6
+        },
+        {
+          "id": "anger",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.anger",
+            "en": "Yudhishthira comes before Gandhari.",
+            "hi": "युधिष्ठिर गांधारी के सामने आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_toe"
+          }
+        }
+      ],
+      "next": "the_field"
+    },
+    {
+      "id": "the_field",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "widows_both_houses_x20",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttaraa",
+          "npc": "npc_uttaraa",
+          "model": "young_widow_pregnant",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "subhadra",
+          "npc": "npc_subhadra",
+          "model": "queen_mourning",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jackals",
+          "npc": "npc_jackal",
+          "model": "jackal_pack_x6",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vultures",
+          "npc": "npc_vulture",
+          "model": "vultures_x10",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_field_dead",
+          "model": "field_dead_covered_x5",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_field"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.walk",
+            "en": "Walk beside Gandhari onto the field. Guide her feet; she sees the field, not the ground.",
+            "hi": "गांधारी के साथ मैदान पर चलो। उनके पैरों का मार्गदर्शन करो; वे मैदान देखती हैं, धरती नहीं।"
+          },
+          "target": "npc_gandhari",
+          "location": "loc_field_middle",
+          "radius_m": 15,
+          "params": {
+            "walk_only": true,
+            "hand_on_arm": true
+          }
+        },
+        {
+          "id": "beasts",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.beasts",
+            "en": "Drive the jackals and vultures off the dead around the women.",
+            "hi": "स्त्रियों के चारों ओर मृतकों से सियारों और गिद्धों को भगाओ।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 30,
+          "params": {
+            "seconds": 60,
+            "targets": [
+              "npc_jackal",
+              "npc_vulture"
+            ],
+            "scare_only": true
+          }
+        },
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.water",
+            "en": "Bring water to women who have fainted (4).",
+            "hi": "मूर्छित स्त्रियों को जल दो (4)।"
+          },
+          "target": "npc_a_widow",
+          "count": 4,
+          "params": {
+            "item": "item_water_jar"
+          }
+        },
+        {
+          "id": "cover",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.cover",
+            "en": "Cover the faces of the dead where the women will pass (5).",
+            "hi": "जहाँ से स्त्रियाँ गुज़रेंगी वहाँ मृतकों के चेहरे ढको (5)।"
+          },
+          "target": "obj_field_dead",
+          "count": 5,
+          "params": {
+            "item": "item_cl_uttariya_plain"
+          },
+          "optional": true
+        }
+      ],
+      "next": "the_looter"
+    },
+    {
+      "id": "the_looter",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "looter",
+          "npc": "npc_x_field_widow_looter",
+          "model": "camp_follower_woman_child",
+          "location": "loc_field_south_flank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guards",
+          "npc": "npc_s_palace_guard",
+          "model": "guards_x2",
+          "location": "loc_field_middle",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.find",
+            "en": "A woman is taking the gold bracelets from the dead.",
+            "hi": "एक स्त्री मृतकों से सोने के कंगन उतार रही है।"
+          },
+          "location": "loc_field_south_flank",
+          "radius_m": 10
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.decide",
+            "en": "She has a child on her hip.",
+            "hi": "उसकी गोद में एक बच्चा है।"
+          },
+          "params": {
+            "conversation": "c_looter"
+          }
+        }
+      ],
+      "next": "the_lake"
+    },
+    {
+      "id": "the_lake",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhanumati",
+          "npc": "npc_bhanumati",
+          "model": "queen_young_mourning",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana_body",
+          "npc": "npc_duryodhana",
+          "model": "king_dead_covered",
+          "location": "loc_dvaipayana_lake_bank"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_lake"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bhanumati",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.bhanumati",
+            "en": "Help Bhanumati to the lake where her husband lies.",
+            "hi": "भानुमती को सरोवर तक ले चलो जहाँ उनके पति पड़े हैं।"
+          },
+          "target": "npc_bhanumati",
+          "location": "loc_dvaipayana_lake_bank",
+          "radius_m": 15,
+          "params": {
+            "walk_only": true
+          }
+        },
+        {
+          "id": "stay",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.stay",
+            "en": "Stand a little apart while she grieves.",
+            "hi": "जब वे शोक करें, थोड़ा अलग खड़ी रहो।"
+          },
+          "params": {
+            "seconds": 30,
+            "keep_distance_m": 8
+          }
+        }
+      ],
+      "next": "the_curse"
+    },
+    {
+      "id": "the_curse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_travel",
+          "location": "loc_dvaipayana_lake_bank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.back",
+            "en": "Go back to Gandhari's side.",
+            "hi": "गांधारी के पास लौटो।"
+          },
+          "location": "loc_dvaipayana_lake_bank",
+          "radius_m": 20
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_the_women_on_the_field.o.hear",
+            "en": "Gandhari speaks to Krishna.",
+            "hi": "गांधारी कृष्ण से बोलती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_curse"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_curse"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vyasa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhanumati"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_uttaraa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_subhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sharada"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_the_women_on_the_field.f.hurt_family",
+        "en": "You struck someone of the royal families.",
+        "hi": "तुमने राजपरिवार के किसी व्यक्ति पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "hurt_mourner",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_field_widow_looter"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_the_women_on_the_field.f.hurt_mourner",
+        "en": "You struck a woman on the field of the dead.",
+        "hi": "तुमने मृतकों के मैदान पर एक स्त्री पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "left_queen",
+      "when": {
+        "type": "distance_greater",
+        "entity": "gandhari",
+        "meters": 200
+      },
+      "reason": {
+        "key": "m.ch17_the_women_on_the_field.f.left_queen",
+        "en": "You left the queen alone on the field.",
+        "hi": "तुमने रानी को मैदान पर अकेला छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch17_the_women_on_the_field.f.left_queen.warn",
+        "en": "Go back to the queen.",
+        "hi": "रानी के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_the_women_on_the_field.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_toe",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.1",
+            "en": "Where is the king? Where is Yudhishthira, who killed my sons?",
+            "hi": "राजा कहाँ है? युधिष्ठिर कहाँ है, जिसने मेरे पुत्रों को मारा?"
+          }
+        },
+        {
+          "speaker": "npc_vyasa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.2",
+            "en": "Daughter. Every day of this war your son asked you for your blessing, and every day you said: where dharma is, there is victory. Do not curse now what you foretold.",
+            "hi": "पुत्री। इस युद्ध के हर दिन तुम्हारे पुत्र ने तुमसे आशीर्वाद माँगा, और हर दिन तुमने कहा: जहाँ धर्म है, वहाँ विजय है। जो तुमने कहा था, उसे अब शाप मत दो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.3",
+            "en": "I am here, mother. I killed your sons. Curse me. I have earned it.",
+            "hi": "मैं यहाँ हूँ, माता। मैंने आपके पुत्रों को मारा। मुझे शाप दीजिए। मैं इसके योग्य हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.4",
+            "en": "Gandhari said nothing. But from under the edge of her blindfold, her glance fell on the tips of his toes, and the nails turned black, as if burned.",
+            "hi": "गांधारी कुछ नहीं बोलीं। पर उनकी पट्टी के किनारे के नीचे से उनकी दृष्टि उनके पैरों की उँगलियों के सिरों पर पड़ी, और नाखून ऐसे काले हो गए मानो जल गए हों।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.5",
+            "en": "Sister...",
+            "hi": "बहन..."
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_toe.6",
+            "en": "Go to your mother, child. And you, sairandhri: take my arm. The sage has given me eyes to see the field. I want to see all of it.",
+            "hi": "अपनी माता के पास जाओ, पुत्र। और तुम, सैरंध्री: मेरी बाँह पकड़ो। ऋषि ने मुझे मैदान देखने की आँखें दी हैं। मैं सब कुछ देखना चाहती हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_field",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_field.1",
+            "en": "There is Uttaraa, a child herself, by Abhimanyu. She talks to him as if he were asleep.",
+            "hi": "वहाँ उत्तरा है, स्वयं एक बच्ची, अभिमन्यु के पास। वह उससे ऐसे बात करती है मानो वह सो रहा हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_field.2",
+            "en": "There is a step here, my queen. Lean on me.",
+            "hi": "यहाँ एक ढलान है, महारानी। मेरा सहारा लीजिए।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_field.3",
+            "en": "The vultures sit on kings' umbrellas. The jackals drag golden armour. All the wives of my sons, and I cannot tell which of them is weeping for which.",
+            "hi": "गिद्ध राजाओं के छत्रों पर बैठे हैं। सियार सोने के कवच घसीटते हैं। मेरे पुत्रों की सब पत्नियाँ, और मैं नहीं बता सकती कि कौन किसके लिए रो रही है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_field.4",
+            "en": "I will drive them off, my queen. Stay with Sharada.",
+            "hi": "मैं उन्हें भगाती हूँ, महारानी। शारदा के साथ रहिए।"
+          }
+        }
+      ],
+      "interrupt": "restart_line",
+      "max_distance_m": 25
+    },
+    {
+      "id": "c_looter",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_field_widow_looter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.1",
+            "en": "He was my husband's master. He owed us three months of grain. Nobody will pay it now.",
+            "hi": "वह मेरे पति का स्वामी था। उस पर हमारा तीन महीने का अनाज बकाया था। अब कोई नहीं चुकाएगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.2",
+            "en": "And your husband?",
+            "hi": "और तुम्हारा पति?"
+          }
+        },
+        {
+          "speaker": "npc_x_field_widow_looter",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.3",
+            "en": "Over there. Somewhere. I have not found him.",
+            "hi": "वहाँ। कहीं। मैंने उसे नहीं पाया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "food",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.choice.food",
+            "en": "Let her put the gold back, and give her the bread from your bag. Promise to ask Sharada for grain.",
+            "hi": "उससे सोना वापस रखवाओ, और अपने थैले की रोटी दो। शारदा से अनाज माँगने का वचन दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.v_looter",
+              "value": "fed"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "guards",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.choice.guards",
+            "en": "Call the guards. Stealing from the dead is stealing.",
+            "hi": "पहरेदारों को बुलाओ। मृतकों से चोरी भी चोरी है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.v_looter",
+              "value": "reported"
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_looter.choice.let_go",
+            "en": "Look the other way. The dead do not need bracelets.",
+            "hi": "दूसरी ओर देखो। मृतकों को कंगन नहीं चाहिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.v_looter",
+              "value": "let_go"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_lake",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_lake.1",
+            "en": "He used to say he would die with his face to the enemy. They left him on his back, by the water.",
+            "hi": "वे कहते थे कि शत्रु की ओर मुँह करके मरेंगे। उन्होंने उन्हें पीठ के बल, पानी के किनारे छोड़ दिया।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_lake.2",
+            "en": "Shall I bring water, lady?",
+            "hi": "जल लाऊँ, देवी?"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_lake.3",
+            "en": "Bring nothing. Only stay where I can hear you breathe. I do not want to be the only living thing here.",
+            "hi": "कुछ मत लाओ। बस वहाँ रहो जहाँ मैं तुम्हारी साँस सुन सकूँ। मैं यहाँ अकेली जीवित नहीं रहना चाहती।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_curse",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.1",
+            "en": "Krishna. You could have stopped this. You had the power and the words, and you let my sons and theirs kill each other.",
+            "hi": "कृष्ण। तुम इसे रोक सकते थे। तुम्हारे पास शक्ति थी और शब्द थे, और तुमने मेरे और उनके पुत्रों को एक-दूसरे को मारने दिया।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.2",
+            "en": "If I have any merit from serving my husband, hear me. In the thirty-sixth year from now, your own kin will kill each other, and you will die alone in a forest, and the women of your house will weep as these women weep.",
+            "hi": "यदि पति की सेवा से मुझे कोई पुण्य मिला है, तो सुनो। आज से छत्तीसवें वर्ष में तुम्हारे अपने कुल के लोग एक-दूसरे को मारेंगे, और तुम वन में अकेले मरोगे, और तुम्हारे घर की स्त्रियाँ वैसे रोएँगी जैसे ये रोती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.3",
+            "en": "Krishna was quiet for a moment. Then he smiled, gently, as at an old friend.",
+            "hi": "कृष्ण एक क्षण मौन रहे। फिर वे धीरे से मुस्कुराए, जैसे किसी पुराने मित्र को देखकर।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.4",
+            "en": "Mother, I knew this already. No one else in the world could destroy the Vrishnis. You have only said what must be.",
+            "hi": "माता, मैं यह पहले से जानता था। संसार में और कोई वृष्णियों का नाश नहीं कर सकता। आपने केवल वही कहा जो होना है।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.5",
+            "en": "...Vasanti. Take me back to the carts.",
+            "hi": "...वसंती। मुझे गाड़ियों तक वापस ले चलो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_the_women_on_the_field.c_curse.6",
+            "en": "Yes, my queen.",
+            "hi": "जी, महारानी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_beast",
+      "text": {
+        "key": "m.ch17_the_women_on_the_field.medal.no_beast",
+        "en": "Let no animal reach a body the women are kneeling by.",
+        "hi": "जिस शव के पास स्त्रियाँ बैठी हों, वहाँ किसी पशु को पहुँचने मत दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "beast_reached",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "never_stumble",
+      "text": {
+        "key": "m.ch17_the_women_on_the_field.medal.never_stumble",
+        "en": "Gandhari never stumbles on the field.",
+        "hi": "गांधारी मैदान पर कभी न लड़खड़ाएँ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "queen_stumbled",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 550,
+    "skill_xp": {
+      "vak": 25,
+      "gudha": 10,
+      "bala": 15
+    },
+    "standing": {
+      "kuru": 1,
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_the_women_on_the_field.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "world.gandhari_curse",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Stri Parva 14-25 (Ganguli): Gandhari wants to curse Yudhishthira; Vyasa reminds her of her own words 'where dharma is, there is victory'; Yudhishthira offers himself to her curse; her glance from under the blindfold falls on his toes and blackens the nails; Vyasa gives her the sight to see the whole field; she describes Uttaraa by Abhimanyu, the wives of her sons, Duryodhana's wife at his side, and the beasts of prey; she curses Krishna that in the thirty-sixth year the Vrishnis will kill each other and he will die alone in a forest; Krishna smiles and says he knew it and that no one else could destroy the Vrishnis.",
+      "url": "https://sacred-texts.com/hin/m11/index.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, Sharada, the looter widow with her child, the choices, and Vasanti's tasks are our invention. Bhanumati is named Duryodhana's wife in later tradition; the Stri Parva names her as the mother of Lakshmana. Krishna stays dignified and is never shown as weak or mocked (doc 03 Part 8). The dead are covered and never shown in close-up."
+    },
+    {
+      "kind": "design",
+      "note": "Places, region kurukshetra: loc_kurukshetra_meeting_ground = open ground near poi samantapanchaka; loc_field_middle = near poi kshetra_view; loc_field_south_flank = the southern edge of the battlefield; loc_dvaipayana_lake_bank = west bank of poi dvaipayana_lake."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

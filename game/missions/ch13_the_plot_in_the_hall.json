@@ -1,0 +1,1273 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_the_plot_in_the_hall",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_the_plot_in_the_hall.title",
+    "en": "The Plot in the Hall",
+    "hi": "सभा में षड्यंत्र"
+  },
+  "summary": {
+    "key": "m.ch13_the_plot_in_the_hall.summary",
+    "en": "Krishna stays in Vidura's house and speaks for peace in the Kuru hall. As Vasanti, wait on Kunti and the guest, lead the blind queen to the gallery to counsel her son, follow the prince's friends to the side chamber when they walk out, and carry what you hear to Satyaki at the gate before the drums turn.",
+    "hi": "कृष्ण विदुर के घर रहते हैं और कुरु सभा में शांति की बात करते हैं। वसंती बनकर कुंती और अतिथि की सेवा करो, अंधी रानी को उनके पुत्र को समझाने के लिए दीर्घा तक ले चलो, जब राजकुमार के मित्र बाहर जाएँ तो उनके पीछे बगल के कक्ष तक जाओ, और ढोल मुड़ने से पहले जो सुना वह द्वार पर सात्यकि तक पहुँचाओ।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "udyoga",
+    "stealth",
+    "eavesdrop",
+    "palace",
+    "vasanti",
+    "court"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_deed_envoys_road.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "start_stage": "vidura_house",
+  "stages": [
+    {
+      "id": "vidura_house",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "give_item",
+          "item": "item_water_pot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna_guest",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_morning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "serve",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.serve",
+            "en": "Bring water and fruit to the guest's room in Vidura's house.",
+            "hi": "विदुर के घर में अतिथि के कक्ष में जल और फल ले जाओ।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_vidura_house",
+          "radius_m": 4
+        },
+        {
+          "id": "watch_kunti",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.watch_kunti",
+            "en": "Kunti speaks with Krishna.",
+            "hi": "कुंती कृष्ण से बात करती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kunti"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kunti"
+        }
+      ],
+      "next": "to_gandhari"
+    },
+    {
+      "id": "to_gandhari",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "head_attendant",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gandhari_walk"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go_quarters",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.go_quarters",
+            "en": "Sharada sends for you: the queen is called to the hall. Go to Gandhari's quarters.",
+            "hi": "शारदा तुम्हें बुलाती हैं: रानी को सभा में बुलाया गया है। गांधारी के कक्ष में जाओ।"
+          },
+          "location": "loc_gandhari_quarters",
+          "radius_m": 6
+        },
+        {
+          "id": "lead_queen",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.lead_queen",
+            "en": "Lead the queen by the hand to the women's gallery of the hall.",
+            "hi": "रानी का हाथ पकड़कर सभा की स्त्री-दीर्घा तक ले चलो।"
+          },
+          "target": "npc_gandhari",
+          "location": "loc_sabha_women_gallery",
+          "radius_m": 5,
+          "params": {
+            "lead_by_hand": true,
+            "walk_only": true
+          }
+        }
+      ],
+      "next": "the_hall"
+    },
+    {
+      "id": "the_hall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "noble_gandhara",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duhshasana",
+          "npc": "npc_duhshasana",
+          "model": "warrior_prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna_hall",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "warrior",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.listen",
+            "en": "From the gallery, listen to the hall.",
+            "hi": "दीर्घा से सभा को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hall"
+          }
+        }
+      ],
+      "next": "follow"
+    },
+    {
+      "id": "follow",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_tray",
+          "model": "pot_rice_x6",
+          "location": "loc_sabha_women_gallery"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "doorkeeper",
+          "npc": "npc_s_doorkeeper",
+          "model": "doorkeeper_old",
+          "location": "loc_sabha_side_chamber"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "duryodhana",
+          "task": "walk_to",
+          "location": "loc_sabha_side_chamber"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tray",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.tray",
+            "en": "Take up an empty tray from the gallery steps: a servant with a tray goes anywhere.",
+            "hi": "दीर्घा की सीढ़ियों से एक खाली थाली उठाओ: थाली वाली सेविका कहीं भी जा सकती है।"
+          },
+          "target": "obj_tray",
+          "count": 1
+        },
+        {
+          "id": "tail",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.tail",
+            "en": "Follow the prince and his friends through the servants' passage, at a distance.",
+            "hi": "राजकुमार और उनके मित्रों के पीछे सेवकों के गलियारे से, दूरी रखकर चलो।"
+          },
+          "target": "npc_duryodhana",
+          "params": {
+            "min_m": 8,
+            "max_m": 30,
+            "fail_flag": "ch13.ph_seen_following"
+          }
+        },
+        {
+          "id": "listen_door",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.listen_door",
+            "en": "Get to the screen behind the side chamber without the doorkeeper seeing you.",
+            "hi": "द्वारपाल की नज़र में आए बिना बगल के कक्ष के पीछे की जाली तक पहुँचो।"
+          },
+          "location": "loc_sabha_side_chamber",
+          "radius_m": 3,
+          "params": {
+            "watchers": [
+              "doorkeeper"
+            ],
+            "fail_flag": "ch13.ph_seen",
+            "half_flag": "ch13.ph_half_seen"
+          }
+        },
+        {
+          "id": "overhear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.overhear",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_plot"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_following",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.ph_seen_following",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.seen_following",
+            "en": "Duhshasana turned and saw you behind them.",
+            "hi": "दुःशासन ने मुड़कर तुम्हें अपने पीछे देख लिया।"
+          }
+        },
+        {
+          "id": "seen_door",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.ph_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.seen_door",
+            "en": "The doorkeeper caught you at the screen.",
+            "hi": "द्वारपाल ने तुम्हें जाली के पास पकड़ लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_plot"
+        }
+      ],
+      "next": "warn"
+    },
+    {
+      "id": "warn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishni_guard",
+          "npc": "npc_s_narayani",
+          "model": "soldier",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki_gate",
+          "npc": "npc_satyaki",
+          "model": "warrior",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "warrior",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "start_timer",
+          "timer": "warn_time",
+          "seconds": 90
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.to_gate",
+            "en": "Get out to the hall gate, where Satyaki stands with the Vrishni guard.",
+            "hi": "सभा के द्वार तक निकलो, जहाँ सात्यकि वृष्णि रक्षकों के साथ खड़े हैं।"
+          },
+          "location": "loc_sabha_hall_door",
+          "radius_m": 6,
+          "time_limit_s": 90,
+          "params": {
+            "walk_fast_only": true,
+            "crowd": true
+          }
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.tell",
+            "en": "Tell Satyaki what you heard.",
+            "hi": "सात्यकि को बताओ कि तुमने क्या सुना।"
+          },
+          "params": {
+            "conversation": "c_satyaki"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "warn_time"
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.too_slow",
+            "en": "The prince's men reached the gate before you.",
+            "hi": "राजकुमार के आदमी तुमसे पहले द्वार तक पहुँच गए।"
+          }
+        },
+        {
+          "id": "ran",
+          "when": {
+            "type": "kings_men_at_least",
+            "value": 1
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.ran",
+            "en": "A running servant in the palace draws the guards' eyes.",
+            "hi": "महल में दौड़ती सेविका पहरेदारों की नज़र खींच लेती है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "warn_time"
+        }
+      ],
+      "next": "the_vision"
+    },
+    {
+      "id": "the_vision",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back_gallery",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.back_gallery",
+            "en": "Go back up to the gallery, to the queen.",
+            "hi": "दीर्घा में वापस रानी के पास जाओ।"
+          },
+          "location": "loc_sabha_women_gallery",
+          "radius_m": 5
+        },
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.see",
+            "en": "In the hall, Krishna stands to speak.",
+            "hi": "सभा में कृष्ण बोलने के लिए खड़े होते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vision"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vision"
+        }
+      ],
+      "next": "alibi"
+    },
+    {
+      "id": "alibi",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_comb_of_ivory"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "spy_merchant",
+          "location": "loc_sabha_women_gallery"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kanaka_search"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "slip_back",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.slip_back",
+            "en": "Kanaka is asking who was at the screen. Lead the queen back to her rooms before he finds the servant with the tray.",
+            "hi": "कनक पूछ रहा है कि जाली पर कौन था। इससे पहले कि वह थाली वाली सेविका को ढूँढ़े, रानी को उनके कक्ष में वापस ले चलो।"
+          },
+          "location": "loc_gandhari_quarters",
+          "radius_m": 5,
+          "params": {
+            "watchers": [
+              "kanaka"
+            ],
+            "escorting": "gandhari",
+            "fail_flag": "ch13.ph_kanaka_found"
+          }
+        },
+        {
+          "id": "hair",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.hair",
+            "en": "Comb and braid the queen's hair, as if you had never left.",
+            "hi": "रानी के बाल सँवारो और गूँथो, जैसे तुम कभी गई ही न थीं।"
+          },
+          "params": {
+            "activity": "braid_hair",
+            "seconds": 30,
+            "uses_item": "item_comb_of_ivory",
+            "steady_hands_prompts": 4
+          }
+        },
+        {
+          "id": "question",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_plot_in_the_hall.o.question",
+            "en": "The queen has a question.",
+            "hi": "रानी का एक प्रश्न है।"
+          },
+          "params": {
+            "conversation": "c_question"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "kanaka_found",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.ph_kanaka_found",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.kanaka_found",
+            "en": "Kanaka stopped you in the corridor and looked at your hands. They were shaking.",
+            "hi": "कनक ने तुम्हें गलियारे में रोका और तुम्हारे हाथ देखे। वे काँप रहे थे।"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "violence",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 2
+      },
+      "reason": {
+        "key": "m.ch13_the_plot_in_the_hall.f.violence",
+        "en": "There was a fight in the palace. A sairandhri who fights is no longer invisible.",
+        "hi": "महल में लड़ाई हुई। जो सैरंध्री लड़े, वह अदृश्य नहीं रहती।"
+      }
+    },
+    {
+      "id": "left_queen",
+      "when": {
+        "type": "distance_greater",
+        "entity": "gandhari",
+        "meters": 60
+      },
+      "reason": {
+        "key": "m.ch13_the_plot_in_the_hall.f.left_queen",
+        "en": "You left the blind queen alone on the stairs.",
+        "hi": "तुमने अंधी रानी को सीढ़ियों पर अकेला छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch13_the_plot_in_the_hall.f.left_queen.warn",
+        "en": "Go back to the queen.",
+        "hi": "रानी के पास लौटो।"
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_the_plot_in_the_hall.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_morning",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_morning.1",
+            "en": "The guest eats little and sleeps less. Take the water in, Vasanti, and do not stare.",
+            "hi": "अतिथि कम खाते हैं और कम सोते हैं। जल भीतर ले जाओ, वसंती, और घूरना मत।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_morning.2",
+            "en": "I never stare, lord. I notice.",
+            "hi": "मैं कभी नहीं घूरती, स्वामी। मैं ध्यान देती हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_morning.3",
+            "en": "Notice less today.",
+            "hi": "आज कम ध्यान देना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kunti",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kunti.1",
+            "en": "Thirteen years, Keshava. My sons ate roots in the forest and served in another king's house. And the daughter-in-law they dragged by her hair...",
+            "hi": "तेरह वर्ष, केशव। मेरे पुत्रों ने वन में कंद-मूल खाए और दूसरे राजा के घर में सेवा की। और वह बहू जिसे वे बालों से घसीट लाए..."
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kunti.2",
+            "en": "They are well, aunt, and strong, and they ask after you every day. Draupadi most of all.",
+            "hi": "वे सकुशल हैं, बुआ, और बलवान, और हर दिन आपके बारे में पूछते हैं। द्रौपदी सबसे अधिक।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kunti.3",
+            "en": "Then tell them this from their mother: a kshatriya woman does not bear sons to beg. Let them do what they were born for. Let them not bend.",
+            "hi": "तो उनकी माँ की ओर से उनसे यह कहना: क्षत्रिय स्त्री भीख माँगने के लिए पुत्र नहीं जनती। जिसके लिए वे जन्मे हैं, वही करें। झुकें नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kunti.4",
+            "en": "I will carry your words, word for word.",
+            "hi": "मैं आपके शब्द ले जाऊँगा, शब्दशः।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kunti.5",
+            "en": "(to herself, setting down the water) She is not asking for peace. She has waited too long for peace.",
+            "hi": "(स्वयं से, जल रखते हुए) वे शांति नहीं माँग रहीं। उन्होंने शांति की बहुत लंबी प्रतीक्षा की है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gandhari_walk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 5,
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_gandhari_walk.1",
+            "en": "The king has sent for the queen. She will speak to her son before all of them. Take her, and keep your eyes down.",
+            "hi": "राजा ने रानी को बुलाया है। वे सबके सामने अपने पुत्र से बात करेंगी। उन्हें ले जाओ, और नज़रें नीची रखना।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_gandhari_walk.2",
+            "en": "Your hand is cold, Vasanti. Are you afraid?",
+            "hi": "तुम्हारा हाथ ठंडा है, वसंती। डरी हुई हो?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_gandhari_walk.3",
+            "en": "The stairs are steep, my queen. Three more.",
+            "hi": "सीढ़ियाँ खड़ी हैं, महारानी। तीन और।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_gandhari_walk.4",
+            "en": "I know every stair of this house. It is my son I do not know any more.",
+            "hi": "मैं इस घर की हर सीढ़ी जानती हूँ। अब अपने पुत्र को ही नहीं जानती।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hall",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.1",
+            "en": "King, peace between the Kurus and the Pandavas is in your hands. Give them their share, and you will be the strongest king on earth, with your sons and theirs around you.",
+            "hi": "राजन, कुरुओं और पांडवों के बीच शांति आपके हाथ में है। उन्हें उनका भाग दे दीजिए, और आप अपने और उनके पुत्रों से घिरे, धरती के सबसे शक्तिशाली राजा होंगे।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.2",
+            "en": "Listen to him, Duryodhana. Listen to him, or there will be no Kurus to listen to anyone.",
+            "hi": "उनकी बात सुनो, दुर्योधन। सुनो, नहीं तो किसी की बात सुनने को कोई कुरु नहीं बचेगा।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.3",
+            "en": "My son. A kingdom is not won by a man who cannot rule his own anger. Give them their share and keep your life and your brothers'.",
+            "hi": "मेरे पुत्र। राज्य वह नहीं जीतता जो अपने क्रोध पर शासन न कर सके। उन्हें उनका भाग दो और अपना और अपने भाइयों का जीवन बचाओ।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.4",
+            "en": "Even as much land as the point of a needle can pierce, I will not give them without war.",
+            "hi": "सुई की नोक जितनी भूमि भी, बिना युद्ध के, मैं उन्हें नहीं दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.5",
+            "en": "Son... son, come back...",
+            "hi": "पुत्र... पुत्र, लौट आओ..."
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_hall.6",
+            "en": "(in the gallery, low) He is leaving the hall. And Karna, and the Gandhara lord, and Duhshasana with him.",
+            "hi": "(दीर्घा में, धीमे) वे सभा से जा रहे हैं। और कर्ण, और गांधार के स्वामी, और दुःशासन उनके साथ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_plot",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.1",
+            "en": "He has come alone into our city with one Vrishni and a few drivers. When will we have such a chance again?",
+            "hi": "वह एक वृष्णि और कुछ सारथियों के साथ अकेला हमारे नगर में आया है। ऐसा अवसर फिर कब मिलेगा?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.2",
+            "en": "Seize him. Bind him. Without Krishna, the Pandavas are fangs without a jaw.",
+            "hi": "उसे पकड़ लो। बाँध दो। कृष्ण के बिना पांडव जबड़े के बिना दाँत हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.3",
+            "en": "My men at the inner gate, at the turn of the drums.",
+            "hi": "भीतरी द्वार पर मेरे आदमी, ढोल के मुड़ने पर।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.4",
+            "en": "If it is to be done, it is done before he leaves the hall. Once he is on his chariot, no man in this city will stop him.",
+            "hi": "यदि यह करना है, तो उनके सभा छोड़ने से पहले हो। एक बार वे रथ पर चढ़ गए, तो इस नगर का कोई आदमी उन्हें नहीं रोक पाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.5",
+            "en": "Then it is done before he leaves the hall. Stand at my side, friend.",
+            "hi": "तो सभा छोड़ने से पहले ही होगा। मेरे साथ खड़े रहो, मित्र।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_plot.6",
+            "en": "(behind the screen) At the inner gate. At the turn of the drums.",
+            "hi": "(जाली के पीछे) भीतरी द्वार पर। ढोल के मुड़ने पर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_satyaki",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_satyaki",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_satyaki.1",
+            "en": "A palace servant, out of breath. Speak quickly.",
+            "hi": "महल की एक सेविका, हाँफती हुई। जल्दी बोलो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_satyaki.choice.all",
+            "en": "Duhshasana's men, at the inner gate, at the turn of the drums. They mean to bind Keshava.",
+            "hi": "दुःशासन के आदमी, भीतरी द्वार पर, ढोल के मुड़ने पर। वे केशव को बाँधना चाहते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.ph_told",
+              "value": "all"
+            }
+          ],
+          "then": "c_satyaki_answer"
+        },
+        {
+          "id": "names",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_satyaki.choice.names",
+            "en": "(Name them all: the prince, Shakuni, Duhshasana and Karna.)",
+            "hi": "(सबके नाम लो: राजकुमार, शकुनि, दुःशासन और कर्ण।)"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.ph_told",
+              "value": "names"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.karna.named_by_vasanti",
+              "value": true
+            }
+          ],
+          "then": "c_satyaki_answer"
+        }
+      ]
+    },
+    {
+      "id": "c_satyaki_answer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_satyaki",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_satyaki_answer.1",
+            "en": "I read it in their faces when they walked out. Now I know the gate and the hour. Kritavarma, the troops to the gate. I go to Keshava and the king.",
+            "hi": "जब वे बाहर गए, मैंने उनके चेहरों पर पढ़ लिया था। अब मुझे द्वार और समय पता है। कृतवर्मा, सैनिकों को द्वार पर लगाओ। मैं केशव और राजा के पास जाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_satyaki_answer.2",
+            "en": "(to you) Go back up, woman. Nobody saw you here.",
+            "hi": "(तुमसे) ऊपर लौट जाओ, स्त्री। तुम्हें यहाँ किसी ने नहीं देखा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vision",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.1",
+            "en": "Duryodhana, you think I am alone. Look again.",
+            "hi": "दुर्योधन, तुम सोचते हो मैं अकेला हूँ। फिर से देखो।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.2",
+            "en": "(in the hall, his voice shaking) A light... a light brighter than the sun, and in it, all of them, gods and heroes and the worlds... I cannot look, and I cannot look away.",
+            "hi": "(सभा में, काँपती आवाज़ में) एक प्रकाश... सूर्य से भी उज्ज्वल प्रकाश, और उसमें वे सब, देवता और वीर और लोक... न मैं देख पाता हूँ, न आँखें हटा पाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.3",
+            "en": "Lord, give me eyes for this one moment, only to see you. Then take them back.",
+            "hi": "प्रभु, बस इस एक क्षण के लिए मुझे आँखें दे दीजिए, केवल आपको देखने के लिए। फिर वापस ले लीजिए।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.4",
+            "en": "(beside you, very quietly) Tell me what you see, child.",
+            "hi": "(तुम्हारे पास, बहुत धीमे से) मुझे बताओ तुम क्या देखती हो, बेटी।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.5",
+            "en": "(crying, without knowing it) Light, my queen. Only light. And everyone kneeling but your son.",
+            "hi": "(बिना जाने रोते हुए) प्रकाश, महारानी। केवल प्रकाश। और आपके पुत्र के सिवा सब घुटनों पर।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_vision.6",
+            "en": "(as the light fades) He walks out of our hall as he walked in. Unbound.",
+            "hi": "(जैसे प्रकाश मिटता है) वे हमारी सभा से वैसे ही निकलते हैं जैसे आए थे। मुक्त।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_search",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kanaka_search.1",
+            "en": "Someone was behind the screen of the side chamber. A woman, with a tray. Which of you carried a tray?",
+            "hi": "बगल के कक्ष की जाली के पीछे कोई था। एक स्त्री, थाली के साथ। तुममें से किसने थाली उठाई थी?"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_kanaka_search.2",
+            "en": "Whoever you are, you are standing in the queen's way.",
+            "hi": "तुम जो भी हो, रानी के रास्ते में खड़े हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_question",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_question.1",
+            "en": "You were gone from my side while my son walked out, Vasanti. A long time for a tray.",
+            "hi": "जब मेरा पुत्र बाहर गया, तुम मेरे पास से चली गई थीं, वसंती। एक थाली के लिए बहुत देर।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_question.choice.truth",
+            "en": "I heard them plan to bind the envoy, my queen. I told the Vrishni at the gate.",
+            "hi": "मैंने उन्हें दूत को बाँधने की योजना बनाते सुना, महारानी। मैंने द्वार पर वृष्णि को बताया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.ph_gandhari",
+              "value": "truth"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.gandhari.knows_vasanti",
+              "value": true
+            }
+          ],
+          "then": "c_gandhari_answer"
+        },
+        {
+          "id": "half",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_question.choice.half",
+            "en": "I was sick on the stairs, my queen. The crowd, the heat.",
+            "hi": "मुझे सीढ़ियों पर चक्कर आ गया, महारानी। भीड़, गर्मी।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.ph_gandhari",
+              "value": "lie"
+            }
+          ],
+          "then": "c_gandhari_answer"
+        }
+      ]
+    },
+    {
+      "id": "c_gandhari_answer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_plot_in_the_hall.c_gandhari_answer.1",
+            "en": "My son stood in a hall of kings and would not give five villages, and a servant ran to save his guest. Braid my hair, child. My hands are not steady today.",
+            "hi": "मेरा पुत्र राजाओं की सभा में खड़ा रहा और पाँच गाँव नहीं दिए, और एक सेविका उसके अतिथि को बचाने दौड़ी। मेरे बाल गूँथ दो, बेटी। आज मेरे हाथ स्थिर नहीं हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "invisible",
+      "text": {
+        "key": "m.ch13_the_plot_in_the_hall.medal.invisible",
+        "en": "Listen at the side chamber without being half seen.",
+        "hi": "आधे दिखे बिना बगल के कक्ष पर सुनो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.ph_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "whole_truth",
+      "text": {
+        "key": "m.ch13_the_plot_in_the_hall.medal.whole_truth",
+        "en": "Tell Vidura everything you heard.",
+        "hi": "विदुर को जो कुछ सुना वह सब बताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch13.ph_told",
+        "equals": "all"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 8,
+    "xp": 420,
+    "dharma": 4,
+    "skill_xp": {
+      "gudha": 50,
+      "vak": 20
+    },
+    "standing": {
+      "kuru": 1,
+      "vrishni": 1
+    },
+    "unlocks": [
+      "mission:ch13_the_mother_at_the_river"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "told_gandhari",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.ph_gandhari",
+        "equals": "truth"
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_plot_in_the_hall.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_plot_in_the_hall.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Krishna stays in Vidura's house and visits Kunti, who sends her sons a stern message (the tale of Vidula). In the hall Krishna, Bhishma and others urge peace; Gandhari is called and counsels her son; Duryodhana refuses even land the size of a needle's point and walks out; with Karna, Shakuni and Duhshasana he plans to seize Krishna; Satyaki reads the plot, sets Kritavarma's troops at the gate and tells Krishna and the elders; Krishna shows his universal form; Dhritarashtra asks for sight to see it; Krishna leaves the hall. Udyoga Parva 90, 124-131 (Ganguli, from memory, [CHECK] sections and order).",
+      "url": "https://sacred-texts.com/hin/m05/m05131.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti at Vidura's house, leading Gandhari, the tray, the screen, carrying the plot to Satyaki, Kanaka's search and the queen's question are our invention. In the epic Satyaki finds out by himself; Vasanti only confirms the place and the hour. The vision is shown only as light and as Sanjaya's words (doc 03 Part 8 rule 3)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_vidura_house, loc_gandhari_quarters, loc_sabha_hall, loc_sabha_women_gallery, loc_sabha_hall_door (Hastinapura, existing). loc_sabha_side_chamber = a small council room off the servants' passage on the west side of poi sabha_hall."
+    }
+  ]
+}

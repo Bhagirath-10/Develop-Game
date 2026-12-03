@@ -1,0 +1,1769 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_deed_herds_of_matsya",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch12_deed_herds_of_matsya.title",
+    "en": "The Herds of Matsya",
+    "hi": "मत्स्य के झुंड"
+  },
+  "summary": {
+    "key": "m.ch12_deed_herds_of_matsya.summary",
+    "en": "The Trigartas have come for the south herds of Matsya, and King Virata rides out with every chariot he has, and four strange servants beside him. Turn the raid, hold the ford when the king is taken, and bring the cattle home by moonlight.",
+    "hi": "त्रिगर्त मत्स्य के दक्षिणी झुंडों के लिए आ गए हैं, और राजा विराट अपने सारे रथ लेकर निकलते हैं, साथ में चार अनोखे सेवक। छापे को मोड़ो, राजा के पकड़े जाने पर घाट थामो, और चाँदनी में पशुओं को घर लाओ।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "deed",
+    "finale",
+    "battle",
+    "chariot",
+    "cattle",
+    "matsya",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_sahadeva",
+    "location": "loc_matsya_ghosha_1",
+    "blip": {
+      "icon": "deed",
+      "letter": "T",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_deed_herds_scout.done",
+        "equals": true
+      },
+      {
+        "type": "mission_passed",
+        "mission": "ch12_prep_the_stable_gate"
+      },
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "mission_passed",
+            "mission": "ch12_prep_chariot_wheels"
+          },
+          {
+            "type": "mission_passed",
+            "mission": "ch12_prep_drums_and_torches"
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 2,
+      "to": 5
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_virata_palace",
+    "radius_m": 10,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [
+      "npc_o_nila"
+    ],
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_light",
+      "item_arrow_reed"
+    ],
+    "keep_loadout_after": true
+  },
+  "approaches": [
+    {
+      "id": "pursuit",
+      "title": {
+        "key": "m.ch12_deed_herds_of_matsya.a.pursuit",
+        "en": "The open plain",
+        "hi": "खुला मैदान"
+      },
+      "description": {
+        "key": "m.ch12_deed_herds_of_matsya.a.pursuit.d",
+        "en": "Let the Trigartas drive the herds out onto the plain, where the cattle slow them down, and meet them with the mended chariots.",
+        "hi": "त्रिगर्तों को झुंड खुले मैदान में हाँकने दो, जहाँ पशु उन्हें धीमा करें, और मरम्मत किए रथों से उनसे मिलो।"
+      },
+      "prep_missions": [
+        "ch12_prep_chariot_wheels",
+        "ch12_prep_the_stable_gate"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch12.herds_plan",
+          "equals": "pursuit"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch12_prep_chariot_wheels"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch12_prep_the_stable_gate"
+        }
+      ]
+    },
+    {
+      "id": "stampede",
+      "title": {
+        "key": "m.ch12_deed_herds_of_matsya.a.stampede",
+        "en": "The pass at first light",
+        "hi": "भोर में दर्रा"
+      },
+      "description": {
+        "key": "m.ch12_deed_herds_of_matsya.a.stampede.d",
+        "en": "Wait with the cowherds at the three bends. When the Trigartas drive the stolen herd into the pass, drums and torches turn it back on them.",
+        "hi": "तीन मोड़ों पर ग्वालों के साथ प्रतीक्षा करो। जब त्रिगर्त चुराया झुंड दर्रे में हाँकें, ढोल और मशालें उसे उन्हीं पर लौटा दें।"
+      },
+      "prep_missions": [
+        "ch12_prep_drums_and_torches",
+        "ch12_prep_the_stable_gate"
+      ],
+      "requires": [
+        {
+          "type": "flag",
+          "flag": "ch12.herds_plan",
+          "equals": "stampede"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch12_prep_drums_and_torches"
+        },
+        {
+          "type": "mission_passed",
+          "mission": "ch12_prep_the_stable_gate"
+        }
+      ]
+    }
+  ],
+  "crew": [
+    {
+      "role": "suta_driver",
+      "candidates": [
+        {
+          "npc": "npc_s_sarathi",
+          "skill": 60,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_cart_driver",
+          "skill": 35,
+          "cut_percent": 5
+        }
+      ]
+    },
+    {
+      "role": "scout",
+      "candidates": [
+        {
+          "npc": "npc_o_nila",
+          "skill": 80,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_s_gopa",
+          "skill": 45,
+          "cut_percent": 5
+        }
+      ]
+    },
+    {
+      "role": "archer",
+      "candidates": [
+        {
+          "npc": "npc_s_archer",
+          "skill": 55,
+          "cut_percent": 15
+        },
+        {
+          "npc": "npc_s_hunter",
+          "skill": 50,
+          "cut_percent": 10
+        }
+      ]
+    },
+    {
+      "role": "spearman",
+      "candidates": [
+        {
+          "npc": "npc_s_padati",
+          "skill": 50,
+          "cut_percent": 10
+        },
+        {
+          "npc": "npc_x_gopala_wrestler",
+          "skill": 40,
+          "cut_percent": 5
+        }
+      ]
+    }
+  ],
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "muster",
+  "stages": [
+    {
+      "id": "muster",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king_armoured",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shatanika",
+          "npc": "npc_shatanika",
+          "model": "warrior_chariot",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanka",
+          "npc": "npc_yudhishthira",
+          "model": "kanka_armoured",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ballava",
+          "npc": "npc_bhima",
+          "model": "ballava_armoured",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tantipala",
+          "npc": "npc_sahadeva",
+          "model": "tantipala_armoured",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "granthika",
+          "npc": "npc_nakula",
+          "model": "granthika_armoured",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "army",
+          "npc": "npc_s_padati",
+          "model": "matsya_host_x40",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_tracker",
+          "location": "loc_virata_palace"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "parade",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.parade",
+            "en": "The conch has sounded. Go to the parade ground where the king is arming.",
+            "hi": "शंख बज चुका है। परेड-मैदान जाओ जहाँ राजा कवच पहन रहे हैं।"
+          },
+          "location": "loc_virata_palace",
+          "radius_m": 40
+        },
+        {
+          "id": "arming",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.arming",
+            "en": "Virata's whole household is arming in the torchlight.",
+            "hi": "मशालों की रोशनी में विराट का पूरा घराना कवच पहन रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_muster"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_whisper"
+        },
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "stampede"
+          },
+          "goto": "to_the_pass"
+        },
+        {
+          "goto": "ride_out"
+        }
+      ]
+    },
+    {
+      "id": "k_whisper",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_whisper"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_word",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.k_word",
+            "en": "Bahu's runner is in the crowd at the gate.",
+            "hi": "बाहु का हरकारा द्वार की भीड़ में है।"
+          },
+          "params": {
+            "conversation": "c_k_whisper"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "stampede"
+          },
+          "goto": "to_the_pass"
+        },
+        {
+          "goto": "ride_out"
+        }
+      ]
+    },
+    {
+      "id": "ride_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_npc_task",
+          "id": "army",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ride"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_south",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.drive_south",
+            "en": "Drive south with the king's column to the south herd station. Keep your place in the line.",
+            "hi": "राजा की टुकड़ी के साथ दक्षिणी गोशाला तक रथ चलाओ। पंक्ति में अपनी जगह रखो।"
+          },
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 30,
+          "params": {
+            "formation": "column",
+            "keep_within_m": 40,
+            "crew_role": "suta_driver"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch12.k_warned",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_chariots",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_drums",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_whisper",
+                "equals": "sent"
+              }
+            ]
+          },
+          "goto": "they_knew"
+        },
+        {
+          "goto": "plain_battle"
+        }
+      ]
+    },
+    {
+      "id": "plain_battle",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "spawn_npc",
+          "id": "trigartas",
+          "npc": "npc_s_samshaptaka",
+          "model": "trigarta_riders_x30",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herd",
+          "npc": "npc_cow",
+          "model": "herd_x80",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_plain"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.riders",
+            "en": "The Trigarta riders are driving the herds onto the plain. Break their line (12).",
+            "hi": "त्रिगर्त सवार झुंडों को मैदान में हाँक रहे हैं। उनकी पंक्ति तोड़ो (12)।"
+          },
+          "target": "npc_s_samshaptaka",
+          "count": 12,
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 300,
+          "params": {
+            "from_chariot": true,
+            "spare_fleeing": true,
+            "struck_fleeing_flag": "ch12.struck_fleeing",
+            "avoid_herd": true
+          }
+        },
+        {
+          "id": "herd_safe",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.herd_safe",
+            "en": "Do not drive your chariot through the herd.",
+            "hi": "अपना रथ झुंड के बीच से मत चलाओ।"
+          },
+          "target": "npc_cow",
+          "params": {
+            "max_lost": 10,
+            "lost_counter": "cows_lost"
+          }
+        }
+      ],
+      "next": "king_taken"
+    },
+    {
+      "id": "to_the_pass",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "give_item",
+          "item": "item_conch"
+        },
+        {
+          "do": "start_timer",
+          "timer": "first_light",
+          "seconds": 300
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gopas",
+          "npc": "npc_s_gopa",
+          "model": "cowherds_drums_x10",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhenuka",
+          "npc": "npc_x_gopa_dhenuka",
+          "model": "cowherd_elder",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pass"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bends",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.bends",
+            "en": "Ride ahead with Nila to the bends below the pass. The cowherds are waiting there with the drums.",
+            "hi": "नीला के साथ आगे दर्रे के नीचे के मोड़ों तक जाओ। ग्वाले वहाँ ढोल लिए प्रतीक्षा कर रहे हैं।"
+          },
+          "location": "loc_raiders_pass",
+          "radius_m": 60,
+          "time_limit_s": 300
+        },
+        {
+          "id": "signal_still",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.signal_still",
+            "en": "One long note: everyone still. Wait for the herd to come down.",
+            "hi": "एक लंबा स्वर: सब शांत। झुंड के नीचे आने की प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 30,
+            "conch": "long"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "first_light"
+          },
+          "reason": {
+            "key": "m.ch12_deed_herds_of_matsya.f.late",
+            "en": "The sun is up before you reach the bends. The herd is already through.",
+            "hi": "मोड़ों तक पहुँचने से पहले सूरज निकल आया। झुंड पहले ही निकल चुका है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "first_light"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch12.k_warned",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_chariots",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_drums",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_whisper",
+                "equals": "sent"
+              }
+            ]
+          },
+          "goto": "they_knew"
+        },
+        {
+          "goto": "stampede"
+        }
+      ]
+    },
+    {
+      "id": "stampede",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_beacon",
+          "model": "beacon_pile_x3",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "trigartas",
+          "npc": "npc_s_samshaptaka",
+          "model": "trigarta_drovers_x20",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herd",
+          "npc": "npc_cow",
+          "model": "herd_stolen_x60",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_stampede"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "torches_up",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.torches_up",
+            "en": "Two short notes: torches. Light the three beacons on the rocks (3).",
+            "hi": "दो छोटे स्वर: मशालें। चट्टानों पर तीन मशाल-ढेर जलाओ (3)।"
+          },
+          "target": "obj_beacon",
+          "count": 3,
+          "time_limit_s": 40,
+          "params": {
+            "conch": "short_short"
+          }
+        },
+        {
+          "id": "drums_now",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.drums_now",
+            "en": "Three short notes: drums. Stay up on the rocks while the herd turns and runs back through the riders.",
+            "hi": "तीन छोटे स्वर: ढोल। चट्टानों पर टिके रहो जबकि झुंड मुड़कर सवारों के बीच से वापस भागता है।"
+          },
+          "location": "loc_raiders_pass",
+          "radius_m": 60,
+          "time_limit_s": 90,
+          "params": {
+            "conch": "short_short_short",
+            "stay_off_path": true,
+            "trampled_flag": "ch12.trampled"
+          }
+        },
+        {
+          "id": "stragglers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.stragglers",
+            "en": "Unhorse the riders who come up the rocks after the drummers (6).",
+            "hi": "जो सवार ढोल वालों के पीछे चट्टानों पर चढ़ते हैं उन्हें घोड़ों से गिराओ (6)।"
+          },
+          "target": "npc_s_samshaptaka",
+          "count": 6,
+          "params": {
+            "spare_fleeing": true,
+            "struck_fleeing_flag": "ch12.struck_fleeing"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "trampled",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.trampled",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_deed_herds_of_matsya.f.trampled",
+            "en": "You went down onto the path. The herd does not stop for anyone.",
+            "hi": "तुम रास्ते पर उतर गए। झुंड किसी के लिए नहीं रुकता।"
+          }
+        }
+      ],
+      "next": "king_taken"
+    },
+    {
+      "id": "they_knew",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "flankers",
+          "npc": "npc_s_samshaptaka",
+          "model": "trigarta_riders_x10",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_they_knew"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "expected",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.expected",
+            "en": "The Trigartas are not where they should be.",
+            "hi": "त्रिगर्त वहाँ नहीं हैं जहाँ होने चाहिए।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_they_knew"
+          }
+        },
+        {
+          "id": "flank",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.flank",
+            "en": "They were warned and came round the side. Fight off the flanking riders (8).",
+            "hi": "उन्हें चेतावनी मिल चुकी थी और वे बगल से आए। बगल से आते सवारों को खदेड़ो (8)।"
+          },
+          "target": "npc_s_samshaptaka",
+          "count": 8,
+          "params": {
+            "spare_fleeing": true,
+            "struck_fleeing_flag": "ch12.struck_fleeing"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "approach_is",
+            "approach": "stampede"
+          },
+          "goto": "stampede"
+        },
+        {
+          "goto": "plain_battle"
+        }
+      ]
+    },
+    {
+      "id": "king_taken",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "susharma",
+          "npc": "npc_susharma",
+          "model": "king_trigarta_chariot",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king_armoured",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanka",
+          "npc": "npc_yudhishthira",
+          "model": "kanka_armoured",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ballava",
+          "npc": "npc_bhima",
+          "model": "ballava_armoured",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_captured"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "captured",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.captured",
+            "en": "At dusk, Susharma's own chariot breaks through to the king.",
+            "hi": "संध्या को, सुशर्मा का अपना रथ राजा तक टूट पड़ता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_captured"
+          }
+        }
+      ],
+      "next": "hold_ford"
+    },
+    {
+      "id": "hold_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "dusk_dust"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "raiders_ford",
+          "npc": "npc_s_samshaptaka",
+          "model": "trigarta_riders_x16",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ford"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ford",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.ford",
+            "en": "The Matsya line is breaking. Get the herd to the Banganga ford before the riders cut it off.",
+            "hi": "मत्स्य की पंक्ति टूट रही है। सवारों के रास्ता काटने से पहले झुंड को बाणगंगा घाट तक ले चलो।"
+          },
+          "location": "loc_banganga_ford",
+          "radius_m": 30,
+          "params": {
+            "herding": true,
+            "with": "herd"
+          }
+        },
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.hold",
+            "en": "Hold the ford until the moon rises (count 120).",
+            "hi": "चाँद निकलने तक घाट थामे रखो (120 तक गिनो)।"
+          },
+          "target": "npc_cow",
+          "location": "loc_banganga_ford",
+          "radius_m": 40,
+          "time_limit_s": 120,
+          "params": {
+            "max_lost": 15,
+            "lost_counter": "cows_lost",
+            "waves": 3
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "herd_lost",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "cows_lost",
+            "value": 25
+          },
+          "reason": {
+            "key": "m.ch12_deed_herds_of_matsya.f.herd_lost",
+            "en": "Too many cattle are gone into the dark with the raiders.",
+            "hi": "बहुत से पशु सवारों के साथ अँधेरे में चले गए।"
+          }
+        }
+      ],
+      "next": "susharma"
+    },
+    {
+      "id": "susharma",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "despawn",
+          "id": "raiders_ford"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_susharma"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "moonrise",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.moonrise",
+            "en": "The moon comes up over the field.",
+            "hi": "मैदान पर चाँद निकलता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_susharma"
+          }
+        }
+      ],
+      "next": "drive_home"
+    },
+    {
+      "id": "drive_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "tantipala",
+          "npc": "npc_sahadeva",
+          "model": "tantipala_armoured",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhenuka",
+          "npc": "npc_x_gopa_dhenuka",
+          "model": "cowherd_elder",
+          "location": "loc_matsya_ghosha_1"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "home",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.home",
+            "en": "Drive the herd home to the south herd station in the moonlight.",
+            "hi": "चाँदनी में झुंड को दक्षिणी गोशाला तक घर ले चलो।"
+          },
+          "target": "npc_cow",
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 30,
+          "params": {
+            "herding": true,
+            "count_in_counter": "cows_home"
+          }
+        },
+        {
+          "id": "counted",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.counted",
+            "en": "Tantipala counts them in at the gate.",
+            "hi": "तंतिपाल द्वार पर उन्हें गिनते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_home"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_home"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_allies",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_virata"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gopa_dhenuka"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_of_matsya.f.hurt_allies",
+        "en": "You struck one of your own in the dust of the battle.",
+        "hi": "युद्ध की धूल में तुमने अपने ही किसी पर वार किया।"
+      }
+    },
+    {
+      "id": "nila_dead",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_o_nila"
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_of_matsya.f.nila_dead",
+        "en": "Nila is dead.",
+        "hi": "नीला मर गया।"
+      }
+    },
+    {
+      "id": "cowherds",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_s_gopa"
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_of_matsya.f.cowherds",
+        "en": "A cowherd died because you put him where the riders could reach him.",
+        "hi": "एक ग्वाला मर गया क्योंकि तुमने उसे वहाँ रखा जहाँ सवार पहुँच सकते थे।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_of_matsya.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_muster",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_virata",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.1",
+            "en": "Every chariot! Shatanika, Madiraksha, Suryadatta, to me! The Trigartas are on the south herds, all of them!",
+            "hi": "हर रथ! शतानीक, मदिराक्ष, सूर्यदत्त, मेरे पास! त्रिगर्त दक्षिण के सारे झुंडों पर हैं!"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.2",
+            "en": "King. I was taught arms once, by a sage. So were Ballava, Tantipala and Granthika. Give us chariots, and we will ride with you.",
+            "hi": "राजन। मुझे एक बार एक ऋषि ने शस्त्र सिखाए थे। बल्लव, तंतिपाल और ग्रंथिक को भी। हमें रथ दीजिए, और हम आपके साथ चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.3",
+            "en": "The dice-man and the cook? (He looks at Ballava's shoulders and stops laughing.) Shatanika, give them armour. Good armour.",
+            "hi": "पासे वाला और रसोइया? (वे बल्लव के कंधे देखते हैं और हँसना बंद कर देते हैं।) शतानीक, इन्हें कवच दो। अच्छे कवच।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.4",
+            "en": "(To the Sainik, quietly:) The stable gate was open before the conch. Every pair is yoked. Somebody in the palace did good work last night.",
+            "hi": "(सैनिक से, धीरे से:) शंख से पहले अस्तबल का द्वार खुला था। हर जोड़ी जुती है। महल में किसी ने कल रात अच्छा काम किया।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.5",
+            "en": "(Ballava tests the axle of his chariot with one hand. It holds.) Somebody mended these, too.",
+            "hi": "(बल्लव एक हाथ से अपने रथ की धुरी परखते हैं। वह टिकी रहती है।) किसी ने इन्हें भी ठीक किया है।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.6",
+            "en": "So. Your king, four men who are not what they say, and a hill tribesman who should be selling honey. Let us go and get your cows.",
+            "hi": "तो। तुम्हारे राजा, चार आदमी जो वह नहीं जो कहते हैं, और एक पहाड़ी जिसे शहद बेचना चाहिए। चलो अपनी गायें लेने चलें।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_muster.7",
+            "en": "(Four men who are not what they say. Nila has eyes like a hawk. You say nothing.)",
+            "hi": "(चार आदमी जो वह नहीं जो कहते हैं। नीला की आँखें बाज़ जैसी हैं। तुम कुछ नहीं कहते।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_whisper",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_k_whisper.1",
+            "en": "The whole army is riding south. Bahu must know before the Kurus move on the north herds tomorrow. Who rides with the king?",
+            "hi": "पूरी सेना दक्षिण जा रही है। कल कुरुओं के उत्तर के झुंडों पर चढ़ने से पहले बाहु को पता होना चाहिए। राजा के साथ कौन जा रहा है?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_k_whisper.2",
+            "en": "(Kanka, Ballava, Tantipala, Granthika. Four names that are not their names. If you say them aloud, the thirteenth year ends here.)",
+            "hi": "(कंक, बल्लव, तंतिपाल, ग्रंथिक। चार नाम जो उनके नाम नहीं। अगर तुमने उन्हें ज़ोर से कहा, तो तेरहवाँ वर्ष यहीं समाप्त।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "sent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_k_whisper.choice.sent",
+            "en": "Tell him the army is gone and the city is empty. Nothing more.",
+            "hi": "उससे कहो सेना चली गई और नगर ख़ाली है। इससे अधिक कुछ नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_whisper",
+              "value": "sent"
+            }
+          ]
+        },
+        {
+          "id": "ranks",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_k_whisper.choice.ranks",
+            "en": "Tell him nothing. Take your place in the ranks.",
+            "hi": "उससे कुछ मत कहो। पंक्ति में अपनी जगह लो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_whisper",
+              "value": "ranks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_virata",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_ride.1",
+            "en": "Matsya! Ride!",
+            "hi": "मत्स्य! चलो!"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_ride.2",
+            "en": "Dust ahead. A lot of dust.",
+            "hi": "आगे धूल। बहुत धूल।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_plain",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_plain.1",
+            "en": "They are slow with the herd! Now, while the cows are between them!",
+            "hi": "झुंड के साथ वे धीमे हैं! अभी, जब गायें उनके बीच हैं!"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_plain.2",
+            "en": "Hold on, I am taking us round the herd!",
+            "hi": "पकड़े रहो, मैं झुंड के चारों ओर ले जा रहा हूँ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pass",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_pass.1",
+            "en": "They are coming. I can hear our cows, and I can hear their whips.",
+            "hi": "वे आ रहे हैं। मैं अपनी गायें सुन सकता हूँ, और उनके कोड़े भी।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_pass.2",
+            "en": "Still. Wait for the middle of the column. Then the conch.",
+            "hi": "शांत। टुकड़ी के बीच की प्रतीक्षा करो। फिर शंख।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stampede",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_stampede.1",
+            "en": "(The stolen herd comes down the pass in the grey light, sixty head, with riders before and behind.)",
+            "hi": "(भूरी रोशनी में चुराया झुंड दर्रे से नीचे आता है, साठ पशु, आगे-पीछे सवार।)"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_stampede.2",
+            "en": "(Under his breath, naming them as they pass:) Kapila. Shyama. Old Gauri with the broken horn...",
+            "hi": "(धीरे से, गुज़रते हुए उन्हें नाम से पुकारते:) कपिला। श्यामा। टूटे सींग वाली बूढ़ी गौरी..."
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_stampede.3",
+            "en": "Now.",
+            "hi": "अभी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_they_knew",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_they_knew.1",
+            "en": "They are not where they should be. They came round the side, as if someone told them we would be waiting.",
+            "hi": "वे वहाँ नहीं हैं जहाँ होने चाहिए। वे बगल से आए, जैसे किसी ने उन्हें बताया हो कि हम प्रतीक्षा करेंगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_they_knew.2",
+            "en": "(Someone did.)",
+            "hi": "(किसी ने बताया था।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_captured",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_susharma",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.1",
+            "en": "Virata! Twenty years your brother-in-law kept me out of my own grazing. Now he is ash, and you are mine!",
+            "hi": "विराट! बीस वर्ष तुम्हारे साले ने मुझे मेरी ही चराई से बाहर रखा। अब वह राख है, और तुम मेरे हो!"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.2",
+            "en": "(Susharma leaps from his chariot to Virata's, kills the horses, and drags the king of Matsya into his own chariot. The Matsya line breaks and runs.)",
+            "hi": "(सुशर्मा अपने रथ से विराट के रथ पर कूदता है, घोड़ों को मारता है, और मत्स्य के राजा को अपने रथ में खींच लेता है। मत्स्य की पंक्ति टूटकर भागती है।)"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.3",
+            "en": "Ballava. The king who sheltered us is taken. Bring him back.",
+            "hi": "बल्लव। जिस राजा ने हमें शरण दी वह पकड़ लिए गए। उन्हें वापस लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.4",
+            "en": "(He has his hands on a tree by the road.) This one will do.",
+            "hi": "(उनके हाथ सड़क के किनारे एक पेड़ पर हैं।) यह चल जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.5",
+            "en": "No. Not the tree. If you fight with a tree, every man on this field will know who you are. Take a bow and a chariot, like any other warrior.",
+            "hi": "नहीं। पेड़ नहीं। अगर तुम पेड़ से लड़े, तो इस मैदान का हर आदमी जान जाएगा तुम कौन हो। धनुष और रथ लो, किसी और योद्धा की तरह।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.6",
+            "en": "(He lets go of the tree, very slowly.) Like any other warrior.",
+            "hi": "(वह बहुत धीरे से पेड़ छोड़ते हैं।) किसी और योद्धा की तरह।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_captured.7",
+            "en": "The herd! They are cutting off the herd while everyone looks at the king! The ford, now!",
+            "hi": "झुंड! जब सब राजा को देख रहे हैं वे झुंड को काट रहे हैं! घाट, अभी!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ford",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_ford.1",
+            "en": "Keep them in the water! A cow in the river will not turn for a rider!",
+            "hi": "उन्हें पानी में रखो! नदी में गाय सवार के लिए नहीं मुड़ती!"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_ford.2",
+            "en": "More of them, coming along the bank!",
+            "hi": "और आ रहे हैं, किनारे-किनारे!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_susharma",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.1",
+            "en": "(Across the field, in the moonlight, a chariot comes back. Ballava is driving it with one hand. In the other he holds Susharma by the hair.)",
+            "hi": "(मैदान के पार, चाँदनी में, एक रथ लौटता है। बल्लव उसे एक हाथ से चला रहे हैं। दूसरे में उन्होंने सुशर्मा को बालों से पकड़ा है।)"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.2",
+            "en": "Free! Ballava, I owe you my life!",
+            "hi": "मुक्त! बल्लव, मैं तुम्हारा प्राण-ऋणी हूँ!"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.3",
+            "en": "(To Susharma:) If you want to live, say it so the field can hear: I am the slave of the king of Matsya.",
+            "hi": "(सुशर्मा से:) अगर जीना चाहते हो, तो ऐसे कहो कि मैदान सुन ले: मैं मत्स्य के राजा का दास हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_susharma",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.4",
+            "en": "(He says it.)",
+            "hi": "(वह कह देता है।)"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.5",
+            "en": "Let him go, Ballava. He has said it, and that is enough. (To Susharma:) Go, you are free. Do not do this again.",
+            "hi": "उसे छोड़ दो, बल्लव। उसने कह दिया, और इतना काफ़ी है। (सुशर्मा से:) जाओ, तुम मुक्त हो। फिर ऐसा मत करना।"
+          }
+        },
+        {
+          "speaker": "npc_susharma",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_susharma.6",
+            "en": "(He bows to Virata, shamed, and walks away into the dark toward the hills.)",
+            "hi": "(वह लज्जित होकर विराट को प्रणाम करता है, और अँधेरे में पहाड़ियों की ओर चला जाता है।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_home.1",
+            "en": "(He touches each cow on the forehead as she passes the gate, counting under his breath.)",
+            "hi": "(हर गाय के द्वार से गुज़रते समय वह उसके माथे को छूते हैं, धीरे से गिनते हुए।)"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_home.2",
+            "en": "Old Gauri with the broken horn. She is home.",
+            "hi": "टूटे सींग वाली बूढ़ी गौरी। वह घर है।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_home.3",
+            "en": "Nearly all of them. The king will give gold tomorrow. Take it. You earned it.",
+            "hi": "लगभग सब। राजा कल सोना देंगे। ले लेना। तुमने कमाया है।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_home.4",
+            "en": "And now I go and sell my honey.",
+            "hi": "और अब मैं जाकर अपना शहद बेचूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_of_matsya.c_home.5",
+            "en": "(He looks north, toward the city.) Do not go far, either of you. The cowherds of the north herds have not sent their evening word.",
+            "hi": "(वह उत्तर की ओर, नगर की ओर देखते हैं।) तुम दोनों दूर मत जाना। उत्तरी झुंडों के ग्वालों ने अपना शाम का संदेश नहीं भेजा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "whole_herd",
+      "text": {
+        "key": "m.ch12_deed_herds_of_matsya.medal.whole_herd",
+        "en": "Bring home the herd losing fewer than 5 cattle.",
+        "hi": "5 से कम पशु खोकर झुंड घर लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "cows_lost",
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "mercy",
+      "text": {
+        "key": "m.ch12_deed_herds_of_matsya.medal.mercy",
+        "en": "Let every fleeing rider go.",
+        "hi": "हर भागते सवार को जाने दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.struck_fleeing",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "unwarned",
+      "text": {
+        "key": "m.ch12_deed_herds_of_matsya.medal.unwarned",
+        "en": "The Trigartas never knew you were coming.",
+        "hi": "त्रिगर्तों को कभी पता नहीं चला कि तुम आ रहे हो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch12.k_warned",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_chariots",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_told_drums",
+                "equals": true
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.k_whisper",
+                "equals": "sent"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 150,
+    "cattle": 10,
+    "xp": 600,
+    "skill_xp": {
+      "ratha": 30,
+      "dhanus": 25,
+      "shakti": 25,
+      "mriga": 20
+    },
+    "standing": {
+      "matsya": 2,
+      "trigarta": -2
+    },
+    "unlocks": [
+      "mission:ch12_the_northern_raid"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "herd_whole",
+      "when": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "cows_lost",
+            "value": 10
+          }
+        ]
+      },
+      "rewards": {
+        "cattle": 5,
+        "standing": {
+          "matsya": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_deed_herds_of_matsya.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.herds_saved",
+          "value": "whole"
+        }
+      ]
+    },
+    {
+      "id": "herd_most",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "cows_lost",
+        "value": 10
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_deed_herds_of_matsya.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.herds_saved",
+          "value": "most"
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_deed_herds_of_matsya.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "item_conch"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Virata arms against the Trigartas with his brothers Shatanika and Madiraksha and his son Suryadatta (Shankha) among others; Yudhishthira (Kanka) asks for chariots for himself, Bhima, Nakula and Sahadeva, and Virata grants them. The battle runs into the night; Susharma seizes Virata and carries him off in his chariot; Yudhishthira tells Bhima not to uproot a tree, lest he be recognised, but to fight with ordinary weapons; Bhima frees Virata, captures Susharma, and makes him declare himself Virata's slave; Yudhishthira has him released. Virata Parva, Go-harana sub-parva, sections 31-33 (Ganguli; [CHECK] section numbers and the list of Virata's kin)."
+    },
+    {
+      "kind": "fact",
+      "note": "While Virata is away in the south, the Kurus fall on the northern herds (Virata Parva, section 35 onward; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The plain and pass approaches, the crew, the ford, the herd counting, Nila, Dhenuka and the runner are our invention. Violence: riders are unhorsed and driven off; fleeing men are spared; Susharma's humiliation is told in a few lines and he is freed."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_virata_palace = palace and parade ground of Viratanagara; loc_matsya_ghosha_1 = poi matsya_ghosha_1 (south herd station and the plain before it); loc_raiders_pass = poi raiders_pass; loc_banganga_ford = poi banganga_ford."
+    }
+  ]
+}

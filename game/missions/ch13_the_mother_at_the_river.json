@@ -1,0 +1,1181 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_the_mother_at_the_river",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_the_mother_at_the_river.title",
+    "en": "The Mother at the River",
+    "hi": "नदी पर माँ"
+  },
+  "summary": {
+    "key": "m.ch13_the_mother_at_the_river.summary",
+    "en": "Krishna leaves Hastinapura and takes Karna up into his own chariot. Follow at a distance you can see but not hear, drive your silent lord home, keep the bank quiet while he prays to the sun the next morning, and stand at the top of the steps when a veiled lady comes down to the water.",
+    "hi": "कृष्ण हस्तिनापुर छोड़ते हैं और कर्ण को अपने ही रथ में बिठा लेते हैं। इतनी दूरी पर पीछे चलो जहाँ से दिखे पर सुनाई न दे, अपने मौन स्वामी को घर ले चलो, अगली सुबह जब वे सूर्य की प्रार्थना करें तो किनारे को शांत रखो, और सीढ़ियों के ऊपर खड़े रहो जब एक घूँघट वाली स्त्री जल तक उतरती हैं।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "udyoga",
+    "karna",
+    "drama",
+    "chariot",
+    "bhanu",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_suta_quarter",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_plot_in_the_hall.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_suta_quarter",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_linchpin_kit"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "farewell",
+  "stages": [
+    {
+      "id": "farewell",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "adhiratha",
+          "npc": "npc_adhiratha",
+          "model": "suta_old",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_anga",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_krishna_chariot",
+          "model": "chariot_four_horse_royal",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_morning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ready",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.ready",
+            "en": "Harness Karna's chariot: the envoy is leaving the city and Karna rides out to see him off.",
+            "hi": "कर्ण का रथ जोतो: दूत नगर छोड़ रहे हैं और कर्ण उन्हें विदा करने जा रहे हैं।"
+          },
+          "target": "item_linchpin_kit",
+          "location": "loc_suta_quarter",
+          "radius_m": 6
+        },
+        {
+          "id": "follow_krishna",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.follow_krishna",
+            "en": "Krishna has taken Karna up into his own chariot. Follow with the empty chariot, at a respectful distance.",
+            "hi": "कृष्ण ने कर्ण को अपने ही रथ में बिठा लिया है। खाली रथ लेकर सम्मानजनक दूरी पर पीछे चलो।"
+          },
+          "target": "obj_krishna_chariot",
+          "params": {
+            "min_m": 60,
+            "max_m": 200,
+            "drive": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_close",
+          "when": {
+            "type": "distance_less",
+            "entity": "obj_krishna_chariot",
+            "meters": 30
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.too_close",
+            "en": "You drove up close enough to hear. A suta does not listen to what is not his.",
+            "hi": "तुम सुनने लायक पास तक चले गए। सूत वह नहीं सुनता जो उसका नहीं।"
+          },
+          "warn_first": {
+            "key": "m.ch13_the_mother_at_the_river.f.too_close.warn",
+            "en": "Fall back. This talk is not for you.",
+            "hi": "पीछे हटो। यह बात तुम्हारे लिए नहीं।"
+          },
+          "warn_seconds": 8
+        }
+      ],
+      "next": "the_wait"
+    },
+    {
+      "id": "the_wait",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_milestone",
+          "model": "sal_post_tall",
+          "location": "loc_karna_krishna_halt"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wait"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wait",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.wait",
+            "en": "Krishna's chariot has stopped by the road. Wait with the horses.",
+            "hi": "कृष्ण का रथ सड़क किनारे रुक गया है। घोड़ों के साथ प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 15
+          }
+        },
+        {
+          "id": "watch_chariot",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.watch_chariot",
+            "en": "From far away, two men talk in a chariot.",
+            "hi": "दूर से, एक रथ में दो लोग बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_chariot"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_chariot"
+        }
+      ],
+      "next": "drive_home"
+    },
+    {
+      "id": "drive_home",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.home",
+            "en": "Karna comes back on foot. Drive him home.",
+            "hi": "कर्ण पैदल लौटते हैं। उन्हें घर ले चलो।"
+          },
+          "target": "obj_bhanu_chariot",
+          "location": "loc_suta_quarter",
+          "radius_m": 10,
+          "params": {
+            "passenger": "karna",
+            "gentle": true
+          }
+        },
+        {
+          "id": "ask",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.ask",
+            "en": "Karna has not said a word.",
+            "hi": "कर्ण ने एक शब्द भी नहीं कहा।"
+          },
+          "params": {
+            "conversation": "c_drive"
+          }
+        }
+      ],
+      "next": "the_bank"
+    },
+    {
+      "id": "the_bank",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna2",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna2",
+          "task": "pray_at_fire"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "petitioners",
+          "npc": "npc_a_mendicant",
+          "model": "brahmin_poor",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "spy_merchant",
+          "location": "loc_karna_prayer_place"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_bank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_bank",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.to_bank",
+            "en": "Next dawn. Walk with Karna to his place of prayer on the Ganga.",
+            "hi": "अगली भोर। कर्ण के साथ गंगा पर उनके प्रार्थना-स्थल तक चलो।"
+          },
+          "location": "loc_karna_prayer_place",
+          "radius_m": 10
+        },
+        {
+          "id": "petitioners",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.petitioners",
+            "en": "While he prays facing the sun, keep the bank quiet. Karna never refuses a man who asks, so let them wait, but let them come.",
+            "hi": "जब वे सूर्य की ओर मुख करके प्रार्थना करें, किनारे को शांत रखो। कर्ण माँगने वाले को कभी मना नहीं करते, इसलिए उन्हें प्रतीक्षा कराओ, पर आने दो।"
+          },
+          "location": "loc_karna_prayer_place",
+          "radius_m": 30,
+          "params": {
+            "seconds": 90,
+            "calm_targets": "petitioners",
+            "noise_counter": "disturbances"
+          }
+        },
+        {
+          "id": "reeds",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.reeds",
+            "en": "Someone is watching from the reeds. Send him away without a fight.",
+            "hi": "सरकंडों से कोई देख रहा है। उसे बिना लड़ाई के भगाओ।"
+          },
+          "target": "npc_o_kanaka",
+          "count": 1,
+          "params": {
+            "use_calm": true,
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "noisy",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "disturbances",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.noisy",
+            "en": "The bank was loud with quarrels. Karna's prayer was broken.",
+            "hi": "किनारा झगड़ों से शोरगुल भरा रहा। कर्ण की प्रार्थना टूट गई।"
+          }
+        },
+        {
+          "id": "struck_petitioner",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_mendicant"
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.struck_petitioner",
+            "en": "You struck a man who came to ask Karna for a gift. Karna will not forgive that.",
+            "hi": "तुमने उस आदमी को मारा जो कर्ण से दान माँगने आया था। कर्ण यह क्षमा नहीं करेंगे।"
+          }
+        }
+      ],
+      "next": "the_lady"
+    },
+    {
+      "id": "the_lady",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "queen_mother",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasanti",
+          "npc": "npc_p_vasanti",
+          "model": "sairandhri",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "despawn",
+          "id": "petitioners"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lady",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.lady",
+            "en": "A veiled lady comes down the steps with one attendant. Her attendant is Vasanti.",
+            "hi": "एक घूँघट वाली स्त्री एक सेविका के साथ सीढ़ियाँ उतरती हैं। उनकी सेविका वसंती है।"
+          },
+          "params": {
+            "conversation": "c_lady"
+          }
+        },
+        {
+          "id": "keep_away",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.keep_away",
+            "en": "Stand at the top of the steps. Let no one go down.",
+            "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
+          },
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 8,
+            "turn_back_walkers": true
+          }
+        },
+        {
+          "id": "meeting",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.meeting",
+            "en": "Below, at the water, Karna turns from the sun.",
+            "hi": "नीचे, जल के पास, कर्ण सूर्य से मुड़ते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_meeting"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meeting"
+        }
+      ],
+      "next": "the_cart"
+    },
+    {
+      "id": "the_cart",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_covered_cart",
+          "model": "covered_cart_two_horse",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "street_watchers",
+          "npc": "npc_a_townsman",
+          "model": "gossip_group_market",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cart"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cart",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.cart",
+            "en": "Take the lady back to Vidura's house in the covered cart, by the back lanes.",
+            "hi": "स्त्री को ढकी गाड़ी में पिछली गलियों से विदुर के घर वापस ले चलो।"
+          },
+          "target": "obj_covered_cart",
+          "location": "loc_vidura_house",
+          "radius_m": 8,
+          "params": {
+            "passenger": "kunti",
+            "back_lanes": true
+          }
+        },
+        {
+          "id": "unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.unseen",
+            "en": "No one must see who rides in the cart.",
+            "hi": "किसी को नहीं दिखना चाहिए कि गाड़ी में कौन है।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "street_watchers"
+            ],
+            "fail_flag": "ch13.mr_cart_seen",
+            "half_flag": "ch13.mr_half_seen"
+          }
+        },
+        {
+          "id": "last",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.last",
+            "en": "Back at the bank, Karna is waiting.",
+            "hi": "वापस किनारे पर, कर्ण प्रतीक्षा कर रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_last"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.mr_cart_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_mother_at_the_river.f.cart_seen",
+            "en": "A gossip at the market saw the queen mother's face in your cart.",
+            "hi": "बाज़ार के एक गपोड़ी ने तुम्हारी गाड़ी में राजमाता का चेहरा देख लिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_last"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_adhiratha"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_vasanti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_daruka"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_the_mother_at_the_river.f.hurt_family",
+        "en": "You raised a hand where you should have bowed your head.",
+        "hi": "तुमने वहाँ हाथ उठाया जहाँ सिर झुकाना था।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_the_mother_at_the_river.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_morning",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_adhiratha",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_morning.1",
+            "en": "Krishna himself asked for my son to ride with him to the edge of the city. My son, the son of a suta!",
+            "hi": "स्वयं कृष्ण ने मेरे पुत्र को नगर की सीमा तक अपने साथ चलने को कहा। मेरा पुत्र, एक सूत का पुत्र!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_morning.2",
+            "en": "It is a courtesy, father. He was courteous to everyone.",
+            "hi": "यह शिष्टाचार है, पिताजी। वे सबके साथ शिष्ट थे।"
+          }
+        },
+        {
+          "speaker": "npc_adhiratha",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_morning.3",
+            "en": "Bhanu, check the left wheel. If my son rides beside Keshava, his own chariot will not squeak behind him.",
+            "hi": "भानु, बायाँ पहिया देखना। यदि मेरा पुत्र केशव के साथ चले, तो उसका अपना रथ पीछे चूँ-चूँ न करे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wait",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_daruka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_wait.1",
+            "en": "(walking over to you, leaving the two alone) They will be a while. Have you water? My master forgets that drivers drink.",
+            "hi": "(तुम्हारी ओर आते हुए, दोनों को अकेला छोड़कर) उन्हें समय लगेगा। तुम्हारे पास पानी है? मेरे स्वामी भूल जाते हैं कि सारथी भी पीते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_wait.2",
+            "en": "What do they talk about?",
+            "hi": "वे किस बारे में बात कर रहे हैं?"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_wait.3",
+            "en": "I did not ask. Neither will you.",
+            "hi": "मैंने नहीं पूछा। तुम भी नहीं पूछोगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_chariot",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.1",
+            "en": "You know the law, Karna. A son born to a maiden is counted the son of the man she marries. You are the first son of Kunti. You are the eldest of the sons of Pandu.",
+            "hi": "तुम धर्म जानते हो, कर्ण। कुमारी का पुत्र उस पुरुष का पुत्र गिना जाता है जिससे वह विवाह करे। तुम कुंती के पहले पुत्र हो। तुम पांडु-पुत्रों में सबसे बड़े हो।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.2",
+            "en": "Come with me. The five will touch your feet. Draupadi will honour you. You will be king, and Yudhishthira will hold the white umbrella over you.",
+            "hi": "मेरे साथ चलो। पाँचों तुम्हारे चरण छुएँगे। द्रौपदी तुम्हारा सम्मान करेगी। तुम राजा बनोगे, और युधिष्ठिर तुम पर श्वेत छत्र धारण करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.3",
+            "en": "I know it, Keshava. I have known it for a long time. She cast me away on the water. Adhiratha took me up, and Radha's breasts filled with milk for love of me.",
+            "hi": "मैं जानता हूँ, केशव। बहुत समय से जानता हूँ। उन्होंने मुझे जल में बहा दिया। अधिरथ ने मुझे उठाया, और राधा के स्तनों में मेरे प्रेम से दूध भर आया।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.4",
+            "en": "For thirteen years I have eaten Duryodhana's bread and lived by his friendship. I will not leave him now for a kingdom, or for fear.",
+            "hi": "तेरह वर्ष से मैंने दुर्योधन का अन्न खाया है और उसकी मित्रता से जिया हूँ। मैं राज्य के लिए या भय से अब उसे नहीं छोड़ूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.5",
+            "en": "Do not tell Yudhishthira. If he knew I was his elder brother, he would give the kingdom to me, and I would give it to Duryodhana. Let it stay with him.",
+            "hi": "युधिष्ठिर को मत बताना। यदि उसे पता चला कि मैं उसका बड़ा भाई हूँ, तो वह राज्य मुझे दे देगा, और मैं उसे दुर्योधन को दे दूँगा। उसे उसी के पास रहने दो।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_chariot.6",
+            "en": "Then the earth will be emptied of kings, Karna. Go. Tell Drona and Bhishma that this month is good for the war.",
+            "hi": "तो धरती राजाओं से रिक्त हो जाएगी, कर्ण। जाओ। द्रोण और भीष्म से कहना कि यह मास युद्ध के लिए अच्छा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_drive.1",
+            "en": "Drive, Bhanu. Slowly.",
+            "hi": "चलाओ, भानु। धीरे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_drive.choice.silent",
+            "en": "(Drive slowly. Say nothing.)",
+            "hi": "(धीरे चलाओ। कुछ मत कहो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.mr_drive",
+              "value": "silent"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.karna.trusts_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "ask",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_drive.choice.ask",
+            "en": "Did he offer you something, my lord?",
+            "hi": "क्या उन्होंने आपको कुछ देने की बात की, स्वामी?"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.mr_drive",
+              "value": "asked"
+            }
+          ],
+          "then": "c_drive_answer"
+        }
+      ]
+    },
+    {
+      "id": "c_drive_answer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_drive_answer.1",
+            "en": "Everything, Bhanu. He offered me everything. And I am still riding home in my own chariot behind my own horses. Drive.",
+            "hi": "सब कुछ, भानु। उन्होंने मुझे सब कुछ देने की बात की। और मैं फिर भी अपने ही रथ में, अपने ही घोड़ों के पीछे घर लौट रहा हूँ। चलाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bank",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_a_mendicant",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_bank.1",
+            "en": "Is the lord of Anga at his prayers? We will wait. He gives to anyone who asks, they say, while the sun is on his back.",
+            "hi": "क्या अंगराज प्रार्थना में हैं? हम प्रतीक्षा करेंगे। कहते हैं, जब तक उनकी पीठ पर धूप है, वे माँगने वाले हर किसी को देते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_bank.2",
+            "en": "He does. Sit in the shade. He will come to you.",
+            "hi": "देते हैं। छाँव में बैठिए। वे आपके पास आएँगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_bank.3",
+            "en": "(seeing a face in the reeds) Kanaka. Shakuni's house watches my lord now, because he rode in Krishna's chariot.",
+            "hi": "(सरकंडों में एक चेहरा देखकर) कनक। अब शकुनि का घर मेरे स्वामी पर नज़र रखता है, क्योंकि वे कृष्ण के रथ में बैठे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_lady",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_lady.1",
+            "en": "(low) Bhanu. The lady wishes to go down to the water. No one else.",
+            "hi": "(धीमे) भानु। स्त्री जल तक नीचे जाना चाहती हैं। कोई और नहीं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_lady.2",
+            "en": "(low) Vasanti? What are you doing here, and who...",
+            "hi": "(धीमे) वसंती? तुम यहाँ क्या कर रही हो, और यह कौन..."
+          }
+        },
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_lady.3",
+            "en": "(low) Do not say a name. Not even in your head.",
+            "hi": "(धीमे) कोई नाम मत लेना। मन में भी नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_pass",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_lady.choice.let_pass",
+            "en": "(Step aside and bow your head.)",
+            "hi": "(एक ओर हटो और सिर झुकाओ।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.mr_lady",
+              "value": "passed"
+            }
+          ]
+        },
+        {
+          "id": "ask_first",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_lady.choice.ask_first",
+            "en": "My lord is at his prayers. I must ask him first.",
+            "hi": "मेरे स्वामी प्रार्थना में हैं। मुझे पहले उनसे पूछना होगा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.mr_lady",
+              "value": "asked"
+            }
+          ],
+          "then": "c_karna_allows"
+        }
+      ]
+    },
+    {
+      "id": "c_karna_allows",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_karna_allows.1",
+            "en": "(not turning from the sun) Let her come. Whoever comes to me at this hour gets what she asks.",
+            "hi": "(सूर्य से मुड़े बिना) आने दो। इस समय जो भी मेरे पास आए, उसे वह मिलता है जो वह माँगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_meeting",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.1",
+            "en": "I am Karna, son of Radha and Adhiratha. What can I do for you, lady?",
+            "hi": "मैं कर्ण हूँ, राधा और अधिरथ का पुत्र। मैं आपके लिए क्या कर सकता हूँ, देवी?"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.2",
+            "en": "You are not the son of Radha. You are my son, born of the Sun before I was married. I was a girl, and afraid, and I put you on the water.",
+            "hi": "तुम राधा के पुत्र नहीं हो। तुम मेरे पुत्र हो, मेरे विवाह से पहले सूर्य से जन्मे। मैं एक लड़की थी, और डरी हुई थी, और मैंने तुम्हें जल पर रख दिया।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.3",
+            "en": "Come to your brothers. Do not fight them. Let the world see Karna and Arjuna side by side.",
+            "hi": "अपने भाइयों के पास आओ। उनसे मत लड़ो। संसार कर्ण और अर्जुन को साथ-साथ देखे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.4",
+            "en": "You cast me away, and no mother's rite was done for me. Now, when war is near, you come for your sons' sake, not for mine.",
+            "hi": "आपने मुझे त्याग दिया, और मेरे लिए माँ का कोई संस्कार नहीं हुआ। अब, जब युद्ध निकट है, आप अपने पुत्रों के लिए आई हैं, मेरे लिए नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.5",
+            "en": "But no one leaves me empty-handed at this hour. I will not kill Yudhishthira, Bhima, Nakula or Sahadeva, even if I have them under my bow. Only Arjuna. Either he falls or I do, and you will still have five sons.",
+            "hi": "पर इस समय कोई मेरे पास से खाली हाथ नहीं जाता। मैं युधिष्ठिर, भीम, नकुल या सहदेव को नहीं मारूँगा, चाहे वे मेरे धनुष के नीचे हों। केवल अर्जुन। या वह गिरेगा या मैं, और आपके पाँच पुत्र तब भी रहेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_meeting.6",
+            "en": "(touching his head, then turning away) Be well, my son. Remember the four.",
+            "hi": "(उसका सिर छूकर, फिर मुड़ते हुए) सुखी रहो, मेरे पुत्र। चारों को याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cart",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_cart.1",
+            "en": "Left at the potters' lane. The market is full this hour.",
+            "hi": "कुम्हारों की गली पर बाएँ। इस समय बाज़ार भरा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_cart.2",
+            "en": "Did you know? Before today?",
+            "hi": "क्या तुम्हें पता था? आज से पहले?"
+          }
+        },
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_cart.3",
+            "en": "I knew she wept every year on the same day. Nothing more. Drive, Bhanu.",
+            "hi": "मुझे पता था कि वे हर वर्ष एक ही दिन रोती हैं। इससे अधिक कुछ नहीं। चलाओ, भानु।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_last",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_last.1",
+            "en": "You saw a lady come to ask a gift of Karna at his prayers. Many do. That is all you saw.",
+            "hi": "तुमने एक स्त्री को कर्ण से प्रार्थना के समय दान माँगने आते देखा। बहुत आते हैं। बस इतना ही तुमने देखा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_last.2",
+            "en": "That is all I saw, my lord.",
+            "hi": "बस इतना ही मैंने देखा, स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_mother_at_the_river.c_last.3",
+            "en": "Good. Now go home and tell my father the left wheel squeaks. He will be happy to be right.",
+            "hi": "अच्छा। अब घर जाओ और मेरे पिता से कहो कि बायाँ पहिया चूँ-चूँ करता है। सही होने पर वे प्रसन्न होंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "quiet_wheels",
+      "text": {
+        "key": "m.ch13_the_mother_at_the_river.medal.quiet_wheels",
+        "en": "Drive the cart without a single disturbance.",
+        "hi": "एक भी बाधा के बिना गाड़ी हाँको।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "disturbances",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch13_the_mother_at_the_river.medal.unseen",
+        "en": "Bring the cart home without being half seen.",
+        "hi": "आधे दिखे बिना गाड़ी घर लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.mr_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 380,
+    "dharma": 3,
+    "skill_xp": {
+      "ratha": 20,
+      "vak": 20,
+      "gudha": 20
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "silent_driver",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.mr_drive",
+        "equals": "silent"
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_mother_at_the_river.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.saw_the_lady",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_vasanti.shares_secret_with_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_mother_at_the_river.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.saw_the_lady",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_vasanti.shares_secret_with_bhanu",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Leaving Hastinapura, Krishna takes Karna into his chariot and tells him he is Kunti's first son, so by law the eldest of the Pandavas; he offers him the kingdom; Karna refuses for love of Adhiratha and Radha and loyalty to Duryodhana, asks Krishna to keep it from Yudhishthira, and Krishna names the coming month for the war. Kunti then meets Karna on the bank of the Ganga where he prays to the sun; he reproaches her but promises not to kill four of her sons, only Arjuna, so that she keeps five sons. Udyoga Parva 140-146 (Ganguli, from memory, [CHECK]).",
+      "url": "https://sacred-texts.com/hin/m05/m05144.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Karna's generosity at his prayers (he refuses no one who asks while he worships the sun) is told in the Vana Parva (Kundalaharana) and elsewhere."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu following, Daruka's water, the petitioners, Kanaka in the reeds, Vasanti as Kunti's attendant, the covered cart and Karna's last words to Bhanu are our invention. The player sees the two talks through the camera; Bhanu never hears them, and the game never lets him tell anyone."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_suta_quarter (Hastinapura suta quarter, existing); loc_hastinapura_west_gate (existing); loc_karna_krishna_halt = a milestone on the road 2 km west of the gate where Krishna's chariot stops; loc_karna_prayer_place (existing, Karna's place of prayer on the Ganga bank by poi hastina_steps); loc_hastina_steps = poi hastina_steps; loc_market_lane and loc_vidura_house (existing)."
+    }
+  ]
+}

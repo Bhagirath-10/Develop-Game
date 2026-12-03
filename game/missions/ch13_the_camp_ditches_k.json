@@ -1,0 +1,1082 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_the_camp_ditches_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_the_camp_ditches_k.title",
+    "en": "The Palisade of Eleven Armies",
+    "hi": "ग्यारह सेनाओं की बाड़"
+  },
+  "summary": {
+    "key": "m.ch13_the_camp_ditches_k.summary",
+    "en": "The Kaurava armies fill the field. Take your first command, a patti of ten, raise the palisade with your elephant, stand at the council tent when Bhishma takes the command and Karna swears not to fight while he lives, ride under a white cloth with Uluka to the Pandava ditch, and find Bhanu oiling armour no one will wear.",
+    "hi": "कौरव सेनाएँ रणभूमि भर देती हैं। अपनी पहली कमान लो, दस की एक पत्ति, अपने हाथी के साथ बाड़ खड़ी करो, परिषद-तंबू पर खड़े रहो जब भीष्म सेनापति बनते हैं और कर्ण शपथ लेते हैं कि उनके जीवित रहते नहीं लड़ेंगे, सफ़ेद कपड़े के नीचे उलूक के साथ पांडवों की खाई तक जाओ, और भानु को उस कवच पर तेल लगाते पाओ जिसे कोई नहीं पहनेगा।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "udyoga",
+    "muster",
+    "camp",
+    "command",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_kaurava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_mother_at_the_river.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "arrival",
+  "stages": [
+    {
+      "id": "arrival",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "captain",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti_horse",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mahout",
+          "npc": "npc_s_mahout",
+          "model": "mahout",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "elephant",
+          "npc": "npc_elephant_war",
+          "model": "war_elephant_group",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_march"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "march_in",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.march_in",
+            "en": "Lead your men into the great Kaurava camp on the field.",
+            "hi": "अपने आदमियों को रणभूमि पर कौरवों के विशाल शिविर में ले चलो।"
+          },
+          "location": "loc_kaurava_camp",
+          "radius_m": 30,
+          "params": {
+            "lead_unit": "patti",
+            "fast_travel_after_km": 3
+          }
+        },
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.watch_orders",
+            "en": "Bhadra gives you your first command.",
+            "hi": "भद्र तुम्हें तुम्हारी पहली कमान देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "palisade"
+    },
+    {
+      "id": "palisade",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_sal_logs",
+          "model": "sal_beam_fallen",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "start_timer",
+          "timer": "posts",
+          "seconds": 300
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_logs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "logs",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.logs",
+            "en": "Walk beside your elephant as it drags sal logs from the wood pile to the camp line (4).",
+            "hi": "अपने हाथी के साथ चलो जब वह लकड़ी के ढेर से शिविर की रेखा तक साल के लट्ठे खींचे (4)।"
+          },
+          "target": "npc_elephant_war",
+          "location": "loc_kaurava_camp_ditch",
+          "radius_m": 10,
+          "count": 4,
+          "params": {
+            "cargo": "obj_sal_logs",
+            "spook_counter": "elephant_spooked"
+          }
+        },
+        {
+          "id": "posts",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.posts",
+            "en": "Set the posts with your foot soldiers (8).",
+            "hi": "अपने पैदल सैनिकों के साथ खंभे गाड़ो (8)।"
+          },
+          "target": "obj_sal_logs",
+          "count": 8,
+          "location": "loc_kaurava_camp_ditch",
+          "radius_m": 25,
+          "time_limit_s": 300
+        }
+      ],
+      "fail": [
+        {
+          "id": "elephant_ran",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "elephant_spooked",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.elephant_ran",
+            "en": "The elephant panicked and ran through the cook lines.",
+            "hi": "हाथी घबरा गया और रसोई की पंक्तियों से होकर भाग गया।"
+          }
+        },
+        {
+          "id": "too_slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "posts"
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.too_slow",
+            "en": "The line is not up by evening. Bhadra gives your stretch to the Trigartas, and they laugh about it.",
+            "hi": "शाम तक रेखा नहीं बनी। भद्र तुम्हारा हिस्सा त्रिगर्तों को दे देते हैं, और वे इस पर हँसते हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "posts"
+        }
+      ],
+      "next": "council"
+    },
+    {
+      "id": "council",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_armoured",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_armoured",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "noble_gandhara",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uluka",
+          "npc": "npc_uluka",
+          "model": "gandhara_prince",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_council"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard_tent",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.guard_tent",
+            "en": "Guard the door of the prince's council tent.",
+            "hi": "राजकुमार के परिषद-तंबू के द्वार की रक्षा करो।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 6,
+          "params": {
+            "seconds": 50,
+            "stay_in_radius_m": 6
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.hear",
+            "en": "Listen to the council.",
+            "hi": "परिषद को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council"
+          }
+        }
+      ],
+      "next": "uluka_ride"
+    },
+    {
+      "id": "uluka_ride",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bank_soldiers",
+          "npc": "npc_x_pandava_soldier",
+          "model": "soldier",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_riders",
+          "npc": "npc_x_pandava_rider",
+          "model": "horseman_group",
+          "location": "loc_pandava_camp_ditch"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ride"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.ride_out",
+            "en": "Ride with Uluka across the field to the Pandava ditch. He carries the prince's message.",
+            "hi": "उलूक के साथ रणभूमि पार करके पांडवों की खाई तक जाओ। वे राजकुमार का संदेश ले जा रहे हैं।"
+          },
+          "target": "npc_uluka",
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "white_cloth": true
+          }
+        },
+        {
+          "id": "wait",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.wait",
+            "en": "Wait at the ditch while Uluka is inside. Do not answer the men on the bank.",
+            "hi": "जब तक उलूक भीतर हैं, खाई पर प्रतीक्षा करो। किनारे के आदमियों को उत्तर मत दो।"
+          },
+          "params": {
+            "seconds": 60,
+            "stay_in_radius_m": 20,
+            "taunt_counter": "answered_taunts"
+          }
+        },
+        {
+          "id": "ride_back",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.ride_back",
+            "en": "Uluka comes out pale. Bring him back to the camp.",
+            "hi": "उलूक पीले चेहरे के साथ बाहर आते हैं। उन्हें शिविर वापस लाओ।"
+          },
+          "target": "npc_uluka",
+          "location": "loc_kaurava_camp",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_riding_horse",
+            "shadowed_by": "pandava_riders"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "answered",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "answered_taunts",
+            "value": 2
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.answered",
+            "en": "You answered the taunts from the bank, and an envoy's guard became a brawler.",
+            "hi": "तुमने किनारे के तानों का उत्तर दिया, और दूत का रक्षक झगड़ालू बन गया।"
+          }
+        },
+        {
+          "id": "struck_riders",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_rider"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_pandava_soldier"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch13_the_camp_ditches_k.f.struck_riders",
+            "en": "You struck first under a white cloth. Words are answered with words.",
+            "hi": "तुमने सफ़ेद कपड़े के नीचे पहला वार किया। शब्दों का उत्तर शब्दों से दिया जाता है।"
+          }
+        }
+      ],
+      "next": "karna_tent"
+    },
+    {
+      "id": "karna_tent",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_two_horse_anga",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_tent",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.to_tent",
+            "en": "Night. On your rounds you pass Karna's tent. His chariot is being unharnessed.",
+            "hi": "रात। पहरे पर तुम कर्ण के तंबू के पास से गुज़रते हो। उनका रथ खोला जा रहा है।"
+          },
+          "location": "loc_karna_tent",
+          "radius_m": 10
+        },
+        {
+          "id": "bhanu",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.bhanu",
+            "en": "Speak to Bhanu.",
+            "hi": "भानु से बात करो।"
+          },
+          "target": "npc_p_bhanu"
+        },
+        {
+          "id": "words",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_camp_ditches_k.o.words",
+            "en": "Bhanu is putting the armour away.",
+            "hi": "भानु कवच रख रहा है।"
+          },
+          "params": {
+            "conversation": "c_bhanu"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_uluka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_k.f.hurt_lords",
+        "en": "You raised a hand against your own lords.",
+        "hi": "तुमने अपने ही स्वामियों पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 500
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_k.f.deserted",
+        "en": "You left your patti. A leader who walks away is not a leader.",
+        "hi": "तुमने अपनी पत्ति छोड़ दी। जो नेता चला जाए, वह नेता नहीं।"
+      },
+      "warn_first": {
+        "key": "m.ch13_the_camp_ditches_k.f.deserted.warn",
+        "en": "Go back to your men.",
+        "hi": "अपने आदमियों के पास लौटो।"
+      },
+      "warn_seconds": 40
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_the_camp_ditches_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_march",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_march.1",
+            "en": "Eleven armies. I have never seen so many cooking fires. You could walk on the smoke.",
+            "hi": "ग्यारह सेनाएँ। मैंने इतने चूल्हे कभी नहीं देखे। धुएँ पर चला जा सकता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_march.2",
+            "en": "And over there, by the stream, seven.",
+            "hi": "और वहाँ, धारा के पास, सात।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_march.3",
+            "en": "Seven is less than eleven. Every child knows that.",
+            "hi": "सात ग्यारह से कम है। हर बच्चा जानता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_march.4",
+            "en": "Every child does.",
+            "hi": "हर बच्चा जानता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_orders.1",
+            "en": "You rode in the levy under me when you were a boy who could not hold a spear straight. Now you get a patti: one chariot, one elephant, three horse, five foot.",
+            "hi": "जब तुम ऐसे लड़के थे जो भाला सीधा नहीं पकड़ पाता था, तब तुम मेरे अधीन टुकड़ी में चले थे। अब तुम्हें एक पत्ति मिलती है: एक रथ, एक हाथी, तीन घोड़े, पाँच पैदल।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_orders.2",
+            "en": "Our line faces the Pandava camp across the pools. Raise your stretch of the palisade before dark, and learn your men's names. All of them.",
+            "hi": "हमारी पंक्ति तालाबों के पार पांडव शिविर की ओर है। अँधेरे से पहले बाड़ का अपना हिस्सा खड़ा करो, और अपने आदमियों के नाम सीखो। सबके।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_orders.3",
+            "en": "Why all of them?",
+            "hi": "सबके क्यों?"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_orders.4",
+            "en": "Because you will call them out at night, after the conch, to see who answers.",
+            "hi": "क्योंकि रात को, शंख के बाद, तुम उन्हें पुकारोगे, यह देखने के लिए कि कौन उत्तर देता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_logs",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_s_mahout",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_logs.1",
+            "en": "She does not like the smell of the cook fires. Walk on her left, where she can see you.",
+            "hi": "उसे चूल्हों की गंध पसंद नहीं। उसके बाईं ओर चलो, जहाँ वह तुम्हें देख सके।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_logs.2",
+            "en": "She is looking at me again.",
+            "hi": "वह फिर मुझे देख रही है।"
+          }
+        },
+        {
+          "speaker": "npc_s_mahout",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_logs.3",
+            "en": "She looks at everyone. She only remembers the ones who shout.",
+            "hi": "वह सबको देखती है। वह बस उन्हें याद रखती है जो चिल्लाते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.1",
+            "en": "Grandsire, be our commander. Under you we cannot lose.",
+            "hi": "पितामह, हमारे सेनापति बनिए। आपके नेतृत्व में हम हार नहीं सकते।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.2",
+            "en": "I will lead your armies and kill ten thousand warriors a day, Duryodhana. But I will not kill the sons of Pandu. They are your brothers and my grandsons as much as you.",
+            "hi": "मैं तुम्हारी सेनाओं का नेतृत्व करूँगा और प्रतिदिन दस हज़ार योद्धाओं को मारूँगा, दुर्योधन। पर मैं पांडु-पुत्रों को नहीं मारूँगा। वे तुम्हारे भाई और उतने ही मेरे पौत्र हैं जितने तुम।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.3",
+            "en": "And the son of the suta has always set himself against me. Let him fight first, or I. Not both.",
+            "hi": "और सूत-पुत्र सदा मेरे विरुद्ध खड़ा हुआ है। या तो वह पहले लड़े, या मैं। दोनों नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.4",
+            "en": "Then hear me, all of you. While Bhishma lives, I will not fight. When he has fallen, I will fight Arjuna alone.",
+            "hi": "तो सब सुनो। जब तक भीष्म जीवित हैं, मैं नहीं लड़ूँगा। जब वे गिर जाएँगे, मैं अकेले अर्जुन से लड़ूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.5",
+            "en": "Two of your best bows, and they will not draw on the same day. Is this how we begin?",
+            "hi": "तुम्हारे दो सर्वश्रेष्ठ धनुष, और वे एक ही दिन नहीं खिंचेंगे। क्या ऐसे शुरुआत करें?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_council.6",
+            "en": "Uluka. Take my words to the Pandavas. Every one of them. And take the door guard with you: he has carried envoys before.",
+            "hi": "उलूक। मेरे शब्द पांडवों तक ले जाओ। हर एक। और द्वारपाल को साथ ले जाओ: वह पहले भी दूतों के साथ गया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_uluka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_ride.1",
+            "en": "The prince wants them insulted. I will insult them so finely they will thank me for it.",
+            "hi": "राजकुमार चाहते हैं कि उनका अपमान हो। मैं उनका इतना बारीकी से अपमान करूँगा कि वे मुझे धन्यवाद देंगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_ride.2",
+            "en": "Bhima does not thank people, lord Uluka.",
+            "hi": "भीम लोगों को धन्यवाद नहीं देते, स्वामी उलूक।"
+          }
+        },
+        {
+          "speaker": "npc_uluka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_ride.3",
+            "en": "(on the way back) He stood up. He did not shout. He just stood up. Ride faster.",
+            "hi": "(लौटते हुए) वे खड़े हो गए। चिल्लाए नहीं। बस खड़े हो गए। तेज़ चलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_tent",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_tent.1",
+            "en": "Oiled, folded, put away. Ten days of oil on armour that nobody wears.",
+            "hi": "तेल लगाया, तह किया, रख दिया। उस कवच पर दस दिन का तेल जिसे कोई नहीं पहनता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bhanu",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu.1",
+            "en": "You heard it at the tent door. My lord will not take the field while the grandsire lives.",
+            "hi": "तुमने तंबू के द्वार पर सुना। जब तक पितामह जीवित हैं, मेरे स्वामी रणभूमि में नहीं उतरेंगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu.2",
+            "en": "Half of Anga came to fight beside him. What do I tell them? That the old man called him half a warrior and he believed it?",
+            "hi": "आधा अंग उनके साथ लड़ने आया है। मैं उनसे क्या कहूँ? कि बूढ़े ने उन्हें आधा योद्धा कहा और उन्होंने मान लिया?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pride",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu.choice.pride",
+            "en": "Tell them he waits so that no one can say Karna fought under another man's banner.",
+            "hi": "उनसे कहो कि वे प्रतीक्षा कर रहे हैं ताकि कोई न कह सके कि कर्ण ने किसी और की ध्वजा के नीचे युद्ध किया।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dk_bhanu",
+              "value": "pride"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.p_bhanu.trusts_sainik",
+              "value": true
+            }
+          ],
+          "then": "c_bhanu_end"
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu.choice.truth",
+            "en": "Tell them the truth. Ten days of waiting may keep some of them alive.",
+            "hi": "उनसे सच कहो। दस दिन की प्रतीक्षा उनमें से कुछ को जीवित रख सकती है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dk_bhanu",
+              "value": "truth"
+            }
+          ],
+          "then": "c_bhanu_end"
+        },
+        {
+          "id": "cold",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu.choice.cold",
+            "en": "Tell them nothing. A suta's job is the horses.",
+            "hi": "उनसे कुछ मत कहो। सूत का काम घोड़े हैं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.dk_bhanu",
+              "value": "cold"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.p_bhanu.hurt_by_sainik",
+              "value": true
+            }
+          ],
+          "then": "c_bhanu_end"
+        }
+      ]
+    },
+    {
+      "id": "c_bhanu_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu_end.1",
+            "en": "And you? Tomorrow you are in the line, with spearmen on both sides and the grandsire's banner over you.",
+            "hi": "और तुम? कल तुम पंक्ति में होगे, दोनों ओर भालाधारी और ऊपर पितामह की ध्वजा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu_end.2",
+            "en": "Tomorrow I learn if I am a soldier, or only a man who held a door.",
+            "hi": "कल पता चलेगा कि मैं सैनिक हूँ, या बस वह आदमी जिसने एक द्वार थामा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_the_camp_ditches_k.c_bhanu_end.3",
+            "en": "Hold your shield up. That is all the wisdom of Anga tonight.",
+            "hi": "अपनी ढाल ऊँची रखना। आज रात अंग की बस यही बुद्धि है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "calm_elephants",
+      "text": {
+        "key": "m.ch13_the_camp_ditches_k.medal.calm_elephants",
+        "en": "Set the posts without spooking an elephant.",
+        "hi": "किसी हाथी को डराए बिना खूँटे गाड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "elephant_spooked",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "deaf_ear",
+      "text": {
+        "key": "m.ch13_the_camp_ditches_k.medal.deaf_ear",
+        "en": "Answer none of Uluka's escort's taunts.",
+        "hi": "उलूक के साथियों के किसी ताने का उत्तर मत दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "answered_taunts",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 500,
+    "skill_xp": {
+      "bala": 35,
+      "ashva": 20,
+      "vak": 20,
+      "shakti": 15
+    },
+    "standing": {
+      "kuru": 2
+    },
+    "unlocks": [
+      "area:kurukshetra_camp_k",
+      "job:patti_drill_k",
+      "activity:camp_wrestling_k"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_camp_ditches_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch13.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "sainik.has_patti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "home_base",
+          "value": "kaurava_camp"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhishma accepts the command on condition that he will not kill the Pandavas and that either he or Karna fights first; Karna says he will not fight while Bhishma lives. Later, counting the warriors, Bhishma calls Karna an ardharathi and Karna lays down arms until Bhishma falls. Uluka is sent with insulting words to the Pandava camp. Udyoga Parva 156-168 (Ganguli, from memory, [CHECK]); docs/research/story.txt line 77 (Karna does not fight days 1-10).",
+      "url": "https://sacred-texts.com/hin/m05/m05156.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Eleven Kaurava akshauhinis against seven Pandava (docs/research/story.txt line 48). A patti is 1 chariot, 1 elephant, 3 horse, 5 foot (Adi Parva 2)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhadra, Kshema, the Sainik's patti, the elephant and the palisade, the Sainik as Uluka's guard and the talk with Bhanu are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kaurava_camp = settlement kaurava_camp (region kurukshetra); loc_kaurava_camp_ditch = its palisade line facing the field to the west; loc_kaurava_council_tent = Duryodhana's council tent in the middle of the camp; loc_karna_tent = Karna's tent at the north edge of the camp; loc_pandava_camp_ditch = the ditch of settlement pandava_camp (see ch13_the_camp_ditches_p)."
+    }
+  ]
+}

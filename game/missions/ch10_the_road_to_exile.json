@@ -1,0 +1,900 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_road_to_exile",
+  "kind": "story",
+  "title": {"key": "m.ch10_the_road_to_exile.title", "en": "The Road to Exile", "hi": "वनवास का मार्ग"},
+  "summary": {
+    "key": "m.ch10_the_road_to_exile.summary",
+    "en": "The Pandavas leave Hastinapura in deerskins, with Draupadi's hair unbound and the priest Dhaumya walking ahead singing the hymns of the dead. Kunti stays behind with Vidura. Keep the weeping city off the road as the brothers walk to the gate, hear your mother out, and at dusk under the great banyan make the choice that decides the rest of your life: follow the Pandavas into the forest, or stay in the service of the Kuru court.",
+    "hi": "पांडव मृगचर्म पहनकर हस्तिनापुर छोड़ते हैं, द्रौपदी के केश खुले हैं और पुरोहित धौम्य मृत्यु के साम गाते हुए आगे चलते हैं। कुंती विदुर के पास रह जाती हैं। जब भाई द्वार की ओर चलें तो रोते नगर को सड़क से दूर रखो, अपनी माँ की बात सुनो, और साँझ को बड़े बरगद के नीचे वह निर्णय लो जो तुम्हारा बाक़ी जीवन तय करेगा: पांडवों के पीछे वन जाओ, या कुरु दरबार की सेवा में रहो।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["exile", "great_dharma_choice", "crowd", "escort", "kunti", "gauri", "hastinapura", "sainik"],
+  "giver": {"npc": "npc_o_sumukha", "office": "kshattri", "location": "loc_hastinapura_palace_gate", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch10_the_second_summons.done", "equals": true}],
+    "hours": {"from": 5, "to": 9},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_hastinapura_palace_gate", "radius_m": 5, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "own", "loadout": ["item_guard_staff"], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 0, "on_death": "fail_mission"},
+  "start_stage": "the_farewell",
+  "stages": [
+    {
+      "id": "the_farewell",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 6},
+        {"do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "queen_mother", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen_exile", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "exile_deerskin", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "exile_deerskin", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "exile_deerskin", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "exile_deerskin", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "exile_deerskin", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "dhaumya", "npc": "npc_dhaumya", "model": "priest", "location": "loc_hastinapura_palace_gate"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_hastinapura_palace_gate"},
+        {"do": "play_cutscene", "conversation": "c_kunti"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_kunti",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.watch_kunti", "en": "At the palace gate.", "hi": "महल के द्वार पर।"},
+          "show_blip": false,
+          "params": {"conversation": "c_kunti"}
+        }
+      ],
+      "next": "the_walk"
+    },
+    {
+      "id": "the_walk",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "obj_mourners", "npc": "npc_a_townsman", "model": "crowd_city_mourning", "location": "loc_market_lane"},
+        {"do": "spawn_npc", "id": "jeerers", "npc": "npc_x_kaurava_retainer_balcony", "model": "s_palace_guard", "location": "loc_market_lane"},
+        {"do": "spawn_npc", "id": "stone_man", "npc": "npc_x_angry_potter", "model": "s_potter", "location": "loc_market_lane"},
+        {"do": "set_npc_task", "id": "obj_mourners", "task": "walk_to"},
+        {"do": "play_dialogue", "conversation": "c_walk"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_road_to_exile.walk",
+            "en": "The brothers walk at their own pace. Keep a lane open ahead of them; the people mean no harm, they only want to touch their feet.",
+            "hi": "भाई अपनी चाल से चलते हैं। उनके आगे रास्ता खुला रखो; लोग कोई हानि नहीं चाहते, वे बस उनके चरण छूना चाहते हैं।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keep_lane",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.keep_lane",
+            "en": "Keep a lane open for the Pandavas through the city to the west gate.",
+            "hi": "नगर से पश्चिमी द्वार तक पांडवों के लिए रास्ता खुला रखो।"
+          },
+          "target": "obj_pandava_walk",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 15,
+          "params": {
+            "walkers": ["yudhishthira", "bhima", "arjuna", "nakula", "sahadeva", "draupadi", "dhaumya"],
+            "crowd": "obj_mourners",
+            "block_counter": "blocks",
+            "pace": "slow",
+            "nonlethal": true
+          }
+        },
+        {
+          "id": "the_stone",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.the_stone",
+            "en": "A potter has a stone in his hand and his eyes on the balcony.",
+            "hi": "एक कुम्हार के हाथ में पत्थर है और उसकी आँखें छज्जे पर हैं।"
+          },
+          "target": "npc_x_angry_potter",
+          "params": {"conversation": "c_stone"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "blocked",
+          "when": {"type": "counter_at_least", "counter": "blocks", "value": 4},
+          "reason": {
+            "key": "m.ch10_the_road_to_exile.f.blocked",
+            "en": "The crowd closed the road and the brothers had to stop and wait among them.",
+            "hi": "भीड़ ने रास्ता बंद कर दिया और भाइयों को उनके बीच रुककर प्रतीक्षा करनी पड़ी।"
+          }
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch10.stone_riot", "equals": true}, "goto": "the_riot"}, {"goto": "the_gate"}]
+    },
+    {
+      "id": "the_riot",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "jeerers", "task": "fight_player"}, {"do": "set_kings_men", "amount": 1}],
+      "objectives": [
+        {
+          "id": "break_it_up",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.break_it_up",
+            "en": "Break up the fight before the king's men come with spears.",
+            "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको।"
+          },
+          "target": "obj_riot",
+          "count": 5,
+          "time_limit_s": 90,
+          "params": {"nonlethal": true, "group": ["jeerers", "stone_man"], "on_kill_flag": "ch10.riot_death"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "death",
+          "when": {"type": "flag", "flag": "ch10.riot_death", "equals": true},
+          "reason": {
+            "key": "m.ch10_the_road_to_exile.f.death",
+            "en": "A man died in the street on the morning of the exile.",
+            "hi": "वनवास की सुबह गली में एक आदमी मर गया।"
+          }
+        }
+      ],
+      "next": "the_gate"
+    },
+    {
+      "id": "the_gate",
+      "on_enter": [{"do": "play_cutscene", "conversation": "c_gate"}],
+      "objectives": [
+        {
+          "id": "watch_gate",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.watch_gate", "en": "The west gate.", "hi": "पश्चिमी द्वार।"},
+          "show_blip": false,
+          "params": {"conversation": "c_gate"}
+        }
+      ],
+      "next": "the_mother"
+    },
+    {
+      "id": "the_mother",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 15},
+        {"do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "village_woman_old", "location": "loc_kumbha_grama"}
+      ],
+      "objectives": [
+        {
+          "id": "go_home",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.go_home",
+            "en": "Go home to your mother in the potters' village.",
+            "hi": "कुम्हारों के गाँव में अपनी माँ के पास घर जाओ।"
+          },
+          "location": "loc_kumbha_grama",
+          "radius_m": 10
+        },
+        {
+          "id": "hear_her",
+          "type": "talk_to",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.hear_her", "en": "Talk to your mother.", "hi": "अपनी माँ से बात करो।"},
+          "target": "npc_o_gauri",
+          "location": "loc_kumbha_grama",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_mother"}],
+      "next": "the_choice"
+    },
+    {
+      "id": "the_choice",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 18},
+        {"do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_great_banyan_kuru"},
+        {"do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "builder", "location": "loc_great_banyan_kuru"},
+        {"do": "spawn_npc", "id": "kshema_b", "npc": "npc_o_kshema", "model": "traveller", "location": "loc_great_banyan_kuru"},
+        {"do": "spawn_npc", "id": "followers", "npc": "npc_a_brahmin_student", "model": "pilgrims_following", "location": "loc_great_banyan_kuru"}
+      ],
+      "objectives": [
+        {
+          "id": "to_banyan",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.to_banyan",
+            "en": "Go to the great banyan at the crossroads at dusk.",
+            "hi": "साँझ को चौराहे के बड़े बरगद पर जाओ।"
+          },
+          "location": "loc_great_banyan_kuru",
+          "radius_m": 12
+        },
+        {
+          "id": "choose_side",
+          "type": "choose",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.choose_side", "en": "Choose whom you will serve.", "hi": "चुनो कि तुम किसकी सेवा करोगे।"},
+          "target": "npc_o_bhadra",
+          "params": {"conversation": "c_choice", "cannot_skip": true, "great_choice": true}
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "dharma.side", "equals": "pandava"}, "goto": "into_the_forest"}, {"goto": "the_oath"}]
+    },
+    {
+      "id": "into_the_forest",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 20},
+        {"do": "spawn_npc", "id": "yudhishthira_n", "npc": "npc_yudhishthira", "model": "exile_deerskin", "location": "loc_pramana_banyan"},
+        {"do": "spawn_npc", "id": "dhaumya_n", "npc": "npc_dhaumya", "model": "priest", "location": "loc_pramana_banyan"}
+      ],
+      "objectives": [
+        {
+          "id": "follow_column",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.follow_column",
+            "en": "Follow the Pandavas and the people walking with them to the great banyan on the Ganga bank.",
+            "hi": "पांडवों और उनके साथ चल रहे लोगों के पीछे गंगा तट के बड़े बरगद तक जाओ।"
+          },
+          "location": "loc_pramana_banyan",
+          "radius_m": 20,
+          "params": {"with": ["kshema_b", "vishvaka", "followers"]}
+        },
+        {
+          "id": "watch_first_night",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.watch_first_night", "en": "The first night.", "hi": "पहली रात।"},
+          "show_blip": false,
+          "params": {"conversation": "c_first_night"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_first_night"}],
+      "next": "pass"
+    },
+    {
+      "id": "the_oath",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 20},
+        {"do": "spawn_npc", "id": "bhadra_k", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_kuru_levy_hall"}
+      ],
+      "objectives": [
+        {
+          "id": "to_levy_hall",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_road_to_exile.o.to_levy_hall",
+            "en": "Go with Bhadra to the levy hall by the palace.",
+            "hi": "भद्र के साथ महल के पास सेना-भवन जाओ।"
+          },
+          "location": "loc_kuru_levy_hall",
+          "radius_m": 8
+        },
+        {
+          "id": "watch_oath",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_road_to_exile.o.watch_oath", "en": "The oath.", "hi": "शपथ।"},
+          "show_blip": false,
+          "params": {"conversation": "c_oath"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_oath"}],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_family",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_kunti"},
+          {"type": "npc_hurt_by_player", "npc": "npc_vidura"},
+          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
+          {"type": "npc_hurt_by_player", "npc": "npc_yudhishthira"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_arjuna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
+          {"type": "npc_hurt_by_player", "npc": "npc_sahadeva"},
+          {"type": "npc_hurt_by_player", "npc": "npc_dhaumya"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_gauri"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_kshema"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_bhadra"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_vishvaka"}
+        ]
+      },
+      "reason": {
+        "key": "m.ch10_the_road_to_exile.f.hurt_family",
+        "en": "You raised your hand against those you came to see off.",
+        "hi": "तुमने उन पर हाथ उठाया जिन्हें विदा करने आए थे।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch10_the_road_to_exile.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_kunti",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.1",
+            "en": "Daughter, you go into the forest with my sons. Do not grieve for what is lost; you have the strength of a good house. Watch over Sahadeva; he is the youngest.",
+            "hi": "बेटी, तुम मेरे पुत्रों के साथ वन जा रही हो। जो खो गया उसका शोक मत करो; तुममें अच्छे कुल का बल है। सहदेव का ध्यान रखना; वह सबसे छोटा है।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.2",
+            "en": "I will, mother. Bless me, and stay well.",
+            "hi": "रखूँगी, माँ। मुझे आशीर्वाद दीजिए, और सकुशल रहिए।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.3",
+            "en": "Sister-in-law, you are old and the forest is hard. Stay in my house. Your sons will come back to you.",
+            "hi": "भाभी, आप वृद्ध हैं और वन कठोर है। मेरे घर में रहिए। आपके पुत्र आपके पास लौटेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.4",
+            "en": "I will stay. I have seen my sons go into a forest before, Vidura. I did not think I would see it again.",
+            "hi": "मैं रहूँगी। मैंने अपने पुत्रों को पहले भी वन जाते देखा है, विदुर। नहीं सोचा था कि फिर देखूँगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.5",
+            "en": "Soldier. The road to the west gate runs through the market. Half the city is out. Keep them back and let the brothers walk.",
+            "hi": "सैनिक। पश्चिमी द्वार का रास्ता बाज़ार से होकर जाता है। आधा नगर बाहर है। उन्हें पीछे रखो और भाइयों को चलने दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_kunti.6",
+            "en": "Look at the queen's hair. She has not tied it. She will not tie it.",
+            "hi": "रानी के केश देखो। उन्होंने उन्हें बाँधा नहीं है। वे नहीं बाँधेंगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.1",
+            "en": "Why does Yudhishthira walk with his face covered?",
+            "hi": "युधिष्ठिर मुँह ढककर क्यों चल रहे हैं?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.2",
+            "en": "So that his anger does not fall on the people through his eyes. Bhima looks at his own arms, thinking of what they will do one day.",
+            "hi": "ताकि उनका क्रोध उनकी आँखों से प्रजा पर न पड़े। भीम अपनी भुजाओं को देखते हैं, सोचते हुए कि एक दिन वे क्या करेंगी।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.3",
+            "en": "Arjuna scatters sand as he walks: so many arrows will he scatter in battle. Sahadeva has smeared his face, so that no one will know him on this day.",
+            "hi": "अर्जुन चलते हुए रेत बिखेरते हैं: इतने ही बाण वे युद्ध में बिखेरेंगे। सहदेव ने अपना मुँह पोत लिया है, ताकि आज कोई उन्हें पहचाने नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.4",
+            "en": "And Nakula has covered himself with dust. Dhaumya walks ahead with kusha grass in his hand, singing the hymns of Yama, the lord of the dead.",
+            "hi": "और नकुल ने स्वयं को धूल से ढक लिया है। धौम्य हाथ में कुश लिए आगे चलते हैं, यम के, मृत्यु के स्वामी के, साम गाते हुए।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.5",
+            "en": "The women of those who did this will weep as I weep today, and their hair will be loose as mine is.",
+            "hi": "जिन्होंने यह किया, उनकी स्त्रियाँ वैसे ही रोएँगी जैसे मैं आज रोती हूँ, और उनके केश वैसे ही खुले होंगे जैसे मेरे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_city_woman",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_walk.6",
+            "en": "Shame on the Kurus! Shame on the old king! The good ones are going, and the city goes dark.",
+            "hi": "कुरुओं पर धिक्कार! वृद्ध राजा पर धिक्कार! अच्छे लोग जा रहे हैं, और नगर अँधेरा हो रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stone",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_retainer_balcony",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone.1",
+            "en": "Go on, go and eat roots! Wave goodbye to your palaces!",
+            "hi": "जाओ, जाओ और कंद-मूल खाओ! अपने महलों को हाथ हिलाकर विदा करो!"
+          }
+        },
+        {
+          "speaker": "npc_x_angry_potter",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone.2",
+            "en": "I will shut his mouth for him. One stone. Just one.",
+            "hi": "मैं उसका मुँह बंद कर दूँगा। एक पत्थर। बस एक।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stop_him",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone.stop_him",
+            "en": "(Catch his wrist.) Not today, uncle. Today they walk out in peace. Let the man on the balcony shame himself.",
+            "hi": "(उसकी कलाई पकड़ो।) आज नहीं, चाचा। आज वे शांति से जाएँगे। छज्जे वाले को स्वयं अपनी लज्जा करने दो।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "ch10.stopped_stone", "value": true}],
+          "then": "c_stone_stopped"
+        },
+        {
+          "id": "let_him",
+          "text": {"key": "d.ch10_the_road_to_exile.c_stone.let_him", "en": "(Look the other way.)", "hi": "(दूसरी ओर देखो।)"},
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.stone_riot", "value": true}],
+          "then": "c_stone_thrown"
+        }
+      ]
+    },
+    {
+      "id": "c_stone_stopped",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_angry_potter",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone_stopped.1",
+            "en": "You are Gauri's boy. Your father would have thrown it.",
+            "hi": "तुम गौरी के लड़के हो। तुम्हारे पिता होते तो फेंक देते।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone_stopped.2",
+            "en": "My father made pots, uncle. He knew what breaks.",
+            "hi": "मेरे पिता बर्तन बनाते थे, चाचा। वे जानते थे कि क्या टूटता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stone_thrown",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_kaurava_retainer_balcony",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_stone_thrown.1",
+            "en": "Who threw that? Get them! Get them all!",
+            "hi": "वह किसने फेंका? पकड़ो उन्हें! सबको पकड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_gate.1",
+            "en": "People of Hastinapura, you have walked far enough. Go back to your houses. Honour Bhishma, and the king, and Vidura, and our mother who stays with him.",
+            "hi": "हस्तिनापुर के लोगो, तुम बहुत दूर तक चल चुके। अपने घरों को लौट जाओ। भीष्म का, राजा का, विदुर का, और हमारी माता का जो उनके पास रहती हैं, सम्मान करना।"
+          }
+        },
+        {
+          "speaker": "npc_x_city_woman",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_gate.2",
+            "en": "We will come with you! Where you are, there is the kingdom!",
+            "hi": "हम तुम्हारे साथ चलेंगे! जहाँ तुम हो, वहीं राज्य है!"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_gate.3",
+            "en": "Those who will follow, follow. Those who must stay, stay, and keep the fire of this house burning until they return.",
+            "hi": "जो पीछे चलेंगे, चलें। जिन्हें रुकना है, वे रुकें, और उनके लौटने तक इस घर की अग्नि जलाए रखें।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_gate.4",
+            "en": "They do not look back. Not one of them.",
+            "hi": "वे मुड़कर नहीं देखते। उनमें से एक भी नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_gate.5",
+            "en": "You are free of duty today, soldier. Go home. Your mother will be waiting, and you have a thing to decide before night.",
+            "hi": "आज तुम कर्तव्य से मुक्त हो, सैनिक। घर जाओ। तुम्हारी माँ प्रतीक्षा करती होगी, और रात से पहले तुम्हें एक बात तय करनी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_mother",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_mother.1",
+            "en": "Sit. Eat first. A man should not decide anything on an empty stomach; that is how your father bought a blind ox.",
+            "hi": "बैठो। पहले खाओ। ख़ाली पेट मनुष्य को कुछ तय नहीं करना चाहिए; इसी तरह तुम्हारे पिता ने एक अंधा बैल ख़रीदा था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_mother.2",
+            "en": "Bhadra has offered me a place in the Kuru levy, mother. With pay, and a house, here. And some of the Pandava men are going with the brothers to the forest.",
+            "hi": "भद्र ने मुझे कुरु सेना में जगह दी है, माँ। वेतन के साथ, और यहीं एक घर। और पांडवों के कुछ लोग भाइयों के साथ वन जा रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_mother.3",
+            "en": "Your father served the Kurus all his life and never had a bad word from them. The pots were paid for. That is not nothing.",
+            "hi": "तुम्हारे पिता ने जीवन भर कुरुओं की सेवा की और उनसे कभी बुरा शब्द नहीं सुना। बर्तनों का दाम मिलता रहा। यह कोई छोटी बात नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_mother.4",
+            "en": "But I stood in the market today and watched them go. Something walked out of the gate with them. I do not know its name. You do.",
+            "hi": "पर आज मैं बाज़ार में खड़ी रही और उन्हें जाते देखा। उनके साथ द्वार से कुछ बाहर चला गया। मैं उसका नाम नहीं जानती। तुम जानते हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_mother.5",
+            "en": "Do not choose for me. I have the potters and the well and my own two hands. Choose what you can live with when you are as old as I am.",
+            "hi": "मेरे लिए मत चुनो। मेरे पास कुम्हार हैं, कुआँ है और मेरे अपने दो हाथ हैं। वह चुनो जिसके साथ तुम मेरी उम्र तक जी सको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice.1",
+            "en": "I marched with you to Kampilya when you could barely hold a spear. The Kuru levy needs men who have seen war. Serve the king. There is rank in it, and pay, and your mother stays near.",
+            "hi": "जब तुम ठीक से भाला भी नहीं पकड़ पाते थे, तब मैं तुम्हारे साथ कांपिल्य तक गया था। कुरु सेना को ऐसे लोगों की ज़रूरत है जिन्होंने युद्ध देखा है। राजा की सेवा करो। इसमें पद है, वेतन है, और तुम्हारी माँ पास रहेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice.2",
+            "en": "We are going to the Kamyaka forest. No pay and no roof. Roots and deer and thirteen years. Some of us go because we built their city, and we want to build it again.",
+            "hi": "हम काम्यक वन जा रहे हैं। न वेतन, न छत। कंद-मूल, हिरण और तेरह वर्ष। हममें से कुछ इसलिए जा रहे हैं क्योंकि हमने उनका नगर बनाया था, और हम उसे फिर बनाना चाहते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice.3",
+            "en": "Whatever you choose, I go where you go. Somebody has to keep you from doing anything stupid.",
+            "hi": "तुम जो भी चुनो, मैं वहीं जाऊँगा जहाँ तुम जाओगे। किसी को तो तुम्हें बेवकूफ़ी करने से रोकना है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pandava",
+          "text": {"key": "d.ch10_the_road_to_exile.c_choice.pandava", "en": "I go with the Pandavas into the forest.", "hi": "मैं पांडवों के साथ वन जाऊँगा।"},
+          "effects": [
+            {"do": "set_flag", "flag": "dharma.side", "value": "pandava"},
+            {"do": "add_dharma", "amount": 5},
+            {"do": "add_standing", "org": "pandava", "amount": 3},
+            {"do": "add_standing", "org": "kuru", "amount": -2}
+          ],
+          "then": "c_choice_pandava"
+        },
+        {
+          "id": "kaurava",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice.kaurava",
+            "en": "I stay. I serve the Kuru court.",
+            "hi": "मैं रुकूँगा। मैं कुरु दरबार की सेवा करूँगा।"
+          },
+          "effects": [
+            {"do": "set_flag", "flag": "dharma.side", "value": "kaurava"},
+            {"do": "add_standing", "org": "kuru", "amount": 3},
+            {"do": "add_standing", "org": "pandava", "amount": -2},
+            {"do": "add_nishka", "amount": 20}
+          ],
+          "then": "c_choice_kaurava"
+        }
+      ]
+    },
+    {
+      "id": "c_choice_pandava",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice_pandava.1",
+            "en": "Then you are a fool, and a better man than me. Go, before I arrest you for desertion out of habit.",
+            "hi": "तो तुम मूर्ख हो, और मुझसे अच्छे मनुष्य। जाओ, इससे पहले कि मैं आदतवश तुम्हें भगोड़े के रूप में पकड़ लूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice_pandava.2",
+            "en": "Can you dig? Good. In the forest everybody digs.",
+            "hi": "खोद सकते हो? अच्छा। वन में सब खोदते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice_kaurava",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice_kaurava.1",
+            "en": "No shame in it, Kuru man. Someone must stay and remember how it was. Look after the city for them.",
+            "hi": "इसमें कोई लज्जा नहीं, कुरु वाले। किसी को रुककर याद रखना है कि कैसा था। उनके लिए नगर का ध्यान रखना।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_choice_kaurava.2",
+            "en": "Good. Come to the levy hall tonight. The oath is short. Keeping it is long.",
+            "hi": "अच्छा। आज रात सेना-भवन आओ। शपथ छोटी है। निभाना लंबा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_first_night",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_first_night.1",
+            "en": "Brahmins and friends, we have nothing to feed you. Go home. A king in the forest cannot keep a court.",
+            "hi": "ब्राह्मणो और मित्रो, हमारे पास तुम्हें खिलाने को कुछ नहीं। घर जाओ। वन में राजा दरबार नहीं रख सकता।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_first_night.2",
+            "en": "Then let the king pray to the sun, who feeds all creatures. The forest will give what it gives.",
+            "hi": "तो राजा सूर्य की उपासना करें, जो सब प्राणियों का पोषण करता है। वन जो देगा, वही देगा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_first_night.3",
+            "en": "And you, soldier of the Kurus? You walked a long way behind us today.",
+            "hi": "और तुम, कुरुओं के सैनिक? आज तुम हमारे पीछे बहुत दूर चले।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_first_night.4",
+            "en": "I can carry, king, and dig, and keep a watch at night. I will not eat much.",
+            "hi": "मैं ढो सकता हूँ, राजन्, खोद सकता हूँ, और रात को पहरा दे सकता हूँ। मैं ज़्यादा नहीं खाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_first_night.5",
+            "en": "Then you will be the only one of us who does not. Stay.",
+            "hi": "तो तुम हममें से अकेले होगे जो नहीं खाता। रुको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_oath",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_oath.1",
+            "en": "Hand on the spear. Say it after me. I serve the king of the Kurus and the house of the Kurus, in the field and at the gate.",
+            "hi": "भाले पर हाथ रखो। मेरे पीछे दोहराओ। मैं कुरुओं के राजा और कुरुओं के कुल की सेवा करता हूँ, मैदान में भी और द्वार पर भी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_oath.2",
+            "en": "I serve the king of the Kurus and the house of the Kurus, in the field and at the gate.",
+            "hi": "मैं कुरुओं के राजा और कुरुओं के कुल की सेवा करता हूँ, मैदान में भी और द्वार पर भी।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_oath.3",
+            "en": "Done. You will go to the cattle camp in the spring; Bahu needs men. And soldier, what you saw in that hall, you saw. Serving a house does not mean forgetting.",
+            "hi": "हो गया। वसंत में तुम पशु-शिविर जाओगे; बाहु को लोगों की ज़रूरत है। और सैनिक, उस सभा में जो तुमने देखा, वह देखा। किसी कुल की सेवा का अर्थ भूल जाना नहीं है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_road_to_exile.c_oath.4",
+            "en": "Pay, a roof, and the cattle camp. My mother will be pleased with one of us at least.",
+            "hi": "वेतन, छत, और पशु-शिविर। कम से कम हममें से एक से तो मेरी माँ ख़ुश होगी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "open_lane",
+      "text": {
+        "key": "m.ch10_the_road_to_exile.medal.open_lane",
+        "en": "Keep the lane open without the crowd blocking it once.",
+        "hi": "भीड़ के एक बार भी रास्ता रोके बिना उसे खुला रखो।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "blocks", "value": 1}]}
+    },
+    {
+      "id": "no_stone",
+      "text": {
+        "key": "m.ch10_the_road_to_exile.medal.no_stone",
+        "en": "Stop the stone before it leaves the potter's hand.",
+        "hi": "पत्थर कुम्हार के हाथ से छूटने से पहले रोको।"
+      },
+      "check": {"type": "flag", "flag": "ch10.stopped_stone", "equals": true}
+    }
+  ],
+  "rewards": {"nishka": 5, "xp": 500, "skill_xp": {"vak": 20, "bala": 20, "shakti": 15}},
+  "outcomes": [
+    {
+      "id": "pandava_side",
+      "when": {"type": "flag", "flag": "dharma.side", "equals": "pandava"},
+      "rewards": {"unlocks": ["area:kamyaka"]},
+      "actions": [
+        {"do": "set_flag", "flag": "ch10_the_road_to_exile.done", "value": true},
+        {"do": "set_flag", "flag": "ch10.done", "value": true},
+        {"do": "set_flag", "flag": "npc.o_kshema.side", "value": "pandava"},
+        {"do": "set_flag", "flag": "home_base", "value": "kamyaka"}
+      ]
+    },
+    {
+      "id": "kaurava_side",
+      "when": {"type": "flag", "flag": "dharma.side", "equals": "kaurava"},
+      "rewards": {"unlocks": ["area:kuru_goshtha"]},
+      "actions": [
+        {"do": "set_flag", "flag": "ch10_the_road_to_exile.done", "value": true},
+        {"do": "set_flag", "flag": "ch10.done", "value": true},
+        {"do": "set_flag", "flag": "npc.o_kshema.side", "value": "kaurava"},
+        {"do": "set_flag", "flag": "home_base", "value": "kuru_cattle_camp"}
+      ]
+    },
+    {
+      "id": "fallback",
+      "actions": [{"do": "set_flag", "flag": "ch10_the_road_to_exile.done", "value": true}, {"do": "set_flag", "flag": "ch10.done", "value": true}]
+    }
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Pandavas leave in deerskins. Draupadi takes leave of Kunti, who grieves and tells her to look after Sahadeva; Vidura keeps Kunti in his house. Vidura describes to Dhritarashtra how they leave: Yudhishthira with his face covered so that his angry eyes do not burn the people, Bhima looking at his arms, Arjuna scattering sand like the arrows to come, Sahadeva with his face smeared, Nakula covered in dust, Draupadi with loose hair saying the wives of the Kauravas will one day weep the same way, Dhaumya walking ahead with kusha grass singing Sama hymns of Yama. Citizens lament. Sabha Parva (Ganguli sections 78-80; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Citizens and brahmins follow the Pandavas; the first night is spent under a great banyan called Pramana on the bank of the Ganga; Yudhishthira asks the people to go back, and Dhaumya tells him to worship the sun to feed his followers. Vana Parva (Ganguli sections 1-3; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The great Dharma choice (doc 02 B2, B7; doc 07): this mission sets flag dharma.side to \"pandava\" or \"kaurava\". It cannot be skipped (retry skip_after_fails 0, choice cannot_skip). Pandava side: +5 Dharma, home base Kamyaka (ch11 giver B, Vishvaka). Kaurava side: no Dharma loss (good men also stayed with the Kurus), pay and rank, home base the Kuru cattle camp (ch11 giver S, Bahu). Neither side changes what happened in the hall."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik, Kshema, Gauri, Bhadra, Vishvaka, the potter with the stone and the oath are our own design. New places: loc_pramana_banyan (the great banyan Pramana on the Ganga bank north of poi hastina_steps, Hastinapura region), loc_kuru_levy_hall (levy hall beside poi raja_nivesana). Reused: loc_hastinapura_palace_gate, loc_hastinapura_west_gate, loc_market_lane, loc_kumbha_grama, loc_great_banyan_kuru. Extras: npc_x_city_woman (a_townswoman), npc_x_kaurava_retainer_balcony (s_palace_guard), npc_x_angry_potter (s_potter)."
+    }
+  ]
+}

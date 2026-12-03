@@ -1,0 +1,1053 @@
+{
+  "schema_version": "1.0",
+  "id": "ch14_the_news_at_night",
+  "kind": "story",
+  "title": {
+    "key": "m.ch14_the_news_at_night.title",
+    "en": "The News at Night",
+    "hi": "रात का समाचार"
+  },
+  "summary": {
+    "key": "m.ch14_the_news_at_night.summary",
+    "en": "Hastinapura, the night of the tenth day. A rumour runs through the palace that the grandsire has fallen. Calm the maids, light the blind king's chamber, and bring Sanjaya, dusty from Kurukshetra, through the corridors to tell Dhritarashtra the news. Then carry it to Queen Gandhari.",
+    "hi": "हस्तिनापुर, दसवें दिन की रात। महल में अफ़वाह फैलती है कि पितामह गिर गए। दासियों को शांत करो, अंधे राजा का कक्ष रोशन करो, और कुरुक्षेत्र की धूल से भरे संजय को गलियारों से होकर धृतराष्ट्र को समाचार देने ले चलो। फिर वह रानी गांधारी तक पहुँचाओ।"
+  },
+  "chapter": 14,
+  "kingdom": "kuru",
+  "tags": [
+    "palace",
+    "night",
+    "court",
+    "bhishma",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_o_sharada",
+    "office": "kshattri",
+    "location": "loc_maids_hall",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14_the_grandsires_secret_p.done",
+            "equals": true
+          },
+          {
+            "type": "flag",
+            "flag": "ch14_the_grandsires_secret_k.done",
+            "equals": true
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_maids_hall",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "start_stage": "whispers",
+  "stages": [
+    {
+      "id": "whispers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "head_maid",
+          "location": "loc_maids_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "maids",
+          "npc": "npc_s_queen_attendants",
+          "model": "maid_group",
+          "location": "loc_maids_hall"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_whispers"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.go",
+            "en": "Sharada has sent for you. Go to the maids' hall.",
+            "hi": "शारदा ने तुम्हें बुलाया है। दासियों के कक्ष में जाओ।"
+          },
+          "location": "loc_maids_hall",
+          "radius_m": 6
+        },
+        {
+          "id": "calm",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.calm",
+            "en": "The maids are frightened by a rumour from the river road.",
+            "hi": "नदी के मार्ग से आई एक अफ़वाह से दासियाँ डरी हुई हैं।"
+          },
+          "params": {
+            "conversation": "c_maids"
+          }
+        }
+      ],
+      "next": "lamps"
+    },
+    {
+      "id": "lamps",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_lamps",
+          "model": "clay_lamps_with_oil",
+          "location": "loc_palace_store_room"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind_seated",
+          "location": "loc_kings_chamber"
+        },
+        {
+          "do": "start_timer",
+          "timer": "lamps_fast",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "collect",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.collect",
+            "en": "Fetch lamps and oil from the store room (4 lamps).",
+            "hi": "भंडार से दीपक और तेल लाओ (4 दीपक)।"
+          },
+          "target": "obj_lamps",
+          "count": 4,
+          "location": "loc_palace_store_room",
+          "radius_m": 8
+        },
+        {
+          "id": "bring",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.bring",
+            "en": "Bring them to the king's chamber before the king calls again.",
+            "hi": "राजा के फिर बुलाने से पहले उन्हें राजा के कक्ष में लाओ।"
+          },
+          "target": "obj_lamps",
+          "location": "loc_kings_chamber",
+          "radius_m": 5
+        },
+        {
+          "id": "light",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.light",
+            "en": "Light the lamps and set the seat for a guest. The king sits awake in the dark.",
+            "hi": "दीपक जलाओ और एक अतिथि के लिए आसन लगाओ। राजा अँधेरे में जागे बैठे हैं।"
+          },
+          "location": "loc_kings_chamber",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "light_lamps"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "lamps_fast"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_king_waits"
+        }
+      ],
+      "next": "gate"
+    },
+    {
+      "id": "gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "charioteer_dusty",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_s_attendant",
+          "model": "servant_crowd_x10",
+          "location": "loc_palace_corridor"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guard",
+          "npc": "npc_s_palace_guard",
+          "model": "guard",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chamberlain",
+          "npc": "npc_s_old_chamberlain",
+          "model": "old_chamberlain",
+          "location": "loc_palace_corridor"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_corridor"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.go",
+            "en": "A chariot at the palace gate. Go down with a torch.",
+            "hi": "महल के द्वार पर एक रथ। मशाल लेकर नीचे जाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 8
+        },
+        {
+          "id": "meet",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.meet",
+            "en": "Sanjaya has come back from Kurukshetra.",
+            "hi": "संजय कुरुक्षेत्र से लौट आए हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sanjaya"
+          }
+        },
+        {
+          "id": "escort",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.escort",
+            "en": "Lead Sanjaya through the palace to the king. Keep the crowd of servants and guards from stopping him.",
+            "hi": "संजय को महल से होकर राजा तक ले चलो। सेवकों और पहरेदारों की भीड़ को उन्हें रोकने मत दो।"
+          },
+          "target": "sanjaya",
+          "location": "loc_kings_chamber",
+          "radius_m": 5,
+          "params": {
+            "carry": "item_torch",
+            "clear_path": "crowd",
+            "stop_counter": "sanjaya_stopped"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_sanjaya",
+          "when": {
+            "type": "distance_greater",
+            "entity": "sanjaya",
+            "meters": 40
+          },
+          "reason": {
+            "key": "m.ch14_the_news_at_night.f.lost_sanjaya",
+            "en": "You lost Sanjaya in the dark corridors.",
+            "hi": "तुमने संजय को अँधेरे गलियारों में खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch14_the_news_at_night.f.lost_sanjaya.warn",
+            "en": "Stay with Sanjaya!",
+            "hi": "संजय के साथ रहो!"
+          },
+          "warn_seconds": 15
+        }
+      ],
+      "next": "chamber"
+    },
+    {
+      "id": "chamber",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_news"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "news",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.news",
+            "en": "Sanjaya speaks to the king.",
+            "hi": "संजय राजा से बोलते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_news"
+          }
+        },
+        {
+          "id": "door",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.door",
+            "en": "Keep the door. Nobody comes in while the king listens. Sanjaya will speak until dawn.",
+            "hi": "द्वार पर रहो। जब तक राजा सुनें, कोई भीतर न आए। संजय भोर तक बोलेंगे।"
+          },
+          "location": "loc_kings_chamber",
+          "radius_m": 6,
+          "params": {
+            "seconds": 60,
+            "conversation": "c_door",
+            "fail_flag": "ch14.nn_left_door"
+          }
+        },
+        {
+          "id": "queen",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.queen",
+            "en": "Sharada comes to the door. Someone must tell the queen.",
+            "hi": "शारदा द्वार पर आती हैं। किसी को रानी को बताना होगा।"
+          },
+          "params": {
+            "conversation": "c_queen_choice"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_door",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.nn_left_door",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_the_news_at_night.f.left_door",
+            "en": "You left the king's door.",
+            "hi": "तुमने राजा का द्वार छोड़ दिया।"
+          }
+        }
+      ],
+      "next": "gandhari"
+    },
+    {
+      "id": "gandhari",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfolded",
+          "location": "loc_gandhari_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.go",
+            "en": "Go to Queen Gandhari's quarters.",
+            "hi": "रानी गांधारी के कक्ष में जाओ।"
+          },
+          "location": "loc_gandhari_quarters",
+          "radius_m": 5
+        },
+        {
+          "id": "tell",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_news_at_night.o.tell",
+            "en": "The queen is already awake.",
+            "hi": "रानी पहले से जागी हुई हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gandhari"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gandhari"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "violence",
+      "when": {
+        "type": "kings_men_at_least",
+        "value": 1
+      },
+      "reason": {
+        "key": "m.ch14_the_news_at_night.f.violence",
+        "en": "There was trouble in the palace on the night of the news.",
+        "hi": "समाचार की रात महल में उपद्रव हुआ।"
+      }
+    },
+    {
+      "id": "hurt_court",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_sharada"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_queen_attendants"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_old_chamberlain"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_attendant"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch14_the_news_at_night.f.hurt_court",
+        "en": "You struck someone in the palace.",
+        "hi": "तुमने महल में किसी पर वार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_news_at_night.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_whispers",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_whispers.1",
+            "en": "Vasanti. Good. The girls are saying things they should not say. A boatman told a cook who told a water-carrier. You know how it goes.",
+            "hi": "वसंती। अच्छा। लड़कियाँ ऐसी बातें कह रही हैं जो नहीं कहनी चाहिए। एक नाविक ने रसोइए से कहा, रसोइए ने पानी वाली से। तुम जानती हो कैसे होता है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_whispers.2",
+            "en": "What are they saying?",
+            "hi": "वे क्या कह रही हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_whispers.3",
+            "en": "That the grandsire has fallen. Ten days, and they say he has fallen. Calm them. Nobody weeps in this palace until the king has heard it from a proper mouth.",
+            "hi": "कि पितामह गिर गए। दस दिन, और वे कहती हैं वे गिर गए। उन्हें शांत करो। जब तक राजा किसी उचित मुख से न सुन लें, इस महल में कोई नहीं रोएगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_maids",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_maids.1",
+            "en": "Vasanti! Is it true? If the grandsire is gone, who will stand between us and them? My brother is in the Kaurava line...",
+            "hi": "वसंती! क्या यह सच है? अगर पितामह नहीं रहे, तो हमारे और उनके बीच कौन खड़ा होगा? मेरा भाई कौरव पंक्ति में है..."
+          }
+        },
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_maids.2",
+            "en": "And mine is on the other side. Which way am I to pray?",
+            "hi": "और मेरा दूसरी ओर है। मैं किस ओर के लिए प्रार्थना करूँ?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "work",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_maids.choice.work",
+            "en": "Nobody knows anything yet. Until we know, we work. Lamps, water, the queen's bed. Go.",
+            "hi": "अभी किसी को कुछ पता नहीं। जब तक पता न चले, हम काम करेंगी। दीपक, पानी, रानी की शय्या। जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.maids_calmed",
+              "value": "work"
+            }
+          ]
+        },
+        {
+          "id": "pray",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_maids.choice.pray",
+            "en": "Pray for both. That is allowed. Then wash your faces before Sharada sees you.",
+            "hi": "दोनों के लिए प्रार्थना करो। इसकी अनुमति है। फिर शारदा के देखने से पहले मुँह धो लो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.maids_calmed",
+              "value": "pray"
+            }
+          ]
+        },
+        {
+          "id": "hush",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_maids.choice.hush",
+            "en": "Quiet! If the king hears you crying, Sharada will have us all sent to the kitchens.",
+            "hi": "चुप! अगर राजा ने तुम्हें रोते सुना, तो शारदा हम सबको रसोई में भेज देंगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.maids_calmed",
+              "value": "hush"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_king_waits",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_king_waits.1",
+            "en": "Who is there? Light, you say? Light is nothing to me, girl. But set it. A guest will need it. Someone is coming tonight. I can feel it in the floor.",
+            "hi": "कौन है? प्रकाश, तुम कहती हो? प्रकाश मेरे लिए कुछ नहीं, लड़की। पर रख दो। अतिथि को चाहिए होगा। आज रात कोई आ रहा है। मुझे भूमि में अनुभव होता है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_king_waits.2",
+            "en": "The lamps are lit, great king. The seat is ready.",
+            "hi": "दीपक जल गए, महाराज। आसन तैयार है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sanjaya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_sanjaya.1",
+            "en": "The king's charioteer! Sanjaya, son of Gavalgana, from the field!",
+            "hi": "राजा के सारथी! गवल्गण-पुत्र संजय, रणभूमि से!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_sanjaya.2",
+            "en": "(climbing down, covered in dust) Girl. Take me to the king. Do not let anyone stop me. If I stop, I will not be able to say it.",
+            "hi": "(धूल से भरे, नीचे उतरते हुए) बेटी। मुझे राजा के पास ले चलो। किसी को मुझे रोकने मत दो। अगर मैं रुका, तो कह नहीं पाऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_sanjaya.3",
+            "en": "This way, lord. Follow the torch.",
+            "hi": "इधर, स्वामी। मशाल के पीछे आइए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_corridor",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_corridor.1",
+            "en": "Sanjaya! What news? Is it the grandsire? Tell us, tell us first!",
+            "hi": "संजय! क्या समाचार? क्या पितामह? हमें बताओ, पहले हमें बताओ!"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_corridor.2",
+            "en": "The king hears it first. Stand aside, all of you.",
+            "hi": "पहले राजा सुनेंगे। सब हट जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_news",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.1",
+            "en": "I am Sanjaya, great king. I bow to you. Bhishma, son of Shantanu, grandsire of the Bharatas, has fallen.",
+            "hi": "मैं संजय हूँ, महाराज। आपको प्रणाम। शांतनु-पुत्र भीष्म, भरतों के पितामह, गिर गए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.2",
+            "en": "Fallen. He who could not be killed. He who was the strength of my sons.",
+            "hi": "गिर गए। वे जिन्हें मारा नहीं जा सकता था। वे जो मेरे पुत्रों का बल थे।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.3",
+            "en": "He lies on a bed of arrows, king. He is alive. He waits for the sun to turn north.",
+            "hi": "वे बाणों की शय्या पर लेटे हैं, राजन। वे जीवित हैं। वे सूर्य के उत्तर की ओर मुड़ने की प्रतीक्षा कर रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.4",
+            "en": "How? Who? Tell me everything, Sanjaya. From the first day. Every day. Leave nothing out.",
+            "hi": "कैसे? किसने? मुझे सब बताओ, संजय। पहले दिन से। हर दिन। कुछ भी मत छोड़ना।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.5",
+            "en": "Then listen, king. The armies stood on the field of the Kurus, and the grandsire blew his conch like a lion's roar...",
+            "hi": "तो सुनिए, राजन। सेनाएँ कुरुओं के क्षेत्र में खड़ी थीं, और पितामह ने सिंह-गर्जना जैसा अपना शंख बजाया..."
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_news.6",
+            "en": "(to the door) Girl. Close the door. Stay outside it.",
+            "hi": "(द्वार की ओर) लड़की। द्वार बंद करो। बाहर रहो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_door",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_door.1",
+            "en": "(arriving) Let me in, girl. I have served the king for forty years.",
+            "hi": "(आते हुए) मुझे भीतर जाने दो, लड़की। मैंने चालीस वर्ष राजा की सेवा की है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_door.2",
+            "en": "Then you know he wants no one, sir. I will tell him you came.",
+            "hi": "तो आप जानते हैं वे किसी को नहीं चाहते, स्वामी। मैं उन्हें बताऊँगी कि आप आए थे।"
+          }
+        },
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_door.3",
+            "en": "(he nods, and sits down on the step beside you to listen through the wood)",
+            "hi": "(वह सिर हिलाता है, और लकड़ी के पार सुनने के लिए तुम्हारे पास सीढ़ी पर बैठ जाता है)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queen_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_queen_choice.1",
+            "en": "The queen will have heard the chariot. She hears everything. Who goes?",
+            "hi": "रानी ने रथ सुन लिया होगा। वे सब सुनती हैं। कौन जाएगा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "self",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_queen_choice.choice.self",
+            "en": "I will go. She should hear it from someone who was at the door.",
+            "hi": "मैं जाऊँगी। उन्हें द्वार पर रहे किसी व्यक्ति से सुनना चाहिए।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.told_gandhari",
+              "value": "vasanti"
+            }
+          ]
+        },
+        {
+          "id": "sharada",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_queen_choice.choice.sharada",
+            "en": "You go, Sharada. You have been with her longest. I will keep the door.",
+            "hi": "आप जाइए, शारदा। आप सबसे लंबे समय से उनके साथ हैं। मैं द्वार रखूँगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.told_gandhari",
+              "value": "sharada"
+            }
+          ],
+          "then": "c_sharada_goes"
+        }
+      ]
+    },
+    {
+      "id": "c_sharada_goes",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_sharada_goes.1",
+            "en": "No. She asked for you by name this evening. Go. I will keep the door.",
+            "hi": "नहीं। आज शाम उन्होंने तुम्हें नाम से पूछा था। जाओ। मैं द्वार रखूँगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gandhari",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.1",
+            "en": "Vasanti. I heard the wheels. I heard the old chamberlain's feet. Is it the grandsire?",
+            "hi": "वसंती। मैंने पहिए सुने। मैंने बूढ़े कंचुकी के पैर सुने। क्या पितामह?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.2",
+            "en": "Yes, queen. He has fallen. He lies on a bed of arrows, alive, waiting for the sun to turn.",
+            "hi": "हाँ, रानी। वे गिर गए हैं। वे बाणों की शय्या पर लेटे हैं, जीवित, सूर्य के मुड़ने की प्रतीक्षा में।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.3",
+            "en": "He came to Gandhara to ask for me, for his nephew. I was a girl. He was already old.",
+            "hi": "वे मेरे लिए, अपने भतीजे के लिए, गांधार माँगने आए थे। मैं लड़की थी। वे तब भी बूढ़े थे।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.4",
+            "en": "Light a lamp for him at the river shrine in the morning. One lamp. Not a great show. He never liked a show.",
+            "hi": "सुबह नदी के देवालय पर उनके लिए एक दीपक जलाना। एक दीपक। कोई बड़ा दिखावा नहीं। उन्हें दिखावा कभी अच्छा नहीं लगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.5",
+            "en": "I will, queen.",
+            "hi": "जलाऊँगी, रानी।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_news_at_night.c_gandhari.6",
+            "en": "And Vasanti. When Sanjaya tells of my sons, I do not want to hear it from the door. I will hear it from him.",
+            "hi": "और वसंती। जब संजय मेरे पुत्रों के बारे में बताएँ, मैं वह द्वार से नहीं सुनना चाहती। मैं उनसे ही सुनूँगी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "kind_words",
+      "text": {
+        "key": "m.ch14_the_news_at_night.medal.kind_words",
+        "en": "Calm the maids without threats.",
+        "hi": "धमकी के बिना दासियों को शांत करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch14.maids_calmed",
+            "equals": "hush"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick_lamps",
+      "text": {
+        "key": "m.ch14_the_news_at_night.medal.quick_lamps",
+        "en": "Light the king's chamber within 150 seconds.",
+        "hi": "150 सेकंड के भीतर राजा का कक्ष रोशन करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "lamps_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear_way",
+      "text": {
+        "key": "m.ch14_the_news_at_night.medal.clear_way",
+        "en": "Bring Sanjaya to the king without anyone stopping him.",
+        "hi": "संजय को बिना किसी के रोके राजा तक लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "sanjaya_stopped",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 450,
+    "dharma": 3,
+    "skill_xp": {
+      "vak": 30,
+      "gudha": 10
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_news_at_night.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.sanjaya_narrates",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Sanjaya returns from the battlefield to Hastinapura and tells Dhritarashtra that Bhishma has fallen; the king grieves and asks him to tell the whole battle from the beginning, which frames the battle books. Bhishma Parva 13-15 (Ganguli, from memory, [CHECK] chapters).",
+      "url": "https://sacred-texts.com/hin/m06/m06013.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Bhishma went to Gandhara to ask for Gandhari as bride for Dhritarashtra (Adi Parva 110 [CHECK]); Bhishma lies on the bed of arrows waiting for uttarayana (Bhishma Parva 119-120)."
+    },
+    {
+      "kind": "design",
+      "note": "The rumour, the maids, the lamps, the chamberlain at the door and Gandhari's words to Vasanti are our invention. Gandhari learns of Bhishma's fall in the palace; her lines are written to fit her character, not quoted."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_maids_hall = the maids' hall in the women's wing of the Hastinapura palace (settlement hastinapura); loc_palace_store_room = the lamp and oil store beside the palace kitchens (settlement hastinapura); loc_palace_corridor = the long pillared corridor between the palace gate and the king's chamber (settlement hastinapura); loc_hastinapura_palace_gate, loc_kings_chamber, loc_gandhari_quarters already exist."
+    }
+  ]
+}

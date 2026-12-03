@@ -1,0 +1,1311 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_the_search_at_the_lake_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_the_search_at_the_lake_k.title",
+    "en": "The Search at the Lake (Kaurava side)",
+    "hi": "झील पर खोज (कौरव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch16_the_search_at_the_lake_k.summary",
+    "en": "Day 18, the last day. Shalya falls and the army breaks. Find Sanjaya walking alone among the dead, follow the last three warriors to the lake where the king hides, decide what to do with the hunters who overhear, hide when the Pandavas come, and be there at night when the dying king names his last commander. Your oldest friend asks you a question.",
+    "hi": "अठारहवाँ दिन, अंतिम दिन। शल्य गिरते हैं और सेना टूट जाती है। मृतकों के बीच अकेले चलते संजय को पाओ, अंतिम तीन योद्धाओं के पीछे उस झील तक जाओ जहाँ राजा छिपे हैं, तय करो कि सुन लेने वाले शिकारियों का क्या करना है, पांडवों के आने पर छिप जाओ, और रात को वहाँ रहो जब मरते राजा अपने अंतिम सेनापति का नाम लेते हैं। तुम्हारा सबसे पुराना मित्र तुमसे एक प्रश्न पूछता है।"
+  },
+  "chapter": 16,
+  "kingdom": "kuru",
+  "tags": [
+    "shalya_parva",
+    "day_18",
+    "search",
+    "tracking",
+    "sainik",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_kaurava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch16_the_road_of_the_women.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 8
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "shalya",
+  "stages": [
+    {
+      "id": "shalya",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "captain",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_field_kaurava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_riders",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "charge",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.charge",
+            "en": "Advance with Shalya's last army.",
+            "hi": "शल्य की अंतिम सेना के साथ आगे बढ़ो।"
+          },
+          "target": "npc_shalya",
+          "location": "loc_field_middle",
+          "radius_m": 30,
+          "params": {
+            "keep_distance_m": [
+              10,
+              60
+            ]
+          }
+        },
+        {
+          "id": "fall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.fall",
+            "en": "The last commander.",
+            "hi": "अंतिम सेनापति।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_shalya"
+          }
+        },
+        {
+          "id": "rout",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.rout",
+            "en": "The army breaks. Get your patti off the field alive.",
+            "hi": "सेना टूटती है। अपनी पत्ति को जीवित मैदान से निकालो।"
+          },
+          "params": {
+            "seconds": 90
+          }
+        },
+        {
+          "id": "pursuers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.pursuers",
+            "en": "Turn back the Pandava horsemen riding down the runners.",
+            "hi": "भागते लोगों को रौंदते पांडव घुड़सवारों को लौटाओ।"
+          },
+          "target": "npc_s_cavalry",
+          "count": 6
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_shalya"
+        }
+      ],
+      "next": "sanjaya"
+    },
+    {
+      "id": "sanjaya",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sanjaya",
+          "npc": "npc_sanjaya",
+          "model": "minister",
+          "location": "loc_field_north_flank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "guru_armoured",
+          "location": "loc_field_north_flank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin",
+          "location": "loc_field_north_flank"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "warrior",
+          "location": "loc_field_north_flank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "north",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.north",
+            "en": "Go north, where Bhadra saw the king go.",
+            "hi": "उत्तर की ओर जाओ, जहाँ भद्र ने राजा को जाते देखा।"
+          },
+          "location": "loc_field_north_flank",
+          "radius_m": 30
+        },
+        {
+          "id": "meet",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.meet",
+            "en": "An old man in a minister's cloth walks alone through the dead.",
+            "hi": "मंत्री के वस्त्र में एक वृद्ध मृतकों के बीच अकेले चल रहे हैं।"
+          },
+          "target": "npc_sanjaya",
+          "location": "loc_field_north_flank",
+          "radius_m": 5
+        },
+        {
+          "id": "three",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.three",
+            "en": "Sanjaya, and the last three.",
+            "hi": "संजय, और अंतिम तीन।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sanjaya"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sanjaya"
+        }
+      ],
+      "next": "bank"
+    },
+    {
+      "id": "bank",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "set_weather",
+          "value": "still_water"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "warrior_prince_wounded",
+          "location": "loc_dvaipayana_lake"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunters",
+          "npc": "npc_s_hunter",
+          "model": "forest_tracker",
+          "location": "loc_dvaipayana_reeds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_lake",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.to_lake",
+            "en": "Walk with Kripa, Ashvatthama and Kritavarma to the lake.",
+            "hi": "कृप, अश्वत्थामा और कृतवर्मा के साथ झील तक चलो।"
+          },
+          "target": "npc_kripa",
+          "location": "loc_dvaipayana_lake",
+          "radius_m": 20
+        },
+        {
+          "id": "watch_bank",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.watch_bank",
+            "en": "Keep watch on the bank while they speak to the water.",
+            "hi": "जब वे जल से बात करें, किनारे पर पहरा दो।"
+          },
+          "location": "loc_dvaipayana_lake",
+          "radius_m": 30,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "voices",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.voices",
+            "en": "A voice from the water.",
+            "hi": "जल से एक आवाज़।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bank"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_bank"
+        }
+      ],
+      "next": "reeds"
+    },
+    {
+      "id": "reeds",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hunters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reeds",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.reeds",
+            "en": "Kshema sees something in the reeds.",
+            "hi": "क्षेम सरकंडों में कुछ देखता है।"
+          },
+          "params": {
+            "conversation": "c_hunters"
+          }
+        },
+        {
+          "id": "catch_them",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.catch_them",
+            "en": "If you chose to: run the hunters down (no killing if you meant to bind them).",
+            "hi": "यदि तुमने चुना: शिकारियों को पकड़ो (यदि बाँधना चुना तो मारना नहीं)।"
+          },
+          "target": "npc_s_hunter",
+          "count": 2,
+          "optional": true,
+          "params": {
+            "nonlethal_if_flag": "ch16.sl_hunters=caught"
+          }
+        }
+      ],
+      "next": "hide"
+    },
+    {
+      "id": "hide",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15.5
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pandavas"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_dvaipayana_lake"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_dvaipayana_lake"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_dvaipayana_lake"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_dvaipayana_lake"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "balarama",
+          "npc": "npc_balarama",
+          "model": "balarama",
+          "location": "loc_samantapanchaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "followers",
+          "npc": "npc_s_camp_follower",
+          "model": "camp_followers_x12",
+          "location": "loc_dvaipayana_lake"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reeds_hide",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.reeds_hide",
+            "en": "The Pandavas are coming. Hide in the reeds with your men.",
+            "hi": "पांडव आ रहे हैं। अपने आदमियों के साथ सरकंडों में छिप जाओ।"
+          },
+          "location": "loc_dvaipayana_reeds",
+          "radius_m": 20,
+          "params": {
+            "seen_flag": "ch16.sl_seen"
+          }
+        },
+        {
+          "id": "crowd",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.crowd",
+            "en": "Take off your armour and follow the crowd to Samantapanchaka as a camp follower.",
+            "hi": "अपना कवच उतारो और एक शिविर-अनुयायी के रूप में भीड़ के पीछे समंतपंचक तक जाओ।"
+          },
+          "target": "npc_s_camp_follower",
+          "location": "loc_samantapanchaka",
+          "radius_m": 40,
+          "params": {
+            "outfit": "porter",
+            "stay_unnoticed": true
+          }
+        },
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.watch",
+            "en": "The last duel.",
+            "hi": "अंतिम द्वंद्व।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_duel"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.sl_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_the_search_at_the_lake_k.f.seen",
+            "en": "Pandava soldiers saw a Kaurava patti in the reeds.",
+            "hi": "पांडव सैनिकों ने सरकंडों में एक कौरव पत्ति देख ली।"
+          }
+        },
+        {
+          "id": "fought",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          "reason": {
+            "key": "m.ch16_the_search_at_the_lake_k.f.fought",
+            "en": "You attacked Bhima. That is not your part in this story.",
+            "hi": "तुमने भीम पर आक्रमण किया। इस कथा में यह तुम्हारा भाग नहीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_duel"
+        }
+      ],
+      "next": "night"
+    },
+    {
+      "id": "night",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta",
+          "location": "loc_samantapanchaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pickets",
+          "npc": "npc_s_padati",
+          "model": "pandava_pickets_torches_x4",
+          "location": "loc_field_north_flank",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "duryodhana",
+          "task": "sleep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "return",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.return",
+            "en": "Night. The Pandavas have gone. Go back to the fallen king.",
+            "hi": "रात। पांडव चले गए। गिरे हुए राजा के पास लौटो।"
+          },
+          "location": "loc_samantapanchaka",
+          "radius_m": 10
+        },
+        {
+          "id": "pickets",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.pickets",
+            "en": "Keep watch for Pandava pickets while the three come back to the king on Bhanu's chariot.",
+            "hi": "जब तीनों भानु के रथ पर राजा के पास लौटें, पांडव चौकियों पर नज़र रखो।"
+          },
+          "location": "loc_samantapanchaka",
+          "radius_m": 60,
+          "params": {
+            "seconds": 60,
+            "stay_unseen": true
+          }
+        }
+      ],
+      "next": "appoint"
+    },
+    {
+      "id": "appoint",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_commander"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "appoint",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.appoint",
+            "en": "The last command.",
+            "hi": "अंतिम आदेश।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_commander"
+          }
+        }
+      ],
+      "next": "friend"
+    },
+    {
+      "id": "friend",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kshema"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "friend",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_search_at_the_lake_k.o.friend",
+            "en": "Kshema pulls you aside.",
+            "hi": "क्षेम तुम्हें एक ओर खींचता है।"
+          },
+          "params": {
+            "conversation": "c_kshema"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sanjaya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_balarama"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch16_the_search_at_the_lake_k.f.hurt_lords",
+        "en": "You raised a hand against those you should not.",
+        "hi": "तुमने उन पर हाथ उठाया जिन पर नहीं उठाना चाहिए।"
+      }
+    },
+    {
+      "id": "bad_war",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "fair_war_broken",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch16_the_search_at_the_lake_k.f.bad_war",
+        "en": "You broke the rules of war again and again.",
+        "hi": "तुमने बार-बार युद्ध के नियम तोड़े।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch16_the_search_at_the_lake_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_duel",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.1",
+            "en": "O king, your son came up out of the water with his mace on his shoulder, and Balarama, his teacher, came walking from the Sarasvati at that very hour.",
+            "hi": "हे राजन, आपका पुत्र कंधे पर गदा रखे जल से निकला, और उसी घड़ी उसके गुरु बलराम सरस्वती से पैदल आ पहुँचे।"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.2",
+            "en": "Not here by a muddy lake. Go to Samantapanchaka, the holy ground, if you must do this.",
+            "hi": "यहाँ कीचड़ भरी झील के किनारे नहीं। समंतपंचक जाओ, पवित्र भूमि पर, यदि यह करना ही है।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.3",
+            "en": "They fought like two bulls, O king, and your son was the more skilled. Then Arjuna, at a word from Keshava, struck his own thigh, and Bhima remembered the hall of dice.",
+            "hi": "वे दो साँडों की तरह लड़े, हे राजन, और आपका पुत्र अधिक कुशल था। तब केशव के कहने पर अर्जुन ने अपनी जाँघ पर हाथ मारा, और भीम को पासों की सभा याद आई।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.4",
+            "en": "The mace came down below the navel, where no blow may fall, and Duryodhana went down with his thighs broken.",
+            "hi": "गदा नाभि के नीचे गिरी, जहाँ कोई प्रहार नहीं होना चाहिए, और दुर्योधन टूटी जाँघों के साथ गिर पड़े।"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.5",
+            "en": "Below the navel! Is this how my pupil Bhima keeps the rules of the mace? I will...!",
+            "hi": "नाभि के नीचे! क्या मेरा शिष्य भीम गदा के नियम ऐसे निभाता है? मैं...!"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.6",
+            "en": "Brother, he swore it in the hall of dice, before all the kings, when this man insulted Draupadi. A vow kept is not a rule broken. Be calm.",
+            "hi": "भैया, उन्होंने यह पासों की सभा में सब राजाओं के सामने शपथ ली थी, जब इस व्यक्ति ने द्रौपदी का अपमान किया था। निभाई गई प्रतिज्ञा टूटा हुआ नियम नहीं। शांत हो जाइए।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_duel.7",
+            "en": "Bhima! Take your foot from his head. He is a king, and our brother, and he is beaten. Enough.",
+            "hi": "भीम! उनके सिर से अपना पैर हटाओ। वे राजा हैं, और हमारे भाई, और पराजित हैं। बस।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shalya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.1",
+            "en": "Shalya leads us now. Madra, Kuru, what is left of Gandhara: one army, the last.",
+            "hi": "अब शल्य हमारा नेतृत्व करते हैं। मद्र, कुरु, गांधार का जो बचा: एक सेना, अंतिम।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.2",
+            "en": "O king, Yudhishthira took up a spear that day and threw it, and Shalya of Madra fell.",
+            "hi": "हे राजन, उस दिन युधिष्ठिर ने भाला उठाया और फेंका, और मद्र के शल्य गिर पड़े।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.3",
+            "en": "Sahadeva found Uluka, and then his father Shakuni, who had thrown the dice. And your army, O king, was no longer an army.",
+            "hi": "सहदेव ने उलूक को पाया, फिर उनके पिता शकुनि को, जिन्होंने पासे फेंके थे। और आपकी सेना, हे राजन, अब सेना नहीं रही।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.4",
+            "en": "Where is the king? Bhadra, where is the king?",
+            "hi": "राजा कहाँ हैं? भद्र, राजा कहाँ हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.5",
+            "en": "Gone. Alone, on foot, with his mace. I saw him go north.",
+            "hi": "चले गए। अकेले, पैदल, अपनी गदा के साथ। मैंने उन्हें उत्तर की ओर जाते देखा।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_shalya.6",
+            "en": "Get the men off the field. Whoever stays here now dies for nothing.",
+            "hi": "आदमियों को मैदान से निकालो। जो अब यहाँ रुकेगा वह व्यर्थ मरेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sanjaya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.1",
+            "en": "Soldier. Do not be afraid; I am only Sanjaya. Satyaki took me, and Vyasa came and asked them to let me go.",
+            "hi": "सैनिक। डरो मत; मैं केवल संजय हूँ। सात्यकि ने मुझे पकड़ा था, और व्यास आए और उनसे मुझे छोड़ने को कहा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.2",
+            "en": "Lord Sanjaya, have you seen the king?",
+            "hi": "स्वामी संजय, क्या आपने राजा को देखा?"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.3",
+            "en": "I saw him. Alone, wounded, his mace on his shoulder, his eyes full of tears. He said: tell my father I have gone into the lake.",
+            "hi": "मैंने उन्हें देखा। अकेले, घायल, कंधे पर गदा, आँखों में आँसू। उन्होंने कहा: मेरे पिता से कहना कि मैं झील में चला गया हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.4",
+            "en": "Then we go to him. Kritavarma, Ashvatthama. Soldier, you too, and your men. Keep watch on the bank.",
+            "hi": "तो हम उनके पास चलते हैं। कृतवर्मा, अश्वत्थामा। सैनिक, तुम भी, और तुम्हारे आदमी भी। किनारे पर पहरा दो।"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.5",
+            "en": "My father killed by a lie, and now the king in a pond. What is left?",
+            "hi": "मेरे पिता एक झूठ से मारे गए, और अब राजा एक तालाब में। क्या बचा?"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_sanjaya.6",
+            "en": "We are left. Three of us, and a patti. Walk.",
+            "hi": "हम बचे हैं। हम तीन, और एक पत्ति। चलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bank",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_bank.1",
+            "en": "King! Come out. We three are alive. We will fight them tonight, now, and win it back for you!",
+            "hi": "राजन! बाहर आइए। हम तीनों जीवित हैं। हम आज रात, अभी, उनसे लड़ेंगे और आपके लिए सब वापस जीतेंगे!"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_bank.2",
+            "en": "(from the water) Not tonight. Tomorrow. I am wounded and you are tired. Tomorrow I will come out and we will fight together.",
+            "hi": "(जल से) आज रात नहीं। कल। मैं घायल हूँ और तुम थके हो। कल मैं बाहर आऊँगा और हम साथ लड़ेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_bank.3",
+            "en": "As you say, king. We wait.",
+            "hi": "जैसा आप कहें, राजन। हम प्रतीक्षा करेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hunters",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_hunters.1",
+            "en": "In the reeds! Men with nets. Hunters. They heard everything. They are running towards the Pandava camp.",
+            "hi": "सरकंडों में! जाल वाले आदमी। शिकारी। उन्होंने सब सुना। वे पांडव शिविर की ओर भाग रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_hunters.2",
+            "en": "Kill them before they get there!",
+            "hi": "वहाँ पहुँचने से पहले उन्हें मार डालो!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_hunters.choice.let_go",
+            "en": "(Do nothing.) They are hunters, not soldiers. They carry nets, not spears.",
+            "hi": "(कुछ मत करो।) वे शिकारी हैं, सैनिक नहीं। उनके पास जाल हैं, भाले नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.sl_hunters",
+              "value": "let_go"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            }
+          ]
+        },
+        {
+          "id": "catch",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_hunters.choice.catch",
+            "en": "(Run them down and bind them.) Nobody dies. They stay here till morning.",
+            "hi": "(उन्हें पकड़कर बाँध दो।) कोई नहीं मरेगा। वे सुबह तक यहीं रहेंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.sl_hunters",
+              "value": "caught"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "mriga",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "kill",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_hunters.choice.kill",
+            "en": "(Chase them with your spear.)",
+            "hi": "(भाला लेकर उनका पीछा करो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.sl_hunters",
+              "value": "killed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -15
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_pandavas",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_pandavas.1",
+            "en": "Conches! The Pandavas! All of them, coming here!",
+            "hi": "शंख! पांडव! सब के सब, यहाँ आ रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_pandavas.2",
+            "en": "We cannot fight five brothers and an army. Scatter. Hide. We come back when they are gone.",
+            "hi": "हम पाँच भाइयों और एक सेना से नहीं लड़ सकते। बिखर जाओ। छिप जाओ। जब वे चले जाएँ तब लौटेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kshema",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_kshema.1",
+            "en": "Hear me, soldier. Tonight I am commander of the Kuru army. Three men and a patti. We are not finished.",
+            "hi": "सुनो, सैनिक। आज रात मैं कुरु सेना का सेनापति हूँ। तीन लोग और एक पत्ति। हम समाप्त नहीं हुए।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_kshema.2",
+            "en": "(low) Did you see his eyes? Whatever he does tonight, I do not want to be there. I am going home. My mother is in Hastinapura.",
+            "hi": "(धीरे से) तुमने उनकी आँखें देखीं? आज रात वे जो भी करें, मैं वहाँ नहीं होना चाहता। मैं घर जा रहा हूँ। मेरी माँ हस्तिनापुर में हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_kshema.3",
+            "en": "Come with me. Or tell me to stay, and I will stay with you. You have always been the one who decides.",
+            "hi": "मेरे साथ चलो। या मुझसे रुकने को कहो, और मैं तुम्हारे साथ रुकूँगा। निर्णय हमेशा तुमने ही लिया है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_kshema.choice.go",
+            "en": "Go home, Kshema. Tonight. Do not look back.",
+            "hi": "घर जाओ, क्षेम। आज रात। पीछे मत देखना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "npc.o_kshema.fate",
+              "value": "went_home"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_kshema.choice.stay",
+            "en": "Stay with me. One more night.",
+            "hi": "मेरे साथ रुको। एक और रात।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "npc.o_kshema.fate",
+              "value": "stayed_with_ashvatthama"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_commander",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_commander.1",
+            "en": "Kripa. Water. Bring water from your pot.",
+            "hi": "कृप। जल। अपने कलश से जल लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_commander.2",
+            "en": "Ashvatthama, son of Drona. With this water I make you commander of my army. Whatever army there is.",
+            "hi": "अश्वत्थामा, द्रोण के पुत्र। इस जल से मैं तुम्हें अपनी सेना का सेनापति बनाता हूँ। जो भी सेना है।"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_commander.3",
+            "en": "Before the sun rises, king, you will hear of it.",
+            "hi": "सूर्योदय से पहले, राजन, आप इसके बारे में सुनेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_search_at_the_lake_k.c_commander.4",
+            "en": "(He says nothing. He looks towards the Pandava camp, where the lamps are going out one by one.)",
+            "hi": "(वे कुछ नहीं कहते। वे पांडव शिविर की ओर देखते हैं, जहाँ दीपक एक-एक कर बुझ रहे हैं।)"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.ch16_the_search_at_the_lake_k.medal.no_blood",
+        "en": "Let no hunter die.",
+        "hi": "किसी शिकारी को मरने मत दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch16.sl_hunters",
+            "equals": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch16_the_search_at_the_lake_k.medal.unseen",
+        "en": "Reach Samantapanchaka without being recognised.",
+        "hi": "बिना पहचाने समंतपंचक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch16.sl_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "patti",
+      "text": {
+        "key": "m.ch16_the_search_at_the_lake_k.medal.patti",
+        "en": "Get every man of your patti off the field in the rout.",
+        "hi": "भगदड़ में अपनी पत्ति का हर आदमी मैदान से निकालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "patti_lost",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 18,
+    "xp": 900,
+    "skill_xp": {
+      "gudha": 35,
+      "shakti": 20,
+      "bala": 20,
+      "vak": 10
+    },
+    "standing": {
+      "kuru": 2
+    },
+    "unlocks": [
+      "area:dvaipayana_lake",
+      "area:samantapanchaka"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kshema_home",
+      "when": {
+        "type": "flag",
+        "flag": "npc.o_kshema.fate",
+        "equals": "went_home"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_search_at_the_lake_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.alive_after_war",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kshema_stayed",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_search_at_the_lake_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.at_risk_ch17",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 18: Shalya commands and is killed by Yudhishthira; Sahadeva kills Shakuni; Duryodhana, alone, goes to the Dvaipayana lake and hides in its waters. Sanjaya, captured by Satyaki, is freed at Vyasa's word and meets Duryodhana on his way to the lake, and then Kripa, Ashvatthama and Kritavarma. The three speak with Duryodhana at the lake; hunters who bring meat to Bhima overhear and tell the Pandavas. The Pandavas come; Yudhishthira offers Duryodhana a fight with any one of them and any weapon, the kingdom to the winner; Duryodhana chooses the mace and Bhima. Balarama arrives from his pilgrimage on the Sarasvati and the duel moves to Samantapanchaka. Bhima, at a sign from Arjuna on Krishna's word, breaks Duryodhana's thighs, fulfilling his dice-hall vow; Balarama rages at the unfair blow and Krishna calms him; Bhima puts his foot on Duryodhana's head and Yudhishthira rebukes him. Krishna takes the Pandavas to spend the night away from the camp. Duryodhana, dying, makes Ashvatthama commander with water from Kripa's pot. Shalya Parva 17-65 (Ganguli, from memory, [CHECK] numbers and order).",
+      "url": "https://sacred-texts.com/hin/m09/m09030.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 55: D18 Shalya commands, killed by Yudhishthira; Sahadeva kills Shakuni; Duryodhana hides in the Dvaipayana lake, Bhima breaks his thighs; player role: searcher at the lake."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Bhadra, Kshema, the Sainik's patti, the hunter chief and his price, the jeering soldiers, the Sainik's hiding as a camp follower and Kshema's choice (flag npc.o_kshema.fate, for chapter 17: if he stayed he is in danger in the night raid) are our invention. Doc 03 Part 2.3: friends of the heroes (Kshema) can die by choices. Krishna's words to Balarama and the reasons for the blow follow the epic; the game does not judge the blow, Balarama and Yudhishthira do."
+    },
+    {
+      "kind": "design",
+      "note": "Chapter 17 (ch17_the_owl_and_the_crows) has Bhanu drive Kripa, Ashvatthama and Kritavarma back to the fallen king and carry the water for the anointing; here the Sainik (Kaurava side) only keeps watch, so the two missions fit together. Places: loc_hunters_hut = the hunters' huts on the north edge of the field, near poi dvaipayana_lake; loc_dvaipayana_lake = poi dvaipayana_lake; loc_dvaipayana_reeds = the reed bank on the west side of the lake; loc_samantapanchaka = poi samantapanchaka; loc_field_pandava_front, loc_field_kaurava_front, loc_field_middle, loc_field_north_flank = parts of the battlefield as in chapter 15; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
+    }
+  ]
+}

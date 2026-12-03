@@ -1,0 +1,1513 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_northern_raid",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_northern_raid.title",
+    "en": "The Northern Raid",
+    "hi": "उत्तर का छापा"
+  },
+  "summary": {
+    "key": "m.ch12_the_northern_raid.summary",
+    "en": "With Virata drawn south, the Kurus fall on the north herds of Matsya, and Bhanu drives for Karna. Then one chariot comes out of the city, with a frightened boy and a charioteer in bangles, and goes to the shami tree by the cremation ground.",
+    "hi": "विराट के दक्षिण खिंच जाने पर कुरु मत्स्य के उत्तरी झुंडों पर टूट पड़ते हैं, और भानु कर्ण का रथ चलाता है। फिर नगर से एक रथ निकलता है, एक डरा हुआ लड़का और चूड़ियों वाला सारथी, और श्मशान के पास शमी वृक्ष तक जाता है।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "chariot",
+    "battle",
+    "stealth",
+    "follow",
+    "cattle",
+    "kaurava_side",
+    "bhanu",
+    "karna"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_kuru_camp_matsya",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_night_watch.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch12_deed_herds_of_matsya.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 8
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kuru_camp_matsya",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "warrior",
+    "loadout": [
+      "item_goad",
+      "item_drivers_dagger",
+      "item_linchpin_kit"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "the_border",
+  "stages": [
+    {
+      "id": "the_border",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_war",
+          "location": "loc_kuru_camp_matsya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "young_warrior",
+          "location": "loc_kuru_camp_matsya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kuru_host",
+          "npc": "npc_s_padati",
+          "model": "kuru_host_x60",
+          "location": "loc_kuru_camp_matsya"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_karna",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.to_karna",
+            "en": "Report to Karna at the Kuru camp on the north border of Matsya.",
+            "hi": "मत्स्य की उत्तरी सीमा पर कुरु डेरे में कर्ण के पास पहुँचो।"
+          },
+          "target": "npc_karna",
+          "location": "loc_kuru_camp_matsya",
+          "radius_m": 4
+        },
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.orders",
+            "en": "Karna is already armed.",
+            "hi": "कर्ण पहले से कवच में हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "next": "round_up"
+    },
+    {
+      "id": "round_up",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_herd_group",
+          "model": "herd_group_x4",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gopas",
+          "npc": "npc_s_gopa",
+          "model": "cowherds_x8",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_round_up"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_karna",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.drive_karna",
+            "en": "Drive Karna's chariot down into the north pastures with the Kuru line.",
+            "hi": "कुरु पंक्ति के साथ कर्ण का रथ उत्तरी चरागाहों में उतारो।"
+          },
+          "location": "loc_matsya_north_pastures",
+          "radius_m": 60,
+          "params": {
+            "formation": "line",
+            "keep_within_m": 50
+          }
+        },
+        {
+          "id": "herd",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.herd",
+            "en": "Turn the north herds toward Hastinapura. Use the goad, not the bow (4 herds).",
+            "hi": "उत्तरी झुंडों को हस्तिनापुर की ओर मोड़ो। अंकुश से, धनुष से नहीं (4 झुंड)।"
+          },
+          "target": "obj_herd_group",
+          "count": 4,
+          "location": "loc_matsya_north_pastures",
+          "radius_m": 300,
+          "params": {
+            "herding": true,
+            "hurt_herder_flag": "ch12.bhanu_hurt_gopa"
+          }
+        },
+        {
+          "id": "cowherds_run",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.cowherds_run",
+            "en": "The cowherds run for the city.",
+            "hi": "ग्वाले नगर की ओर भागते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_cowherds_run"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hurt_gopa",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.bhanu_hurt_gopa",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.hurt_gopa",
+            "en": "You struck a cowherd. Karna sends you back to the camp in shame.",
+            "hi": "तुमने एक ग्वाले पर वार किया। कर्ण तुम्हें लज्जा के साथ डेरे में वापस भेज देते हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_cowherds_run"
+        }
+      ],
+      "next": "the_prince"
+    },
+    {
+      "id": "the_prince",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "uttara",
+          "npc": "npc_uttara",
+          "model": "prince_young_armoured",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brihannala",
+          "npc": "npc_arjuna",
+          "model": "brihannala",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "horse",
+          "npc": "npc_horse_riding",
+          "model": "karna_spare_horse",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_one_chariot"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "one_chariot",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.one_chariot",
+            "en": "One chariot comes out of the city.",
+            "hi": "नगर से एक रथ निकलता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_one_chariot"
+          }
+        },
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.follow",
+            "en": "Karna wants to know who it is. Follow the chariot at a distance on Karna's fast horse.",
+            "hi": "कर्ण जानना चाहते हैं वह कौन है। कर्ण के तेज़ घोड़े पर दूरी रखकर रथ के पीछे चलो।"
+          },
+          "target": "npc_uttara",
+          "location": "loc_shami_tree",
+          "radius_m": 50,
+          "params": {
+            "min_gap_m": 60,
+            "max_gap_m": 250,
+            "mount": "horse_riding",
+            "seen_flag": "ch12.bhanu_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.bhanu_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.seen",
+            "en": "The charioteer looks back and sees you. It is the kind of look you do not want twice.",
+            "hi": "सारथी पीछे मुड़कर तुम्हें देख लेता है। ऐसी नज़र जो दोबारा नहीं चाहिए।"
+          }
+        }
+      ],
+      "next": "the_shami"
+    },
+    {
+      "id": "the_shami",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_shami_bundle",
+          "model": "weapons_wrapped_bundle",
+          "location": "loc_shami_tree"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hide",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.hide",
+            "en": "Get into the long grass where you can see the shami tree.",
+            "hi": "लंबी घास में वहाँ पहुँचो जहाँ से शमी वृक्ष दिखे।"
+          },
+          "location": "loc_shami_tree",
+          "radius_m": 40,
+          "params": {
+            "watchers": [
+              "brihannala"
+            ],
+            "detect_meter_s": 2,
+            "seen_flag": "ch12.bhanu_seen"
+          }
+        },
+        {
+          "id": "bundle",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.bundle",
+            "en": "The prince is climbing the tree by the cremation ground.",
+            "hi": "राजकुमार श्मशान के पास के पेड़ पर चढ़ रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_shami"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen2",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.bhanu_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.seen2",
+            "en": "The charioteer looks back and sees you. It is the kind of look you do not want twice.",
+            "hi": "सारथी पीछे मुड़कर तुम्हें देख लेता है। ऐसी नज़र जो दोबारा नहीं चाहिए।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_shami"
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "back",
+          "seconds": 90
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "acharya_war",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "acharya_war",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_chariot",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_war",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_war",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_war",
+          "location": "loc_matsya_north_pastures"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.ride_back",
+            "en": "Ride back to the Kuru line, fast.",
+            "hi": "तेज़ी से कुरु पंक्ति तक लौटो।"
+          },
+          "location": "loc_matsya_north_pastures",
+          "radius_m": 40,
+          "time_limit_s": 90
+        },
+        {
+          "id": "elders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.elders",
+            "en": "The elders of the Kurus are arguing in front of the line.",
+            "hi": "कुरुओं के बड़े पंक्ति के सामने बहस कर रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_elders"
+          }
+        },
+        {
+          "id": "after",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.after",
+            "en": "Karna comes back to his chariot.",
+            "hi": "कर्ण अपने रथ पर लौटते हैं।"
+          },
+          "params": {
+            "conversation": "c_after"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "back"
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.slow",
+            "en": "By the time you are back, the chariot is already on the field and you have told nobody anything.",
+            "hi": "जब तक तुम लौटे, रथ मैदान पर आ चुका है और तुमने किसी को कुछ नहीं बताया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "back"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "next": "the_conch"
+    },
+    {
+      "id": "the_conch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_conch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "devadatta",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.devadatta",
+            "en": "A conch sounds from the shami tree.",
+            "hi": "शमी वृक्ष की ओर से शंख बजता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_conch"
+          }
+        },
+        {
+          "id": "hold_horses",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.hold_horses",
+            "en": "The horses are trembling. Hold the team steady.",
+            "hi": "घोड़े काँप रहे हैं। जोड़ी को स्थिर रखो।"
+          },
+          "minigame": "chariot_race",
+          "params": {
+            "variant": "calm_team",
+            "seconds": 20,
+            "bolted_flag": "ch12.team_bolted"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bolted",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.team_bolted",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.bolted",
+            "en": "The team bolts with the chariot. Karna goes into the fight on foot, and does not forgive it.",
+            "hi": "जोड़ी रथ लेकर भाग जाती है। कर्ण पैदल युद्ध में जाते हैं, और यह क्षमा नहीं करते।"
+          }
+        }
+      ],
+      "next": "karna_fight"
+    },
+    {
+      "id": "karna_fight",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "partha",
+          "npc": "npc_arjuna",
+          "model": "arjuna_war_white_horses",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttara_driver",
+          "npc": "npc_uttara",
+          "model": "prince_charioteer",
+          "location": "loc_matsya_north_pastures"
+        },
+        {
+          "do": "start_timer",
+          "timer": "escape",
+          "seconds": 60
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_duel"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_in",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.drive_in",
+            "en": "Drive Karna out to meet the white horses.",
+            "hi": "कर्ण को सफ़ेद घोड़ों से मिलने ले चलो।"
+          },
+          "location": "loc_matsya_north_pastures",
+          "radius_m": 40,
+          "params": {
+            "duel": "npc_arjuna",
+            "keep_range_m": [
+              40,
+              90
+            ],
+            "dodge_arrows": true
+          }
+        },
+        {
+          "id": "falls",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.falls",
+            "en": "Karna staggers in the chariot box.",
+            "hi": "कर्ण रथ में लड़खड़ाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_karna_hurt"
+          }
+        },
+        {
+          "id": "get_out",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.get_out",
+            "en": "Get Karna off the field, now.",
+            "hi": "कर्ण को मैदान से अभी बाहर निकालो।"
+          },
+          "location": "loc_kuru_camp_matsya",
+          "radius_m": 40,
+          "time_limit_s": 60,
+          "params": {
+            "under_fire": true,
+            "damage_counter": "chariot_hits"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_field",
+          "when": {
+            "type": "timer_expired",
+            "timer": "escape"
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.caught_field",
+            "en": "You did not get him out in time.",
+            "hi": "तुम उन्हें समय पर बाहर नहीं निकाल पाए।"
+          }
+        },
+        {
+          "id": "wrecked",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "chariot_hits",
+            "value": 12
+          },
+          "reason": {
+            "key": "m.ch12_the_northern_raid.f.wrecked",
+            "en": "The chariot comes apart under the arrows.",
+            "hi": "तीरों के नीचे रथ बिखर जाता है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "escape"
+        }
+      ],
+      "next": "the_sleep"
+    },
+    {
+      "id": "the_sleep",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "fade_in"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sleep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sammohana",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.sammohana",
+            "en": "The whole Kuru host goes still.",
+            "hi": "पूरी कुरु सेना स्थिर हो जाती है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sleep"
+          }
+        },
+        {
+          "id": "wake",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.wake",
+            "en": "You wake in the grass beside the chariot.",
+            "hi": "तुम रथ के पास घास में जागते हो।"
+          },
+          "params": {
+            "seconds": 10,
+            "blur": true
+          }
+        },
+        {
+          "id": "bhishma_word",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.bhishma_word",
+            "en": "Bhishma is the only one standing.",
+            "hi": "केवल भीष्म खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bhishma"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_bhishma"
+        }
+      ],
+      "next": "drive_home"
+    },
+    {
+      "id": "drive_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_home"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.home",
+            "en": "Drive Karna home toward Hastinapura, behind the herds that are going back to Matsya.",
+            "hi": "कर्ण को हस्तिनापुर की ओर ले चलो, मत्स्य लौट रहे झुंडों के पीछे।"
+          },
+          "location": "loc_kuru_camp_matsya",
+          "radius_m": 30,
+          "params": {
+            "pace": "walk"
+          }
+        },
+        {
+          "id": "in_the_box",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_northern_raid.o.in_the_box",
+            "en": "Karna has not spoken for a long time.",
+            "hi": "कर्ण बहुत देर से कुछ नहीं बोले।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_home"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_kurus",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vrishasena"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_northern_raid.f.hurt_kurus",
+        "en": "You struck one of your own.",
+        "hi": "तुमने अपने ही किसी पर वार किया।"
+      }
+    },
+    {
+      "id": "hurt_prince",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_uttara"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_northern_raid.f.hurt_prince",
+        "en": "You were sent to watch, not to fight that chariot.",
+        "hi": "तुम्हें देखने भेजा गया था, उस रथ से लड़ने नहीं।"
+      }
+    },
+    {
+      "id": "karna_dead",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_karna"
+      },
+      "reason": {
+        "key": "m.ch12_the_northern_raid.f.karna_dead",
+        "en": "Karna is dead.",
+        "hi": "कर्ण मारे गए।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_the_northern_raid.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.1",
+            "en": "Bhanu. Good. Susharma has drawn Virata south. The city is empty, the north herds have nobody but cowherds.",
+            "hi": "भानु। अच्छा। सुशर्मा विराट को दक्षिण खींच ले गए। नगर ख़ाली है, उत्तरी झुंडों के पास ग्वालों के सिवा कोई नहीं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.2",
+            "en": "And the prince thinks the Pandavas are hiding in Matsya.",
+            "hi": "और राजकुमार सोचते हैं कि पांडव मत्स्य में छिपे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.3",
+            "en": "The prince thinks a man who kills Kichaka with his hands must be Bhima. If they come out to save the cows, they are found before the thirteenth year is done, and they go back to the forest for twelve more.",
+            "hi": "राजकुमार सोचते हैं जो आदमी कीचक को हाथों से मारे वह भीम ही होगा। अगर वे गायें बचाने निकलें, तो तेरहवें वर्ष के पूरा होने से पहले पहचाने जाएँगे, और बारह वर्ष और वन जाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.4",
+            "en": "And if they do not come out, we take sixty thousand cows home. Either way.",
+            "hi": "और अगर न निकलें, तो हम साठ हज़ार गायें घर ले जाएँगे। दोनों तरह।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.5",
+            "en": "Use the goad on the cows, not the bow on the cowherds. We are here for cattle.",
+            "hi": "अंकुश गायों पर चलाओ, ग्वालों पर धनुष नहीं। हम पशुओं के लिए आए हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_orders.6",
+            "en": "(Karna does not like this errand. You can tell by how carefully he gives the order.)",
+            "hi": "(कर्ण को यह काम पसंद नहीं। जिस सावधानी से वे आदेश देते हैं उससे पता चलता है।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_round_up",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_round_up.1",
+            "en": "Hai! Hai! Turn them, turn them!",
+            "hi": "हाय! हाय! मोड़ो, मोड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cowherds_run",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_cowherds_run.1",
+            "en": "The Kurus! The Kurus have the north herds! Run to the prince! Run to Uttara!",
+            "hi": "कुरु! कुरुओं ने उत्तरी झुंड ले लिए! राजकुमार के पास भागो! उत्तर के पास भागो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_one_chariot",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_one_chariot.1",
+            "en": "One chariot. A boy in armour too big for him, and a charioteer with bangles on his arms and a long braid. That is what Matsya sends?",
+            "hi": "एक रथ। अपने से बड़े कवच में एक लड़का, और बाँहों में चूड़ियाँ और लंबी चोटी वाला सारथी। मत्स्य यह भेजता है?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_one_chariot.2",
+            "en": "The boy is turning back. He has seen the army. He is jumping off the chariot and running.",
+            "hi": "लड़का लौट रहा है। उसने सेना देख ली। वह रथ से कूदकर भाग रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_one_chariot.3",
+            "en": "(He stops smiling.) And the charioteer is running after him. Look how that one runs. Bhanu, take my spare horse and follow them.",
+            "hi": "(उनकी मुस्कान रुक जाती है।) और सारथी उसके पीछे भाग रहा है। देखो वह कैसे भागता है। भानु, मेरा अतिरिक्त घोड़ा लो और उनके पीछे जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shami",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.1",
+            "en": "Climb, prince. The bundle in the high branches. The people here think it is a corpse. It is not.",
+            "hi": "चढ़ो, राजकुमार। ऊँची डालियों वाली गठरी। यहाँ के लोग समझते हैं वह शव है। वह नहीं है।"
+          }
+        },
+        {
+          "speaker": "npc_uttara",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.2",
+            "en": "(He unwraps it on the ground, and steps back.) Bows. Quivers that never empty. That bow... it is covered in gold, and it is taller than I am. Whose are these?",
+            "hi": "(वह ज़मीन पर उसे खोलता है, और पीछे हटता है।) धनुष। कभी ख़ाली न होने वाले तरकश। वह धनुष... सोने से मढ़ा, और मुझसे ऊँचा। ये किसके हैं?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.3",
+            "en": "That one is Gandiva. It belongs to Arjuna. And Arjuna is the one talking to you.",
+            "hi": "वह गांडीव है। वह अर्जुन का है। और अर्जुन ही तुमसे बात कर रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_uttara",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.4",
+            "en": "Then... Kanka? Ballava? Granthika, Tantipala... and the sairandhri?",
+            "hi": "तो... कंक? बल्लव? ग्रंथिक, तंतिपाल... और सैरंध्री?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.5",
+            "en": "Later. Drive for me now, prince. I will do the rest.",
+            "hi": "बाद में। अभी मेरा सारथी बनो, राजकुमार। बाकी मैं करूँगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_shami.6",
+            "en": "(You are too far to hear the words. But you see the bow strung, and you hear it. You have heard that sound once before, at the tournament in Hastinapura.)",
+            "hi": "(तुम शब्द सुनने के लिए बहुत दूर हो। पर तुम धनुष चढ़ता देखते हो, और उसकी आवाज़ सुनते हो। यह आवाज़ तुमने एक बार पहले सुनी है, हस्तिनापुर की रंगभूमि में।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_elders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.1",
+            "en": "It is Arjuna. At the shami tree. He has the Gandiva.",
+            "hi": "वह अर्जुन है। शमी वृक्ष पर। उनके पास गांडीव है।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.2",
+            "en": "I said it. The jackals howl on the right, the wind brings dust, and the horses weep. It is Partha.",
+            "hi": "मैंने कहा था। सियार दाईं ओर रो रहे हैं, हवा धूल लाती है, और घोड़े आँसू बहाते हैं। यह पार्थ है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.3",
+            "en": "Then they are found before the year is out. Twelve more years in the forest!",
+            "hi": "तो वे वर्ष पूरा होने से पहले पकड़े गए। बारह वर्ष और वन में!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.4",
+            "en": "Let him come. Arjuna is not a quarter of me. I will meet him alone and pay my debt to the prince today.",
+            "hi": "आने दो उसे। अर्जुन मेरा चौथाई भी नहीं। मैं उससे अकेले मिलूँगा और आज राजकुमार का ऋण चुकाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_kripa",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.5",
+            "en": "Karna, you always talk of fighting Arjuna and you have never yet done it. Talking is easy. Where were you when the gandharvas took the prince?",
+            "hi": "कर्ण, तुम हमेशा अर्जुन से लड़ने की बात करते हो और कभी नहीं लड़े। बोलना आसान है। जब गंधर्व राजकुमार को ले गए तब तुम कहाँ थे?"
+          }
+        },
+        {
+          "speaker": "npc_ashvatthama",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.6",
+            "en": "And we came here as thieves, for cows. Do not call it a victory.",
+            "hi": "और हम यहाँ चोरों की तरह आए, गायों के लिए। इसे विजय मत कहो।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.7",
+            "en": "Enough. This is not the time to quarrel. (To Duryodhana:) And count again, grandson. With the extra months of the moon years, the thirteenth year was complete yesterday. Arjuna knew it to the day.",
+            "hi": "बस। यह झगड़ने का समय नहीं। (दुर्योधन से:) और फिर से गिनो, पौत्र। चंद्र वर्षों के अधिक मासों को जोड़कर, तेरहवाँ वर्ष कल पूरा हो गया। अर्जुन यह दिन तक जानता था।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_elders.8",
+            "en": "Let the prince start for home with a quarter of the army and the cattle. The rest of us will stand here and meet him.",
+            "hi": "राजकुमार को सेना के चौथाई भाग और पशुओं के साथ घर की ओर चलने दो। हममें से बाकी यहाँ खड़े होकर उससे मिलेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_after.1",
+            "en": "(He climbs into the chariot without looking at you. His jaw is tight.) Well, Bhanu? You heard the acharya.",
+            "hi": "(वे तुम्हारी ओर देखे बिना रथ पर चढ़ते हैं। उनका जबड़ा कसा है।) तो, भानु? तुमने आचार्य को सुना।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "loyal",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_after.choice.loyal",
+            "en": "Kripa is old and bitter. You will show them today.",
+            "hi": "कृप बूढ़े और कड़वे हैं। आप आज उन्हें दिखा देंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.bhanu_word",
+              "value": "loyal"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_after.choice.honest",
+            "en": "He was not wrong about the gandharvas. Fight Arjuna today, but fight him, do not talk.",
+            "hi": "गंधर्वों के बारे में वे ग़लत नहीं थे। आज अर्जुन से लड़िए, पर लड़िए, बोलिए नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.bhanu_word",
+              "value": "honest"
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_after.choice.silent",
+            "en": "Say nothing. Check the traces.",
+            "hi": "कुछ मत कहो। रस्से जाँचो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.bhanu_word",
+              "value": "silent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_conch",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_conch.1",
+            "en": "(The conch Devadatta. The horses of the whole Kuru line flatten their ears and scream, and some of the men sit down on the ground.)",
+            "hi": "(देवदत्त शंख। पूरी कुरु पंक्ति के घोड़े कान दबाकर हिनहिनाते हैं, और कुछ आदमी ज़मीन पर बैठ जाते हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_conch.2",
+            "en": "Hold them, Bhanu!",
+            "hi": "थामो इन्हें, भानु!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_duel",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 100,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_duel.1",
+            "en": "Arjuna! Here!",
+            "hi": "अर्जुन! इधर!"
+          }
+        },
+        {
+          "speaker": "npc_uttara",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_duel.2",
+            "en": "(Far off, faint:) He is coming at us!",
+            "hi": "(दूर से, धीमे:) वे हम पर आ रहे हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_karna_hurt",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_karna_hurt.1",
+            "en": "(Arrows come like rain in the monsoon. One finds Karna through the armour at the shoulder, another at the thigh. He keeps shooting.)",
+            "hi": "(तीर वर्षा ऋतु की बारिश की तरह आते हैं। एक कवच के पार कंधे में लगता है, एक जाँघ में। वे तीर चलाते रहते हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_karna_hurt.2",
+            "en": "Keep the line!",
+            "hi": "पंक्ति में रहो!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_karna_hurt.3",
+            "en": "Your bowstring is cut. Your quiver is empty. I am taking you out.",
+            "hi": "आपकी प्रत्यंचा कट गई। तरकश ख़ाली है। मैं आपको बाहर ले जा रहा हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sleep",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_sleep.1",
+            "en": "(Arjuna lifts the bow and a sound like the wind before sleep goes over the field. One after another, the great warriors of the Kurus lower their bows and lie down where they stand.)",
+            "hi": "(अर्जुन धनुष उठाते हैं और नींद से पहले की हवा जैसी आवाज़ मैदान पर फैलती है। एक के बाद एक, कुरुओं के महारथी धनुष नीचे करते हैं और जहाँ खड़े हैं वहीं लेट जाते हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_sleep.2",
+            "en": "(Faint, to Uttara:) Go among them. Take the white upper cloths of Drona and Kripa, the yellow one of Karna, and the blue ones of Ashvatthama and Duryodhana. Your sister asked for dolls' clothes. Not Bhishma. He is awake; he knows the counter to this.",
+            "hi": "(धीमे, उत्तर से:) उनके बीच जाओ। द्रोण और कृप के सफ़ेद उत्तरीय, कर्ण का पीला, और अश्वत्थामा और दुर्योधन के नीले लो। तुम्हारी बहन ने गुड़ियों के कपड़े माँगे थे। भीष्म का नहीं। वे जागे हुए हैं; वे इसकी काट जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bhishma",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_bhishma.1",
+            "en": "(Waking, grabbing for his bow.) Where is he? How did he get away? Why did you let him go, grandfather?",
+            "hi": "(जागते हुए, धनुष टटोलते।) वह कहाँ है? वह कैसे बच निकला? पितामह, आपने उसे जाने क्यों दिया?"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_bhishma.2",
+            "en": "Where was your sense when you were asleep with your bow in the grass? He could have taken your lives, not your cloths. He did not, because he is not cruel. Go home, Duryodhana. Let the cows go home too.",
+            "hi": "तब तुम्हारी बुद्धि कहाँ थी जब तुम घास में धनुष लिए सो रहे थे? वह तुम्हारे वस्त्र नहीं, प्राण ले सकता था। उसने नहीं लिए, क्योंकि वह क्रूर नहीं। घर जाओ, दुर्योधन। गायों को भी घर जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_bhishma.3",
+            "en": "(From far away, three arrows land at Bhishma's feet, and two by Drona's, in greeting. Then the white horses turn away.)",
+            "hi": "(दूर से, तीन तीर भीष्म के चरणों में गिरते हैं, और दो द्रोण के पास, प्रणाम में। फिर सफ़ेद घोड़े मुड़ जाते हैं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_home.1",
+            "en": "He was better today, Bhanu.",
+            "hi": "आज वह बेहतर था, भानु।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_home.2",
+            "en": "Today.",
+            "hi": "आज।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_home.3",
+            "en": "(He looks at his bare shoulders, where the yellow cloth was.) Kripa will say it in the assembly. Let him. I gave my word to fight Arjuna, and today I fought him and lost. There will be another day.",
+            "hi": "(वे अपने खुले कंधों को देखते हैं, जहाँ पीला वस्त्र था।) कृप यह सभा में कहेंगे। कहने दो। मैंने अर्जुन से लड़ने का वचन दिया था, और आज लड़ा और हारा। और दिन आएगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_home.4",
+            "en": "You held the horses when the conch blew, and you brought me out. My father would have been proud of you. Drive home.",
+            "hi": "शंख बजने पर तुमने घोड़े थामे, और मुझे बाहर निकाला। मेरे पिता को तुम पर गर्व होता। घर चलो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_northern_raid.c_home.5",
+            "en": "(Behind you, the north herds of Matsya are walking home on their own, as cows do.)",
+            "hi": "(तुम्हारे पीछे, मत्स्य के उत्तरी झुंड अपने आप घर जा रहे हैं, जैसे गायें जाती हैं।)"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "steady",
+      "text": {
+        "key": "m.ch12_the_northern_raid.medal.steady",
+        "en": "Hold the team when the conch sounds.",
+        "hi": "शंख बजने पर जोड़ी को थामे रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.team_bolted",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "few_hits",
+      "text": {
+        "key": "m.ch12_the_northern_raid.medal.few_hits",
+        "en": "Get Karna off the field with the chariot hit fewer than 5 times.",
+        "hi": "रथ पर 5 से कम तीर खाकर कर्ण को मैदान से निकालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "chariot_hits",
+            "value": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch12_the_northern_raid.medal.unseen",
+        "en": "Watch the shami tree without being seen.",
+        "hi": "बिना दिखे शमी वृक्ष को देखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.bhanu_seen",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 20,
+    "xp": 500,
+    "skill_xp": {
+      "ratha": 40,
+      "ashva": 25,
+      "gudha": 15
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch12_the_blood_on_the_dice"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "honest_word",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.bhanu_word",
+        "equals": "honest"
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_northern_raid.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_northern_raid.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Kurus seize the northern herds of Matsya; prince Uttara goes out with Brihannala as charioteer, panics at the sight of the army and flees, and Brihannala brings him back; at the shami tree near the cremation ground Uttara takes down the Pandavas' weapons, thought to be a corpse, and Arjuna reveals himself and the others; Arjuna blows Devadatta. Drona reads the omens; Karna boasts he will fight Arjuna alone; Kripa and Ashvatthama rebuke him; Bhishma calms them and reckons that with the extra lunar months the thirteenth year is complete; Bhishma sends Duryodhana off with part of the army. Arjuna defeats Karna, who flees; Arjuna uses the sammohana weapon; Uttara takes the upper garments of Drona, Kripa, Karna, Ashvatthama and Duryodhana for his sister's dolls; Bhishma alone is not stupefied; Arjuna salutes the elders with arrows. Virata Parva, Go-harana sub-parva, sections 35-66 (Ganguli; [CHECK] section numbers and the garment colours)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu's part, the spare horse, watching from the grass, Karna's words in the chariot and the \"my father would have been proud\" line (Adhiratha, a suta) are our invention. Brihannala is shown with respect; Arjuna's strikes on Karna are told in one line."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kuru_camp_matsya = new: the Kuru army camp on the northern border of Matsya, a few kos north of Viratanagara (settlement viratanagara, region Matsya); loc_matsya_north_pastures = new: the grazing of the north herds between the camp and the city; loc_shami_tree = poi shami_tree."
+    }
+  ]
+}

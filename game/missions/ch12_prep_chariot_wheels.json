@@ -1,0 +1,760 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_prep_chariot_wheels",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch12_prep_chariot_wheels.title",
+    "en": "Dry Wheels",
+    "hi": "सूखे पहिये"
+  },
+  "summary": {
+    "key": "m.ch12_prep_chariot_wheels.summary",
+    "en": "The king's war chariots have stood in their shed since Kichaka died. If Matsya is to run the Trigartas down on the open plain, they must roll. Bring pins and oil to the old wheelwright, fit the wheels yourself, and drive the heaviest one until it either holds or breaks.",
+    "hi": "कीचक के मरने के बाद से राजा के युद्ध-रथ शाला में खड़े हैं। अगर मत्स्य को खुले मैदान में त्रिगर्तों को घेरना है, तो उन्हें चलना होगा। बूढ़े रथकार के लिए कीलें और तेल लाओ, पहिये ख़ुद चढ़ाओ, और सबसे भारी रथ को तब तक चलाओ जब तक वह टिके या टूटे।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "prep",
+    "pursuit",
+    "chariot",
+    "wheel_fitting",
+    "viratanagara",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_x_wheelwright_tvashta",
+    "location": "loc_virata_ratha_shala",
+    "blip": {
+      "icon": "deed",
+      "letter": "T",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_deed_herds_scout.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch12.herds_plan",
+        "equals": "pursuit"
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_virata_ratha_shala",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "shed",
+  "stages": [
+    {
+      "id": "shed",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tvashta",
+          "npc": "npc_x_wheelwright_tvashta",
+          "model": "wheelwright",
+          "location": "loc_virata_ratha_shala"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariots",
+          "model": "chariot_war_x6_dusty",
+          "location": "loc_virata_ratha_shala"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go_shed",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.go_shed",
+            "en": "Go to the king's chariot sheds behind the palace.",
+            "hi": "महल के पीछे राजा के रथ-शाला जाओ।"
+          },
+          "location": "loc_virata_ratha_shala",
+          "radius_m": 12
+        },
+        {
+          "id": "dry_wheels",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.dry_wheels",
+            "en": "The old wheelwright is sitting among the chariots.",
+            "hi": "बूढ़ा रथकार रथों के बीच बैठा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_shed"
+          }
+        }
+      ],
+      "next": "supplies"
+    },
+    {
+      "id": "supplies",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "smith",
+          "npc": "npc_s_karmara",
+          "model": "smith",
+          "location": "loc_virata_east_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_oil_shop",
+          "model": "oil_press_shop",
+          "location": "loc_viratanagara"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_spare_wheel",
+          "model": "wheel_spare_x2",
+          "location": "loc_virata_ratha_shala"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_smith"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pins",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.pins",
+            "en": "Bring a set of new linchpins from the smith at the east gate.",
+            "hi": "पूर्वी द्वार के लोहार से नई कीलें लाओ।"
+          },
+          "target": "npc_s_karmara",
+          "location": "loc_virata_east_gate",
+          "radius_m": 4,
+          "params": {
+            "collect_item": "item_linchpin_kit",
+            "deliver_to": "npc_x_wheelwright_tvashta"
+          }
+        },
+        {
+          "id": "oil",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.oil",
+            "en": "Bring two flasks of oil for the axles from the oil-presser's shop.",
+            "hi": "तेली की दुकान से धुरियों के लिए तेल की दो कुप्पियाँ लाओ।"
+          },
+          "target": "obj_oil_shop",
+          "location": "loc_viratanagara",
+          "radius_m": 4,
+          "params": {
+            "collect_item": "item_oil_flask",
+            "amount": 2,
+            "deliver_to": "npc_x_wheelwright_tvashta",
+            "pay_krishnala": 20
+          }
+        },
+        {
+          "id": "spare",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.spare",
+            "en": "Optional: find the spare wheels the stable boys hid under the straw (2).",
+            "hi": "वैकल्पिक: अस्तबल के लड़कों के भूसे में छिपाए अतिरिक्त पहिये खोजो (2)।"
+          },
+          "target": "obj_spare_wheel",
+          "count": 2,
+          "optional": true,
+          "location": "loc_virata_ratha_shala",
+          "radius_m": 30
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_linchpin_kit"
+        }
+      ],
+      "next": "fit"
+    },
+    {
+      "id": "fit",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "noon",
+          "seconds": 600
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_fit_start"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "four",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.four",
+            "en": "Fit and pin the wheels on four war chariots before noon.",
+            "hi": "दोपहर से पहले चार युद्ध-रथों पर पहिये चढ़ाकर कीलें लगाओ।"
+          },
+          "target": "obj_chariots",
+          "minigame": "wheel_fitting",
+          "count": 4,
+          "time_limit_s": 600,
+          "params": {
+            "variant": "dry_axle",
+            "difficulty": 3,
+            "mistakes_counter": "bad_fits"
+          }
+        },
+        {
+          "id": "tvashta_look",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.tvashta_look",
+            "en": "Tvashta checks your work.",
+            "hi": "त्वष्टा तुम्हारा काम जाँचता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fit"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "noon",
+          "when": {
+            "type": "timer_expired",
+            "timer": "noon"
+          },
+          "reason": {
+            "key": "m.ch12_prep_chariot_wheels.f.noon",
+            "en": "Noon, and two chariots still stand on blocks. There is no time left to test them.",
+            "hi": "दोपहर हो गई, और दो रथ अब भी ठेकों पर हैं। उन्हें परखने का समय नहीं बचा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "noon"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fit"
+        }
+      ],
+      "next": "test_drive"
+    },
+    {
+      "id": "test_drive",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "team",
+          "npc": "npc_horse_chariot",
+          "model": "pair_bay",
+          "location": "loc_virata_ratha_shala"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_drive"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.drive",
+            "en": "Drive the heaviest chariot out of the west gate, round the herd field and back, fast.",
+            "hi": "सबसे भारी रथ को पश्चिमी द्वार से निकालकर, गोचर के चारों ओर और वापस, तेज़ी से चलाओ।"
+          },
+          "location": "loc_west_gate",
+          "radius_m": 15,
+          "time_limit_s": 180,
+          "params": {
+            "route": [
+              "loc_west_gate",
+              "loc_matsya_ghosha_2",
+              "loc_virata_ratha_shala"
+            ],
+            "max_damage": 30,
+            "wheel_off_flag": "ch12.wheel_came_off"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wheel_off",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.wheel_came_off",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_prep_chariot_wheels.f.wheel_off",
+            "en": "A wheel comes off at full speed. Better here than in front of the Trigartas, but the morning is lost.",
+            "hi": "पूरी गति में एक पहिया निकल जाता है। त्रिगर्तों के सामने से यहाँ बेहतर, पर सुबह बर्बाद हो गई।"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_count"
+        },
+        {
+          "goto": "done_talk"
+        }
+      ]
+    },
+    {
+      "id": "k_count",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_a_child",
+          "model": "errand_boy",
+          "location": "loc_virata_ratha_shala"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_count"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.k_tell",
+            "en": "A boy brings a message from Bahu's runner.",
+            "hi": "एक लड़का बाहु के हरकारे का संदेश लाता है।"
+          },
+          "params": {
+            "conversation": "c_k_count"
+          }
+        }
+      ],
+      "next": "done_talk"
+    },
+    {
+      "id": "done_talk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_done"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ready",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_chariot_wheels.o.ready",
+            "en": "Tvashta walks round the chariots one last time.",
+            "hi": "त्वष्टा आख़िरी बार रथों के चारों ओर घूमता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_done"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_wheelwright_tvashta"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_karmara"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_child"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_prep_chariot_wheels.f.hurt_people",
+        "en": "You hurt someone in the king's own sheds.",
+        "hi": "तुमने राजा की अपनी शाला में किसी को चोट पहुँचाई।"
+      }
+    },
+    {
+      "id": "horses",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_horse_chariot"
+      },
+      "reason": {
+        "key": "m.ch12_prep_chariot_wheels.f.horses",
+        "en": "You drove the horses until they were hurt. The master of horses will not give you another pair.",
+        "hi": "तुमने घोड़ों को इतना हाँका कि वे घायल हो गए। अश्वों के अध्यक्ष तुम्हें दूसरी जोड़ी नहीं देंगे।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_prep_chariot_wheels.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_shed",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.1",
+            "en": "Look at them. Six war chariots, and not one has turned a wheel since the general died. Kichaka's men drove them; nobody else was allowed to touch them.",
+            "hi": "इन्हें देखो। छह युद्ध-रथ, और सेनापति के मरने के बाद से एक का पहिया नहीं घूमा। कीचक के आदमी इन्हें चलाते थे; किसी और को छूने की अनुमति नहीं थी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.2",
+            "en": "And now Kichaka's men are ash with him.",
+            "hi": "और अब कीचक के आदमी उसके साथ राख हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.3",
+            "en": "The wood has dried in the heat. The axles have no grease. The pins are rusted in. If the king takes these out against the Trigartas, he will be walking home.",
+            "hi": "गर्मी में लकड़ी सूख गई। धुरियों में चिकनाई नहीं। कीलें जंग से अटकी हैं। अगर राजा इन्हें त्रिगर्तों के विरुद्ध ले गए, तो पैदल घर लौटेंगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.4",
+            "en": "Then tell me what you need.",
+            "hi": "तो बताओ तुम्हें क्या चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.5",
+            "en": "Young hands, new pins, oil, and a man who will drive the heaviest one round the field at full speed to see if it comes apart. You look like you would do for all four.",
+            "hi": "जवान हाथ, नई कीलें, तेल, और एक आदमी जो सबसे भारी रथ को पूरी गति से मैदान के चारों ओर चलाए यह देखने को कि वह टूटता है या नहीं। तुम चारों के लिए ठीक लगते हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_shed.6",
+            "en": "And quickly. The cowherds say the Trigartas come on the seventh. That is the day after tomorrow.",
+            "hi": "और जल्दी। ग्वाले कहते हैं त्रिगर्त सप्तमी को आएँगे। वह परसों है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_smith",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_s_karmara",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_smith.1",
+            "en": "Linchpins for the king's chariots? I have been waiting a month for someone to ask.",
+            "hi": "राजा के रथों के लिए कीलें? मैं महीने भर से किसी के पूछने की प्रतीक्षा कर रहा था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fit_start",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_fit_start.1",
+            "en": "Lift, slide, pin. Then turn it by hand. If it sticks, the hub is dry. Oil and again.",
+            "hi": "उठाओ, चढ़ाओ, कील लगाओ। फिर हाथ से घुमाओ। अटके, तो नाभि सूखी है। तेल और फिर से।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fit",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_fit.1",
+            "en": "(He spins each wheel and listens to it like a physician listening to a chest.) Good. Good. That one hums a little. It will do.",
+            "hi": "(वह हर पहिया घुमाता है और ऐसे सुनता है जैसे वैद्य छाती सुनता है।) ठीक। ठीक। वह थोड़ा गुनगुनाता है। चल जाएगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 200,
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_drive.1",
+            "en": "Faster on the turn! If it is going to fail, let it fail now!",
+            "hi": "मोड़ पर और तेज़! अगर टूटना है, तो अभी टूटे!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_count",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_child",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_k_count.1",
+            "en": "A man at the ford gave me a copper to ask you: how many chariots, and who drives them?",
+            "hi": "घाट पर एक आदमी ने मुझे एक ताँबा दिया यह पूछने को: कितने रथ, और कौन चलाता है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_k_count.choice.tell",
+            "en": "Send the boy back with the number: six chariots, four of them fit.",
+            "hi": "लड़के को संख्या के साथ लौटाओ: छह रथ, चार ठीक।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_told_chariots",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_k_count.choice.keep",
+            "en": "Give the boy a copper of your own and tell him to forget the man at the ford.",
+            "hi": "लड़के को अपना एक ताँबा दो और कहो घाट वाले आदमी को भूल जाए।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_told_chariots",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_done",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_done.1",
+            "en": "Four that will run, and run hard. My grandfather built the frames. I am glad they will see a field again.",
+            "hi": "चार जो चलेंगे, और तेज़ चलेंगे। ढाँचे मेरे दादा ने बनाए थे। मुझे ख़ुशी है वे फिर मैदान देखेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_wheelwright_tvashta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_done.2",
+            "en": "Tell the master of horses the bay pair goes on the king's own. The greys are too young for that noise.",
+            "hi": "अश्वों के अध्यक्ष से कहना कि लाल जोड़ी राजा के अपने रथ पर जाए। सफ़ेद घोड़े उस शोर के लिए बहुत छोटे हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_chariot_wheels.c_done.3",
+            "en": "I will tell him.",
+            "hi": "मैं उनसे कह दूँगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_fits",
+      "text": {
+        "key": "m.ch12_prep_chariot_wheels.medal.clean_fits",
+        "en": "Fit all four with no mistakes.",
+        "hi": "चारों बिना ग़लती के चढ़ाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "bad_fits",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "spares",
+      "text": {
+        "key": "m.ch12_prep_chariot_wheels.medal.spares",
+        "en": "Find the spare wheels.",
+        "hi": "अतिरिक्त पहिये खोजो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "spare"
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 90,
+    "skill_xp": {
+      "ratha": 30,
+      "bala": 10
+    },
+    "items": [
+      "item_spare_wheel"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_prep_chariot_wheels.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Virata's army goes out against the Trigartas in chariots; the disguised Pandavas are given chariots and armour at Kanka's request (Virata Parva, Go-harana sub-parva, sections 31-32, Ganguli; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The idle chariots, the wheelwright Tvashta, the smith, the test drive and the boy from the ford are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_virata_ratha_shala = new: the chariot sheds behind the palace of Viratanagara (settlement viratanagara); loc_virata_east_gate = east gate of Viratanagara (from ch12_wine_from_kichakas_house); loc_west_gate and loc_matsya_ghosha_2 = pois west_gate and matsya_ghosha_2."
+    }
+  ]
+}
