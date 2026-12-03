@@ -209,7 +209,7 @@
       "id": "c_tempter",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_grain_merchant", "mood": "calm", "text": { "key": "d.courier.tempt.1", "en": "A palace runner! Going to old Bhadra the boatman? I need his boats tomorrow for my grain." } },
+        { "speaker": "npc_grain_merchant", "mood": "calm", "text": { "key": "d.courier.tempt.1", "en": "A palace runner! Going to old Ghosha the boatman? I need his boats tomorrow for my grain." } },
         { "speaker": "npc_grain_merchant", "mood": "amused", "text": { "key": "d.courier.tempt.2", "en": "Tell him the palace wants ten boats, not twenty. Who will know? Three nishka, here, in your hand." } }
       ],
       "choices": [

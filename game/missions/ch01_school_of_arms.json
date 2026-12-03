@@ -12,10 +12,10 @@
   "tags": ["tutorial", "bow", "stealth_intro", "hastinapura"],
 
   "giver": {
-    "npc": "npc_armoury_master",
+    "npc": "npc_o_armoury_master",
     "office": "acharya",
     "location": "loc_school_armoury",
-    "blip": { "icon": "story", "letter": "D", "color": "gold" }
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
   },
 
   "availability": {
@@ -182,13 +182,13 @@
       "id": "report",
       "on_enter": [
         { "do": "spawn_npc", "id": "gossip", "npc": "npc_kaurava_retainer", "model": "guard", "location": "loc_school_armoury" },
-        { "do": "set_blip", "id": "npc_armoury_master" }
+        { "do": "set_blip", "id": "npc_o_armoury_master" }
       ],
       "objectives": [
         {
           "id": "talk_master", "type": "talk_to",
           "hud": { "key": "m.ch01.o.report", "en": "Report to the armoury master." },
-          "target": "npc_armoury_master", "location": "loc_school_armoury", "radius_m": 3
+          "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3
         },
         {
           "id": "answer_retainer", "type": "choose",
@@ -235,10 +235,10 @@
       "id": "c_intro",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. The teacher eats at sunrise and the princes shoot after. That gives us no time." } },
-        { "speaker": "npc_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.2", "en": "Bows to the range. Strings dry, horns oiled. A wet string is a beating for you, not for me." } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. The teacher eats at sunrise and the princes shoot after. That gives us no time." } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.2", "en": "Bows to the range. Strings dry, horns oiled. A wet string is a beating for you, not for me." } },
         { "speaker": "hero", "mood": "calm", "text": { "key": "d.ch01.intro.3", "en": "Yes, master." } },
-        { "speaker": "npc_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "And keep your eyes down near the princes. They are the sons of kings. You are the son of nobody." } }
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "And keep your eyes down near the princes. They are the sons of kings. You are the son of nobody." } }
       ]
     },
     {
@@ -247,9 +247,9 @@
       "interrupt": "restart_line",
       "max_distance_m": 12,
       "lines": [
-        { "speaker": "npc_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "The old teacher came here poor. Now the grandsire himself pays him. Learn from that." } },
-        { "speaker": "npc_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall one with the quiet face is Arjuna. The teacher loves him most. Do not tell anyone I said so." } },
-        { "speaker": "npc_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he asks for food, give him food." } }
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "The old teacher came here poor. Now the grandsire himself pays him. Learn from that." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall one with the quiet face is Arjuna. The teacher loves him most. Do not tell anyone I said so." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he asks for food, give him food." } }
       ]
     },
     {
@@ -358,7 +358,7 @@
       "job:gopa",
       "job:navika",
       "activity:archery_range_school",
-      "area:hastinapura_city"
+      "area:hastinapura"
     ],
     "flags": { "ch01.school_of_arms": "passed" }
   },

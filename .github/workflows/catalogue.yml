@@ -1,0 +1,56 @@
+name: Catalogue
+
+# One page for the whole game's content (doc 06, 4.5): game data counts (characters, regions, tiles,
+# missions, dialogue lines), the newest character sheet, the world map and the pictures of the render farm.
+# Reads the branches results, results-characters and results-world, and writes the page to the branch
+# "results-catalogue" (one commit that replaces what was there; pictures are linked, not copied).
+# Runs at the end of the nightly farm, or by hand from the Actions page.  Nothing secret is used.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  page:
+    name: Catalogue page to the branch "results-catalogue"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch the results branches
+        run: |
+          for b in results results-characters results-world; do
+            mkdir -p "$RUNNER_TEMP/$b"
+            if git ls-remote --exit-code --heads origin "$b" > /dev/null; then
+              git fetch -q --depth 1 origin "$b"
+              git --work-tree="$RUNNER_TEMP/$b" checkout FETCH_HEAD -- .
+            fi
+          done
+      - name: Write the page
+        run: |
+          mkdir -p "$RUNNER_TEMP/page"
+          python pipeline/catalogue.py "$RUNNER_TEMP/page" "$GITHUB_REPOSITORY" "$GITHUB_RUN_NUMBER" "$GITHUB_REF_NAME" "$GITHUB_SHA" \
+            "$RUNNER_TEMP/results" "$RUNNER_TEMP/results-characters" "$RUNNER_TEMP/results-world"
+          cat "$RUNNER_TEMP/page/README.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Page to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/page"
+          git init -q -b results-catalogue
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Catalogue of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-catalogue

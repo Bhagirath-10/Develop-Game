@@ -58,5 +58,9 @@ if os.path.exists(os.path.join(REPO, 'world.txt')):
     try:
         r = P.pick(P.request(), W); check(True, 'world.txt asks for %d tiles' % (len(r['heartland']) + len(r['far'])))
     except SystemExit as e: check(False, 'world.txt: %s' % e)
+import nightly_plan as N
+try:
+    cfg = N.read(); N.check(cfg); check(True, 'nightly.txt: parts %s, world %r, characters %r' % (','.join(cfg['parts']), cfg['world'], cfg['characters']))
+except SystemExit as e: check(False, 'nightly.txt: %s' % e)
 print('\n' + ('all checks passed' if not fails else '%d checks FAILED' % len(fails)))
 sys.exit(1 if fails else 0)

@@ -25,6 +25,22 @@ on:
         description: 'render samples for the preview pictures'
         required: false
         default: '32'
+  workflow_call:
+    inputs:
+      request:
+        description: 'chapter 1 | settlement hastinapura | region khandava | tiles t_09_09 | all (empty: use world.txt)'
+        type: string
+        required: false
+        default: ''
+      spp:
+        type: string
+        required: false
+        default: '32'
+      max_parallel:
+        description: 'how many tile jobs at the same time'
+        type: number
+        required: false
+        default: 20
 
 permissions:
   contents: read
@@ -50,7 +66,7 @@ jobs:
         run: python tests/test_world.py
       - id: list
         env:
-          REQUEST: ${{ github.event.inputs.request }}
+          REQUEST: ${{ inputs.request }}
         run: |
           python pipeline/world_plan.py "$REQUEST" > plan.json
           echo "heartland=$(python -c 'import json;print(json.dumps(json.load(open("plan.json"))["heartland"]))')" >> "$GITHUB_OUTPUT"
@@ -65,7 +81,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: ${{ inputs.max_parallel || 20 }}
       matrix:
         tile: ${{ fromJSON(needs.plan.outputs.heartland) }}
     steps:
@@ -82,7 +98,7 @@ jobs:
       - name: Build
         env:
           TILE: ${{ matrix.tile }}
-          SPP: ${{ github.event.inputs.spp || '32' }}
+          SPP: ${{ inputs.spp || '32' }}
         run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -98,7 +114,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: ${{ inputs.max_parallel || 20 }}
       matrix:
         tile: ${{ fromJSON(needs.plan.outputs.far) }}
     steps:
@@ -115,7 +131,7 @@ jobs:
       - name: Build
         env:
           TILE: ${{ matrix.tile }}
-          SPP: ${{ github.event.inputs.spp || '32' }}
+          SPP: ${{ inputs.spp || '32' }}
         run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
       - uses: actions/upload-artifact@v4
         with:

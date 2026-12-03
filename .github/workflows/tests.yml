@@ -20,8 +20,10 @@ on:
       - render.txt
       - characters.txt
       - world.txt
+      - nightly.txt
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
