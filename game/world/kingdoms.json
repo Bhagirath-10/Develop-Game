@@ -1,0 +1,1340 @@
+{
+ "version": 1,
+ "about": "One list of kingdoms and peoples (doc 07 decision 5, doc 00 3.3): joins mission org ids (orgs), roster faction ids (factions), the ambient kingdom colour set of the roster (colour_set), banner colours (RGB 0-1, period dyes), capital settlement, regions of game/world/regions.json held by chapter, rulers by chapter (roster ids), and the side in the war (chapters 14-17). Check: python3 tests/test_locations.py.",
+ "kingdoms": [
+  {
+   "id": "kuru",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kuru",
+    "hi": "कुरु"
+   },
+   "orgs": [
+    "kuru"
+   ],
+   "factions": [
+    "kuru"
+   ],
+   "colour_set": "kuru",
+   "banner": {
+    "primary": {
+     "name": "crimson (lac)",
+     "rgb": [0.62, 0.08, 0.12]
+    },
+    "secondary": {
+     "name": "gold (turmeric yellow)",
+     "rgb": [0.85, 0.65, 0.13]
+    }
+   },
+   "capital": "hastinapura",
+   "regions": [
+    {
+     "id": "hastinapura",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "kuru_hunting_forest",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "kurujangala",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "kurukshetra",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "varanavata",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "doab_villages",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "sarasvati_banks",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "dvaita",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "kamyaka",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "north_panchala",
+     "from": 3,
+     "to": 18
+    },
+    {
+     "id": "indraprastha",
+     "from": 1,
+     "to": 5
+    },
+    {
+     "id": "indraprastha",
+     "from": 11,
+     "to": 17
+    },
+    {
+     "id": "khandava",
+     "from": 11,
+     "to": 17
+    }
+   ],
+   "rulers": [
+    {
+     "id": "dhritarashtra",
+     "from": 1,
+     "to": 17,
+     "title": "king (Duryodhana rules in his name from ch10)"
+    },
+    {
+     "id": "yudhishthira",
+     "from": 18,
+     "to": 18,
+     "title": "king after the war"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] the Kuru realm of Hastinapura. [DESIGN] north_panchala is held from ch03 as Drona's fief (Ahichchhatra), later Ashvatthama's; dvaita, kamyaka, doab_villages and sarasvati_banks are Kuru land by design (population.json has no law there). Colours [OURS] from doc 03 4.1."
+  },
+  {
+   "id": "indraprastha",
+   "kind": "kingdom",
+   "name": {
+    "en": "House of Pandu (Indraprastha)",
+    "hi": "पांडव (इंद्रप्रस्थ)"
+   },
+   "orgs": [
+    "pandava"
+   ],
+   "factions": [
+    "pandava"
+   ],
+   "colour_set": "indraprastha",
+   "banner": {
+    "primary": {
+     "name": "white (undyed, sun-bleached)",
+     "rgb": [0.94, 0.92, 0.86]
+    },
+    "secondary": {
+     "name": "sky blue (light indigo)",
+     "rgb": [0.45, 0.66, 0.85]
+    }
+   },
+   "capital": "indraprastha",
+   "regions": [
+    {
+     "id": "indraprastha",
+     "from": 6,
+     "to": 10
+    },
+    {
+     "id": "khandava",
+     "from": 6,
+     "to": 10
+    },
+    {
+     "id": "indraprastha",
+     "from": 18,
+     "to": 18
+    },
+    {
+     "id": "khandava",
+     "from": 18,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "yudhishthira",
+     "from": 6,
+     "to": 10,
+     "title": "king of Indraprastha"
+    },
+    {
+     "id": "yudhishthira",
+     "from": 11,
+     "to": 17,
+     "title": "claimant in exile and at war"
+    },
+    {
+     "id": "yudhishthira",
+     "from": 18,
+     "to": 18,
+     "title": "king of the Kurus"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] the half kingdom given in ch06, lost at dice in ch10. Org id pandava, colour set and population law id indraprastha. [OURS] colours.",
+   "aliases": [
+    "pandava"
+   ]
+  },
+  {
+   "id": "panchala",
+   "kind": "kingdom",
+   "name": {
+    "en": "Panchala",
+    "hi": "पांचाल"
+   },
+   "orgs": [
+    "panchala"
+   ],
+   "factions": [
+    "panchala"
+   ],
+   "colour_set": "panchala",
+   "banner": {
+    "primary": {
+     "name": "saffron",
+     "rgb": [0.93, 0.55, 0.13]
+    },
+    "secondary": {
+     "name": "green",
+     "rgb": [0.2, 0.45, 0.2]
+    }
+   },
+   "capital": "kampilya",
+   "regions": [
+    {
+     "id": "panchala_south",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "panchala_terai",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "north_panchala",
+     "from": 1,
+     "to": 2
+    }
+   ],
+   "rulers": [
+    {
+     "id": "drupada",
+     "from": 1,
+     "to": 15,
+     "title": "king; killed by Drona on day 15"
+    },
+    {
+     "id": "dhrishtadyumna",
+     "from": 15,
+     "to": 17,
+     "title": "prince, commander of the Pandava army"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] north half (Ahichchhatra) lost to Drona in ch03. Dhrishtadyumna dies in the night raid (ch17); no roster ruler after. [OURS] colours."
+  },
+  {
+   "id": "matsya",
+   "kind": "kingdom",
+   "name": {
+    "en": "Matsya",
+    "hi": "मत्स्य"
+   },
+   "orgs": [
+    "matsya"
+   ],
+   "factions": [
+    "matsya"
+   ],
+   "colour_set": "matsya",
+   "banner": {
+    "primary": {
+     "name": "leaf green",
+     "rgb": [0.36, 0.58, 0.22]
+    },
+    "secondary": {
+     "name": "cream",
+     "rgb": [0.93, 0.88, 0.74]
+    }
+   },
+   "capital": "viratanagara",
+   "regions": [
+    {
+     "id": "matsya",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "matsya_hills",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "virata",
+     "from": 1,
+     "to": 15,
+     "title": "king; killed on day 15"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] the Pandavas hide here in their thirteenth year; Upaplavya is their base before the war. Uttara dies on day 1 [EPIC]. [OURS] colours."
+  },
+  {
+   "id": "vrishni",
+   "kind": "league",
+   "name": {
+    "en": "Vrishni league (Yadavas)",
+    "hi": "वृष्णि संघ (यादव)"
+   },
+   "orgs": [
+    "vrishni"
+   ],
+   "factions": [
+    "vrishni"
+   ],
+   "colour_set": "vrishni",
+   "banner": {
+    "primary": {
+     "name": "yellow (turmeric)",
+     "rgb": [0.92, 0.78, 0.15]
+    },
+    "secondary": {
+     "name": "dark blue (indigo)",
+     "rgb": [0.13, 0.16, 0.42]
+    }
+   },
+   "capital": "dwaraka",
+   "regions": [
+    {
+     "id": "anarta",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "surasena",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "ugrasena",
+     "from": 1,
+     "to": 18,
+     "title": "king in title"
+    },
+    {
+     "id": "krishna",
+     "from": 1,
+     "to": 18,
+     "title": "chief of the league"
+    }
+   ],
+   "war": {
+    "side": "split",
+    "camp": null
+   },
+   "note": "[EPIC] Krishna (unarmed) and Satyaki fight for the Pandavas; Kritavarma and the Narayani army for Duryodhana; Balarama goes on pilgrimage. A league ruled by council (Shanti Parva 81, Panini). Surasena (Mathura) is the old Yadava home [EPIC]. [OURS] colours.",
+   "aliases": [
+    "yadava"
+   ]
+  },
+  {
+   "id": "magadha",
+   "kind": "kingdom",
+   "name": {
+    "en": "Magadha",
+    "hi": "मगध"
+   },
+   "orgs": [
+    "magadha"
+   ],
+   "factions": [
+    "magadha"
+   ],
+   "colour_set": "magadha",
+   "banner": {
+    "primary": {
+     "name": "indigo",
+     "rgb": [0.13, 0.16, 0.42]
+    },
+    "secondary": {
+     "name": "black",
+     "rgb": [0.08, 0.08, 0.09]
+    }
+   },
+   "capital": "girivraja",
+   "regions": [
+    {
+     "id": "magadha",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "jarasandha",
+     "from": 1,
+     "to": 7,
+     "title": "king; killed by Bhima in ch07"
+    },
+    {
+     "id": "sahadeva_magadha",
+     "from": 7,
+     "to": 18,
+     "title": "king, son of Jarasandha"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] Sahadeva of Magadha fights for the Pandavas (another Magadha prince, Jayatsena, for the Kauravas: split [CHECK]). [OURS] colours."
+  },
+  {
+   "id": "gandhara",
+   "kind": "kingdom",
+   "name": {
+    "en": "Gandhara",
+    "hi": "गांधार"
+   },
+   "orgs": [
+    "gandhara"
+   ],
+   "factions": [
+    "gandhara"
+   ],
+   "colour_set": "gandhara",
+   "banner": {
+    "primary": {
+     "name": "brown (undyed wool)",
+     "rgb": [0.42, 0.28, 0.16]
+    },
+    "secondary": {
+     "name": "ochre",
+     "rgb": [0.75, 0.52, 0.2]
+    }
+   },
+   "capital": "takshashila",
+   "regions": [
+    {
+     "id": "gandhara",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "shakuni",
+     "from": 1,
+     "to": 16,
+     "title": "prince of Gandhara, son of Subala [CHECK]; killed by Sahadeva on day 18"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Subala is king at the start; he has no roster entry, so Shakuni stands for the house. Horses of the north-west. [OURS] colours."
+  },
+  {
+   "id": "madra",
+   "kind": "kingdom",
+   "name": {
+    "en": "Madra",
+    "hi": "मद्र"
+   },
+   "orgs": [],
+   "factions": [
+    "madra"
+   ],
+   "colour_set": "madra",
+   "banner": {
+    "primary": {
+     "name": "white",
+     "rgb": [0.94, 0.92, 0.86]
+    },
+    "secondary": {
+     "name": "silver grey",
+     "rgb": [0.72, 0.73, 0.75]
+    }
+   },
+   "capital": "shakala",
+   "regions": [],
+   "rulers": [
+    {
+     "id": "shalya",
+     "from": 1,
+     "to": 16,
+     "title": "king; killed by Yudhishthira on day 18"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Shalya, uncle of the twins, is won over by Duryodhana and drives Karna. Shakala is on the far_gandhara map (region gandhara); Madra holds no region of its own. [OURS] colours."
+  },
+  {
+   "id": "anga",
+   "kind": "kingdom",
+   "name": {
+    "en": "Anga",
+    "hi": "अंग"
+   },
+   "orgs": [],
+   "factions": [
+    "anga"
+   ],
+   "colour_set": "anga",
+   "banner": {
+    "primary": {
+     "name": "gold",
+     "rgb": [0.85, 0.65, 0.13]
+    },
+    "secondary": {
+     "name": "orange (the Sun)",
+     "rgb": [0.9, 0.42, 0.08]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "karna",
+     "from": 2,
+     "to": 16,
+     "title": "king, crowned by Duryodhana at the display of arms"
+    },
+    {
+     "id": "vrishasena",
+     "from": 16,
+     "to": 16,
+     "title": "son of Karna; dies on day 17"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Karna's kingdom; capital Champa is not on the map (doc 00 5.3). Karna's men and the sutas (Adhiratha, Radha) use the anga faction. [OURS] colours."
+  },
+  {
+   "id": "chedi",
+   "kind": "kingdom",
+   "name": {
+    "en": "Chedi",
+    "hi": "चेदि"
+   },
+   "orgs": [],
+   "factions": [
+    "chedi"
+   ],
+   "colour_set": "chedi",
+   "banner": {
+    "primary": {
+     "name": "purple (lac and indigo)",
+     "rgb": [0.4, 0.15, 0.4]
+    },
+    "secondary": {
+     "name": "gold",
+     "rgb": [0.85, 0.65, 0.13]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "shishupala",
+     "from": 1,
+     "to": 9,
+     "title": "king; killed by Krishna at the rajasuya"
+    },
+    {
+     "id": "dhrishtaketu",
+     "from": 9,
+     "to": 15,
+     "title": "king; killed by Drona"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] Chedi is only an edge scene (south_gate); its camp at the rajasuya is loc_chedi_camp. [OURS] colours; [GUESS] purple is rare and costly in the period."
+  },
+  {
+   "id": "kashi",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kashi",
+    "hi": "काशी"
+   },
+   "orgs": [],
+   "factions": [],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "maroon",
+     "rgb": [0.45, 0.1, 0.12]
+    },
+    "secondary": {
+     "name": "cream",
+     "rgb": [0.93, 0.88, 0.74]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] the king of Kashi (Abhibhu, mem [CHECK]) fights for the Pandavas. Not on the map; the east road passes it (doc 00 5.3). No roster entry yet. [OURS] colours."
+  },
+  {
+   "id": "sindhu",
+   "kind": "kingdom",
+   "name": {
+    "en": "Sindhu",
+    "hi": "सिंधु"
+   },
+   "orgs": [],
+   "factions": [
+    "sindhu"
+   ],
+   "colour_set": "sindhu",
+   "banner": {
+    "primary": {
+     "name": "sky blue",
+     "rgb": [0.45, 0.66, 0.85]
+    },
+    "secondary": {
+     "name": "silver",
+     "rgb": [0.72, 0.73, 0.75]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "jayadratha",
+     "from": 1,
+     "to": 15,
+     "title": "king; killed by Arjuna on day 14"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Jayadratha, husband of Duhshala. Not on the map: loc_sindhu_border_camp stands in on the far_gandhara map. [OURS] colours."
+  },
+  {
+   "id": "trigarta",
+   "kind": "kingdom",
+   "name": {
+    "en": "Trigarta",
+    "hi": "त्रिगर्त"
+   },
+   "orgs": [
+    "trigarta"
+   ],
+   "factions": [
+    "trigarta"
+   ],
+   "colour_set": "trigarta",
+   "banner": {
+    "primary": {
+     "name": "grey",
+     "rgb": [0.45, 0.45, 0.47]
+    },
+    "secondary": {
+     "name": "red (madder)",
+     "rgb": [0.72, 0.12, 0.1]
+    }
+   },
+   "capital": "prasthala",
+   "regions": [
+    {
+     "id": "trigarta_hills",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "susharma",
+     "from": 1,
+     "to": 16,
+     "title": "king; leader of the Samshaptakas; killed on day 18"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] raiders of Matsya (ch12) and the sworn band. [OURS] colours."
+  },
+  {
+   "id": "kosala",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kosala",
+    "hi": "कोसल"
+   },
+   "orgs": [],
+   "factions": [
+    "kosala"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "blue-green",
+     "rgb": [0.1, 0.42, 0.42]
+    },
+    "secondary": {
+     "name": "white",
+     "rgb": [0.94, 0.92, 0.86]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "o_dirghabahu",
+     "from": 5,
+     "to": 5,
+     "title": "king at the svayamvara [OURS]"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Brihadbala of Kosala fights for the Kauravas and is killed by Abhimanyu (mem [CHECK]); o_dirghabahu is our visiting king of ch05. Not on the map."
+  },
+  {
+   "id": "vidarbha",
+   "kind": "kingdom",
+   "name": {
+    "en": "Vidarbha",
+    "hi": "विदर्भ"
+   },
+   "orgs": [],
+   "factions": [
+    "vidarbha"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "rust red",
+     "rgb": [0.62, 0.28, 0.12]
+    },
+    "secondary": {
+     "name": "yellow",
+     "rgb": [0.92, 0.78, 0.15]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "rukmi",
+     "from": 13,
+     "to": 13,
+     "title": "prince of Bhojakata"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "[EPIC] Rukmi offers his army to both sides and is turned away by both (Udyoga Parva). Not on the map."
+  },
+  {
+   "id": "avanti",
+   "kind": "kingdom",
+   "name": {
+    "en": "Avanti",
+    "hi": "अवंती"
+   },
+   "orgs": [],
+   "factions": [
+    "avanti"
+   ],
+   "colour_set": "malava",
+   "banner": {
+    "primary": {
+     "name": "ochre",
+     "rgb": [0.75, 0.52, 0.2]
+    },
+    "secondary": {
+     "name": "maroon",
+     "rgb": [0.45, 0.1, 0.12]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "vinda",
+     "from": 1,
+     "to": 15,
+     "title": "joint king"
+    },
+    {
+     "id": "anuvinda",
+     "from": 1,
+     "to": 15,
+     "title": "joint king"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] the brothers Vinda and Anuvinda, killed by Arjuna on day 14. Not on the map (beyond the south gate). Colour set malava is the nearest ambient set."
+  },
+  {
+   "id": "kalinga",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kalinga",
+    "hi": "कलिंग"
+   },
+   "orgs": [],
+   "factions": [
+    "kalinga"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "dark green",
+     "rgb": [0.2, 0.45, 0.2]
+    },
+    "secondary": {
+     "name": "gold",
+     "rgb": [0.85, 0.65, 0.13]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "shrutayu_kalinga",
+     "from": 1,
+     "to": 14,
+     "title": "king; killed by Bhima on day 2"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] the Kalinga host and its elephants (ch14_the_kalinga_day). Not on the map."
+  },
+  {
+   "id": "pragjyotisha",
+   "kind": "kingdom",
+   "name": {
+    "en": "Pragjyotisha",
+    "hi": "प्राग्ज्योतिष"
+   },
+   "orgs": [],
+   "factions": [
+    "pragjyotisha"
+   ],
+   "colour_set": "pragjyotisha",
+   "banner": {
+    "primary": {
+     "name": "red",
+     "rgb": [0.72, 0.12, 0.1]
+    },
+    "secondary": {
+     "name": "black",
+     "rgb": [0.08, 0.08, 0.09]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "bhagadatta",
+     "from": 1,
+     "to": 15,
+     "title": "king; killed by Arjuna on day 12"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] Bhagadatta and his elephant Supratika. Not on the map."
+  },
+  {
+   "id": "kamboja",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kamboja",
+    "hi": "कांबोज"
+   },
+   "orgs": [],
+   "factions": [
+    "kamboja"
+   ],
+   "colour_set": "kamboja",
+   "banner": {
+    "primary": {
+     "name": "brown wool",
+     "rgb": [0.42, 0.28, 0.16]
+    },
+    "secondary": {
+     "name": "red",
+     "rgb": [0.72, 0.12, 0.1]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "sudakshina",
+     "from": 1,
+     "to": 15,
+     "title": "king; killed by Arjuna on day 14"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] famous horses and wool (rajasuya tribute). Horse traders' camp kamboja_camp on the far_gandhara map is theirs by design, not a capital."
+  },
+  {
+   "id": "bahlika",
+   "kind": "kingdom",
+   "name": {
+    "en": "Bahlika",
+    "hi": "बाह्लीक"
+   },
+   "orgs": [],
+   "factions": [
+    "bahlika"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "grey",
+     "rgb": [0.72, 0.73, 0.75]
+    },
+    "secondary": {
+     "name": "crimson",
+     "rgb": [0.62, 0.08, 0.12]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "bahlika",
+     "from": 1,
+     "to": 16,
+     "title": "old king, brother of Shantanu; killed by Bhima on day 16 [CHECK]"
+    },
+    {
+     "id": "somadatta",
+     "from": 1,
+     "to": 15,
+     "title": "his son"
+    }
+   ],
+   "war": {
+    "side": "kaurava",
+    "camp": "kaurava_camp"
+   },
+   "note": "[EPIC] a branch of the Kuru house (Bahlika, Somadatta, Bhurishravas). Not on the map."
+  },
+  {
+   "id": "kekaya",
+   "kind": "kingdom",
+   "name": {
+    "en": "Kekaya",
+    "hi": "केकय"
+   },
+   "orgs": [],
+   "factions": [],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "red-brown",
+     "rgb": [0.62, 0.28, 0.12]
+    },
+    "secondary": {
+     "name": "cream",
+     "rgb": [0.93, 0.88, 0.74]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [],
+   "war": {
+    "side": "split",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] five Kekaya brothers fight for the Pandavas; some Kekayas for the Kauravas. No roster entry yet; not on the map."
+  },
+  {
+   "id": "manipura",
+   "kind": "kingdom",
+   "name": {
+    "en": "Manipura",
+    "hi": "मणिपुर"
+   },
+   "orgs": [],
+   "factions": [
+    "manipura"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "blue-green",
+     "rgb": [0.1, 0.42, 0.42]
+    },
+    "secondary": {
+     "name": "red",
+     "rgb": [0.72, 0.12, 0.1]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "babhruvahana",
+     "from": 18,
+     "to": 18,
+     "title": "king, son of Arjuna and Chitrangada"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "[EPIC] Arjuna meets his son here with the sacrificial horse (ch18). Not on the map: the three Manipura places of locations.json stand in on the far_magadha map. Chitrangada is the queen mother."
+  },
+  {
+   "id": "nishada",
+   "kind": "people",
+   "name": {
+    "en": "Nishadas and the forest peoples",
+    "hi": "निषाद और वनवासी"
+   },
+   "orgs": [
+    "forest"
+   ],
+   "factions": [
+    "forest"
+   ],
+   "colour_set": "forest",
+   "banner": {
+    "primary": {
+     "name": "undyed earth",
+     "rgb": [0.55, 0.43, 0.3]
+    },
+    "secondary": {
+     "name": "ochre",
+     "rgb": [0.75, 0.52, 0.2]
+    }
+   },
+   "capital": "nishada_village",
+   "regions": [
+    {
+     "id": "nishada_forest",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "charmanvati_ravines",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "hiranyadhanus",
+     "from": 1,
+     "to": 1,
+     "title": "chief of the Nishadas"
+    },
+    {
+     "id": "ekalavya",
+     "from": 2,
+     "to": 9,
+     "title": "chief of the Nishadas"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "[EPIC] Nishada forest people (Ekalavya). Roster faction forest also holds the rakshasa clan (see kingdom rakshasa), Maya and other forest folk; they share the forest org. Shown with their own law and dignity (doc 03 Part 8). Regions [DESIGN]."
+  },
+  {
+   "id": "rakshasa",
+   "kind": "people",
+   "name": {
+    "en": "Rakshasa clan of the Hidimba forest",
+    "hi": "हिडिंब वन के राक्षस"
+   },
+   "orgs": [
+    "forest"
+   ],
+   "factions": [],
+   "colour_set": "forest",
+   "banner": {
+    "primary": {
+     "name": "black",
+     "rgb": [0.08, 0.08, 0.09]
+    },
+    "secondary": {
+     "name": "red-brown",
+     "rgb": [0.62, 0.28, 0.12]
+    }
+   },
+   "capital": null,
+   "regions": [
+    {
+     "id": "hidimba_forest",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "hidimba",
+     "from": 1,
+     "to": 4,
+     "title": "chief; killed by Bhima in ch04"
+    },
+    {
+     "id": "hidimbi",
+     "from": 4,
+     "to": 10,
+     "title": "his sister, mother of Ghatotkacha"
+    },
+    {
+     "id": "ghatotkacha",
+     "from": 11,
+     "to": 15,
+     "title": "chief; killed by Karna on day 14"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] Ghatotkacha fights for the Pandavas; the rakshasa Alambusha for the Kauravas. Roster faction is forest (owned by nishada). Reading them as a forest people is our interpretation [DESIGN].",
+   "roster_ids": [
+    "hidimba",
+    "hidimbi",
+    "ghatotkacha",
+    "alambusha",
+    "baka",
+    "kirmira"
+   ]
+  },
+  {
+   "id": "naga",
+   "kind": "people",
+   "name": {
+    "en": "Nagas",
+    "hi": "नाग"
+   },
+   "orgs": [
+    "forest"
+   ],
+   "factions": [
+    "naga"
+   ],
+   "colour_set": "khandava",
+   "banner": {
+    "primary": {
+     "name": "dark green-blue",
+     "rgb": [0.1, 0.42, 0.42]
+    },
+    "secondary": {
+     "name": "earth",
+     "rgb": [0.55, 0.43, 0.3]
+    }
+   },
+   "capital": "naga_village",
+   "regions": [
+    {
+     "id": "khandava",
+     "from": 1,
+     "to": 5
+    }
+   ],
+   "rulers": [
+    {
+     "id": "takshaka",
+     "from": 1,
+     "to": 18,
+     "title": "king of the Nagas of Khandava"
+    }
+   ],
+   "war": {
+    "side": "pandava",
+    "camp": "pandava_camp"
+   },
+   "note": "[EPIC] Takshaka's people lose Khandava in the fire (ch06); Ulupi's son Iravan leads Naga horse for the Pandavas (day 8). Standing uses the forest org."
+  },
+  {
+   "id": "gandharva",
+   "kind": "people",
+   "name": {
+    "en": "Gandharvas",
+    "hi": "गंधर्व"
+   },
+   "orgs": [],
+   "factions": [
+    "gandharva"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "white",
+     "rgb": [0.94, 0.92, 0.86]
+    },
+    "secondary": {
+     "name": "gold",
+     "rgb": [0.85, 0.65, 0.13]
+    }
+   },
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "chitrasena",
+     "from": 11,
+     "to": 11,
+     "title": "king of the Gandharvas"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "[EPIC] Chitrasena captures Duryodhana at Dvaita lake (ch11). Shown as a real hill people of the grove [DESIGN]."
+  },
+  {
+   "id": "sages",
+   "kind": "group",
+   "name": {
+    "en": "Sages and hermitages",
+    "hi": "ऋषि और आश्रम"
+   },
+   "orgs": [],
+   "factions": [
+    "sages"
+   ],
+   "colour_set": null,
+   "banner": {
+    "primary": {
+     "name": "ochre-saffron (bark and clay)",
+     "rgb": [0.93, 0.55, 0.13]
+    },
+    "secondary": {
+     "name": "undyed",
+     "rgb": [0.8, 0.74, 0.62]
+    }
+   },
+   "capital": null,
+   "regions": [
+    {
+     "id": "gangadvara",
+     "from": 1,
+     "to": 18
+    },
+    {
+     "id": "himavat_foothills",
+     "from": 1,
+     "to": 18
+    }
+   ],
+   "rulers": [
+    {
+     "id": "vyasa",
+     "from": 1,
+     "to": 18,
+     "title": "eldest of the sages (not a ruler)"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "[DESIGN] ashramas outside the kingdoms (gangadvara_ashrama, foothill_ashrama, exile_ashrama). Sages take no side."
+  },
+  {
+   "id": "city",
+   "kind": "group",
+   "name": {
+    "en": "School, sutas and crafts",
+    "hi": "विद्यालय, सूत और शिल्पी"
+   },
+   "orgs": [
+    "city"
+   ],
+   "factions": [
+    "city"
+   ],
+   "colour_set": null,
+   "banner": null,
+   "capital": null,
+   "regions": [],
+   "rulers": [
+    {
+     "id": "drona",
+     "from": 1,
+     "to": 15,
+     "title": "teacher of the school of arms"
+    },
+    {
+     "id": "kripa",
+     "from": 16,
+     "to": 18,
+     "title": "teacher"
+    }
+   ],
+   "war": {
+    "side": "none",
+    "camp": null
+   },
+   "note": "Org from design/gen_boards.py: the groups inside every city. They wear the colours of the city they live in (banner null). [DESIGN]"
+  }
+ ]
+}

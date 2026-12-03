@@ -1,0 +1,1387 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_night_watch",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_night_watch.title",
+    "en": "The Night Watch",
+    "hi": "रात का पहरा"
+  },
+  "summary": {
+    "key": "m.ch12_the_night_watch.summary",
+    "en": "Night watch in the palace of Viratanagara, on the dark of the moon. Something happens in the dancing hall. Then Kichaka's kinsmen take the sairandhri to burn her on his pyre, and the king lets them. What you saw at the cremation ground, and whom you tell, is the real watch you keep tonight.",
+    "hi": "अमावस की रात विराटनगर के महल में पहरा। नृत्यशाला में कुछ होता है। फिर कीचक के संबंधी सैरंध्री को उसकी चिता पर जलाने ले जाते हैं, और राजा उन्हें जाने देते हैं। श्मशान में तुमने क्या देखा, और किसे बताते हो, यही आज रात का असली पहरा है।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "branching",
+    "night",
+    "patrol",
+    "follow",
+    "escort",
+    "secret",
+    "viratanagara",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_matsya_chamberlain",
+    "location": "loc_virata_palace_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "M",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_wine_from_kichakas_house.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 22
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_virata_palace_gate",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "guard",
+    "loadout": [
+      "item_guard_staff",
+      "item_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "rounds",
+  "stages": [
+    {
+      "id": "rounds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "give_item",
+          "item": "item_oil_flask"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_watch_post",
+          "model": "lamp_post_x4",
+          "location": "loc_virata_palace"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "danda",
+          "npc": "npc_x_old_guard_danda",
+          "model": "guard_night",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rounds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "posts",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.posts",
+            "en": "First watch. Walk the palace rounds and trim the lamps at the four posts (4).",
+            "hi": "पहला पहर। महल का चक्कर लगाओ और चारों चौकियों के दीये ठीक करो (4)।"
+          },
+          "target": "obj_watch_post",
+          "count": 4,
+          "location": "loc_virata_palace",
+          "radius_m": 150,
+          "params": {
+            "lamp_oil": true
+          }
+        },
+        {
+          "id": "wait_second",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.wait_second",
+            "en": "Sit out the end of the first watch at the gate with old Danda.",
+            "hi": "पहले पहर का अंत बूढ़े दंड के साथ द्वार पर बैठकर बिताओ।"
+          },
+          "params": {
+            "seconds": 30,
+            "skip_to_hour": 1
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_oil_flask"
+        }
+      ],
+      "next": "the_hall"
+    },
+    {
+      "id": "the_hall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 1
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_dance_hall"
+        },
+        {
+          "do": "start_timer",
+          "timer": "noise",
+          "seconds": 60
+        }
+      ],
+      "objectives": [
+        {
+          "id": "noise",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.noise",
+            "en": "Second watch. A sound like a falling beam from the dancing hall. Go and look.",
+            "hi": "दूसरा पहर। नृत्यशाला से गिरती शहतीर जैसी आवाज़। जाकर देखो।"
+          },
+          "location": "loc_dance_hall",
+          "radius_m": 6,
+          "time_limit_s": 60,
+          "params": {
+            "late_after_s": 30,
+            "late_flag": "ch12.slow_to_hall"
+          }
+        },
+        {
+          "id": "body",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.body",
+            "en": "A woman stands at the door of the hall with a torch.",
+            "hi": "नृत्यशाला के द्वार पर एक स्त्री मशाल लिए खड़ी है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_body"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "slow",
+          "when": {
+            "type": "timer_expired",
+            "timer": "noise"
+          },
+          "reason": {
+            "key": "m.ch12_the_night_watch.f.slow",
+            "en": "By the time you get there the whole palace is awake and the chamberlain asks where the watch was.",
+            "hi": "तुम्हारे पहुँचने तक पूरा महल जाग चुका है और कंचुकी पूछते हैं पहरा कहाँ था।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "noise"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_body"
+        }
+      ],
+      "next": "kinsmen"
+    },
+    {
+      "id": "kinsmen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "upakichakas",
+          "npc": "npc_x_kichaka_kinsman",
+          "model": "warrior_band_x12",
+          "location": "loc_dance_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_dance_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kinsmen"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "seized",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.seized",
+            "en": "Kichaka's kinsmen come running with torches.",
+            "hi": "कीचक के संबंधी मशालें लेकर दौड़े आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kinsmen"
+          }
+        },
+        {
+          "id": "what_now",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.what_now",
+            "en": "They are tying her to the bier.",
+            "hi": "वे उसे अर्थी से बाँध रहे हैं।"
+          },
+          "params": {
+            "conversation": "c_resist"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_resist"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch12.watch_choice",
+            "equals": "block"
+          },
+          "goto": "block_gate"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch12.watch_choice",
+            "equals": "wake"
+          },
+          "goto": "wake_cook"
+        },
+        {
+          "goto": "procession"
+        }
+      ]
+    },
+    {
+      "id": "block_gate",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "upakichakas",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_block"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.hold",
+            "en": "Stand in the gate and knock down the kinsmen who come at you, without killing (3).",
+            "hi": "द्वार में खड़े होकर तुम पर आने वाले संबंधियों को बिना मारे गिराओ (3)।"
+          },
+          "target": "npc_x_kichaka_kinsman",
+          "count": 3,
+          "params": {
+            "nonlethal": true,
+            "kill_counter": "kinsmen_killed",
+            "overwhelm_after": 3
+          }
+        }
+      ],
+      "next": "procession"
+    },
+    {
+      "id": "wake_cook",
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "kitchen",
+          "seconds": 40
+        }
+      ],
+      "objectives": [
+        {
+          "id": "kitchen",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.kitchen",
+            "en": "Run to the kitchen court and wake the big cook. He is the strongest man in the palace.",
+            "hi": "रसोई के आँगन तक दौड़ो और बड़े रसोइए को जगाओ। वह महल का सबसे बलवान आदमी है।"
+          },
+          "location": "loc_virata_kitchen",
+          "radius_m": 8,
+          "time_limit_s": 40
+        },
+        {
+          "id": "empty_bed",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.empty_bed",
+            "en": "The cook's mat is empty.",
+            "hi": "रसोइए की चटाई ख़ाली है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_wake"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "kitchen"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_wake"
+        }
+      ],
+      "next": "procession"
+    },
+    {
+      "id": "procession",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_bier",
+          "model": "bier_torch_procession",
+          "location": "loc_dance_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "upakichakas",
+          "task": "walk_to",
+          "location": "loc_virata_shmashana"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_procession"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_bier",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.follow_bier",
+            "en": "Follow the kinsmen's torches out of the west gate toward the cremation ground. Not too close.",
+            "hi": "संबंधियों की मशालों के पीछे पश्चिमी द्वार से श्मशान की ओर चलो। बहुत पास नहीं।"
+          },
+          "target": "obj_bier",
+          "location": "loc_virata_shmashana",
+          "radius_m": 40,
+          "params": {
+            "min_gap_m": 40,
+            "max_gap_m": 150
+          }
+        }
+      ],
+      "next": "cremation_ground"
+    },
+    {
+      "id": "cremation_ground",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 3
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "gandharva_shadow",
+          "location": "loc_virata_shmashana"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bier_ropes",
+          "model": "rope_bonds_x1",
+          "location": "loc_virata_shmashana"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gandharva"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gandharva",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.gandharva",
+            "en": "Something comes over the wall.",
+            "hi": "दीवार के ऊपर से कुछ आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gandharva"
+          }
+        },
+        {
+          "id": "cut_ropes",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.cut_ropes",
+            "en": "Cut her loose from the bier.",
+            "hi": "उसे अर्थी से खोलो।"
+          },
+          "target": "obj_bier_ropes",
+          "count": 1,
+          "location": "loc_virata_shmashana",
+          "radius_m": 10
+        },
+        {
+          "id": "other_road",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.other_road",
+            "en": "Walk her back to the city by the other road, ahead of the crowd that is coming to see.",
+            "hi": "उसे दूसरे रास्ते से नगर वापस ले चलो, देखने आ रही भीड़ से आगे।"
+          },
+          "target": "npc_draupadi",
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 8,
+          "params": {
+            "avoid": "crowd",
+            "route": "river_path",
+            "walk_behind": true,
+            "seen_flag": "ch12.crowd_saw_her"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_ford"
+        },
+        {
+          "goto": "p_question"
+        }
+      ]
+    },
+    {
+      "id": "p_question",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_question"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.p_answer",
+            "en": "At dawn the chamberlain questions the night watch.",
+            "hi": "भोर में कंचुकी रात के पहरे से पूछताछ करते हैं।"
+          },
+          "params": {
+            "conversation": "c_p_question"
+          }
+        }
+      ],
+      "next": "dawn"
+    },
+    {
+      "id": "k_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "night_watch",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_ford"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ford",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.ford",
+            "en": "Before dawn, slip down to the Banganga ford. The runner will have heard by now.",
+            "hi": "भोर से पहले चुपके से बाणगंगा घाट जाओ। हरकारे ने अब तक सुन लिया होगा।"
+          },
+          "location": "loc_banganga_ford",
+          "radius_m": 8,
+          "params": {
+            "watchers": [
+              "night_watch"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch12.k_seen_at_ford"
+          }
+        },
+        {
+          "id": "k_answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.k_answer",
+            "en": "Bahu's runner is already there.",
+            "hi": "बाहु का हरकारा पहले से वहाँ है।"
+          },
+          "params": {
+            "conversation": "c_k_ford"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_ford",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.k_seen_at_ford",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_night_watch.f.seen_ford",
+            "en": "A guard sees you at the ford on the night of the killings. You are taken for one of the killers.",
+            "hi": "हत्याओं की रात एक रक्षक तुम्हें घाट पर देख लेता है। तुम्हें हत्यारों में से एक समझ लिया जाता है।"
+          }
+        }
+      ],
+      "next": "dawn"
+    },
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "thirteen_days",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_night_watch.o.thirteen_days",
+            "en": "Morning. The city is very quiet.",
+            "hi": "सुबह। नगर बहुत शांत है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_her",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_matsya_chamberlain"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_old_guard_danda"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_night_watch.f.hurt_her",
+        "en": "You struck the wrong person in the dark.",
+        "hi": "अँधेरे में तुमने ग़लत आदमी पर वार कर दिया।"
+      }
+    },
+    {
+      "id": "killed_kinsman",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "kinsmen_killed",
+        "value": 1
+      },
+      "reason": {
+        "key": "m.ch12_the_night_watch.f.killed_kinsman",
+        "en": "You killed one of Kichaka's kinsmen inside the palace. You are taken for the murderer.",
+        "hi": "तुमने महल के भीतर कीचक के एक संबंधी को मार डाला। तुम्हें हत्यारा समझ लिया जाता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_the_night_watch.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_rounds",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_x_old_guard_danda",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_rounds.1",
+            "en": "Quiet tonight. Even Kichaka's men have gone to bed. Their master told them to stay away from the dancing hall. Some lady, I suppose.",
+            "hi": "आज रात शांति है। कीचक के आदमी भी सो गए। उनके स्वामी ने कहा नृत्यशाला से दूर रहना। कोई स्त्री होगी, मैं सोचता हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_rounds.2",
+            "en": "Some lady.",
+            "hi": "कोई स्त्री।"
+          }
+        },
+        {
+          "speaker": "npc_x_old_guard_danda",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_rounds.3",
+            "en": "Thirty years I have kept this gate. The old king's brother-in-law does what he likes, and the king lets him. That is Matsya.",
+            "hi": "तीस वर्ष से मैं यह द्वार सँभाल रहा हूँ। बूढ़े राजा का साला जो चाहे करता है, और राजा करने देते हैं। यही मत्स्य है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_rounds.4",
+            "en": "(The dark of the moon. The hall unbarred. You know this is not a night to sleep at your post.)",
+            "hi": "(अमावस। नृत्यशाला की कुंडी खुली। तुम जानते हो यह चौकी पर सोने की रात नहीं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_body",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_body.1",
+            "en": "Guard. Come. Bring your torch and see what the gandharvas do to a man who will not leave a sairandhri alone.",
+            "hi": "रक्षक। आओ। अपनी मशाल लाओ और देखो गंधर्व उस आदमी का क्या करते हैं जो सैरंध्री को चैन से नहीं रहने देता।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_body.2",
+            "en": "(On the floor of the dancing hall lies Kichaka. There is no wound of any weapon on him. His body is broken, like a cart run over by a herd. You look away.)",
+            "hi": "(नृत्यशाला के फ़र्श पर कीचक पड़ा है। उस पर किसी शस्त्र का घाव नहीं। उसका शरीर टूटा हुआ है, जैसे झुंड के नीचे कुचली गाड़ी। तुम नज़र फेर लेते हो।)"
+          }
+        },
+        {
+          "speaker": "npc_x_old_guard_danda",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_body.3",
+            "en": "Gods of the hills. Kichaka. Who could... who has hands like that?",
+            "hi": "पहाड़ों के देवता। कीचक। कौन कर सकता... किसके ऐसे हाथ हैं?"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_body.4",
+            "en": "I told the queen. I told the king. I told him. Now call whom you like.",
+            "hi": "मैंने रानी से कहा था। राजा से कहा था। उससे कहा था। अब जिसे चाहो बुलाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kinsmen",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_kichaka_kinsman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_kinsmen.1",
+            "en": "She did this! Her and her gandharvas! Kichaka loved her, let her burn with him on his pyre!",
+            "hi": "इसी ने किया! इसने और इसके गंधर्वों ने! कीचक इससे प्रेम करता था, इसे उसकी चिता पर उसके साथ जलने दो!"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_kinsmen.2",
+            "en": "You cannot... the king must be asked!",
+            "hi": "तुम नहीं कर सकते... राजा से पूछना होगा!"
+          }
+        },
+        {
+          "speaker": "npc_x_kichaka_kinsman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_kinsmen.3",
+            "en": "Then ask him! Ask him if he will stop the brothers of his general!",
+            "hi": "तो पूछो उनसे! पूछो क्या वे अपने सेनापति के भाइयों को रोकेंगे!"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_kinsmen.4",
+            "en": "(He comes back from the king's door with his eyes on the floor.) The king says... the king says they may do as they think right.",
+            "hi": "(वे राजा के द्वार से नज़रें झुकाए लौटते हैं।) राजा कहते हैं... राजा कहते हैं वे जो उचित समझें करें।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_kinsmen.5",
+            "en": "Jaya! Jayanta! Vijaya! Jayatsena! Jayadbala! They are carrying me away!",
+            "hi": "जय! जयंत! विजय! जयत्सेन! जयद्बल! ये मुझे ले जा रहे हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_resist",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_old_guard_danda",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_resist.1",
+            "en": "There are a hundred of them, boy. Do not.",
+            "hi": "वे सौ हैं, लड़के। मत करो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "block",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_resist.choice.block",
+            "en": "Stand in the gate with your staff.",
+            "hi": "लाठी लेकर द्वार में खड़े हो जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.watch_choice",
+              "value": "block"
+            }
+          ]
+        },
+        {
+          "id": "wake",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_resist.choice.wake",
+            "en": "Run for the strongest man in the palace: the cook.",
+            "hi": "महल के सबसे बलवान आदमी के लिए दौड़ो: रसोइया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.watch_choice",
+              "value": "wake"
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_resist.choice.aside",
+            "en": "Step aside. The king has spoken. Follow and see.",
+            "hi": "हट जाओ। राजा कह चुके हैं। पीछे चलकर देखो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -4
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.watch_choice",
+              "value": "aside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_block",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_x_kichaka_kinsman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_block.1",
+            "en": "Out of the way, gate-dog!",
+            "hi": "रास्ते से हट, द्वार के कुत्ते!"
+          }
+        },
+        {
+          "speaker": "npc_x_old_guard_danda",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_block.2",
+            "en": "Boy! There are too many!",
+            "hi": "लड़के! ये बहुत ज़्यादा हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wake",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_wake.1",
+            "en": "(The cook's mat is empty and still warm. Beyond the kitchen wall, a sound like someone pulling a tree out of the ground, roots and all.)",
+            "hi": "(रसोइए की चटाई ख़ाली है और अभी गर्म है। रसोई की दीवार के पार, जैसे कोई पेड़ को जड़ों समेत उखाड़ रहा हो।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_procession",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 150,
+      "lines": [
+        {
+          "speaker": "npc_x_kichaka_kinsman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_procession.1",
+            "en": "Faster! Before the gandharvas wake!",
+            "hi": "जल्दी! गंधर्वों के जागने से पहले!"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_procession.2",
+            "en": "Jaya! Jayatsena! Do you hear me?",
+            "hi": "जय! जयत्सेन! सुन रहे हो?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gandharva",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_gandharva.1",
+            "en": "(Over the cremation ground wall comes a shape as big as two men, with a whole tree in its hands. The torches go out one after another.)",
+            "hi": "(श्मशान की दीवार पर से दो आदमियों जितनी बड़ी एक आकृति आती है, हाथों में पूरा पेड़। मशालें एक के बाद एक बुझ जाती हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_x_kichaka_kinsman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_gandharva.2",
+            "en": "The gandharva! The gandharva has come! Run!",
+            "hi": "गंधर्व! गंधर्व आ गया! भागो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_gandharva.3",
+            "en": "(The screaming does not last long. Then there is only the river and the smell of smoke.)",
+            "hi": "(चीख़ें ज़्यादा देर नहीं चलतीं। फिर बस नदी है और धुएँ की गंध।)"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_gandharva.4",
+            "en": "(A deep voice from the dark, not unkind:) Go back by the other road, Malini. Someone will walk with you. I go the way I came.",
+            "hi": "(अँधेरे से एक गहरी आवाज़, कठोर नहीं:) दूसरे रास्ते से लौट जाओ, मालिनी। कोई तुम्हारे साथ चलेगा। मैं जिस रास्ते आया, उसी से जाता हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_gandharva.5",
+            "en": "(It is you he means. You saw nothing. You saw a gandharva.)",
+            "hi": "(वह तुम्हारी बात कर रहा है। तुमने कुछ नहीं देखा। तुमने एक गंधर्व देखा।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_question",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_p_question.1",
+            "en": "A hundred and five dead at the cremation ground, and the sairandhri walking home without a scratch. You were there. What did you see?",
+            "hi": "श्मशान में एक सौ पाँच मरे, और सैरंध्री बिना खरोंच के घर लौट रही है। तुम वहाँ थे। तुमने क्या देखा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "gandharva",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_p_question.choice.gandharva",
+            "en": "A gandharva, sir. As tall as a tree. She said so, and I saw it.",
+            "hi": "एक गंधर्व, महाशय। पेड़ जितना ऊँचा। उसने कहा था, और मैंने देखा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.p_story",
+              "value": "gandharva"
+            }
+          ]
+        },
+        {
+          "id": "dark",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_p_question.choice.dark",
+            "en": "Nothing, sir. It was the dark of the moon, and all the torches went out.",
+            "hi": "कुछ नहीं, महाशय। अमावस थी, और सारी मशालें बुझ गईं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.p_story",
+              "value": "dark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_k_ford",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_k_ford.1",
+            "en": "Kichaka dead without a weapon, a hundred of his kin killed in one night, and the city says gandharvas. Bahu will want to know what kind of gandharva.",
+            "hi": "कीचक बिना शस्त्र मरा, एक रात में उसके सौ संबंधी मारे गए, और नगर कहता है गंधर्व। बाहु जानना चाहेंगे कैसा गंधर्व।"
+          }
+        },
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_k_ford.2",
+            "en": "There is only one man in the world who kills like that with his hands. The prince is saying it already.",
+            "hi": "दुनिया में बस एक आदमी है जो हाथों से ऐसे मारता है। राजकुमार पहले से यही कह रहे हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_k_ford.choice.confirm",
+            "en": "Tell him: it was the cook, Ballava. It was Bhima.",
+            "hi": "उससे कहो: वह रसोइया था, बल्लव। वह भीम था।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_ford",
+              "value": "confirmed"
+            }
+          ]
+        },
+        {
+          "id": "gandharva",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_k_ford.choice.gandharva",
+            "en": "Tell him what the city says: a gandharva. You saw a shape, nothing more.",
+            "hi": "उससे वही कहो जो नगर कहता है: एक गंधर्व। तुमने एक आकृति देखी, बस।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_ford",
+              "value": "gandharva"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.1",
+            "en": "The king is afraid of the gandharvas now. He sent the queen to ask the sairandhri to leave the city.",
+            "hi": "राजा अब गंधर्वों से डरते हैं। उन्होंने रानी को भेजा कि सैरंध्री से नगर छोड़ने को कहें।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.2",
+            "en": "And?",
+            "hi": "और?"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.3",
+            "en": "And she asked for thirteen more days. After thirteen days, she says, her gandharvas will come for her, and they will be grateful to the king.",
+            "hi": "और उसने तेरह दिन और माँगे। कहती है तेरह दिन बाद उसके गंधर्व उसे लेने आएँगे, और राजा के आभारी होंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.4",
+            "en": "And now Matsya has no general. Every raider between here and the hills will hear it by the next new moon.",
+            "hi": "और अब मत्स्य के पास कोई सेनापति नहीं। अगली अमावस तक यहाँ से पहाड़ों तक हर लुटेरा यह सुन लेगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.5",
+            "en": "Then we should count the herds, sir.",
+            "hi": "तो हमें झुंड गिनने चाहिए, महाशय।"
+          }
+        },
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_night_watch.c_dawn.6",
+            "en": "Sleep first. You kept your watch, whatever you saw. Tonight you ride out with the cowherds of the south station.",
+            "hi": "पहले सो लो। तुमने अपना पहरा निभाया, चाहे जो देखा हो। आज रात तुम दक्षिणी गोशाला के ग्वालों के साथ जाओगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_feet",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.fast_feet",
+        "en": "Reach the dancing hall within 30 seconds of the sound.",
+        "hi": "आवाज़ के 30 सेकंड के भीतर नृत्यशाला पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.slow_to_hall",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "stood",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.stood",
+        "en": "Stand in the gate.",
+        "hi": "द्वार में खड़े रहो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.watch_choice",
+        "equals": "block"
+      }
+    },
+    {
+      "id": "unseen_road",
+      "text": {
+        "key": "m.ch12_the_night_watch.medal.unseen_road",
+        "en": "Bring her home without the crowd seeing her.",
+        "hi": "भीड़ के देखे बिना उसे घर ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.crowd_saw_her",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 400,
+    "skill_xp": {
+      "gudha": 25,
+      "shakti": 20,
+      "bala": 20,
+      "vak": 15
+    },
+    "standing": {
+      "matsya": 1
+    },
+    "unlocks": [
+      "mission:ch12_deed_herds_scout"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kept_the_gandharva",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.p_story",
+            "equals": "gandharva"
+          },
+          {
+            "type": "flag",
+            "flag": "ch12.k_ford",
+            "equals": "gandharva"
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_night_watch.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "named_bhima",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.k_ford",
+        "equals": "confirmed"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_night_watch.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.kurus_suspect_matsya",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_night_watch.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhima waits in the dancing hall at night and kills Kichaka with his hands; Draupadi shows the body to the guards and says her gandharvas killed him; Kichaka's kinsmen (the Upakichakas, 105) seize her to burn her with his body, and Virata allows it; she cries out the gandharva names Jaya, Jayanta, Vijaya, Jayatsena and Jayadbala; Bhima leaps the wall, uproots a tree and kills them at the cremation ground; she returns to the city; Virata, afraid, has Sudeshna ask her to leave; she asks for thirteen more days. Virata Parva, Kichaka-vadha sub-parva (sections 22-24, Ganguli; [CHECK]). docs/research/story.txt event 20 (\"night watch finding the body\")."
+    },
+    {
+      "kind": "fact",
+      "note": "News of Kichaka's death reaches Hastinapura and Duryodhana guesses that only Bhima could have done it; Susharma, long harried by Kichaka, proposes a raid on Matsya (Virata Parva, Go-harana sub-parva, start; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik, old Danda, the four posts, the choice at the gate, the empty mat in the kitchen, the escort home and the reports are our invention. The deaths are heard, not shown; the body is described in one line (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_virata_palace = palace of Viratanagara; loc_virata_palace_gate = main gate of that palace; loc_dance_hall = poi dance_hall; loc_virata_kitchen = royal kitchen court of the palace; loc_virata_shmashana = cremation ground outside the west gate of Viratanagara, by the Banganga; loc_sudeshna_quarters = queen's quarters; loc_banganga_ford = poi banganga_ford."
+    }
+  ]
+}

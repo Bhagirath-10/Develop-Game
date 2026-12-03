@@ -1,0 +1,782 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_the_crystal_floor",
+  "kind": "story",
+  "title": {"key": "m.ch09_the_crystal_floor.title", "en": "The Crystal Floor", "hi": "स्फटिक का फ़र्श"},
+  "summary": {
+    "key": "m.ch09_the_crystal_floor.summary",
+    "en": "The kings have gone home, but Duryodhana stays on in Indraprastha with Shakuni to walk through Maya's hall. Bhanu follows a step behind. Watch the prince mistake floor for water and water for floor, decide what a suta does when his master is laughed at, then drive him and his uncle home through the night while the prince talks of nothing but his cousin, and Shakuni talks of dice.",
+    "hi": "राजा घर लौट गए, पर दुर्योधन मय की सभा देखने शकुनि के साथ इंद्रप्रस्थ में रुका रहता है। भानु एक कदम पीछे चलता है। राजकुमार को फ़र्श को पानी और पानी को फ़र्श समझते देखो, तय करो कि जब स्वामी पर लोग हँसें तो सूत क्या करे, फिर उसे और उसके मामा को रात भर रथ चलाकर घर ले चलो, जब राजकुमार केवल अपने भाई की बात करता है, और शकुनि पासों की।"
+  },
+  "chapter": 9,
+  "kingdom": "kuru",
+  "tags": ["maya_sabha", "duryodhana", "shakuni", "chariot", "night_drive", "dharma_choice", "bhanu"],
+  "giver": {"npc": "npc_duryodhana", "location": "loc_maya_sabha", "blip": {"icon": "story", "letter": "U", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch09_the_first_honour.done", "equals": true}],
+    "hours": {"from": 9, "to": 15},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_maya_sabha", "radius_m": 5, "ask_to_start": true},
+  "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad", "item_cl_uttariya_dyed"], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "the_hall",
+  "stages": [
+    {
+      "id": "the_hall",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 11},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_maya_sabha"},
+        {"do": "spawn_npc", "id": "hall_servants", "npc": "npc_s_attendant", "model": "attendant_ip", "location": "loc_maya_sabha"},
+        {"do": "play_cutscene", "conversation": "c_stay"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_stay",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_crystal_floor.o.watch_stay", "en": "The prince stays behind.", "hi": "राजकुमार पीछे रुक जाता है।"},
+          "show_blip": false,
+          "params": {"conversation": "c_stay"}
+        },
+        {
+          "id": "follow_prince",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.follow_prince",
+            "en": "Follow the prince through the hall, one step behind.",
+            "hi": "राजकुमार के पीछे-पीछे सभा में चलो, एक कदम पीछे।"
+          },
+          "target": "npc_duryodhana",
+          "location": "loc_hall_crystal_floor",
+          "radius_m": 4,
+          "params": {"keep_behind": true, "min_m": 1.5, "max_m": 8, "too_close_counter": "stepped_ahead"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "ahead",
+          "when": {"type": "counter_at_least", "counter": "stepped_ahead", "value": 3},
+          "reason": {
+            "key": "m.ch09_the_crystal_floor.f.ahead",
+            "en": "A suta walked ahead of his prince in another king's hall. Duryodhana sends you to wait with the horses.",
+            "hi": "एक सूत दूसरे राजा की सभा में अपने राजकुमार से आगे चला। दुर्योधन तुम्हें घोड़ों के पास प्रतीक्षा करने भेज देता है।"
+          }
+        }
+      ],
+      "next": "the_floor"
+    },
+    {
+      "id": "the_floor",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_hall_lotus_pool"},
+        {"do": "play_cutscene", "conversation": "c_the_pool"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_pool",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_crystal_floor.o.watch_pool", "en": "Floor and water.", "hi": "फ़र्श और पानी।"},
+          "show_blip": false,
+          "params": {"conversation": "c_the_pool"}
+        },
+        {
+          "id": "what_now",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.what_now",
+            "en": "The prince is in the water and the hall is laughing.",
+            "hi": "राजकुमार पानी में है और सभा हँस रही है।"
+          },
+          "target": "npc_duryodhana",
+          "params": {"conversation": "c_choice"}
+        }
+      ],
+      "next": "the_door"
+    },
+    {
+      "id": "the_door",
+      "on_enter": [{"do": "play_cutscene", "conversation": "c_the_door"}],
+      "objectives": [
+        {
+          "id": "watch_door",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_crystal_floor.o.watch_door", "en": "One more door.", "hi": "एक और द्वार।"},
+          "show_blip": false,
+          "params": {"conversation": "c_the_door"}
+        },
+        {
+          "id": "get_chariot",
+          "type": "go_to",
+          "hud": {"key": "m.ch09_the_crystal_floor.o.get_chariot", "en": "Bring the chariot round to the hall steps.", "hi": "रथ को सभा की सीढ़ियों तक लाओ।"},
+          "location": "loc_hall_steps",
+          "radius_m": 6
+        }
+      ],
+      "next": "night_road"
+    },
+    {
+      "id": "night_road",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 18},
+        {"do": "set_weather", "value": "storm_far"},
+        {"do": "spawn_prop", "id": "obj_kuru_chariot", "model": "chariot_four_horse_royal", "location": "loc_hall_steps"},
+        {"do": "play_dialogue", "conversation": "c_envy"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_the_crystal_floor.smooth",
+            "en": "The prince is in no mood to be shaken. Keep the wheels out of ruts; every hard jolt is remembered.",
+            "hi": "राजकुमार हिचकोले खाने के मूड में नहीं है। पहियों को गड्ढों से बचाओ; हर ज़ोर का झटका याद रखा जाता है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.drive_home",
+            "en": "Drive the prince and his uncle home to Hastinapura by the king's road.",
+            "hi": "राजकुमार और उसके मामा को राजमार्ग से हस्तिनापुर घर ले चलो।"
+          },
+          "target": "obj_kuru_chariot",
+          "location": "loc_hastinapura",
+          "radius_m": 60,
+          "params": {
+            "road": ["road_hastina_indraprastha"],
+            "jolt_counter": "jolts",
+            "event_at": "loc_varanavata",
+            "event": "herd_on_road",
+            "hurt_flag": "ch09.ran_down_herder",
+            "fast_travel_after_km": 3
+          }
+        },
+        {
+          "id": "the_herd",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.the_herd",
+            "en": "Cattle are crossing the road at Varanavata.",
+            "hi": "वारणावत के पास सड़क पर पशु पार हो रहे हैं।"
+          },
+          "target": "npc_duryodhana",
+          "params": {"conversation": "c_herd", "at": "loc_varanavata"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "rough_ride",
+          "when": {"type": "counter_at_least", "counter": "jolts", "value": 6},
+          "reason": {
+            "key": "m.ch09_the_crystal_floor.f.rough_ride",
+            "en": "Duryodhana orders you off the chariot and takes the reins himself.",
+            "hi": "दुर्योधन तुम्हें रथ से उतार देता है और स्वयं बागडोर ले लेता है।"
+          }
+        },
+        {
+          "id": "wrecked",
+          "when": {"type": "entity_destroyed", "entity": "obj_kuru_chariot"},
+          "reason": {"key": "m.ch09_the_crystal_floor.f.wrecked", "en": "The prince's chariot broke on the road.", "hi": "राजकुमार का रथ रास्ते में टूट गया।"}
+        }
+      ],
+      "next": "the_dice_keeper"
+    },
+    {
+      "id": "the_dice_keeper",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 23},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_hall"},
+        {"do": "play_dialogue", "conversation": "c_errand"}
+      ],
+      "objectives": [
+        {
+          "id": "to_krita",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.to_krita",
+            "en": "Shakuni has one more errand: go to the dice hall.",
+            "hi": "शकुनि का एक और काम है: पासों के घर जाओ।"
+          },
+          "location": "loc_dice_hall",
+          "radius_m": 8
+        },
+        {
+          "id": "tell_krita",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch09_the_crystal_floor.o.tell_krita",
+            "en": "Give Krita, the keeper of the dice, Shakuni's word.",
+            "hi": "पासों के रक्षक कृत को शकुनि का संदेश दो।"
+          },
+          "target": "npc_o_krita",
+          "location": "loc_dice_hall",
+          "radius_m": 3
+        },
+        {
+          "id": "watch_krita",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_crystal_floor.o.watch_krita", "en": "The keeper of the dice.", "hi": "पासों का रक्षक।"},
+          "show_blip": false,
+          "params": {"conversation": "c_krita"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_princes",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_shakuni"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_arjuna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
+          {"type": "npc_hurt_by_player", "npc": "npc_sahadeva"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_krita"}
+        ]
+      },
+      "reason": {"key": "m.ch09_the_crystal_floor.f.hurt_princes", "en": "A suta does not strike princes.", "hi": "सूत राजकुमारों पर हाथ नहीं उठाता।"}
+    },
+    {
+      "id": "hurt_herders",
+      "when": {"type": "flag", "flag": "ch09.ran_down_herder", "equals": true},
+      "reason": {
+        "key": "m.ch09_the_crystal_floor.f.hurt_herders",
+        "en": "You drove over a herdsman on the king's road.",
+        "hi": "तुमने राजमार्ग पर एक चरवाहे को रथ से कुचल दिया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch09_the_crystal_floor.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_stay",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_stay.1",
+            "en": "The kings have gone, nephew. The cooks are counting spoons. Why do we stay?",
+            "hi": "राजा चले गए, भांजे। रसोइए चम्मच गिन रहे हैं। हम क्यों रुके हैं?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_stay.2",
+            "en": "Because I have not seen it. Not properly. I want to walk through my cousin's hall when it is empty.",
+            "hi": "क्योंकि मैंने इसे देखा नहीं। ठीक से नहीं। मैं अपने भाई की सभा में तब चलना चाहता हूँ जब वह ख़ाली हो।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_stay.3",
+            "en": "Suta. Walk behind me. Not beside me, behind me.",
+            "hi": "सूत। मेरे पीछे चलो। बगल में नहीं, पीछे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_the_pool",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_pool.1",
+            "en": "Water, across the whole floor. Who builds a pool in the middle of a hall?",
+            "hi": "पूरे फ़र्श पर पानी। सभा के बीच में कौन तालाब बनाता है?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {"key": "d.ch09_the_crystal_floor.c_the_pool.2", "en": "Prince, I think it is...", "hi": "राजकुमार, मुझे लगता है यह..."}
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_pool.3",
+            "en": "Crystal, nephew. You have lifted your cloth to wade across a floor.",
+            "hi": "स्फटिक, भांजे। तुमने फ़र्श पार करने के लिए अपना वस्त्र उठा लिया है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_pool.4",
+            "en": "Then this is crystal too. I will not be fooled twice.",
+            "hi": "तो यह भी स्फटिक है। मैं दो बार धोखा नहीं खाऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {"key": "d.ch09_the_crystal_floor.c_the_pool.5", "en": "Prince, no! That one is...", "hi": "राजकुमार, नहीं! वह तो..."}
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_pool.6",
+            "en": "Ha! The prince of Hastinapura takes his bath with his clothes on!",
+            "hi": "हा! हस्तिनापुर का राजकुमार कपड़े पहनकर स्नान करता है!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "amused",
+          "text": {"key": "d.ch09_the_crystal_floor.c_the_pool.7", "en": "Brother, enough. Though it was well done.", "hi": "भैया, बस। हालाँकि अच्छा हुआ।"}
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {"key": "d.ch09_the_crystal_floor.c_the_pool.8", "en": "Stop laughing. Stop it.", "hi": "हँसना बंद करो। बंद करो।"}
+        }
+      ]
+    },
+    {
+      "id": "c_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_ip_hall_servant",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice.1",
+            "en": "The king sends dry clothes for the prince of Hastinapura. He asks pardon for the water.",
+            "hi": "राजा हस्तिनापुर के राजकुमार के लिए सूखे वस्त्र भेजते हैं। वे पानी के लिए क्षमा माँगते हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shield_him",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice.shield_him",
+            "en": "(Step between the prince and the laughing men, and hold out your own shoulder cloth.)",
+            "hi": "(राजकुमार और हँसने वालों के बीच खड़े हो जाओ, और अपना उत्तरीय आगे बढ़ाओ।)"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": 3},
+            {"do": "take_item", "item": "item_cl_uttariya_dyed"},
+            {"do": "set_flag", "flag": "ch09.bhanu_shielded_prince", "value": true}
+          ],
+          "then": "c_choice_shield"
+        },
+        {
+          "id": "look_down",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice.look_down",
+            "en": "(Look at the floor and say nothing. Let him keep the little pride he has left.)",
+            "hi": "(फ़र्श की ओर देखो और कुछ मत कहो। जो थोड़ा अभिमान बचा है, उसे रहने दो।)"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch09.bhanu_looked_down", "value": true}],
+          "then": "c_choice_down"
+        },
+        {
+          "id": "laugh",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice.laugh",
+            "en": "(A laugh gets out before you can stop it.)",
+            "hi": "(रोकने से पहले ही हँसी निकल जाती है।)"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": -4},
+            {"do": "add_standing", "org": "kuru", "amount": -1},
+            {"do": "set_flag", "flag": "ch09.bhanu_laughed", "value": true}
+          ],
+          "then": "c_choice_laugh"
+        }
+      ]
+    },
+    {
+      "id": "c_choice_shield",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice_shield.1",
+            "en": "Put that away. I do not need a suta's cloth. But stand there. Stand there until they stop.",
+            "hi": "इसे रख लो। मुझे सूत के वस्त्र की ज़रूरत नहीं। पर वहीं खड़े रहो। जब तक वे रुकें नहीं, वहीं खड़े रहो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice_down",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice_down.1",
+            "en": "Wise boy. A servant who has seen nothing is worth ten who have seen everything.",
+            "hi": "समझदार लड़का। जिस सेवक ने कुछ नहीं देखा, वह सब कुछ देखने वाले दस के बराबर है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice_laugh",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {"key": "d.ch09_the_crystal_floor.c_choice_laugh.1", "en": "You too, suta? You too?", "hi": "तुम भी, सूत? तुम भी?"}
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_choice_laugh.2",
+            "en": "He will remember that, boy. So will I.",
+            "hi": "वह यह याद रखेगा, लड़के। मैं भी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_the_door",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_door.1",
+            "en": "That door is open. I am leaving this place.",
+            "hi": "वह द्वार खुला है। मैं यह जगह छोड़ रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_door.2",
+            "en": "It is painted, prince, it is only painted...",
+            "hi": "वह चित्र है, राजकुमार, केवल चित्र..."
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_the_door.3",
+            "en": "And the real one, nephew, is the one you thought was a wall. Come. Bring the chariot, suta. We go home tonight.",
+            "hi": "और असली वाला, भांजे, वह है जिसे तुमने दीवार समझा। चलो। रथ लाओ, सूत। हम आज रात घर जाएँगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_envy",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.1",
+            "en": "You have not spoken since the river, nephew. You sigh like a bellows.",
+            "hi": "नदी के बाद से तुम बोले नहीं, भांजे। धौंकनी की तरह आहें भर रहे हो।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.2",
+            "en": "I saw every king of the earth carry gold to him. I saw the cowherd honoured and Chedi fall, and no one stood up. And then they laughed at me in his hall.",
+            "hi": "मैंने पृथ्वी के हर राजा को उसके पास सोना ले जाते देखा। मैंने ग्वाले का सम्मान और चेदि का पतन देखा, और कोई खड़ा नहीं हुआ। और फिर उसकी सभा में वे मुझ पर हँसे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.3",
+            "en": "I would rather go into the fire than live and see their wealth every day.",
+            "hi": "उनका धन रोज़ देखते हुए जीने से अच्छा है मैं आग में चला जाऊँ।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.4",
+            "en": "No fire. No war either; they have Krishna and they have Arjuna. There is a better way, and it costs no blood.",
+            "hi": "आग नहीं। युद्ध भी नहीं; उनके पास कृष्ण हैं और अर्जुन है। एक अच्छा रास्ता है, और उसमें रक्त नहीं बहता।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {"key": "d.ch09_the_crystal_floor.c_envy.5", "en": "What way?", "hi": "कौन-सा रास्ता?"}
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.6",
+            "en": "Yudhishthira loves the dice and does not know them. I know them. Ask your father to invite him to a friendly game.",
+            "hi": "युधिष्ठिर को पासे प्रिय हैं और वह उन्हें जानता नहीं। मैं जानता हूँ। अपने पिता से कहो कि उसे एक मित्रता के खेल के लिए बुलाएँ।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_envy.7",
+            "en": "Drive on, suta. You heard nothing. You are a suta; you only hear the road.",
+            "hi": "चलाते रहो, सूत। तुमने कुछ नहीं सुना। तुम सूत हो; तुम केवल सड़क सुनते हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herd",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_herdsman_varanavata",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd.1",
+            "en": "Forgive us, lords! The cows are coming down to the water. A moment, only a moment!",
+            "hi": "क्षमा करें, स्वामी! गायें पानी पर उतर रही हैं। एक पल, बस एक पल!"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd.2",
+            "en": "I have waited on my cousin all week. I do not wait for cows. Drive through.",
+            "hi": "मैंने पूरे सप्ताह अपने भाई की प्रतीक्षा की। मैं गायों की प्रतीक्षा नहीं करता। रथ निकालो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd.wait",
+            "en": "(Rein in and wait for the herd to cross.) The cows are a king's wealth too, prince. A moment.",
+            "hi": "(बागडोर खींचो और झुंड के पार होने की प्रतीक्षा करो।) गायें भी राजा का धन हैं, राजकुमार। एक पल।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 4}, {"do": "set_flag", "flag": "ch09.bhanu_waited_herd", "value": true}],
+          "then": "c_herd_wait"
+        },
+        {
+          "id": "through",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd.through",
+            "en": "(Whip the horses and go through the herd.)",
+            "hi": "(घोड़ों पर चाबुक मारो और झुंड के बीच से निकल जाओ।)"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": -6},
+            {"do": "set_flag", "flag": "ch09.bhanu_drove_through", "value": true},
+            {"do": "add_counter", "counter": "jolts", "amount": 2}
+          ],
+          "then": "c_herd_through"
+        }
+      ]
+    },
+    {
+      "id": "c_herd_wait",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd_wait.1",
+            "en": "A suta who lectures. Karna has spoiled you.",
+            "hi": "उपदेश देने वाला सूत। कर्ण ने तुम्हें बिगाड़ दिया है।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd_wait.2",
+            "en": "Let him, nephew. A careful driver is a long life.",
+            "hi": "करने दो, भांजे। सावधान सारथी लंबी आयु है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_herd_through",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_herdsman_varanavata",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_herd_through.1",
+            "en": "My calf! You have broken my calf's leg! May your wheels...",
+            "hi": "मेरा बछड़ा! तुमने मेरे बछड़े की टाँग तोड़ दी! तुम्हारे पहिए..."
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {"key": "d.ch09_the_crystal_floor.c_herd_through.2", "en": "Faster.", "hi": "और तेज़।"}
+        }
+      ]
+    },
+    {
+      "id": "c_errand",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_errand.1",
+            "en": "Before you sleep, suta. Go to the keeper of the dice. Tell him: the best nuts, the ones that do not crack. A new hall will need a new game.",
+            "hi": "सोने से पहले, सूत। पासों के रक्षक के पास जाओ। उससे कहो: सबसे अच्छे बहेड़े, जो चटकते नहीं। नई सभा को नए खेल की ज़रूरत होगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_krita",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_krita",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_krita.1",
+            "en": "The best nuts. At this hour. For which game?",
+            "hi": "सबसे अच्छे बहेड़े। इस समय। किस खेल के लिए?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_krita.2",
+            "en": "He did not say. He said a new hall.",
+            "hi": "उन्होंने नहीं बताया। उन्होंने नई सभा कहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_krita",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_crystal_floor.c_krita.3",
+            "en": "I have kept the dice for thirty years, boy. When a prince of Gandhara sends for the best nuts at midnight, it is never a friendly game.",
+            "hi": "मैं तीस वर्षों से पासे रखता आया हूँ, लड़के। जब गांधार का राजकुमार आधी रात को सबसे अच्छे बहेड़े मँगवाए, तो वह कभी मित्रता का खेल नहीं होता।"
+          }
+        },
+        {
+          "speaker": "npc_o_krita",
+          "mood": "calm",
+          "text": {"key": "d.ch09_the_crystal_floor.c_krita.4", "en": "Tell him they will be ready.", "hi": "उनसे कहना, तैयार रहेंगे।"}
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "smooth",
+      "text": {
+        "key": "m.ch09_the_crystal_floor.medal.smooth",
+        "en": "Bring the prince home with no more than two hard jolts.",
+        "hi": "दो से ज़्यादा ज़ोर के झटकों के बिना राजकुमार को घर लाओ।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "jolts", "value": 3}]}
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.ch09_the_crystal_floor.medal.shadow",
+        "en": "Never step ahead of the prince in the hall.",
+        "hi": "सभा में कभी राजकुमार से आगे कदम मत रखो।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "stepped_ahead", "value": 1}]}
+    }
+  ],
+  "rewards": {"nishka": 10, "xp": 340, "skill_xp": {"ratha": 55, "vak": 10}, "standing": {"kuru": 1}, "unlocks": ["area:hastinapura_new_hall_site"]},
+  "outcomes": [
+    {
+      "id": "shielded",
+      "when": {"type": "flag", "flag": "ch09.bhanu_shielded_prince", "equals": true},
+      "rewards": {"standing": {"kuru": 1}},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_the_crystal_floor.done", "value": true},
+        {"do": "set_flag", "flag": "ch09.done", "value": true},
+        {"do": "set_flag", "flag": "npc.duryodhana.trusts_bhanu", "value": true}
+      ]
+    },
+    {
+      "id": "laughed",
+      "when": {"type": "flag", "flag": "ch09.bhanu_laughed", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_the_crystal_floor.done", "value": true},
+        {"do": "set_flag", "flag": "ch09.done", "value": true},
+        {"do": "set_flag", "flag": "npc.duryodhana.trusts_bhanu", "value": false}
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [{"do": "set_flag", "flag": "ch09_the_crystal_floor.done", "value": true}, {"do": "set_flag", "flag": "ch09.done", "value": true}]
+    }
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the rajasuya Duryodhana stays at Indraprastha with Shakuni and walks through the hall. He takes a crystal surface for water and gathers up his cloth; he takes a pool for floor and falls in; Bhima, Arjuna and the twins laugh, and Yudhishthira has dry clothes brought; he strikes his head on a closed door that he thought open. Sabha Parva (Ganguli sections 46-47; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Draupadi's taunt \"the son of a blind man is blind\" is not found in the critical edition (it is a later popular addition, reported; unverified). We leave it out; only the Pandava brothers laugh, as in the older text."
+    },
+    {
+      "kind": "fact",
+      "note": "On the way back Duryodhana tells Shakuni he would rather die than see the Pandavas' wealth; Shakuni says they cannot be beaten in war but that Yudhishthira loves dice without skill, and proposes a game. Sabha Parva (Ganguli sections 47-49; from memory, to be checked). Dialogue is our paraphrase."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu's presence, the choice at the pool, the herd at Varanavata, the night drive and the errand to Krita are our own design. The painted door is shown as the hall's illusion (ch07_gifts_for_the_hall). New places: loc_hall_steps (front steps of poi maya_sabha, Indraprastha). Reused: loc_maya_sabha, loc_hall_crystal_floor, loc_hall_lotus_pool, loc_varanavata, loc_hastinapura, loc_dice_hall. Extras: npc_x_ip_hall_servant (s_attendant), npc_x_herdsman_varanavata (s_gopa)."
+    }
+  ]
+}

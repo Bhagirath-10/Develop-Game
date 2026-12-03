@@ -1,0 +1,800 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_the_first_honour",
+  "kind": "story",
+  "title": {"key": "m.ch09_the_first_honour.title", "en": "The First Honour", "hi": "प्रथम अर्घ्य"},
+  "summary": {
+    "key": "m.ch09_the_first_honour.summary",
+    "en": "On the day of the consecration the Sainik keeps the door of the assembly enclosure. Bhishma names Krishna for the first honour, and Shishupala of Chedi rises against it. Hold the door while the Chedi men push outside, witness the end of the king of Chedi, walk his son through an angry crowd to be crowned in his place, and decide what to do when your own side takes its anger out on a groom.",
+    "hi": "अभिषेक के दिन सैनिक सभा-मंडप के द्वार पर पहरा देता है। भीष्म प्रथम अर्घ्य के लिए कृष्ण का नाम लेते हैं, और चेदि का शिशुपाल इसके विरुद्ध खड़ा हो जाता है। बाहर चेदि के लोग धक्का दे रहे हैं, तब द्वार थामे रखो, चेदि के राजा का अंत देखो, उसके पुत्र को क्रुद्ध भीड़ के बीच से उसकी जगह राजा बनने ले चलो, और तय करो कि जब तुम्हारा अपना पक्ष एक साईस पर अपना क्रोध उतारे तब क्या करना है।"
+  },
+  "chapter": 9,
+  "kingdom": "pandava",
+  "tags": ["rajasuya", "shishupala", "arghya", "defend", "escort", "dharma_choice", "indraprastha", "sainik"],
+  "giver": {"npc": "npc_o_sudatta", "office": "kshattri", "location": "loc_rajasuya_gate", "blip": {"icon": "story", "letter": "G", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch09_whispers_in_the_camps.done", "equals": true}],
+    "hours": {"from": 5, "to": 10},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_rajasuya_gate", "radius_m": 4, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
+  "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "the_door",
+  "stages": [
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 7},
+        {"do": "spawn_npc", "id": "sudatta", "npc": "npc_o_sudatta", "model": "steward", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_sadas_door"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_noble", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna_guest", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "shishupala", "npc": "npc_shishupala", "model": "king_chedi", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "dhaumya", "npc": "npc_dhaumya", "model": "priest", "location": "loc_rajasuya_sadas"},
+        {"do": "spawn_npc", "id": "kings", "npc": "npc_s_vassal_king", "model": "king_minor", "location": "loc_rajasuya_sadas"}
+      ],
+      "objectives": [
+        {
+          "id": "take_post",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.take_post",
+            "en": "Take your post at the door of the assembly enclosure.",
+            "hi": "सभा-मंडप के द्वार पर अपनी जगह लो।"
+          },
+          "location": "loc_sadas_door",
+          "radius_m": 3
+        },
+        {
+          "id": "watch_arghya",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_first_honour.o.watch_arghya", "en": "The first honour.", "hi": "प्रथम अर्घ्य।"},
+          "show_blip": false,
+          "params": {"conversation": "c_arghya"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_arghya"}],
+      "next": "hold_the_door"
+    },
+    {
+      "id": "hold_the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "obj_chedi_crowd", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate"},
+        {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "walk_to"},
+        {"do": "play_dialogue", "conversation": "c_push"},
+        {"do": "start_timer", "timer": "hold", "seconds": 90},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_the_first_honour.shield",
+            "en": "Shield up and push. A staff to the legs puts a man down without blood. No blades at the sacrifice.",
+            "hi": "ढाल उठाओ और धकेलो। टाँगों पर लाठी आदमी को बिना रक्त गिरा देती है। यज्ञ में कोई धार नहीं।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.hold",
+            "en": "Hold the door while the Chedi men push from outside.",
+            "hi": "जब तक चेदि के लोग बाहर से धक्का दें, द्वार थामे रखो।"
+          },
+          "target": "loc_sadas_door",
+          "location": "loc_sadas_door",
+          "radius_m": 6,
+          "time_limit_s": 90,
+          "params": {"breach_counter": "breaches", "nonlethal": true, "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_sadas"}
+        },
+        {
+          "id": "calm_captain",
+          "type": "choose",
+          "hud": {"key": "m.ch09_the_first_honour.o.calm_captain", "en": "Speak to the Chedi captain.", "hi": "चेदि के सेनापति से बात करो।"},
+          "optional": true,
+          "target": "npc_x_chedi_captain",
+          "params": {"conversation": "c_captain"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "breached",
+          "when": {"type": "counter_at_least", "counter": "breaches", "value": 5},
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.breached",
+            "en": "The Chedi men broke into the enclosure with their weapons.",
+            "hi": "चेदि के लोग हथियारों के साथ मंडप में घुस आए।"
+          }
+        },
+        {
+          "id": "blood",
+          "when": {"type": "flag", "flag": "ch09.blood_at_sadas", "equals": true},
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.blood",
+            "en": "You killed a man at the door of the sacrifice.",
+            "hi": "तुमने यज्ञ के द्वार पर एक आदमी को मार डाला।"
+          }
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "hold"}],
+      "next": "the_end"
+    },
+    {
+      "id": "the_end",
+      "on_enter": [{"do": "play_cutscene", "conversation": "c_the_end"}],
+      "objectives": [
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_first_honour.o.watch_end", "en": "The king of Chedi.", "hi": "चेदि का राजा।"},
+          "show_blip": false,
+          "params": {"conversation": "c_the_end"}
+        }
+      ],
+      "next": "the_son"
+    },
+    {
+      "id": "the_son",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 13},
+        {"do": "spawn_npc", "id": "dhrishtaketu", "npc": "npc_dhrishtaketu", "model": "prince_chedi", "location": "loc_chedi_camp"},
+        {"do": "spawn_npc", "id": "obj_hotheads", "npc": "npc_x_hothead", "model": "a_townsman", "location": "loc_kings_camps_ip"},
+        {"do": "play_dialogue", "conversation": "c_orders_son"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_the_first_honour.escort",
+            "en": "Keep close to the prince. Men who loved Krishna and men who loved Shishupala are both looking for someone to blame.",
+            "hi": "राजकुमार के पास रहो। कृष्ण को चाहने वाले और शिशुपाल को चाहने वाले, दोनों किसी पर दोष डालने को ढूँढ रहे हैं।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fetch_prince",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.fetch_prince",
+            "en": "Go to the Chedi camp for Dhrishtaketu.",
+            "hi": "धृष्टकेतु के लिए चेदि के डेरे पर जाओ।"
+          },
+          "location": "loc_chedi_camp",
+          "radius_m": 15
+        },
+        {
+          "id": "walk_prince",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.walk_prince",
+            "en": "Walk Dhrishtaketu through the camps to the enclosure.",
+            "hi": "धृष्टकेतु को डेरों के बीच से मंडप तक ले चलो।"
+          },
+          "target": "npc_dhrishtaketu",
+          "location": "loc_sadas_door",
+          "radius_m": 5,
+          "params": {"attackers": "obj_hotheads", "attack_waves": 2, "nonlethal": true, "leash_m": 15, "hit_counter": "prince_hits"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "prince_hurt",
+          "when": {"type": "counter_at_least", "counter": "prince_hits", "value": 3},
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.prince_hurt",
+            "en": "Dhrishtaketu was beaten in the camps before he could be crowned.",
+            "hi": "अभिषेक से पहले धृष्टकेतु को डेरों में पीटा गया।"
+          }
+        },
+        {
+          "id": "prince_dead",
+          "when": {"type": "npc_dead", "npc": "npc_dhrishtaketu"},
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.prince_dead",
+            "en": "The son of Shishupala was killed on your watch.",
+            "hi": "तुम्हारे पहरे में शिशुपाल का पुत्र मारा गया।"
+          }
+        },
+        {
+          "id": "lost_prince",
+          "when": {"type": "distance_greater", "location": "loc_sadas_door", "meters": 900},
+          "reason": {
+            "key": "m.ch09_the_first_honour.f.lost_prince",
+            "en": "You left the prince alone in the camps.",
+            "hi": "तुमने राजकुमार को डेरों में अकेला छोड़ दिया।"
+          },
+          "warn_first": {"key": "m.ch09_the_first_honour.w.lost_prince", "en": "Stay with Dhrishtaketu.", "hi": "धृष्टकेतु के साथ रहो।"},
+          "warn_seconds": 10
+        }
+      ],
+      "next": "the_groom"
+    },
+    {
+      "id": "the_groom",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "pandava_soldier", "npc": "npc_x_pandava_soldier", "model": "s_padati", "location": "loc_cook_lines_ip"},
+        {"do": "spawn_npc", "id": "chedi_groom", "npc": "npc_x_chedi_groom", "model": "s_ashvapala", "location": "loc_cook_lines_ip"},
+        {"do": "set_npc_task", "id": "pandava_soldier", "task": "fight_player"}
+      ],
+      "objectives": [
+        {
+          "id": "find_noise",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.find_noise",
+            "en": "Shouting by the cook fires. See what it is.",
+            "hi": "रसोई की आगों के पास शोर है। देखो क्या है।"
+          },
+          "location": "loc_cook_lines_ip",
+          "radius_m": 12
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_the_first_honour.o.decide",
+            "en": "A soldier of your own side is beating a Chedi groom.",
+            "hi": "तुम्हारे अपने पक्ष का एक सैनिक चेदि के एक साईस को पीट रहा है।"
+          },
+          "target": "npc_x_pandava_soldier",
+          "params": {"conversation": "c_groom"}
+        }
+      ],
+      "next": "the_crowning"
+    },
+    {
+      "id": "the_crowning",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_time", "hour": 17}, {"do": "play_cutscene", "conversation": "c_crowning"}],
+      "objectives": [
+        {
+          "id": "watch_crowning",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_first_honour.o.watch_crowning", "en": "A new king for Chedi.", "hi": "चेदि के लिए नया राजा।"},
+          "show_blip": false,
+          "params": {"conversation": "c_crowning"}
+        },
+        {
+          "id": "to_sudatta",
+          "type": "talk_to",
+          "hud": {"key": "m.ch09_the_first_honour.o.to_sudatta", "en": "Report to Sudatta at the gate.", "hi": "द्वार पर सुदत्त को सूचना दो।"},
+          "target": "npc_o_sudatta",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 3
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_great",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_yudhishthira"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhishma"},
+          {"type": "npc_hurt_by_player", "npc": "npc_krishna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_sahadeva"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_shishupala"},
+          {"type": "npc_hurt_by_player", "npc": "npc_dhrishtaketu"},
+          {"type": "npc_hurt_by_player", "npc": "npc_dhaumya"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_sudatta"}
+        ]
+      },
+      "reason": {"key": "m.ch09_the_first_honour.f.hurt_great", "en": "You raised your hand inside the sacrifice.", "hi": "तुमने यज्ञ के भीतर हाथ उठाया।"}
+    },
+    {
+      "id": "left_post",
+      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 700},
+      "reason": {
+        "key": "m.ch09_the_first_honour.f.left_post",
+        "en": "You left the sacrifice ground on the day of the consecration.",
+        "hi": "तुम अभिषेक के दिन यज्ञभूमि छोड़कर चले गए।"
+      },
+      "warn_first": {"key": "m.ch09_the_first_honour.w.left_post", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
+      "warn_seconds": 15
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch09_the_first_honour.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_arghya",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.1",
+            "en": "Grandsire, the water of honour is ready. To whom among all these kings shall it be given first?",
+            "hi": "पितामह, सम्मान का अर्घ्य तैयार है। इन सब राजाओं में पहले किसे दिया जाए?"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.2",
+            "en": "To Krishna. Among all who sit here he is the first, as the sun is first among lights.",
+            "hi": "कृष्ण को। यहाँ बैठे सब में वह प्रथम है, जैसे ज्योतियों में सूर्य प्रथम है।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.3",
+            "en": "Then take it, Krishna, from the hands of the youngest.",
+            "hi": "तो इसे लीजिए, कृष्ण, सबसे छोटे के हाथों से।"
+          }
+        },
+        {
+          "speaker": "npc_shishupala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.4",
+            "en": "This is not right! There are crowned kings here, and teachers, and old men of great fame. And you honour one who is not even a king?",
+            "hi": "यह उचित नहीं! यहाँ अभिषिक्त राजा हैं, आचार्य हैं, बड़े यश वाले वृद्ध हैं। और तुम उसका सम्मान करते हो जो राजा भी नहीं?"
+          }
+        },
+        {
+          "speaker": "npc_shishupala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.5",
+            "en": "And you, son of Ganga. Old age has taken your judgement. The Pandavas are children, but you should know better.",
+            "hi": "और तुम, गंगा-पुत्र। बुढ़ापे ने तुम्हारी बुद्धि हर ली है। पांडव बालक हैं, पर तुम्हें तो समझ होनी चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.6",
+            "en": "King of Chedi, do not speak so. Many kings older than you have accepted this. Bhishma knows Krishna better than any of us.",
+            "hi": "चेदिराज, ऐसा मत कहो। तुमसे बड़े अनेक राजाओं ने इसे स्वीकार किया है। भीष्म कृष्ण को हम सबसे अच्छा जानते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.7",
+            "en": "If there is a king here who cannot bear the honour given to Krishna, let him answer me. I put my foot on his head.",
+            "hi": "यदि यहाँ कोई राजा है जो कृष्ण को दिया सम्मान सह नहीं सकता, तो वह मुझे उत्तर दे। मैं उसके सिर पर अपना पैर रखता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_arghya.8",
+            "en": "No one answers him. But listen outside. The Chedi men have heard.",
+            "hi": "कोई उत्तर नहीं देता। पर बाहर सुनो। चेदि के लोगों ने सुन लिया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_push",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_push.1",
+            "en": "They are shaming our king in there! Stand aside, gatekeeper!",
+            "hi": "वे भीतर हमारे राजा का अपमान कर रहे हैं! हट जाओ, द्वारपाल!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {"key": "d.ch09_the_first_honour.c_push.2", "en": "Shields together! Push, do not strike!", "hi": "ढालें साथ! धकेलो, वार मत करो!"}
+        }
+      ]
+    },
+    {
+      "id": "c_captain",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_captain.1",
+            "en": "You! The gatekeeper from the east gate. Our king is in there alone. Let us in.",
+            "hi": "तुम! पूर्वी द्वार वाले द्वारपाल। हमारा राजा भीतर अकेला है। हमें जाने दो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "words",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_captain.words",
+            "en": "Your king is speaking for himself in there, and no one has touched him. If you go in with weapons, you shame him more than they can.",
+            "hi": "तुम्हारा राजा भीतर अपने लिए स्वयं बोल रहा है, और किसी ने उसे छुआ तक नहीं। अगर तुम हथियार लेकर भीतर गए, तो उसका उनसे भी ज़्यादा अपमान करोगे।"
+          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 30},
+          "effects": [
+            {"do": "set_flag", "flag": "ch09.captain_calmed", "value": true},
+            {"do": "stop_timer", "timer": "hold"},
+            {"do": "set_npc_task", "id": "obj_chedi_crowd", "task": "stand_guard"},
+            {"do": "add_dharma", "amount": 2}
+          ],
+          "then": "c_captain_calm"
+        },
+        {
+          "id": "threat",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_captain.threat",
+            "en": "One more step and you go in on your back.",
+            "hi": "एक कदम और, और तुम पीठ के बल भीतर जाओगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_captain_calm",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_captain_calm.1",
+            "en": "He speaks for himself. Yes. He always has. Men of Chedi, stand back. We wait.",
+            "hi": "वे अपने लिए स्वयं बोलते हैं। हाँ। हमेशा बोले हैं। चेदि के वीरो, पीछे हटो। हम प्रतीक्षा करेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_the_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.1",
+            "en": "Let him rage. When this king was born, it was said that he would meet his death from the one in whose lap he lost the strangeness of his birth. That was Krishna's lap.",
+            "hi": "उसे क्रोध करने दो। जब यह राजा जन्मा था, तब कहा गया था कि जिसकी गोद में इसके जन्म की विचित्रता मिटेगी, उसी के हाथों इसकी मृत्यु होगी। वह गोद कृष्ण की थी।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.2",
+            "en": "And Krishna promised his aunt, the king's mother, that he would forgive her son a hundred wrongs.",
+            "hi": "और कृष्ण ने अपनी बुआ, इस राजा की माता, को वचन दिया था कि वह उनके पुत्र के सौ अपराध क्षमा करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_shishupala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.3",
+            "en": "Then let him come! Cowherd, I challenge you, before all these kings. Fight me.",
+            "hi": "तो वह आए! ग्वाले, मैं इन सब राजाओं के सामने तुम्हें ललकारता हूँ। मुझसे लड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.4",
+            "en": "Kings, hear me. For his mother's sake I have borne the wrongs of this man. He burned my city when I was away. He took what was not his.",
+            "hi": "राजाओ, सुनो। इसकी माता के कारण मैंने इस मनुष्य के अपराध सहे हैं। जब मैं दूर था, इसने मेरा नगर जलाया। इसने वह लिया जो इसका नहीं था।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "stern",
+          "text": {"key": "d.ch09_the_first_honour.c_the_end.5", "en": "The hundred are full.", "hi": "सौ पूरे हुए।"}
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.6",
+            "en": "Did you see it? It was too fast to see. A wheel of light, and then...",
+            "hi": "तुमने देखा? इतना तेज़ था कि दिखा ही नहीं। प्रकाश का एक चक्र, और फिर..."
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.7",
+            "en": "The king of Chedi is dead. Look at the kings. Not one of them moves.",
+            "hi": "चेदि का राजा मर गया। राजाओं को देखो। एक भी नहीं हिलता।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_the_end.8",
+            "en": "Let the rites for the king of Chedi be done with honour. And bring his son. Chedi will not be without a king tonight.",
+            "hi": "चेदिराज के संस्कार सम्मान से हों। और उसके पुत्र को लाओ। आज रात चेदि बिना राजा के नहीं रहेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_orders_son",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_orders_son.1",
+            "en": "You heard the king. Go to the Chedi camp and bring Dhrishtaketu. Bring him walking, with his head up, and bring him whole.",
+            "hi": "तुमने राजा को सुना। चेदि के डेरे पर जाओ और धृष्टकेतु को लाओ। उसे पैदल लाना, सिर उठाकर, और पूरा सुरक्षित लाना।"
+          }
+        },
+        {
+          "speaker": "npc_dhrishtaketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_orders_son.2",
+            "en": "They want me to walk past the men who cheered when my father fell.",
+            "hi": "वे चाहते हैं कि मैं उन लोगों के पास से गुज़रूँ जिन्होंने मेरे पिता के गिरने पर जयकार की।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_orders_son.3",
+            "en": "They will have to get past me first, lord. Stay at my shoulder.",
+            "hi": "पहले उन्हें मुझसे होकर निकलना होगा, स्वामी। मेरे कंधे के पास रहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_groom",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom.1",
+            "en": "I only said my king was brave! I only said it!",
+            "hi": "मैंने बस इतना कहा कि मेरा राजा वीर था! बस इतना कहा!"
+          }
+        },
+        {
+          "speaker": "npc_x_pandava_soldier",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom.2",
+            "en": "He spat at our standard. Hold his arms, brother, and I will teach him whose sacrifice this is.",
+            "hi": "इसने हमारे ध्वज पर थूका। इसकी बाँहें पकड़ो, भाई, और मैं इसे सिखाता हूँ कि यह यज्ञ किसका है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stop",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom.stop",
+            "en": "Let him go. A king died today, and his man may weep for him. Go back to your post.",
+            "hi": "इसे छोड़ दो। आज एक राजा मरा है, और उसका आदमी उसके लिए रो सकता है। अपनी जगह लौटो।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": 6},
+            {"do": "set_flag", "flag": "ch09.stopped_beating", "value": true},
+            {"do": "add_standing", "org": "pandava", "amount": -1}
+          ],
+          "then": "c_groom_stop"
+        },
+        {
+          "id": "look_away",
+          "text": {"key": "d.ch09_the_first_honour.c_groom.look_away", "en": "(Walk past.)", "hi": "(आगे बढ़ जाओ।)"},
+          "effects": [{"do": "add_dharma", "amount": -3}, {"do": "set_flag", "flag": "ch09.walked_past", "value": true}]
+        },
+        {
+          "id": "hold_arms",
+          "text": {"key": "d.ch09_the_first_honour.c_groom.hold_arms", "en": "(Hold the groom's arms.)", "hi": "(साईस की बाँहें पकड़ो।)"},
+          "effects": [
+            {"do": "add_dharma", "amount": -10},
+            {"do": "add_standing", "org": "pandava", "amount": 1},
+            {"do": "set_flag", "flag": "ch09.joined_beating", "value": true}
+          ],
+          "then": "c_groom_join"
+        }
+      ]
+    },
+    {
+      "id": "c_groom_stop",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_pandava_soldier",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom_stop.1",
+            "en": "You are a Kuru. You would take their side.",
+            "hi": "तुम कुरु हो। तुम उन्हीं का पक्ष लोगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {"key": "d.ch09_the_first_honour.c_groom_stop.2", "en": "I take the side of the sacrifice. Go.", "hi": "मैं यज्ञ का पक्ष लेता हूँ। जाओ।"}
+        },
+        {
+          "speaker": "npc_x_chedi_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom_stop.3",
+            "en": "I will not forget a gatekeeper's face.",
+            "hi": "मैं एक द्वारपाल का चेहरा नहीं भूलूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom_join",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_groom_join.1",
+            "en": "Was that you? I did not think it would be you.",
+            "hi": "क्या वह तुम थे? मैंने नहीं सोचा था कि वह तुम होगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_crowning",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_crowning.1",
+            "en": "Let the waters be poured. Dhrishtaketu, son of the king of Chedi, be king in your father's place.",
+            "hi": "जल डाला जाए। चेदिराज के पुत्र धृष्टकेतु, अपने पिता के स्थान पर राजा बनो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_crowning.2",
+            "en": "Your father and I quarrelled, king. You and I need not. Chedi is your own.",
+            "hi": "तुम्हारे पिता और मेरा झगड़ा हुआ, राजन्। तुम्हारा और मेरा होना ज़रूरी नहीं। चेदि तुम्हारा अपना है।"
+          }
+        },
+        {
+          "speaker": "npc_dhrishtaketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_crowning.3",
+            "en": "I accept it, king. I do not yet know what else I accept.",
+            "hi": "मैं इसे स्वीकार करता हूँ, राजन्। मैं अभी नहीं जानता कि इसके साथ और क्या स्वीकार कर रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_first_honour.c_crowning.4",
+            "en": "The sacrifice is finished. Tomorrow the king goes down to the river for the last bath, and the kings go home. You held the door, soldier.",
+            "hi": "यज्ञ पूरा हुआ। कल राजा अंतिम स्नान के लिए नदी पर जाएँगे, और राजा घर लौटेंगे। तुमने द्वार थामे रखा, सैनिक।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "words_not_staff",
+      "text": {"key": "m.ch09_the_first_honour.medal.words_not_staff", "en": "Send the Chedi men back with words.", "hi": "चेदि के लोगों को शब्दों से लौटाओ।"},
+      "check": {"type": "flag", "flag": "ch09.captain_calmed", "equals": true}
+    },
+    {
+      "id": "untouched",
+      "text": {
+        "key": "m.ch09_the_first_honour.medal.untouched",
+        "en": "Bring Dhrishtaketu to the enclosure without a single blow landing on him.",
+        "hi": "धृष्टकेतु पर एक भी वार पड़े बिना उसे मंडप तक लाओ।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "prince_hits", "value": 1}]}
+    },
+    {
+      "id": "few_breaches",
+      "text": {
+        "key": "m.ch09_the_first_honour.medal.few_breaches",
+        "en": "Hold the door with no more than one man getting through.",
+        "hi": "द्वार ऐसे थामो कि एक से ज़्यादा आदमी भीतर न जा पाए।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 2}]}
+    }
+  ],
+  "rewards": {"nishka": 12, "xp": 420, "skill_xp": {"shakti": 40, "bala": 25, "vak": 20}, "standing": {"pandava": 2}, "items": ["item_gift_cloth"]},
+  "outcomes": [
+    {
+      "id": "kept_peace",
+      "when": {"type": "flag", "flag": "ch09.stopped_beating", "equals": true},
+      "rewards": {"unlocks": ["property:grama_grant_settlers"]},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_the_first_honour.done", "value": true},
+        {"do": "set_flag", "flag": "npc.yudhishthira.knows_sainik", "value": true},
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch09_the_first_honour.msg.grant",
+            "en": "A runner from the gate steward: \"The king heard who stopped the beating by the cook fires. He gives you the king's share of the settlers' village south of the city. Do not drink it all.\"",
+            "hi": "द्वार-प्रमुख का एक दूत: \"राजा ने सुना कि रसोई की आगों के पास पिटाई किसने रोकी। वह तुम्हें नगर के दक्षिण में बसने वालों के गाँव का राजभाग देते हैं। सारा पी मत जाना।\""
+          }
+        }
+      ]
+    },
+    {
+      "id": "joined",
+      "when": {"type": "flag", "flag": "ch09.joined_beating", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_the_first_honour.done", "value": true},
+        {"do": "set_flag", "flag": "npc.o_kshema.doubts_sainik", "value": true}
+      ]
+    },
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch09_the_first_honour.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Yudhishthira asks Bhishma who should receive the first arghya; Bhishma names Krishna; Sahadeva offers it. Shishupala objects, insults Bhishma and the Pandavas; Yudhishthira tries to calm him; Sahadeva says he places his foot on the head of any king who objects, and none answers. Sabha Parva (Ganguli sections 36-39; from memory, to be checked). Lines here are our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Bhishma tells of Shishupala's birth with extra eyes and arms, which fell away in Krishna's lap, and Krishna's promise to his aunt to forgive a hundred offences. Shishupala challenges Krishna; Krishna lists his offences (among them burning Dwaraka while Krishna was away) and kills him with the discus; a radiance leaves the body and enters Krishna. Sabha Parva (Ganguli sections 40-45; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Shishupala's son Dhrishtaketu is made king of Chedi after his death and the sacrifice is completed. Sabha Parva (from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Out of respect (doc 03 Part 8), the discus is never shown as a weapon in the player's hands or as a spectacle: the camera stays on the Sainik and Kshema, and the moment is told by what they did not see. Krishna's divine nature is left to Bhishma's words. Shishupala's extra eyes and arms are only spoken of, never shown."
+    },
+    {
+      "kind": "design",
+      "note": "The Chedi men at the door, the escort through the camps, the beaten groom, the village grant and all numbers are our own design; the epic does not say how the crowd behaved. New places: loc_rajasuya_sadas (the assembly enclosure inside poi rajasuya_ground), loc_sadas_door (its door). Reused: loc_rajasuya_gate, loc_chedi_camp, loc_kings_camps_ip, loc_cook_lines_ip. Extras: npc_x_chedi_captain (s_swordsman), npc_x_hothead (a_townsman), npc_x_pandava_soldier (s_padati), npc_x_chedi_groom (s_ashvapala)."
+    }
+  ]
+}

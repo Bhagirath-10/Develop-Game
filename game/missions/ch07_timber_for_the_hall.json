@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_timber_for_the_hall",
+  "kind": "story",
+  "title": { "key": "m.ch07_timber_for_the_hall.title", "en": "Timber for the Hall", "hi": "सभा के लिए लकड़ी" },
+  "summary": {
+    "key": "m.ch07_timber_for_the_hall.summary",
+    "en": "Maya the builder is raising a hall for Yudhishthira at Indraprastha. Load stone and beams at the quarry on the ridge, bring the ox cart down the steep track, free a carpenter trapped under a beam, and help carry the great mace Maya has brought for Bhima.",
+    "hi": "मय दानव इंद्रप्रस्थ में युधिष्ठिर के लिए सभा बना रहा है। पहाड़ी की खदान पर पत्थर और शहतीर लादो, बैलगाड़ी को खड़ी ढलान से नीचे लाओ, शहतीर के नीचे दबे बढ़ई को निकालो, और मय की लाई हुई भीम की भारी गदा उठाने में हाथ बँटाओ।"
+  },
+  "chapter": 7,
+  "kingdom": "pandava",
+  "tags": ["building", "cart", "indraprastha", "maya_sabha", "strength"],
+
+  "giver": {
+    "npc": "npc_o_vishvaka",
+    "office": "guild_head",
+    "location": "loc_ridge_quarry_camp",
+    "blip": { "icon": "story", "letter": "B", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch06.done", "equals": true } ],
+    "hours": { "from": 5, "to": 15 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_ridge_quarry_camp", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_ridge_quarry_camp" },
+        { "do": "spawn_npc", "id": "maya", "npc": "npc_maya", "model": "artisan_master", "location": "loc_ridge_quarry_camp" },
+        { "do": "spawn_npc", "id": "quarrymen", "npc": "npc_s_takshan", "model": "artisan", "location": "loc_ridge_quarry_camp" },
+        { "do": "set_npc_task", "id": "quarrymen", "task": "work" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_intro", "en": "Hear the builder.", "hi": "शिल्पी की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_intro" } }
+      ],
+      "next": "load_cart"
+    },
+    {
+      "id": "load_cart",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_stone_blocks", "model": "dressed_stone_block_x6", "location": "loc_ridge_quarry_camp" },
+        { "do": "spawn_prop", "id": "obj_stone_cart", "model": "ox_cart_heavy", "location": "loc_ridge_quarry_camp" },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 120 },
+        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.lift", "en": "Lift with your legs. Heavy loads drain strength (bala); rest a moment when the bar is low.", "hi": "पैरों के ज़ोर से उठाओ। भारी बोझ से बल घटता है; पट्टी कम हो तो पल भर रुको।" } }
+      ],
+      "objectives": [
+        { "id": "load_stone", "type": "collect", "hud": { "key": "m.ch07_timber_for_the_hall.o.load_stone", "en": "Load the dressed stones onto the cart (6).", "hi": "गढ़े हुए पत्थर गाड़ी पर लादो (6)।" }, "target": "obj_stone_blocks", "count": 6, "params": { "carry_to": "obj_stone_cart", "walk_only": true } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "load_fast" } ],
+      "next": "down_the_ridge"
+    },
+    {
+      "id": "down_the_ridge",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "play_dialogue", "conversation": "c_cart_talk" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_timber_for_the_hall.brake", "en": "On the steep track, hold back the oxen. Too fast and the cart runs away; every hard jolt cracks a stone.", "hi": "खड़ी ढलान पर बैलों को थामे रखो। तेज़ी से गाड़ी बेकाबू होगी; हर झटके से पत्थर चटकेगा।" } }
+      ],
+      "objectives": [
+        { "id": "bring_cart", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.bring_cart", "en": "Drive the ox cart down the ridge to the hall site.", "hi": "बैलगाड़ी को पहाड़ी से उतारकर सभा-स्थल तक ले चलो।" }, "target": "obj_stone_cart", "location": "loc_maya_sabha", "radius_m": 12, "params": { "vehicle": "ox_cart", "count_jolts_in": "cracked_stones" } }
+      ],
+      "fail": [
+        { "id": "cart_lost", "when": { "type": "entity_destroyed", "entity": "obj_stone_cart" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.cart_lost", "en": "The cart ran away down the ridge and broke apart.", "hi": "गाड़ी ढलान पर बेकाबू होकर टूट गई।" } },
+        { "id": "stones_broken", "when": { "type": "counter_at_least", "counter": "cracked_stones", "value": 3 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.stones_broken", "en": "Half the stones are cracked. The builder will not set cracked stone in a king's hall.", "hi": "आधे पत्थर चटक गए। राजा की सभा में चटका पत्थर नहीं लगेगा।" } }
+      ],
+      "next": "the_beam"
+    },
+    {
+      "id": "the_beam",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "trapped_carpenter", "npc": "npc_s_takshan", "model": "artisan_hurt", "location": "loc_hall_scaffold" },
+        { "do": "spawn_prop", "id": "obj_fallen_beam", "model": "sal_beam_fallen", "location": "loc_hall_scaffold" },
+        { "do": "start_timer", "timer": "beam", "seconds": 45 },
+        { "do": "play_dialogue", "conversation": "c_beam" }
+      ],
+      "objectives": [
+        { "id": "reach_beam", "type": "go_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.reach_beam", "en": "A beam has fallen on a carpenter. Run to him.", "hi": "एक बढ़ई पर शहतीर गिर गया है। उसकी ओर दौड़ो।" }, "location": "loc_hall_scaffold", "radius_m": 3 },
+        { "id": "lift_beam", "type": "wait", "hud": { "key": "m.ch07_timber_for_the_hall.o.lift_beam", "en": "Lift the beam while the others pull him free (hold).", "hi": "शहतीर उठाए रखो, तब तक दूसरे उसे खींच निकालें (दबाए रखो)।" }, "target": "obj_fallen_beam", "time_limit_s": 45, "params": { "hold_button_s": 6, "uses_core": "bala" } }
+      ],
+      "fail": [
+        { "id": "too_late", "when": { "type": "timer_expired", "timer": "beam" }, "reason": { "key": "m.ch07_timber_for_the_hall.f.too_late", "en": "You came too late. The carpenter's leg is crushed.", "hi": "तुम देर से पहुँचे। बढ़ई का पैर कुचल गया।" } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "beam" } ],
+      "next": "the_mace"
+    },
+    {
+      "id": "the_mace",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "prince", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "porters", "npc": "npc_a_porter", "model": "porter", "location": "loc_maya_sabha" },
+        { "do": "spawn_prop", "id": "obj_mace_litter", "model": "litter_with_great_mace", "location": "loc_maya_sabha" }
+      ],
+      "objectives": [
+        { "id": "carry_mace", "type": "deliver", "hud": { "key": "m.ch07_timber_for_the_hall.o.carry_mace", "en": "Take a pole of the litter and carry the mace to Bhima with three porters. Keep in step.", "hi": "डोली का एक डंडा थामो और तीन कहारों के साथ गदा भीम तक ले चलो। कदम मिलाकर चलो।" }, "target": "obj_mace_litter", "location": "loc_maya_sabha", "radius_m": 4, "params": { "walk_only": true, "rhythm": "step_with_porters", "count_misses_in": "missteps" } },
+        { "id": "watch_mace", "type": "watch_cutscene", "hud": { "key": "m.ch07_timber_for_the_hall.o.watch_mace", "en": "Maya's gifts.", "hi": "मय के उपहार।" }, "show_blip": false, "params": { "conversation": "c_gifts" } }
+      ],
+      "fail": [
+        { "id": "mace_dropped", "when": { "type": "counter_at_least", "counter": "missteps", "value": 4 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.mace_dropped", "en": "The litter tipped and the mace fell in the dust before the prince.", "hi": "डोली झुक गई और गदा राजकुमार के सामने धूल में गिर पड़ी।" } }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_gifts" } ],
+      "next": "the_merchant"
+    },
+    {
+      "id": "the_merchant",
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "timber_merchant", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_maya_sabha" }
+      ],
+      "objectives": [
+        { "id": "hear_merchant", "type": "choose", "hud": { "key": "m.ch07_timber_for_the_hall.o.merchant", "en": "A timber merchant wants a word about the spare beams.", "hi": "एक लकड़ी का व्यापारी बचे शहतीरों के बारे में बात करना चाहता है।" }, "target": "npc_a_merchant", "params": { "conversation": "c_merchant" } },
+        { "id": "report", "type": "talk_to", "hud": { "key": "m.ch07_timber_for_the_hall.o.report", "en": "Report to Vishvaka.", "hi": "विश्वक को बताओ।" }, "target": "npc_o_vishvaka", "location": "loc_maya_sabha", "radius_m": 3 }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_princes", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_bhima" }, { "type": "npc_hurt_by_player", "npc": "npc_arjuna" }, { "type": "npc_hurt_by_player", "npc": "npc_maya" }, { "type": "npc_hurt_by_player", "npc": "npc_o_vishvaka" } ] }, "reason": { "key": "m.ch07_timber_for_the_hall.f.hurt", "en": "You raised your hand on the building site. The builders throw you out.", "hi": "तुमने निर्माण-स्थल पर हाथ उठाया। कारीगरों ने तुम्हें निकाल दिया।" } },
+    { "id": "left_site", "when": { "type": "distance_greater", "location": "loc_indraprastha", "meters": 2500 }, "reason": { "key": "m.ch07_timber_for_the_hall.f.left", "en": "You left the work.", "hi": "तुम काम छोड़कर चले गए।" }, "warn_first": { "key": "m.ch07_timber_for_the_hall.w.left", "en": "Go back to Indraprastha.", "hi": "इंद्रप्रस्थ लौटो।" }, "warn_seconds": 15 },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_vishvaka", "mood": "proud", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.1", "en": "Look at it, soldier. Last year this ridge was forest and ash. Now it feeds a hall that will not have its equal on the earth.", "hi": "देखो, सैनिक। पिछले साल यह पहाड़ी जंगल और राख थी। अब यही उस सभा को पत्थर दे रही है जिसकी बराबरी धरती पर न होगी।" } },
+        { "speaker": "npc_maya", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.2", "en": "I owe my life to the son of Pandu. A life is paid back with work. Fourteen months, I told the king, and I keep my word.", "hi": "मेरे प्राण पांडु के पुत्र की देन हैं। प्राणों का ऋण काम से चुकता है। चौदह महीने, मैंने राजा से कहा था, और मैं अपना वचन निभाता हूँ।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.3", "en": "They say you brought stone from a lake beyond the snows.", "hi": "कहते हैं आप बर्फ़ के पार की किसी झील से पत्थर लाए हैं।" } },
+        { "speaker": "npc_maya", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.4", "en": "The rare things, yes. The common stone comes from this ridge, on the backs of men like you. Both are needed. Neither is less.", "hi": "दुर्लभ चीज़ें, हाँ। साधारण पत्थर इसी पहाड़ी से आता है, तुम जैसे लोगों की पीठ पर। दोनों ज़रूरी हैं। कोई कम नहीं।" } },
+        { "speaker": "npc_o_vishvaka", "mood": "stern", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.5", "en": "Six blocks on the cart, then down the track. The track is steep, the oxen are young. Lose that cart and you are paying for it until the rajasuya.", "hi": "छह पत्थर गाड़ी पर, फिर नीचे वाला रास्ता। रास्ता खड़ा है, बैल नए हैं। गाड़ी गँवाई तो राजसूय तक उसकी क़ीमत चुकाते रहोगे।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.6", "en": "Rajasuya? Is the king going to...", "hi": "राजसूय? क्या राजा..." } },
+        { "speaker": "npc_o_vishvaka", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_intro.7", "en": "Builders hear everything and say nothing. Lift.", "hi": "कारीगर सब सुनते हैं और कुछ नहीं कहते। उठाओ।" } }
+      ]
+    },
+    {
+      "id": "c_cart_talk",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_cart_talk.1", "en": "Hold them, hold them! You drive oxen like a prince drives horses.", "hi": "थामो, थामो! तुम बैलों को ऐसे हाँकते हो जैसे राजकुमार घोड़े हाँकता है।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_timber_for_the_hall.c_cart_talk.2", "en": "Kshema. Walk at the wheel and shout if it slips.", "hi": "क्षेम। पहिये के साथ चलो और फिसले तो चिल्लाना।" } },
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch07_timber_for_the_hall.c_cart_talk.3", "en": "The workmen say the floor of the hall will look like water, and the water like floor. A man will not know where to step.", "hi": "मज़दूर कहते हैं कि सभा का फ़र्श पानी जैसा दिखेगा, और पानी फ़र्श जैसा। आदमी को समझ नहीं आएगा कि कहाँ पैर रखे।" } },
+        { "speaker": "p_sainik", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_cart_talk.4", "en": "Then I will walk behind someone proud, and step where he falls.", "hi": "तो मैं किसी घमंडी के पीछे चलूँगा, और जहाँ वह गिरे वहाँ पैर नहीं रखूँगा।" } }
+      ]
+    },
+    {
+      "id": "c_beam",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_s_takshan", "mood": "afraid", "text": { "key": "d.ch07_timber_for_the_hall.c_beam.1", "en": "My leg! Somebody, the beam!", "hi": "मेरा पैर! कोई शहतीर हटाओ!" } },
+        { "speaker": "npc_o_vishvaka", "mood": "urgent", "text": { "key": "d.ch07_timber_for_the_hall.c_beam.2", "en": "You, from the cart! You have the shoulders. Get under it!", "hi": "तुम, गाड़ी वाले! तुम्हारे कंधे मज़बूत हैं। नीचे घुसो!" } }
+      ]
+    },
+    {
+      "id": "c_gifts",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_maya", "mood": "proud", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.1", "en": "Son of Kunti, this mace lay at the bottom of a lake in the north. It was waiting for an arm that could lift it.", "hi": "कुंती-पुत्र, यह गदा उत्तर की एक झील की तली में पड़ी थी। यह ऐसी भुजा की प्रतीक्षा में थी जो इसे उठा सके।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.2", "en": "Four men to carry it, and they are sweating. Stand back, friends.", "hi": "इसे उठाने को चार आदमी लगे, और पसीने छूट गए। पीछे हटो, मित्रों।" } },
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.3", "en": "He lifts it with one hand. One hand!", "hi": "एक हाथ से उठा ली। एक हाथ से!" } },
+        { "speaker": "npc_maya", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.4", "en": "And for the bowman, a conch from the same water. Its name is Devadatta. When it sounds, armies will know whose chariot comes.", "hi": "और धनुर्धर के लिए उसी जल से एक शंख। इसका नाम देवदत्त है। जब यह बजेगा, सेनाएँ जान जाएँगी कि किसका रथ आ रहा है।" } },
+        { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.5", "en": "You give more than you owe, builder.", "hi": "शिल्पी, तुम ऋण से अधिक दे रहे हो।" } },
+        { "speaker": "npc_maya", "mood": "calm", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.6", "en": "A debt of life has no end, son of Pandu. Only a place where one stops counting.", "hi": "प्राणों के ऋण का अंत नहीं होता, पांडु-पुत्र। बस एक जगह आती है जहाँ गिनना छोड़ दिया जाता है।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch07_timber_for_the_hall.c_gifts.7", "en": "You, soldier with the cart. You kept in step. Eat at our kitchen tonight; tell them Bhima sent you.", "hi": "तुम, गाड़ी वाले सैनिक। तुमने कदम मिलाए रखे। आज रात हमारी रसोई में खाना; कहना भीम ने भेजा है।" } }
+      ]
+    },
+    {
+      "id": "c_merchant",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_a_merchant", "mood": "neutral", "text": { "key": "d.ch07_timber_for_the_hall.c_merchant.1", "en": "So many beams. Who would miss four? Leave them by the ferry tonight and three nishka are yours. The king is rich now, friend.", "hi": "इतने शहतीर। चार कम हों तो किसे पता चलेगा? आज रात घाट के पास छोड़ देना, तीन निष्क तुम्हारे। राजा अब धनी है, मित्र।" } }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": { "key": "d.ch07_timber_for_the_hall.c_merchant.refuse", "en": "Every beam has a place in the hall. Go, before I tell the builder.", "hi": "हर शहतीर की सभा में जगह है। जाओ, इससे पहले कि मैं शिल्पी को बताऊँ।" },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch07.refused_timber_theft", "value": true } ]
+        },
+        {
+          "id": "report_him",
+          "text": { "key": "d.ch07_timber_for_the_hall.c_merchant.report", "en": "(Say nothing, then point him out to Vishvaka.)", "hi": "(कुछ मत कहो, फिर विश्वक को उसकी ओर इशारा करो।)" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 20 },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "add_standing", "org": "pandava", "amount": 1 }, { "do": "set_flag", "flag": "ch07.reported_merchant", "value": true } ]
+        },
+        {
+          "id": "sell",
+          "text": { "key": "d.ch07_timber_for_the_hall.c_merchant.sell", "en": "Three nishka. And you were never here.", "hi": "तीन निष्क। और तुम यहाँ कभी आए ही नहीं।" },
+          "effects": [ { "do": "add_nishka", "amount": 3 }, { "do": "add_dharma", "amount": -6 }, { "do": "set_flag", "flag": "ch07.sold_timber", "value": true } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "fast_load", "text": { "key": "m.ch07_timber_for_the_hall.medal.fast", "en": "Load all six stones in under two minutes.", "hi": "छहों पत्थर दो मिनट से कम में लादो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "load_fast" } ] } },
+    { "id": "no_cracks", "text": { "key": "m.ch07_timber_for_the_hall.medal.no_cracks", "en": "Bring the cart down without cracking a stone.", "hi": "एक भी पत्थर चटकाए बिना गाड़ी नीचे लाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "cracked_stones", "value": 1 } ] } },
+    { "id": "in_step", "text": { "key": "m.ch07_timber_for_the_hall.medal.in_step", "en": "Carry the mace without a single misstep.", "hi": "एक भी गलत कदम के बिना गदा पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "missteps", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 4,
+    "xp": 220,
+    "skill_xp": { "bala": 50, "ratha": 15 },
+    "standing": { "pandava": 1 },
+    "unlocks": [ "area:maya_sabha", "job:builder_indraprastha" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "honest_hands",
+      "when": { "type": "any", "of": [ { "type": "flag", "flag": "ch07.refused_timber_theft", "equals": true }, { "type": "flag", "flag": "ch07.reported_merchant", "equals": true } ] },
+      "rewards": { "standing": { "pandava": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch07_timber_for_the_hall.done", "value": true } ]
+    },
+    {
+      "id": "light_fingers",
+      "when": { "type": "flag", "flag": "ch07.sold_timber", "equals": true },
+      "actions": [
+        { "do": "set_flag", "flag": "ch07_timber_for_the_hall.done", "value": true },
+        { "do": "set_flag", "flag": "npc.o_vishvaka.suspicious", "value": true }
+      ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_timber_for_the_hall.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "Maya, spared by Arjuna and Krishna in the Khandava fire, builds a hall (sabha) for Yudhishthira; it takes fourteen months. Sabha Parva, opening sections (docs/research/story.txt, event 11)." },
+    { "kind": "fact", "note": "Maya brings materials from Lake Bindusaras in the north, together with a great mace for Bhima and the conch Devadatta for Arjuna. Sabha Parva (Ganguli sections 3-4; from memory, to be checked)." },
+    { "kind": "fact", "note": "The hall has crystal floors that look like water and pools that look like floor; Duryodhana is fooled by them later (Sabha Parva). Kshema's talk only foreshadows it." },
+    { "kind": "guess", "note": "Common stone and timber from the rocky ridge west of Indraprastha (regions.json, ridge_quarry_camp). The real hall would have been timber and mud brick (Lal's Hastinapura dig); the jewelled hall is poetry." },
+    { "kind": "design", "note": "The ox cart, the fallen beam, carrying the mace on a litter, Bhima's meal, the timber merchant and all rewards are our own invention. The Sainik is not in the epic." }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_prep_snataka_garb",
+  "kind": "prep",
+  "title": { "key": "m.ch07_prep_snataka_garb.title", "en": "The Captive Kings: White Cloth and Garlands", "hi": "बंदी राजा: श्वेत वस्त्र और मालाएँ" },
+  "summary": {
+    "key": "m.ch07_prep_snataka_garb.summary",
+    "en": "Preparation for the snataka approach. Get the crew's white garments from the washermen at the springs, sandal paste and staffs in the market, and fresh garlands from the flower sellers, then carry the bundle home past a patrol that searches bundles.",
+    "hi": "स्नातक वाले रास्ते की तैयारी। सोतों पर धोबियों से टोली के लिए श्वेत वस्त्र, बाज़ार से चंदन और दंड, और फूल वालों से ताज़ी मालाएँ लो, फिर गठरी को उस गश्त से बचाकर घर ले जाओ जो गठरियाँ टटोलती है।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["prep", "disguise", "market", "the_captive_kings", "girivraja"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_magadha_grama",
+    "blip": { "icon": "deed", "letter": "M", "color": "white" }
+  },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch07_deed_captive_kings_scout.done", "equals": true },
+      { "type": "flag", "flag": "ch07.kings_plan", "equals": "snataka" }
+    ],
+    "hours": { "from": 5, "to": 12 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_magadha_grama", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "townsman",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "springs",
+
+  "stages": [
+    {
+      "id": "springs",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "washers", "npc": "npc_a_washer", "model": "washerwoman", "location": "loc_hot_springs" },
+        { "do": "set_npc_task", "id": "washers", "task": "work" },
+        { "do": "spawn_prop", "id": "obj_white_cloths", "model": "drying_line_white_cloth", "location": "loc_hot_springs" },
+        { "do": "play_dialogue", "conversation": "c_shona_list" }
+      ],
+      "objectives": [
+        { "id": "talk_washer", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.washer", "en": "Ask the washerwoman at the hot springs for white garments.", "hi": "गर्म सोतों पर धोबिन से श्वेत वस्त्र माँगो।" }, "target": "npc_a_washer", "location": "loc_hot_springs", "radius_m": 3 },
+        { "id": "deal_washer", "type": "choose", "hud": { "key": "m.ch07_prep_snataka_garb.o.deal", "en": "Make a deal for the cloth.", "hi": "वस्त्रों का सौदा करो।" }, "target": "npc_a_washer", "params": { "conversation": "c_washer" } },
+        { "id": "take_cloths", "type": "collect", "hud": { "key": "m.ch07_prep_snataka_garb.o.cloths", "en": "Take the white garments (4).", "hi": "श्वेत वस्त्र लो (4)।" }, "target": "obj_white_cloths", "count": 4 }
+      ],
+      "next": "market"
+    },
+    {
+      "id": "market",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 9 },
+        { "do": "spawn_npc", "id": "paste_seller", "npc": "npc_a_merchant", "model": "merchant", "location": "loc_girivraja" },
+        { "do": "spawn_npc", "id": "flower_women", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
+      ],
+      "objectives": [
+        { "id": "buy_paste", "type": "talk_to", "hud": { "key": "m.ch07_prep_snataka_garb.o.paste", "en": "Buy sandal paste and four bamboo staffs in the market.", "hi": "बाज़ार से चंदन का लेप और बाँस के चार दंड ख़रीदो।" }, "target": "npc_a_merchant", "location": "loc_girivraja", "radius_m": 3, "params": { "price_krishnala": 60 } },
+        { "id": "garlands", "type": "choose", "hud": { "key": "m.ch07_prep_snataka_garb.o.garlands", "en": "Get fresh garlands from the flower sellers.", "hi": "फूल वालियों से ताज़ी मालाएँ लो।" }, "target": "npc_a_garland_seller", "params": { "conversation": "c_garlands" } }
+      ],
+      "next": "carry_home"
+    },
+    {
+      "id": "carry_home",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "give_item", "item": "item_snataka_bundle" },
+        { "do": "spawn_npc", "id": "patrol", "npc": "npc_s_palace_guard", "model": "guard_magadha", "location": "loc_girivraja_gate" },
+        { "do": "set_npc_task", "id": "patrol", "task": "walk_to" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_prep_snataka_garb.patrol", "en": "The gate patrol opens bundles today. Go round them through the potters' lane, or walk behind a cart.", "hi": "आज द्वार की गश्त गठरियाँ खोल रही है। कुम्हारों की गली से घूमकर निकलो, या किसी गाड़ी के पीछे चलो।" } }
+      ],
+      "objectives": [
+        { "id": "bring_bundle", "type": "deliver", "hud": { "key": "m.ch07_prep_snataka_garb.o.bundle", "en": "Carry the bundle out of the city to the valley house without being searched.", "hi": "गठरी को बिना तलाशी के नगर से बाहर घाटी वाले घर तक ले जाओ।" }, "target": "item_snataka_bundle", "location": "loc_magadha_grama", "radius_m": 5, "params": { "watchers": ["patrol"], "detect_meter_s": 2.5 } }
+      ],
+      "fail": [
+        { "id": "searched", "when": { "type": "flag", "flag": "ch07.bundle_searched", "equals": true }, "reason": { "key": "m.ch07_prep_snataka_garb.f.searched", "en": "The patrol searched your bundle. Four snataka garments and four garlands: they will be watching for four guests now.", "hi": "गश्त ने तुम्हारी गठरी टटोल ली। चार स्नातक-वस्त्र और चार मालाएँ: अब वे चार अतिथियों पर नज़र रखेंगे।" } },
+        { "id": "bundle_lost", "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_snataka_bundle" } ] }, "reason": { "key": "m.ch07_prep_snataka_garb.f.lost", "en": "You lost the bundle.", "hi": "तुमने गठरी खो दी।" } }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_home" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_town", "when": { "type": "kings_men_at_least", "value": 2 }, "reason": { "key": "m.ch07_prep_snataka_garb.f.alarm", "en": "The king's men of Magadha are after you. No snataka will pass the gate now.", "hi": "मगध के राजपुरुष तुम्हारे पीछे हैं। अब कोई स्नातक द्वार से नहीं निकलेगा।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_shona_list",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.1", "en": "A snataka has bathed at the end of his studies. White cloth, sandal on the body, a garland, a staff. Nothing else.", "hi": "स्नातक विद्या पूरी होने पर स्नान कर चुका होता है। श्वेत वस्त्र, देह पर चंदन, माला, दंड। और कुछ नहीं।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.2", "en": "And no weapons.", "hi": "और कोई शस्त्र नहीं।" } },
+        { "speaker": "npc_o_shona", "mood": "amused", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.3", "en": "Our three guests have arms enough without iron. You will have to manage with a staff.", "hi": "हमारे तीनों अतिथियों की भुजाएँ लोहे के बिना भी काफ़ी हैं। तुम्हें दंड से काम चलाना होगा।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.4", "en": "Four sets of white cloth in a town where every washerman knows every priest. Someone will ask who they are for.", "hi": "ऐसे नगर में चार श्वेत वस्त्र, जहाँ हर धोबी हर पुरोहित को जानता है। कोई तो पूछेगा कि ये किसके लिए हैं।" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.5", "en": "Then say they are for guests of the king, which is true. Jarasandha honours snatakas; he will rise to greet them himself.", "hi": "तो कहना कि राजा के अतिथियों के लिए हैं, जो सच है। जरासंध स्नातकों का सम्मान करता है; वह स्वयं उठकर उनका स्वागत करेगा।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_prep_snataka_garb.c_shona_list.6", "en": "And do not steal from the priests' line. A theft from a priest's house is the one thing in Girivraja that the gate guards will chase.", "hi": "और पुरोहितों की डोरी से चोरी मत करना। गिरिव्रज में पुरोहित के घर की चोरी ही वह एक चीज़ है जिसके पीछे द्वारपाल दौड़ेंगे।" } }
+      ]
+    },
+    {
+      "id": "c_washer",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_a_washer", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_washer.1", "en": "Four white cloths, washed and dried? Those belong to the priests' houses. What do you want with them?", "hi": "चार श्वेत वस्त्र, धुले-सूखे? ये पुरोहितों के घरों के हैं। तुम्हें इनसे क्या काम?" } }
+      ],
+      "choices": [
+        {
+          "id": "buy_new",
+          "text": { "key": "d.ch07_prep_snataka_garb.c_washer.buy", "en": "Not those. Sell me four of your own, new, and wash them white for me. I pay now.", "hi": "वे नहीं। अपने चार नए दे दो, और मेरे लिए उन्हें सफ़ेद धो दो। मैं अभी चुकाता हूँ।" },
+          "effects": [ { "do": "add_nishka", "amount": -2 }, { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch07.cloth_bought", "value": true } ]
+        },
+        {
+          "id": "take_priests",
+          "text": { "key": "d.ch07_prep_snataka_garb.c_washer.take", "en": "(Wait until she turns to the water, and take the priests' cloths from the line.)", "hi": "(उसके पानी की ओर मुड़ने तक रुको, और डोरी से पुरोहितों के वस्त्र उठा लो।)" },
+          "effects": [ { "do": "add_dharma", "amount": -5 }, { "do": "set_flag", "flag": "ch07.cloth_stolen", "value": true } ]
+        }
+      ]
+    },
+    {
+      "id": "c_garlands",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_a_garland_seller", "mood": "amused", "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.1", "en": "Garlands of jasmine for the king's guests! Fresh this morning. You want four? Then you are four guests, or one very lucky man.", "hi": "राजा के अतिथियों के लिए चमेली की मालाएँ! आज सुबह की ताज़ी। चार चाहिए? तो तुम चार अतिथि हो, या एक बहुत भाग्यशाली आदमी।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.2", "en": "Four. How much?", "hi": "चार। कितने की?" } },
+        { "speaker": "npc_a_garland_seller", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.3", "en": "For you, thirty krishnala each. The king's guests do not haggle.", "hi": "तुम्हारे लिए, तीस कृष्णल एक। राजा के अतिथि मोल-भाव नहीं करते।" } }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.pay", "en": "Thirty each, then. Your jasmine is worth it.", "hi": "तो तीस-तीस ही सही। तुम्हारी चमेली इसके लायक़ है।" },
+          "effects": [ { "do": "add_nishka", "amount": -1.2 }, { "do": "add_dharma", "amount": 1 }, { "do": "set_flag", "flag": "ch07.garlands_paid", "value": true } ]
+        },
+        {
+          "id": "wedding",
+          "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.wedding", "en": "They are for my cousin's wedding, mother, and he is a poor man. Ten each, and I will send the whole wedding to your stall.", "hi": "ये मेरे भाई के ब्याह के लिए हैं, माँ, और वह ग़रीब है। दस-दस दे दो, पूरा ब्याह तुम्हारी दुकान पर भेज दूँगा।" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 30 },
+          "effects": [ { "do": "add_nishka", "amount": -0.4 }, { "do": "set_flag", "flag": "ch07.garlands_haggled", "value": true } ]
+        },
+        {
+          "id": "snatch",
+          "text": { "key": "d.ch07_prep_snataka_garb.c_garlands.snatch", "en": "(Snatch four garlands and walk away.)", "hi": "(चार मालाएँ झपटकर चल दो।)" },
+          "effects": [ { "do": "add_dharma", "amount": -4 }, { "do": "set_kings_men", "amount": 1 }, { "do": "set_flag", "flag": "ch07.garlands_snatched", "value": true } ]
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "amused", "text": { "key": "d.ch07_prep_snataka_garb.c_home.1", "en": "White cloth, sandal, staffs, jasmine. Put them on and we are four young brahmins with nothing in our heads but verses.", "hi": "श्वेत वस्त्र, चंदन, दंड, चमेली। इन्हें पहनकर हम चार युवा ब्राह्मण हैं जिनके सिर में मंत्रों के सिवा कुछ नहीं।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_snataka_garb.c_home.2", "en": "Then you had better teach me some verses.", "hi": "तो अच्छा होगा कि तुम मुझे कुछ मंत्र सिखा दो।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "honest", "text": { "key": "m.ch07_prep_snataka_garb.medal.honest", "en": "Pay for everything you take.", "hi": "जो लो उसका पूरा मोल चुकाओ।" }, "check": { "type": "all", "of": [ { "type": "flag", "flag": "ch07.cloth_bought", "equals": true }, { "type": "not", "of": [ { "type": "flag", "flag": "ch07.garlands_snatched", "equals": true } ] } ] } },
+    { "id": "unseen_bundle", "text": { "key": "m.ch07_prep_snataka_garb.medal.unseen", "en": "Bring the bundle home without the patrol looking twice.", "hi": "गश्त की दूसरी नज़र पड़े बिना गठरी घर पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.bundle_half_seen", "equals": true } ] } }
+  ],
+
+  "rewards": {
+    "xp": 120,
+    "skill_xp": { "gudha": 20, "vak": 20 },
+    "items": [ "item_snataka_bundle" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "clean",
+      "when": { "type": "flag", "flag": "ch07.cloth_bought", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch07_prep_snataka_garb.done", "value": true } ]
+    },
+    {
+      "id": "stolen_cloth",
+      "when": { "type": "flag", "flag": "ch07.cloth_stolen", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch07_prep_snataka_garb.done", "value": true }, { "do": "set_flag", "flag": "world.girivraja_priests_robbed", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_prep_snataka_garb.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "Krishna, Bhima and Arjuna come to Girivraja dressed as snatakas (brahmins who have finished their studies), wearing garlands; they take garlands from garland-makers on the way in. Sabha Parva (Ganguli section 21; from memory, to be checked)." },
+    { "kind": "guess", "note": "Snataka dress as white cloth, sandal paste, a staff and a garland follows the later house-ritual texts; the epic is less exact." },
+    { "kind": "guess", "note": "Hot springs at Rajgir are real; how old their use is is unknown (regions.json, hot_springs)." },
+    { "kind": "design", "note": "The crew's disguise, the washerwoman, the garland seller's prices, the patrol and all choices are our invention. Prices follow docs/design/02 B8." }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_gopa",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_gopa.title",
+    "en": "Gopa: A Day with the Herd",
+    "hi": "गोप: झुंड के साथ एक दिन"
+  },
+  "summary": {
+    "key": "m.side_job_gopa.summary",
+    "en": "Take twelve of the king's cows from the pens to the grazing ground at dawn, keep the strays together, guard them when the wolves come at dusk, and count every one back in.",
+    "hi": "भोर में राजा की बारह गायों को बाड़े से चरागाह ले जाओ, भटकने वालियों को साथ रखो, शाम को भेड़िए आएँ तो उनकी रक्षा करो, और हर एक को गिनकर वापस लाओ।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "job",
+    "gopa",
+    "cattle",
+    "repeatable",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_herd_chief_vatsa",
+    "office": "herdsman",
+    "location": "loc_kuru_goshtha",
+    "blip": {
+      "icon": "job",
+      "letter": "G",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 8
+    },
+    "repeatable": true,
+    "cooldown_hours": 24,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_herd_chief_vatsa",
+    "location": "loc_kuru_goshtha",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "farmer",
+    "loadout": [
+      "item_herding_staff"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "take_herd",
+  "stages": [
+    {
+      "id": "take_herd",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chief",
+          "npc": "npc_x_herd_chief_vatsa",
+          "model": "herdsman_old",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_kuru_herd",
+          "model": "cow_herd_x12",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_morning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_gopa.o.drive_out",
+            "en": "Drive the twelve cows out to the grazing ground by the old tank.",
+            "hi": "बारह गायों को पुराने कुंड के पास वाले चरागाह तक हाँक ले चलो।"
+          },
+          "target": "obj_kuru_herd",
+          "location": "loc_kuru_pasture",
+          "radius_m": 40,
+          "params": {
+            "herd_size": 12,
+            "lost_counter": "lost",
+            "stray_chance": 0.1
+          }
+        }
+      ],
+      "next": "graze"
+    },
+    {
+      "id": "graze",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_stray_cows",
+          "model": "cow_x2",
+          "location": "loc_kuru_pasture_barley"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "strays",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_gopa.o.strays",
+            "en": "Two cows have wandered into the barley. Turn them back before the farmer sees.",
+            "hi": "दो गायें जौ के खेत में चली गई हैं। किसान के देखने से पहले उन्हें लौटाओ।"
+          },
+          "target": "obj_stray_cows",
+          "count": 2,
+          "time_limit_s": 120
+        },
+        {
+          "id": "watch",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_job_gopa.o.watch",
+            "en": "Watch the herd through the hot hours. Sit under the tree if you like.",
+            "hi": "गर्म घंटों में झुंड पर नज़र रखो। चाहो तो पेड़ के नीचे बैठो।"
+          },
+          "time_limit_s": 60,
+          "show_blip": false,
+          "params": {
+            "time_skip_to_hour": 17
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "crop",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "crop_damage",
+            "value": 5
+          },
+          "reason": {
+            "key": "m.side_job_gopa.f.crop",
+            "en": "The strays trampled the barley. The farmer goes to the headman, and the headman to the chief.",
+            "hi": "भटकी गायों ने जौ रौंद दिया। किसान मुखिया के पास गया, और मुखिया मुखिया-ग्वाले के पास।"
+          }
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "wolves",
+          "npc": "npc_wolf",
+          "model": "wolf_x3",
+          "location": "loc_kuru_pasture"
+        },
+        {
+          "do": "give_item",
+          "item": "item_torch"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wolves"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard",
+          "type": "defend",
+          "hud": {
+            "key": "m.side_job_gopa.o.guard",
+            "en": "Wolves at the edge of the grass! Keep them off the herd. Shout, wave the staff, use a torch.",
+            "hi": "घास के किनारे भेड़िए! उन्हें झुंड से दूर रखो। चिल्लाओ, लाठी घुमाओ, मशाल लो।"
+          },
+          "target": "obj_kuru_herd",
+          "time_limit_s": 45,
+          "params": {
+            "attackers": "npc_wolf",
+            "count": 3,
+            "scare_with": [
+              "shout",
+              "staff",
+              "torch"
+            ]
+          }
+        }
+      ],
+      "next": "bring_in"
+    },
+    {
+      "id": "bring_in",
+      "objectives": [
+        {
+          "id": "home",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_gopa.o.home",
+            "en": "Bring the herd back to the pens before dark.",
+            "hi": "अँधेरे से पहले झुंड को बाड़े में वापस लाओ।"
+          },
+          "target": "obj_kuru_herd",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 25,
+          "params": {
+            "herd_size": 12,
+            "lost_counter": "lost"
+          }
+        },
+        {
+          "id": "count",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_job_gopa.o.count",
+            "en": "Count them in with the chief.",
+            "hi": "मुखिया के साथ उन्हें गिनो।"
+          },
+          "target": "npc_x_herd_chief_vatsa",
+          "radius_m": 3,
+          "params": {
+            "conversation": "c_count"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_count"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "herd_lost",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "lost",
+        "value": 4
+      },
+      "reason": {
+        "key": "m.side_job_gopa.f.herd_lost",
+        "en": "You lost a third of the herd. The chief takes the staff from your hand.",
+        "hi": "तुमने एक तिहाई झुंड खो दिया। मुखिया तुम्हारे हाथ से लाठी ले लेता है।"
+      }
+    },
+    {
+      "id": "beat_cow",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_cow"
+      },
+      "reason": {
+        "key": "m.side_job_gopa.f.beat_cow",
+        "en": "You beat a cow. No herdsman does that twice in this pen.",
+        "hi": "तुमने गाय को पीटा। इस बाड़े में कोई ग्वाला यह दो बार नहीं करता।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_morning",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.1",
+            "en": "Twelve, counted twice. The one with the broken horn leads; the others follow her, not you.",
+            "hi": "बारह, दो बार गिनी हुई। टूटे सींग वाली आगे चलती है; बाक़ी उसके पीछे चलती हैं, तुम्हारे नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.2",
+            "en": "Then what am I for?",
+            "hi": "तो मैं किसलिए हूँ?"
+          }
+        },
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.3",
+            "en": "For the barley, the wolves, and the counting. Mostly the counting.",
+            "hi": "जौ के लिए, भेड़ियों के लिए, और गिनती के लिए। ज़्यादातर गिनती के लिए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.4",
+            "en": "And if the wolves come in daylight?",
+            "hi": "और अगर भेड़िए दिन में आए?"
+          }
+        },
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.5",
+            "en": "They will not. They wait for the light to go, like thieves and tax men. Keep a torch by you at dusk.",
+            "hi": "नहीं आएँगे। वे रोशनी जाने का इंतज़ार करते हैं, चोरों और कर वालों की तरह। साँझ को पास में मशाल रखना।"
+          }
+        },
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_gopa.c_morning.6",
+            "en": "Do not strike them. A cow remembers the hand that hit her, and gives less milk to the whole pen.",
+            "hi": "उन्हें मारना मत। गाय मारने वाले हाथ को याद रखती है, और पूरे बाड़े को कम दूध देती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wolves",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_gopa.c_wolves.1",
+            "en": "Wolves, by the tank! Bunch the herd! Fire, fire!",
+            "hi": "भेड़िए, कुंड के पास! झुंड को इकट्ठा करो! आग, आग!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_gopa.c_wolves.2",
+            "en": "Get behind me, all of you. Broken-horn, stay!",
+            "hi": "सब मेरे पीछे आओ। टूटे-सींग, रुको!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_count",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gopa.c_count.1",
+            "en": "One, two... ten, eleven... twelve. Good.",
+            "hi": "एक, दो... दस, ग्यारह... बारह। अच्छा।"
+          }
+        },
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gopa.c_count.2",
+            "en": "The king counts his wealth in nishka. We count it in cows that come home.",
+            "hi": "राजा अपना धन निष्क में गिनता है। हम उसे घर लौटने वाली गायों में गिनते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gopa.c_count.3",
+            "en": "And the wolves count it in the ones that do not.",
+            "hi": "और भेड़िए उनमें जो नहीं लौटतीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_herd_chief_vatsa",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gopa.c_count.4",
+            "en": "Not today. Here, your pay. Come back when your legs forgive you.",
+            "hi": "आज नहीं। यह लो, तुम्हारी मज़दूरी। जब तुम्हारी टाँगें माफ़ कर दें, फिर आना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_home",
+      "text": {
+        "key": "m.side_job_gopa.medal.all_home",
+        "en": "Bring all twelve cows home.",
+        "hi": "बारहों गायें घर लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_crop",
+      "text": {
+        "key": "m.side_job_gopa.medal.no_crop",
+        "en": "Turn the strays back before they spoil the barley.",
+        "hi": "भटकी गायों को जौ खराब करने से पहले लौटाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "crop_damage",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "krishnala": 80,
+    "xp": 30,
+    "skill_xp": {
+      "bala": 15,
+      "mriga": 10,
+      "shakti": 5
+    }
+  },
+  "outcomes": [
+    {
+      "id": "all_home",
+      "when": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "lost",
+            "value": 1
+          }
+        ]
+      },
+      "rewards": {
+        "krishnala": 40,
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "job.gopa.perfect_days": true
+        }
+      },
+      "actions": [
+        {
+          "do": "add_counter",
+          "counter": "gopa_perfect_days",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "some_lost",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Cattle are the main wealth (doc 02 B8); herdsmen (gopa) drive herds out at dawn and in at dusk (doc 02 B13)."
+    },
+    {
+      "kind": "design",
+      "note": "Job from doc 02 B5 (herdsman office) and design/gen_boards.py JOBS (\"cattle guard: 1 cow for every 10 brought back\"); unlock key job:gopa. Here the daily pay is small; a perfect day counts towards a cow (counter gopa_perfect_days; 10 days = 1 cow, run by the job board)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha; new loc_kuru_pasture = grazing ground by an old tank 1 km west of kuru_goshtha; new loc_kuru_pasture_barley = barley field at the north edge of that ground."
+    }
+  ]
+}

@@ -1,0 +1,1083 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_ashvatthama_is_dead_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_ashvatthama_is_dead_p.title",
+    "en": "Ashvatthama Is Dead (Pandava side)",
+    "hi": "अश्वत्थामा मारा गया (पांडव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch15_ashvatthama_is_dead_p.summary",
+    "en": "Day 15. At dawn Drona kills Drupada and Virata. Clear the way for Bhima to an elephant named Ashvatthama, then decide what you shout when the cry comes down the line. Watch the teacher lay down his bow, and drop every weapon when his son's fire comes across the field.",
+    "hi": "पंद्रहवाँ दिन। भोर में द्रोण द्रुपद और विराट को मारते हैं। भीम के लिए अश्वत्थामा नाम के हाथी तक मार्ग साफ़ करो, फिर तय करो कि जब पंक्ति में पुकार आए तो तुम क्या चिल्लाओगे। आचार्य को धनुष रखते देखो, और जब उनके पुत्र की अग्नि मैदान पार आए तो हर शस्त्र गिरा दो।"
+  },
+  "chapter": 15,
+  "kingdom": "pandava",
+  "tags": [
+    "drona_parva",
+    "day_15",
+    "battle",
+    "dharma_choice",
+    "sainik",
+    "pandava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch15_the_night_of_torches.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 3,
+      "to": 6
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "dawn",
+  "stages": [
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "grey_dawn_smoke"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drupada",
+          "npc": "npc_drupada",
+          "model": "king_old",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king_old",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru_armoured",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kaurava_wave",
+          "npc": "npc_s_padati",
+          "model": "kaurava_footmen_x16",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "panchala_line",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.panchala_line",
+            "en": "The night fight runs into dawn. Hold the Panchala line beside Suketu.",
+            "hi": "रात की लड़ाई भोर तक चलती है। सुकेतु के साथ पांचाल पंक्ति थामे रहो।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 25,
+          "params": {
+            "seconds": 120
+          }
+        },
+        {
+          "id": "the_kings",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.the_kings",
+            "en": "Drona meets Drupada.",
+            "hi": "द्रोण द्रुपद से मिलते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "next": "elephant"
+    },
+    {
+      "id": "elephant",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_counsel"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "malava_elephant",
+          "npc": "npc_elephant_war",
+          "model": "war_elephant_malava",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "malava_guard",
+          "npc": "npc_s_elephant_crew",
+          "model": "malava_foot_x10",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "counsel",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.counsel",
+            "en": "Krishna speaks to the brothers.",
+            "hi": "कृष्ण भाइयों से बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_counsel"
+          }
+        },
+        {
+          "id": "foot_guard",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.foot_guard",
+            "en": "Break the foot guard of the Malava elephant.",
+            "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो।"
+          },
+          "target": "npc_s_elephant_crew",
+          "count": 8
+        },
+        {
+          "id": "path",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.path",
+            "en": "Keep the path open for Bhima's chariot.",
+            "hi": "भीम के रथ के लिए मार्ग खुला रखो।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 20,
+          "params": {
+            "seconds": 45
+          }
+        }
+      ],
+      "next": "cry"
+    },
+    {
+      "id": "cry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhrishtadyumna",
+          "npc": "npc_dhrishtadyumna",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_cry",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.the_cry",
+            "en": "Bhima's cry comes down the line.",
+            "hi": "भीम की पुकार पंक्ति में आती है।"
+          },
+          "params": {
+            "conversation": "c_cry"
+          }
+        },
+        {
+          "id": "close_in",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.close_in",
+            "en": "Move up with your patti towards the teacher's chariot.",
+            "hi": "अपनी पत्ति के साथ आचार्य के रथ की ओर बढ़ो।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 40
+        },
+        {
+          "id": "the_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.the_end",
+            "en": "Drona asks Yudhishthira.",
+            "hi": "द्रोण युधिष्ठिर से पूछते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hurt_drona",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drona"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.hurt_drona",
+            "en": "You struck at the teacher. That is not your part in this story.",
+            "hi": "तुमने आचार्य पर प्रहार किया। इस कथा में यह तुम्हारा भाग नहीं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end"
+        }
+      ],
+      "next": "narayana"
+    },
+    {
+      "id": "narayana",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "set_weather",
+          "value": "fire_wind"
+        },
+        {
+          "do": "start_timer",
+          "timer": "weapon",
+          "seconds": 30
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_narayana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin",
+          "location": "loc_field_kaurava_front"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drop",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.drop",
+            "en": "Drop all your weapons and get down on the ground.",
+            "hi": "अपने सारे शस्त्र गिराओ और धरती पर बैठ जाओ।"
+          },
+          "params": {
+            "seconds": 5,
+            "unarmed": true
+          }
+        },
+        {
+          "id": "make_drop",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.make_drop",
+            "en": "Make your men drop theirs (3 groups).",
+            "hi": "अपने आदमियों से उनके शस्त्र गिरवाओ (3 टोलियाँ)।"
+          },
+          "target": "npc_s_padati",
+          "count": 3,
+          "time_limit_s": 30,
+          "params": {
+            "social_verb": "calm"
+          }
+        },
+        {
+          "id": "pass_over",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.pass_over",
+            "en": "Stay down while the fire passes.",
+            "hi": "जब तक अग्नि निकले, नीचे रहो।"
+          },
+          "params": {
+            "seconds": 40,
+            "unarmed": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "held_weapon",
+          "when": {
+            "type": "all",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "weapon"
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "objective_done",
+                    "objective": "drop"
+                  }
+                ]
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_p.f.held_weapon",
+            "en": "You stood against the fire with a weapon in your hand.",
+            "hi": "तुम हाथ में शस्त्र लिए अग्नि के विरुद्ध खड़े रहे।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "weapon"
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pyre",
+          "model": "funeral_pyre_royal",
+          "location": "loc_hiranvati"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pyre",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.pyre",
+            "en": "At dusk, go to the Panchala fire by the Hiranvati.",
+            "hi": "सांझ को हिरण्वती के किनारे पांचाल चिता तक जाओ।"
+          },
+          "location": "loc_hiranvati",
+          "radius_m": 20
+        },
+        {
+          "id": "words",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_ashvatthama_is_dead_p.o.words",
+            "en": "Suketu at the fire.",
+            "hi": "अग्नि पर सुकेतु।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dusk"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch15_ashvatthama_is_dead_p.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "bad_war",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "fair_war_broken",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.ch15_ashvatthama_is_dead_p.f.bad_war",
+        "en": "You broke the rules of war again and again. Your captain sends you back to the camp.",
+        "hi": "तुमने बार-बार युद्ध के नियम तोड़े। तुम्हारे नायक तुम्हें शिविर लौटा देते हैं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_ashvatthama_is_dead_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.1",
+            "en": "O king, the night fight wore on into the grey of dawn, and in that grey light the teacher met the old king of Panchala, his friend of boyhood.",
+            "hi": "हे राजन, रात की लड़ाई भोर के धूसर प्रकाश तक चली, और उसी धूसर प्रकाश में आचार्य पांचाल के वृद्ध राजा से मिले, अपने बचपन के मित्र से।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.2",
+            "en": "Drupada fell, and Virata of Matsya beside him. Two old kings, who had given the Pandavas a roof when no one else would.",
+            "hi": "द्रुपद गिरे, और उनके साथ मत्स्य के विराट। दो वृद्ध राजा, जिन्होंने पांडवों को तब आश्रय दिया जब और किसी ने नहीं दिया।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.3",
+            "en": "My king. I carried his bow when I was a boy, the year the teacher's pupils took half of Panchala.",
+            "hi": "मेरे राजा। जब मैं बालक था, उस वर्ष जब आचार्य के शिष्यों ने आधा पांचाल ले लिया था, मैंने उनका धनुष ढोया था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.4",
+            "en": "I was there that year too. On the other side of the wall, with a levy spear.",
+            "hi": "उस वर्ष मैं भी वहाँ था। दीवार के उस पार, लेवी का भाला लिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.5",
+            "en": "Then you know how long the teacher has been winning. It has to stop today.",
+            "hi": "तो तुम जानते हो कि आचार्य कितने समय से जीतते आ रहे हैं। आज यह रुकना चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dawn.6",
+            "en": "How? Nobody can stand in front of him. Not even Arjuna wants to.",
+            "hi": "कैसे? कोई उनके सामने नहीं टिक सकता। अर्जुन भी नहीं चाहते।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_counsel",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_counsel.1",
+            "en": "While the teacher holds a bow, no one here can stand before him. He will put it down only if he hears that his son is dead.",
+            "hi": "जब तक आचार्य के हाथ में धनुष है, यहाँ कोई उनके सामने नहीं टिक सकता। वे इसे तभी रखेंगे जब सुनेंगे कि उनका पुत्र मर गया।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_counsel.2",
+            "en": "I will not say it. He taught me everything I am.",
+            "hi": "मैं यह नहीं कहूँगा। मैं जो कुछ हूँ उन्होंने ही सिखाया।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_counsel.3",
+            "en": "There is an elephant in the Malava ranks called Ashvatthama. I will make it true, and then I will say it.",
+            "hi": "मालव की सेना में अश्वत्थामा नाम का एक हाथी है। मैं इसे सच कर दूँगा, और फिर कहूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_counsel.4",
+            "en": "Patti! Clear the foot guard of the Malava elephant so Bhima can reach it.",
+            "hi": "पत्ति! मालव हाथी के पैर-रक्षकों को हटाओ ताकि भीम उस तक पहुँच सकें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cry",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_cry.1",
+            "en": "Ashvatthama is slain! Ashvatthama is slain!",
+            "hi": "अश्वत्थामा मारा गया! अश्वत्थामा मारा गया!"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_cry.2",
+            "en": "Pass it down the line! Every man shout it, so the teacher hears it from all sides!",
+            "hi": "पंक्ति में आगे बढ़ाओ! हर आदमी चिल्लाए, ताकि आचार्य हर ओर से सुनें!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shout",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_cry.choice.shout",
+            "en": "(Shout:) Ashvatthama is dead!",
+            "hi": "(चिल्लाओ:) अश्वत्थामा मर गया!"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ad_cry",
+              "value": "shouted"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "whole",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_cry.choice.whole",
+            "en": "(Shout:) The elephant Ashvatthama is dead!",
+            "hi": "(चिल्लाओ:) हाथी अश्वत्थामा मर गया!"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ad_cry",
+              "value": "whole"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_cry.choice.silent",
+            "en": "(Say nothing. Let others shout it.)",
+            "hi": "(कुछ मत कहो। दूसरों को चिल्लाने दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.ad_cry",
+              "value": "silent"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.1",
+            "en": "Yudhishthira. You have never spoken a lie in your life. Is my son dead?",
+            "hi": "युधिष्ठिर। तुमने जीवन में कभी झूठ नहीं बोला। क्या मेरा पुत्र मर गया?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.2",
+            "en": "Ashvatthama is dead... (and then, too low for the teacher to hear:) the elephant.",
+            "hi": "अश्वत्थामा मारा गया... (और फिर, इतने धीरे कि आचार्य न सुन सकें:) हाथी।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.3",
+            "en": "O king, until that moment the wheels of Yudhishthira's chariot had never touched the dust. Now they touched it.",
+            "hi": "हे राजन, उस क्षण तक युधिष्ठिर के रथ के पहियों ने कभी धूल नहीं छुई थी। अब उन्होंने छुई।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.4",
+            "en": "(He lays down his bow and sits in his chariot, his eyes closed.)",
+            "hi": "(वे अपना धनुष रख देते हैं और रथ में बैठ जाते हैं, आँखें बंद।)"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.5",
+            "en": "Take him alive! Dhrishtadyumna, take the teacher alive!",
+            "hi": "उन्हें जीवित पकड़ो! धृष्टद्युम्न, आचार्य को जीवित पकड़ो!"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.6",
+            "en": "But Drupada's son was already on the chariot, with his sword, and he did not hear, or did not want to.",
+            "hi": "पर द्रुपद का पुत्र पहले ही रथ पर था, तलवार लिए, और उसने नहीं सुना, या सुनना नहीं चाहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_end.7",
+            "en": "(quietly) Our teacher too. He watched us train, every morning, from the steps.",
+            "hi": "(धीरे से) हमारे भी आचार्य। वे हर सुबह सीढ़ियों से हमें अभ्यास करते देखते थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_narayana",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_narayana.1",
+            "en": "Down from the chariots! Drop every weapon! This fire burns only those who stand against it!",
+            "hi": "रथों से उतरो! हर शस्त्र गिरा दो! यह अग्नि केवल उन्हें जलाती है जो इसके विरुद्ध खड़े होते हैं!"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_narayana.2",
+            "en": "You heard him! Spears down, bows down, on the ground, all of you!",
+            "hi": "तुमने सुना! भाले नीचे, धनुष नीचे, सब धरती पर!"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_narayana.3",
+            "en": "I lay down my mace for no man's weapon!",
+            "hi": "मैं किसी के अस्त्र के लिए अपनी गदा नहीं रखूँगा!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_narayana.4",
+            "en": "Brother, get down!",
+            "hi": "भैया, उतरो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dusk",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dusk.1",
+            "en": "We will burn my king tonight, by the Hiranvati. Will you stand with the Panchalas at the fire?",
+            "hi": "आज रात हम हिरण्वती के किनारे अपने राजा का दाह करेंगे। क्या तुम अग्नि पर पांचालों के साथ खड़े रहोगे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dusk.2",
+            "en": "I will. And for the teacher, too, I will stand somewhere, even if no one sees.",
+            "hi": "रहूँगा। और आचार्य के लिए भी, मैं कहीं खड़ा रहूँगा, चाहे कोई न देखे।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dusk.3",
+            "en": "Good. A war where only one side's dead are mourned is a war that never ends.",
+            "hi": "अच्छा। जिस युद्ध में केवल एक पक्ष के मृतकों का शोक हो, वह युद्ध कभी समाप्त नहीं होता।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_ashvatthama_is_dead_p.c_dusk.4",
+            "en": "A runner from the other camp. Karna leads them now.",
+            "hi": "दूसरे शिविर से एक धावक। अब कर्ण उनका नेतृत्व करते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "truth",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_p.medal.truth",
+        "en": "Shout the whole truth, or nothing.",
+        "hi": "पूरा सच चिल्लाओ, या कुछ नहीं।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.ad_cry",
+            "equals": "whole"
+          },
+          {
+            "type": "flag",
+            "flag": "ch15.ad_cry",
+            "equals": "silent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_down",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_p.medal.all_down",
+        "en": "Get all three groups of your men to drop their weapons in time.",
+        "hi": "अपने आदमियों की तीनों टोलियों से समय पर शस्त्र गिरवाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "make_drop"
+      }
+    },
+    {
+      "id": "line",
+      "text": {
+        "key": "m.ch15_ashvatthama_is_dead_p.medal.line",
+        "en": "Lose no man of your patti at dawn.",
+        "hi": "भोर में अपनी पत्ति का एक भी आदमी मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "patti_lost",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 15,
+    "xp": 800,
+    "skill_xp": {
+      "shakti": 30,
+      "dhanus": 20,
+      "vak": 15,
+      "bala": 20
+    },
+    "standing": {
+      "pandava": 2
+    },
+    "unlocks": [
+      "activity:night_sentry_p"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "truth",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.ad_cry",
+        "equals": "whole"
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_ashvatthama_is_dead_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.noticed_sainik",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_suketu.angry_at_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_ashvatthama_is_dead_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 15: the night battle runs into the dawn; Drona kills Drupada and Virata. On Krishna's counsel Bhima kills an elephant named Ashvatthama (of Indravarman of Malava) and cries that Ashvatthama is slain; Drona asks Yudhishthira, who says Ashvatthama is dead and adds 'the elephant' indistinctly; his chariot, which had moved above the ground, touches the earth. Drona lays down his weapons and sits in yoga; Dhrishtadyumna beheads him, while Arjuna cries out to take him alive. Ashvatthama, in grief and rage, releases the Narayana weapon; Krishna tells the Pandava army to drop weapons and step down from their chariots, and the weapon passes; Bhima resists and is pulled down. Duryodhana makes Karna commander. Drona Parva 186-201 (Ganguli, from memory, [CHECK] details).",
+      "url": "https://sacred-texts.com/hin/m07/m07190.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 53: D15 Drona kills Drupada and Virata; 'Ashvatthama is dead' ruse; Dhrishtadyumna beheads Drona; player role: hears the false cry pass down the line."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of fair war: do not strike one who is disarmed or has laid down his weapons (Bhishma Parva 1); doc 02 B6."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Bhadra, Kshema, the Sainik's patti, the Kaurava runner, the ride to the north flank and all the Sainik's choices are our invention. Suketu as a boyhood bow-carrier of Drupada links to chapter 3 (the teacher's fee). The death of Drona is not shown in close-up. Divine weapons are told by Sanjaya and shown only as wind, fire light and men lying down (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_field_pandava_front = the Pandava front before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before settlement kaurava_camp; loc_field_north_flank = the north part of the field towards poi dvaipayana_lake; loc_hiranvati = poi hiranvati, where the Panchalas burn their king. All region kurukshetra."
+    }
+  ]
+}

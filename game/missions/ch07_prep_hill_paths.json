@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_prep_hill_paths",
+  "kind": "prep",
+  "title": { "key": "m.ch07_prep_hill_paths.title", "en": "The Captive Kings: Goat Paths by Night", "hi": "बंदी राजा: रात की बकरी-पगडंडियाँ" },
+  "summary": {
+    "key": "m.ch07_prep_hill_paths.summary",
+    "en": "Preparation for the hills approach. Climb Chaityaka in the dark with Nila, build small cairns only a Nishada would read, slip past the drum keepers' fire, keep a leopard off with a torch, and be down before the dawn watch.",
+    "hi": "पहाड़ी वाले रास्ते की तैयारी। अँधेरे में नील के साथ चैत्यक पर चढ़ो, ऐसे छोटे पत्थर-ढेर बनाओ जिन्हें केवल निषाद पढ़ सके, नगाड़े वालों की आग से बचकर निकलो, मशाल से एक तेंदुए को दूर रखो, और भोर के पहरे से पहले नीचे आ जाओ।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["prep", "night", "climb", "stealth", "animal", "the_captive_kings", "girivraja"],
+
+  "giver": {
+    "npc": "npc_o_nila",
+    "location": "loc_magadha_grama",
+    "blip": { "icon": "deed", "letter": "N", "color": "white" }
+  },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch07_deed_captive_kings_scout.done", "equals": true },
+      { "type": "flag", "flag": "ch07.kings_plan", "equals": "hills" }
+    ],
+    "hours": { "from": 20, "to": 23 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_magadha_grama", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "night",
+    "loadout": [ "item_dagger", "item_torch" ],
+    "keep_loadout_after": false
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "set_out",
+
+  "stages": [
+    {
+      "id": "set_out",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 22 },
+        { "do": "set_weather", "value": "clear_no_moon" },
+        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "nishada_tracker", "location": "loc_magadha_grama" },
+        { "do": "start_timer", "timer": "dawn", "seconds": 900 },
+        { "do": "play_dialogue", "conversation": "c_set_out" }
+      ],
+      "objectives": [
+        { "id": "follow_nila", "type": "follow", "hud": { "key": "m.ch07_prep_hill_paths.o.follow", "en": "Follow Nila to the foot of Chaityaka. No torch yet.", "hi": "नील के पीछे चैत्यक की तलहटी तक चलो। अभी मशाल नहीं।" }, "target": "npc_o_nila", "location": "loc_chaityaka_goat_path", "radius_m": 6, "params": { "max_distance_m": 12 } }
+      ],
+      "fail": [
+        { "id": "lost_nila", "when": { "type": "distance_greater", "location": "loc_chaityaka_goat_path", "meters": 1500 }, "reason": { "key": "m.ch07_prep_hill_paths.f.lost", "en": "You lost Nila in the dark.", "hi": "तुम अँधेरे में नील से बिछड़ गए।" }, "warn_first": { "key": "m.ch07_prep_hill_paths.w.lost", "en": "Stay behind Nila.", "hi": "नील के पीछे रहो।" }, "warn_seconds": 15 }
+      ],
+      "next": "cairns"
+    },
+    {
+      "id": "cairns",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_cairn_spots", "model": "cairn_spot_x5", "location": "loc_chaityaka_goat_path" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_prep_hill_paths.cairn", "en": "At each turn of the path, stack three stones the way Nila shows you: big, small, pointing. In daylight nobody will notice them.", "hi": "पगडंडी के हर मोड़ पर नील के बताए ढंग से तीन पत्थर रखो: बड़ा, छोटा, दिशा दिखाता। दिन में इन पर किसी का ध्यान नहीं जाएगा।" } }
+      ],
+      "objectives": [
+        { "id": "build_cairns", "type": "collect", "hud": { "key": "m.ch07_prep_hill_paths.o.cairns", "en": "Build the small cairns at the turns of the goat path (5).", "hi": "बकरी की पगडंडी के मोड़ों पर छोटे पत्थर-ढेर बनाओ (5)।" }, "target": "obj_cairn_spots", "count": 5, "params": { "action": "stack_stones", "quiet": true, "count_noise_in": "loose_stones" } }
+      ],
+      "fail": [
+        { "id": "too_loud", "when": { "type": "counter_at_least", "counter": "loose_stones", "value": 4 }, "reason": { "key": "m.ch07_prep_hill_paths.f.loud", "en": "Too many stones rolled down the slope. Dogs are barking in the city.", "hi": "ढलान से बहुत पत्थर लुढ़क गए। नगर में कुत्ते भौंक रहे हैं।" } }
+      ],
+      "next": "drum_fire"
+    },
+    {
+      "id": "drum_fire",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "drum_keepers", "npc": "npc_s_drummer", "model": "drum_keeper", "location": "loc_chaityaka_peak" },
+        { "do": "set_npc_task", "id": "drum_keepers", "task": "sit" },
+        { "do": "spawn_prop", "id": "obj_watch_fire", "model": "campfire_large", "location": "loc_chaityaka_peak" }
+      ],
+      "objectives": [
+        { "id": "pass_fire", "type": "reach_unseen", "hud": { "key": "m.ch07_prep_hill_paths.o.fire", "en": "Cross the shoulder of the hill below the drum keepers' fire. Stay out of the firelight.", "hi": "नगाड़े वालों की आग के नीचे से पहाड़ी का कंधा पार करो। आग की रोशनी से बाहर रहो।" }, "location": "loc_chaityaka_inner_slope", "radius_m": 6, "params": { "watchers": ["drum_keepers"], "light_source": "obj_watch_fire", "detect_meter_s": 1.5 } }
+      ],
+      "fail": [
+        { "id": "drums_beat", "when": { "type": "flag", "flag": "ch07.drums_alarm", "equals": true }, "reason": { "key": "m.ch07_prep_hill_paths.f.drums", "en": "The drum keepers saw you. The great drums sound and every gate in the valley shuts.", "hi": "नगाड़े वालों ने तुम्हें देख लिया। बड़े नगाड़े बज उठे और घाटी का हर द्वार बंद हो गया।" } }
+      ],
+      "next": "leopard"
+    },
+    {
+      "id": "leopard",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "obj_leopard", "npc": "npc_x_leopard", "model": "leopard", "location": "loc_chaityaka_inner_slope" },
+        { "do": "set_npc_task", "id": "obj_leopard", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_leopard" }
+      ],
+      "objectives": [
+        { "id": "keep_off", "type": "survive", "hud": { "key": "m.ch07_prep_hill_paths.o.leopard", "en": "A leopard! Light the torch and keep it off Nila until it gives up (45 s).", "hi": "तेंदुआ! मशाल जलाओ और जब तक वह हार न माने, उसे नील से दूर रखो (45 सेकंड)।" }, "target": "npc_o_nila", "time_limit_s": 45, "params": { "torch_scares": true, "count_wounds_in": "leopard_wounds" } }
+      ],
+      "fail": [
+        { "id": "nila_mauled", "when": { "type": "npc_dead", "npc": "npc_o_nila" }, "reason": { "key": "m.ch07_prep_hill_paths.f.nila", "en": "The leopard took Nila.", "hi": "तेंदुआ नील को ले गया।" } }
+      ],
+      "next": "down_by_dawn"
+    },
+    {
+      "id": "down_by_dawn",
+      "checkpoint": true,
+      "objectives": [
+        { "id": "get_down", "type": "go_to", "hud": { "key": "m.ch07_prep_hill_paths.o.down", "en": "Get back down to the valley village before the dawn watch.", "hi": "भोर के पहरे से पहले घाटी के गाँव लौटो।" }, "location": "loc_magadha_grama", "radius_m": 8 }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "dawn" }, { "do": "play_dialogue", "conversation": "c_done" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "dawn", "when": { "type": "timer_expired", "timer": "dawn" }, "reason": { "key": "m.ch07_prep_hill_paths.f.dawn", "en": "The sun came up with you still on the hill.", "hi": "सूरज निकल आया और तुम अभी पहाड़ी पर ही थे।" } },
+    { "id": "hurt_nila", "when": { "type": "npc_hurt_by_player", "npc": "npc_o_nila" }, "reason": { "key": "m.ch07_prep_hill_paths.f.hurt_nila", "en": "You struck your guide.", "hi": "तुमने अपने पथ-प्रदर्शक पर वार किया।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_set_out",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.1", "en": "No moon. Good. Walk on the edges of your feet, the way you would walk past a sleeping child.", "hi": "चाँद नहीं। अच्छा है। पैरों के किनारों पर चलो, जैसे सोते बच्चे के पास से गुज़रते हो।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.2", "en": "In the levy they taught us to march so the enemy hears us coming.", "hi": "फ़ौज में हमें ऐसे चलना सिखाया गया था कि दुश्मन सुन ले हम आ रहे हैं।" } },
+        { "speaker": "npc_o_nila", "mood": "amused", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.3", "en": "Then forget the levy for one night. The forest teaches better.", "hi": "तो एक रात के लिए फ़ौज भूल जाओ। जंगल बेहतर सिखाता है।" } },
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.4", "en": "When the crew climbs this in a few nights, they will not have me in front. They will have your stones.", "hi": "कुछ रातों बाद जब टोली यहाँ चढ़ेगी, उनके आगे मैं नहीं रहूँगी। तुम्हारे पत्थर रहेंगे।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.5", "en": "Three stones on a flat one, pointing up the slope. And if a goatherd kicks them over?", "hi": "चपटे पत्थर पर तीन पत्थर, ढलान की ओर इशारा करते हुए। और अगर कोई चरवाहा उन्हें ठोकर मार दे?" } },
+        { "speaker": "npc_o_nila", "mood": "amused", "text": { "key": "d.ch07_prep_hill_paths.c_set_out.6", "en": "Goatherds build cairns too; they never knock one down. Only kings' men do that, and kings' men do not climb at night.", "hi": "चरवाहे भी ढेर बनाते हैं; वे कभी कोई नहीं गिराते। यह केवल राजा के सिपाही करते हैं, और राजा के सिपाही रात में नहीं चढ़ते।" } }
+      ]
+    },
+    {
+      "id": "c_leopard",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "urgent", "text": { "key": "d.ch07_prep_hill_paths.c_leopard.1", "en": "Leopard! Fire, fire! Do not run, it only wants us to run!", "hi": "तेंदुआ! आग, आग! भागो मत, वह यही चाहता है कि हम भागें!" } },
+        { "speaker": "npc_o_nila", "mood": "stern", "text": { "key": "d.ch07_prep_hill_paths.c_leopard.2", "en": "Do not chase it. This is its hill, not ours. Let it go.", "hi": "उसका पीछा मत करो। यह उसकी पहाड़ी है, हमारी नहीं। उसे जाने दो।" } }
+      ]
+    },
+    {
+      "id": "c_done",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch07_prep_hill_paths.c_done.1", "en": "Five cairns, one leopard, no drums. You will make a hunter yet, Kuru man.", "hi": "पाँच पत्थर-ढेर, एक तेंदुआ, कोई नगाड़ा नहीं। तुम एक दिन शिकारी बन ही जाओगे, कुरु वाले।" } },
+        { "speaker": "p_sainik", "mood": "amused", "text": { "key": "d.ch07_prep_hill_paths.c_done.2", "en": "Tell that to my knees.", "hi": "यह मेरे घुटनों से कहो।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "silent", "text": { "key": "m.ch07_prep_hill_paths.medal.silent", "en": "Build all cairns without a single stone rolling.", "hi": "एक भी पत्थर लुढ़काए बिना सारे ढेर बनाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "loose_stones", "value": 1 } ] } },
+    { "id": "no_blood", "text": { "key": "m.ch07_prep_hill_paths.medal.no_blood", "en": "Drive the leopard off without wounding it.", "hi": "तेंदुए को घायल किए बिना भगाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "leopard_wounds", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "xp": 140,
+    "skill_xp": { "gudha": 35, "mriga": 25, "bala": 20 },
+    "standing": { "forest": 1 }
+  },
+
+  "outcomes": [
+    {
+      "id": "spared_leopard",
+      "when": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "leopard_wounds", "value": 1 } ] },
+      "rewards": { "dharma": 2 },
+      "actions": [ { "do": "set_flag", "flag": "ch07_prep_hill_paths.done", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_prep_hill_paths.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "obj_cairn_spots" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "The three heroes enter Girivraja not by the gate but over the Chaityaka peak, where they break the great drums; Krishna later says that a friend's house is entered by the gate and an enemy's by another way. Sabha Parva (Ganguli section 21; from memory, to be checked). Our crew only follows a path; it does not touch the drums." },
+    { "kind": "fact", "note": "Leopards live in the rocky hills of Bihar today; the Rajgir hills are forest and rock (regions.json, magadha)." },
+    { "kind": "design", "note": "Nila's cairns, the drum keepers' fire, the leopard, the timer and the rewards are our invention. Sparing the animal pays a little Dharma, as killing for no need is not a hunter's way in Nila's eyes." }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_deed_captive_kings",
+  "kind": "deed",
+  "title": { "key": "m.ch07_deed_captive_kings.title", "en": "The Captive Kings", "hi": "बंदी राजा" },
+  "summary": {
+    "key": "m.ch07_deed_captive_kings.summary",
+    "en": "Deed finale. The three snatakas come to Girivraja and Jarasandha accepts Bhima's challenge. While the duel goes on for thirteen days and nights, the crew waits by the prison. On the fourteenth night take the keys, hold the prison door when the jailers panic, keep the kings alive until Krishna comes, then switch to Bhanu and drive the weakest of them to food and healers.",
+    "hi": "कारनामे का अंत। तीन स्नातक गिरिव्रज आते हैं और जरासंध भीम की चुनौती स्वीकार करता है। जब द्वंद्व तेरह दिन-रात चलता है, टोली कारागार के पास प्रतीक्षा करती है। चौदहवीं रात चाबियाँ लो, जेलरों के घबराने पर कारागार का द्वार थामो, कृष्ण के आने तक राजाओं को जीवित रखो, फिर भानु पर जाओ और सबसे कमज़ोर राजाओं को भोजन और वैद्यों तक ले चलो।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["deed", "finale", "switch", "stealth", "fight", "escort", "the_captive_kings", "girivraja", "jarasandha"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_magadha_grama",
+    "blip": { "icon": "deed", "letter": "M", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch07_deed_captive_kings_scout.done", "equals": true },
+      { "type": "mission_passed", "mission": "ch07_prep_gate_servant" }
+    ],
+    "hours": { "from": 17, "to": 23 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_magadha_grama", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [ "npc_p_bhanu" ],
+    "outfit": "night",
+    "loadout": [ "item_staff", "item_dagger" ],
+    "keep_loadout_after": true
+  },
+
+  "approaches": [
+    {
+      "id": "snataka",
+      "title": { "key": "m.ch07_deed_captive_kings.a.snataka", "en": "As snatakas", "hi": "स्नातक बनकर" },
+      "description": { "key": "m.ch07_deed_captive_kings.a.snataka.d", "en": "Enter by the gate in white cloth and garlands among the guests who come to see the king, and slip through the stable yard the gate servant leaves open.", "hi": "राजा से मिलने आने वाले अतिथियों के बीच श्वेत वस्त्र और मालाएँ पहनकर द्वार से भीतर जाओ, और द्वार-सेवक के खुले छोड़े अस्तबल से निकल जाओ।" },
+      "prep_missions": [ "ch07_prep_snataka_garb", "ch07_prep_gate_servant" ],
+      "requires": [
+        { "type": "flag", "flag": "ch07.kings_plan", "equals": "snataka" },
+        { "type": "mission_passed", "mission": "ch07_prep_snataka_garb" },
+        { "type": "mission_passed", "mission": "ch07_prep_gate_servant" }
+      ]
+    },
+    {
+      "id": "hills",
+      "title": { "key": "m.ch07_deed_captive_kings.a.hills", "en": "Over the hills", "hi": "पहाड़ियों के ऊपर से" },
+      "description": { "key": "m.ch07_deed_captive_kings.a.hills.d", "en": "Climb in over Chaityaka at night along Nila's cairns and come down the goat path behind the pit.", "hi": "रात में नील के पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" },
+      "prep_missions": [ "ch07_prep_hill_paths", "ch07_prep_gate_servant" ],
+      "requires": [
+        { "type": "flag", "flag": "ch07.kings_plan", "equals": "hills" },
+        { "type": "mission_passed", "mission": "ch07_prep_hill_paths" },
+        { "type": "mission_passed", "mission": "ch07_prep_gate_servant" }
+      ]
+    }
+  ],
+
+  "crew": [
+    { "role": "scout", "candidates": [ { "npc": "npc_o_nila", "skill": 80, "cut_percent": 10 }, { "npc": "npc_s_spy", "skill": 60, "cut_percent": 18 } ] },
+    { "role": "wrestler", "candidates": [ { "npc": "npc_s_malla", "skill": 70, "cut_percent": 15 }, { "npc": "npc_o_kshema", "skill": 40, "cut_percent": 6 } ] },
+    { "role": "suta_driver", "candidates": [ { "npc": "npc_p_bhanu", "skill": 75, "cut_percent": 12 }, { "npc": "npc_s_cart_driver", "skill": 35, "cut_percent": 5 } ] }
+  ],
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "the_plan",
+
+  "stages": [
+    {
+      "id": "the_plan",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "nishada_tracker", "location": "loc_magadha_grama" },
+        { "do": "play_cutscene", "conversation": "c_plan" }
+      ],
+      "objectives": [
+        { "id": "watch_plan", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings.o.plan", "en": "The three have come.", "hi": "तीनों आ गए हैं।" }, "show_blip": false, "params": { "conversation": "c_plan" } },
+        { "id": "approach", "type": "choose", "hud": { "key": "m.ch07_deed_captive_kings.o.approach", "en": "Choose the way in.", "hi": "भीतर जाने का रास्ता चुनो।" }, "params": { "from": "approaches" } },
+        { "id": "crew", "type": "choose", "hud": { "key": "m.ch07_deed_captive_kings.o.crew", "en": "Choose the crew.", "hi": "टोली चुनो।" }, "params": { "from": "crew" } }
+      ],
+      "next": [
+        { "if": { "type": "approach_is", "approach": "hills" }, "goto": "over_the_hill" },
+        { "goto": "through_the_gate" }
+      ]
+    },
+    {
+      "id": "through_the_gate",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 9 },
+        { "do": "give_item", "item": "item_snataka_bundle" },
+        { "do": "spawn_npc", "id": "gate_guards", "npc": "npc_s_palace_guard", "model": "guard_magadha", "location": "loc_girivraja_gate" },
+        { "do": "spawn_npc", "id": "gate_servant", "npc": "npc_x_gate_servant", "model": "servant_magadha", "location": "loc_girivraja_stable_yard" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.snataka", "en": "You are a young brahmin home from your studies. Walk slowly, staff in hand, eyes calm. Running or a drawn knife breaks the disguise.", "hi": "तुम विद्या पूरी करके लौटते युवा ब्राह्मण हो। हाथ में दंड लिए, शांत आँखों से धीरे चलो। दौड़ना या चाकू निकालना वेश तोड़ देगा।" } }
+      ],
+      "objectives": [
+        { "id": "pass_gate", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.gate", "en": "Walk in through the gate with the guests.", "hi": "अतिथियों के साथ द्वार से भीतर चलो।" }, "location": "loc_girivraja_gate", "radius_m": 6, "params": { "walk_only": true, "disguise": "snataka" } },
+        { "id": "stable_yard", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.yard", "en": "Slip away from the guests through the stable yard the servant left open.", "hi": "सेवक के खुले छोड़े अस्तबल से अतिथियों से अलग हो जाओ।" }, "location": "loc_girivraja_stable_yard", "radius_m": 5, "params": { "watchers": ["gate_guards"], "detect_meter_s": 2.0 } }
+      ],
+      "fail": [
+        { "id": "disguise_broken", "when": { "type": "flag", "flag": "ch07.disguise_broken", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.disguise", "en": "A guard saw a soldier under the white cloth.", "hi": "एक पहरेदार ने श्वेत वस्त्र के नीचे सैनिक पहचान लिया।" } }
+      ],
+      "next": "the_challenge"
+    },
+    {
+      "id": "over_the_hill",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 1 },
+        { "do": "spawn_npc", "id": "drum_keepers", "npc": "npc_s_drummer", "model": "drum_keeper", "location": "loc_chaityaka_peak" },
+        { "do": "start_timer", "timer": "night", "seconds": 480 },
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.hills", "en": "Follow the cairns you built. They point the way down; the drum keepers' fire is on your left.", "hi": "अपने बनाए पत्थर-ढेरों के पीछे चलो। वे नीचे का रास्ता दिखाते हैं; नगाड़े वालों की आग तुम्हारे बाएँ है।" } }
+      ],
+      "objectives": [
+        { "id": "climb_in", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.climb", "en": "Climb over Chaityaka along the cairns and down the goat path behind the pit.", "hi": "पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" }, "location": "loc_prison_grate", "radius_m": 6, "time_limit_s": 480, "params": { "watchers": ["drum_keepers"], "path": "loc_chaityaka_goat_path", "detect_meter_s": 1.5 } }
+      ],
+      "fail": [
+        { "id": "drums", "when": { "type": "flag", "flag": "ch07.drums_alarm", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.drums", "en": "The drum keepers saw you. The valley shuts its gates.", "hi": "नगाड़े वालों ने तुम्हें देख लिया। घाटी ने अपने द्वार बंद कर लिए।" } },
+        { "id": "daylight", "when": { "type": "timer_expired", "timer": "night" }, "reason": { "key": "m.ch07_deed_captive_kings.f.day", "en": "Dawn found the crew on the open hillside.", "hi": "भोर ने टोली को खुली ढलान पर पकड़ लिया।" } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "night" } ],
+      "next": "the_challenge"
+    },
+    {
+      "id": "the_challenge",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 12 },
+        { "do": "spawn_npc", "id": "jarasandha", "npc": "npc_jarasandha", "model": "king_magadha", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "snataka_krishna", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "snataka_bhima", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "snataka_arjuna", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "prince_sahadeva", "npc": "npc_sahadeva_magadha", "model": "prince_magadha", "location": "loc_wrestling_pit" },
+        { "do": "play_cutscene", "conversation": "c_challenge" }
+      ],
+      "objectives": [
+        { "id": "watch_challenge", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings.o.challenge", "en": "Three guests before the king.", "hi": "राजा के सामने तीन अतिथि।" }, "show_blip": false, "params": { "conversation": "c_challenge" } }
+      ],
+      "next": "the_long_duel"
+    },
+    {
+      "id": "the_long_duel",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "jarasandha", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_waiting" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.days", "en": "The duel goes on day and night. Each night, check the prison from your hiding place and sleep a little. Time passes faster while you rest.", "hi": "द्वंद्व दिन-रात चलता है। हर रात अपनी छिपने की जगह से कारागार देखो और थोड़ा सो लो। आराम करते समय समय तेज़ी से बीतता है।" } }
+      ],
+      "objectives": [
+        { "id": "hide", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings.o.hide", "en": "Go to the crew's hiding place in the woodpile by the pit wall.", "hi": "अखाड़े की दीवार के पास लकड़ियों के ढेर में टोली की छिपने की जगह पर जाओ।" }, "location": "loc_prison_grate", "radius_m": 8 },
+        { "id": "thirteen_days", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings.o.wait", "en": "Wait while the duel goes on (thirteen days and nights).", "hi": "द्वंद्व चलने तक प्रतीक्षा करो (तेरह दिन और रातें)।" }, "params": { "game_days": 13, "rest_skips": true, "night_checks": 13 } }
+      ],
+      "next": "the_keys"
+    },
+    {
+      "id": "the_keys",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "jailers", "npc": "npc_s_palace_guard", "model": "jailer", "location": "loc_captive_kings" },
+        { "do": "spawn_npc", "id": "old_jailer", "npc": "npc_x_old_jailer", "model": "jailer_old", "location": "loc_captive_kings" },
+        { "do": "set_npc_task", "id": "old_jailer", "task": "sleep" },
+        { "do": "spawn_prop", "id": "obj_key_ring", "model": "bronze_key_ring", "location": "loc_captive_kings" }
+      ],
+      "objectives": [
+        { "id": "take_keys", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings.o.keys", "en": "The fourteenth night. The drums have sounded and the old jailer sleeps. Take his keys without waking him.", "hi": "चौदहवीं रात। नगाड़े बज चुके हैं और बूढ़ा जेलर सो रहा है। उसे जगाए बिना चाबियाँ लो।" }, "target": "obj_key_ring", "location": "loc_captive_kings", "radius_m": 2, "params": { "watchers": ["jailers", "old_jailer"], "detect_meter_s": 1.2, "pick_up": "item_prison_keys" } }
+      ],
+      "fail": [
+        { "id": "jailer_woke", "when": { "type": "flag", "flag": "ch07.jailer_woke", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.woke", "en": "The old jailer woke with your hand on his keys.", "hi": "बूढ़ा जेलर जाग गया, और तुम्हारा हाथ उसकी चाबियों पर था।" } }
+      ],
+      "on_exit": [ { "do": "give_item", "item": "item_prison_keys" } ],
+      "next": "the_fall"
+    },
+    {
+      "id": "the_fall",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_fall" } ],
+      "objectives": [
+        { "id": "watch_fall", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings.o.fall", "en": "The fourteenth night in the pit.", "hi": "अखाड़े में चौदहवीं रात।" }, "show_blip": false, "params": { "conversation": "c_fall" } }
+      ],
+      "next": "hold_the_door"
+    },
+    {
+      "id": "hold_the_door",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "obj_jailers", "npc": "npc_s_palace_guard", "model": "jailer", "location": "loc_captive_kings" },
+        { "do": "set_npc_task", "id": "obj_jailers", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "crew_wrestler", "npc": "npc_s_malla", "model": "wrestler", "location": "loc_captive_kings" },
+        { "do": "set_npc_task", "id": "crew_wrestler", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_panic" }
+      ],
+      "objectives": [
+        { "id": "stop_jailers", "type": "defeat", "hud": { "key": "m.ch07_deed_captive_kings.o.jailers", "en": "The jailers are panicking. Stop them before they reach the cells (4). A staff and bare hands are enough.", "hi": "जेलर घबरा गए हैं। उन्हें कोठरियों तक पहुँचने से पहले रोको (4)। दंड और खाली हाथ काफ़ी हैं।" }, "target": "obj_jailers", "count": 4, "params": { "down_or_fled": true, "count_kills_in": "jailers_killed" } },
+        { "id": "hold", "type": "defend", "hud": { "key": "m.ch07_deed_captive_kings.o.hold", "en": "Hold the prison door until Krishna comes.", "hi": "कृष्ण के आने तक कारागार का द्वार थामे रखो।" }, "target": "loc_prison_door", "time_limit_s": 90, "params": { "until": "krishna_arrives" } }
+      ],
+      "fail": [
+        { "id": "king_harmed", "when": { "type": "flag", "flag": "ch07.captive_harmed", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings.f.harmed", "en": "A jailer reached the cells. One of the captive kings is hurt.", "hi": "एक जेलर कोठरियों तक पहुँच गया। एक बंदी राजा घायल हो गया।" } },
+        { "id": "keys_lost", "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_prison_keys" } ] }, "reason": { "key": "m.ch07_deed_captive_kings.f.keys", "en": "The jailers took back the keys.", "hi": "जेलरों ने चाबियाँ वापस छीन लीं।" } }
+      ],
+      "next": "open_the_cells"
+    },
+    {
+      "id": "open_the_cells",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "krishna_free", "npc": "npc_krishna", "model": "krishna", "location": "loc_prison_door" },
+        { "do": "spawn_npc", "id": "captives", "npc": "npc_x_captive_king", "model": "captive_kings_group", "location": "loc_captive_kings" },
+        { "do": "play_cutscene", "conversation": "c_open" },
+        { "do": "spawn_prop", "id": "obj_cell_doors", "model": "cell_door_x6", "location": "loc_captive_kings" }
+      ],
+      "objectives": [
+        { "id": "unlock_cells", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings.o.cells", "en": "Unlock the cells (6).", "hi": "कोठरियाँ खोलो (6)।" }, "target": "obj_cell_doors", "count": 6, "params": { "needs_item": "item_prison_keys" } },
+        { "id": "carry_weak", "type": "deliver", "hud": { "key": "m.ch07_deed_captive_kings.o.carry", "en": "Help the kings who cannot walk out to the cart in the yard.", "hi": "जो राजा चल नहीं सकते, उन्हें सहारा देकर आँगन की गाड़ी तक लाओ।" }, "target": "npc_x_captive_king", "location": "loc_girivraja_stable_yard", "radius_m": 6, "count": 3, "params": { "carry_slow": true } }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_prison_keys" } ],
+      "next": "switch_to_bhanu"
+    },
+    {
+      "id": "switch_to_bhanu",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 4 },
+        { "do": "spawn_prop", "id": "obj_kings_cart", "model": "covered_cart_two_horse", "location": "loc_girivraja_stable_yard" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings.switch", "en": "Switch to Bhanu. He is waiting with the cart in the stable yard.", "hi": "भानु पर जाओ। वह अस्तबल के आँगन में गाड़ी लिए प्रतीक्षा कर रहा है।" } },
+        { "do": "play_dialogue", "conversation": "c_drive" }
+      ],
+      "objectives": [
+        { "id": "switch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings.o.switch", "en": "Switch to Bhanu.", "hi": "भानु पर जाओ।" }, "params": { "switch_to": "p_bhanu" } },
+        { "id": "drive_springs", "type": "drive_chariot", "hud": { "key": "m.ch07_deed_captive_kings.o.drive", "en": "Drive the cart of weak kings gently to the healers at the hot springs.", "hi": "कमज़ोर राजाओं की गाड़ी धीरे-धीरे गर्म सोतों पर वैद्यों तक ले चलो।" }, "target": "obj_kings_cart", "location": "loc_hot_springs", "radius_m": 15, "params": { "cargo": "wounded", "count_jolts_in": "cart_jolts", "crowd_in_streets": true } }
+      ],
+      "fail": [
+        { "id": "rough_drive", "when": { "type": "counter_at_least", "counter": "cart_jolts", "value": 6 }, "reason": { "key": "m.ch07_deed_captive_kings.f.rough", "en": "The ride was too rough for men who have not seen the sun in years.", "hi": "बरसों से सूरज न देखने वालों के लिए यह सफ़र बहुत कठोर था।" } },
+        { "id": "cart_wrecked", "when": { "type": "entity_destroyed", "entity": "obj_kings_cart" }, "reason": { "key": "m.ch07_deed_captive_kings.f.wrecked", "en": "The cart overturned in the crowded street.", "hi": "भीड़ भरी गली में गाड़ी उलट गई।" } }
+      ],
+      "next": "freedom"
+    },
+    {
+      "id": "freedom",
+      "on_enter": [
+        { "do": "set_time", "hour": 9 },
+        { "do": "spawn_npc", "id": "physician", "npc": "npc_o_w_physician", "model": "healer", "location": "loc_hot_springs" },
+        { "do": "play_cutscene", "conversation": "c_freedom" }
+      ],
+      "objectives": [
+        { "id": "watch_freedom", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings.o.freedom", "en": "The kings under the open sky.", "hi": "खुले आकाश के नीचे राजा।" }, "show_blip": false, "params": { "conversation": "c_freedom" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_heroes", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_krishna" }, { "type": "npc_hurt_by_player", "npc": "npc_bhima" }, { "type": "npc_hurt_by_player", "npc": "npc_arjuna" }, { "type": "npc_hurt_by_player", "npc": "npc_x_captive_king" }, { "type": "npc_hurt_by_player", "npc": "npc_sahadeva_magadha" } ] }, "reason": { "key": "m.ch07_deed_captive_kings.f.hurt", "en": "You struck someone you came to protect, or a guest of the duel.", "hi": "तुमने उस पर वार किया जिसकी रक्षा करने आए थे, या द्वंद्व के किसी अतिथि पर।" } },
+    { "id": "crew_lost", "when": { "type": "npc_dead", "npc": "npc_o_shona" }, "reason": { "key": "m.ch07_deed_captive_kings.f.shona", "en": "Shona is dead.", "hi": "शोण मारा गया।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_plan",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "urgent", "text": { "key": "d.ch07_deed_captive_kings.c_plan.1", "en": "They are here. Three snatakas came in over Chaityaka this morning. The great drums are broken and the whole city is talking.", "hi": "वे आ गए हैं। आज सुबह तीन स्नातक चैत्यक के ऊपर से भीतर आए। बड़े नगाड़े टूट गए हैं और सारा नगर बातें कर रहा है।" } },
+        { "speaker": "npc_o_nila", "mood": "amused", "text": { "key": "d.ch07_deed_captive_kings.c_plan.2", "en": "So much for walking quietly.", "hi": "चुपचाप चलने की बात इतनी ही रही।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings.c_plan.3", "en": "They want to be seen. We do not. Tomorrow they stand before the king. When he fights, every eye in Girivraja will be on the pit, and on nothing else.", "hi": "वे दिखना चाहते हैं। हम नहीं। कल वे राजा के सामने खड़े होंगे। जब वह लड़ेगा, गिरिव्रज की हर आँख अखाड़े पर होगी, और कहीं नहीं।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_plan.4", "en": "And our eyes on the prison. However long it takes.", "hi": "और हमारी आँखें कारागार पर। चाहे जितना समय लगे।" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings.c_plan.5", "en": "The suta from Anga waits in the yard with a cart. He still does not know why. Better so. Now choose your way in, and your people.", "hi": "अंग वाला सूत गाड़ी लेकर आँगन में प्रतीक्षा कर रहा है। उसे अब भी नहीं पता क्यों। यही ठीक है। अब भीतर जाने का रास्ता चुनो, और अपने लोग।" } }
+      ]
+    },
+    {
+      "id": "c_challenge",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_jarasandha", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.1", "en": "Snatakas, you say. Yet your arms carry the scars of the bowstring, and you came in over my hill, not through my gate. And you refuse the honour I offer guests. Who are you?", "hi": "स्नातक, तुम कहते हो। फिर भी तुम्हारी भुजाओं पर प्रत्यंचा के निशान हैं, और तुम मेरे द्वार से नहीं, मेरी पहाड़ी के ऊपर से आए। और अतिथि का जो सत्कार मैं देता हूँ, उसे ठुकराते हो। कौन हो तुम?" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.2", "en": "A friend's house is entered by the gate, king. An enemy's by another way. And from an enemy we take no honour.", "hi": "मित्र के घर में द्वार से जाते हैं, राजन्। शत्रु के घर में किसी और राह से। और शत्रु से हम सत्कार नहीं लेते।" } },
+        { "speaker": "npc_jarasandha", "mood": "angry", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.3", "en": "Enemy? I have done you no wrong.", "hi": "शत्रु? मैंने तुम्हारा कोई अहित नहीं किया।" } },
+        { "speaker": "npc_krishna", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.4", "en": "You hold kings like beasts kept for slaughter. That is wrong done to every kshatriya alive. I am Krishna. These are Bhima and Arjuna, sons of Pandu. Free the kings, or fight one of us.", "hi": "तुम राजाओं को बलि के पशुओं की तरह रखते हो। यह हर जीवित क्षत्रिय का अहित है। मैं कृष्ण हूँ। ये पांडु के पुत्र भीम और अर्जुन हैं। राजाओं को छोड़ दो, या हममें से किसी एक से लड़ो।" } },
+        { "speaker": "npc_jarasandha", "mood": "proud", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.5", "en": "I took them in war, and in war only will I give them up. I will not fight a cowherd who ran from me, nor a boy. I will fight the big one.", "hi": "मैंने उन्हें युद्ध में जीता है, और युद्ध से ही छोड़ूँगा। मैं उस ग्वाले से नहीं लड़ूँगा जो मुझसे भाग गया, न किसी लड़के से। मैं इस बड़े वाले से लड़ूँगा।" } },
+        { "speaker": "npc_jarasandha", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.6", "en": "Sahadeva, my son. Come here. Before I go into the pit, Magadha must have a king.", "hi": "सहदेव, मेरे पुत्र। यहाँ आओ। अखाड़े में उतरने से पहले मगध का एक राजा होना चाहिए।" } },
+        { "speaker": "npc_bhima", "mood": "proud", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.7", "en": "Then come, king of Magadha. The sand is waiting.", "hi": "तो आओ, मगधराज। मिट्टी प्रतीक्षा कर रही है।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.8", "en": "Shona. He made his son king before he fought. He is not a small man.", "hi": "शोण। लड़ने से पहले उसने अपने पुत्र को राजा बनाया। वह छोटा आदमी नहीं।" } },
+        { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings.c_challenge.9", "en": "No. That was always the trouble. Come, to the prison.", "hi": "नहीं। यही तो हमेशा मुश्किल थी। चलो, कारागार की ओर।" } }
+      ]
+    },
+    {
+      "id": "c_waiting",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings.c_waiting.1", "en": "The first day of Kartika. They have not stopped to eat.", "hi": "कार्तिक का पहला दिन। वे खाने के लिए भी नहीं रुके।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings.c_waiting.2", "en": "The people bring them water and they drink standing. Day and night, Nila.", "hi": "लोग उन्हें पानी देते हैं और वे खड़े-खड़े पीते हैं। दिन और रात, नील।" } },
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_waiting.3", "en": "Then we watch day and night too. Sleep. I will wake you when the drums sound.", "hi": "तो हम भी दिन-रात देखेंगे। सो जाओ। नगाड़े बजें तो जगा दूँगा।" } }
+      ]
+    },
+    {
+      "id": "c_fall",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "afraid", "text": { "key": "d.ch07_deed_captive_kings.c_fall.1", "en": "Listen. The crowd has gone quiet. Thirteen days of shouting, and now nothing.", "hi": "सुनो। भीड़ चुप हो गई है। तेरह दिन का शोर, और अब कुछ नहीं।" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_fall.2", "en": "Bhima. He is tired. A tired man must not be pressed too hard, nor spared too long. Now.", "hi": "भीम। वह थक गया है। थके हुए को न बहुत दबाना चाहिए, न बहुत देर छोड़ना चाहिए। अब।" } },
+        { "speaker": "npc_o_shona", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings.c_fall.3", "en": "Bhima has lifted him high over his head. He brings him down across his knee. The king of Magadha does not rise.", "hi": "भीम ने उसे सिर के ऊपर उठा लिया है। उसे अपने घुटने पर पटकता है। मगधराज नहीं उठता।" } },
+        { "speaker": "npc_bhima", "mood": "proud", "text": { "key": "d.ch07_deed_captive_kings.c_fall.4", "en": "It is done.", "hi": "हो गया।" } },
+        { "speaker": "p_sainik", "mood": "urgent", "text": { "key": "d.ch07_deed_captive_kings.c_fall.5", "en": "And the jailers have heard it. Up, all of you. The door!", "hi": "और जेलरों ने भी सुन लिया है। उठो, सब। द्वार!" } }
+      ]
+    },
+    {
+      "id": "c_panic",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "npc_x_old_jailer", "mood": "afraid", "text": { "key": "d.ch07_deed_captive_kings.c_panic.1", "en": "The king is dead! Shut the cells, no one goes out! Whoever comes will want them!", "hi": "राजा मर गया! कोठरियाँ बंद करो, कोई बाहर नहीं जाएगा! जो आएगा, उन्हीं को चाहेगा!" } },
+        { "speaker": "p_sainik", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings.c_panic.2", "en": "Put down the spears! Nobody else needs to die tonight.", "hi": "भाले नीचे रखो! आज रात और किसी को मरने की ज़रूरत नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_open",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_open.1", "en": "You held the door. Good. Open it now, all of it. No king of this earth goes into the morning in a cell.", "hi": "तुमने द्वार थामे रखा। अच्छा किया। अब इसे खोलो, पूरा। इस धरती का कोई राजा सुबह कोठरी में नहीं देखेगा।" } },
+        { "speaker": "npc_x_captive_king", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings.c_open.2", "en": "The friend of the water-carrier. You said the count would be done outside.", "hi": "पानी वाले का मित्र। तुमने कहा था कि गिनती बाहर होगी।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_open.3", "en": "Lean on me, lord. It is Kartika, and the sky is clear.", "hi": "मुझ पर टिक जाइए, महाराज। कार्तिक है, और आकाश साफ़ है।" } }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch07_deed_captive_kings.c_drive.1", "en": "Kings. Shona, these are kings. You put kings in my cart.", "hi": "राजा। शोण, ये राजा हैं। तुमने मेरी गाड़ी में राजा बिठा दिए।" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_drive.2", "en": "Old men who need the springs and a healer. Drive as if you were carrying your own grandfather.", "hi": "बूढ़े लोग जिन्हें सोतों और वैद्य की ज़रूरत है। ऐसे हाँको जैसे अपने दादा को ले जा रहे हो।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_drive.3", "en": "Walk on, walk on, gently. Nobody has ever asked me to drive slowly. I will be good at it.", "hi": "चलो, चलो, धीरे। मुझसे कभी किसी ने धीरे चलाने को नहीं कहा। मैं इसमें भी अच्छा निकलूँगा।" } }
+      ]
+    },
+    {
+      "id": "c_freedom",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.1", "en": "Son of Devaki, we are yours. Tell us what we can do for you.", "hi": "देवकी-नंदन, हम आपके हैं। बताइए हम आपके लिए क्या कर सकते हैं।" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.2", "en": "Go home to your people. And when Yudhishthira performs the rajasuya, stand with him.", "hi": "अपने लोगों के पास घर जाइए। और जब युधिष्ठिर राजसूय करें, उनके साथ खड़े होइए।" } },
+        { "speaker": "npc_sahadeva_magadha", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.3", "en": "My father is dead and I am king of Magadha. I will not be his prison. I come to you in peace, with gifts.", "hi": "मेरे पिता नहीं रहे और मैं मगध का राजा हूँ। मैं उनका कारागार नहीं बनूँगा। मैं शांति से, भेंट लेकर आपके पास आता हूँ।" } },
+        { "speaker": "npc_krishna", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.4", "en": "Then rule well, son of Jarasandha. Your father was a great warrior. Be a better king.", "hi": "तो अच्छा राज करो, जरासंध-पुत्र। तुम्हारे पिता महान योद्धा थे। तुम बेहतर राजा बनो।" } },
+        { "speaker": "npc_o_shona", "mood": "proud", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.5", "en": "Your share, all of you, from the gifts the kings pressed on us. Take it before I start weeping like an old woman.", "hi": "तुम सबका हिस्सा, उन भेंटों से जो राजाओं ने हम पर लाद दीं। ले लो, इससे पहले कि मैं बूढ़ी औरत की तरह रोने लगूँ।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings.c_freedom.6", "en": "I never asked the road why. I think I am glad I drove it.", "hi": "मैंने रास्ते से कभी 'क्यों' नहीं पूछा। लगता है मुझे ख़ुशी है कि मैंने उसे हाँका।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "no_deaths", "text": { "key": "m.ch07_deed_captive_kings.medal.no_deaths", "en": "Stop the jailers without killing any of them.", "hi": "किसी जेलर को मारे बिना सबको रोको।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "jailers_killed", "value": 1 } ] } },
+    { "id": "gentle_cart", "text": { "key": "m.ch07_deed_captive_kings.medal.gentle", "en": "Drive the kings to the springs with no more than one jolt.", "hi": "एक से ज़्यादा झटका दिए बिना राजाओं को सोतों तक पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "cart_jolts", "value": 2 } ] } },
+    { "id": "silent_keys", "text": { "key": "m.ch07_deed_captive_kings.medal.keys", "en": "Take the keys without any jailer turning his head.", "hi": "किसी जेलर का सिर घुमाए बिना चाबियाँ लो।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.keys_half_seen", "equals": true } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 120,
+    "xp": 600,
+    "skill_xp": { "gudha": 50, "malla": 40, "ratha": 30, "bala": 20 },
+    "standing": { "pandava": 2, "magadha": 1 },
+    "dharma": 5,
+    "unlocks": [ "area:magadha", "activity:wrestling_girivraja", "job:magadha_caravan_guard" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "clean_hands",
+      "when": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "jailers_killed", "value": 1 } ] },
+      "rewards": { "dharma": 5, "standing": { "magadha": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch07_deed_captive_kings.done", "value": true }, { "do": "set_flag", "flag": "ch07.jailers_spared", "value": true } ]
+    },
+    {
+      "id": "blood_at_the_door",
+      "when": { "type": "counter_at_least", "counter": "jailers_killed", "value": 1 },
+      "rewards": { "standing": { "magadha": -1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch07_deed_captive_kings.done", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_deed_captive_kings.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "shona" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "Krishna, Bhima and Arjuna enter Girivraja as snatakas over the Chaityaka peak, breaking its drums; Jarasandha notes the bowstring marks and the refused honours; Krishna answers that a friend's house is entered by the gate and an enemy's by another way, names himself and the two Pandavas, and demands the release of the kings. Jarasandha chooses Bhima, installs his son Sahadeva as king, and the wrestling duel goes on from the first day of Kartika for thirteen days and nights; on the fourteenth night Jarasandha tires and Bhima kills him. Krishna frees the kings, who offer service; he asks them to support the rajasuya; Sahadeva of Magadha submits with gifts. Sabha Parva (Ganguli sections 20-24; from memory, to be checked). Dialogue is our paraphrase." },
+    { "kind": "fact", "note": "docs/design/02 B3: the deed The Captive Kings, its two approaches (as snatakas / over the hills) and its prep missions." },
+    { "kind": "guess", "note": "The killing is shown restrained and reported by Shona, not dwelt on, as doc 03 Part 8 asks. Tellings differ on how Bhima kills him (breaking his back, or splitting him in two); we keep the plainest image." },
+    { "kind": "design", "note": "The crew, the vigil by the prison, the keys, the panicking jailers, the cart to the hot springs and the share-out are our invention. In our telling the crew only keeps the captives safe; it is Krishna who frees them, as in the epic." }
+  ]
+}

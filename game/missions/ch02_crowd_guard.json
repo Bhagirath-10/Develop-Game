@@ -63,7 +63,7 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_arena_gate" },
-        { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_cutpurse", "model": "townsman", "location": "loc_arena_gate" },
+        { "do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_cutpurse", "model": "townsman", "location": "loc_arena_gate" },
         { "do": "play_dialogue", "conversation": "c_gate_crowd" },
         { "do": "show_hint", "text": { "key": "hint.ch02g.calm", "en": "Use Calm on people who push. Use the staff only on those who will not listen. A struck townsman remembers your face.", "hi": "धक्का देने वालों को 'शांत करो' से सँभालो। लाठी केवल उन पर चलाओ जो न सुनें। जिस नगरवासी को मारोगे, वह तुम्हारा चेहरा याद रखेगा।" } }
       ],
@@ -77,7 +77,7 @@
         {
           "id": "catch_cutpurse", "type": "defeat", "optional": true,
           "hud": { "key": "m.ch02g.o.cutpurse", "en": "Optional: catch the cut-purse working the crowd.", "hi": "वैकल्पिक: भीड़ में जेब काटने वाले को पकड़ो।" },
-          "target": "npc_cutpurse", "count": 1
+          "target": "npc_x_cutpurse", "count": 1
         }
       ],
       "fail": [
@@ -145,9 +145,9 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "set_time", "hour": 13 },
-        { "do": "spawn_npc", "id": "brawler_1", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
-        { "do": "spawn_npc", "id": "brawler_2", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
-        { "do": "spawn_npc", "id": "brawler_3", "npc": "npc_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "brawler_1", "npc": "npc_x_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "brawler_2", "npc": "npc_x_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
+        { "do": "spawn_npc", "id": "brawler_3", "npc": "npc_x_brawler", "model": "townsman_rough", "location": "loc_arena_stands" },
         { "do": "set_npc_task", "id": "brawler_1", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_2", "task": "fight_player" },
         { "do": "set_npc_task", "id": "brawler_3", "task": "fight_player" },
@@ -162,13 +162,13 @@
         {
           "id": "stop_brawlers", "type": "defeat",
           "hud": { "key": "m.ch02g.o.brawlers", "en": "Put down the men who climbed over the rope (3).", "hi": "रस्सी फाँदकर आए आदमियों को गिराओ (3)।" },
-          "target": "npc_brawler", "count": 3
+          "target": "npc_x_brawler", "count": 3
         }
       ],
       "fail": [
         {
           "id": "killed_brawler",
-          "when": { "type": "npc_dead", "npc": "npc_brawler" },
+          "when": { "type": "npc_dead", "npc": "npc_x_brawler" },
           "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff on a day of celebration.", "hi": "उत्सव के दिन तुम्हारी लाठी से एक आदमी मर गया।" }
         },
         {
@@ -292,7 +292,7 @@
       "interrupt": "drop",
       "lines": [
         { "speaker": "npc_a_townsman", "mood": "angry", "text": { "key": "d.ch02g.fac.1", "en": "Bhima! Break his mace, Bhima!", "hi": "भीम! उसकी गदा तोड़ दो, भीम!" } },
-        { "speaker": "npc_brawler", "mood": "angry", "text": { "key": "d.ch02g.fac.2", "en": "Suyodhana! The king's son! Who shouts for the forest-born? You?", "hi": "सुयोधन! राजा का पुत्र! वन में जन्मे वालों के लिए कौन चिल्ला रहा है? तुम?" } },
+        { "speaker": "npc_x_brawler", "mood": "angry", "text": { "key": "d.ch02g.fac.2", "en": "Suyodhana! The king's son! Who shouts for the forest-born? You?", "hi": "सुयोधन! राजा का पुत्र! वन में जन्मे वालों के लिए कौन चिल्ला रहा है? तुम?" } },
         { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch02g.fac.3", "en": "They are coming over the rope! Both sides!", "hi": "वे रस्सी फाँद रहे हैं! दोनों ओर से!" } },
         { "speaker": "npc_o_arena_master", "mood": "urgent", "text": { "key": "d.ch02g.fac.4", "en": "Hold them! Nobody steps onto the sand!", "hi": "रोको उन्हें! कोई रेत पर पैर न रखे!" } }
       ]

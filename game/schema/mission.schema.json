@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://maharathi.game/schema/mission.schema.json",
   "title": "Maharathi mission",
-  "description": "One mission of Maharathi - Path of Dharma. A mission is a state machine: it waits for a trigger, then runs stages one after another. Each stage has objectives, fail conditions, dialogue and actions. See docs/design/02-missions-and-progress.md.",
+  "description": "One mission of RATHAYUGA - Rise of a Maharathi. A mission is a state machine: it waits for a trigger, then runs stages one after another. Each stage has objectives, fail conditions, dialogue and actions. See docs/design/02-missions-and-progress.md.",
   "type": "object",
   "required": ["schema_version", "id", "kind", "title", "giver", "trigger", "start_stage", "stages", "rewards"],
   "additionalProperties": false,

@@ -1,0 +1,639 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_deserter",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_deserter.title",
+    "en": "The Boy in the Empty House",
+    "hi": "ख़ाली घर में लड़का"
+  },
+  "summary": {
+    "key": "m.side_re_deserter.summary",
+    "en": "In the emptied field village behind the lines, a boy of your own army hides in a grain bin. His brother died today. He begs you not to give him up.",
+    "hi": "मोर्चे के पीछे ख़ाली पड़े खेत-गाँव में, तुम्हारी अपनी सेना का एक लड़का अनाज की कोठी में छिपा है। उसका भाई आज मारा गया। वह गिड़गिड़ाता है कि उसे पकड़वाओ मत।"
+  },
+  "chapter": 14,
+  "tags": [
+    "random_event",
+    "choice",
+    "war",
+    "kurukshetra",
+    "night"
+  ],
+  "giver": {
+    "npc": "npc_x_young_deserter",
+    "location": "loc_kshetra_grama",
+    "blip": {
+      "icon": "random",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 14
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 17
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 24
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_kshetra_grama",
+    "radius_m": 80,
+    "spawn_chance": 0.3,
+    "ask_to_start": false
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior"
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "found",
+  "stages": [
+    {
+      "id": "found",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_young_deserter",
+          "model": "padati_young",
+          "location": "loc_kshetra_grain_bin"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "sit"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bin",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_deserter.o.bin",
+            "en": "Something moved in the grain bin of the potter's house.",
+            "hi": "कुम्हार के घर की अनाज-कोठी में कुछ हिला।"
+          },
+          "location": "loc_kshetra_grain_bin",
+          "radius_m": 3
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_deserter.o.decide",
+            "en": "A boy of your own army.",
+            "hi": "तुम्हारी अपनी सेना का एक लड़का।"
+          },
+          "params": {
+            "conversation": "c_found"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hide"
+          },
+          "goto": "river_path"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hand_in"
+          },
+          "goto": "to_camp"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "river_path",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "picket_1",
+          "npc": "npc_s_padati",
+          "model": "sentry_torch",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "picket_2",
+          "npc": "npc_s_padati",
+          "model": "sentry_torch",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "picket_1",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "picket_2",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_path"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_deserter.o.lead",
+            "en": "Lead him past the pickets to the path along the Hiranvati.",
+            "hi": "उसे चौकियों से बचाते हुए हिरण्वती के किनारे वाले रास्ते तक ले चलो।"
+          },
+          "target": "npc_x_young_deserter",
+          "location": "loc_kshetra_river_path",
+          "radius_m": 10,
+          "params": {
+            "max_gap_m": 15,
+            "stealth": true
+          }
+        },
+        {
+          "id": "unseen",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_re_deserter.o.unseen",
+            "en": "Do not let the pickets see you.",
+            "hi": "चौकीदार तुम्हें न देखें।"
+          },
+          "location": "loc_kshetra_river_path",
+          "radius_m": 10,
+          "params": {
+            "watchers": [
+              "picket_1",
+              "picket_2"
+            ],
+            "seen_flag": "re.deserter.seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "re.deserter.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_deserter.f.seen",
+            "en": "A picket raised his torch. The boy is taken, and you with him.",
+            "hi": "एक चौकीदार ने मशाल उठाई। लड़का पकड़ा गया, और तुम भी।"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "to_camp",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "boy",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_walk"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_deserter.o.walk",
+            "en": "Walk him back to the camp gate.",
+            "hi": "उसे शिविर के द्वार तक वापस ले चलो।"
+          },
+          "target": "npc_x_young_deserter",
+          "location": "loc_own_camp_gate",
+          "radius_m": 10
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_boy",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_x_young_deserter"
+      },
+      "reason": {
+        "key": "m.side_re_deserter.f.hurt_boy",
+        "en": "You struck a frightened boy.",
+        "hi": "तुमने एक डरे हुए लड़के को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_found",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_deserter.c_found.1",
+            "en": "Do not shout! Please. I am of your own division, I carry water for the third rank.",
+            "hi": "चिल्लाओ मत! कृपया। मैं तुम्हारी ही टुकड़ी का हूँ, तीसरी पंक्ति के लिए पानी ढोता हूँ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_deserter.c_found.2",
+            "en": "You ran from the field.",
+            "hi": "तुम मैदान से भागे हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deserter.c_found.3",
+            "en": "My brother was in front of me. Then he was not. I did not run. My legs ran.",
+            "hi": "मेरा भाई मेरे आगे था। फिर वह नहीं था। मैं नहीं भागा। मेरी टाँगें भागीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_deserter.c_found.4",
+            "en": "If they find me they will make an example of me before the ranks. My mother has no other son now.",
+            "hi": "अगर उन्होंने मुझे पकड़ा तो पंक्तियों के सामने मुझे मिसाल बनाएँगे। मेरी माँ का अब और कोई बेटा नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_deserter.c_found.5",
+            "en": "How old are you?",
+            "hi": "तुम्हारी उम्र क्या है?"
+          }
+        },
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deserter.c_found.6",
+            "en": "Sixteen at the rains.",
+            "hi": "बरसात में सोलह।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "hide",
+          "text": {
+            "key": "d.side_re_deserter.c_found.hide",
+            "en": "Take my cloak. I will show you the river path. Go home to your mother.",
+            "hi": "मेरा अंगवस्त्र लो। मैं तुम्हें नदी का रास्ता दिखाता हूँ। अपनी माँ के पास घर जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.deserter.choice",
+              "value": "hide"
+            }
+          ]
+        },
+        {
+          "id": "persuade",
+          "text": {
+            "key": "d.side_re_deserter.c_found.persuade",
+            "en": "Come back with me. I will tell them you were carrying a wounded man and lost your way. Tomorrow, stay at my back.",
+            "hi": "मेरे साथ लौट चलो। मैं कहूँगा कि तुम एक घायल को ढो रहे थे और रास्ता भटक गए। कल मेरी पीठ के पीछे रहना।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 35
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.deserter.choice",
+              "value": "returned"
+            }
+          ]
+        },
+        {
+          "id": "hand_in",
+          "text": {
+            "key": "d.side_re_deserter.c_found.hand_in",
+            "en": "Running is running. You will answer to the captain.",
+            "hi": "भागना भागना है। तुम्हें कप्तान को जवाब देना होगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.deserter.choice",
+              "value": "hand_in"
+            }
+          ]
+        },
+        {
+          "id": "look_away",
+          "text": {
+            "key": "d.side_re_deserter.c_found.look_away",
+            "en": "I did not see you. Do not let anyone else see you either.",
+            "hi": "मैंने तुम्हें नहीं देखा। किसी और को भी मत दिखना।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.deserter.choice",
+              "value": "looked_away"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_path",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_deserter.c_path.1",
+            "en": "Why are you doing this? You could be flogged for it.",
+            "hi": "तुम ऐसा क्यों कर रहे हो? इसके लिए तुम्हें कोड़े पड़ सकते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_deserter.c_path.2",
+            "en": "There will be enough dead on this field without one more mother's son. Quiet now, the torches.",
+            "hi": "इस मैदान पर बिना एक और माँ के बेटे के भी काफ़ी मरेंगे। अब चुप, मशालें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_walk",
+      "kind": "scripted",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_x_young_deserter",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_deserter.c_walk.1",
+            "en": "Will they kill me?",
+            "hi": "क्या वे मुझे मार देंगे?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_deserter.c_walk.2",
+            "en": "I will say you came back on your own feet. That counts for something.",
+            "hi": "मैं कहूँगा कि तुम अपने पैरों से लौटे। इसका कुछ तो मोल है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.side_re_deserter.medal.ghost",
+        "en": "Get him to the river path unseen.",
+        "hi": "बिना देखे उसे नदी के रास्ते तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hide"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "re.deserter.seen",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60
+  },
+  "outcomes": [
+    {
+      "id": "hid_p",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hide"
+          },
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "pandava": -1
+        },
+        "skill_xp": {
+          "gudha": 20
+        },
+        "flags": {
+          "side_re_deserter.done": true
+        }
+      }
+    },
+    {
+      "id": "hid_k",
+      "when": {
+        "type": "flag",
+        "flag": "re.deserter.choice",
+        "equals": "hide"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": -1
+        },
+        "skill_xp": {
+          "gudha": 20
+        },
+        "flags": {
+          "side_re_deserter.done": true
+        }
+      }
+    },
+    {
+      "id": "handed_p",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.deserter.choice",
+            "equals": "hand_in"
+          },
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        },
+        "flags": {
+          "side_re_deserter.done": true
+        }
+      }
+    },
+    {
+      "id": "handed_k",
+      "when": {
+        "type": "flag",
+        "flag": "re.deserter.choice",
+        "equals": "hand_in"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "side_re_deserter.done": true
+        }
+      }
+    },
+    {
+      "id": "returned",
+      "when": {
+        "type": "flag",
+        "flag": "re.deserter.choice",
+        "equals": "returned"
+      },
+      "rewards": {
+        "flags": {
+          "side_re_deserter.done": true,
+          "npc.young_deserter.in_your_patti": true
+        }
+      }
+    },
+    {
+      "id": "looked_away",
+      "rewards": {
+        "flags": {
+          "side_re_deserter.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Fighting at Kurukshetra stops at sunset except on the night of day 14 (docs/research/story.txt part 4); the field villages near the armies are emptied (regions.json: kshetra_grama)."
+    },
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"A deserter asks you to hide him\": hide him for Dharma and lose standing, or hand him in for standing). The boy and his brother are our invention. The standing change goes to the side the Sainik chose in chapter 10 (flag dharma.side)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kshetra_grama = settlement kshetra_grama; new loc_kshetra_grain_bin = potter's house with a grain bin in kshetra_grama; new loc_kshetra_river_path = footpath along poi hiranvati 600 m west of the village; new loc_own_camp_gate = the gate of the Sainik's own camp, resolved at run time to settlement pandava_camp or kaurava_camp by flag dharma.side."
+    }
+  ]
+}

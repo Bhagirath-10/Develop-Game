@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_the_freed_kings",
+  "kind": "story",
+  "title": { "key": "m.ch07_the_freed_kings.title", "en": "The Freed Kings", "hi": "मुक्त राजा" },
+  "summary": {
+    "key": "m.ch07_the_freed_kings.summary",
+    "en": "One of the freed kings is too weak for the road home, but he wants to give his word to Yudhishthira in person. Bhanu drives him west from Girivraja: gently down the valley, across the Ganga on a ferry with a frightened horse, through a night of fever at a road station, and on to the Hall of Maya.",
+    "hi": "मुक्त हुए राजाओं में से एक घर की राह के लिए बहुत कमज़ोर है, पर वह युधिष्ठिर को स्वयं अपना वचन देना चाहता है। भानु उसे गिरिव्रज से पश्चिम ले चलता है: घाटी में धीरे-धीरे, डरे हुए घोड़े के साथ नाव पर गंगा पार, सड़क की चौकी पर ज्वर की एक रात, और आगे मय की सभा तक।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["chariot", "escort", "ferry", "night", "care", "east_road", "bhanu"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_hot_springs",
+    "blip": { "icon": "story", "letter": "M", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch07_the_road_to_girivraja.done", "equals": true },
+      { "type": "flag", "flag": "ch07_deed_captive_kings.done", "equals": true }
+    ],
+    "hours": { "from": 6, "to": 12 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_hot_springs", "radius_m": 5, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [ "item_goad" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "the_charge",
+
+  "stages": [
+    {
+      "id": "the_charge",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_hot_springs" },
+        { "do": "spawn_npc", "id": "physician", "npc": "npc_o_w_physician", "model": "healer", "location": "loc_hot_springs" },
+        { "do": "spawn_npc", "id": "old_king", "npc": "npc_x_captive_king", "model": "freed_old_king", "location": "loc_hot_springs" },
+        { "do": "spawn_prop", "id": "obj_kings_chariot", "model": "chariot_two_horse_canopy", "location": "loc_hot_springs" },
+        { "do": "play_cutscene", "conversation": "c_charge" }
+      ],
+      "objectives": [
+        { "id": "watch_charge", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_freed_kings.o.charge", "en": "Hear the healer.", "hi": "वैद्य की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_charge" } }
+      ],
+      "next": "valley_road"
+    },
+    {
+      "id": "valley_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch07_the_freed_kings.gentle", "en": "Your passenger's strength is shown above the reins. Jolts and long gallops drain it; slow stretches let him rest.", "hi": "तुम्हारे सवार का बल लगाम के ऊपर दिखता है। झटके और लंबी सरपट दौड़ उसे घटाते हैं; धीमे हिस्से उसे आराम देते हैं।" } }
+      ],
+      "objectives": [
+        { "id": "drive_valley", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.valley", "en": "Drive the old king down the valley road and out by the east road.", "hi": "बूढ़े राजा को घाटी की सड़क से नीचे और पूर्वी राह से बाहर ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_east_arrival", "radius_m": 30, "params": { "road": "road_magadha", "passenger_strength": true, "count_jolts_in": "jolts", "then_far_map": "heartland" } }
+      ],
+      "fail": [
+        { "id": "too_rough", "when": { "type": "counter_at_least", "counter": "jolts", "value": 8 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
+      ],
+      "next": "the_ferry"
+    },
+    {
+      "id": "the_ferry",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 15 },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "ferrymen", "npc": "npc_s_navika", "model": "ferryman", "location": "loc_kampilya_ferry" },
+        { "do": "play_dialogue", "conversation": "c_ferry" }
+      ],
+      "objectives": [
+        { "id": "reach_ferry", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ferry", "en": "Drive on to the Ganga ferry of Kampilya.", "hi": "आगे कांपिल्य के गंगा-घाट तक चलो।" }, "target": "obj_kings_chariot", "location": "loc_kampilya_ferry", "radius_m": 20, "params": { "road": "road_east" } },
+        { "id": "calm_horse", "type": "wait", "hud": { "key": "m.ch07_the_freed_kings.o.calm", "en": "The near horse panics on the ferry boat. Hold its head and talk it calm until the far bank.", "hi": "नाव पर पास वाला घोड़ा घबरा गया है। दूसरे किनारे तक उसका सिर थामे रहो और उसे शांत करते रहो।" }, "time_limit_s": 70, "params": { "hold_button_s": 3, "repeat": 6, "skill": "ashva", "count_slips_in": "horse_slips" } }
+      ],
+      "fail": [
+        { "id": "horse_overboard", "when": { "type": "counter_at_least", "counter": "horse_slips", "value": 3 }, "reason": { "key": "m.ch07_the_freed_kings.f.overboard", "en": "The horse went over the side and dragged the yoke after it.", "hi": "घोड़ा नाव से गिर गया और जुआ भी साथ खींच ले गया।" } }
+      ],
+      "next": "fever_night"
+    },
+    {
+      "id": "fever_night",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 21 },
+        { "do": "spawn_prop", "id": "obj_neem_branches", "model": "neem_branch_low_x3", "location": "loc_doab_tank" },
+        { "do": "start_timer", "timer": "fever", "seconds": 180 }
+      ],
+      "objectives": [
+        { "id": "to_station", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.station", "en": "The king is burning with fever. Stop at the road station.", "hi": "राजा ज्वर से तप रहे हैं। सड़क की चौकी पर रुको।" }, "target": "obj_kings_chariot", "location": "loc_doab_waystation", "radius_m": 20 },
+        { "id": "neem", "type": "collect", "hud": { "key": "m.ch07_the_freed_kings.o.neem", "en": "Fetch neem leaves and cool water from the village tank, as the healer told you (3).", "hi": "वैद्य के कहे अनुसार गाँव के तालाब से नीम की पत्तियाँ और ठंडा पानी लाओ (3)।" }, "target": "obj_neem_branches", "count": 3, "time_limit_s": 180 },
+        { "id": "tend", "type": "talk_to", "hud": { "key": "m.ch07_the_freed_kings.o.tend", "en": "Sit with the king by the fire.", "hi": "आग के पास राजा के साथ बैठो।" }, "target": "npc_x_captive_king", "location": "loc_doab_waystation", "radius_m": 3 }
+      ],
+      "fail": [
+        { "id": "fever_high", "when": { "type": "timer_expired", "timer": "fever" }, "reason": { "key": "m.ch07_the_freed_kings.f.fever", "en": "You came back too late. The fever has taken his senses.", "hi": "तुम बहुत देर से लौटे। ज्वर ने उनकी सुध-बुध छीन ली।" } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "fever" }, { "do": "play_cutscene", "conversation": "c_fire" } ],
+      "next": "the_ring"
+    },
+    {
+      "id": "the_ring",
+      "objectives": [
+        { "id": "ring_choice", "type": "choose", "hud": { "key": "m.ch07_the_freed_kings.o.ring", "en": "The king offers you his ring.", "hi": "राजा तुम्हें अपनी अँगूठी देते हैं।" }, "target": "npc_x_captive_king", "params": { "conversation": "c_ring" } }
+      ],
+      "next": "to_indraprastha"
+    },
+    {
+      "id": "to_indraprastha",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "start_timer", "timer": "arrive_fast", "seconds": 360 },
+        { "do": "play_dialogue", "conversation": "c_morning" }
+      ],
+      "objectives": [
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_the_freed_kings.o.ip", "en": "Drive the king to the Hall of Maya.", "hi": "राजा को मय की सभा तक ले चलो।" }, "target": "obj_kings_chariot", "location": "loc_maya_sabha", "radius_m": 25, "params": { "count_jolts_in": "jolts" } }
+      ],
+      "fail": [
+        { "id": "too_rough_2", "when": { "type": "counter_at_least", "counter": "jolts", "value": 8 }, "reason": { "key": "m.ch07_the_freed_kings.f.rough", "en": "The old king has fainted. The healer said he would not stand a rough road.", "hi": "बूढ़े राजा बेहोश हो गए। वैद्य ने कहा था कि वे कठोर रास्ता नहीं सह पाएँगे।" } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "arrive_fast" } ],
+      "next": "the_hall"
+    },
+    {
+      "id": "the_hall",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha" },
+        { "do": "play_cutscene", "conversation": "c_hall" }
+      ],
+      "objectives": [
+        { "id": "watch_hall", "type": "watch_cutscene", "hud": { "key": "m.ch07_the_freed_kings.o.hall", "en": "Before the king of Indraprastha.", "hi": "इंद्रप्रस्थ के राजा के सामने।" }, "show_blip": false, "params": { "conversation": "c_hall" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "king_hurt", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_x_captive_king" }, { "type": "npc_dead", "npc": "npc_x_captive_king" } ] }, "reason": { "key": "m.ch07_the_freed_kings.f.king", "en": "The king you were carrying is hurt.", "hi": "जिन राजा को तुम ले जा रहे थे, वे घायल हो गए।" } },
+    { "id": "chariot_wrecked", "when": { "type": "entity_destroyed", "entity": "obj_kings_chariot" }, "reason": { "key": "m.ch07_the_freed_kings.f.wrecked", "en": "The chariot is wrecked.", "hi": "रथ टूट गया।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_charge",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_w_physician", "mood": "stern", "text": { "key": "d.ch07_the_freed_kings.c_charge.1", "en": "His heart is good and his legs are not. Three years in the dark, suta. No galloping. Feed him at every halt, a little, often.", "hi": "इनका हृदय ठीक है, पैर नहीं। तीन बरस अँधेरे में, सूत। सरपट बिल्कुल नहीं। हर पड़ाव पर खिलाना, थोड़ा-थोड़ा, बार-बार।" } },
+        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_charge.2", "en": "The healer speaks of me as if I were a calf. I was a king once. I may be one again, if I live to see my fields.", "hi": "वैद्य मेरी बात ऐसे करते हैं जैसे मैं बछड़ा हूँ। मैं कभी राजा था। अपने खेत देखने तक जीवित रहा तो फिर बनूँगा।" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_charge.3", "en": "The others have gone home, some on foot, leaning on each other. This one asked to go west first.", "hi": "बाक़ी घर चले गए, कुछ पैदल, एक-दूसरे का सहारा लेकर। इन्होंने पहले पश्चिम जाना चाहा।" } },
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_charge.4", "en": "The dark-skinned one asked us to stand with the king of Indraprastha. I will tell that king myself, with my own mouth. A promise sent by a runner is half a promise.", "hi": "उस साँवले ने हमसे इंद्रप्रस्थ के राजा के साथ खड़े होने को कहा। मैं उस राजा से स्वयं, अपने मुँह से कहूँगा। हरकारे से भेजा वचन आधा वचन होता है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_the_freed_kings.c_charge.5", "en": "I serve Karna's house, lord. I am taking you to his rival's door.", "hi": "मैं कर्ण के घर की सेवा करता हूँ, महाराज। मैं आपको उसके प्रतिद्वंद्वी के द्वार ले जा रहा हूँ।" } },
+        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_charge.6", "en": "Then you will be a very careful driver. Good. Walk on, suta.", "hi": "तो तुम बहुत सावधान सारथी रहोगे। अच्छा है। चलो, सूत।" } }
+      ]
+    },
+    {
+      "id": "c_ferry",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        { "speaker": "npc_s_navika", "mood": "neutral", "text": { "key": "d.ch07_the_freed_kings.c_ferry.1", "en": "A chariot and two horses? The river is high. Hold their heads, or you will be swimming for them.", "hi": "एक रथ और दो घोड़े? नदी चढ़ी हुई है। उनके सिर थामे रखो, वरना उनके पीछे तैरना पड़ेगा।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_ferry.2", "en": "Easy, easy, brother. The water cannot reach you. Look at me, not at the river.", "hi": "धीरे, धीरे, भाई। पानी तुम तक नहीं पहुँच सकता। मुझे देखो, नदी को नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "sad", "text": { "key": "d.ch07_the_freed_kings.c_fire.1", "en": "Neem. Bitter. In the prison they gave us sweet things, did you know? A man fattened for the fire is fed well.", "hi": "नीम। कड़वा। कारागार में वे हमें मीठी चीज़ें देते थे, पता है? आग के लिए पाले गए आदमी को अच्छा खिलाया जाता है।" } },
+        { "speaker": "p_bhanu", "mood": "sad", "text": { "key": "d.ch07_the_freed_kings.c_fire.2", "en": "Drink, lord. The healer said bitter is better.", "hi": "पी लीजिए, महाराज। वैद्य ने कहा था कड़वा ही अच्छा है।" } },
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_fire.3", "en": "Tell me of your Karna. Is it true he was a charioteer's son, and now rules Anga?", "hi": "मुझे अपने कर्ण के बारे में बताओ। क्या यह सच है कि वह सारथी का पुत्र था, और अब अंग पर राज करता है?" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch07_the_freed_kings.c_fire.4", "en": "His father Adhiratha taught me to hold reins. Karna shoots like the sun itself. They laughed at him in the arena, and a prince made him a king the same day.", "hi": "उसके पिता अधिरथ ने मुझे लगाम पकड़ना सिखाया। कर्ण स्वयं सूर्य की तरह बाण चलाता है। अखाड़े में लोग उस पर हँसे, और उसी दिन एक राजकुमार ने उसे राजा बना दिया।" } },
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_fire.5", "en": "A gift like that is also a rope. Be careful whose rope your master wears, suta.", "hi": "ऐसा उपहार एक रस्सी भी होता है। सावधान रहना, सूत, कि तुम्हारा स्वामी किसकी रस्सी पहने है।" } },
+        { "speaker": "p_bhanu", "mood": "stern", "text": { "key": "d.ch07_the_freed_kings.c_fire.6", "en": "He wears it gladly, lord. Sleep now. The fever is going down.", "hi": "वह उसे ख़ुशी से पहनता है, महाराज। अब सो जाइए। ज्वर उतर रहा है।" } }
+      ]
+    },
+    {
+      "id": "c_ring",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_ring.1", "en": "The jailers took everything but this; it was too tight to pull off. Take it. A man who drives as you do should own a horse of his own.", "hi": "जेलरों ने यह छोड़कर सब ले लिया; यह इतनी कसी थी कि उतरी नहीं। इसे ले लो। जो तुम्हारी तरह हाँकता है, उसका अपना एक घोड़ा होना चाहिए।" } }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": { "key": "d.ch07_the_freed_kings.c_ring.take", "en": "I will take it, lord, and I will buy a horse and name it after you.", "hi": "ले लूँगा, महाराज, और एक घोड़ा ख़रीदकर उसका नाम आपके नाम पर रखूँगा।" },
+          "effects": [ { "do": "add_nishka", "amount": 8 }, { "do": "set_flag", "flag": "ch07.bhanu_took_ring", "value": true } ]
+        },
+        {
+          "id": "refuse",
+          "text": { "key": "d.ch07_the_freed_kings.c_ring.refuse", "en": "Keep it, lord. You will need gold when you get home more than I need a horse.", "hi": "इसे रखिए, महाराज। घर पहुँचकर आपको सोने की ज़रूरत मुझसे ज़्यादा होगी, जितनी मुझे घोड़े की।" },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch07.bhanu_refused_ring", "value": true } ]
+        }
+      ]
+    },
+    {
+      "id": "c_morning",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_morning.1", "en": "Look, barley in the fields. I had forgotten that green.", "hi": "देखो, खेतों में जौ। मैं वह हरा रंग भूल गया था।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_morning.2", "en": "By noon you will see the walls of Indraprastha, lord, and the hall in the middle like a lamp.", "hi": "दोपहर तक आपको इंद्रप्रस्थ की दीवारें दिखेंगी, महाराज, और बीच में सभा, दीये की तरह।" } }
+      ]
+    },
+    {
+      "id": "c_hall",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "proud", "text": { "key": "d.ch07_the_freed_kings.c_hall.1", "en": "King of the Kurus of Indraprastha. I was in the prison of Magadha. I am free because of your brothers and the son of Vasudeva. When you perform the rajasuya, I will be there.", "hi": "इंद्रप्रस्थ के कुरुराज। मैं मगध के कारागार में था। आपके भाइयों और वसुदेव-पुत्र के कारण मुक्त हूँ। जब आप राजसूय करेंगे, मैं वहाँ रहूँगा।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.2", "en": "You honour this house, lord. Rest here as long as you need. No guest leaves Indraprastha before he is strong.", "hi": "आप इस घर का मान बढ़ाते हैं, महाराज। जब तक ज़रूरत हो, यहीं विश्राम कीजिए। कोई अतिथि बलवान हुए बिना इंद्रप्रस्थ से नहीं जाता।" } },
+        { "speaker": "npc_krishna", "mood": "amused", "text": { "key": "d.ch07_the_freed_kings.c_hall.3", "en": "And the driver who brought him over the Ganga without spilling him. A suta of Anga, I think.", "hi": "और वह सारथी जो इन्हें बिना गिराए गंगा पार लाया। अंग का सूत, मेरे विचार से।" } },
+        { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch07_the_freed_kings.c_hall.4", "en": "Of Karna's house, lord. I only drove.", "hi": "कर्ण के घर का, प्रभु। मैंने बस रथ हाँका।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.5", "en": "Then tell Karna that his house did a kindness to mine. Give the suta food for the road, and grain for his horses.", "hi": "तो कर्ण से कहना कि उसके घर ने मेरे घर पर उपकार किया। सूत को राह के लिए भोजन दो, और उसके घोड़ों के लिए अनाज।" } },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch07_the_freed_kings.c_hall.6", "en": "It will be done. The kitchens are told.", "hi": "हो जाएगा। रसोई को कह दिया गया है।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "soft_hands", "text": { "key": "m.ch07_the_freed_kings.medal.soft", "en": "Bring the king to Indraprastha with fewer than three jolts.", "hi": "तीन से कम झटकों में राजा को इंद्रप्रस्थ पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "jolts", "value": 3 } ] } },
+    { "id": "calm_waters", "text": { "key": "m.ch07_the_freed_kings.medal.calm", "en": "Cross the Ganga without the horse slipping once.", "hi": "घोड़े के एक बार भी फिसले बिना गंगा पार करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_slips", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 6,
+    "xp": 260,
+    "grain_measures": 4,
+    "skill_xp": { "ratha": 50, "ashva": 25, "vak": 10 },
+    "standing": { "pandava": 1, "city": 1 },
+    "unlocks": [ "area:east_road", "job:suta_courier_east" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "refused_ring",
+      "when": { "type": "flag", "flag": "ch07.bhanu_refused_ring", "equals": true },
+      "rewards": { "standing": { "pandava": 1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true },
+        { "do": "set_flag", "flag": "ch07.done", "value": true },
+        { "do": "set_flag", "flag": "npc.freed_king.owes_bhanu", "value": true }
+      ]
+    },
+    {
+      "id": "took_ring",
+      "when": { "type": "flag", "flag": "ch07.bhanu_took_ring", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true }, { "do": "set_flag", "flag": "ch07.done", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_the_freed_kings.done", "value": true }, { "do": "set_flag", "flag": "ch07.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "After Jarasandha's death the freed kings offer Krishna their service; he asks them to help Yudhishthira's rajasuya, and they go home. Sabha Parva (Ganguli section 24; from memory, to be checked)." },
+    { "kind": "fact", "note": "Karna, a charioteer's son raised by Adhiratha, is made king of Anga by Duryodhana at the display of arms (Adi Parva; docs/research/story.txt, event 3)." },
+    { "kind": "fact", "note": "Draupadi knows the income and stores of the Pandava household (Vana Parva, her talk with Satyabhama; from memory). Her short line follows that." },
+    { "kind": "guess", "note": "Neem as a fever remedy is old in Indian medicine; its use this early is a guess." },
+    { "kind": "design", "note": "The old freed king is unnamed on purpose. His ride with Bhanu, his visit to Indraprastha, the ferry, the fever and the ring are our invention; the epic says the kings went home." }
+  ]
+}

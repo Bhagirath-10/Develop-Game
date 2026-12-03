@@ -1,0 +1,536 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_cattle_thief",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_cattle_thief.title",
+    "en": "Thief at the Pens",
+    "hi": "बाड़े में चोर"
+  },
+  "summary": {
+    "key": "m.side_re_cattle_thief.summary",
+    "en": "A shout from the cattle pens at night: a thief is running for the river with a calf on a rope. Run him down, bring the calf back, and decide what happens to him.",
+    "hi": "रात को गोशाला से पुकार: एक चोर रस्सी में बछड़ा लिए नदी की ओर भाग रहा है। उसे पकड़ो, बछड़ा वापस लाओ, और तय करो कि उसका क्या हो।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "red",
+    "chase",
+    "choice",
+    "cattle",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_goshtha_headman",
+    "location": "loc_kuru_goshtha",
+    "blip": {
+      "icon": "random",
+      "color": "red",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      }
+    ],
+    "hours": {
+      "from": 20,
+      "to": 24
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_kuru_goshtha",
+    "radius_m": 120,
+    "spawn_chance": 0.2,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "chase",
+  "stages": [
+    {
+      "id": "chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "thief",
+          "npc": "npc_x_cattle_thief",
+          "model": "farmer_poor",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_calf",
+          "model": "calf",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "thief",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shout"
+        },
+        {
+          "do": "start_timer",
+          "timer": "catch",
+          "seconds": 30
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run_down",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_re_cattle_thief.o.run_down",
+            "en": "Run the thief down before he reaches the river.",
+            "hi": "चोर के नदी तक पहुँचने से पहले उसे पकड़ो।"
+          },
+          "target": "npc_x_cattle_thief",
+          "location": "loc_hastina_ghat",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 150,
+            "lost_flag": "re.thief.escaped"
+          }
+        },
+        {
+          "id": "throw",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_re_cattle_thief.o.throw",
+            "en": "Bring him down. No blades.",
+            "hi": "उसे गिराओ। कोई शस्त्र नहीं।"
+          },
+          "target": "npc_x_cattle_thief",
+          "minigame": "wrestling",
+          "params": {
+            "nonlethal": true,
+            "difficulty": 1,
+            "rounds": 1
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "escaped",
+          "when": {
+            "type": "flag",
+            "flag": "re.thief.escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_re_cattle_thief.f.escaped",
+            "en": "He reached the reeds by the river and was gone, calf and all.",
+            "hi": "वह नदी किनारे सरकंडों तक पहुँचा और बछड़े समेत गायब हो गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "catch"
+        }
+      ],
+      "next": "judge"
+    },
+    {
+      "id": "judge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "herders",
+          "npc": "npc_s_gopa",
+          "model": "herdsman_torch_x3",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "headman",
+          "npc": "npc_x_goshtha_headman",
+          "model": "elder",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_judge"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_cattle_thief.o.decide",
+            "en": "The thief is on the ground. The herders are coming with torches.",
+            "hi": "चोर ज़मीन पर है। चरवाहे मशालें लेकर आ रहे हैं।"
+          },
+          "params": {
+            "conversation": "c_judge"
+          }
+        }
+      ],
+      "next": "calf_home"
+    },
+    {
+      "id": "calf_home",
+      "objectives": [
+        {
+          "id": "calf",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_cattle_thief.o.calf",
+            "en": "Lead the calf back to its mother in the pens.",
+            "hi": "बछड़े को बाड़े में उसकी माँ के पास ले चलो।"
+          },
+          "target": "obj_calf",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 10
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_thanks"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_herders",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_gopa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_goshtha_headman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_cattle_thief.f.hurt_herders",
+        "en": "You struck one of the herders in the dark.",
+        "hi": "तुमने अँधेरे में एक चरवाहे को मार दिया।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_shout",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_shout.1",
+            "en": "Thief! The white calf! He is running for the ghat!",
+            "hi": "चोर! सफ़ेद बछड़ा! वह घाट की ओर भाग रहा है!"
+          }
+        },
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_shout.2",
+            "en": "Catch him and we will see how fast he runs with a broken leg!",
+            "hi": "पकड़ो उसे, फिर देखते हैं टूटी टाँग से कितना तेज़ भागता है!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_judge",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_cattle_thief",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.1",
+            "en": "Do not let them have me. I have two children and no field. The flood took the field.",
+            "hi": "मुझे उनके हवाले मत करो। मेरे दो बच्चे हैं और खेत नहीं। बाढ़ खेत ले गई।"
+          }
+        },
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.2",
+            "en": "Hand him over, soldier. We know what to do with cattle thieves.",
+            "hi": "उसे हमें सौंप दो, सैनिक। हम जानते हैं गाय-चोरों का क्या करना है।"
+          }
+        },
+        {
+          "speaker": "npc_x_goshtha_headman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.3",
+            "en": "Enough. The pens have a headman, and the king has a law. Bring him to me.",
+            "hi": "बस। बाड़ों का एक मुखिया है, और राजा का क़ानून। उसे मेरे पास लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_x_cattle_thief",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.4",
+            "en": "The headman will fine me a cow. I do not own a cow. That is why I took one.",
+            "hi": "मुखिया मुझ पर एक गाय का जुर्माना लगाएगा। मेरे पास गाय नहीं। इसीलिए तो एक ली।"
+          }
+        },
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.5",
+            "en": "Last month it was two goats. Before that a heifer. Every flood has a thief behind it.",
+            "hi": "पिछले महीने दो बकरियाँ थीं। उससे पहले एक बछिया। हर बाढ़ के पीछे एक चोर होता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_goshtha_headman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.6",
+            "en": "Soldier, you caught him. By custom the one who catches may speak first. Speak.",
+            "hi": "सैनिक, तुमने उसे पकड़ा। रीति से पकड़ने वाला पहले बोल सकता है। बोलो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "headman",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.headman",
+            "en": "Give him to the headman. Let the law judge him.",
+            "hi": "उसे मुखिया को सौंप दो। क़ानून फ़ैसला करे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.thief.fate",
+              "value": "headman"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.work",
+            "en": "Ask the headman to let him work off the fine at the pens. A thief who herds is no longer a thief.",
+            "hi": "मुखिया से कहो कि वह बाड़े में काम करके जुर्माना चुकाए। जो चोर ग्वाला बन जाए वह चोर नहीं रहता।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.thief.fate",
+              "value": "works_at_pens"
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.let_go",
+            "en": "Let him go. Tell the herders he got away.",
+            "hi": "उसे जाने दो। चरवाहों से कहो वह भाग गया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.thief.fate",
+              "value": "let_go"
+            }
+          ]
+        },
+        {
+          "id": "herders",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_judge.herders",
+            "en": "Step back and let the herders have him.",
+            "hi": "पीछे हट जाओ और उसे चरवाहों के हवाले कर दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.thief.fate",
+              "value": "mob"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_thanks",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_goshtha_headman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_thanks.1",
+            "en": "The white calf is back with her mother. The whole pen will sleep tonight.",
+            "hi": "सफ़ेद बछड़ा अपनी माँ के पास लौट आया। आज रात पूरा बाड़ा सोएगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_goshtha_headman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_cattle_thief.c_thanks.2",
+            "en": "The pens owe you. Come to me when you need a cow's worth of help.",
+            "hi": "बाड़ा तुम्हारा ऋणी है। जब एक गाय जितनी मदद चाहिए हो, मेरे पास आना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_catch",
+      "text": {
+        "key": "m.side_re_cattle_thief.medal.fast_catch",
+        "en": "Bring the thief down within 30 seconds.",
+        "hi": "30 सेकंड के भीतर चोर को गिराओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "catch"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 50,
+    "krishnala": 50,
+    "skill_xp": {
+      "bala": 15,
+      "malla": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "mob",
+      "when": {
+        "type": "flag",
+        "flag": "re.thief.fate",
+        "equals": "mob"
+      },
+      "rewards": {
+        "flags": {
+          "side_re_cattle_thief.done": true
+        }
+      }
+    },
+    {
+      "id": "works",
+      "when": {
+        "type": "flag",
+        "flag": "re.thief.fate",
+        "equals": "works_at_pens"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "side_re_cattle_thief.done": true,
+          "npc.cattle_thief.reformed": true
+        }
+      }
+    },
+    {
+      "id": "other",
+      "rewards": {
+        "flags": {
+          "side_re_cattle_thief.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Cattle are wealth and cattle theft and raids are common in the epic world (doc 02 B4.1, B8); a village headman (gramani) is one of the court offices."
+    },
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"Cattle thief at the pens\": catch him and bring him to the headman, or harm him for a Dharma loss). The mob choice is shown off camera; the game does not dwell on it."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha (cattle pens of the Kurus); loc_hastina_ghat = settlement hastina_ghat (ferry hamlet at the river steps)."
+    }
+  ]
+}

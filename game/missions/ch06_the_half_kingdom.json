@@ -56,8 +56,8 @@
     "start_as": "p_vasanti",
     "outfit": "own",
     "loadout": [
-      "item_hidden_knife",
-      "item_comb_case"
+      "item_dagger",
+      "item_comb_of_ivory"
     ],
     "keep_loadout_after": false
   },
@@ -449,8 +449,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch06_the_half_kingdom.o.the_bag",
-            "en": "The saddle bag hangs open.",
-            "hi": "काठी का थैला खुला लटका है।"
+            "en": "The bag on its back hangs open.",
+            "hi": "पीठ का थैला खुला लटका है।"
           },
           "params": {
             "conversation": "c_gold"
@@ -467,8 +467,8 @@
           },
           "reason": {
             "key": "m.ch06_the_half_kingdom.f.seen_stable",
-            "en": "A groom saw a palace girl at a Gandhara saddle. Shakuni will hear of it before you reach the gate.",
-            "hi": "एक साईस ने गांधार की काठी के पास महल की लड़की को देख लिया। तुम्हारे द्वार तक पहुँचने से पहले शकुनि को ख़बर हो जाएगी।"
+            "en": "A groom saw a palace girl at a Gandhara horse. Shakuni will hear of it before you reach the gate.",
+            "hi": "एक साईस ने गांधार के घोड़े के पास महल की लड़की को देख लिया। तुम्हारे द्वार तक पहुँचने से पहले शकुनि को ख़बर हो जाएगी।"
           }
         }
       ],
@@ -803,8 +803,8 @@
           "mood": "calm",
           "text": {
             "key": "d.ch06_the_half_kingdom.c_gold.1",
-            "en": "The saddle bag. Gold, by weight. A great deal of it.",
-            "hi": "काठी का थैला। तौल में सोना। काफ़ी सारा।"
+            "en": "The bag on the horse's back. Gold, by weight. A great deal of it.",
+            "hi": "घोड़े की पीठ का थैला। तौल में सोना। काफ़ी सारा।"
           }
         }
       ],

@@ -1,7 +1,8 @@
 """Checks of the game data (no Blender): every mission validates against game/schema/mission.schema.json, its stage graph
 is whole (start stage exists, every "next"/"on_fail" stage exists, every stage can be reached), every conversation it
 plays exists, ids match file names and are unique, chapters are 1..18; when the roster and the regions exist, the
-characters and places named by missions are checked against them."""
+characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
+in game/world/locations.json when that file exists."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -19,10 +20,13 @@ def walk(x, key=None):
 
 schema = json.load(open(os.path.join(G, 'schema', 'mission.schema.json'), encoding='utf-8'))
 Draft202012Validator.check_schema(schema); V = Draft202012Validator(schema); check(True, 'mission schema is a valid JSON Schema (2020-12)')
+KEYWORDS = set(re.findall(r'"(npc_[a-z0-9_]+)"', json.dumps(schema)))    # words of the format itself (npc_dead, ...)
 roster_p = os.path.join(G, 'characters', 'roster.json'); regions_p = os.path.join(G, 'world', 'regions.json')
 roster = json.load(open(roster_p, encoding='utf-8')) if os.path.exists(roster_p) else None
 regions = json.load(open(regions_p, encoding='utf-8')) if os.path.exists(regions_p) else None
-char_ids = {c['id'] for c in roster['characters']} | {a.get('id') for a in roster.get('ambient', []) if isinstance(a, dict)} if roster else set()
+char_ids = {c['id'] for c in roster['characters']} | {a.get('id') for a in roster.get('ambient', []) + roster.get('animals', []) if isinstance(a, dict)} if roster else set()
+locations_p = os.path.join(G, 'world', 'locations.json')
+locations = {l['id'] for l in json.load(open(locations_p, encoding='utf-8'))['locations']} if os.path.exists(locations_p) else None
 seen = {}
 mdir = os.path.join(G, 'missions')
 for f in sorted(os.listdir(mdir)):
@@ -59,5 +63,13 @@ for f in sorted(os.listdir(mdir)):
         named = {v for k, v in walk(m) if k in ('npc', 'speaker', 'character', 'target') and isinstance(v, str) and not v.startswith(('loc_', 'obj_', 'item_', 'player'))}
         unknown = sorted(n for n in named if n not in char_ids and not n.startswith('npc_'))
         if unknown: warn('%s: names not in the roster: %s' % (f, ', '.join(unknown)))
+        # decision 5 (docs/design/07-decisions.md): npc_<roster id>, or npc_x_<name> for a one-mission extra
+        npcs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'npc_[a-z0-9_]+', v) and v not in KEYWORDS}
+        bad_npc = sorted(n for n in npcs if not n.startswith('npc_x_') and n[4:] not in char_ids)
+        check(not bad_npc, '%s: every npc_ id is a roster id or an npc_x_ extra' % f + ('' if not bad_npc else ' (unknown: %s)' % ', '.join(bad_npc)))
+    if locations is not None:
+        locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
+        missing = sorted(locs - locations)
+        check(not missing, '%s: every loc_ id is in game/world/locations.json' % f + ('' if not missing else ' (missing: %s)' % ', '.join(missing)))
 print('\n%d checks failed, %d notes' % (len(fails), len(warns)) if fails else '\nall checks passed (%d notes)' % len(warns))
 sys.exit(1 if fails else 0)

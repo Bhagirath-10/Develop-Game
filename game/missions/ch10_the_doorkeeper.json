@@ -1,0 +1,889 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_doorkeeper",
+  "kind": "story",
+  "title": {"key": "m.ch10_the_doorkeeper.title", "en": "The Doorkeeper", "hi": "द्वारपाल"},
+  "summary": {
+    "key": "m.ch10_the_doorkeeper.summary",
+    "en": "The game begins in the new hall and the Sainik keeps its door. Hold back the crowd that gathers as word of the stakes runs through the city, hear a king lose his treasure, his army, his brothers and himself, and then his queen. Watch the usher go out and come back twice, and when Duhshasana comes back instead, choose whether to stand in the doorway. Inside, Draupadi asks the hall a question that no one can answer.",
+    "hi": "नई सभा में खेल शुरू होता है और सैनिक उसका द्वार संभालता है। दाँवों की ख़बर नगर में फैलते ही जमा होती भीड़ को रोको, एक राजा को अपना ख़ज़ाना, अपनी सेना, अपने भाई और स्वयं को, और फिर अपनी रानी को हारते सुनो। प्रातिकामी को दो बार बाहर जाते और लौटते देखो, और जब उसकी जगह दुःशासन लौटे, तो तय करो कि द्वार में खड़े होगे या नहीं। भीतर द्रौपदी सभा से एक प्रश्न पूछती है जिसका उत्तर कोई नहीं दे पाता।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["dice", "sabha", "draupadi", "defend", "dharma_choice", "no_switch", "hastinapura", "sainik"],
+  "giver": {"npc": "npc_o_krita", "office": "akshavapa", "location": "loc_sabha_hall_door", "blip": {"icon": "story", "letter": "D", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch10_the_eve_of_the_game.done", "equals": true}],
+    "hours": {"from": 7, "to": 11},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_sabha_hall_door", "radius_m": 4, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff"], "keep_loadout_after": false},
+  "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "the_door",
+  "stages": [
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 9},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "old_doorkeeper", "npc": "npc_s_doorkeeper", "model": "doorkeeper_old", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "dhritarashtra", "npc": "npc_dhritarashtra", "model": "king_blind", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_noble", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "kripa", "npc": "npc_kripa", "model": "guru", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king_consecrated", "location": "loc_dice_board_sabha"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_dice_board_sabha"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "vikarna", "npc": "npc_vikarna", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_sabha_hall"}
+      ],
+      "objectives": [
+        {
+          "id": "take_post",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.take_post",
+            "en": "Take the door of the new hall with the old doorkeeper.",
+            "hi": "बूढ़े द्वारपाल के साथ नई सभा का द्वार संभालो।"
+          },
+          "location": "loc_sabha_hall_door",
+          "radius_m": 3
+        },
+        {
+          "id": "watch_begin",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_begin", "en": "The game begins.", "hi": "खेल शुरू होता है।"},
+          "show_blip": false,
+          "params": {"conversation": "c_begin"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_begin"}],
+      "next": "the_crowd"
+    },
+    {
+      "id": "the_crowd",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 11},
+        {"do": "spawn_npc", "id": "obj_city_crowd", "npc": "npc_a_townsman", "model": "crowd_city", "location": "loc_hastinapura_palace_gate"},
+        {"do": "set_npc_task", "id": "obj_city_crowd", "task": "walk_to"},
+        {"do": "play_dialogue", "conversation": "c_stakes"},
+        {"do": "start_timer", "timer": "crowd", "seconds": 120},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_doorkeeper.crowd",
+            "en": "These are townsfolk, not enemies. Push them back with the staff held across; a blow to the head is a crime even today.",
+            "hi": "ये नगरवासी हैं, शत्रु नहीं। लाठी आड़ी पकड़कर उन्हें पीछे धकेलो; सिर पर वार आज भी अपराध है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold_crowd",
+          "type": "defend",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.hold_crowd", "en": "Keep the crowd from pushing into the hall.", "hi": "भीड़ को सभा में घुसने से रोको।"},
+          "target": "loc_sabha_hall_door",
+          "location": "loc_sabha_hall_door",
+          "radius_m": 8,
+          "time_limit_s": 120,
+          "params": {"breach_counter": "breaches", "nonlethal": true, "staff_across": true, "hurt_counter": "townsfolk_hurt"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "breached",
+          "when": {"type": "counter_at_least", "counter": "breaches", "value": 5},
+          "reason": {
+            "key": "m.ch10_the_doorkeeper.f.breached",
+            "en": "The crowd poured into the hall. The king has you thrown out.",
+            "hi": "भीड़ सभा में घुस आई। राजा तुम्हें बाहर फिंकवा देते हैं।"
+          }
+        },
+        {
+          "id": "cruel",
+          "when": {"type": "counter_at_least", "counter": "townsfolk_hurt", "value": 3},
+          "reason": {
+            "key": "m.ch10_the_doorkeeper.f.cruel",
+            "en": "You beat the townsfolk bloody at the king's door.",
+            "hi": "तुमने राजा के द्वार पर नगरवासियों को लहूलुहान कर दिया।"
+          }
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "crowd"}],
+      "next": "the_brothers"
+    },
+    {
+      "id": "the_brothers",
+      "on_enter": [{"do": "play_cutscene", "conversation": "c_brothers"}],
+      "objectives": [
+        {
+          "id": "watch_brothers",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_brothers", "en": "The last stakes.", "hi": "अंतिम दाँव।"},
+          "show_blip": false,
+          "params": {"conversation": "c_brothers"}
+        }
+      ],
+      "next": "the_usher"
+    },
+    {
+      "id": "the_usher",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "usher", "npc": "npc_x_pratikamin", "model": "s_herald", "location": "loc_sabha_hall_door"},
+        {"do": "set_npc_task", "id": "usher", "task": "walk_to"}
+      ],
+      "objectives": [
+        {
+          "id": "let_usher",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.let_usher",
+            "en": "The usher goes out to the women's quarters. Keep the door.",
+            "hi": "प्रातिकामी स्त्रियों के महल की ओर जाता है। द्वार संभाले रहो।"
+          },
+          "params": {"seconds": 40, "stay_in_radius_m": 6}
+        },
+        {
+          "id": "watch_usher",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_usher", "en": "The usher comes back.", "hi": "प्रातिकामी लौटता है।"},
+          "show_blip": false,
+          "params": {"conversation": "c_usher"}
+        }
+      ],
+      "on_exit": [{"do": "play_cutscene", "conversation": "c_usher"}],
+      "next": "the_doorway"
+    },
+    {
+      "id": "the_doorway",
+      "checkpoint": true,
+      "on_enter": [{"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_hastinapura_palace_gate"}],
+      "objectives": [
+        {
+          "id": "the_doorway_choice",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.the_doorway_choice",
+            "en": "Duhshasana is coming back to the door.",
+            "hi": "दुःशासन द्वार की ओर लौट रहा है।"
+          },
+          "target": "npc_duhshasana",
+          "params": {"conversation": "c_door", "cannot_skip": true}
+        }
+      ],
+      "next": "the_question"
+    },
+    {
+      "id": "the_question",
+      "on_enter": [{"do": "play_cutscene", "conversation": "c_question"}],
+      "objectives": [
+        {
+          "id": "watch_question",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_doorkeeper.o.watch_question", "en": "The question.", "hi": "प्रश्न।"},
+          "show_blip": false,
+          "params": {"conversation": "c_question"}
+        }
+      ],
+      "next": "the_runner"
+    },
+    {
+      "id": "the_runner",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "runner", "npc": "npc_x_young_courier", "model": "s_courier", "location": "loc_sabha_hall_door"}
+      ],
+      "objectives": [
+        {
+          "id": "the_courier",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch10_the_doorkeeper.o.the_courier",
+            "en": "Kanaka wants the door shut. A young courier wants to get out.",
+            "hi": "कनक द्वार बंद चाहता है। एक युवा संदेशवाहक बाहर निकलना चाहता है।"
+          },
+          "target": "npc_x_young_courier",
+          "params": {"conversation": "c_runner"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "raised_hand",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_dhritarashtra"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhishma"},
+          {"type": "npc_hurt_by_player", "npc": "npc_drona"},
+          {"type": "npc_hurt_by_player", "npc": "npc_kripa"},
+          {"type": "npc_hurt_by_player", "npc": "npc_vidura"},
+          {"type": "npc_hurt_by_player", "npc": "npc_yudhishthira"},
+          {"type": "npc_hurt_by_player", "npc": "npc_shakuni"},
+          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_duhshasana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_karna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_vikarna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhima"},
+          {"type": "npc_hurt_by_player", "npc": "npc_arjuna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
+          {"type": "npc_hurt_by_player", "npc": "npc_sahadeva"},
+          {"type": "npc_hurt_by_player", "npc": "npc_draupadi"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_krita"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"}
+        ]
+      },
+      "reason": {"key": "m.ch10_the_doorkeeper.f.raised_hand", "en": "You raised your hand in the king's hall.", "hi": "तुमने राजा की सभा में हाथ उठाया।"}
+    },
+    {
+      "id": "left_door",
+      "when": {"type": "distance_greater", "location": "loc_sabha_hall_door", "meters": 60},
+      "reason": {"key": "m.ch10_the_doorkeeper.f.left_door", "en": "You left the door of the hall.", "hi": "तुमने सभा का द्वार छोड़ दिया।"},
+      "warn_first": {"key": "m.ch10_the_doorkeeper.w.left_door", "en": "Go back to the door.", "hi": "द्वार पर लौटो।"},
+      "warn_seconds": 10
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch10_the_doorkeeper.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_begin",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_krita",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_begin.1",
+            "en": "You hold the door, soldier, and you hear nothing. That is the whole of a doorkeeper's work.",
+            "hi": "तुम द्वार संभालो, सैनिक, और कुछ मत सुनो। द्वारपाल का यही पूरा काम है।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {"key": "d.ch10_the_doorkeeper.c_begin.2", "en": "The board is spread, king. Let us play.", "hi": "बिसात बिछी है, राजन्। आइए खेलें।"}
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_begin.3",
+            "en": "Gaming is deceit, Shakuni. There is no courage in it and no honour. Who plays against me?",
+            "hi": "जुआ छल है, शकुनि। इसमें न साहस है, न सम्मान। मेरे विरुद्ध कौन खेलेगा?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_begin.4",
+            "en": "I give the stakes, and my uncle throws for me.",
+            "hi": "दाँव मैं लगाऊँगा, और मेरे मामा मेरे लिए पासे फेंकेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_begin.5",
+            "en": "To play by another's hand seems wrong to me. But since you wish it, let the game begin. I stake this necklace of sea pearls.",
+            "hi": "किसी और के हाथ से खेलना मुझे अनुचित लगता है। पर जब तुम यही चाहते हो, तो खेल शुरू हो। मैं समुद्र के मोतियों का यह हार दाँव पर लगाता हूँ।"
+          }
+        },
+        {"speaker": "npc_shakuni", "mood": "amused", "text": {"key": "d.ch10_the_doorkeeper.c_begin.6", "en": "Won.", "hi": "जीत लिया।"}},
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_begin.7",
+            "en": "First throw. It is always the first throw that sets the hook.",
+            "hi": "पहला दाँव। काँटा हमेशा पहले दाँव में ही फँसता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_stakes",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_stakes.1",
+            "en": "A hundred jars of gold, each holding a thousand nishka.",
+            "hi": "सोने के सौ घड़े, हर एक में हज़ार निष्क।"
+          }
+        },
+        {"speaker": "npc_shakuni", "mood": "amused", "text": {"key": "d.ch10_the_doorkeeper.c_stakes.2", "en": "Won.", "hi": "जीत लिया।"}},
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_stakes.3",
+            "en": "My chariot, that carried me here, with its bells and its eight horses.",
+            "hi": "मेरा रथ, जो मुझे यहाँ लाया, अपनी घंटियों और आठ घोड़ों के साथ।"
+          }
+        },
+        {"speaker": "npc_shakuni", "mood": "amused", "text": {"key": "d.ch10_the_doorkeeper.c_stakes.4", "en": "Won.", "hi": "जीत लिया।"}},
+        {
+          "speaker": "npc_x_city_woman",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_stakes.5",
+            "en": "Is it true? They say the king of Indraprastha is losing everything! Let us see!",
+            "hi": "क्या यह सच है? कहते हैं इंद्रप्रस्थ का राजा सब कुछ हार रहा है! हमें देखने दो!"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_stakes.6",
+            "en": "My elephants. My army. The wealth of my kingdom.",
+            "hi": "मेरे हाथी। मेरी सेना। मेरे राज्य का धन।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {"key": "d.ch10_the_doorkeeper.c_stakes.7", "en": "Won. And won. And won.", "hi": "जीत लिया। और जीत लिया। और जीत लिया।"}
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_stakes.8",
+            "en": "Hold them, boy. Whatever is happening in there, it is not for the street to see.",
+            "hi": "इन्हें रोको, लड़के। भीतर जो भी हो रहा है, वह गली के देखने के लिए नहीं है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_brothers",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.1",
+            "en": "Nakula, my brother, whose skin is like the dark sky. I stake him.",
+            "hi": "नकुल, मेरा भाई, जिसकी त्वचा साँवले आकाश जैसी है। मैं उसे दाँव पर लगाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.2",
+            "en": "Won. And Sahadeva? Ah, won. But these are only the sons of Madri. Are the sons of Kunti dearer to you?",
+            "hi": "जीत लिया। और सहदेव? आह, जीत लिया। पर ये तो माद्री के पुत्र हैं। क्या कुंती के पुत्र तुम्हें अधिक प्रिय हैं?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.3",
+            "en": "You try to split us, Shakuni. You will not. Arjuna, who carried us through every war. Then Bhima.",
+            "hi": "तुम हमें बाँटना चाहते हो, शकुनि। ऐसा नहीं होगा। अर्जुन, जो हमें हर युद्ध से पार ले गया। फिर भीम।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {"key": "d.ch10_the_doorkeeper.c_brothers.4", "en": "Won. Won.", "hi": "जीत लिया। जीत लिया।"}
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {"key": "d.ch10_the_doorkeeper.c_brothers.5", "en": "Then myself.", "hi": "तो स्वयं को।"}
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.6",
+            "en": "Won. You did wrong to lose yourself while you still had a stake. You have one: Draupadi, the princess of Panchala. Win her back, and win yourself.",
+            "hi": "जीत लिया। जब तुम्हारे पास दाँव बचा था तब स्वयं को हारना अनुचित किया। एक बचा है: द्रौपदी, पांचाल की राजकुमारी। उसे जीतो, और स्वयं को भी जीत लो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {"key": "d.ch10_the_doorkeeper.c_brothers.7", "en": "I stake Draupadi.", "hi": "मैं द्रौपदी को दाँव पर लगाता हूँ।"}
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.8",
+            "en": "Listen to the elders crying out. The grandsire has covered his face. Vidura holds his head in his hands.",
+            "hi": "बड़ों की चीख़ सुनो। पितामह ने अपना मुँह ढक लिया है। विदुर ने सिर हाथों में थाम लिया है।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.9",
+            "en": "What is it? Has it been won? Has it been won?",
+            "hi": "क्या हुआ? क्या जीत लिया? क्या जीत लिया?"
+          }
+        },
+        {"speaker": "npc_shakuni", "mood": "amused", "text": {"key": "d.ch10_the_doorkeeper.c_brothers.10", "en": "Won.", "hi": "जीत लिया।"}},
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.11",
+            "en": "Vidura, go and bring Draupadi, the dear wife of the Pandavas. Let her sweep the house with the servant women.",
+            "hi": "विदुर, जाओ और पांडवों की प्रिय पत्नी द्रौपदी को ले आओ। वह दासियों के साथ घर बुहारे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_brothers.12",
+            "en": "Fool. She is not won; the king had lost himself before he staked her. You are tying a snake around your own neck.",
+            "hi": "मूर्ख। वह जीती नहीं गई; उसे दाँव पर लगाने से पहले राजा स्वयं को हार चुका था। तुम अपने ही गले में साँप बाँध रहे हो।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {"key": "d.ch10_the_doorkeeper.c_brothers.13", "en": "Then you, usher. Go and bring her.", "hi": "तो तुम, प्रातिकामी। जाओ और उसे ले आओ।"}
+        }
+      ]
+    },
+    {
+      "id": "c_usher",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_usher.1",
+            "en": "Prince, the queen asks this: go to the gambler in the hall and ask him, whom did he lose first, himself or me?",
+            "hi": "राजकुमार, रानी पूछती हैं: सभा में जुआरी के पास जाओ और उससे पूछो, उसने पहले किसे हारा, स्वयं को या मुझे?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_usher.2",
+            "en": "Let her come here and ask it herself. Go again.",
+            "hi": "वह यहाँ आए और स्वयं पूछे। फिर जाओ।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_usher.3",
+            "en": "There he goes again. Look at his feet. He walks like a man carrying a pot of coals.",
+            "hi": "वह फिर जा रहा है। उसके पैर देखो। ऐसे चलता है जैसे अंगारों का घड़ा उठाए हो।"
+          }
+        },
+        {
+          "speaker": "npc_x_pratikamin",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_usher.4",
+            "en": "Prince, she will not come. She asks what the elders of the hall say she should do. She will do what they say.",
+            "hi": "राजकुमार, वे नहीं आएँगी। वे पूछती हैं कि सभा के बड़े क्या कहते हैं कि उन्हें क्या करना चाहिए। वे वही करेंगी जो वे कहेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_usher.5",
+            "en": "This usher is afraid of Bhima. Duhshasana, you go. Bring her, whether she wills it or not.",
+            "hi": "यह प्रातिकामी भीम से डरता है। दुःशासन, तुम जाओ। उसे ले आओ, वह चाहे या न चाहे।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": {"key": "d.ch10_the_doorkeeper.c_usher.6", "en": "Gladly, brother.", "hi": "ख़ुशी से, भैया।"}
+        }
+      ]
+    },
+    {
+      "id": "c_door",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door.1",
+            "en": "He is coming back. Duhshasana. He has her by the hair, boy. A queen of the Kurus, by the hair, through the king's door.",
+            "hi": "वह लौट रहा है। दुःशासन। उसने उनके बाल पकड़ रखे हैं, लड़के। कुरुओं की एक रानी, बालों से पकड़ी हुई, राजा के द्वार से।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door.2",
+            "en": "Let go of me. I will walk before the elders myself, and they will answer me.",
+            "hi": "मुझे छोड़ो। मैं बड़ों के सामने स्वयं चलूँगी, और वे मुझे उत्तर देंगे।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "angry",
+          "text": {"key": "d.ch10_the_doorkeeper.c_door.3", "en": "Out of the way, doorkeeper.", "hi": "हट जाओ, द्वारपाल।"}
+        }
+      ],
+      "choices": [
+        {
+          "id": "bar",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door.bar",
+            "en": "(Put your staff across the doorway.) This is the king's door, prince. She is a queen. Not like this.",
+            "hi": "(द्वार के आर-पार अपनी लाठी रखो।) यह राजा का द्वार है, राजकुमार। वे रानी हैं। ऐसे नहीं।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": 8},
+            {"do": "add_standing", "org": "kuru", "amount": -2},
+            {"do": "add_standing", "org": "pandava", "amount": 1},
+            {"do": "set_flag", "flag": "ch10.sainik_barred_door", "value": true}
+          ],
+          "then": "c_door_barred"
+        },
+        {
+          "id": "aside",
+          "text": {"key": "d.ch10_the_doorkeeper.c_door.aside", "en": "(Step aside.)", "hi": "(एक ओर हट जाओ।)"},
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch10.sainik_stepped_aside", "value": true}],
+          "then": "c_door_aside"
+        }
+      ]
+    },
+    {
+      "id": "c_door_barred",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "angry",
+          "text": {"key": "d.ch10_the_doorkeeper.c_door_barred.1", "en": "A doorkeeper! Guards, move him.", "hi": "एक द्वारपाल! पहरेदारो, इसे हटाओ।"}
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door_barred.2",
+            "en": "One man at the door, at least. Remember his face, Bhima.",
+            "hi": "द्वार पर कम से कम एक मनुष्य तो है। इसका चेहरा याद रखना, भीम।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door_barred.3",
+            "en": "Stay down, boy. You did it. Now stay down, or they will kill you for it.",
+            "hi": "नीचे ही रहो, लड़के। तुमने कर दिखाया। अब नीचे ही रहो, वरना वे इसके लिए तुम्हें मार डालेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_door_aside",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_door_aside.1",
+            "en": "There was nothing to do. There was nothing anyone could do. Tell yourself that, boy. I have told it to myself for forty years.",
+            "hi": "कुछ करने को नहीं था। कोई कुछ नहीं कर सकता था। ख़ुद से यही कहो, लड़के। मैं चालीस बरस से ख़ुद से यही कह रहा हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_question",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.1",
+            "en": "I ask the elders of this hall one thing. Whom did the king lose first, himself or me? If he had already lost himself, whose was I, that he could stake me?",
+            "hi": "मैं इस सभा के बड़ों से एक बात पूछती हूँ। राजा ने पहले किसे हारा, स्वयं को या मुझे? यदि वे स्वयं को पहले ही हार चुके थे, तो मैं किसकी थी कि वे मुझे दाँव पर लगा सकें?"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.2",
+            "en": "The way of dharma is subtle, child. A man who owns nothing cannot stake what is not his; and yet a wife is in her husband's keeping. I cannot answer you.",
+            "hi": "धर्म की गति सूक्ष्म है, पुत्री। जिसके पास कुछ नहीं, वह पराया दाँव पर नहीं लगा सकता; फिर भी पत्नी पति के अधीन होती है। मैं तुम्हें उत्तर नहीं दे सकता।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.3",
+            "en": "Then it is no assembly where there are no elders, and they are no elders who will not speak what is right.",
+            "hi": "तो वह सभा नहीं जहाँ बड़े न हों, और वे बड़े नहीं जो धर्म की बात न कहें।"
+          }
+        },
+        {
+          "speaker": "npc_vikarna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.4",
+            "en": "Then I will answer, though I am the youngest here. The king staked her after he had lost himself, and Shakuni named the stake. She was not won by dharma.",
+            "hi": "तो मैं उत्तर दूँगा, यद्यपि मैं यहाँ सबसे छोटा हूँ। राजा ने स्वयं को हारने के बाद उन्हें दाँव पर लगाया, और दाँव का नाम शकुनि ने लिया। वे धर्म से नहीं जीती गईं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.5",
+            "en": "Sit down, Vikarna. You are a child talking in a hall of men. She is won, with everything else. Duhshasana, the slaves' upper cloths. All of them.",
+            "hi": "बैठ जाओ, विकर्ण। तुम पुरुषों की सभा में बोलता बालक हो। वह जीती गई है, बाक़ी सब के साथ। दुःशासन, दासों के उत्तरीय। सबके।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.6",
+            "en": "Do not look, boy. Look at the floor. No. Look. Someone should remember this.",
+            "hi": "मत देखो, लड़के। फ़र्श की ओर देखो। नहीं। देखो। किसी को यह याद रखना चाहिए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.7",
+            "en": "It does not end. He pulls, and the cloth does not end.",
+            "hi": "यह ख़त्म नहीं होता। वह खींचता है, और वस्त्र ख़त्म नहीं होता।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.8",
+            "en": "Look at him. Duhshasana is tired, and he sits down, and she is still covered. There is a heap of cloth on the floor like a hill.",
+            "hi": "उसे देखो। दुःशासन थक गया है, और वह बैठ जाता है, और वे अब भी ढकी हुई हैं। फ़र्श पर कपड़े का ढेर पहाड़ जैसा है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.9",
+            "en": "Hear me, kings of the earth. In battle I will tear open the chest of this man, this shame of the Bharatas, and drink his blood. If I do not, may I never go where my fathers have gone.",
+            "hi": "सुनो, पृथ्वी के राजाओ। युद्ध में मैं इस मनुष्य की, भरतों के इस कलंक की छाती चीरकर इसका रक्त पीऊँगा। यदि मैं ऐसा न करूँ, तो मुझे कभी पितरों का लोक न मिले।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.10",
+            "en": "Now the prince slaps his own thigh and laughs at her.",
+            "hi": "अब राजकुमार अपनी जाँघ ठोककर उन पर हँसता है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.11",
+            "en": "That thigh I will break with my mace in the great battle.",
+            "hi": "उस जाँघ को मैं महायुद्ध में अपनी गदा से तोड़ूँगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_question.12",
+            "en": "Listen. Outside. Something is howling in the king's fire-house. At midday.",
+            "hi": "सुनो। बाहर। राजा के अग्निहोत्र-गृह में कुछ हुआँ रहा है। भरी दोपहर में।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_runner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_runner.1",
+            "en": "Doorkeeper. Nobody leaves the hall until the prince says so. Nobody carries tales into the street.",
+            "hi": "द्वारपाल। जब तक राजकुमार न कहें, कोई सभा से बाहर नहीं जाएगा। कोई गली में बातें नहीं ले जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_young_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_runner.2",
+            "en": "Let me out, brother. My mother is in the market. She should hear this from me and not from them.",
+            "hi": "मुझे बाहर जाने दो, भाई। मेरी माँ बाज़ार में है। उसे यह मुझसे सुनना चाहिए, उनसे नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_runner.let_go",
+            "en": "(Open the door a hand's width.) Go. Quickly.",
+            "hi": "(द्वार हाथ भर खोलो।) जाओ। जल्दी।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": 3},
+            {"do": "add_standing", "org": "kuru", "amount": -1},
+            {"do": "set_flag", "flag": "ch10.sainik_let_courier_go", "value": true}
+          ],
+          "then": "c_runner_go"
+        },
+        {
+          "id": "hold",
+          "text": {"key": "d.ch10_the_doorkeeper.c_runner.hold", "en": "You heard him. Stay inside.", "hi": "तुमने सुना। भीतर रहो।"},
+          "effects": [{"do": "add_standing", "org": "kuru", "amount": 1}, {"do": "set_flag", "flag": "ch10.sainik_held_courier", "value": true}],
+          "then": "c_runner_hold"
+        }
+      ]
+    },
+    {
+      "id": "c_runner_go",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_runner_go.1",
+            "en": "That will be remembered, Kuru soldier. Everything today will be remembered.",
+            "hi": "यह याद रखा जाएगा, कुरु सैनिक। आज का सब कुछ याद रखा जाएगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {"key": "d.ch10_the_doorkeeper.c_runner_go.2", "en": "Yes. It will.", "hi": "हाँ। रखा जाएगा।"}
+        }
+      ]
+    },
+    {
+      "id": "c_runner_hold",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_young_courier",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_doorkeeper.c_runner_hold.1",
+            "en": "They will tell it as a joke in the market by evening. You know they will.",
+            "hi": "शाम तक बाज़ार में वे इसे मज़ाक की तरह सुनाएँगे। तुम जानते हो कि ऐसा होगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_breach",
+      "text": {
+        "key": "m.ch10_the_doorkeeper.medal.no_breach",
+        "en": "Hold the crowd without a single person getting through.",
+        "hi": "बिना एक भी व्यक्ति के अंदर गए भीड़ को रोको।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "breaches", "value": 1}]}
+    },
+    {
+      "id": "gentle",
+      "text": {"key": "m.ch10_the_doorkeeper.medal.gentle", "en": "Hold the crowd without hurting anyone.", "hi": "किसी को चोट पहुँचाए बिना भीड़ को रोको।"},
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "townsfolk_hurt", "value": 1}]}
+    }
+  ],
+  "rewards": {"nishka": 5, "xp": 380, "skill_xp": {"shakti": 25, "bala": 25}},
+  "outcomes": [
+    {
+      "id": "barred",
+      "when": {"type": "flag", "flag": "ch10.sainik_barred_door", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch10_the_doorkeeper.done", "value": true},
+        {"do": "set_flag", "flag": "npc.duhshasana.hates_sainik", "value": true},
+        {"do": "set_flag", "flag": "npc.draupadi.remembers_sainik", "value": true},
+        {"do": "set_flag", "flag": "npc.bhima.remembers_sainik", "value": true}
+      ]
+    },
+    {
+      "id": "aside",
+      "when": {"type": "flag", "flag": "ch10.sainik_stepped_aside", "equals": true},
+      "actions": [{"do": "set_flag", "flag": "ch10_the_doorkeeper.done", "value": true}]
+    },
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch10_the_doorkeeper.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "At the game Yudhishthira calls gaming deceit and objects to playing against one who throws for another; Duryodhana provides the stakes and Shakuni throws. Yudhishthira loses a pearl necklace, gold, his chariot, elephants, servants, army and wealth; then Nakula, Sahadeva (Shakuni taunts that they are only Madri's sons), Arjuna, Bhima, himself; then Shakuni proposes Draupadi and he stakes her. The elders are distressed; Dhritarashtra keeps asking whether it has been won. Sabha Parva (Ganguli sections 60-65; from memory, to be checked). Lines are our paraphrase and shortened."
+    },
+    {
+      "kind": "fact",
+      "note": "Duryodhana first tells Vidura to fetch Draupadi; Vidura refuses and warns him. The usher (pratikami, a suta) goes, and returns with her question \"whom did you lose first, yourself or me?\"; he goes again; then Duhshasana drags her into the hall by her hair. Draupadi asks the elders; Bhishma says dharma is subtle and he cannot decide; Vikarna says she was not won lawfully; Karna rebukes him and orders the garments of the Pandavas and of Draupadi taken; her garment is not exhausted; Bhima vows to drink Duhshasana's blood and later to break Duryodhana's thigh. Sabha Parva (Ganguli sections 66-71; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Whose grace kept Draupadi covered differs by version; the critical edition is reported not to name Krishna here (docs/research/story.txt, part 4, unverified). We show only that the cloth does not end and do not name a cause."
+    },
+    {
+      "kind": "design",
+      "note": "Respect rules (doc 03 Part 8): the scene is told from the door through a bystander. The camera never shows Draupadi uncovered or the pulling of the cloth; it stays on the faces of the hall and of the Sainik. Karna's worst words in the epic are shortened to the order itself. Duryodhana's gesture is told in one plain line. Switching heroes is locked in this mission (doc 03, 2.3)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik, the old doorkeeper, the crowd, the choice at the doorway and the young courier are our own design; the doorway choice cannot change what happens. New places: loc_sabha_hall_door and loc_dice_board_sabha (see ch10_the_eve_of_the_game). Reused: loc_sabha_hall, loc_hastinapura_palace_gate. Extras: npc_x_pratikamin (the epic's usher, s_herald; he has no roster entry), npc_x_city_woman (a_townswoman), npc_x_young_courier (s_courier)."
+    }
+  ]
+}

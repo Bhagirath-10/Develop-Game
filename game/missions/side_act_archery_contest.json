@@ -1,0 +1,628 @@
+{
+  "schema_version": "1.0",
+  "id": "side_act_archery_contest",
+  "kind": "activity",
+  "title": {
+    "key": "m.side_act_archery_contest.title",
+    "en": "Archery Contest at the School Range",
+    "hi": "पाठशाला के मैदान पर धनुर्विद्या प्रतियोगिता"
+  },
+  "summary": {
+    "key": "m.side_act_archery_contest.summary",
+    "en": "Three rounds on the range of the school of arms: still targets, a gourd swinging on a rope, and the teacher's old test, the eye of the wooden bird. Beat Kshema and the archers of the levy for a prize.",
+    "hi": "शस्त्र-पाठशाला के मैदान पर तीन दौर: स्थिर निशाने, रस्सी पर झूलती लौकी, और आचार्य की पुरानी परीक्षा, लकड़ी की चिड़िया की आँख। इनाम के लिए क्षेम और सेना के धनुर्धरों को हराओ।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "activity",
+    "archery",
+    "contest",
+    "repeatable",
+    "hastinapura",
+    "medals"
+  ],
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_range",
+    "blip": {
+      "icon": "activity",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "mission_passed",
+        "mission": "ch01_school_of_arms"
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 11
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 17
+    },
+    "repeatable": true,
+    "cooldown_hours": 24,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_school_range",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [
+      "item_practice_bow",
+      "item_arrow_blunt",
+      "item_quiver"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "rules",
+  "stages": [
+    {
+      "id": "rules",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "shanku",
+          "npc": "npc_o_armoury_master",
+          "model": "guru_armoury",
+          "location": "loc_school_range"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_school_range"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "archers",
+          "npc": "npc_s_archer",
+          "model": "levy_archer_x3",
+          "location": "loc_school_range"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_straw_targets",
+          "model": "straw_target_x5",
+          "location": "loc_school_range"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_rules"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.hear",
+            "en": "The armoury master calls the archers to the line.",
+            "hi": "शस्त्रागार का मुखिया धनुर्धरों को रेखा पर बुलाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_rules"
+          }
+        }
+      ],
+      "next": "still"
+    },
+    {
+      "id": "still",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "round1",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.round1",
+            "en": "Round one: five arrows at the straw targets, 25 paces.",
+            "hi": "पहला दौर: भूसे के निशानों पर पाँच बाण, 25 कदम।"
+          },
+          "target": "obj_straw_targets",
+          "count": 1,
+          "minigame": "archery",
+          "params": {
+            "arrows": 5,
+            "distance_m": 20,
+            "wind": 0.15,
+            "count_hits_in": "score",
+            "rings": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_between"
+        }
+      ],
+      "next": "swing"
+    },
+    {
+      "id": "swing",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_swing_gourd",
+          "model": "gourd_on_rope",
+          "location": "loc_school_range"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "round2",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.round2",
+            "en": "Round two: five arrows at the gourd swinging on its rope.",
+            "hi": "दूसरा दौर: रस्सी पर झूलती लौकी पर पाँच बाण।"
+          },
+          "target": "obj_swing_gourd",
+          "count": 1,
+          "minigame": "archery",
+          "params": {
+            "arrows": 5,
+            "distance_m": 18,
+            "moving": "pendulum",
+            "swing_s": 2.5,
+            "count_hits_in": "score"
+          }
+        }
+      ],
+      "next": "bird"
+    },
+    {
+      "id": "bird",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_wooden_bird",
+          "model": "wooden_bird_target",
+          "location": "loc_school_tree_target"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "what_do_you_see",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.what_do_you_see",
+            "en": "The armoury master asks what you see.",
+            "hi": "शस्त्रागार का मुखिया पूछता है कि तुम्हें क्या दिखता है।"
+          },
+          "params": {
+            "conversation": "c_bird"
+          }
+        },
+        {
+          "id": "round3",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.round3",
+            "en": "Round three: one arrow at the eye of the wooden bird in the tree.",
+            "hi": "तीसरा दौर: पेड़ पर लकड़ी की चिड़िया की आँख पर एक बाण।"
+          },
+          "target": "obj_wooden_bird",
+          "count": 1,
+          "minigame": "archery",
+          "params": {
+            "arrows": 1,
+            "distance_m": 30,
+            "focus_aim": true,
+            "hit_value": 3,
+            "count_hits_in": "score",
+            "eye_flag": "act.archery.bird_eye"
+          }
+        }
+      ],
+      "next": "results"
+    },
+    {
+      "id": "results",
+      "objectives": [
+        {
+          "id": "prize",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_act_archery_contest.o.prize",
+            "en": "Hear the results.",
+            "hi": "परिणाम सुनो।"
+          },
+          "target": "npc_o_armoury_master",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_results"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_results"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "unsafe",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_armoury_master"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_archer"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_act_archery_contest.f.unsafe",
+        "en": "You loosed an arrow at a man on the range. You are thrown off it.",
+        "hi": "तुमने मैदान पर किसी आदमी पर बाण चलाया। तुम्हें मैदान से निकाल दिया गया।"
+      }
+    },
+    {
+      "id": "left",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_school_range",
+        "meters": 150
+      },
+      "reason": {
+        "key": "m.side_act_archery_contest.f.left",
+        "en": "You walked off the range in the middle of the contest.",
+        "hi": "तुम प्रतियोगिता के बीच मैदान छोड़कर चले गए।"
+      },
+      "warn_first": {
+        "key": "m.side_act_archery_contest.w.left",
+        "en": "Go back to the line.",
+        "hi": "रेखा पर लौटो।"
+      },
+      "warn_seconds": 15
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_rules",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.1",
+            "en": "Three rounds. Straw, gourd, bird. Hits are counted, nothing else. Not your bow, not your father, not your excuses.",
+            "hi": "तीन दौर। भूसा, लौकी, चिड़िया। बस निशाने गिने जाते हैं, और कुछ नहीं। न तुम्हारा धनुष, न तुम्हारे पिता, न तुम्हारे बहाने।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.2",
+            "en": "He looks at me when he says excuses.",
+            "hi": "बहाने कहते हुए वे मेरी ओर देखते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.3",
+            "en": "Because you have more of them than arrows.",
+            "hi": "क्योंकि तुम्हारे पास बाणों से ज़्यादा बहाने हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.4",
+            "en": "The bird is worth three. I took it from the princes' own training, the day the teacher asked them what they saw.",
+            "hi": "चिड़िया के तीन अंक हैं। यह मैंने राजकुमारों के अपने अभ्यास से ली है, उस दिन से जब आचार्य ने उनसे पूछा था कि उन्हें क्या दिखता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.5",
+            "en": "Blunt arrows only. Anyone who points one at a man goes home on a stretcher, by my hand.",
+            "hi": "केवल कुंद बाण। जो भी किसी आदमी की ओर बाण ताने, वह मेरे हाथ से डोली पर घर जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_archery_contest.c_rules.6",
+            "en": "Good luck, brother. Not too much.",
+            "hi": "शुभकामनाएँ, भाई। बहुत ज़्यादा नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_between",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_archery_contest.c_between.1",
+            "en": "Four in the straw. Beat that.",
+            "hi": "भूसे में चार। हराओ इसे।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_act_archery_contest.c_between.2",
+            "en": "The gourd does not stand still for anyone. Shoot where it will be, not where it is.",
+            "hi": "लौकी किसी के लिए नहीं रुकती। वहाँ मारो जहाँ वह होगी, जहाँ है वहाँ नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bird",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_archery_contest.c_bird.1",
+            "en": "Draw. Now tell me: what do you see?",
+            "hi": "खींचो। अब बताओ: तुम्हें क्या दिखता है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "eye",
+          "text": {
+            "key": "d.side_act_archery_contest.c_bird.eye",
+            "en": "Only the eye of the bird.",
+            "hi": "केवल चिड़िया की आँख।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.archery.focus",
+              "value": "eye"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "dhanus",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "tree",
+          "text": {
+            "key": "d.side_act_archery_contest.c_bird.tree",
+            "en": "The bird, the branch, the tree, you, and Kshema making faces.",
+            "hi": "चिड़िया, डाल, पेड़, आप, और मुँह बनाता क्षेम।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.archery.focus",
+              "value": "everything"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_results",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_archery_contest.c_results.1",
+            "en": "The count is made. Come and hear it.",
+            "hi": "गिनती हो गई। आओ और सुनो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_archery_contest.c_results.2",
+            "en": "Whatever it says, I was robbed by the wind.",
+            "hi": "जो भी हो, मुझे हवा ने लूटा।"
+          }
+        },
+        {
+          "speaker": "npc_o_armoury_master",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_archery_contest.c_results.3",
+            "en": "There was no wind, Kshema.",
+            "hi": "हवा थी ही नहीं, क्षेम।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "bronze",
+      "text": {
+        "key": "m.side_act_archery_contest.medal.bronze",
+        "en": "Bronze: 6 points.",
+        "hi": "काँस्य: 6 अंक।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "score",
+        "value": 6
+      }
+    },
+    {
+      "id": "silver",
+      "text": {
+        "key": "m.side_act_archery_contest.medal.silver",
+        "en": "Silver: 9 points.",
+        "hi": "रजत: 9 अंक।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "score",
+        "value": 9
+      }
+    },
+    {
+      "id": "gold",
+      "text": {
+        "key": "m.side_act_archery_contest.medal.gold",
+        "en": "Gold: 12 points, with the bird's eye.",
+        "hi": "स्वर्ण: 12 अंक, चिड़िया की आँख के साथ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "score",
+            "value": 12
+          },
+          {
+            "type": "flag",
+            "flag": "act.archery.bird_eye",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "skill_xp": {
+      "dhanus": 30
+    }
+  },
+  "outcomes": [
+    {
+      "id": "gold",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "score",
+            "value": 12
+          },
+          {
+            "type": "flag",
+            "flag": "act.archery.bird_eye",
+            "equals": true
+          }
+        ]
+      },
+      "rewards": {
+        "nishka": 3,
+        "items": [
+          "item_arrow_iron"
+        ],
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "act.archery.best": "gold"
+        }
+      }
+    },
+    {
+      "id": "silver",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "score",
+        "value": 9
+      },
+      "rewards": {
+        "nishka": 2,
+        "flags": {
+          "act.archery.won": true
+        }
+      }
+    },
+    {
+      "id": "bronze",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "score",
+        "value": 6
+      },
+      "rewards": {
+        "nishka": 1
+      }
+    },
+    {
+      "id": "no_prize",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Drona's test of the bird on the tree: he asks each pupil what he sees; Arjuna sees only the bird, then only its head (Adi Parva) (doc 02 B4.3 Archery contest). The game's focus aim uses this moment."
+    },
+    {
+      "kind": "design",
+      "note": "Activity from doc 02 B4.3 (archery contest; opens on the school range in chapter 1); scoring, medals and prizes are our design. Later contests (svayamvara field, Panchala range) can reuse this file's rounds."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_school_range = range of poi school_of_arms (Hastinapura); loc_school_tree_target = the tree at the end of the range used in ch01_school_of_arms."
+    }
+  ]
+}

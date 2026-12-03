@@ -1,0 +1,813 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_prep_the_stable_gate",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch12_prep_the_stable_gate.title",
+    "en": "The Stable Gate",
+    "hi": "अस्तबल का द्वार"
+  },
+  "summary": {
+    "key": "m.ch12_prep_the_stable_gate.summary",
+    "en": "Granthika, keeper of the king's horses, needs the stable gate open before dawn on the day the Trigartas come, and the stable-master asleep. Get the key from the old keeper, send the stable-master a jar of sura \"from the queen\", unbar the gate in the last watch, and put the key back before anyone counts.",
+    "hi": "राजा के घोड़ों के अध्यक्ष ग्रंथिक को त्रिगर्तों के आने के दिन भोर से पहले अस्तबल का द्वार खुला और अश्वपाल सोता हुआ चाहिए। बूढ़े रखवाले से चाबी लो, अश्वपाल को \"रानी की ओर से\" सुरा का घड़ा भेजो, अंतिम पहर में द्वार खोलो, और किसी के गिनने से पहले चाबी वापस रख दो।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "prep",
+    "pursuit",
+    "stampede",
+    "stealth",
+    "night",
+    "palace",
+    "viratanagara",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_nakula",
+    "location": "loc_virata_ashvashala",
+    "blip": {
+      "icon": "deed",
+      "letter": "G",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_deed_herds_scout.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 15,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_virata_ashvashala",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_shuttered_lamp"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "start_stage": "word",
+  "stages": [
+    {
+      "id": "word",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "granthika",
+          "npc": "npc_nakula",
+          "model": "horse_master",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "horses",
+          "npc": "npc_horse_chariot",
+          "model": "stable_row_x12",
+          "location": "loc_virata_ashvashala"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.meet",
+            "en": "A message came through the kitchen: the keeper of the king's horses wants to speak to you at the stables.",
+            "hi": "रसोई के रास्ते संदेश आया: राजा के घोड़ों के अध्यक्ष तुमसे अस्तबल पर बात करना चाहते हैं।"
+          },
+          "location": "loc_virata_ashvashala",
+          "radius_m": 10
+        },
+        {
+          "id": "granthika",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.granthika",
+            "en": "Granthika is rubbing down a grey mare.",
+            "hi": "ग्रंथिक एक सफ़ेद घोड़ी को मल रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_granthika"
+          }
+        }
+      ],
+      "next": "the_key"
+    },
+    {
+      "id": "the_key",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_s_old_chamberlain",
+          "model": "old_keykeeper",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_keys"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find_old",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.find_old",
+            "en": "The old keeper of keys sits by the inner gate. Get the stable key from him.",
+            "hi": "चाबियों का बूढ़ा रखवाला भीतरी द्वार के पास बैठता है। उससे अस्तबल की चाबी लो।"
+          },
+          "target": "npc_s_old_chamberlain",
+          "location": "loc_virata_palace_gate",
+          "radius_m": 4
+        },
+        {
+          "id": "how",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.how",
+            "en": "He keeps every key in Matsya on one ring.",
+            "hi": "वह मत्स्य की हर चाबी एक छल्ले में रखता है।"
+          },
+          "params": {
+            "conversation": "c_keys"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch12.key_way",
+            "equals": "lift"
+          },
+          "goto": "lift_key"
+        },
+        {
+          "goto": "stablemaster"
+        }
+      ]
+    },
+    {
+      "id": "lift_key",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "guards",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night_x2",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "keeper",
+          "task": "sleep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wait_sleep",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.wait_sleep",
+            "en": "Wait for him to fall asleep over his lamp.",
+            "hi": "उसके दीये के पास सो जाने की प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "lift",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.lift",
+            "en": "Slip the stable key off the ring without waking him.",
+            "hi": "उसे जगाए बिना छल्ले से अस्तबल की चाबी निकालो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 2,
+          "params": {
+            "watchers": [
+              "keeper",
+              "guards"
+            ],
+            "detect_meter_s": 2,
+            "seen_flag": "ch12.key_caught",
+            "pickpocket": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.key_caught",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_prep_the_stable_gate.f.caught",
+            "en": "The old man wakes with your hand on his ring. He shouts for the guard.",
+            "hi": "तुम्हारा हाथ उसके छल्ले पर है और बूढ़ा जाग जाता है। वह रक्षक को पुकारता है।"
+          }
+        }
+      ],
+      "next": "stablemaster"
+    },
+    {
+      "id": "stablemaster",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_sura_jar",
+          "model": "sura_jar",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kalaka",
+          "npc": "npc_x_stablemaster_kalaka",
+          "model": "stable_master",
+          "location": "loc_virata_ashvashala"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "kitchen",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.kitchen",
+            "en": "Take a jar of sura from the kitchen stores.",
+            "hi": "रसोई के भंडार से सुरा का एक घड़ा लो।"
+          },
+          "target": "obj_sura_jar",
+          "count": 1,
+          "location": "loc_virata_kitchen",
+          "radius_m": 10
+        },
+        {
+          "id": "kalaka",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.kalaka",
+            "en": "Take it to the stable-master Kalaka in his room over the stables, \"from the queen\".",
+            "hi": "उसे अस्तबल के ऊपर कमरे में अश्वपाल कालक के पास ले जाओ, \"रानी की ओर से\"।"
+          },
+          "target": "npc_x_stablemaster_kalaka",
+          "location": "loc_virata_ashvashala",
+          "radius_m": 4,
+          "params": {
+            "item": "item_sura"
+          }
+        },
+        {
+          "id": "kalaka_talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.kalaka_talk",
+            "en": "Kalaka is still in mourning for Kichaka, or says so.",
+            "hi": "कालक अब भी कीचक का शोक मना रहा है, या ऐसा कहता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kalaka"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kalaka"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kalaka",
+          "task": "sleep"
+        }
+      ],
+      "next": "the_gate"
+    },
+    {
+      "id": "the_gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 3
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stable_bar",
+          "model": "gate_bar_heavy",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guards_gate",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_night_x2",
+          "location": "loc_virata_ashvashala"
+        },
+        {
+          "do": "start_timer",
+          "timer": "keeper_wakes",
+          "seconds": 180
+        }
+      ],
+      "objectives": [
+        {
+          "id": "unbar",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.unbar",
+            "en": "In the last watch of the night, unbar the stable gate onto the parade ground.",
+            "hi": "रात के अंतिम पहर में अस्तबल का परेड-मैदान वाला द्वार खोलो।"
+          },
+          "location": "loc_virata_ashvashala",
+          "radius_m": 3,
+          "params": {
+            "watchers": [
+              "guards_gate"
+            ],
+            "detect_meter_s": 3,
+            "seen_flag": "ch12.gate_seen",
+            "interact": "obj_stable_bar"
+          }
+        },
+        {
+          "id": "return_key",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.return_key",
+            "en": "Put the key back on its ring before the keeper wakes.",
+            "hi": "रखवाले के जागने से पहले चाबी वापस छल्ले में लगा दो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 2,
+          "time_limit_s": 180,
+          "params": {
+            "watchers": [
+              "keeper"
+            ],
+            "detect_meter_s": 2,
+            "seen_flag": "ch12.key_caught",
+            "late_after_s": 120,
+            "late_flag": "ch12.key_late"
+          }
+        },
+        {
+          "id": "before_dawn",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_the_stable_gate.o.before_dawn",
+            "en": "Granthika leads the first pair out.",
+            "hi": "ग्रंथिक पहली जोड़ी बाहर लाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gate_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.gate_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_prep_the_stable_gate.f.gate_seen",
+            "en": "A guard sees the sairandhri at the stable bar in the middle of the night. There will be questions, and no horses.",
+            "hi": "आधी रात एक रक्षक सैरंध्री को अस्तबल की कुंडी पर देख लेता है। सवाल होंगे, और घोड़े नहीं।"
+          }
+        },
+        {
+          "id": "key_missed",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "timer_expired",
+                "timer": "keeper_wakes"
+              },
+              {
+                "type": "flag",
+                "flag": "ch12.key_caught",
+                "equals": true
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch12_prep_the_stable_gate.f.key_missed",
+            "en": "The keeper wakes and counts his keys. One is missing.",
+            "hi": "रखवाला जागकर चाबियाँ गिनता है। एक ग़ायब है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "keeper_wakes"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_old_chamberlain"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_stablemaster_kalaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_palace_guard"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_prep_the_stable_gate.f.hurt_people",
+        "en": "A sairandhri does not strike anyone in the king's house.",
+        "hi": "सैरंध्री राजा के घर में किसी पर हाथ नहीं उठाती।"
+      }
+    },
+    {
+      "id": "horses",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_horse_chariot"
+      },
+      "reason": {
+        "key": "m.ch12_prep_the_stable_gate.f.horses",
+        "en": "The horses are hurt. There is nothing to yoke.",
+        "hi": "घोड़े घायल हैं। जोतने को कुछ नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_prep_the_stable_gate.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_granthika",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_nakula",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.1",
+            "en": "You are the one Sairandhri trusts. Good. I need someone who goes where a horse-keeper cannot.",
+            "hi": "तुम वही हो जिस पर सैरंध्री भरोसा करती है। अच्छा। मुझे किसी ऐसे की ज़रूरत है जो वहाँ जाए जहाँ घोड़ों का रखवाला नहीं जा सकता।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.2",
+            "en": "Into the palace.",
+            "hi": "महल के भीतर।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.3",
+            "en": "The Trigartas come at dawn on the seventh. The king will want every chariot yoked before the sun is up. But the stable gate is barred at night, and the key is on the old keeper's ring.",
+            "hi": "त्रिगर्त सप्तमी की भोर आएँगे। राजा चाहेंगे कि सूरज निकलने से पहले हर रथ जुत जाए। पर रात को अस्तबल का द्वार बंद रहता है, और चाबी बूढ़े रखवाले के छल्ले में है।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.4",
+            "en": "And the stable-master, Kalaka, was Kichaka's man. He will sleep late that morning, and the horses will stand in their stalls until he wakes. I think he will sleep late on purpose.",
+            "hi": "और अश्वपाल, कालक, कीचक का आदमी था। उस सुबह वह देर तक सोएगा, और घोड़े तब तक थान पर खड़े रहेंगे जब तक वह न जागे। मुझे लगता है वह जान-बूझकर देर तक सोएगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.5",
+            "en": "Then he should sleep very well indeed, and the gate should be open when he does.",
+            "hi": "तो उसे बहुत अच्छी नींद आनी चाहिए, और जब वह सोए तब द्वार खुला होना चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.6",
+            "en": "(He smiles for the first time.) You understand horses better than you know.",
+            "hi": "(वह पहली बार मुस्कुराते हैं।) तुम घोड़ों को जितना समझती हो उससे बेहतर समझती हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_granthika.7",
+            "en": "(The way he stands with the mare. The way he talks to her. No horse-keeper you have ever met talks like a prince. You say nothing.)",
+            "hi": "(जिस तरह वह घोड़ी के साथ खड़े हैं। जिस तरह उससे बात करते हैं। तुमने कोई ऐसा घोड़ों का रखवाला नहीं देखा जो राजकुमार की तरह बोले। तुम कुछ नहीं कहतीं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_keys",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_keys.1",
+            "en": "Eh? The sairandhri's girl. What do you want with an old man at this hour?",
+            "hi": "हैं? सैरंध्री की लड़की। इस समय बूढ़े आदमी से तुम्हें क्या चाहिए?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "queen",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_keys.choice.queen",
+            "en": "The queen wants the stables opened early tomorrow for the king's chariots. She sent me for the key.",
+            "hi": "रानी चाहती हैं कल राजा के रथों के लिए अस्तबल जल्दी खुले। उन्होंने मुझे चाबी लेने भेजा है।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.key_way",
+              "value": "queen"
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_keys.choice.trade",
+            "en": "Offer to mend his torn shawl in the morning, if he lends the key tonight.",
+            "hi": "सुबह उसकी फटी चादर सिलने की पेशकश करो, अगर वह आज रात चाबी उधार दे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.key_way",
+              "value": "trade"
+            }
+          ]
+        },
+        {
+          "id": "lift",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_keys.choice.lift",
+            "en": "Sit with him and wait until he sleeps.",
+            "hi": "उसके साथ बैठो और उसके सोने की प्रतीक्षा करो।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.key_way",
+              "value": "lift"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_kalaka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_stablemaster_kalaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_kalaka.1",
+            "en": "From the queen? The queen sends sura to Kalaka now? When the general was alive she sent nothing.",
+            "hi": "रानी की ओर से? रानी अब कालक को सुरा भेजती हैं? सेनापति जीवित थे तब उन्होंने कुछ नहीं भेजा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_kalaka.2",
+            "en": "She says you have had a hard month.",
+            "hi": "वे कहती हैं तुम्हारा महीना कठिन रहा।"
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster_kalaka",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_kalaka.3",
+            "en": "A hard month. Gandharvas. Who believes in gandharvas? Somebody in this palace killed him, and the king thanks them for it.",
+            "hi": "कठिन महीना। गंधर्व। गंधर्वों पर कौन विश्वास करता है? इस महल में किसी ने उन्हें मारा, और राजा उसका धन्यवाद करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_stablemaster_kalaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_kalaka.4",
+            "en": "Leave the jar. Tell the queen Kalaka drinks to the general.",
+            "hi": "घड़ा छोड़ दो। रानी से कहना कालक सेनापति के नाम पर पीता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_nakula",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_dawn.1",
+            "en": "(He leads out a pair of bays, quiet as cats.) Every chariot will be yoked when the conch blows. Kalaka will wake at noon and find the stable empty.",
+            "hi": "(वह लाल घोड़ों की एक जोड़ी लाते हैं, बिल्लियों जैसी शांत।) शंख बजने तक हर रथ जुत जाएगा। कालक दोपहर को जागेगा और अस्तबल ख़ाली पाएगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_dawn.2",
+            "en": "And if the king asks who opened the gate?",
+            "hi": "और अगर राजा पूछें कि द्वार किसने खोला?"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_prep_the_stable_gate.c_dawn.3",
+            "en": "The gandharvas, of course. They seem to be everywhere in Matsya this month.",
+            "hi": "गंधर्वों ने, और कौन। इस महीने वे मत्स्य में हर जगह दिखते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "honest_key",
+      "text": {
+        "key": "m.ch12_prep_the_stable_gate.medal.honest_key",
+        "en": "Get the key without stealing it.",
+        "hi": "चाबी बिना चुराए लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.key_way",
+            "equals": "lift"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick_return",
+      "text": {
+        "key": "m.ch12_prep_the_stable_gate.medal.quick_return",
+        "en": "Put the key back with time to spare.",
+        "hi": "चाबी समय रहते वापस रखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.key_late",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 90,
+    "skill_xp": {
+      "gudha": 30,
+      "vak": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_prep_the_stable_gate.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Nakula serves Virata as Granthika, keeper of the horses (Virata Parva, Pandava-pravesha sub-parva, Ganguli; [CHECK] section). Virata's army sets out against the Trigartas with chariots yoked and the disguised Pandavas among them (Go-harana sub-parva, section 31-32; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The barred gate, the old keeper of keys, the stable-master Kalaka, the sura and the key are our invention. Vasanti does not learn Granthika's name here; she only notices how he speaks."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_virata_ashvashala = new: the palace horse stables of Viratanagara, opening onto the parade ground (settlement viratanagara); loc_virata_palace_gate = main gate of the palace (from ch12_the_night_watch); loc_virata_kitchen = royal kitchen court."
+    }
+  ]
+}

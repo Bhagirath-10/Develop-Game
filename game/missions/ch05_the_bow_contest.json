@@ -130,7 +130,7 @@
       "on_enter": [
         {
           "do": "give_item",
-          "item": "item_hunting_bow"
+          "item": "item_bow_bamboo"
         },
         {
           "do": "give_item",
@@ -204,7 +204,7 @@
         },
         {
           "do": "take_item",
-          "item": "item_hunting_bow"
+          "item": "item_bow_bamboo"
         }
       ],
       "next": "to_the_field"

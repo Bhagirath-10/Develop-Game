@@ -1,0 +1,530 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_atithi_guest",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_atithi_guest.title",
+    "en": "A Guest at the Door",
+    "hi": "द्वार पर अतिथि"
+  },
+  "summary": {
+    "key": "m.side_re_atithi_guest.summary",
+    "en": "At dusk a dusty pilgrim stops at the door of the Sainik's house and asks for water, a seat and food. Supper is one bowl of barley groats.",
+    "hi": "साँझ को एक धूल भरा तीर्थयात्री सैनिक के घर के द्वार पर रुकता है और पानी, आसन और भोजन माँगता है। रात का खाना जौ के सत्तू का एक कटोरा है।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "blue",
+    "choice",
+    "guest",
+    "home",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_atithi_pilgrim",
+    "location": "loc_sainik_lodging",
+    "blip": {
+      "icon": "random",
+      "color": "blue",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 11
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 18,
+      "to": 21
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_sainik_lodging",
+    "radius_m": 20,
+    "spawn_chance": 0.25,
+    "ask_to_start": false
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 0
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "knock",
+  "stages": [
+    {
+      "id": "knock",
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_saktu"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "guest",
+          "npc": "npc_x_atithi_pilgrim",
+          "model": "pilgrim",
+          "location": "loc_sainik_lodging"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gauri",
+          "npc": "npc_o_gauri",
+          "model": "village_woman",
+          "location": "loc_sainik_lodging"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_door"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "door",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.door",
+            "en": "A traveller is at the door.",
+            "hi": "द्वार पर एक यात्री है।"
+          },
+          "params": {
+            "conversation": "c_door"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.guest.welcomed",
+            "equals": true
+          },
+          "goto": "serve"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "serve",
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_water_pot"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gauri",
+          "task": "work"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.water",
+            "en": "Bring water from the lane well to wash his feet.",
+            "hi": "उसके पैर धोने के लिए गली के कुएँ से पानी लाओ।"
+          },
+          "target": "item_water_pot",
+          "location": "loc_sainik_lodging",
+          "radius_m": 3,
+          "params": {
+            "fill_at": "loc_lodging_lane_well"
+          }
+        },
+        {
+          "id": "seat",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.seat",
+            "en": "Spread the mat for him by the fire.",
+            "hi": "आग के पास उसके लिए चटाई बिछाओ।"
+          },
+          "target": "npc_x_atithi_pilgrim",
+          "radius_m": 2,
+          "params": {
+            "verb": "offer_seat"
+          }
+        },
+        {
+          "id": "food",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.food",
+            "en": "Give him your bowl of barley groats.",
+            "hi": "उसे अपना सत्तू का कटोरा दो।"
+          },
+          "target": "item_saktu",
+          "location": "loc_sainik_lodging",
+          "radius_m": 2
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_saktu"
+        },
+        {
+          "do": "take_item",
+          "item": "item_water_pot"
+        }
+      ],
+      "next": "story"
+    },
+    {
+      "id": "story",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_story"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_atithi_guest.o.listen",
+            "en": "Sit with your guest.",
+            "hi": "अपने अतिथि के साथ बैठो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_story"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_guest",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_atithi_pilgrim"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_gauri"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_atithi_guest.f.hurt_guest",
+        "en": "You struck a guest under your own roof.",
+        "hi": "तुमने अपनी ही छत के नीचे अतिथि पर हाथ उठाया।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_door",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.1",
+            "en": "Peace on this house. I have walked from the Yamuna since dawn. A little water for my feet, a place to sit, and whatever you can spare.",
+            "hi": "इस घर पर शांति हो। मैं भोर से यमुना से चल रहा हूँ। पैरों के लिए थोड़ा पानी, बैठने की जगह, और जो भी दे सको।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.2",
+            "en": "Son, there is only your bowl tonight. I ate at the well with the women.",
+            "hi": "बेटा, आज रात बस तुम्हारा कटोरा है। मैंने कुएँ पर औरतों के साथ खा लिया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.3",
+            "en": "And I have carried bows since before sunrise.",
+            "hi": "और मैं सूरज उगने से पहले से धनुष ढो रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.4",
+            "en": "The guest is a god at the door, your grandfather said. He also said a hungry soldier is a bad soldier. You choose.",
+            "hi": "तुम्हारे दादा कहते थे, अतिथि द्वार पर देवता है। वे यह भी कहते थे कि भूखा सैनिक बुरा सैनिक है। तुम चुनो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "welcome",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.welcome",
+            "en": "Come in. Sit by the fire.",
+            "hi": "भीतर आइए। आग के पास बैठिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.guest.welcomed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "water_only",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.water_only",
+            "en": "Here is water. There is no food in this house tonight.",
+            "hi": "यह पानी लीजिए। आज रात इस घर में खाना नहीं है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.guest.water_only",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_door.away",
+            "en": "Try the next house. We have nothing.",
+            "hi": "अगले घर में देखिए। हमारे पास कुछ नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.guest.sent_away",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_story",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.1",
+            "en": "You gave your own bowl. Let me pay you the only way a pilgrim can, with a story.",
+            "hi": "तुमने अपना कटोरा दे दिया। मुझे उसी तरह चुकाने दो जैसे एक तीर्थयात्री चुका सकता है, एक कथा से।"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.2",
+            "en": "In a hard year there lived a poor brahmin with his wife, his son and his son's wife. They had found a little barley flour, one handful each, after days of hunger.",
+            "hi": "एक कठिन वर्ष में एक गरीब ब्राह्मण अपनी पत्नी, बेटे और बहू के साथ रहता था। कई दिनों की भूख के बाद उन्हें थोड़ा जौ का आटा मिला, हर एक को एक मुट्ठी।"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.3",
+            "en": "A guest came to the door. The old man gave his share. The guest was still hungry, so the wife gave hers, then the son, then the son's wife.",
+            "hi": "द्वार पर एक अतिथि आया। बूढ़े ने अपना भाग दे दिया। अतिथि अब भी भूखा था, तो पत्नी ने अपना दिया, फिर बेटे ने, फिर बहू ने।"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.4",
+            "en": "A mongoose rolled in the few grains they spilled, and half his body turned to gold. He has been rolling in the dust of great sacrifices ever since, looking for a gift as great, to make the other half gold.",
+            "hi": "एक नेवला उनके गिराए कुछ दानों में लोटा, और उसका आधा शरीर सोने का हो गया। तब से वह बड़े-बड़े यज्ञों की धूल में लोटता फिरता है, उतना ही बड़ा दान ढूँढता, ताकि दूसरा आधा भी सोने का हो जाए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.5",
+            "en": "Has he found one?",
+            "hi": "मिला उसे कोई?"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.6",
+            "en": "Not yet, they say. Kings give cows by the thousand. It is the last handful that is hard to give.",
+            "hi": "कहते हैं अभी तक नहीं। राजा हज़ारों गायें दान करते हैं। आख़िरी मुट्ठी देना कठिन होता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_gauri",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.7",
+            "en": "Then the mongoose should come and see my son.",
+            "hi": "तब नेवले को आकर मेरे बेटे को देखना चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_x_atithi_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_atithi_guest.c_story.8",
+            "en": "One more thing, for the road. On the Doab road, by the dry well at the station, an old ascetic sits asking questions. Go and be asked.",
+            "hi": "एक बात और, रास्ते के लिए। दोआब की सड़क पर, पड़ाव के सूखे कुएँ के पास, एक बूढ़ा तपस्वी बैठा प्रश्न पूछता है। जाओ और उसके प्रश्न सुनो।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "full_welcome",
+      "text": {
+        "key": "m.side_re_atithi_guest.medal.full_welcome",
+        "en": "Give the guest water, a seat and food.",
+        "hi": "अतिथि को पानी, आसन और भोजन दो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "water"
+          },
+          {
+            "type": "objective_done",
+            "objective": "seat"
+          },
+          {
+            "type": "objective_done",
+            "objective": "food"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 30
+  },
+  "outcomes": [
+    {
+      "id": "sent_away",
+      "when": {
+        "type": "flag",
+        "flag": "re.guest.sent_away",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "side_re_atithi_guest.done": true,
+          "re.guest.result": "sent_away"
+        }
+      }
+    },
+    {
+      "id": "water_only",
+      "when": {
+        "type": "flag",
+        "flag": "re.guest.water_only",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "side_re_atithi_guest.done": true,
+          "re.guest.result": "water"
+        }
+      }
+    },
+    {
+      "id": "welcomed",
+      "rewards": {
+        "dharma": 3,
+        "skill_xp": {
+          "vak": 10
+        },
+        "flags": {
+          "side_re_atithi_guest.done": true,
+          "re.guest.result": "welcomed",
+          "rumour.ascetic_at_well": true
+        }
+      },
+      "actions": [
+        {
+          "do": "set_blip",
+          "id": "loc_doab_station_well"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "gauri"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The mongoose with a half-golden body and the poor brahmin family who gave their barley flour (saktu) to a guest: Ashvamedhika Parva, told at the end of Yudhishthira's horse sacrifice. Retold here in our own words."
+    },
+    {
+      "kind": "fact",
+      "note": "\"The guest is a god\" (atithi devo bhava) is a line of the Taittiriya Upanishad; the duty to a guest is a strong theme of the epic (doc 02 B7: share food with a guest +2)."
+    },
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"A guest at the door asks for food\"). The pilgrim, Gauri's lines and the rumour that puts the ascetic of side_w_ascetic on the map are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_sainik_lodging = the Sainik's lodging in the servants' quarter of Hastinapura (his home base, doc 02 B2 chapter 1); new loc_lodging_lane_well = lane well 50 m from it."
+    }
+  ]
+}

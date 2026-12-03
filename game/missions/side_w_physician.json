@@ -1,0 +1,1024 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_physician",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_physician.title",
+    "en": "The Healer's Basket",
+    "hi": "वैद्य की टोकरी"
+  },
+  "summary": {
+    "key": "m.side_w_physician.summary",
+    "en": "Bhishak the physician needs herbs cut with the dew on them. Vasanti gathers them at the forest edge, runs with him to a porter crushed under a chariot wheel at the river steps, holds the leg while the bone is set, and learns whose drunken driver did it.",
+    "hi": "वैद्य भिषक को ओस रहते कटी जड़ी-बूटियाँ चाहिए। वसंती जंगल के किनारे से उन्हें इकट्ठा करती है, घाट पर रथ के पहिए के नीचे कुचले एक कुली के पास उसके साथ दौड़ती है, हड्डी बैठाते समय टाँग पकड़ती है, और जानती है कि किसके नशेड़ी सारथी ने यह किया।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "healer",
+    "herbs",
+    "stealth",
+    "hastinapura",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_physician",
+    "office": "wanderer",
+    "location": "loc_physician_lane",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 4
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_w_physician",
+    "location": "loc_physician_lane",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhishak",
+          "npc": "npc_o_w_physician",
+          "model": "physician",
+          "location": "loc_physician_lane"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_physician.o.hear",
+            "en": "The physician is packing his basket in a hurry.",
+            "hi": "वैद्य जल्दी में अपनी टोकरी बाँध रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "gather"
+    },
+    {
+      "id": "gather",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bear",
+          "npc": "npc_sloth_bear",
+          "model": "sloth_bear",
+          "location": "loc_forest_edge_herbs"
+        },
+        {
+          "do": "start_timer",
+          "timer": "dew",
+          "seconds": 300
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_forest_edge_herbs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "herbs",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_physician.o.herbs",
+            "en": "Gather five bunches of the herbs he showed you, while the dew is still on them.",
+            "hi": "ओस रहते हुए वैद्य की बताई जड़ी-बूटियों के पाँच गुच्छे इकट्ठे करो।"
+          },
+          "target": "item_forest_herbs",
+          "count": 5,
+          "location": "loc_forest_edge_herbs",
+          "radius_m": 60
+        },
+        {
+          "id": "neem",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_physician.o.neem",
+            "en": "Strip a handful of neem leaves from the old tree by the path.",
+            "hi": "रास्ते के पुराने पेड़ से मुट्ठी भर नीम की पत्तियाँ तोड़ो।"
+          },
+          "target": "item_neem_leaves",
+          "count": 1
+        },
+        {
+          "id": "bear",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_w_physician.o.bear",
+            "en": "Optional: a sloth bear is digging at a termite mound. Take the last bunch without waking his temper.",
+            "hi": "वैकल्पिक: एक भालू दीमक की बाँबी खोद रहा है। उसका गुस्सा जगाए बिना आख़िरी गुच्छा ले लो।"
+          },
+          "location": "loc_forest_edge_herbs",
+          "radius_m": 8,
+          "optional": true,
+          "params": {
+            "watchers": [
+              "bear"
+            ],
+            "seen_flag": "wan.physician.bear_angry"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "dew_gone",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dew"
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.dew_gone",
+            "en": "The sun burned off the dew. The leaves are no good now.",
+            "hi": "धूप ने ओस सुखा दी। अब पत्तियाँ किसी काम की नहीं।"
+          }
+        },
+        {
+          "id": "mauled",
+          "when": {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "wan.physician.bear_angry",
+                "equals": true
+              },
+              {
+                "type": "distance_less",
+                "entity": "bear",
+                "meters": 3
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.mauled",
+            "en": "The bear caught you. Bhishak finds you himself, and now he has two patients.",
+            "hi": "भालू ने तुम्हें पकड़ लिया। भिषक तुम्हें खुद ढूँढता है, और अब उसके पास दो रोगी हैं।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dew"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_runner"
+        }
+      ],
+      "next": "river_call"
+    },
+    {
+      "id": "river_call",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "nanda",
+          "npc": "npc_x_porter_nanda",
+          "model": "porter",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhishak",
+          "task": "walk_to"
+        },
+        {
+          "do": "start_timer",
+          "timer": "bleed",
+          "seconds": 150
+        }
+      ],
+      "objectives": [
+        {
+          "id": "steps",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_physician.o.steps",
+            "en": "A man is hurt at the river steps. Run there with the basket.",
+            "hi": "घाट पर एक आदमी घायल है। टोकरी लेकर वहाँ दौड़ो।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 10,
+          "time_limit_s": 150
+        }
+      ],
+      "fail": [
+        {
+          "id": "too_late",
+          "when": {
+            "type": "timer_expired",
+            "timer": "bleed"
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.too_late",
+            "en": "You came too slowly. The porter lost too much blood.",
+            "hi": "तुम बहुत धीरे आईं। कुली का बहुत ख़ून बह गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "bleed"
+        }
+      ],
+      "next": "set_leg"
+    },
+    {
+      "id": "set_leg",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_handcart",
+          "model": "handcart_wood",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_set"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_physician.o.hold",
+            "en": "Hold the leg steady while Bhishak sets the bone. Breathe with the man.",
+            "hi": "जब भिषक हड्डी बैठाए, टाँग स्थिर पकड़े रहो। उस आदमी के साथ साँस लो।"
+          },
+          "target": "npc_x_porter_nanda",
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "hold_steady",
+            "seconds": 20,
+            "slip_counter": "slips"
+          }
+        },
+        {
+          "id": "cart",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_physician.o.cart",
+            "en": "Push the handcart with the porter to the physician's house, gently.",
+            "hi": "कुली को हाथ-गाड़ी में धीरे से वैद्य के घर तक ले चलो।"
+          },
+          "target": "obj_handcart",
+          "location": "loc_physician_lane",
+          "radius_m": 8,
+          "params": {
+            "jolt_counter": "jolts",
+            "max_gap_m": 10
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "slipped",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "slips",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.side_w_physician.f.slipped",
+            "en": "Your hands slipped. The bone will set crooked.",
+            "hi": "तुम्हारे हाथ फिसल गए। हड्डी टेढ़ी जुड़ेगी।"
+          }
+        }
+      ],
+      "next": "the_truth"
+    },
+    {
+      "id": "the_truth",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_truth"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_physician.o.decide",
+            "en": "Nanda tells you who drove over him.",
+            "hi": "नंद बताता है कि किसने उस पर गाड़ी चढ़ाई।"
+          },
+          "params": {
+            "conversation": "c_truth"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.physician.confronted",
+            "equals": true
+          },
+          "goto": "confront"
+        },
+        {
+          "goto": "done_here"
+        }
+      ]
+    },
+    {
+      "id": "confront",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "driver",
+          "npc": "npc_x_retainer_driver",
+          "model": "kaurava_retainer",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_driver"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_physician.o.find",
+            "en": "Find the driver at the sura house by the arena.",
+            "hi": "रंगभूमि के पास वाले सुरा-घर में उस सारथी को खोजो।"
+          },
+          "location": "loc_hastinapura_sura_house",
+          "radius_m": 6
+        },
+        {
+          "id": "make_pay",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_physician.o.make_pay",
+            "en": "Make him pay what he owes.",
+            "hi": "उससे वह चुकवाओ जो वह देनदार है।"
+          },
+          "params": {
+            "conversation": "c_driver"
+          }
+        }
+      ],
+      "next": "done_here"
+    },
+    {
+      "id": "done_here",
+      "objectives": [
+        {
+          "id": "thanks",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_physician.o.thanks",
+            "en": "Go back to Bhishak.",
+            "hi": "भिषक के पास लौटो।"
+          },
+          "target": "npc_o_w_physician",
+          "radius_m": 3,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_end"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_patient",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_porter_nanda"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_physician"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_physician.f.hurt_patient",
+        "en": "You hurt the very man you came to help.",
+        "hi": "तुमने उसी को चोट पहुँचाई जिसकी मदद करने आई थीं।"
+      }
+    },
+    {
+      "id": "bad_cart",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "jolts",
+        "value": 5
+      },
+      "reason": {
+        "key": "m.side_w_physician.f.bad_cart",
+        "en": "The cart jolted too hard. The bone has slipped again.",
+        "hi": "गाड़ी को बहुत झटके लगे। हड्डी फिर खिसक गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_meet.1",
+            "en": "The queen's women sent me for a calming draught, healer. You look as if you need one yourself.",
+            "hi": "रानी की सेविकाओं ने मुझे शांत करने वाली दवा के लिए भेजा, वैद्यजी। लगता है आपको खुद एक चाहिए।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_physician.c_meet.2",
+            "en": "My boy ran off to see the soldiers drill. The plants for the draught must be cut with the dew on them, and the dew does not wait for boys.",
+            "hi": "मेरा लड़का सैनिकों का अभ्यास देखने भाग गया। दवा के पौधे ओस रहते ही काटने होते हैं, और ओस लड़कों का इंतज़ार नहीं करती।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_meet.3",
+            "en": "You have quick hands. A comb and a braid need them, so does a herb. Will you?",
+            "hi": "तुम्हारे हाथ फुर्तीले हैं। कंघी और चोटी को उनकी ज़रूरत होती है, जड़ी-बूटी को भी। चलोगी?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_physician.c_meet.4",
+            "en": "If the queen asks why her draught came late, I will tell her a physician kidnapped me.",
+            "hi": "अगर रानी पूछें कि दवा देर से क्यों आई, तो कह दूँगी कि एक वैद्य ने मेरा अपहरण कर लिया।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_physician.c_meet.5",
+            "en": "Tell her the plants did. The old hymn calls them mothers. Mothers are always obeyed.",
+            "hi": "कहना पौधों ने किया। पुराना सूक्त उन्हें माताएँ कहता है। माताओं की बात हमेशा मानी जाती है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_physician.c_meet.6",
+            "en": "Five bunches of the blue-flowered one, and neem. And mind the bear by the termite hill. He does not like company at breakfast.",
+            "hi": "नीले फूल वाले के पाँच गुच्छे, और नीम। और दीमक के टीले के पास वाले भालू से सावधान। उसे नाश्ते पर संगत पसंद नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_runner",
+      "kind": "message",
+      "lines": [
+        {
+          "speaker": "npc_s_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_physician.c_runner.1",
+            "en": "Healer! A porter at the river steps, a cart went over his leg! They are calling for you!",
+            "hi": "वैद्यजी! घाट पर एक कुली, उसकी टाँग पर से गाड़ी गुज़र गई! आपको बुला रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_physician.c_runner.2",
+            "en": "Bring the basket, girl. Run!",
+            "hi": "टोकरी लाओ, बेटी। दौड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_set",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_set.1",
+            "en": "Hold here and here. When I say now, do not let go, whatever he says to you.",
+            "hi": "यहाँ और यहाँ पकड़ो। जब मैं कहूँ अब, तो मत छोड़ना, चाहे वह तुमसे कुछ भी कहे।"
+          }
+        },
+        {
+          "speaker": "npc_x_porter_nanda",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_physician.c_set.2",
+            "en": "Mother of mine, it hurts...",
+            "hi": "हे माँ, बहुत दर्द है..."
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_set.3",
+            "en": "Look at me, not at the leg. What is your name?",
+            "hi": "मेरी ओर देखो, टाँग की ओर नहीं। तुम्हारा नाम क्या है?"
+          }
+        },
+        {
+          "speaker": "npc_x_porter_nanda",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_physician.c_set.4",
+            "en": "Nanda. I carry salt from the boats.",
+            "hi": "नंद। मैं नावों से नमक ढोता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_physician.c_set.5",
+            "en": "Now.",
+            "hi": "अब।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_truth",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_porter_nanda",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_physician.c_truth.1",
+            "en": "It was no accident. A chariot of one of the Kaurava lords' men, at full speed down the steps road. Drunk since noon.",
+            "hi": "यह दुर्घटना नहीं थी। कौरव सरदारों के एक आदमी का रथ, घाट की सड़क पर पूरी रफ़्तार से। दोपहर से नशे में।"
+          }
+        },
+        {
+          "speaker": "npc_x_porter_nanda",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_physician.c_truth.2",
+            "en": "He looked back and laughed. Who will hear a salt porter against a lord's man?",
+            "hi": "उसने पीछे मुड़कर देखा और हँसा। एक नमक-कुली की बात किसी सरदार के आदमी के ख़िलाफ़ कौन सुनेगा?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_truth.3",
+            "en": "Do not make trouble for yourself, girl. Your place in the palace is thin ice.",
+            "hi": "अपने लिए मुसीबत मत बनाओ, बेटी। महल में तुम्हारी जगह पतली बर्फ़ पर है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_physician.c_truth.4",
+            "en": "Someone in the palace hears everything, healer. That is not always bad news.",
+            "hi": "महल में कोई है जो सब सुनता है, वैद्यजी। यह हमेशा बुरी ख़बर नहीं होती।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "report",
+          "text": {
+            "key": "d.side_w_physician.c_truth.report",
+            "en": "(Quietly) Carry the driver's name to Vidura's house tonight.",
+            "hi": "(चुपचाप) आज रात सारथी का नाम विदुर के घर पहुँचाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.reported",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "confront",
+          "text": {
+            "key": "d.side_w_physician.c_truth.confront",
+            "en": "Go to the driver yourself and make him pay for Nanda's months without work.",
+            "hi": "खुद सारथी के पास जाओ और नंद के बिना काम के महीनों का दाम वसूलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.confronted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "let_be",
+          "text": {
+            "key": "d.side_w_physician.c_truth.let_be",
+            "en": "The healer is right. Let it be.",
+            "hi": "वैद्य सही हैं। जाने दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.let_be",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_driver",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_retainer_driver",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_physician.c_driver.1",
+            "en": "A palace comb-girl? Come to braid my hair?",
+            "hi": "महल की कंघी वाली? मेरे बाल गूँथने आई हो?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_physician.c_driver.2",
+            "en": "A salt porter at the steps cannot walk for three months. Your wheels. Your sura.",
+            "hi": "घाट का एक नमक-कुली तीन महीने चल नहीं पाएगा। तुम्हारे पहिए। तुम्हारी सुरा।"
+          }
+        },
+        {
+          "speaker": "npc_x_retainer_driver",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_physician.c_driver.3",
+            "en": "And who will say so? You?",
+            "hi": "और यह कहेगा कौन? तुम?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "name_names",
+          "text": {
+            "key": "d.side_w_physician.c_driver.name_names",
+            "en": "The steward of the palace knows whose men drink here. Shall I tell him which one?",
+            "hi": "महल का प्रबंधक जानता है कि यहाँ किसके आदमी पीते हैं। बताऊँ उसे कौन सा?"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.driver_paid",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "shame",
+          "text": {
+            "key": "d.side_w_physician.c_driver.shame",
+            "en": "Raise your voice so the whole sura house hears what he did.",
+            "hi": "आवाज़ ऊँची करो ताकि पूरे सुरा-घर को पता चले उसने क्या किया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.shamed_driver",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.physician.made_enemy",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "give_up",
+          "text": {
+            "key": "d.side_w_physician.c_driver.give_up",
+            "en": "Walk out. He will not pay.",
+            "hi": "निकल जाओ। वह नहीं देगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_physician.c_end.1",
+            "en": "Nanda will walk again. Crooked a little, but walk. That is your doing as much as mine.",
+            "hi": "नंद फिर चलेगा। थोड़ा टेढ़ा, पर चलेगा। इसमें तुम्हारा उतना ही हाथ है जितना मेरा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_physician.c_end.2",
+            "en": "Here, the queen's draught. And a pot of paste for your own hands; the herbs bite.",
+            "hi": "यह लो, रानी की दवा। और तुम्हारे हाथों के लिए लेप का एक घड़ा; जड़ी-बूटियाँ काटती हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_physician.c_end.3",
+            "en": "If you need another pair of quick hands, healer, you know where the palace is.",
+            "hi": "अगर आपको फिर फुर्तीले हाथ चाहिए हों, वैद्यजी, तो महल का पता आप जानते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_physician",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_physician.c_end.4",
+            "en": "Everyone knows where the palace is. The trick is getting out of it.",
+            "hi": "महल का पता सबको है। कला तो उससे बाहर निकलने में है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "quiet_bear",
+      "text": {
+        "key": "m.side_w_physician.medal.quiet_bear",
+        "en": "Take the last herbs without angering the bear.",
+        "hi": "भालू को नाराज़ किए बिना आख़िरी जड़ी-बूटियाँ ले लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.physician.bear_angry",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "steady",
+      "text": {
+        "key": "m.side_w_physician.medal.steady",
+        "en": "Hold the leg without a single slip.",
+        "hi": "एक बार भी फिसले बिना टाँग पकड़े रहो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "slips",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "smooth",
+      "text": {
+        "key": "m.side_w_physician.medal.smooth",
+        "en": "Bring the cart in with no more than one jolt.",
+        "hi": "एक से ज़्यादा झटके के बिना गाड़ी पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "jolts",
+            "value": 2
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 110,
+    "skill_xp": {
+      "bala": 15,
+      "gudha": 10,
+      "vak": 10
+    },
+    "items": [
+      "item_calm_draught",
+      "item_herb_paste"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "reported",
+      "when": {
+        "type": "flag",
+        "flag": "wan.physician.reported",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 1,
+        "flags": {
+          "side_w_physician.done": true,
+          "wan.physician.part": 1,
+          "vidura.knows_reckless_driver": true
+        }
+      }
+    },
+    {
+      "id": "driver_paid",
+      "when": {
+        "type": "flag",
+        "flag": "wan.physician.driver_paid",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_w_physician.done": true,
+          "wan.physician.part": 1,
+          "wan.physician.nanda_paid": true
+        }
+      }
+    },
+    {
+      "id": "shamed",
+      "when": {
+        "type": "flag",
+        "flag": "wan.physician.shamed_driver",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1,
+          "kuru": -1
+        },
+        "flags": {
+          "side_w_physician.done": true,
+          "wan.physician.part": 1,
+          "wan.physician.made_enemy": true
+        }
+      }
+    },
+    {
+      "id": "quiet",
+      "rewards": {
+        "flags": {
+          "side_w_physician.done": true,
+          "wan.physician.part": 1
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "bhishak"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Bhishaj (physician) is a known Vedic occupation; Rigveda 10.97 is a hymn of a healer to the healing plants (oshadhi), which it calls mothers. Paraphrased here."
+    },
+    {
+      "kind": "fact",
+      "note": "A sairandhri is a free woman who works for her keep (Virata Parva, Draupadi's own words); Vasanti's secret work for Vidura is our design (doc 03 Part 2)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhishak (o_w_physician), the porter Nanda, the drunken retainer and the bear are our invention (doc 02 B4.1)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_physician_lane = physicians' lane in Hastinapura; new loc_forest_edge_herbs = forest edge between Hastinapura and poi deer_meadow (Kuru hunting forest, near its south rim); loc_hastinapura_sura_house = sura house in the market quarter of Hastinapura; loc_hastina_steps = poi hastina_steps."
+    }
+  ]
+}

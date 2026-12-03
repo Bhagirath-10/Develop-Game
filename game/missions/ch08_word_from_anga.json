@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_word_from_anga",
+  "kind": "story",
+  "title": { "key": "m.ch08_word_from_anga.title", "en": "Word from Anga", "hi": "अंग से समाचार" },
+  "summary": {
+    "key": "m.ch08_word_from_anga.summary",
+    "en": "Bhima's army is marching through the east, and Karna is in Anga. Duryodhana sends Bhanu to bring him the news before anyone else does. Drive to the edge of the map, watch the new king of Magadha bow to Bhima, hear what happened in Anga, then race Shakuni's man back to Hastinapura with relays of horses.",
+    "hi": "भीम की सेना पूर्व में बढ़ रही है, और कर्ण अंग में है। दुर्योधन भानु को भेजता है कि वह किसी और से पहले समाचार लाए। मानचित्र के छोर तक रथ चलाओ, मगध के नए राजा को भीम के आगे झुकते देखो, सुनो कि अंग में क्या हुआ, फिर बदलते घोड़ों के सहारे शकुनि के आदमी से होड़ लगाकर हस्तिनापुर लौटो।"
+  },
+  "chapter": 8,
+  "kingdom": "kuru",
+  "tags": ["chariot", "race", "news", "east_road", "magadha", "digvijaya", "east", "bhanu"],
+
+  "giver": {
+    "npc": "npc_duryodhana",
+    "location": "loc_raja_nivesana",
+    "blip": { "icon": "story", "letter": "U", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch08_the_elephant_king.done", "equals": true } ],
+    "hours": { "from": 5, "to": 10 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_raja_nivesana", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [ "item_goad" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "start_stage": "orders",
+
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        { "do": "play_cutscene", "conversation": "c_orders" }
+      ],
+      "objectives": [
+        { "id": "watch_orders", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.orders", "en": "Hear the prince.", "hi": "राजकुमार की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_orders" } }
+      ],
+      "next": "drive_east"
+    },
+    {
+      "id": "drive_east",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_light_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" }
+      ],
+      "objectives": [
+        { "id": "take_chariot", "type": "go_to", "hud": { "key": "m.ch08_word_from_anga.o.stables", "en": "Take the light chariot from the royal stables.", "hi": "शाही अस्तबल से हल्का रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 },
+        { "id": "to_gate", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.east", "en": "Drive down the Kampilya road and out along the east road to its end.", "hi": "कांपिल्य की सड़क से होकर पूर्वी राह के छोर तक रथ चलाओ।" }, "target": "obj_light_chariot", "location": "loc_east_gate", "radius_m": 40, "params": { "road": ["road_hastina_kampilya", "road_east"], "fast_travel_after_km": 4, "then_far_map": "magadha" } }
+      ],
+      "next": "bhimas_camp"
+    },
+    {
+      "id": "bhimas_camp",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 10 },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "magadha_king", "npc": "npc_sahadeva_magadha", "model": "king_magadha_young", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "east_army", "npc": "npc_s_padati", "model": "soldier", "location": "loc_magadha_grama" }
+      ],
+      "objectives": [
+        { "id": "reach_camp", "type": "drive_chariot", "hud": { "key": "m.ch08_word_from_anga.o.camp", "en": "Drive up the valley road to Bhima's camp below Girivraja.", "hi": "घाटी की सड़क से गिरिव्रज के नीचे भीम के डेरे तक चलो।" }, "target": "obj_light_chariot", "location": "loc_magadha_grama", "radius_m": 30 },
+        { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_word_from_anga.o.tribute", "en": "The king of Magadha before Bhima.", "hi": "भीम के सामने मगध का राजा।" }, "show_blip": false, "params": { "conversation": "c_magadha" } },
+        { "id": "find_shona", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.shona", "en": "Find Shona in the crowd. He will know what happened in Anga.", "hi": "भीड़ में शोण को खोजो। उसे पता होगा कि अंग में क्या हुआ।" }, "target": "npc_o_shona", "location": "loc_magadha_grama", "radius_m": 3 }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_news" } ],
+      "next": "the_race"
+    },
+    {
+      "id": "the_race",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "kanaka", "task": "walk_to" },
+        { "do": "play_dialogue", "conversation": "c_kanaka" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_word_from_anga.relay", "en": "Horses tire. Change them at the relay stations on the road; a fresh pair is worth more than a whip.", "hi": "घोड़े थकते हैं। सड़क की डाक-चौकियों पर उन्हें बदलो; ताज़ा जोड़ी चाबुक से ज़्यादा काम की है।" } }
+      ],
+      "objectives": [
+        { "id": "race_home", "type": "race", "hud": { "key": "m.ch08_word_from_anga.o.race", "en": "Beat Shakuni's man to the palace at Hastinapura.", "hi": "शकुनि के आदमी से पहले हस्तिनापुर के महल पहुँचो।" }, "target": "npc_o_kanaka", "location": "loc_raja_nivesana", "radius_m": 20, "params": { "rival": "kanaka", "place": 1, "road": ["road_magadha", "road_east", "road_hastina_kampilya"], "relays": ["loc_east_grama", "loc_doab_relay"], "stamina": "horses", "fast_travel_between_relays": true, "lead_flag": { "flag": "ch08.big_lead", "meters": 500 } } },
+        { "id": "change_horses", "type": "go_to", "optional": true, "hud": { "key": "m.ch08_word_from_anga.o.relay", "en": "Change horses at the Doab relay station.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "location": "loc_doab_relay", "radius_m": 15 }
+      ],
+      "fail": [
+        { "id": "lost_race", "when": { "type": "flag", "flag": "ch08.kanaka_first", "equals": true }, "reason": { "key": "m.ch08_word_from_anga.f.lost", "en": "Shakuni's man reached the palace first. Duryodhana heard the news from his uncle's spy.", "hi": "शकुनि का आदमी पहले महल पहुँच गया। दुर्योधन ने समाचार अपने मामा के जासूस से सुना।" } },
+        { "id": "chariot_broken", "when": { "type": "entity_destroyed", "entity": "obj_light_chariot" }, "reason": { "key": "m.ch08_word_from_anga.f.broken", "en": "The chariot broke on the road.", "hi": "रथ रास्ते में टूट गया।" } }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_npc", "id": "duryodhana_eve", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" }
+      ],
+      "objectives": [
+        { "id": "go_report", "type": "talk_to", "hud": { "key": "m.ch08_word_from_anga.o.report", "en": "Report to Duryodhana.", "hi": "दुर्योधन को सूचना दो।" }, "target": "npc_duryodhana", "location": "loc_raja_nivesana", "radius_m": 4 },
+        { "id": "how_to_tell", "type": "choose", "hud": { "key": "m.ch08_word_from_anga.o.tell", "en": "Choose how to tell it.", "hi": "तय करो कि कैसे बताना है।" }, "target": "npc_duryodhana", "params": { "conversation": "c_report" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_lords", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_bhima" }, { "type": "npc_hurt_by_player", "npc": "npc_sahadeva_magadha" }, { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" }, { "type": "npc_hurt_by_player", "npc": "npc_o_shona" } ] }, "reason": { "key": "m.ch08_word_from_anga.f.hurt", "en": "A suta does not strike princes.", "hi": "सूत राजकुमारों पर वार नहीं करता।" } },
+    { "id": "killed_kanaka", "when": { "type": "npc_dead", "npc": "npc_o_kanaka" }, "reason": { "key": "m.ch08_word_from_anga.f.kanaka", "en": "You killed Shakuni's man on the king's road. That is not a race any more.", "hi": "तुमने राजमार्ग पर शकुनि के आदमी को मार डाला। यह अब होड़ नहीं रही।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "stern", "text": { "key": "d.ch08_word_from_anga.c_orders.1", "en": "My cousins have gone out to the four quarters to make kings bow. Bhima is in the east, and Karna is in Anga, in the east.", "hi": "मेरे भाई राजाओं को झुकाने चारों दिशाओं में गए हैं। भीम पूर्व में है, और कर्ण अंग में है, पूर्व में।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch08_word_from_anga.c_orders.2", "en": "Karna will not bow, prince.", "hi": "कर्ण नहीं झुकेगा, राजकुमार।" } },
+        { "speaker": "npc_duryodhana", "mood": "angry", "text": { "key": "d.ch08_word_from_anga.c_orders.3", "en": "I know he will not. That is what frightens me. Go east, suta. Whatever happens there, I hear it from you, and I hear it first.", "hi": "मुझे पता है वह नहीं झुकेगा। इसी से मुझे डर लगता है। पूर्व जाओ, सूत। वहाँ जो भी हो, मैं तुमसे सुनूँ, और सबसे पहले सुनूँ।" } },
+        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch08_word_from_anga.c_orders.4", "en": "My uncle has sent his own man already, a merchant who sells everything including what he hears. Be faster.", "hi": "मेरे मामा अपना आदमी पहले ही भेज चुके हैं, एक व्यापारी जो सब कुछ बेचता है, जो सुनता है वह भी। उससे तेज़ रहना।" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch08_word_from_anga.c_orders.5", "en": "A merchant on a merchant's horse. I will be back before he has done counting his change.", "hi": "व्यापारी के घोड़े पर एक व्यापारी। वह अपने छुट्टे गिने, उससे पहले मैं लौट आऊँगा।" } }
+      ]
+    },
+    {
+      "id": "c_magadha",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_sahadeva_magadha", "mood": "calm", "text": { "key": "d.ch08_word_from_anga.c_magadha.1", "en": "Son of Pandu, Magadha remembers who opened its prison. Take this tribute for your brother's rajasuya, and my friendship with it.", "hi": "पांडु-पुत्र, मगध याद रखता है कि उसका कारागार किसने खोला। अपने भाई के राजसूय के लिए यह कर लो, और इसके साथ मेरी मित्रता।" } },
+        { "speaker": "npc_bhima", "mood": "calm", "text": { "key": "d.ch08_word_from_anga.c_magadha.2", "en": "Friendship first, king, and tribute second. Come with your army; there are more kings east of here.", "hi": "पहले मित्रता, राजन्, फिर कर। अपनी सेना लेकर साथ चलो; यहाँ से पूर्व में और राजा हैं।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch08_word_from_anga.c_magadha.3", "en": "East of here. Anga is east of here.", "hi": "यहाँ से पूर्व। अंग यहाँ से पूर्व है।" } }
+      ]
+    },
+    {
+      "id": "c_news",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "amused", "text": { "key": "d.ch08_word_from_anga.c_news.1", "en": "The suta who never asks why! You are late, friend. Bhima's army came back through here from Anga two days ago.", "hi": "वह सूत जो कभी 'क्यों' नहीं पूछता! तुम देर से आए, मित्र। भीम की सेना दो दिन पहले अंग से होकर यहाँ लौटी।" } },
+        { "speaker": "p_bhanu", "mood": "urgent", "text": { "key": "d.ch08_word_from_anga.c_news.2", "en": "And Karna? Tell me straight.", "hi": "और कर्ण? सीधे बताओ।" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch08_word_from_anga.c_news.3", "en": "He came out to meet Bhima in the field. They fought, hard. Bhima beat him, and Anga paid tribute like the rest.", "hi": "वह मैदान में भीम से मिलने निकला। वे लड़े, जमकर। भीम ने उसे हरा दिया, और अंग ने भी बाक़ियों की तरह कर दिया।" } },
+        { "speaker": "p_bhanu", "mood": "sad", "text": { "key": "d.ch08_word_from_anga.c_news.4", "en": "Is he hurt?", "hi": "क्या उसे चोट लगी है?" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch08_word_from_anga.c_news.5", "en": "His pride, more than his body. He is alive and still king of Anga. That is what kings lose in a digvijaya: a little pride, and some gold.", "hi": "शरीर से ज़्यादा उसका अभिमान। वह जीवित है और अब भी अंग का राजा है। दिग्विजय में राजा यही खोते हैं: थोड़ा अभिमान, और कुछ सोना।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch08_word_from_anga.c_news.6", "en": "And see that merchant who has been listening behind the horse lines? He is already untying his horse.", "hi": "और उस व्यापारी को देखो जो घोड़ों की क़तार के पीछे से सुन रहा था? वह अभी से अपना घोड़ा खोल रहा है।" } }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 40,
+      "lines": [
+        { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_word_from_anga.c_kanaka.1", "en": "Karna's little driver! Race you to Hastinapura. The prince will like my telling better than yours.", "hi": "कर्ण का छोटा सारथी! हस्तिनापुर तक होड़ लगाओ। राजकुमार को मेरा सुनाना तुम्हारे सुनाने से ज़्यादा पसंद आएगा।" } },
+        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch08_word_from_anga.c_kanaka.2", "en": "Then you will have to tell it to an empty room. Hyah!", "hi": "तो तुम्हें ख़ाली कमरे को सुनाना पड़ेगा। हैय्या!" } }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "stern", "text": { "key": "d.ch08_word_from_anga.c_report.1", "en": "You are covered in dust and your horses are dying on their feet. So it is bad. Tell me.", "hi": "तुम धूल से सने हो और तुम्हारे घोड़े खड़े-खड़े मर रहे हैं। तो बुरा है। बताओ।" } }
+      ],
+      "choices": [
+        {
+          "id": "plain_truth",
+          "text": { "key": "d.ch08_word_from_anga.c_report.truth", "en": "Bhima beat Karna in the field, prince. Anga paid tribute. Karna lives and is still king.", "hi": "भीम ने मैदान में कर्ण को हराया, राजकुमार। अंग ने कर दिया। कर्ण जीवित है और अब भी राजा है।" },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "add_standing", "org": "kuru", "amount": 1 }, { "do": "set_flag", "flag": "ch08.bhanu_plain_truth", "value": true } ],
+          "then": "c_report_truth"
+        },
+        {
+          "id": "proud_telling",
+          "text": { "key": "d.ch08_word_from_anga.c_report.proud", "en": "Karna alone came out against Bhima's whole army, prince. No other king of the east did as much.", "hi": "भीम की पूरी सेना के सामने अकेला कर्ण निकला, राजकुमार। पूर्व के किसी और राजा ने इतना नहीं किया।" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 30 },
+          "effects": [ { "do": "add_standing", "org": "kuru", "amount": 2 }, { "do": "set_flag", "flag": "ch08.bhanu_proud_telling", "value": true } ],
+          "then": "c_report_proud"
+        },
+        {
+          "id": "hide_it",
+          "text": { "key": "d.ch08_word_from_anga.c_report.hide", "en": "Anga made a treaty, prince, like Magadha did. Nothing more.", "hi": "अंग ने संधि कर ली, राजकुमार, जैसे मगध ने की। बस इतना ही।" },
+          "effects": [ { "do": "add_dharma", "amount": -6 }, { "do": "set_flag", "flag": "ch08.bhanu_hid_defeat", "value": true } ],
+          "then": "c_report_hide"
+        }
+      ]
+    },
+    {
+      "id": "c_report_truth",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "sad", "text": { "key": "d.ch08_word_from_anga.c_report_truth.1", "en": "Beaten. By that eater. And they will all come to the rajasuya and bow, and Karna will have to stand there and watch.", "hi": "हार गया। उस पेटू से। और वे सब राजसूय में आकर झुकेंगे, और कर्ण को वहाँ खड़े होकर देखना पड़ेगा।" } },
+        { "speaker": "npc_duryodhana", "mood": "stern", "text": { "key": "d.ch08_word_from_anga.c_report_truth.2", "en": "No. He will stand beside me. Go and rest, suta. You told it straight; I will remember that.", "hi": "नहीं। वह मेरे बगल में खड़ा होगा। जाओ, आराम करो, सूत। तुमने सीधे बताया; मैं यह याद रखूँगा।" } }
+      ]
+    },
+    {
+      "id": "c_report_proud",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "proud", "text": { "key": "d.ch08_word_from_anga.c_report_proud.1", "en": "Alone. Against all of them. Yes, that is my friend. Let the bards sing that, and not the rest.", "hi": "अकेला। उन सबके सामने। हाँ, यही मेरा मित्र है। चारण यही गाएँ, बाक़ी नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_report_hide",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch08_word_from_anga.c_report_hide.1", "en": "A treaty. Good. Good. Go, suta.", "hi": "संधि। अच्छा। अच्छा। जाओ, सूत।" } },
+        { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_word_from_anga.c_report_hide.2", "en": "A treaty, he says! I will be glad to tell the prince's uncle how the treaty was signed, with Karna on his back in the dust.", "hi": "संधि, कहता है! मैं राजकुमार के मामा को ख़ुशी से बताऊँगा कि संधि कैसे हुई, कर्ण धूल में पीठ के बल पड़ा था।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "big_lead", "text": { "key": "m.ch08_word_from_anga.medal.lead", "en": "Reach the palace with Kanaka out of sight behind you.", "hi": "ऐसे महल पहुँचो कि कनक पीछे दिखे भी नहीं।" }, "check": { "type": "flag", "flag": "ch08.big_lead", "equals": true } },
+    { "id": "relay", "text": { "key": "m.ch08_word_from_anga.medal.relay", "en": "Change horses at the Doab relay.", "hi": "दोआब की डाक-चौकी पर घोड़े बदलो।" }, "check": { "type": "objective_done", "objective": "change_horses" } }
+  ],
+
+  "rewards": {
+    "nishka": 8,
+    "xp": 280,
+    "skill_xp": { "ratha": 60, "ashva": 20, "vak": 15 },
+    "standing": { "kuru": 1 },
+    "unlocks": [ "activity:chariot_relay_east_road" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "straight",
+      "when": { "type": "flag", "flag": "ch08.bhanu_plain_truth", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch08_word_from_anga.done", "value": true }, { "do": "set_flag", "flag": "npc.duryodhana.trusts_bhanu", "value": true } ]
+    },
+    {
+      "id": "proud",
+      "when": { "type": "flag", "flag": "ch08.bhanu_proud_telling", "equals": true },
+      "rewards": { "nishka": 4 },
+      "actions": [ { "do": "set_flag", "flag": "ch08_word_from_anga.done", "value": true } ]
+    },
+    {
+      "id": "hidden",
+      "when": { "type": "flag", "flag": "ch08.bhanu_hid_defeat", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch08_word_from_anga.done", "value": true }, { "do": "set_flag", "flag": "npc.shakuni.knows_bhanu_lied", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch08_word_from_anga.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "In the eastern campaign Bhima receives the submission of Sahadeva son of Jarasandha in Magadha, then defeats Karna and brings Anga under tribute, among many eastern kings. Sabha Parva (Ganguli sections 29-30; from memory, to be checked)." },
+    { "kind": "fact", "note": "Karna is king of Anga and Duryodhana's friend (Adi Parva). Relay messengers and chariot horses: 40-60 km a day sustained, 80+ for a relay (docs/research/story.txt, section 3)." },
+    { "kind": "guess", "note": "Anga lies east of Magadha and is not on our map; the fight with Karna is told by Shona, not shown. Karna is not on screen in this chapter (roster: chapters 2, 3, 5, 9...)." },
+    { "kind": "design", "note": "Duryodhana's errand, Shona's report, Kanaka's race and Bhanu's three ways of telling are our invention." }
+  ]
+}

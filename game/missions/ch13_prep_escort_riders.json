@@ -1,0 +1,557 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_prep_escort_riders",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch13_prep_escort_riders.title",
+    "en": "The Envoy's Road: Riders for the Escort",
+    "hi": "दूत का मार्ग: रक्षक दल के घुड़सवार"
+  },
+  "summary": {
+    "key": "m.ch13_prep_escort_riders.summary",
+    "en": "Preparation for the king's road. Six riders want four places in the escort. Ride the course and the spear trial with them, listen to what they ask, and pick the men who will hold the ferry bank, minding that Shakuni's gold can buy a rider as easily as a raft.",
+    "hi": "राजमार्ग की तैयारी। छह घुड़सवार रक्षक दल के चार स्थान चाहते हैं। उनके साथ दौड़ और भाले की परीक्षा में भाग लो, सुनो वे क्या पूछते हैं, और वे आदमी चुनो जो घाट का किनारा थामेंगे, यह ध्यान रखते हुए कि शकुनि का सोना बेड़े जितनी आसानी से घुड़सवार भी खरीद सकता है।"
+  },
+  "chapter": 13,
+  "kingdom": "city",
+  "tags": [
+    "deed",
+    "prep",
+    "envoys_road",
+    "riding",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_dridha",
+    "office": "palagala",
+    "location": "loc_upaplavya_parade_ground",
+    "blip": {
+      "icon": "deed",
+      "letter": "E",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_deed_envoys_road_scout.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_upaplavya_parade_ground",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear"
+    ],
+    "keep_loadout_after": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dridha",
+          "npc": "npc_o_dridha",
+          "model": "captain",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "riders",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suvarna",
+          "npc": "npc_x_rider_suvarna",
+          "model": "horseman",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadrasena",
+          "npc": "npc_x_rider_bhadrasena",
+          "model": "horseman",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.watch_brief",
+            "en": "Dridha has six riders who want the honour of the escort.",
+            "hi": "दृढ़ के पास छह घुड़सवार हैं जो रक्षक दल का सम्मान चाहते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "trial_ride"
+    },
+    {
+      "id": "trial_ride",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_course_posts",
+          "model": "gate_markers_4",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_course"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "course",
+          "type": "race",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.course",
+            "en": "Ride the course with the six: round the posts, over the ditch, back to the drum.",
+            "hi": "छहों के साथ मार्ग पर घोड़ा दौड़ाओ: खंभों के चारों ओर, खाई के ऊपर, ढोल तक वापस।"
+          },
+          "location": "loc_upaplavya_parade_ground",
+          "radius_m": 10,
+          "params": {
+            "mount": "obj_riding_horse",
+            "laps": 2,
+            "rivals": [
+              "riders",
+              "suvarna",
+              "bhadrasena"
+            ],
+            "watch_riders": true
+          }
+        }
+      ],
+      "next": "trial_spear"
+    },
+    {
+      "id": "trial_spear",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_straw_men",
+          "model": "field_stone_group_12",
+          "location": "loc_upaplavya_parade_ground"
+        },
+        {
+          "do": "give_item",
+          "item": "item_spear"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pegs",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.pegs",
+            "en": "At the gallop, strike the straw men with the spear (5 of 8).",
+            "hi": "दौड़ते घोड़े से भाले से भूसे के पुतलों को मारो (8 में से 5)।"
+          },
+          "target": "obj_straw_men",
+          "count": 5,
+          "params": {
+            "weapon": "item_spear",
+            "mounted": true,
+            "targets": 8
+          }
+        }
+      ],
+      "next": "talk_riders"
+    },
+    {
+      "id": "talk_riders",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_suvarna"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "talk_suvarna",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.talk_suvarna",
+            "en": "Speak to Suvarna, the fastest of them.",
+            "hi": "उनमें सबसे तेज़, सुवर्ण से बात करो।"
+          },
+          "target": "npc_x_rider_suvarna"
+        },
+        {
+          "id": "talk_bhadrasena",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.talk_bhadrasena",
+            "en": "Speak to Bhadrasena, who fell at the ditch.",
+            "hi": "भद्रसेन से बात करो, जो खाई पर गिर गया था।"
+          },
+          "target": "npc_x_rider_bhadrasena"
+        },
+        {
+          "id": "pick",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_prep_escort_riders.o.pick",
+            "en": "Tell Dridha whom to take.",
+            "hi": "दृढ़ को बताओ किसे लेना है।"
+          },
+          "params": {
+            "conversation": "c_pick"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_riders",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_rider_suvarna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_rider_bhadrasena"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dridha"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_prep_escort_riders.f.hurt_riders",
+        "en": "You struck a man at a trial. Dridha sends you away.",
+        "hi": "तुमने परीक्षा में एक आदमी को मारा। दृढ़ तुम्हें भेज देते हैं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_prep_escort_riders.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_brief.1",
+            "en": "Six men, four places. The king's road needs riders who hold a riverbank without losing their heads.",
+            "hi": "छह आदमी, चार स्थान। राजमार्ग को ऐसे घुड़सवार चाहिए जो सिर खोए बिना नदी-किनारा थाम सकें।"
+          }
+        },
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_brief.2",
+            "en": "And remember the gold that left Hastinapura. Gold buys riders as easily as rafts.",
+            "hi": "और हस्तिनापुर से निकले सोने को याद रखो। सोना बेड़ों जितनी आसानी से घुड़सवार भी खरीदता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_brief.3",
+            "en": "Then I will ride with them, and watch who watches me.",
+            "hi": "तो मैं उनके साथ घोड़ा चलाऊँगा, और देखूँगा कि मुझ पर कौन नज़र रखता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_rider_suvarna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_brief.4",
+            "en": "Ride with us, then, if you can keep up.",
+            "hi": "तो हमारे साथ चलो, अगर पीछे न रह जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_course",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_rider_bhadrasena",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_course.1",
+            "en": "My mare hates ditches. She hates me more.",
+            "hi": "मेरी घोड़ी को खाइयों से नफ़रत है। मुझसे और भी ज़्यादा।"
+          }
+        },
+        {
+          "speaker": "npc_x_rider_suvarna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_course.2",
+            "en": "Then leave her at home, farmer!",
+            "hi": "तो उसे घर छोड़ आओ, किसान!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_suvarna",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_x_rider_suvarna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_suvarna.1",
+            "en": "A good escort should know the plan, friend. Which day does Keshava ride? Which crossing?",
+            "hi": "अच्छे रक्षक को योजना पता होनी चाहिए, मित्र। केशव किस दिन चलेंगे? कौन सा घाट?"
+          }
+        },
+        {
+          "speaker": "npc_x_rider_bhadrasena",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_suvarna.2",
+            "en": "(later) I fell, I know. But I have carried the Matsya king's words twice, and I never asked what was in them.",
+            "hi": "(बाद में) मैं गिरा, जानता हूँ। पर मैंने मत्स्य राजा के शब्द दो बार ढोए हैं, और कभी नहीं पूछा कि उनमें क्या था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pick",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_dridha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_pick.1",
+            "en": "Well? Suvarna rides like the wind. Bhadrasena rides like a sack of barley.",
+            "hi": "तो? सुवर्ण हवा की तरह घोड़ा चलाता है। भद्रसेन जौ की बोरी की तरह।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "fast",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_pick.choice.fast",
+            "en": "Take the fastest four, Suvarna first.",
+            "hi": "सबसे तेज़ चार लो, सुवर्ण पहले।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch13.spy_in_escort",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.riders",
+              "value": "fast"
+            }
+          ]
+        },
+        {
+          "id": "honest",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_pick.choice.honest",
+            "en": "Take Bhadrasena and the three who asked nothing. Leave Suvarna.",
+            "hi": "भद्रसेन और उन तीनों को लो जिन्होंने कुछ नहीं पूछा। सुवर्ण को छोड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.riders",
+              "value": "honest"
+            }
+          ]
+        },
+        {
+          "id": "trap",
+          "text": {
+            "key": "d.ch13_prep_escort_riders.c_pick.choice.trap",
+            "en": "Take Suvarna, and tell him a false day. Then watch who leaves camp tonight.",
+            "hi": "सुवर्ण को लो, और उसे झूठा दिन बताओ। फिर देखो आज रात शिविर से कौन निकलता है।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 20
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.spy_caught",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.riders",
+              "value": "trap"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "spy_caught",
+      "text": {
+        "key": "m.ch13_prep_escort_riders.medal.spy_caught",
+        "en": "Find Kanaka's man among the riders.",
+        "hi": "सवारों में कनक का आदमी ढूँढो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch13.spy_caught",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 180,
+    "skill_xp": {
+      "ashva": 30,
+      "shakti": 20,
+      "vak": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "spy_caught",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.spy_caught",
+        "equals": true
+      },
+      "rewards": {
+        "xp": 60,
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_prep_escort_riders.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_prep_escort_riders.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "The whole prep is our invention (doc 02 B3: choose escort riders). Riding trials and spear on horseback are a guess for the period; mounted fighting is less certain than chariot fighting (docs/research/society.txt)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_upaplavya_parade_ground = the open drill ground south of settlement upaplavya (region matsya)."
+    }
+  ]
+}

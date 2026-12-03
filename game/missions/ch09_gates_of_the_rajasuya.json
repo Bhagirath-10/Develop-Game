@@ -1,0 +1,836 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_gates_of_the_rajasuya",
+  "kind": "story",
+  "title": {"key": "m.ch09_gates_of_the_rajasuya.title", "en": "The Gates of the Rajasuya", "hi": "राजसूय के द्वार"},
+  "summary": {
+    "key": "m.ch09_gates_of_the_rajasuya.summary",
+    "en": "Kings from every quarter are coming to Indraprastha for Yudhishthira's rajasuya. Sudatta the gate steward puts the Sainik on the east gate of the sacrifice ground: receive the kings, walk Bhagadatta's elephants through the crowd, keep two proud retinues from coming to blows, decide by which gate the Nishada king Ekalavya comes in, and run down a thief who robbed a tribute bearer.",
+    "hi": "हर दिशा से राजा युधिष्ठिर के राजसूय के लिए इंद्रप्रस्थ आ रहे हैं। द्वार-प्रमुख सुदत्त सैनिक को यज्ञभूमि के पूर्वी द्वार पर लगाता है: राजाओं का स्वागत करो, भीड़ के बीच से भगदत्त के हाथियों को ले चलो, दो अभिमानी दलों को आपस में भिड़ने से रोको, तय करो कि निषादराज एकलव्य किस द्वार से भीतर आए, और कर लाने वाले को लूटने वाले चोर को पकड़ो।"
+  },
+  "chapter": 9,
+  "kingdom": "pandava",
+  "tags": ["rajasuya", "gate_steward", "crowd", "escort", "chase", "indraprastha", "sainik"],
+  "giver": {"npc": "npc_o_sudatta", "office": "kshattri", "location": "loc_rajasuya_gate", "blip": {"icon": "story", "letter": "G", "color": "gold"}},
+  "availability": {"requires": [{"type": "flag", "flag": "ch08.done", "equals": true}], "hours": {"from": 5, "to": 11}, "repeatable": false, "max_kings_men": 0},
+  "trigger": {"type": "enter_blip", "location": "loc_rajasuya_gate", "radius_m": 4, "ask_to_start": true},
+  "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
+  "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "start_stage": "intro",
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 6},
+        {"do": "spawn_npc", "id": "sudatta", "npc": "npc_o_sudatta", "model": "steward", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "guard", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "gate_crowd", "npc": "npc_a_townsman", "model": "crowd_festival", "location": "loc_rajasuya_ground"},
+        {"do": "spawn_npc", "id": "priests", "npc": "npc_a_priest", "model": "priest", "location": "loc_rajasuya_ground"},
+        {"do": "play_cutscene", "conversation": "c_intro"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_intro",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.watch_intro", "en": "Hear the gate steward.", "hi": "द्वार-प्रमुख की बात सुनो।"},
+          "show_blip": false,
+          "params": {"conversation": "c_intro"}
+        }
+      ],
+      "next": "the_elephants"
+    },
+    {
+      "id": "the_elephants",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "bhagadatta", "npc": "npc_bhagadatta", "model": "king_pragjyotisha", "location": "loc_rajasuya_gate"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_tribute_elephants",
+          "npc": "npc_elephant_work",
+          "model": "elephant_tribute_line_6",
+          "location": "loc_rajasuya_gate"
+        },
+        {"do": "spawn_npc", "id": "mahouts", "npc": "npc_s_mahout", "model": "mahout", "location": "loc_rajasuya_gate"},
+        {"do": "play_dialogue", "conversation": "c_bhagadatta"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_gates_of_the_rajasuya.slow",
+            "en": "Elephants follow a calm man. Walk, do not run, and keep the crowd off their feet with your staff.",
+            "hi": "हाथी शांत आदमी के पीछे चलते हैं। चलो, दौड़ो मत, और लाठी से भीड़ को उनके पैरों से दूर रखो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "greet_king",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.greet_king",
+            "en": "Greet King Bhagadatta at the gate.",
+            "hi": "द्वार पर राजा भगदत्त का स्वागत करो।"
+          },
+          "target": "npc_bhagadatta",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 4
+        },
+        {
+          "id": "lead_elephants",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.lead_elephants",
+            "en": "Lead the six tribute elephants through the crowd to the elephant lines by the Yamuna.",
+            "hi": "छह कर-हाथियों को भीड़ के बीच से यमुना किनारे हाथियों की पंक्ति तक ले चलो।"
+          },
+          "target": "obj_tribute_elephants",
+          "location": "loc_elephant_lines",
+          "radius_m": 25,
+          "params": {"walk_ahead": true, "crowd": "dense", "push_with": "staff", "bump_counter": "bumps", "drum_spots": 2}
+        }
+      ],
+      "fail": [
+        {
+          "id": "panic",
+          "when": {"type": "counter_at_least", "counter": "bumps", "value": 4},
+          "reason": {
+            "key": "m.ch09_gates_of_the_rajasuya.f.panic",
+            "en": "The lead elephant panicked in the crowd and the column scattered.",
+            "hi": "भीड़ में आगे वाला हाथी घबरा गया और पूरी पंक्ति बिखर गई।"
+          }
+        }
+      ],
+      "next": "the_quarrel"
+    },
+    {
+      "id": "the_quarrel",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "obj_chedi_men", "npc": "npc_s_padati", "model": "soldier_chedi", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "kamboja_groom", "npc": "npc_x_kamboja_groom", "model": "s_ashvapala", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "obj_kamboja_horses", "npc": "npc_horse_riding", "model": "horse_string_kamboja", "location": "loc_rajasuya_gate"}
+      ],
+      "objectives": [
+        {
+          "id": "back_to_gate",
+          "type": "go_to",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.back_to_gate", "en": "Shouting at the gate. Go back quickly.", "hi": "द्वार पर शोर है। जल्दी लौटो।"},
+          "location": "loc_rajasuya_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "settle",
+          "type": "choose",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.settle", "en": "Settle who goes in first.", "hi": "तय करो कि पहले कौन जाएगा।"},
+          "target": "npc_x_chedi_captain",
+          "params": {"conversation": "c_quarrel"}
+        }
+      ],
+      "next": [{"if": {"type": "flag", "flag": "ch09.gate_brawl", "equals": true}, "goto": "brawl"}, {"goto": "ekalavya"}]
+    },
+    {
+      "id": "brawl",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_npc_task", "id": "obj_chedi_men", "task": "fight_player"},
+        {"do": "set_npc_task", "id": "kamboja_groom", "task": "fight_player"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_gates_of_the_rajasuya.nonlethal",
+            "en": "Staff and shield only. Knock them down; a man killed at the gate of a sacrifice ruins the sacrifice.",
+            "hi": "केवल लाठी और ढाल। उन्हें गिराओ; यज्ञ के द्वार पर किसी की हत्या पूरे यज्ञ को दूषित कर देती है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stop_brawl",
+          "type": "defeat",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.stop_brawl", "en": "Knock down the brawlers (4).", "hi": "झगड़ने वालों को गिराओ (4)।"},
+          "target": "obj_brawlers",
+          "count": 4,
+          "params": {"nonlethal": true, "group": ["obj_chedi_men", "kamboja_groom"], "helpers": ["kshema"], "on_kill_flag": "ch09.blood_at_gate"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "blood",
+          "when": {"type": "flag", "flag": "ch09.blood_at_gate", "equals": true},
+          "reason": {
+            "key": "m.ch09_gates_of_the_rajasuya.f.blood",
+            "en": "Blood was spilled at the gate of a sacrifice. Sudatta sends you away.",
+            "hi": "यज्ञ के द्वार पर रक्त बहा। सुदत्त तुम्हें हटा देता है।"
+          }
+        }
+      ],
+      "next": "ekalavya"
+    },
+    {
+      "id": "ekalavya",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 9},
+        {"do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "nishada_king", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "nishadas", "npc": "npc_a_nishada", "model": "nishada_tribute_bearers", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "ip_guard", "npc": "npc_x_ip_gate_guard", "model": "s_doorkeeper", "location": "loc_rajasuya_gate"}
+      ],
+      "objectives": [
+        {
+          "id": "meet_ekalavya",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.meet_ekalavya",
+            "en": "Nishadas at the kings' gate. See what the matter is.",
+            "hi": "राजाओं के द्वार पर निषाद हैं। देखो क्या बात है।"
+          },
+          "target": "npc_ekalavya",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 4
+        },
+        {
+          "id": "which_gate",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.which_gate",
+            "en": "Decide by which gate the Nishada king comes in.",
+            "hi": "तय करो कि निषादराज किस द्वार से भीतर आएगा।"
+          },
+          "target": "npc_ekalavya",
+          "params": {"conversation": "c_ekalavya"}
+        }
+      ],
+      "next": "the_thief"
+    },
+    {
+      "id": "the_thief",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "bearer", "npc": "npc_x_tribute_bearer", "model": "a_porter", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "cutpurse", "npc": "npc_x_gate_cutpurse", "model": "a_townsman", "location": "loc_rajasuya_gate"},
+        {"do": "set_npc_task", "id": "cutpurse", "task": "flee"},
+        {"do": "play_dialogue", "conversation": "c_thief"},
+        {"do": "start_timer", "timer": "thief", "seconds": 120},
+        {"do": "start_timer", "timer": "thief_fast", "seconds": 60}
+      ],
+      "objectives": [
+        {
+          "id": "catch_thief",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.catch_thief",
+            "en": "Catch the thief in the grey cloth before he is lost in the crowd.",
+            "hi": "धूसर कपड़े वाले चोर को भीड़ में खो जाने से पहले पकड़ो।"
+          },
+          "target": "npc_x_gate_cutpurse",
+          "count": 1,
+          "time_limit_s": 120,
+          "params": {"chase": "on_foot", "route": ["loc_kings_camps_ip", "loc_ip_ghat"], "tackle": true}
+        },
+        {
+          "id": "return_gold",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch09_gates_of_the_rajasuya.o.return_gold",
+            "en": "Give the nishka back to the tribute bearer.",
+            "hi": "निष्क कर लाने वाले को लौटाओ।"
+          },
+          "target": "item_orn_nishka",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 4
+        }
+      ],
+      "fail": [
+        {
+          "id": "got_away",
+          "when": {
+            "type": "all",
+            "of": [{"type": "timer_expired", "timer": "thief"}, {"type": "not", "of": [{"type": "objective_done", "objective": "catch_thief"}]}]
+          },
+          "reason": {"key": "m.ch09_gates_of_the_rajasuya.f.got_away", "en": "The thief got away in the crowd.", "hi": "चोर भीड़ में निकल गया।"}
+        },
+        {
+          "id": "killed_thief",
+          "when": {"type": "npc_dead", "npc": "npc_x_gate_cutpurse"},
+          "reason": {
+            "key": "m.ch09_gates_of_the_rajasuya.f.killed_thief",
+            "en": "You killed a thief at the gate of a sacrifice. Sudatta sends you away.",
+            "hi": "तुमने यज्ञ के द्वार पर एक चोर को मार डाला। सुदत्त तुम्हें हटा देता है।"
+          }
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "thief"}, {"do": "stop_timer", "timer": "thief_fast"}],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 16},
+        {"do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "bhishma", "npc": "npc_bhishma", "model": "elder_noble", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_rajasuya_gate"},
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_rajasuya_gate"},
+        {"do": "play_cutscene", "conversation": "c_kurus"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_kurus",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.watch_kurus", "en": "The Kurus arrive from Hastinapura.", "hi": "हस्तिनापुर से कुरु आते हैं।"},
+          "show_blip": false,
+          "params": {"conversation": "c_kurus"}
+        },
+        {
+          "id": "to_sudatta",
+          "type": "talk_to",
+          "hud": {"key": "m.ch09_gates_of_the_rajasuya.o.to_sudatta", "en": "Report to Sudatta.", "hi": "सुदत्त को सूचना दो।"},
+          "target": "npc_o_sudatta",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 3
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_guests",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_bhagadatta"},
+          {"type": "npc_hurt_by_player", "npc": "npc_ekalavya"},
+          {"type": "npc_hurt_by_player", "npc": "npc_nakula"},
+          {"type": "npc_hurt_by_player", "npc": "npc_bhishma"},
+          {"type": "npc_hurt_by_player", "npc": "npc_duryodhana"},
+          {"type": "npc_hurt_by_player", "npc": "npc_karna"},
+          {"type": "npc_hurt_by_player", "npc": "npc_shakuni"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_sudatta"},
+          {"type": "npc_hurt_by_player", "npc": "npc_a_priest"}
+        ]
+      },
+      "reason": {
+        "key": "m.ch09_gates_of_the_rajasuya.f.hurt_guests",
+        "en": "You struck a guest of the sacrifice.",
+        "hi": "तुमने यज्ञ के एक अतिथि पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "left_gate",
+      "when": {"type": "distance_greater", "location": "loc_rajasuya_ground", "meters": 500},
+      "reason": {"key": "m.ch09_gates_of_the_rajasuya.f.left_gate", "en": "You left the gate during your watch.", "hi": "तुम पहरे के बीच द्वार छोड़कर चले गए।"},
+      "warn_first": {"key": "m.ch09_gates_of_the_rajasuya.w.left_gate", "en": "Go back to the sacrifice ground.", "hi": "यज्ञभूमि पर लौटो।"},
+      "warn_seconds": 15
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch09_gates_of_the_rajasuya.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_intro.1",
+            "en": "You marched with Bhadra's column and brought the tribute home. Good. Then you know how kings behave when they are tired and far from home.",
+            "hi": "तुम भद्र की टुकड़ी के साथ गए थे और कर घर लाए थे। अच्छा है। तो तुम जानते हो कि थके हुए और घर से दूर राजा कैसा बर्ताव करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_intro.2",
+            "en": "The king has given every man of the family a task. Duhshasana feeds the guests, Duryodhana takes the gifts, Sanjaya greets the kings, Vidura counts what is spent.",
+            "hi": "राजा ने कुल के हर पुरुष को काम दिया है। दुःशासन अतिथियों के भोजन का, दुर्योधन उपहारों का, संजय राजाओं के स्वागत का, विदुर व्यय का।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {"key": "d.ch09_gates_of_the_rajasuya.c_intro.3", "en": "And the gates?", "hi": "और द्वार?"}
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_intro.4",
+            "en": "The gates are mine, and this one is yours with me. Every king comes in with his men and his gifts. Not one of them may feel slighted, and not one may carry his quarrel inside the sacred ground.",
+            "hi": "द्वार मेरे हैं, और यह द्वार मेरे साथ तुम्हारा। हर राजा अपने आदमियों और उपहारों के साथ भीतर आता है। किसी को अपमान न लगे, और कोई अपना झगड़ा यज्ञभूमि के भीतर न ले जाए।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_intro.5",
+            "en": "Kings, elephants and gold all morning. My mother will not believe a word of it.",
+            "hi": "सुबह भर राजा, हाथी और सोना। मेरी माँ एक शब्द का भी विश्वास नहीं करेगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_intro.6",
+            "en": "Staffs, not spears. Weapons stay in their sheaths here, ours first of all.",
+            "hi": "भाले नहीं, लाठियाँ। यहाँ हथियार म्यान में रहते हैं, सबसे पहले हमारे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bhagadatta",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_bhagadatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_bhagadatta.1",
+            "en": "I gave my word to Arjuna in my own country, and I keep it here. Where do my elephants stand, gatekeeper?",
+            "hi": "मैंने अपने देश में अर्जुन को वचन दिया था, और यहाँ उसे निभा रहा हूँ। मेरे हाथी कहाँ खड़े होंगे, द्वारपाल?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_bhagadatta.2",
+            "en": "By the river, lord, past the north lines. I will walk ahead of them myself.",
+            "hi": "नदी के पास, स्वामी, उत्तरी पंक्तियों के आगे। मैं स्वयं उनके आगे चलूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_bhagadatta",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_bhagadatta.3",
+            "en": "Walk slowly. They have come a long way from the eastern hills, and they do not like drums.",
+            "hi": "धीरे चलना। ये पूर्व के पहाड़ों से बहुत दूर चलकर आए हैं, और इन्हें ढोल पसंद नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_bhagadatta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_bhagadatta.4",
+            "en": "I know your face. You held a torch in the foot line the day we made peace. You did not run.",
+            "hi": "मैं तुम्हारा चेहरा पहचानता हूँ। जिस दिन हमने संधि की, तुम पैदल पंक्ति में मशाल लिए खड़े थे। तुम भागे नहीं थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.1",
+            "en": "The men of Chedi go in first. Our king is the equal of any king here, and better than some.",
+            "hi": "चेदि के लोग पहले जाएँगे। हमारा राजा यहाँ के किसी भी राजा के बराबर है, और कुछ से तो बढ़कर।"
+          }
+        },
+        {
+          "speaker": "npc_x_kamboja_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.2",
+            "en": "We have walked our horses down from the cold mountains. Your king can wait behind them and smell them.",
+            "hi": "हम अपने घोड़े ठंडे पहाड़ों से पैदल लाए हैं। तुम्हारा राजा उनके पीछे खड़ा होकर उनकी गंध ले सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.3",
+            "en": "Say that again, horse-boy, with your hand off that knife.",
+            "hi": "फिर से कहना, घोड़े वाले, उस छुरी से हाथ हटाकर।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.4",
+            "en": "They will have the whole gate fighting. Say something.",
+            "hi": "ये पूरे द्वार को लड़ा देंगे। कुछ कहो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.calm",
+            "en": "The gate is wide enough for two. Chedi on the right hand, Kamboja on the left, and both kings step in together.",
+            "hi": "द्वार दो के लिए काफ़ी चौड़ा है। दाहिनी ओर चेदि, बाईं ओर कम्बोज, और दोनों राजा एक साथ भीतर कदम रखें।"
+          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 25},
+          "effects": [
+            {"do": "set_flag", "flag": "ch09.quarrel_calmed", "value": true},
+            {"do": "add_dharma", "amount": 2},
+            {"do": "add_skill_xp", "skill": "vak", "amount": 20}
+          ],
+          "then": "c_quarrel_calm"
+        },
+        {
+          "id": "priests_first",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.priests_first",
+            "en": "Neither of you. The priests with the fire go first; this is a sacrifice, not a market. Both of you wait.",
+            "hi": "तुममें से कोई नहीं। अग्नि के साथ पुरोहित पहले जाएँगे; यह यज्ञ है, बाज़ार नहीं। तुम दोनों रुको।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "ch09.gate_brawl", "value": true}],
+          "then": "c_quarrel_brawl"
+        },
+        {
+          "id": "chedi_first",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel.chedi_first",
+            "en": "Chedi is the older kingdom. Chedi goes first.",
+            "hi": "चेदि पुराना राज्य है। पहले चेदि जाएगा।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch09.favoured_chedi", "value": true}, {"do": "set_flag", "flag": "ch09.gate_brawl", "value": true}],
+          "then": "c_quarrel_brawl2"
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_calm",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel_calm.1",
+            "en": "One step together. Not half a step behind. I will be watching their feet.",
+            "hi": "एक साथ एक कदम। आधा कदम भी पीछे नहीं। मैं उनके पैरों पर नज़र रखूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_kamboja_groom",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel_calm.2",
+            "en": "Watch the horses' feet too, Chedi man. They step where they like.",
+            "hi": "घोड़ों के पैरों पर भी नज़र रखना, चेदि वाले। वे जहाँ चाहें वहाँ कदम रखते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_brawl",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel_brawl.1",
+            "en": "Wait behind priests and horse-boys? Men of Chedi, open this gate!",
+            "hi": "पुरोहितों और घोड़े वालों के पीछे रुकें? चेदि के वीरो, यह द्वार खोलो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quarrel_brawl2",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_kamboja_groom",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_quarrel_brawl2.1",
+            "en": "Chedi first? Then Kamboja goes home with its horses, after it breaks a few Chedi heads.",
+            "hi": "पहले चेदि? तो कम्बोज अपने घोड़े लेकर घर जाएगा, पर पहले कुछ चेदि सिर तोड़कर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ekalavya",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_ip_gate_guard",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.1",
+            "en": "Nishadas! The herders' gate is round the back, by the dung heaps. Go on.",
+            "hi": "निषाद! चरवाहों का द्वार पीछे है, गोबर के ढेरों के पास। चलो।"
+          }
+        },
+        {
+          "speaker": "npc_ekalavya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.2",
+            "en": "I am the king of the Nishadas, son of Hiranyadhanus. I bring tribute like the others: hides, honey and reed arrows.",
+            "hi": "मैं निषादों का राजा हूँ, हिरण्यधनु का पुत्र। मैं भी औरों की तरह कर लाया हूँ: खालें, शहद और सरकंडे के बाण।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.3",
+            "en": "I know you, lord. The ravines of the Charmanvati, when you hunted the robbers. And long before that, the hunt in the Kuru forest. I held the dogs.",
+            "hi": "मैं आपको जानता हूँ, स्वामी। चर्मण्वती की घाटियाँ, जब आप डाकुओं का पीछा कर रहे थे। और उससे बहुत पहले, कुरु वन का शिकार। कुत्ते मैंने पकड़े थे।"
+          }
+        },
+        {
+          "speaker": "npc_ekalavya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.4",
+            "en": "Then you know what my teacher's fee was. I do not speak of it. Which gate, gatekeeper?",
+            "hi": "तो तुम जानते हो कि मेरी गुरु-दक्षिणा क्या थी। मैं उसकी बात नहीं करता। कौन-सा द्वार, द्वारपाल?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "kings_gate",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.kings_gate",
+            "en": "This gate. The kings' gate. A king who brings tribute is a king here.",
+            "hi": "यही द्वार। राजाओं का द्वार। जो राजा कर लाता है, वह यहाँ राजा है।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": 5},
+            {"do": "add_standing", "org": "forest", "amount": 1},
+            {"do": "set_flag", "flag": "ch09.ekalavya_kings_gate", "value": true}
+          ],
+          "then": "c_ek_kings"
+        },
+        {
+          "id": "back_gate",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ekalavya.back_gate",
+            "en": "The guard is right. The back gate, by the herders.",
+            "hi": "रक्षक ठीक कहता है। पीछे का द्वार, चरवाहों के पास।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": -5},
+            {"do": "add_standing", "org": "forest", "amount": -1},
+            {"do": "set_flag", "flag": "ch09.ekalavya_back_gate", "value": true}
+          ],
+          "then": "c_ek_back"
+        }
+      ]
+    },
+    {
+      "id": "c_ek_kings",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_ekalavya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ek_kings.1",
+            "en": "Your teacher's school did not teach you that. Someone else did.",
+            "hi": "यह तुम्हें तुम्हारे गुरु की पाठशाला ने नहीं सिखाया। किसी और ने सिखाया।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ek_kings.2",
+            "en": "He is right, guard. Yudhishthira asked for every king of the earth, not only the ones we like.",
+            "hi": "यह ठीक कहता है, रक्षक। युधिष्ठिर ने पृथ्वी के हर राजा को बुलाया है, केवल उन्हें नहीं जो हमें अच्छे लगते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ek_back",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_ekalavya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_ek_back.1",
+            "en": "The back gate. Of course. I have been sent to the back gate before.",
+            "hi": "पीछे का द्वार। हाँ, ज़रूर। मुझे पहले भी पीछे के द्वार पर भेजा गया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_thief",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_tribute_bearer",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_thief.1",
+            "en": "My gold! The nishka for the king! That man in the grey cloth!",
+            "hi": "मेरा सोना! राजा के लिए निष्क! वह धूसर कपड़े वाला आदमी!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_thief.2",
+            "en": "He is going for the camps. Run, I will keep the gate!",
+            "hi": "वह डेरों की ओर भाग रहा है। दौड़ो, द्वार मैं संभालता हूँ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kurus",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_nakula",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.1",
+            "en": "Make way! The grandsire of the Kurus, and our cousins from Hastinapura.",
+            "hi": "रास्ता दो! कुरुओं के पितामह, और हस्तिनापुर से हमारे भाई।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.2",
+            "en": "Steward, I have seen many sacrifices. I have never seen so many kings at one gate. Keep them patient.",
+            "hi": "द्वारपाल, मैंने बहुत यज्ञ देखे हैं। एक द्वार पर इतने राजा कभी नहीं देखे। उन्हें धीरज रखवाना।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.3",
+            "en": "So many gifts. Are they all for my cousin?",
+            "hi": "इतने उपहार। क्या सब मेरे भाई के लिए हैं?"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.4",
+            "en": "All of them, nephew. And you are to receive them with your own hands. A great honour.",
+            "hi": "सब के सब, भांजे। और इन्हें तुम्हें अपने हाथों से लेना है। बड़ा सम्मान है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.5",
+            "en": "Then take them, friend, and let us be done with it.",
+            "hi": "तो ले लो, मित्र, और काम ख़त्म करो।"
+          }
+        },
+        {
+          "speaker": "npc_o_sudatta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_gates_of_the_rajasuya.c_kurus.6",
+            "en": "You did well today, soldier. A few days more of this, and then the sacrifice itself.",
+            "hi": "आज तुमने अच्छा किया, सैनिक। ऐसे कुछ दिन और, फिर स्वयं यज्ञ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "calm_words",
+      "text": {
+        "key": "m.ch09_gates_of_the_rajasuya.medal.calm_words",
+        "en": "Settle the quarrel at the gate without a fight.",
+        "hi": "द्वार का झगड़ा बिना लड़ाई के सुलझाओ।"
+      },
+      "check": {"type": "flag", "flag": "ch09.quarrel_calmed", "equals": true}
+    },
+    {
+      "id": "gentle_giants",
+      "text": {
+        "key": "m.ch09_gates_of_the_rajasuya.medal.gentle_giants",
+        "en": "Lead the elephants without one bump from the crowd.",
+        "hi": "भीड़ से एक भी टक्कर के बिना हाथियों को ले चलो।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "bumps", "value": 1}]}
+    },
+    {
+      "id": "fast_thief",
+      "text": {"key": "m.ch09_gates_of_the_rajasuya.medal.fast_thief", "en": "Catch the thief within 60 seconds.", "hi": "60 सेकंड के भीतर चोर को पकड़ो।"},
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "thief_fast"}]}
+    }
+  ],
+  "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"shakti": 25, "vak": 25, "bala": 20}, "standing": {"pandava": 1}, "unlocks": ["job:gate_steward_ip"]},
+  "outcomes": [
+    {
+      "id": "kings_gate",
+      "when": {"type": "flag", "flag": "ch09.ekalavya_kings_gate", "equals": true},
+      "rewards": {"standing": {"forest": 1}},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_gates_of_the_rajasuya.done", "value": true},
+        {"do": "set_flag", "flag": "npc.ekalavya.honoured_at_gate", "value": true}
+      ]
+    },
+    {
+      "id": "back_gate",
+      "when": {"type": "flag", "flag": "ch09.ekalavya_back_gate", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_gates_of_the_rajasuya.done", "value": true},
+        {"do": "set_flag", "flag": "npc.ekalavya.slighted_at_gate", "value": true}
+      ]
+    },
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch09_gates_of_the_rajasuya.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Yudhishthira performs the rajasuya at Indraprastha; kings come from every quarter with tribute. Nakula goes to Hastinapura to invite Bhishma, Dhritarashtra, Drona, Vidura and the Kauravas. Sabha Parva (Ganguli sections 33-35; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Duties at the sacrifice: Duhshasana the food, Ashvatthama the brahmins, Sanjaya the kings, Bhishma and Drona what is done and left undone, Kripa the gold and gifts, Vidura the spending, Duryodhana the tribute brought by kings. Sabha Parva (Ganguli section 35; from memory, to be checked). Sudatta's summary is a paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Bhagadatta of Pragjyotisha, beaten by Arjuna in the northern campaign, agrees to pay tribute (Sabha Parva, Digvijaya). Kamboja is known for its horses; Chedi is Shishupala's kingdom (Sabha Parva)."
+    },
+    {
+      "kind": "guess",
+      "note": "Ekalavya at the rajasuya: he is named among the kings who come with tribute in some versions of the tribute list (Sabha Parva, Duryodhana's account; from memory, unverified). His tribute here is our design."
+    },
+    {
+      "kind": "design",
+      "note": "Sudatta, the gate, the elephant walk, the Chedi-Kamboja quarrel, the gate guard, the thief and every choice are our own design. New places: loc_rajasuya_gate (east gate of poi rajasuya_ground, Indraprastha), loc_rajasuya_ground (poi rajasuya_ground), loc_elephant_lines (elephant lines on the Yamuna bank north of poi rajasuya_ground), loc_kings_camps_ip (tent camps of the visiting kings between poi rajasuya_ground and poi ip_ghat). Extras: npc_x_chedi_captain (s_swordsman), npc_x_kamboja_groom (s_ashvapala), npc_x_ip_gate_guard (s_doorkeeper), npc_x_tribute_bearer (a_porter), npc_x_gate_cutpurse (a_townsman)."
+    }
+  ]
+}

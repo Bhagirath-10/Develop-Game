@@ -1,0 +1,686 @@
+{
+  "schema_version": "1.0",
+  "id": "side_act_wrestling_bout",
+  "kind": "activity",
+  "title": {
+    "key": "m.side_act_wrestling_bout.title",
+    "en": "Wrestling in the Sand Ring",
+    "hi": "रेत के अखाड़े में कुश्ती"
+  },
+  "summary": {
+    "key": "m.side_act_wrestling_bout.summary",
+    "en": "Three bouts in the sand ring of the arena, each against a harder man. Two throws win a bout. Take your winnings after any bout, or go on for the champion's purse.",
+    "hi": "रंगभूमि के रेतीले अखाड़े में तीन कुश्तियाँ, हर एक पहले से कठिन पहलवान से। दो पटखनी से कुश्ती जीती जाती है। किसी भी कुश्ती के बाद अपनी कमाई ले लो, या विजेता की थैली के लिए आगे बढ़ो।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "activity",
+    "wrestling",
+    "malla",
+    "repeatable",
+    "hastinapura",
+    "medals"
+  ],
+  "giver": {
+    "npc": "npc_o_arena_master",
+    "office": "arena_master",
+    "location": "loc_arena",
+    "blip": {
+      "icon": "activity",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 2
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 15,
+      "to": 20
+    },
+    "repeatable": true,
+    "cooldown_hours": 24,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_arena",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [
+      "item_cl_langota"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "start_stage": "oil",
+  "stages": [
+    {
+      "id": "oil",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vegavat",
+          "npc": "npc_o_arena_master",
+          "model": "arena_master",
+          "location": "loc_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "malla_1",
+          "npc": "npc_s_malla",
+          "model": "wrestler_young",
+          "location": "loc_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "arena_crowd",
+          "location": "loc_arena_stands"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_ring"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ready",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.ready",
+            "en": "Oil up and step into the ring.",
+            "hi": "तेल लगाओ और अखाड़े में उतरो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_ring"
+          }
+        }
+      ],
+      "next": "bout1"
+    },
+    {
+      "id": "bout1",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "win1",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.win1",
+            "en": "Bout one: Kunda, a herdsman's son. Two throws to win.",
+            "hi": "पहली कुश्ती: कुंड, एक ग्वाले का बेटा। जीतने के लिए दो पटखनी।"
+          },
+          "target": "npc_s_malla",
+          "minigame": "wrestling",
+          "params": {
+            "opponent": "kunda",
+            "difficulty": 1,
+            "rounds": 3,
+            "falls_to_win": 2,
+            "nonlethal": true,
+            "win_counter": "bouts_won",
+            "pinned_counter": "times_pinned",
+            "lost_flag": "act.malla.lost"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.malla.lost",
+            "equals": true
+          },
+          "goto": "done"
+        },
+        {
+          "goto": "go_on_1"
+        }
+      ]
+    },
+    {
+      "id": "go_on_1",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_go_on_1"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide1",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.decide1",
+            "en": "Take five nishka now, or wrestle the next man?",
+            "hi": "अभी पाँच निष्क लो, या अगले पहलवान से लड़ो?"
+          },
+          "params": {
+            "conversation": "c_go_on_1"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.malla.stopped",
+            "equals": true
+          },
+          "goto": "done"
+        },
+        {
+          "goto": "bout2"
+        }
+      ]
+    },
+    {
+      "id": "bout2",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "malla_2",
+          "npc": "npc_s_malla",
+          "model": "wrestler_heavy",
+          "location": "loc_arena"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "win2",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.win2",
+            "en": "Bout two: Shila, a stone-cutter with arms like logs.",
+            "hi": "दूसरी कुश्ती: शिल, लट्ठों जैसी बाँहों वाला पत्थर-काटने वाला।"
+          },
+          "target": "npc_s_malla",
+          "minigame": "wrestling",
+          "params": {
+            "opponent": "shila",
+            "difficulty": 2,
+            "rounds": 3,
+            "falls_to_win": 2,
+            "nonlethal": true,
+            "win_counter": "bouts_won",
+            "pinned_counter": "times_pinned",
+            "lost_flag": "act.malla.lost"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.malla.lost",
+            "equals": true
+          },
+          "goto": "done"
+        },
+        {
+          "goto": "go_on_2"
+        }
+      ]
+    },
+    {
+      "id": "go_on_2",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_go_on_2"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "decide2",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.decide2",
+            "en": "The champion is waiting. Go on?",
+            "hi": "विजेता प्रतीक्षा कर रहा है। आगे बढ़ोगे?"
+          },
+          "params": {
+            "conversation": "c_go_on_2"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "act.malla.stopped",
+            "equals": true
+          },
+          "goto": "done"
+        },
+        {
+          "goto": "bout3"
+        }
+      ]
+    },
+    {
+      "id": "bout3",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "champion",
+          "npc": "npc_s_malla",
+          "model": "wrestler_champion",
+          "location": "loc_arena"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_champion"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "win3",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.win3",
+            "en": "Bout three: the arena's champion, Mahakaya.",
+            "hi": "तीसरी कुश्ती: रंगभूमि का विजेता, महाकाय।"
+          },
+          "target": "npc_s_malla",
+          "minigame": "wrestling",
+          "params": {
+            "opponent": "mahakaya",
+            "difficulty": 3,
+            "rounds": 3,
+            "falls_to_win": 2,
+            "nonlethal": true,
+            "win_counter": "bouts_won",
+            "pinned_counter": "times_pinned",
+            "lost_flag": "act.malla.lost"
+          }
+        }
+      ],
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "objectives": [
+        {
+          "id": "purse",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_act_wrestling_bout.o.purse",
+            "en": "Take your purse from Vegavat.",
+            "hi": "वेगवत से अपनी थैली लो।"
+          },
+          "target": "npc_o_arena_master",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_purse"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_purse"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "weapon",
+      "when": {
+        "type": "flag",
+        "flag": "act.malla.drew_weapon",
+        "equals": true
+      },
+      "reason": {
+        "key": "m.side_act_wrestling_bout.f.weapon",
+        "en": "You drew a weapon in the wrestling ring.",
+        "hi": "तुमने कुश्ती के अखाड़े में हथियार निकाला।"
+      }
+    },
+    {
+      "id": "crowd",
+      "when": {
+        "type": "npc_hurt_by_player",
+        "npc": "npc_a_townsman"
+      },
+      "reason": {
+        "key": "m.side_act_wrestling_bout.f.crowd",
+        "en": "You struck a man in the crowd.",
+        "hi": "तुमने भीड़ में किसी को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_ring",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.1",
+            "en": "People of Hastinapura! A soldier of the levy wants to try the sand!",
+            "hi": "हस्तिनापुर के लोगो! सेना का एक सैनिक रेत आज़माना चाहता है!"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.2",
+            "en": "He will be eating it soon enough!",
+            "hi": "जल्दी ही रेत खाएगा!"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.3",
+            "en": "Rules, soldier. Two throws win a bout. No striking the eyes, no biting, no weapons. Five nishka for every bout you win.",
+            "hi": "नियम, सैनिक। दो पटखनी से कुश्ती जीती जाती है। आँखों पर वार नहीं, काटना नहीं, हथियार नहीं। हर जीती कुश्ती के पाँच निष्क।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.4",
+            "en": "And if I lose?",
+            "hi": "और अगर हारा?"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.5",
+            "en": "Then you keep what you have won and the crowd keeps the story.",
+            "hi": "तब जो जीता वह तुम्हारा, और कहानी भीड़ की।"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_ring.6",
+            "en": "The old men still talk of Pandu's second son as a boy, ducking the young princes in the river ten at a time. Nobody here is a son of Pandu. Wrestle like a man who has to get up again.",
+            "hi": "बूढ़े अब भी पांडु के दूसरे बेटे की बात करते हैं, जो बचपन में राजकुमारों को दस-दस करके नदी में डुबकी लगवाता था। यहाँ कोई पांडु का बेटा नहीं। ऐसे लड़ो जैसे फिर से उठना हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_go_on_1",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_1.1",
+            "en": "Five nishka in your hand. Shila is next, and he has never been thrown this season.",
+            "hi": "पाँच निष्क तुम्हारे हाथ में। अगला शिल है, और इस मौसम में कोई उसे पटक नहीं पाया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_on",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_1.go_on",
+            "en": "Bring Shila.",
+            "hi": "शिल को लाओ।"
+          }
+        },
+        {
+          "id": "stop",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_1.stop",
+            "en": "I will take the five.",
+            "hi": "मैं पाँच ले लूँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.malla.stopped",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_go_on_2",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_2.1",
+            "en": "Two bouts! The crowd wants the champion. Mahakaya wants you. Do you want Mahakaya?",
+            "hi": "दो कुश्तियाँ! भीड़ विजेता चाहती है। महाकाय तुम्हें चाहता है। क्या तुम महाकाय को चाहते हो?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go_on",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_2.go_on",
+            "en": "Bring the champion.",
+            "hi": "विजेता को लाओ।"
+          }
+        },
+        {
+          "id": "stop",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_go_on_2.stop",
+            "en": "My ribs have had enough of glory.",
+            "hi": "मेरी पसलियों को अब और यश नहीं चाहिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "act.malla.stopped",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_champion",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_malla",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_champion.1",
+            "en": "Soldier. I have broken bigger men than you before breakfast.",
+            "hi": "सैनिक। मैंने नाश्ते से पहले तुमसे बड़े आदमी तोड़े हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_champion.2",
+            "en": "Then you must be hungry by now.",
+            "hi": "तब तो अब तक तुम्हें भूख लग गई होगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_purse",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_purse.1",
+            "en": "Your purse. Five for each bout you won, counted before the crowd.",
+            "hi": "तुम्हारी थैली। हर जीती कुश्ती के पाँच, भीड़ के सामने गिने हुए।"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_act_wrestling_bout.c_purse.2",
+            "en": "Come back when the bruises fade. The sand forgets nobody.",
+            "hi": "जब चोटें मिट जाएँ तब फिर आना। रेत किसी को नहीं भूलती।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "three",
+      "text": {
+        "key": "m.side_act_wrestling_bout.medal.three",
+        "en": "Win all three bouts.",
+        "hi": "तीनों कुश्तियाँ जीतो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "bouts_won",
+        "value": 3
+      }
+    },
+    {
+      "id": "never_pinned",
+      "text": {
+        "key": "m.side_act_wrestling_bout.medal.never_pinned",
+        "en": "Win all three without being thrown once.",
+        "hi": "एक बार भी पटके बिना तीनों जीतो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "bouts_won",
+            "value": 3
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "times_pinned",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "skill_xp": {
+      "malla": 35,
+      "bala": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "champion",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "bouts_won",
+        "value": 3
+      },
+      "rewards": {
+        "nishka": 15,
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "act.wrestling_arena.champion": true
+        }
+      }
+    },
+    {
+      "id": "two",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "bouts_won",
+        "value": 2
+      },
+      "rewards": {
+        "nishka": 10
+      }
+    },
+    {
+      "id": "one",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "bouts_won",
+        "value": 1
+      },
+      "rewards": {
+        "nishka": 5
+      }
+    },
+    {
+      "id": "none",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Wrestling (malla) is an epic sport: Bhima, disguised as the cook Ballava, throws the wrestler Jimuta at King Virata's festival (Virata Parva); Bhima and Jarasandha wrestle at Girivraja (Sabha Parva). As a boy Bhima overpowers the Kaurava princes in play, ducking them in the water (Adi Parva); Vegavat retells only this boyhood story, which fits every chapter in which the bout is open."
+    },
+    {
+      "kind": "design",
+      "note": "Activity from doc 02 B4.3 (wrestling, arena, opens ch2); pay 5 nishka a bout (gen_boards). Unlock key activity:wrestling_arena. The opponents and the ladder are our design."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_arena = poi arena (Hastinapura); loc_arena_stands = the stands of the arena."
+    }
+  ]
+}
