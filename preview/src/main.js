@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { World } from './world.js';
 import { loadCharacter, pose, Labels } from './people.js';
+import { startGame } from './game/game.js';
 
 const P = new URLSearchParams(location.search);
 // ?q=low: no shadows and 1 pixel per screen pixel (slow computers, software WebGL); ?shadows=0 only drops the shadows
@@ -101,6 +102,7 @@ function progress(f, text) { loadBar.style.width = `${Math.round(f * 100)}%`; if
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
 let world, manifest, hero, npcs = [];
+let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
   speed: 0, mode: 'walk', fast: false, phase: 0, view: 'follow', viewArg: 0, onSolid: false, blocked: '',
@@ -125,7 +127,9 @@ async function boot() {
   const heroId = P.get('hero') || manifest.hero;
   const heroC = manifest.characters.find((c) => c.id === heroId) || manifest.characters[0];
   progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'}) and people…`);
-  const others = manifest.characters.filter((c) => c !== heroC).slice(0, 6);
+  const GAME = P.get('mission') !== '0';
+  // with the mission on, the people it brings (Arjuna, Bhima ...) are not also standing at the start
+  const others = manifest.characters.filter((c) => c !== heroC && !(GAME && ['arjuna', 'bhima'].includes(c.id))).slice(0, 6);
   const [heroRig, ...npcRigs] = await Promise.all([heroC, ...others].map((c) => loadCharacter(BASE + c.glb, c.colours)));
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
   hero.obj.add(heroRig.root); heroRig.root.position.y = -heroRig.footY;
@@ -148,13 +152,20 @@ async function boot() {
     npcs.push(npc);
     labels.add(c.short, (v) => v.copy(obj.position).add(new THREE.Vector3(0, rig.height + 0.3, 0)).applyMatrix4(world.root.matrixWorld));
   });
-  labels.add(`${heroC.short} (you)`, (v) => v.copy(hero.obj.position).add(new THREE.Vector3(0, heroRig.height + 0.3, 0)));
+  if (!GAME) labels.add(`${heroC.short} (you)`, (v) => v.copy(hero.obj.position).add(new THREE.Vector3(0, heroRig.height + 0.3, 0)));   // no tag over the player in the mission
   for (const p of manifest.pois || []) {
     let h = null;
     labels.add(p.name, (v) => { const l = world.toLocal(p.pos_km[0], p.pos_km[1]); if (h === null) h = world.heightAt(l) ?? 4; v.set(l.x, h + 14, l.z); }, 'poi');
   }
   setupMinimap();
   updateFarLand();
+  if (GAME) {
+    progress(0.95, 'Loading the mission…');
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
+      // the one place that moves a mission person's body (people.js may change how characters are animated)
+      animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
+    api.game = game.testApi();
+  }
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
   api.ready = true;
@@ -187,6 +198,7 @@ function freeSpot(p, maxR = 60, room = 3) {
 // ---------------------------------------------------------------- input: keys, mouse, touch
 const keys = new Set();
 addEventListener('keydown', (e) => {
+  if (game && game.key(e)) { e.preventDefault(); return; }
   keys.add(e.code);
   if (e.code === 'KeyF') state.fast = !state.fast;
   if (e.code === 'KeyO') setView(state.view === 'overview' ? 'follow' : 'overview');
@@ -200,12 +212,12 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 let drag = null;
-canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', (e) => { if (game) game.pointerDown(e); drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerType === 'touch' || drag.id !== e.pointerId) return;
   look(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY;
 });
-canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('pointerup', (e) => { drag = null; if (game) game.pointerUp(e); });
 canvas.addEventListener('wheel', (e) => { state.camDist = THREE.MathUtils.clamp(state.camDist * (e.deltaY > 0 ? 1.1 : 0.9), 1.6, 30); e.preventDefault(); }, { passive: false });
 function look(dx, dy) {
   if (state.view !== 'follow') setView('follow');
@@ -264,6 +276,7 @@ function wallAhead(p, dir, dist) {
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
 function bumpInto(p) {
+  const g = game && game.bump(p); if (g) return g;
   for (const n of npcs) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
   const km = world.toWorldKm(p); const e = world.tileAt(km.x, km.y); if (!e) return null;
   const lx = p.x - e.group.position.x, ly = -(p.z - e.group.position.z);
@@ -275,11 +288,13 @@ function bumpInto(p) {
 }
 
 function updateHero(dt) {
-  const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
-  const r = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+  const locked = game && game.inputLocked();     // cutscenes, mission screens
+  const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
+  const r = locked ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
   const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || state.mode === 'run';
   const S = manifest.speeds_mps;
-  const target = Math.hypot(f, r) > 0.1 ? (state.fast ? S.fast : running ? S.run : S.walk) * Math.min(1, Math.hypot(f, r)) : 0;
+  let target = Math.hypot(f, r) > 0.1 ? (state.fast ? S.fast : running ? S.run : S.walk) * Math.min(1, Math.hypot(f, r)) : 0;
+  if (game && !state.fast) target = Math.min(target, game.speedCap(S));
   state.speed += (target - state.speed) * Math.min(1, dt * (target > state.speed ? 4 : 7));
   state.blocked = '';
   if (Math.hypot(f, r) > 0.1) {
@@ -331,6 +346,7 @@ function updateHero(dt) {
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
 function updateCamera(dt) {
+  if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
   if (state.view === 'overview') {
     // high view over the middle of the loaded tiles, looking north-east
     const box = new THREE.Box3(); for (const e of world.tiles.values()) box.expandByObject(e.ground);
@@ -412,6 +428,7 @@ function drawMinimap() {
     const x = (t.x * 1000 - km.x * 1000) * k + W / 2, y = W / 2 - ((t.y + 1) * 1000 - km.y * 1000) * k;
     ctx.drawImage(im, x, y, 1000 * k, 1000 * k);
   }
+  if (game) game.drawMinimap(ctx, W, km, k);
   ctx.save(); ctx.translate(W / 2, W / 2); ctx.rotate(-state.yaw + Math.PI);
   ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = '#1b140d'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, 10); ctx.lineTo(0, 5); ctx.lineTo(-9, 10); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
@@ -439,8 +456,9 @@ function frame(now) {
   const dt = Math.min(0.25, (now - last) / 1000); last = now;
   if (!api.ready) return;
   updateHero(dt);
+  if (game) game.update(dt);
   for (const n of npcs) { n.breath += dt; pose(n.rig, 0, 0, n.breath); }
-  updateCamera(dt);
+  if (!(game && game.cameraUpdate(dt))) updateCamera(dt);
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   // the sun's shadow box follows the hero (or covers the overview)
   const big = state.view === 'overview';

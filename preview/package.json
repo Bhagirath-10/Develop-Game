@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "assets": "python3 build_assets.py",
-    "build": "esbuild src/main.js --bundle --format=esm --minify --sourcemap --outfile=site/app.js",
+    "build": "node src/game/copy_data.mjs && esbuild src/main.js --bundle --format=esm --minify --sourcemap --outfile=site/app.js",
     "serve": "node serve.mjs",
-    "test": "node test_preview.mjs"
+    "test": "node test_preview.mjs",
+    "gamedata": "node src/game/copy_data.mjs",
+    "test:mission": "node test_mission.mjs"
   },
   "devDependencies": {
     "esbuild": "0.24.0",

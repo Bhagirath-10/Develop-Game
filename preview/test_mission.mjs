@@ -1,0 +1,235 @@
+// Plays the first story mission (game/missions/ch01_school_of_arms.json) in the preview, end to end, in headless
+// Chromium (Playwright), and fails unless the mission reaches "passed".
+//   node preview/test_mission.mjs        (after: python3 preview/build_assets.py && npm run build)
+// Keys and mouse are real input events (E, Enter, Space, G, mouse down / up to draw and shoot).  Walking the whole
+// way at 1 frame a second (software WebGL) would take an hour, so the test hook window.__preview.game moves the hero
+// to the next place ("teleport"), aims the bow at a butt ("aimAt"), and runs the mission clock fast once ("tick",
+// to let a timer run out on purpose).  It also fails the mission twice on purpose (drops the bows, lets the arrow
+// timer run out) and retries from the checkpoint.
+// Writes preview/out/mission/report.json and screenshots in preview/out/mission/.  Exits with 1 on any failure.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'mission');
+fs.mkdirSync(OUT, { recursive: true });
+const QUALITY = process.env.MISSION_Q || 'low';           // ?q=low: no shadows, faster with software WebGL
+const report = { started: new Date().toISOString(), checks: [], errors: [], console: [], screenshots: [], steps: [] };
+const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail) : ''}`); return !!ok; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const server = await serve(Number(process.env.PORT || 0));
+const port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = false;
+const t0 = Date.now();
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('console', (m) => { if (m.type() === 'error') report.console.push(`${m.type()}: ${m.text()}`); });
+  page.on('pageerror', (e) => report.errors.push(String(e)));
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('fonts.g')) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+
+  await page.goto(`http://127.0.0.1:${port}/?q=${QUALITY}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+  const loadErr = await page.evaluate(() => window.__preview.errors.slice());
+  check('page and mission loaded without errors', loadErr.length === 0, loadErr);
+  if (loadErr.length) throw new Error('load failed');
+  check('mission slice is on (window.__preview.game)', await page.evaluate(() => !!window.__preview.game));
+
+  const S = () => page.evaluate(() => window.__preview.game.state());
+  const G = (fn, ...args) => page.evaluate(([fn, args]) => window.__preview.game[fn](...args), [fn, args]);
+  const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 }); };
+  // wait until the mission state matches (checked once a frame)
+  const until = async (what, fn, timeout = 240000) => {
+    const end = Date.now() + timeout;
+    for (;;) {
+      const s = await S();
+      if (fn(s)) return s;
+      if (Date.now() > end) { check(`reached: ${what}`, false, { stage: s.stage, mission: s.mission, objective: s.objective, conv: s.conversation, prompt: s.prompt, items: s.items, npcs: s.npcs, log: s.log }); throw new Error('timeout: ' + what); }
+      await frames(1);
+    }
+  };
+  const shot = async (name, note) => { await frames(2); const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); console.log('  screenshot', name); };
+  const step = (s) => { report.steps.push({ t: Math.round((Date.now() - t0) / 1000), step: s }); console.log(`[${Math.round((Date.now() - t0) / 1000)} s] ${s}`); };
+  const key = async (k) => { await page.keyboard.press(k); await frames(1); };
+  // skip a conversation that is playing (Space), wait until it is gone
+  const skipConv = async (id) => { await until(`conversation ${id} playing`, (s) => s.conversation === id); await key('Space'); await until(`conversation ${id} over`, (s) => s.conversation !== id); };
+
+  // ---- 1. the start blip
+  step('start: the giver blip of the armoury master');
+  let s = await S();
+  check('mission is idle and offered nowhere at the start', s.mission === 'idle' && !s.offered, { mission: s.mission });
+  await G('teleport', 'loc_school_armoury', 1, 9); await G('face', 'loc_school_armoury');
+  await shot('m01_start_blip.png', 'the gold start blip (A) of the armoury master, seen from 9 m');
+  await G('teleport', 'loc_school_armoury', 0.3);
+  s = await until('mission offered in the start blip', (x) => x.offered === 'ch01_school_of_arms');
+  check('prompt to start the mission', /School of Arms/.test(s.prompt || ''), s.prompt);
+  await shot('m02_prompt.png', 'standing in the blip: "E Start: The School of Arms"');
+
+  // ---- 2. start, card, intro cutscene
+  step('E: start the mission');
+  await key('KeyE');
+  s = await until('stage intro', (x) => x.stage === 'intro');
+  check('mission started at stage intro', s.mission === 'stage', s.stage);
+  await shot('m03_start_card.png', 'mission start card over the intro cutscene');
+  await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
+  await key('Enter'); await key('Enter');
+  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 2);
+  check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
+  await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name');
+  await key('KeyH');
+  await until('Hindi on', (x) => x.lang === 'hi');
+  await shot('m04_cutscene_hi.png', 'the same line in Hindi (H)');
+  await key('KeyH');
+  await key('Space');
+
+  // ---- 3. carry the bows (and drop them once on purpose)
+  s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
+  check('the bow bundle is carried', s.items.item_bow_bundle === 1, s.items);
+  check('objective line: take the bows to the range', /bows to the range/.test(s.objective || ''), s.objective);
+  await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
+  await frames(6);
+  const run = await page.evaluate(() => window.__preview.state());
+  await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+  check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
+  await shot('m05_carry.png', 'carrying the bundle, the master walks along and talks, objective and waypoint');
+  step('G: drop the bows on purpose');
+  await key('KeyG');
+  s = await until('mission failed (dropped bows)', (x) => x.mission === 'failed' && x.fail);
+  check('fail reason: lost the bows', /lost the princes' bows/.test(s.fail.reason), s.fail);
+  await shot('m06_failed_dropped.png', '"Mission failed" with the reason and Retry');
+  await page.click('.g-screen button[data-action="retry"]');
+  s = await until('retry: back at checkpoint intro', (x) => x.mission === 'stage' && x.stage === 'intro' && !x.fail);
+  check('retry from the checkpoint (intro) puts the mission back', s.stage === 'intro');
+  await skipConv('c_intro');
+  s = await until('stage carry_bows again', (x) => x.stage === 'carry_bows');
+  check('the bundle is given again after the retry', s.items.item_bow_bundle === 1, s.items);
+
+  // ---- 4. deliver
+  step('take the bows to the range');
+  await G('teleport', 'loc_school_range', 1.0);
+  s = await until('stage set_target', (x) => x.stage === 'set_target');
+  check('bows delivered and taken', !s.items.item_bow_bundle && s.items.item_wooden_bird === 1, s.items);
+  await until('Drona speaks', (x) => x.conversation === 'c_secret_order' && x.subtitle);
+  await G('face', 'drona');
+  await shot('m07_secret_order.png', 'at the range: Drona gives the wooden bird; princes train on the line');
+  await key('Space');
+
+  // ---- 5. place the bird unseen
+  step('place the bird on the tree');
+  await G('teleport', 'tree', 0, 4); await G('face', 'tree');
+  await shot('m08_tree.png', 'the target tree, the objective marker, the bird in hand');
+  await G('teleport', 'tree', 0);
+  s = await until('stage the_test', (x) => x.stage === 'the_test');
+  check('bird placed without being seen', s.birdPlaced && !s.flags['ch01.seen_placing'], { half_seen: !!s.flags['ch01.half_seen'] });
+
+  // ---- 6. the test (cutscene): Arjuna shoots the head off the bird
+  step('the test: advance the cutscene line by line to "Shoot."');
+  await until('test cutscene', (x) => x.conversation === 'c_the_test' && x.cine);
+  // slow motion during the cutscene: a screenshot takes seconds with software WebGL and the lines are short
+  await G('slow', 0.02);
+  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 4 || x.conversation !== 'c_the_test') break; await key('Enter'); }
+  await shot('m09a_the_test.png', 'the test: Drona asks Arjuna what he sees');
+  for (let i = 0; i < 12; i++) { const x = await S(); if (x.line >= 8 || x.conversation !== 'c_the_test') break; await key('Enter'); }
+  s = await until('"Shoot."', (x) => x.line >= 8 || x.conversation !== 'c_the_test');
+  const subVisible = await page.evaluate(() => { const e = document.querySelector('.g-sub'); return !!e && getComputedStyle(e).display !== 'none' && e.textContent.trim().length > 0; });
+  check('the "Shoot." line is on screen', subVisible && s.subtitle && s.subtitle.speaker === 'npc_drona', s.subtitle);
+  await shot('m09_shoot.png', 'Drona: "Shoot." (the bird on its branch, close)');
+  await G('slow', 1);
+  s = await until('the head of the bird falls', (x) => x.headOff || x.conversation !== 'c_the_test', 120000);
+  check("Arjuna's arrow knocks the bird's head off", s.headOff);
+  await G('slow', 0.02);
+  if ((await S()).line < 9) await key('Enter');
+  await until('the last line', (x) => x.line >= 9 || x.conversation !== 'c_the_test');
+  await shot('m10_head_off.png', "after Drona's \"Shoot.\": the head of the wooden bird has fallen");
+  await G('slow', 1);
+  await key('Space');
+
+  // ---- 7. collect the arrows (let the timer run out once on purpose)
+  s = await until('stage collect_arrows', (x) => x.stage === 'collect_arrows');
+  check('12 spent arrows on the range and a 150 s timer', s.arrowsLeft === 12 && s.timers.arrows > 140, { arrows: s.arrowsLeft, timers: s.timers });
+  await G('teleport', 'shooting_line', 0.5); await G('face', 'range');
+  await shot('m11_collect.png', 'spent arrows glint on the range; the count-down timer');
+  step('let the arrow timer run out on purpose');
+  await G('tick', 152);
+  s = await until('mission failed (too slow)', (x) => x.mission === 'failed');
+  check('fail reason: too slow', /arrows still on the range/.test(s.fail && s.fail.reason), s.fail);
+  await shot('m12_failed_timer.png', 'timer ran out: "Mission failed" and the checkpoint');
+  await key('Enter');                                                   // Enter = retry on the fail screen
+  s = await until('retry at collect_arrows', (x) => x.mission === 'stage' && x.stage === 'collect_arrows' && x.arrowsLeft === 12);
+  check('retry from checkpoint collect_arrows: timer back to 150 s', s.timers.arrows > 140, s.timers);
+  step('pick up the 12 arrows');
+  for (let i = 0; i < 12; i++) {
+    const x = await S(); if (x.stage !== 'collect_arrows' || !x.arrowsLeft) break;
+    await G('teleport', 'arrow:0'); await frames(1);
+  }
+  s = await until('stage practice', (x) => x.stage === 'practice');
+  check('all arrows gathered', s.counters !== undefined);
+
+  // ---- 8. practice: five arrows at the straw butts
+  await skipConv('c_kripa_lesson');
+  s = await until('archery round', (x) => x.arch && x.arch.left === 5);
+  check('archery minigame with 5 reed arrows', s.items.item_reed_arrows_5 === 1, s.arch);
+  await G('teleport', 'shooting_line', 0.3);
+  for (let i = 1; i <= 5; i++) {
+    step(`shot ${i}`);
+    await G('aimAt', String(((i - 1) % 3) + 1));
+    await frames(1);
+    await page.mouse.move(640, 360);
+    await page.mouse.down();
+    await until('full draw', (x) => x.arch && x.arch.draw >= 1);
+    if (i === 1) await shot('m13_aim.png', 'aiming over the shoulder at full draw: reticle and the arc of the arrow');
+    await page.mouse.up();
+    s = await until(`arrow ${i} landed`, (x) => !x.arch || (x.arch.left === 5 - i && x.arch.inFlight === 0));
+    if (i === 1) await shot('m14_hit.png', 'the first arrow in the straw butt');
+  }
+  s = await until('stage report', (x) => x.stage === 'report');
+  check('three or more hits: practice passed', (s.counters.hits || 0) >= 3, s.counters);
+
+  // ---- 9. report and the retainer's question
+  step('report to the armoury master');
+  await G('teleport', 'npc_o_armoury_master', 1.2); await G('face', 'npc_o_armoury_master');
+  await key('KeyE');
+  await until('talked to the master', (x) => x.objective !== 'Report to the armoury master.');
+  step('the retainer');
+  await G('teleport', 'gossip', 1.2); await G('face', 'gossip');
+  s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
+  await shot('m15_choice.png', "the retainer's question and the two answers");
+  await page.click('.g-choice[data-choice="refuse"]');
+  for (let i = 0; i < 6; i++) { const x = await S(); if (x.passShown) break; if (x.conversation) await key('Enter'); else await frames(1); }
+  s = await until('mission passed screen', (x) => x.passShown);
+  await shot('m16_passed.png', '"Mission passed": medals and rewards');
+  const r = s.lastResult;
+  report.result = r;
+  check('MISSION PASSED', r && r.passed === true, r);
+  check('outcome honest_boy (refused the gossip)', r && r.outcome === 'honest_boy', r && r.outcome);
+  check('rewards given (1 nishka, 120 XP, dhanus +60, practice bow)', s.money === 1 && s.progress.xp === 120 && s.progress.skill.dhanus === 60 && s.items.item_practice_bow >= 1, { money: s.money, progress: s.progress, items: s.items });
+  check('done flag set', s.flags['ch01_school_of_arms.done'] === true);
+  check('medals', r && r.medals.length >= 2, r && r.medals);
+  await page.click('.g-screen button[data-action="continue"]');
+  await frames(2);
+  s = await S();
+  check('back to free roam, mission not offered again', s.mission === 'idle' && !s.passShown && !s.offered);
+
+  report.console_errors = report.console;
+  check('no page errors', report.errors.length === 0 && report.console.length === 0, [...report.errors, ...report.console].slice(0, 10));
+} catch (e) {
+  report.errors.push(String(e && e.stack || e));
+  check('test ran to the end', false, String(e));
+} finally {
+  failed = report.checks.some((c) => !c.ok);
+  report.ok = !failed; report.seconds = Math.round((Date.now() - t0) / 1000);
+  report.finished = new Date().toISOString();
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+  await browser.close();
+  server.close();
+  console.log(failed ? 'MISSION TEST FAILED' : 'MISSION TEST OK (ch01_school_of_arms passed)', '->', path.join(OUT, 'report.json'));
+  process.exit(failed ? 1 : 0);
+}
