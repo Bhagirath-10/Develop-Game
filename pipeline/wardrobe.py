@@ -48,6 +48,35 @@ def circlet(body, rig, mat, name='circlet'):
     j.data.materials.append(m); bpy.ops.object.shade_smooth()
     return [band, j]
 
+def blindfold(body, rig, mat=None, name='blindfold'):
+    """Cloth band tied over both eyes and round the head (Gandhari's silk blindfold), with a knot and two tails at the back.
+    Placed from the posed eyelid vertices, so it fits CharMorph and MPFB heads."""
+    co = O.posed_co(body); hd = co[O.head_mask(body)]
+    lid = co[O.group_sum(body, ('lid',)) > 0.5]
+    _, h, t = O.bone_world(rig, 'DEF-spine.006'); h = O.P3(h); t = O.P3(t); ax = t - h; Lh = np.linalg.norm(ax); ax /= Lh
+    if len(lid) >= 8: eye = lid.mean(0)
+    else: eye = h + ax * (0.42 * Lh)
+    mat = mat or O.mat_cloth('BlindfoldSilk', (0.60, 0.52, 0.38), rough=0.55, weave=1600, sheen=0.25, fold=0.25)
+    # the band is a little higher at the back, where the knot sits on the skull
+    fr = np.cross(np.array([1.0, 0, 0]), ax); n = ax + fr * math.tan(math.radians(12)); n /= np.linalg.norm(n)
+    band = O.wrap_band(hd, eye + ax * 0.002, n, (1, 0, 0), [-0.016, -0.008, 0.0, 0.008, 0.016], [0.004, 0.0065, 0.007, 0.0065, 0.004],
+                       mat, name, K=96, slab=0.006, thick=0.0025, jitter=0.0006, wave=(0.0008, 7), disp=0.003, disp_scale=0.015)
+    out = [band] if band else []
+    # knot and tails at the back of the head
+    back = hd[np.abs((hd - eye) @ n) < 0.01]
+    if len(back):
+        bk = back[np.argmax(back[:, 1])] + np.array([0, 0.012, 0.0])
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.018, location=V(bk)); k = bpy.context.object
+        k.name = name + '_knot'; k.scale = (1.3, 0.75, 0.9); k.data.materials.append(mat); bpy.ops.object.shade_smooth(); out.append(k)
+        for sgn in (-1, 1):
+            a = bk + np.array([sgn * 0.010, 0.004, -0.008]); b = a + np.array([sgn * 0.018, 0.012, -0.11])
+            bpy.ops.mesh.primitive_cube_add(size=1, location=V((a + b) / 2)); tl = bpy.context.object; tl.name = name + '_tail'
+            d = b - a; tl.scale = (0.026, 0.002, np.linalg.norm(d))
+            tl.rotation_euler = V((0, 0, 1)).rotation_difference(V(d / np.linalg.norm(d))).to_euler()
+            bv = tl.modifiers.new('bevel', 'BEVEL'); bv.width = 0.0008; tl.data.materials.append(mat); out.append(tl)
+    print('blindfold: band %s, eye z %.3f' % ('ok' if band else 'MISSING', eye[2]))
+    return out
+
 def mace(rig, mat, hand='R', name='mace'):
     _, h, t = O.bone_world(rig, f'DEF-hand.{hand}')
     p = (h + t) / 2; base = V((p.x, p.y - 0.04, 0.13))
@@ -138,7 +167,40 @@ def blouse(body, rig, mat, name='blouse', offset=0.0035, sleeve=0.42, gold=None)
     s_ = ob.modifiers.new('sol', 'SOLIDIFY'); s_.thickness = 0.003; s_.offset = 1.0
     ss = ob.modifiers.new('sub', 'SUBSURF'); ss.levels = 1; ss.render_levels = 2
     print('blouse verts', len(me.vertices), 'z_lo', round(z_lo, 3))
+    hide_under(body, ob)
     return ob
+
+def hide_under(body, cloth, reach=0.03, erode=2, group='cm_hidden'):
+    """Hide the body skin a tight garment covers (as games do), so the body never pokes through the cloth.
+    A body point is covered when a ray from it, outwards along its normal, meets the cloth within `reach`; the covered
+    area is then shrunk by `erode` rings so no gap opens at the garment's edges."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    ec = cloth.evaluated_get(dg); cm = ec.to_mesh()
+    tree = BVHTree.FromPolygons([cloth.matrix_world @ v.co for v in cm.vertices], [p.vertices[:] for p in cm.polygons]); ec.to_mesh_clear()
+    eb = body.evaluated_get(dg); me = eb.to_mesh()
+    if len(me.vertices) != len(body.data.vertices): eb.to_mesh_clear(); print('hide_under: vertex count differs, skipped'); return 0
+    R = body.matrix_world.to_3x3()
+    cov = np.zeros(len(me.vertices), bool)
+    for v in me.vertices:
+        p = body.matrix_world @ v.co; n = (R @ v.normal).normalized()
+        cov[v.index] = tree.ray_cast(p - n * 0.002, n, reach)[0] is not None
+    eb.to_mesh_clear()
+    nb = [[] for _ in body.data.vertices]
+    for e in body.data.edges: a, b = e.vertices; nb[a].append(b); nb[b].append(a)
+    for _ in range(erode): cov = np.array([c and all(cov[j] for j in nb[i]) for i, c in enumerate(cov)])
+    old = body.vertex_groups.get(group)
+    vg = old or body.vertex_groups.new(name=group)
+    idx = [int(i) for i in np.nonzero(cov)[0]]
+    if idx: vg.add(idx, 1.0, 'REPLACE')
+    mk = body.modifiers.get('cm_hide') or body.modifiers.new('cm_hide', 'MASK')
+    mk.vertex_group = group; mk.invert_vertex_group = True
+    mk.show_viewport = False; mk.show_render = True                    # later steps read the whole body; only the render hides it
+    names = [m.name for m in body.modifiers]
+    arm = max((i for i, m in enumerate(body.modifiers) if m.type == 'ARMATURE'), default=-1)
+    body.modifiers.move(names.index('cm_hide'), arm + 1)                 # after the armature, before smoothing
+    print('hide_under %s: %d body points hidden' % (cloth.name, len(idx)))
+    return len(idx)
 
 def dress(body, rig, st, sim=True, seed=3):
     """Lower garment, sash, shoulder cloth, ornaments and gear from a style dict."""
@@ -295,4 +357,5 @@ def build(body, rig, spec, style=None, head_kind=None, beard=None, sim=True):
     head(body, rig, head_kind or spec['head'], beard or spec['beard'], **kw)
     if (head_kind or spec['head']) == 'own': clear_face_hair(body, rig)
     if spec.get('crown') or (stt.get('crown') and (head_kind or spec['head']) == 'short'): circlet(body, rig, _metal('gold'))
+    if spec.get('blindfold'): blindfold(body, rig)
     L.hide_helpers()
