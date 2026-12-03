@@ -28,11 +28,40 @@ def _metal(kind):
     if kind == 'steel': return O.mat_gold('Steel', (0.20, 0.20, 0.22), 0.35)
     return O.mat_gold('Gold', (0.83, 0.56, 0.18), 0.30)
 
-def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace'):
-    co = O.posed_co(body); _, nh, nt_ = O.bone_world(rig, 'DEF-spine.004')
-    P = co[(~O.head_mask(body)) & (np.abs(co[:, 0] - nh.x) < 0.085)]
-    n = np.array([0, -drop, 1.0])
-    return O.wrap_band(P, O.P3(nh) + np.array([0, 0, 0.018]), n, (1, 0, 0), [-0.005, 0.0, 0.005], [0.003, r, 0.003], mat, name, K=64, thick=0.003, slab=0.012)
+def necklace(body, rig, mat, drop=0.5, r=0.008, name='necklace', K=96):
+    """Neck chain lying on the skin: a loop round the base of the neck on a plane that dips `drop` towards the front,
+    found by casting rays outwards from the neck's centre against the posed body (works for CharMorph and MPFB bodies),
+    smoothed so it bridges small dips, then made into a round tube of radius r."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); eb = body.evaluated_get(dg); me = eb.to_mesh()
+    tree = BVHTree.FromPolygons([body.matrix_world @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons]); eb.to_mesh_clear()
+    _, nh, nt_ = O.bone_world(rig, 'DEF-spine.004'); nh = O.P3(nh); up = O.P3(nt_) - nh; up /= np.linalg.norm(up)
+    c = nh + up * 0.045                                      # on the neck: the sides rest on the neck, not on the shoulders
+    n = up + np.array([0, -1.6 * drop, 0.0]); n /= np.linalg.norm(n)   # steep dip: high at the nape, low on the chest
+    e1 = np.array([1.0, 0, 0]); e1 -= n * (e1 @ n); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    R = []
+    for k in range(K):
+        a = 2 * math.pi * k / K; d = math.cos(a) * e1 + math.sin(a) * e2
+        far = c + d * 0.40; hit = tree.ray_cast(V(far), V(-d), 0.40)          # from outside inwards: the outer skin on that line
+        R.append((O.P3(hit[0]) - c) @ d if hit[0] is not None else np.nan)
+    R = np.array(R)
+    if np.isnan(R).all(): print('necklace', name, 'no body hit'); return None
+    R[(R > 0.20) | (R < 0.02)] = np.nan                      # a line that met the shoulder or missed: fill from its neighbours
+    if np.isnan(R).all(): print('necklace', name, 'no body hit'); return None
+    ok = ~np.isnan(R); ks = np.arange(K)
+    R = np.interp(ks, np.r_[ks[ok] - K, ks[ok], ks[ok] + K], np.r_[R[ok], R[ok], R[ok]])
+    for _ in range(3):                                       # a chain lies over dips, it does not follow them: keep the outer envelope
+        Rs = np.array([R[[(k - 2) % K, (k - 1) % K, k, (k + 1) % K, (k + 2) % K]].mean() for k in range(K)])
+        R = np.maximum(R, Rs)
+    pts = [c + (R[k] + r + 0.0015) * (math.cos(2 * math.pi * k / K) * e1 + math.sin(2 * math.pi * k / K) * e2) for k in range(K)]
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; cu.resolution_u = 2
+    sp = cu.splines.new('POLY'); sp.points.add(K - 1); sp.use_cyclic_u = True
+    for k, p_ in enumerate(pts): sp.points[k].co = (*p_, 1.0)
+    ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(mat)
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.convert(target='MESH'); ob = bpy.context.object; bpy.ops.object.shade_smooth()     # a mesh, like the other parts (glTF)
+    print('necklace %s: radius %.3f..%.3f m' % (name, R.min(), R.max()))
+    return ob
 
 def circlet(body, rig, mat, name='circlet'):
     co = O.posed_co(body); hd = co[O.head_mask(body)]
