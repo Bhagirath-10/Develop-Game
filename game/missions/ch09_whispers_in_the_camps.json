@@ -22,6 +22,7 @@
   "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory", "item_shuttered_lamp"], "keep_loadout_after": false},
   "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
   "start_stage": "briefing",
   "stages": [
     {

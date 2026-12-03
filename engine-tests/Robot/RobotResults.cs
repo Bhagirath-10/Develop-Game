@@ -65,6 +65,16 @@ namespace Rathayuga.Tests.Robot
         public int Steps;
         /// <summary>The largest number of replies offered in one choice conversation (or approaches).</summary>
         public int MaxChoices;
+        /// <summary>
+        /// A play as a Cruel hero: Dharma set to the lowest dharma_at_most of the file, and replies
+        /// that only low Dharma offers are taken (MissionRobot.PlayOnce).
+        /// </summary>
+        public bool LowDharma;
+        /// <summary>The hero's Dharma when the mission started, and when the play ended.</summary>
+        public int DharmaAtStart;
+        public int DharmaAtEnd;
+        /// <summary>What low Dharma opened in this play: "availability ...", "reply conv=choice", "outcome id".</summary>
+        public readonly List<string> LowDharmaReached = new List<string>();
         /// <summary>Step-by-step trace (only when MissionRobot.Trace is on; for debugging one mission).</summary>
         public readonly List<string> Trace = new List<string>();
 

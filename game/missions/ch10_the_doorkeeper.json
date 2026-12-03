@@ -22,6 +22,7 @@
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": false, "reason": "A story-critical choice that can never be skipped or undone (doc 02 B11); it is never replayed." },
   "start_stage": "the_door",
   "stages": [
     {

@@ -70,6 +70,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": false, "reason": "The chapter's lasting Dharma choice (tag dharma_choice) is made once (doc 02 B11, doc 16 M21); it is never replayed." },
   "start_stage": "dawn",
   "stages": [
     {

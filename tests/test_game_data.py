@@ -2,7 +2,8 @@
 is whole (start stage exists, every "next"/"on_fail" stage exists, every stage can be reached), every conversation it
 plays exists, ids match file names and are unique, chapters are 1..18; when the roster and the regions exist, the
 characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
-in game/world/locations.json when that file exists."""
+in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
+never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4)."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -67,9 +68,28 @@ for f in sorted(os.listdir(mdir)):
         npcs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'npc_[a-z0-9_]+', v) and v not in KEYWORDS}
         bad_npc = sorted(n for n in npcs if not n.startswith('npc_x_') and n[4:] not in char_ids)
         check(not bad_npc, '%s: every npc_ id is a roster id or an npc_x_ extra' % f + ('' if not bad_npc else ' (unknown: %s)' % ', '.join(bad_npc)))
+    # replay (doc 02 B11, doc 16 M4): a one-time choice (a choose objective marked cannot_skip or great_choice, or the
+    # chapter's Dharma choice, tag dharma_choice) is never replayable and says why; every story mission says whether it is
+    rp = m.get('replay')
+    one_time = 'dharma_choice' in m.get('tags', []) or any(o.get('type') == 'choose' and ((o.get('params') or {}).get('cannot_skip') or (o.get('params') or {}).get('great_choice'))
+                                                          for s in m['stages'] for o in s.get('objectives', []))
+    if m.get('kind') == 'story': check(rp is not None, '%s: a story mission says whether it can be replayed' % f)
+    if one_time: check(rp is not None and not rp['allowed'] and bool(rp.get('reason')), '%s: a one-time choice is not replayable and gives a reason' % f)
+    elif m.get('kind') == 'story' and rp is not None: check(rp['allowed'], '%s: a story mission without a one-time choice can be replayed' % f)
     if locations is not None:
         locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
         missing = sorted(locs - locations)
         check(not missing, '%s: every loc_ id is in game/world/locations.json' % f + ('' if not missing else ' (missing: %s)' % ', '.join(missing)))
+# hero balance (doc 16 MC4): story missions by the hero the player plays stay within 3 points of 40 / 30 / 30
+by_hero = {}
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    if m.get('kind') == 'story': h = (m.get('player') or {}).get('start_as'); by_hero[h] = by_hero.get(h, 0) + 1
+total = sum(by_hero.get(h, 0) for h in ('p_sainik', 'p_bhanu', 'p_vasanti'))
+for h, want in (('p_sainik', 40), ('p_bhanu', 30), ('p_vasanti', 30)):
+    pct = 100.0 * by_hero.get(h, 0) / total if total else 0.0
+    check(abs(pct - want) <= 3, 'hero balance: %s has %d of %d story missions (%.1f%%, aim %d%% +-3)' % (h, by_hero.get(h, 0), total, pct, want))
 print('\n%d checks failed, %d notes' % (len(fails), len(warns)) if fails else '\nall checks passed (%d notes)' % len(warns))
 sys.exit(1 if fails else 0)

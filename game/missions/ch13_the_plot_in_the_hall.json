@@ -59,6 +59,7 @@
     "loadout": [],
     "keep_loadout_after": false
   },
+  "replay": { "allowed": true},
   "start_stage": "vidura_house",
   "stages": [
     {

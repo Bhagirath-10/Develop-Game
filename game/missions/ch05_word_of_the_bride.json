@@ -72,6 +72,7 @@
     "skip_after_fails": 3,
     "on_death": "fail_mission"
   },
+  "replay": { "allowed": true},
   "start_stage": "briefing",
   "stages": [
     {

@@ -59,6 +59,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "brief",
   "stages": [
     {

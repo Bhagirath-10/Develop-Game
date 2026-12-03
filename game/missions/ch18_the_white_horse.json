@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch18_the_turning_of_the_sun.done",
+        "flag": "ch18_the_song_for_karna.done",
         "equals": true
       }
     ],
@@ -65,6 +65,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "release",
   "stages": [
     {

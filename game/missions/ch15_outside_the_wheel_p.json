@@ -35,21 +35,7 @@
   },
   "availability": {
     "requires": [
-      {
-        "type": "any",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch15_the_elephant_screen_p.done",
-            "equals": true
-          },
-          {
-            "type": "flag",
-            "flag": "ch15_the_elephant_screen_k.done",
-            "equals": true
-          }
-        ]
-      },
+      { "type": "flag", "flag": "ch15_a_draught_for_the_king.done", "equals": true },
       {
         "type": "flag",
         "flag": "dharma.side",
@@ -81,6 +67,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "dawn",
   "stages": [
     {

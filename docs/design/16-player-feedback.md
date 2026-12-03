@@ -29,7 +29,7 @@ controls** (G10).
 
 | what | count | what it means |
 |---|---|---|
-| story missions by hero (`player.start_as`) | Sainik 59, Bhanu 27, Vasanti 19 (56% / 26% / 18%) | the Sainik has too much; Vasanti too little (MC4) |
+| story missions by hero (`player.start_as`) | Sainik 59, Bhanu 27, Vasanti 19 (56% / 26% / 18%); **after the fix:** Sainik 59, Bhanu 40, Vasanti 40 (42.4% / 28.8% / 28.8%) | the Sainik had too much; Vasanti too little (MC4). Fixed by small story missions, see doc 02 B11 |
 | chapters with **no** Vasanti story mission | 1, 2, 3 (before she is met), **7, 8** (after) | a gap of two chapters (MC4) |
 | missions with `approaches` | 7 | heists need more (M11) |
 | missions with `availability.repeatable` | 9 | most content can be played once only (M4) |
@@ -458,7 +458,7 @@ or on the device farm. **Manual** checks are done by a person on real devices.
 | 2 | **Story-lock stack** for hero switching; side missions cannot change the active hero under a lock; "Return to <hero>" in the pause menu. | MC8, MC7 | doc 11 C10, doc 14 B9 | P1 |
 | 3 | **Save safety**: autosave every 5 min, manual save anywhere safe, "Saved" icon, kill-during-save test (100 → 0 corrupt), loot state saved for every pickup. | G3, M17 | doc 11 C11 | P1 |
 | 4 | **Simulation independent of frame rate** with the 20-120 fps CI test. | G7 | doc 14 B9 | P1 |
-| 5 | **Fix hero balance**: add Vasanti story missions in ch7 and ch8; CI share check toward 40/30/30 of story minutes (today 56/26/18 by count). | MC4 | doc 03 3.1, doc 02 B2 | P1 |
+| 5 | **Fix hero balance**: add Vasanti story missions in ch7 and ch8; CI share check toward 40/30/30 of story minutes (today 56/26/18 by count). **Done by count:** 42.4 / 28.8 / 28.8, checked within 3 points by `tests/test_game_data.py` (doc 02 B11). Not done: ch7 and ch8 (doc 03 does not have Vasanti there) and a check by minutes. | MC4 | doc 03 3.1, doc 02 B2 | P1 |
 | 6 | **Fast start**: action within 15 min, free roam within 45 min, first switch within 90 min; no chores gate the story. | MC19, M7, N19 | doc 02 B2, doc 11 C13 | P1 |
 | 7 | **Fewer fails**: at most 2 non-death fail conditions per mission (35 missions to audit); 10 s warning on leaving the area; exact checkpoint retry under 5/10 s. | M1, M2 | doc 02 B11 | P1 |
 | 8 | **Outfit validator** on spawn, switch, cutscene, checkpoint and load; cutscenes keep the player's outfit. | MC9, MC10 | doc 10 C8 | P1 |

@@ -73,6 +73,7 @@
     "skip_after_fails": 0,
     "on_death": "wake_at_healer"
   },
+  "replay": { "allowed": true},
   "start_stage": "knock",
   "stages": [
     {

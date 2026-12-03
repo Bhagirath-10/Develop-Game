@@ -20,7 +20,7 @@
   },
 
   "availability": {
-    "requires": [ { "type": "flag", "flag": "ch08_word_from_anga.done", "equals": true } ],
+    "requires": [ { "type": "flag", "flag": "ch08_the_lame_relay_horse.done", "equals": true } ],
     "hours": { "from": 5, "to": 10 },
     "repeatable": false,
     "max_kings_men": 0
@@ -38,6 +38,7 @@
   "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
   "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
 
+  "replay": { "allowed": true},
   "start_stage": "the_plain",
 
   "stages": [

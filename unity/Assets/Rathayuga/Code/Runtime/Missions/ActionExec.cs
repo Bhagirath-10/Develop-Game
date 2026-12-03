@@ -351,6 +351,12 @@ namespace Rathayuga.Missions
         public static void OpenArea(string area, MissionCtx ctx)
         {
             if (string.IsNullOrEmpty(area)) return;
+            if (ctx.IsReplay)
+            {
+                // A replay is a sandbox: the first pass already opened what the story opens.
+                ctx.WarnOnce("replay: area " + area + " not opened (sandbox)");
+                return;
+            }
             ctx.Hub.World?.OpenArea(area);
             Unlock("area:" + area, ctx);
         }
@@ -362,7 +368,7 @@ namespace Rathayuga.Missions
         public static void Unlock(string unlock, MissionCtx ctx)
         {
             if (string.IsNullOrEmpty(unlock)) return;
-            ctx.Log.Unlock(unlock);
+            if (!ctx.IsReplay) ctx.Log.Unlock(unlock); // a replay keeps the log as it was (its flag below is undone at the end)
             int colon = unlock.IndexOf(':');
             if (colon > 0) ctx.SetFlag("unlocked." + unlock.Substring(0, colon) + "." + unlock.Substring(colon + 1), true);
         }

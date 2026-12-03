@@ -36,7 +36,7 @@
     "requires": [
       {
         "type": "flag",
-        "flag": "ch17.done",
+        "flag": "ch18_a_month_by_the_ganga.done",
         "equals": true
       }
     ],
@@ -64,6 +64,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "the_road",
   "stages": [
     {

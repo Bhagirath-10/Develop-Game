@@ -74,6 +74,8 @@ namespace Rathayuga.Tests.Robot
             res.Runs.Add(first);
             int variants = Math.Min(MaxVariants, Math.Max(1, first.MaxChoices));
             for (int v = 1; v < variants; v++) res.Runs.Add(PlayOnce(def, v));
+            // One more play as a Cruel hero when the file has anything only low Dharma opens.
+            if (LowDharmaPlays && LowestDharmaGate(def) != null) res.Runs.Add(PlayOnce(def, 0, lowDharma: true));
             CheckUnplayedObjectiveConversations(def, res);
             return res;
         }
@@ -98,15 +100,40 @@ namespace Rathayuga.Tests.Robot
             }
         }
 
-        public RobotRun PlayOnce(MissionDef def, int variant)
+        /// <summary>
+        /// The lowest dharma_at_most value anywhere in the mission (availability, choice requires,
+        /// outcome when, fail checks ...), or null when nothing in it needs a low Dharma.
+        /// </summary>
+        public static int? LowestDharmaGate(MissionDef def)
         {
-            var run = new RobotRun { MissionId = def.Id, Variant = variant };
+            int? low = null;
+            foreach (JObject c in def.Raw.Descendants().OfType<JObject>())
+            {
+                if ((string)c["type"] != "dharma_at_most") continue;
+                int v = (int)Math.Floor(MissionParser.Num(c, "value", 0));
+                if (low == null || v < low) low = v;
+            }
+            return low;
+        }
+
+        /// <summary>Plays each mission that has a dharma_at_most gate once more as a Cruel hero (see PlayOnce).</summary>
+        public bool LowDharmaPlays = true;
+
+        /// <summary>
+        /// One play. With lowDharma the hero starts at the lowest dharma_at_most value of the file
+        /// (a Cruel hero) after the usual set-up, and in every choice conversation takes a reply that
+        /// only low Dharma offers when there is one (else the variant's reply as usual).
+        /// </summary>
+        public RobotRun PlayOnce(MissionDef def, int variant, bool lowDharma = false)
+        {
+            var run = new RobotRun { MissionId = def.Id, Variant = variant, LowDharma = lowDharma };
             Session s = null;
             try
             {
                 s = new Session(this, def, variant, run);
                 s.Setup();
                 s.Loop();
+                run.DharmaAtEnd = s.W.Dharma(s.W.ActiveHeroId);
             }
             catch (Exception ex)
             {
@@ -233,8 +260,45 @@ namespace Rathayuga.Tests.Robot
                     if (ap?["requires"] is JArray req) foreach (JToken c in req) if (c is JObject co) Satisfy(co, true);
                 }
 
+                if (_run.LowDharma)
+                {
+                    int low = LowestDharmaGate(_def) ?? -21;
+                    // Never above what the set-up already needed (an availability gate may ask for less).
+                    SetDharma(Math.Min(low, W.Dharma(W.ActiveHeroId)));
+                    _run.DharmaAtStart = W.Dharma(W.ActiveHeroId);
+                    _lowGated = LowDharmaReplies(_def);
+                    foreach (JObject c in _def.Availability.Requires)
+                    {
+                        if (c.DescendantsAndSelf().OfType<JObject>().Any(x => (string)x["type"] == "dharma_at_most"))
+                            _run.LowDharmaReached.Add("availability " + c.ToString(Formatting.None) + (SetupCtx.Eval(c) ? " (open)" : " (still closed)"));
+                    }
+                }
+                _run.DharmaAtStart = W.Dharma(W.ActiveHeroId);
+
                 CheckAvailable();
                 if (!Runner.Start(_def.Id)) throw new InvalidOperationException("MissionRunner.Start(" + _def.Id + ") returned false");
+            }
+
+            /// <summary>"conversation=choice" of every reply whose requires asks for dharma_at_most.</summary>
+            private HashSet<string> _lowGated = new HashSet<string>(StringComparer.Ordinal);
+
+            private static HashSet<string> LowDharmaReplies(MissionDef def)
+            {
+                var set = new HashSet<string>(StringComparer.Ordinal);
+                if (!(def.Raw["dialogue"] is JArray convs)) return set;
+                foreach (JObject conv in convs.OfType<JObject>())
+                {
+                    if (!(conv["choices"] is JArray choices)) continue;
+                    foreach (JObject ch in choices.OfType<JObject>())
+                    {
+                        JToken req = ch["requires"];
+                        if (req == null) continue;
+                        bool low = (req is JObject ro && (string)ro["type"] == "dharma_at_most") ||
+                                   (req is JContainer rc && rc.Descendants().OfType<JObject>().Any(x => (string)x["type"] == "dharma_at_most"));
+                        if (low) set.Add((string)conv["id"] + "=" + (string)ch["id"]);
+                    }
+                }
+                return set;
             }
 
             private string ApproachForVariant()
@@ -328,6 +392,8 @@ namespace Rathayuga.Tests.Robot
                 Hub.Clock.SetTimeOfDay(h, m);
             }
 
+            private void SetDharma(int value) => W.AddDharma(W.ActiveHeroId, value - W.Dharma(W.ActiveHeroId));
+
             private void MarkPassed(string mission) => Log.MarkPassed(mission, W.ActiveHeroId, 1, 0, null, null, 0);
 
             private MissionCtx _setupCtx;
@@ -389,7 +455,14 @@ namespace Rathayuga.Tests.Robot
                         return;
                     }
                     case "dharma_at_least":
-                        if (want && W.Dharma(hero) < v) W.AddDharma(hero, (int)v - W.Dharma(hero));
+                        // Raise Dharma to the value, or (want false) drop it just below.
+                        if (want && W.Dharma(hero) < v) SetDharma((int)Math.Ceiling(v));
+                        else if (!want && W.Dharma(hero) >= v) SetDharma((int)Math.Ceiling(v) - 1);
+                        return;
+                    case "dharma_at_most":
+                        // Lower Dharma to the value (a Cruel hero, doc 02 B11), or (want false) lift it just above.
+                        if (want && W.Dharma(hero) > v) SetDharma((int)Math.Floor(v));
+                        else if (!want && W.Dharma(hero) <= v) SetDharma((int)Math.Floor(v) + 1);
                         return;
                     case "standing_at_least":
                     {
@@ -444,6 +517,7 @@ namespace Rathayuga.Tests.Robot
                         {
                             _run.Outcome = RobotOutcome.Passed;
                             _run.OutcomeId = r.OutcomeId;
+                            if (_run.LowDharma && LowDharmaOutcome(r.OutcomeId)) _run.LowDharmaReached.Add("outcome " + r.OutcomeId);
                             // Let the last conversations (final on_exit, outcome actions) play out.
                             for (double d = 0; Runner.Dialogue.Current != null && d < 300; d += _r.Dt)
                             {
@@ -490,6 +564,14 @@ namespace Rathayuga.Tests.Robot
                 }
             }
 
+            /// <summary>True when the outcome's "when" asks for dharma_at_most.</summary>
+            private bool LowDharmaOutcome(string outcomeId)
+            {
+                if (outcomeId == null || !(_def.Raw["outcomes"] is JArray outs)) return false;
+                JObject o = outs.OfType<JObject>().FirstOrDefault(x => (string)x["id"] == outcomeId);
+                return o?["when"] is JObject w && w.DescendantsAndSelf().OfType<JObject>().Any(x => (string)x["type"] == "dharma_at_most");
+            }
+
             private static string Signature(MissionCtx ctx)
             {
                 if (ctx == null) return "-";
@@ -534,6 +616,15 @@ namespace Rathayuga.Tests.Robot
                         continue;
                     }
                     string pick = c.ChoiceIds[Math.Min(_variant, n - 1)];
+                    if (_run.LowDharma)
+                    {
+                        string gated = c.ChoiceIds.FirstOrDefault(id => _lowGated.Contains(c.Conversation + "=" + id));
+                        if (gated != null)
+                        {
+                            pick = gated;
+                            _run.LowDharmaReached.Add("reply " + c.Conversation + "=" + gated);
+                        }
+                    }
                     _run.Choices.Add(c.Conversation + "=" + pick);
                     Hub.Bus.Publish(new PlayerChoseOption { Conversation = c.Conversation, ChoiceId = pick });
                 }

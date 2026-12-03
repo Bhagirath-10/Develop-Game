@@ -26,6 +26,7 @@ namespace Rathayuga.Missions
         public PlayerDef Player = new PlayerDef();
         public RetryDef Retry = new RetryDef();
         public KingsMenDef KingsMen = new KingsMenDef();
+        public ReplayDef Replay = new ReplayDef();
 
         public string StartStage;
         /// <summary>Stages in file order.</summary>
@@ -115,6 +116,21 @@ namespace Rathayuga.Missions
         public int SkipAfterFails;
         /// <summary>fail_mission or wake_at_healer.</summary>
         public string OnDeath = "fail_mission";
+    }
+
+    /// <summary>
+    /// "replay": may the mission be played again from the journal (Smriti) after its first pass
+    /// (doc 02 B11, doc 11 C8, doc 16 M4)? A replay runs in a sandbox (MissionRunner.StartReplay).
+    /// No "replay" in the file = no replay: a mission must say it, so a one-time choice is never
+    /// replayed by accident.
+    /// </summary>
+    public sealed class ReplayDef
+    {
+        /// <summary>True when the file has a "replay" object at all.</summary>
+        public bool Given;
+        public bool Allowed;
+        /// <summary>Why it cannot be replayed (for allowed false), or null.</summary>
+        public string Reason;
     }
 
     public sealed class KingsMenDef
@@ -328,6 +344,14 @@ namespace Rathayuga.Missions
                 m.KingsMen.MaxLevel = Int(km, "max_level", -1);
                 m.KingsMen.ClearOnStart = Bool(km, "clear_on_start", false);
             }
+
+            if (o["replay"] is JObject rp)
+            {
+                m.Replay.Given = true;
+                m.Replay.Allowed = Bool(rp, "allowed", false);
+                m.Replay.Reason = Str(rp, "reason");
+            }
+            else if (o["replay"] != null) errors.Add(where + ": replay is not an object");
 
             m.StartStage = Str(o, "start_stage");
 

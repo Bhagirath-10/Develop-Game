@@ -1,0 +1,533 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_queens_brother",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_queens_brother.title",
+    "en": "The Queen's Brother",
+    "hi": "रानी का भाई"
+  },
+  "summary": {
+    "key": "m.ch12_the_queens_brother.summary",
+    "en": "Queen Sudeshna's brother Kichaka, commander of Matsya, comes to visit, and the queen wants her bath. Pick herbs in the kitchen garden, fetch hot water from a cook who is far too big for a kitchen, dress the queen's hair, and watch Kichaka see Malini for the first time.",
+    "hi": "रानी सुदेष्णा का भाई कीचक, मत्स्य का सेनापति, मिलने आ रहा है, और रानी को स्नान चाहिए। रसोई के बगीचे में जड़ी-बूटियाँ तोड़ो, एक ऐसे रसोइए से गरम पानी लाओ जो रसोई के लिए बहुत बड़ा है, रानी के केश सँवारो, और देखो कि कीचक पहली बार मालिनी को कैसे देखता है।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "palace",
+    "matsya",
+    "kichaka",
+    "hair",
+    "malini",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_sudeshna",
+    "location": "loc_sudeshna_quarters",
+    "blip": {
+      "icon": "story",
+      "letter": "M",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_festival_of_brahma.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_sudeshna_quarters",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory",
+      "item_bathing_things"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 8
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sudeshna",
+          "npc": "npc_sudeshna",
+          "model": "queen",
+          "location": "loc_sudeshna_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.watch_brief",
+            "en": "Hear the queen.",
+            "hi": "रानी की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "herbs"
+    },
+    {
+      "id": "herbs",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_herbs",
+          "model": "herb_bunches",
+          "location": "loc_virata_kitchen_garden"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_water",
+          "model": "water_jars_hot",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ballava",
+          "npc": "npc_bhima",
+          "model": "porter",
+          "location": "loc_virata_kitchen"
+        },
+        {
+          "do": "start_timer",
+          "timer": "hot",
+          "seconds": 600
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pick_herbs",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.pick_herbs",
+            "en": "Pick bath herbs in the kitchen garden.",
+            "hi": "रसोई के बगीचे में स्नान की जड़ी-बूटियाँ तोड़ो।"
+          },
+          "target": "obj_herbs",
+          "count": 3,
+          "location": "loc_virata_kitchen_garden",
+          "radius_m": 8
+        },
+        {
+          "id": "ask_cook",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.ask_cook",
+            "en": "Ask the big cook for hot water.",
+            "hi": "बड़े रसोइए से गरम पानी माँगो।"
+          },
+          "target": "npc_bhima",
+          "location": "loc_virata_kitchen",
+          "radius_m": 3
+        },
+        {
+          "id": "take_water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.take_water",
+            "en": "Take the hot water jars.",
+            "hi": "गरम पानी के घड़े उठाओ।"
+          },
+          "target": "obj_water",
+          "count": 2,
+          "location": "loc_virata_kitchen",
+          "radius_m": 8
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cook"
+        }
+      ],
+      "next": "bath"
+    },
+    {
+      "id": "bath",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kichaka",
+          "npc": "npc_kichaka",
+          "model": "warrior_prince",
+          "location": "loc_sudeshna_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_sudeshna_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring_water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.bring_water",
+            "en": "Bring the water to the queen's rooms before it cools.",
+            "hi": "पानी ठंडा होने से पहले रानी के कक्ष तक पहुँचाओ।"
+          },
+          "target": "obj_water",
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 5
+        },
+        {
+          "id": "dress_hair",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.dress_hair",
+            "en": "Bathe and dress the queen's hair.",
+            "hi": "रानी को स्नान कराओ और केश सँवारो।"
+          },
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "dress_hair"
+          }
+        },
+        {
+          "id": "watch_kichaka",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.watch_kichaka",
+            "en": "The queen's brother arrives.",
+            "hi": "रानी का भाई आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kichaka"
+          }
+        },
+        {
+          "id": "answer_kichaka",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_queens_brother.o.answer_kichaka",
+            "en": "Answer Kichaka.",
+            "hi": "कीचक को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_ask"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "hot"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sudeshna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_queens_brother.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_brief.1",
+            "en": "My brother comes to see me today, Vasanti, and I will not have him find me with my hair like a fishwife's.",
+            "hi": "मेरा भाई आज मुझसे मिलने आ रहा है, वसंती, और मैं नहीं चाहती कि वह मुझे मछुआरिन जैसे बालों में देखे।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_brief.2",
+            "en": "Bring the bath herbs from the kitchen garden, and hot water from the royal kitchen. The new cook there is a giant; do not be afraid of him.",
+            "hi": "रसोई के बगीचे से स्नान की जड़ी-बूटियाँ लाओ, और राजकीय रसोई से गरम पानी। वहाँ का नया रसोइया एक दानव जैसा है; उससे डरना मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cook",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_cook.1",
+            "en": "Hot water for the queen? Take two jars. The queen's brother likes his sister clean and his food hot, I hear.",
+            "hi": "रानी के लिए गरम पानी? दो घड़े ले जाओ। सुना है रानी के भाई को बहन साफ़ और भोजन गरम चाहिए।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_cook.2",
+            "en": "You hear a great deal for a cook, Ballava.",
+            "hi": "एक रसोइए के लिए तुम बहुत कुछ सुनते हो, बल्लव।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_cook.3",
+            "en": "Cooks hear everything. Kings eat in front of them as if they were pots.",
+            "hi": "रसोइए सब सुनते हैं। राजा उनके सामने ऐसे खाते हैं जैसे वे घड़े हों।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kichaka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kichaka",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_kichaka.1",
+            "en": "Sister, who is that? The one with the water jar. I have never seen a woman walk like that.",
+            "hi": "बहन, वह कौन है? पानी के घड़े वाली। मैंने किसी स्त्री को ऐसे चलते नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_kichaka.2",
+            "en": "A sairandhri, brother. Malini. She is under a vow. Leave her be.",
+            "hi": "एक सैरंध्री, भाई। मालिनी। वह व्रत में है। उसे छोड़ दो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ask",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_kichaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_ask.1",
+            "en": "You, the other one. Tell me about Malini. What does she like?",
+            "hi": "तुम, दूसरी वाली। मुझे मालिनी के बारे में बताओ। उसे क्या पसंद है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "gandharvas",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_ask.choice.gandharvas",
+            "en": "She is guarded by five gandharvas, lord, they say. Husbands nobody sees.",
+            "hi": "कहते हैं उसकी रक्षा पाँच गंधर्व करते हैं, स्वामी। पति जिन्हें कोई नहीं देखता।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.qb_answer",
+              "value": "gandharvas"
+            }
+          ]
+        },
+        {
+          "id": "nobody",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_ask.choice.nobody",
+            "en": "She likes to be left alone, lord, like all of us.",
+            "hi": "उसे अकेला छोड़ा जाना पसंद है, स्वामी, हम सबकी तरह।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.qb_answer",
+              "value": "nobody"
+            }
+          ]
+        },
+        {
+          "id": "queen",
+          "text": {
+            "key": "d.ch12_the_queens_brother.c_ask.choice.queen",
+            "en": "Ask the queen, lord. She is your sister and her mistress.",
+            "hi": "रानी से पूछिए, स्वामी। वे आपकी बहन हैं और उसकी स्वामिनी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.qb_answer",
+              "value": "queen"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "hot_water",
+      "text": {
+        "key": "m.ch12_the_queens_brother.medal.hot_water",
+        "en": "Bring the water while it is still hot.",
+        "hi": "पानी गरम रहते ही पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "hot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gandharvas",
+      "text": {
+        "key": "m.ch12_the_queens_brother.medal.gandharvas",
+        "en": "Warn Kichaka of Malini's gandharvas.",
+        "hi": "कीचक को मालिनी के गंधर्वों की चेतावनी दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.qb_answer",
+        "equals": "gandharvas"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 240,
+    "skill_xp": {
+      "vak": 20,
+      "gudha": 20
+    },
+    "standing": {
+      "matsya": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_queens_brother.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In Virata's palace Kichaka, the queen's brother and commander, sees the sairandhri in his sister's rooms and desires her; she says she is guarded by five gandharva husbands. Bhima serves as the cook Ballava (Virata Parva, Kichaka-vadha, Ganguli sections 14-15; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The bath, the herbs and Vasanti's answer are our invention; ch12_wine_from_kichakas_house follows."
+    }
+  ]
+}

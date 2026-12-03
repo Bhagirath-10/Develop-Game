@@ -7,7 +7,9 @@ Everything here is a function of WORLD coordinates and fixed seeds only:
                    points, sampled every ~20 m, with a gentle meander added by noise along the river (less near
                    settlements, none where a tributary meets its main river), tributary ends snapped onto the main
                    river, width growing smoothly downstream, and rivers that 'sink into the sand' (data: "ends")
-                   narrowing to nothing over their last kilometres while a dry sandy bed runs on
+                   narrowing to nothing over their last kilometres while a dry sandy bed runs on; a river that would
+                   run through a walled town bends round it (its water stays TOWN_CLEAR_KM outside the wall line, so
+                   walls, gates and the roads in front of the gates are all on dry land)
   * RiverSet:      those curves with a grid index for fast "how far is the nearest river" questions
   * biome_field:   biome weights per point: the tile grid looked up through a noise-warped position, so biome
                    borders wander and blend instead of following tile edges"""
@@ -101,6 +103,60 @@ def _on_edge(p, size):
 
 WALLED = ('capital', 'town', 'fort', 'hill_fort', 'city')
 SNAP_KM = 0.45                       # a river end this close to a bigger river joins it
+WALL_K = 0.82                        # town wall line: a square of half side WALL_K x settlement radius (tile_build.settlement_plan)
+TOWN_CLEAR_KM = 0.075                # river water stays this far outside a town wall line (gate road approach: 60 m)
+
+def square_out(p, c, h):
+    """Distance (km) from point p to the square of half side h around c (0 inside it)."""
+    dx = max(0.0, abs(p[0] - c[0]) - h); dy = max(0.0, abs(p[1] - c[1]) - h)
+    return math.hypot(dx, dy)
+
+def _box(vals, k):
+    acc = [0.0]
+    for o in vals: acc.append(acc[-1] + o)
+    n_ = len(vals); return [(acc[min(n_, i + k + 1)] - acc[max(0, i - k)]) / (min(n_, i + k + 1) - max(0, i - k)) for i in range(n_)]
+
+def around_towns(pts, need, towns, snapped=(False, False)):
+    """The river curve pts (km) bent round walled towns: wherever point i would be closer than need[i] km to a town's
+    wall square, that whole passage is pushed sideways, square to the line through it, to the side that needs the
+    smaller push.  The push gets ramps on both sides (a running max, then a box filter twice, so it is never less than
+    needed at any point) long enough that the bend stays gentle.  A tributary end that was snapped onto its main river
+    is led back onto it (snapped[e] = the main river's curve)."""
+    q = [list(p) for p in pts]; n = len(q); moved = False
+    for (cx, cy, h) in [t_ for _ in range(4) for t_ in towns]:                 # again: a tributary end led back may
+        inz = [square_out(p, (cx, cy), h) < need[i] for i, p in enumerate(q)]    # have come near the town again
+        if not any(inz): continue
+        i = 0
+        while i < n:
+            if not inz[i]: i += 1; continue
+            a = i
+            while i < n and inz[i]: i += 1
+            b = i - 1; P0, P1 = q[max(0, a - 1)], q[min(n - 1, b + 1)]
+            ux, uy = P1[0] - P0[0], P1[1] - P0[1]; L = math.hypot(ux, uy)
+            if L < 1e-9: ux, uy, L = 1.0, 0.0, 1.0
+            best = None
+            for sg in (1.0, -1.0):
+                nx, ny = -uy / L * sg, ux / L * sg; ts = []
+                for j in range(a, b + 1):
+                    t = 0.0
+                    while t < 4.0 and square_out((q[j][0] + nx * t, q[j][1] + ny * t), (cx, cy), h) < need[j]: t += 0.002
+                    ts.append(t + 0.002)
+                if best is None or max(ts) < max(best[2]): best = (nx, ny, ts)
+            nx, ny, ts = best; T = max(ts); k = max(4, int(math.ceil((2.5 * T + 0.1) / STEP_KM / 2)))
+            g = [0.0] * n
+            for j, t in zip(range(a, b + 1), ts): g[j] = t
+            g = [max(g[max(0, j - 2 * k):j + 2 * k + 1]) for j in range(n)]          # running max, then smooth: never below
+            g = _box(_box(g, k), k)
+            for j in range(n): q[j][0] += nx * g[j]; q[j][1] += ny * g[j]
+            moved = True
+        S = _arclen(q)
+        for e in (0, -1):                                                       # tributary ends back onto their river
+            if not snapped[e]: continue
+            s_ = _nearest_on(snapped[e], q[e])[3]; cx_, cy_ = s_[0] - q[e][0], s_[1] - q[e][1]
+            for j in range(n):
+                d = S[j] if e == 0 else S[-1] - S[j]; w = 1.0 - smooth(d / 0.4)
+                if w > 0: q[j][0] += cx_ * w; q[j][1] += cy_ * w
+    return [tuple(p) for p in q] if moved else pts
 
 def river_lines(W):
     """RiverSet [(id, points km, water width m)] for features.rivers, in data order; .infos[id] = dict(hb=[bed half
@@ -110,6 +166,7 @@ def river_lines(W):
     for m in (W.get('map', {}) or {}).get('maps', []) or []:
         if m.get('id') == 'heartland': heart = [float(m['bbox_km'][2]), float(m['bbox_km'][3])]
     setl = [(s['pos_km'][0], s['pos_km'][1], _setl_radius_km(s), str(s.get('kind')) in WALLED) for r in W.get('regions', []) for s in r.get('settlements', []) or [] if s.get('pos_km')]
+    towns = [(x, y, r * WALL_K) for x, y, r, walled in setl if walled]
     rows = []
     for k, rv in enumerate(data):
         pts = [tuple(map(float, p[:2])) for p in (rv.get('points') or rv.get('points_km') or [])]
@@ -127,7 +184,7 @@ def river_lines(W):
             for oid, (oraw, odense) in done.items():
                 d = _nearest_on(oraw, pts[e])[0]
                 if d < SNAP_KM and (best is None or d < best[0]): best = (d, odense)
-            if best: pts[e] = _nearest_on(best[1], pts[e])[3]; snapped[e] = True
+            if best: pts[e] = _nearest_on(best[1], pts[e])[3]; snapped[e] = best[1]
         base = catmull_rom(pts); S = _arclen(base); L = S[-1] or 1.0; N = _normals(base)
         # meander: offset along the normal by noise of the distance along the river; octave amplitudes kept so that the
         # bends stay wider than the river (no folds); none near snapped ends, little near settlements
@@ -154,7 +211,10 @@ def river_lines(W):
             if snapped[0]: offs[i] *= smooth(s / 0.8)
             if snapped[-1]: offs[i] *= smooth((L - s) / 0.8)
         dense = [(p[0] + n[0] * o, p[1] + n[1] * o) for p, n, o in zip(base, N, offs)]
-        Sd = _arclen(dense); Ld = Sd[-1] or 1.0
+        Sd = _arclen(dense); Ld = Sd[-1] or 1.0                                    # widths along the river: from before the
+        if towns:                                                                  # bend round walled towns (so only the curve
+            need = [TOWN_CLEAR_KM + (w0 + (w1 - w0) * s / L) * 1.1 / 2000.0 for s in S]     # near the town changes)
+            dense = around_towns(dense, need, towns, snapped)
         ends = str(rv.get('ends', '')).lower(); sinks = ('sand' in ends or 'fade' in ends or 'sink' in ends)
         src = not (_on_edge(raw[0], heart) or _on_edge(raw[0], size)) and not snapped[0]
         fade_len = min(2.0, 0.35 * Ld)

@@ -20,7 +20,9 @@ Outputs in pipeline/out/world/<id>/:
                         river water (material 'water'), fields, reeds; merged per material (one draw call each, cut
                         at 65,535 corners), box UVs, vertex colours, real base colours, quantized positions
                         (KHR_mesh_quantization); node names '<group>_<material>'; faceted meshes carry no normals
-                        (the client computes flat ones, as glTF requires)
+                        (the client computes flat ones, as glTF requires); shapes used many times (beam ends,
+                        balusters, doors, posts, pots, roofs of one size class ...) stored once and placed by
+                        instances (EXT_mesh_gpu_instancing), nodes '<group>_<material>_sharedNNN'
   <id>_collision.glb    simplified colliders: a box per house / hut / cow, convex hulls of wall runs and of the big
                         pieces of gates and palace (gate passages and verandas left open)
   <id>_placements.json  trees, buildings, fields, roads, markers (POIs), reeds ([x, y, size]) with positions, for the
@@ -109,28 +111,51 @@ def rivers(W):
 def roads(W):
     """[(id, [(x_km, y_km), ...], width m, class)]; a road that runs into a walled town is led to its nearest gate."""
     width = {'kings_road': 9.0, 'pilgrim_path': 4.0, 'village_track': 3.5}
-    towns = [s for s in all_settlements(W) if str(s.get('kind')) in WALLED]
-    return [(rd.get('id'), through_gates([tuple(map(float, p[:2])) for p in rd['points']], towns), width.get(rd.get('cls'), 5.0), rd.get('cls'))
+    towns = [s for s in all_settlements(W) if str(s.get('kind')) in WALLED]; RV = rivers(W)
+    return [(rd.get('id'), through_gates([tuple(map(float, p[:2])) for p in rd['points']], towns, RV=RV), width.get(rd.get('cls'), 5.0), rd.get('cls'))
             for rd in (W.get('features', {}) or {}).get('roads', []) if len(rd.get('points', [])) >= 2]
 
-def gates_of(s):
-    """Gates of a walled settlement: [(x_m, y_m, rot)], one in each side (the same as settlement_plan builds); the
-    outside of a gate is (sin rot, -cos rot)."""
+GATE_APPROACH_M = 60.0       # a road comes to a gate through a point this far in front of it
+GATE_DRY_M = 8.0             # a gate, the ground just inside it and its approach keep this far from river water
+
+def wet_m(x, y, pad, RV):
+    """True if world point (x, y) metres is within pad metres of river water (RV: rivers or near_lines of them)."""
+    if not RV: return False
+    d, w = river_at(x / 1000.0, y / 1000.0, RV); return d * 1000.0 < w / 2 + pad
+
+def gate_slots(s, RV=()):
+    """Where the gate of each side of a walled settlement goes: [(k, slot i, n slots, (x_m, y_m, rot)) or (k, None, n,
+    None)].  A side is cut into n slots of about 60 m (as settlement_plan builds its walls); the gate takes the middle
+    slot, or else the nearest slot to it (not a corner one) where the gatehouse, the street just inside and the road's
+    approach in front are all dry.  So a gate never stands in a river and its road never ends in one; a side with no
+    dry slot gets no gate (the wall runs on).  Gates are never placed in water, whatever the river data says."""
     cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; half = settlement_radius_m(s) * 0.82; out = []
     corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
     for k in range(4):
-        a, b = corners[k], corners[(k + 1) % 4]; n = max(1, int(math.dist(a, b) / 60.0)); i = n // 2
-        out.append((a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, math.atan2(b[1] - a[1], b[0] - a[0])))
+        a, b = corners[k], corners[(k + 1) % 4]; n = max(1, int(math.dist(a, b) / 60.0)); rot = math.atan2(b[1] - a[1], b[0] - a[0])
+        fx, fy = forward(rot); got = (k, None, n, None)
+        for i in sorted(range(1, n - 1) if n >= 3 else range(n), key=lambda i: (abs(i - n // 2), i)):
+            gx, gy = a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n
+            if (wet_m(gx, gy, GATE_HALF_M + GATE_DRY_M, RV) or wet_m(gx - fx * 20.0, gy - fy * 20.0, GATE_DRY_M, RV)
+                    or wet_m(gx + fx * GATE_APPROACH_M, gy + fy * GATE_APPROACH_M, GATE_DRY_M, RV)): continue
+            got = (k, i, n, (gx, gy, rot)); break
+        out.append(got)
     return out
 
-def through_gates(pts, towns, approach_m=60.0):
+def gates_of(s, RV=()):
+    """Gates of a walled settlement: [(x_m, y_m, rot)], at most one in each side (the same as settlement_plan builds
+    with the same rivers); the outside of a gate is forward(rot) = (sin rot, -cos rot)."""
+    return [g for _, _, _, g in gate_slots(s, RV) if g]
+
+def through_gates(pts, towns, approach_m=GATE_APPROACH_M, RV=()):
     """The road polyline pts (km) changed so that where it crosses a town wall it does so at the nearest gate: it runs
     to a point in front of the gate, through the gate to the town centre, and leaves the same way."""
     for s in towns:
         cx, cy = s['pos_km']; h = settlement_radius_m(s) * 0.82 / 1000.0; sq = (cx - h, cy - h, cx + h, cy + h)
         ins = [inside(p, sq) for p in pts]
         if not any(ins) and not any(clip_t(a, b, sq) for a, b in zip(pts, pts[1:])): continue
-        G = [((gx / 1000.0, gy / 1000.0), (gx / 1000.0 + math.sin(a) * approach_m / 1000.0, gy / 1000.0 - math.cos(a) * approach_m / 1000.0)) for gx, gy, a in gates_of(s)]
+        G = [((gx / 1000.0, gy / 1000.0), (gx / 1000.0 + math.sin(a) * approach_m / 1000.0, gy / 1000.0 - math.cos(a) * approach_m / 1000.0)) for gx, gy, a in gates_of(s, RV)]
+        if not G: continue
         def gate_near(q): return min(G, key=lambda g: math.dist(g[0], q))
         def around(a, b):                                                      # a corner waypoint if a-b would cut the town
             if not clip_t(a, b, sq): return []
@@ -242,27 +267,30 @@ def settlement_plan(s, RV=(), clear=None):
     CL = [c for c in (clear_spots() if clear is None else clear) if math.hypot(c[0] - cx, c[1] - cy) < rad + c[2]]
     def kept_clear(x0_, y0_, x1_, y1_):
         return any(math.hypot(max(x0_, min(c[0], x1_)) - c[0], max(y0_, min(c[1], y1_)) - c[1]) < c[2] for c in CL)
-    def wet(x, y, pad):
-        if not RV: return False
-        d, w = river_at(x / 1000.0, y / 1000.0, RV); return d * 1000.0 < w / 2 + pad
+    def wet(x, y, pad): return wet_m(x, y, pad, RV)
     extra = []                                                                         # items added later: own seeds, so the others keep theirs
     if kind in WALLED:
         half = rad * 0.82; H = 7.0 if kind == 'capital' else 5.0
         corners = [(cx - half, cy - half), (cx + half, cy - half), (cx + half, cy + half), (cx - half, cy + half)]
         def dry_wall(p0, p1, key):
             if not wet((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, 5): extra.append((('wall', p0, p1, H), key))
+        slots = gate_slots(s, RV)                                                      # gates only on dry ground (never in a river)
         for k in range(4):
             a, b = corners[k], corners[(k + 1) % 4]; L = math.dist(a, b); n = max(1, int(L / 60.0)); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
             at = lambda d: (a[0] + u[0] * d, a[1] + u[1] * d)                         # point d metres along the side from corner a
             for i in range(n):
                 d0, d1 = L * i / n, L * (i + 1) / n
                 d0, d1 = d0 - (WALL_BASE_M / 2 if i == 0 else 0), d1 + (WALL_BASE_M / 2 if i == n - 1 else 0)   # walls cross at the corners
-                if i == n // 2:                                                        # gate: walls run on into its towers (no gap beside it)
+                if i == slots[k][1]:                                                   # gate: walls run on into its towers (no gap beside it)
                     gm = L * (i + 0.5) / n; g = GATE_HALF_M - GATE_TUCK_M
                     items.append(('gate', at(gm), math.atan2(b[1] - a[1], b[0] - a[0])))
                     dry_wall(at(d0), at(gm - g), ('gate_wall', k, 0)); dry_wall(at(gm + g), at(d1), ('gate_wall', k, 1))
                 elif not wet(*at((d0 + d1) / 2), 5): items.append(('wall', at(d0), at(d1), H))
             if not wet(a[0], a[1], 5): extra.append((('tower', a, math.atan2(b[1] - a[1], b[0] - a[0]), WALL_BASE_M + 1, H + 6.0), ('corner', k)))
+        moved = [sl[3] for sl in slots if sl[1] is not None and sl[1] != sl[2] // 2]
+        def moved_gate(gt, x0_, y0_, x1_, y1_):                                        # lot in the 18 m street 90 m in from it
+            fx, fy = forward(gt[2]); ex, ey = gt[0] - fx * 90.0, gt[1] - fy * 90.0
+            d = seg_dist((x0_ + x1_) / 2, (y0_ + y1_) / 2, gt[0], gt[1], ex, ey); return d < 9.0 + math.hypot(x1_ - x0_, y1_ - y0_) / 2
         pal = None
         if kind == 'capital': pal = (cx, cy + half * 0.25); items.append(('palace', pal))
         g = 64.0; street = 9.0; n = int(2 * half // g)
@@ -273,6 +301,7 @@ def settlement_plan(s, RV=(), clear=None):
                 mx, my = (lx0 + lx1) / 2, (ly0 + ly1) / 2
                 if pal and abs(mx - pal[0]) < 115 and abs(my - pal[1]) < 100: continue
                 if abs(mx - cx) < g / 2 and kind != 'fort': continue                       # main north-south street
+                if any(moved_gate(gt, lx0, ly0, lx1, ly1) for gt in moved): continue         # a street in from a moved gate
                 if wet(mx, my, 30) or kept_clear(lx0, ly0, lx1, ly1): continue
                 rich = 0.45 if math.hypot(mx - cx, my - cy) < half * 0.4 else 0.15
                 items.append(('lot', (lx0, ly0, lx1, ly1), rich))
@@ -456,7 +485,7 @@ def build(tid):
     bk = biome_of(t, r); biome_key_ = bk; B = BIOMES[bk]; x0, y0, x1, y1 = box; biome_grid_ = biome_grid(W); S = (x1 - x0) * 1000.0; OX, OY = x0 * 1000.0, y0 * 1000.0
     R = random.Random(seed_of('tile', tid)); city.R.seed(seed_of('tile', tid, 'city'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    height, RV = make_height(W, box); RD = near_lines(roads(W), box, 0.2)
+    height, RV = make_height(W, box); RD = near_lines(roads(W), box, 0.2); RVW = rivers(W)
     step = float(E('GRID_M', '10')); n = int(round(S / step)) + 1                 # local metres from the tile's south-west corner
     v = [(i * step, j * step, height(x0 + i * step / 1000.0, y0 + j * step / 1000.0)) for j in range(n) for i in range(n)]
     f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]
@@ -543,7 +572,7 @@ def build(tid):
         rad = settlement_radius_m(s); cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
         if cx + rad < OX or cx - rad > OX + S or cy + rad < OY or cy - rad > OY + S: continue
         built = 0
-        for it in settlement_plan(s, RV):
+        for it in settlement_plan(s, RVW):                                         # all rivers: every tile of a town lays it out alike
             ax_, ay_ = anchor(it)
             if not inside((ax_ / 1000, ay_ / 1000), box): continue
             city.R.seed(it[-1]); k = it[0]; built += 1
@@ -697,11 +726,12 @@ def export_static(tid, out, B):
     """<id>_static.glb and <id>_collision.glb from the built meshes (tile_export.py); returns a summary for the info line."""
     import bmesh, numpy as np
     import tile_export as TX
-    mb, obs = B['mb'], B['obs']; data = {}
+    mb, obs = B['mb'], B['obs']; data = {}; raw = {}
     for k_, (v_, f_, t_) in mb.d.items():
+        raw[k_] = np.array(v_, dtype=np.float64)                                   # as built, before being set on the ground
         if k_ in obs:                                                              # the final corners, set onto the ground
             co = np.zeros(len(obs[k_].data.vertices) * 3); obs[k_].data.vertices.foreach_get('co', co); V = co.reshape(-1, 3)
-        else: V = np.array(v_, dtype=np.float64)
+        else: V = raw[k_]
         data[k_] = (V, f_, t_)
     def hull(P):                                                                   # convex hull (Blender bmesh): (points, triangles)
         bm = bmesh.new()
@@ -718,7 +748,8 @@ def export_static(tid, out, B):
         finally: bm.free()
     ex = dict(tile=tid, axes=ROTATION_RULE['glb'], rotation_rule=ROTATION_RULE, size_m=B['S'])
     sp = os.path.join(out, tid + '_static.glb'); cp = os.path.join(out, tid + '_collision.glb')
-    st = TX.export_static(sp, data, mb.tags, mb.parts, dict(ex, content='static meshes: node <group>_<material>, colour = baseColorFactor x COLOR_0'), shore=B['river_shore'])
+    st = TX.export_static(sp, data, mb.tags, mb.parts, dict(ex, content='static meshes: node <group>_<material> (merged) and <group>_<material>_sharedNNN (one shape placed '
+                          'by EXT_mesh_gpu_instancing), colour = baseColorFactor x COLOR_0'), shore=B['river_shore'], raw=raw)
     co = TX.export_collision(cp, TX.colliders(data, mb.tags, mb.parts, hull), dict(ex, content='colliders: boxes per house, convex hulls of walls, gate and palace pieces; ground = terrain mesh'))
     return dict(static=st, collision=co, static_mb=round(os.path.getsize(sp) / 1e6, 2), collision_mb=round(os.path.getsize(cp) / 1e6, 2))
 

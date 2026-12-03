@@ -63,6 +63,7 @@
     ],
     "keep_loadout_after": true
   },
+  "replay": { "allowed": true},
   "start_stage": "arrow_bed",
   "stages": [
     {

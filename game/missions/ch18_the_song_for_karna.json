@@ -1,0 +1,489 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_song_for_karna",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_song_for_karna.title",
+    "en": "The Song for Karna",
+    "hi": "कर्ण का गीत"
+  },
+  "summary": {
+    "key": "m.ch18_the_song_for_karna.summary",
+    "en": "Before the white horse of the sacrifice goes out, Yudhishthira wants the old songs sung in the assembly hall, and few sutas of the Kuru side are left. Bhanu, old now, tunes his lute and chooses what to sing in front of the king who learned at a pyre that Karna was his brother.",
+    "hi": "यज्ञ का सफ़ेद घोड़ा निकलने से पहले, युधिष्ठिर चाहते हैं कि सभा-भवन में पुराने गीत गाए जाएँ, और कुरु पक्ष के थोड़े ही सूत बचे हैं। भानु, अब बूढ़ा, अपनी वीणा के तार मिलाता है और चुनता है कि उस राजा के सामने क्या गाए जिसने एक चिता पर जाना कि कर्ण उसका भाई था।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": [
+    "bard",
+    "song",
+    "ashvamedha",
+    "karna",
+    "sabha",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_ashvajit",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "H",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_turning_of_the_sun.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 14,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvajit",
+          "npc": "npc_o_ashvajit",
+          "model": "warrior",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.watch_brief",
+            "en": "Hear Ashvajit.",
+            "hi": "अश्वजित की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "hall"
+    },
+    {
+      "id": "hall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bard",
+          "npc": "npc_x_hall_bard",
+          "model": "suta_old",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhi",
+          "npc": "npc_yudhishthira",
+          "model": "king_consecrated",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "give_item",
+          "item": "item_lute"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_hall",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.to_hall",
+            "en": "Go to the assembly hall.",
+            "hi": "सभा-भवन जाओ।"
+          },
+          "location": "loc_sabha_hall",
+          "radius_m": 8
+        },
+        {
+          "id": "greet_bards",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.greet_bards",
+            "en": "Take your place among the bards.",
+            "hi": "गायकों के बीच अपना स्थान लो।"
+          },
+          "target": "npc_x_hall_bard",
+          "location": "loc_sabha_hall",
+          "radius_m": 3
+        },
+        {
+          "id": "tune",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.tune",
+            "en": "Tune the old lute.",
+            "hi": "पुरानी वीणा के तार मिलाओ।"
+          },
+          "location": "loc_sabha_hall",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "tune_lute"
+          }
+        },
+        {
+          "id": "pick_song",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.pick_song",
+            "en": "Choose what to sing.",
+            "hi": "चुनो कि क्या गाना है।"
+          },
+          "params": {
+            "conversation": "c_song"
+          }
+        },
+        {
+          "id": "sing",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.sing",
+            "en": "Sing.",
+            "hi": "गाओ।"
+          },
+          "location": "loc_sabha_hall",
+          "radius_m": 5,
+          "params": {
+            "seconds": 30,
+            "activity": "sing"
+          }
+        },
+        {
+          "id": "watch_after",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_song_for_karna.o.watch_after",
+            "en": "The king speaks.",
+            "hi": "राजा बोलते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_after"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_lute"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_ashvajit"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_hall_bard"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_song_for_karna.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_brief.1",
+            "en": "Before the white horse goes out, the king wants the old songs sung in the assembly hall. All the old songs.",
+            "hi": "सफ़ेद घोड़े के निकलने से पहले, राजा चाहते हैं कि सभा-भवन में पुराने गीत गाए जाएँ। सारे पुराने गीत।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_brief.2",
+            "en": "The sutas of the Kuru side are few now. You drove for Karna. They say you still sing.",
+            "hi": "कुरु पक्ष के सूत अब थोड़े ही बचे हैं। तुमने कर्ण का रथ चलाया था। कहते हैं तुम अब भी गाते हो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_brief.3",
+            "en": "My voice is old, captain. My songs are older.",
+            "hi": "मेरी आवाज़ बूढ़ी है, सेनापति। मेरे गीत उससे भी बूढ़े।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_brief.4",
+            "en": "Then they will suit the hall.",
+            "hi": "तो वे सभा के योग्य होंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_song",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_song.1",
+            "en": "The king sits with his brothers, and the old queens listen behind the screen. Sing, suta.",
+            "hi": "राजा अपने भाइयों के साथ बैठे हैं, और बूढ़ी रानियाँ परदे के पीछे सुन रही हैं। गाओ, सूत।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "gift",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_song.choice.gift",
+            "en": "Sing Karna at the river, giving away the armour he was born with.",
+            "hi": "नदी पर कर्ण को गाओ, जन्म के कवच का दान करते हुए।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.sk_song",
+              "value": "gift"
+            }
+          ]
+        },
+        {
+          "id": "vow",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_song.choice.vow",
+            "en": "Sing Karna's word to his mother: four of her sons would live.",
+            "hi": "माता को दिया कर्ण का वचन गाओ: उसके चार पुत्र जीवित रहेंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.sk_song",
+              "value": "vow"
+            }
+          ]
+        },
+        {
+          "id": "victory",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_song.choice.victory",
+            "en": "Sing the victory of the sons of Pandu, as a hall like this expects.",
+            "hi": "पांडु के पुत्रों की विजय गाओ, जैसी ऐसी सभा अपेक्षा करती है।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.sk_song",
+              "value": "victory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_after.1",
+            "en": "He was my elder brother, and I learned it at his pyre. Every song of him is a song of what I did not know.",
+            "hi": "वे मेरे बड़े भाई थे, और यह मैंने उनकी चिता पर जाना। उनका हर गीत उसका गीत है जो मैं नहीं जानता था।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_song_for_karna.c_after.2",
+            "en": "Captain, this suta has driven in a war. Let him drive with the horse's escort, if his old hands still want the reins.",
+            "hi": "सेनापति, इस सूत ने युद्ध में रथ चलाया है। यदि इसके बूढ़े हाथ अब भी लगाम चाहते हैं, तो इसे घोड़े के रक्षक दल के साथ चलने दो।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "karna",
+      "text": {
+        "key": "m.ch18_the_song_for_karna.medal.karna",
+        "en": "Sing of Karna.",
+        "hi": "कर्ण के बारे में गाओ।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch18.sk_song",
+            "equals": "gift"
+          },
+          {
+            "type": "flag",
+            "flag": "ch18.sk_song",
+            "equals": "vow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tuned",
+      "text": {
+        "key": "m.ch18_the_song_for_karna.medal.tuned",
+        "en": "Tune the lute before you sing.",
+        "hi": "गाने से पहले वीणा के तार मिलाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "tune"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 400,
+    "skill_xp": {
+      "vak": 40
+    },
+    "standing": {
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_song_for_karna.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "bhanu.rides_with_the_horse",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Yudhishthira learns at the water offerings that Karna was Kunti's son and his elder brother, and grieves for him (Stri Parva 27, Shanti Parva 1)."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna gives his armour and earrings to Indra disguised as a brahmin (Vana Parva) and promises Kunti that four of her sons will live (Udyoga Parva)."
+    },
+    {
+      "kind": "fact",
+      "note": "Vyasa tells Yudhishthira to perform the horse sacrifice; the horse wanders for a year with Arjuna (Ashvamedhika Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "The gathering of bards before the horse goes out and Bhanu's song are our invention; it leads to ch18_the_son_at_manipura, where Bhanu drives in the horse's escort."
+    }
+  ]
+}

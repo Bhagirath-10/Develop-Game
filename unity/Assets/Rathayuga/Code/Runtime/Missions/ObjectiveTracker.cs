@@ -30,6 +30,9 @@ namespace Rathayuga.Missions
         /// <summary>Real seconds since the objective started.</summary>
         public double Elapsed { get; private set; }
 
+        /// <summary>The skip-journey rule of a travel leg (params.fast_travel_after_km), or null.</summary>
+        public JourneyLeg Journey { get; private set; }
+
         private readonly List<IDisposable> _subs = new List<IDisposable>();
         private bool _ruleMet;
 
@@ -43,6 +46,8 @@ namespace Rathayuga.Missions
                 State = ObjectiveState.Done;
                 return;
             }
+            Journey = JourneyLeg.For(def);
+            Journey?.Track(ctx);
             OnStart();
             CheckDone();
         }
@@ -51,7 +56,20 @@ namespace Rathayuga.Missions
         {
             if (State != ObjectiveState.Active) return;
             Elapsed += dt;
+            if (Journey != null)
+            {
+                Journey.Track(Ctx);
+                Journey.OfferIfOpen(Ctx);
+            }
             OnTick(dt);
+            CheckDone();
+        }
+
+        /// <summary>The journey of this leg was skipped (MissionRunner.SkipJourney): the rule counts as met.</summary>
+        internal void CompleteBySkip()
+        {
+            if (State != ObjectiveState.Active) return;
+            RuleMet();
             CheckDone();
         }
 

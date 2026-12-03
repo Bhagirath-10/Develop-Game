@@ -12,11 +12,12 @@
   "kingdom": "pandava",
   "tags": ["rajasuya", "gate_steward", "crowd", "escort", "chase", "indraprastha", "sainik"],
   "giver": {"npc": "npc_o_sudatta", "office": "kshattri", "location": "loc_rajasuya_gate", "blip": {"icon": "story", "letter": "G", "color": "gold"}},
-  "availability": {"requires": [{"type": "flag", "flag": "ch08.done", "equals": true}], "hours": {"from": 5, "to": 11}, "repeatable": false, "max_kings_men": 0},
+  "availability": {"requires": [{"type": "flag", "flag": "ch09_the_steward_of_the_sacrifice.done", "equals": true}], "hours": {"from": 5, "to": 11}, "repeatable": false, "max_kings_men": 0},
   "trigger": {"type": "enter_blip", "location": "loc_rajasuya_gate", "radius_m": 4, "ask_to_start": true},
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
   "start_stage": "intro",
   "stages": [
     {

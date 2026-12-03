@@ -22,6 +22,7 @@
   "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad", "item_rope"], "keep_loadout_after": true},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
   "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
   "start_stage": "orders",
   "stages": [
     {

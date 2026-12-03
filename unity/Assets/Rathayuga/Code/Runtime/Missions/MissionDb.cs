@@ -168,6 +168,7 @@ namespace Rathayuga.Missions
                     string ow = sw + " objective " + o.Id;
                     objectiveIds.Add(o.Id);
                     objs.Validate(o, ow, Errors);
+                    JourneyLeg.Validate(o, ow, Errors);
                     if (o.DoneWhen != null) Cond(o.DoneWhen, ow + " done_when");
                     CheckObjectiveConversation(m, o, ow);
                     string until = o.P("until_timer");
