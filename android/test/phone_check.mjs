@@ -139,10 +139,21 @@ const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 
 // close any system box (e.g. "isn't responding") that would swallow the touches
 const closeDialogs = () => { front(); try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
 closeDialogs();
+// before every touch: the game must be the app in front (the emulator's "Pixel is starting" screen comes and goes);
+// returns true when another screen had to be pushed away, so a touch check can be tried once more
+const inFront = async () => {
+  let pushed = false;
+  for (let k = 0; k < 20; k++) {
+    if (front()) { if (pushed) { await sleep(3000); await ev('1'); } return pushed; }
+    pushed = true; await sleep(3000);
+  }
+  return pushed;
+};
 
 // 3b. the title screen (preview/src/ui) answers a real tap with the main menu; then straight into play for the touch checks
 const ui0 = await ev('window.__preview.ui ? window.__preview.ui.mode() : null');
 if (ui0 === 'title') {
+  await inFront();
   sh(`adb shell input tap ${Math.round(W / 2)} ${Math.round(H / 2)}`);
   await sleep(2500);
   const ui1 = await ev('window.__preview.ui.mode()');
@@ -152,39 +163,51 @@ if (ui0 === 'title') {
   await sleep(2000);
 }
 
-// 4. a finger held and pushed up on the left half walks the hero
-const a = await state();
+// 4. a finger held and pushed up on the left half walks the hero (tried once more if another screen came in front)
 const x = Math.round(W * 0.2), y0 = Math.round(H * 0.72), y1 = Math.round(H * 0.5);
-sh(`adb shell input motionevent DOWN ${x} ${y0}`);
-for (let k = 1; k <= 4; k++) { sh(`adb shell input motionevent MOVE ${x} ${Math.round(y0 + (y1 - y0) * k / 4)}`); await sleep(150); }
-await sleep(6000);
-shot('02_walking', 'walking: a finger held on the left half of the screen');
-await sleep(4000);
-sh(`adb shell input motionevent UP ${x} ${y1}`);
-await sleep(1500);
-const b = await state();
-check('a drag on the left half walks the hero', dist(a, b) > 1, { moved_m: +dist(a, b).toFixed(2), from: [a.x_km, a.y_km], to: [b.x_km, b.y_km], fps: b.fps });
+let a, b;
+for (let attempt = 0; attempt < 2; attempt++) {
+  await inFront();
+  a = await state();
+  sh(`adb shell input motionevent DOWN ${x} ${y0}`);
+  for (let k = 1; k <= 4; k++) { sh(`adb shell input motionevent MOVE ${x} ${Math.round(y0 + (y1 - y0) * k / 4)}`); await sleep(150); }
+  await sleep(6000);
+  if (attempt === 0) shot('02_walking', 'walking: a finger held on the left half of the screen');
+  await sleep(4000);
+  sh(`adb shell input motionevent UP ${x} ${y1}`);
+  await sleep(1500);
+  b = await state();
+  const ok = a && b && dist(a, b) > 1;
+  if (ok || !(await inFront())) break;
+  console.log('  another screen covered the game during the walk: walking again');
+}
+check('a drag on the left half walks the hero', a && b && dist(a, b) > 1, a && b ? { moved_m: +dist(a, b).toFixed(2), from: [a.x_km, a.y_km], to: [b.x_km, b.y_km], fps: b.fps } : { a, b });
 
 // 5. a drag on the right half turns the camera (the view changes, the hero stays put)
 const yawOf = 'window.__preview.state().camYaw';
-const c0 = await ev(yawOf);
 const rx = Math.round(W * 0.7), ry = Math.round(H * 0.45);
-closeDialogs();
-// a slow finger: at under 1 frame a second the WebView merges quick moves into one, so move in steps and hold
-sh(`adb shell input motionevent DOWN ${rx} ${ry}`);
-for (let k = 1; k <= 6; k++) { sh(`adb shell input motionevent MOVE ${Math.round(rx - W * 0.04 * k)} ${ry}`); await sleep(1500); }
-sh(`adb shell input motionevent UP ${Math.round(rx - W * 0.24)} ${ry}`);
-await sleep(2000);
-const c1 = await ev(yawOf);
-const turn = Math.abs(Math.atan2(Math.sin(c1 - c0), Math.cos(c1 - c0)));
-check('a drag on the right half turns the camera', turn > 0.05, { turned_rad: +turn.toFixed(3) });
+let turn = null;
+for (let attempt = 0; attempt < 2; attempt++) {
+  closeDialogs(); await inFront();
+  const c0 = await ev(yawOf);
+  // a slow finger: at under 1 frame a second the WebView merges quick moves into one, so move in steps and hold
+  sh(`adb shell input motionevent DOWN ${rx} ${ry}`);
+  for (let k = 1; k <= 6; k++) { sh(`adb shell input motionevent MOVE ${Math.round(rx - W * 0.04 * k)} ${ry}`); await sleep(1500); }
+  sh(`adb shell input motionevent UP ${Math.round(rx - W * 0.24)} ${ry}`);
+  await sleep(2000);
+  const c1 = await ev(yawOf);
+  turn = (typeof c0 === 'number' && typeof c1 === 'number') ? Math.abs(Math.atan2(Math.sin(c1 - c0), Math.cos(c1 - c0))) : null;
+  if ((turn !== null && turn > 0.05) || !(await inFront())) break;
+  console.log('  another screen covered the game during the camera drag: dragging again');
+}
+check('a drag on the right half turns the camera', turn !== null && turn > 0.05, { turned_rad: turn === null ? null : +turn.toFixed(3) });
 shot('03_looked', 'after turning the camera with a drag on the right half');
 
 // 6. the RUN button switches to running
 const r = await ev(`(() => { const e = document.getElementById('run'); const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none', x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio, text: e.textContent }; })()`);
 check('the RUN button is on screen', r && r.shown, r);
 if (r && r.shown) {
-  closeDialogs();
+  closeDialogs(); await inFront();
   sh(`adb shell input motionevent DOWN ${Math.round(r.x)} ${Math.round(r.y)}`); await sleep(1200);
   sh(`adb shell input motionevent UP ${Math.round(r.x)} ${Math.round(r.y)}`);
   await sleep(4000);
