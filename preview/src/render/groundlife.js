@@ -42,6 +42,22 @@ function grassTexture() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.anisotropy = 4;
   return t;
 }
+// wild flowers: thin stems with small heads of yellow, white and mauve
+function flowerTexture() {
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const heads = ['#e8c838', '#f2eee0', '#b98ac8', '#e8a030', '#f4e070'];
+  for (let i = 0; i < 9; i++) {
+    const x0 = S * (0.2 + R() * 0.6), h = S * (0.45 + R() * 0.5), lean = (R() - 0.5) * S * 0.25;
+    g.strokeStyle = '#6f8a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, S); g.quadraticCurveTo(x0 + lean * 0.3, S - h * 0.5, x0 + lean, S - h); g.stroke();
+    g.fillStyle = '#7a9a40'; g.beginPath(); g.ellipse(x0 + lean * 0.15, S - h * 0.3, 7, 2.5, -0.6, 0, Math.PI * 2); g.fill();
+    g.fillStyle = heads[Math.floor(R() * heads.length)];
+    const r = 3 + R() * 4; for (let k = 0; k < 5; k++) { const a = k * 1.256; g.beginPath(); g.arc(x0 + lean + Math.cos(a) * r * 0.6, S - h + Math.sin(a) * r * 0.6, r * 0.55, 0, Math.PI * 2); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true;
+  return t;
+}
 function leafTexture() {
   const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
@@ -162,7 +178,8 @@ function tileMap(e) {
     if (bd.box) trod(Math.min(bd.box[0], bd.box[2]) - 10, Math.min(bd.box[1], bd.box[3]) - 10, Math.max(bd.box[0], bd.box[2]) + 10, Math.max(bd.box[1], bd.box[3]) + 10);
     else if (bd.pos && bd.kind !== 'gate' && bd.kind !== 'palace') trod(bd.pos[0] - 8, bd.pos[1] - 8, bd.pos[0] + 8, bd.pos[1] + 8);
   }
-  for (const q of e.place.life || []) trod(q.pos[0] - 6, q.pos[1] - 6, q.pos[0] + 6, q.pos[1] + 6);   // round stalls, carts, pots and cattle
+  for (const q of e.place.life || []) if (!q.dress) trod(q.pos[0] - 6, q.pos[1] - 6, q.pos[0] + 6, q.pos[1] + 6);   // round stalls, carts, pots and cattle
+  // (a dressed place paints its own worn ground: src/school.js)
   // ground heights on the terrain grid
   const n = e.tile.grid_n, step = e.tile.grid_m, H = new Float32Array(n * n).fill(NaN);
   const gp = e.ground.geometry.attributes.position;
@@ -171,7 +188,8 @@ function tileMap(e) {
     if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = gp.getY(k);
   }
   // trees: leaves lie under the crowns
-  const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }));
+  const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }))
+    .concat(e.place.dressTrees || []);
   e.groundLife = { mask, N, H, n, step, trees };
   return e.groundLife;
 }
@@ -195,11 +213,13 @@ export class GroundLife {
       grass: swaying(new THREE.MeshStandardMaterial({ map: gt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.92, metalness: 0 }), 'grass', { sway: 0.07 }),
       stone: swaying(new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0, flatShading: true }), 'stone', { flat: true }),
       leaf: swaying(new THREE.MeshStandardMaterial({ map: lt, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 }), 'leaf', { flat: true }),
+      flower: swaying(new THREE.MeshStandardMaterial({ map: flowerTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }), 'flower', { sway: 0.09 }),
     };
     this.geos = {
       grass: tuftGeometry(),
       stone: new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.55, 0.8).translate(0, 0.12, 0),
       leaf: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0.012, 0),
+      flower: tuftGeometry(),
     };
     this.meshes = {}; this.max = {};
     this.setSettings(settings);
@@ -228,7 +248,7 @@ export class GroundLife {
   setSettings(s) {
     this.s = s;
     const area = Math.PI * s.radius * s.radius / (s.cell * s.cell);
-    const want = { grass: Math.ceil(area * 0.5) + 50, stone: Math.ceil(area * 0.2) + 20, leaf: Math.ceil(area * 0.25) + 20 };
+    const want = { grass: Math.ceil(area * 0.5) + 50, stone: Math.ceil(area * 0.2) + 20, leaf: Math.ceil(area * 0.25) + 20, flower: Math.ceil(area * 0.05) + 10 };
     for (const k of Object.keys(want)) {
       if (this.meshes[k]) { this.group.remove(this.meshes[k]); this.meshes[k].dispose(); }
       const im = new THREE.InstancedMesh(this.geos[k], this.mats[k], want[k]);
@@ -256,7 +276,8 @@ export class GroundLife {
     const s = this.s, R = s.radius, C = s.cell;
     const ox = world.origin.x * 1000, oz = -world.origin.y * 1000;        // scene -> absolute metres (x east, z = -north)
     const cx = centre.x + ox, cz = centre.z + oz;
-    const counts = { grass: 0, stone: 0, leaf: 0 };
+    const counts = { grass: 0, stone: 0, leaf: 0, flower: 0 };
+    const paintAt = world.dress && world.dress.paintAt;        // worn paths and the clay ring of a dressed place
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const col = new THREE.Color(), tilt = new THREE.Quaternion(), ax = new THREE.Vector3();
     const i0 = Math.floor((cx - R) / C), i1 = Math.floor((cx + R) / C), j0 = Math.floor((cz - R) / C), j1 = Math.floor((cz + R) / C);
@@ -280,12 +301,22 @@ export class GroundLife {
       // under a tree crown: leaves; elsewhere mostly grass, some stones
       let underTree = false;
       for (const t of tm.trees) { if ((t.x - lx) ** 2 + (t.y - ly) ** 2 < t.r * t.r) { underTree = true; break; } }
-      const thin = mk === 1 ? 0.35 : mk === 3 ? 0.07 : 1;
+      let thin = mk === 1 ? 0.35 : mk === 3 ? 0.07 : 1;
+      const pt = paintAt ? paintAt(ax_, -az_) : null;
+      if (pt) thin *= Math.max(0, 1 - 1.5 * Math.max(pt[0], pt[2]));
       const r = h2;
       // grass grows in patches: thick in some places, bare in others, a few lone tufts everywhere
       const patch = noise(ax_, az_, 7, 9) * 0.75 + noise(ax_, az_, 2.3, 11) * 0.25;
       const dens = (0.06 + 0.7 * Math.max(0, (patch - 0.42) / 0.58)) * thin;
-      if (r < dens && !underTree || r < 0.12 && underTree) {
+      if (r < dens && !underTree && patch > 0.55 && h3 > 0.9 && thin > 0.5) {
+        // a few wild flowers in the thick patches
+        if (counts.flower >= this.max.flower) continue;
+        q.setFromAxisAngle(up, h1 * 6.283);
+        const k = 0.22 + 0.16 * h0; sc.set(k * 1.2, k, k * 1.2);
+        this.meshes.flower.setMatrixAt(counts.flower, m4.compose(p, q, sc));
+        col.setRGB(0.9 + 0.1 * h1, 0.9 + 0.1 * h2, 0.9 + 0.1 * h0);
+        this.meshes.flower.setColorAt(counts.flower++, col);
+      } else if (r < dens && !underTree || r < 0.12 && underTree) {
         if (counts.grass >= this.max.grass) continue;
         const kind = h3 * 0.7 + (1 - patch) * 0.3;                        // dry / olive green / small weed
         const big = (kind < 0.62 ? 0.3 + 0.28 * h0 : kind < 0.9 ? 0.24 + 0.2 * h1 : 0.14 + 0.12 * h0) * (0.7 + 0.6 * patch);

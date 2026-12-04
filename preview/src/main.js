@@ -322,6 +322,8 @@ function treeAt(p, pad = 0) {
     const r = 0.3 + 0.25 * t.size + pad;
     if ((t.pos[0] - lx) ** 2 + (t.pos[1] - ly) ** 2 < r * r) return 'tree';
   }
+  // huts, the well, dummies and big trees of a dressed place (src/school.js)
+  for (const s of e.place.dressSolids || []) if ((s.x - lx) ** 2 + (s.y - ly) ** 2 < (s.r + pad) ** 2) return 'solid';
   return null;
 }
 
@@ -448,7 +450,7 @@ function updateCamera(dt) {
   const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : []);   // walls, roofs and close props (stall awnings, carts)
+  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : [], world.dressBlockers());   // walls, roofs, close props (stall awnings, carts), huts
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];

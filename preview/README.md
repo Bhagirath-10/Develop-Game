@@ -73,7 +73,8 @@ Hastinapura, hold to skip, then ch01), Continue (the newest save), Chapters, Loa
 
 Page options: `?q=low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
-`?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi).
+`?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
+`?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds).
 
 ## Playable mission slice: ch01 "The School of Arms"
 
@@ -201,7 +202,20 @@ Hindi text uses two fonts that come with the page (no internet needed, also in t
 - **Ground life**: instanced tufts of dry and green grass in patches, small weeds, pebbles, and dry leaves under the
   trees, on open ground only (the tile's roads, yards, fields, water and house footprints are drawn into a 1 m mask),
   swaying in the wind and growing out of the ground with distance; dust puffs from running feet; floating dust
-  motes that light up toward a low sun.
+  motes that light up toward a low sun. Small wild flowers grow in the thickest grass; none on paths or the ring.
+- **Ground detail** (`terrain.js`): every ground photo gets lighter dust and darker earth over tens of metres, some
+  redder or greyer earth, dry grass cover in patches and damp spots, all from one small tiling noise texture, and is
+  kept matte. The base photo is read a second time, larger and turned, so it does not repeat. A painted map of the
+  school of arms adds the footpaths, worn and damp patches and the packed clay of the wrestling ring. The low tier
+  reads less: one noise size, the photo once, and the noise on the base layer only.
+- **Clouds** (`clouds.js`): a dome with soft drifting clouds from the same noise, lit by the sun of the hour, fading
+  into the haze at the horizon.
+- **School of arms** (`src/school.js`, models in `kit.js`): the ch01 ground is dressed from the mission data. Huts,
+  sheds, a well, a wrestling ring with straw dummies, archery butts on side lanes, weapon racks, rope fences, pots, a
+  banyan with the teacher's seat, a peepal, date palms and groves of the tree models. Every piece keeps clear of the
+  mission's places, the paths between them, the shooting lane and the bird tree; what does not fit is left out
+  (`world.dress.skipped`). All of it is made in code from wood, thatch, straw, rope, clay, cloth and stone and merged
+  into a few meshes per material.
 - **Camera**: over the right shoulder, a critically damped spring on the hero's head (softer up and down), pulls in
   in front of walls and eases back out, a wider view when running, a small step bob and sway.
 - **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.5), cloth and hair as
@@ -225,7 +239,10 @@ mapping and the colour grade are on in every tier, so low still has the same col
 - `build_assets.py` — collects tiles and characters from `pipeline/out/` into `site/assets/` + `manifest.json`
 - `src/main.js` — page start, walking, camera, the walker's people, HUD, minimap, test hooks
 - `src/render/look.js` — sky, sun, cascaded shadows, environment map, haze, dust motes, image chain, time of day
-- `src/render/groundlife.js` — grass, pebbles, leaves on open ground; dust from feet
+- `src/render/groundlife.js` — grass, flowers, pebbles, leaves on open ground; dust from feet
+- `src/render/terrain.js` — ground detail (noise, painted paths and patches); `clouds.js` — the cloud dome
+- `src/render/kit.js` — period models made in code (huts, sheds, well, dummies, fences, banyan, peepal, palms)
+- `src/school.js` — dresses the school of arms (ch01) from the mission and location data
 - `src/render/quality.js` — the quality tiers and the frame-rate watch
 - `src/world.js` — tiles: ground, static town mesh, trees (near and far), floating origin, ground height
 - `src/people.js` — characters: colours, skin / cloth / metal shading, contact shadow, arm pose, rigid clothes hung on
