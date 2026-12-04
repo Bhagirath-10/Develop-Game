@@ -18,11 +18,33 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global anr_show_background 0
 adb install -r -g "$APK" 2>&1 | tail -2
 adb logcat -c
-# low tier, half resolution, no shadows: software graphics on the emulator draw well under 1 frame a second at full
-# settings, slow enough for Android to call the app frozen. A real phone uses the page's own settings.
-adb shell am start -W -n com.rathayuga.preview/.MainActivity --es query "q=low\&pr=0.5\&shadows=0"
+# the low tier: software graphics on the emulator draw under 1 frame a second. (?pr=0.5 and ?shadows=0 left the 3D view
+# blank in this emulator's WebView, though not in desktop Chrome.) A real phone uses the page's own settings.
+adb shell am start -W -n com.rathayuga.preview/.MainActivity --es query "q=low"
 node android/test/phone_check.mjs "$OUT"
-echo $? > "$OUT/code"
+code=$?
+# the pictures must show a drawn world, not an empty page: the middle of each game picture must not be one flat colour
+python3 - "$OUT" <<'PY' || code=1
+import json, sys, os
+from PIL import Image, ImageStat
+out = sys.argv[1]; rep = json.load(open(os.path.join(out, 'report.json')))
+bad = []
+for s in rep.get('shots', []):
+    if s['file'].startswith('00_'):
+        continue
+    im = Image.open(os.path.join(out, s['file'])).convert('RGB'); w, h = im.size
+    sd = sum(ImageStat.Stat(im.crop((w // 6, h // 4, w * 5 // 6, h * 3 // 4))).stddev) / 3
+    s['detail_stddev'] = round(sd, 1)
+    if sd < 8:
+        bad.append('%s (%.1f)' % (s['file'], sd))
+ok = not bad
+rep['checks'].append({'name': 'the pictures show the 3D world (not an empty screen)', 'ok': ok, 'detail': bad or 'all drawn'})
+rep['ok'] = rep['ok'] and ok
+json.dump(rep, open(os.path.join(out, 'report.json'), 'w'), indent=1)
+print(('PASS' if ok else 'FAIL') + ' the pictures show the 3D world', bad)
+sys.exit(0 if ok else 1)
+PY
+echo $code > "$OUT/code"
 adb logcat -d > "$OUT/logcat.txt" || true
 grep -E "RathayugaWeb|chromium|AndroidRuntime" "$OUT/logcat.txt" | tail -300 > "$OUT/console.txt" || true
 exit 0
