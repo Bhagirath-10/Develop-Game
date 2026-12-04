@@ -14,6 +14,8 @@ import {
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { TIERS } from './quality.js';
+import { makeClouds } from './clouds.js';
+import { setGroundTier } from './terrain.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -215,6 +217,9 @@ export class Look {
     this.sky.name = 'sky';
     scene.add(this.sky);
     this.SU = this.sky.material.uniforms;
+    this.clouds = makeClouds();
+    scene.add(this.clouds);
+    if (new URLSearchParams(location.search).get('clouds') === '0') this.clouds.visible = false;   // ?clouds=0: plain sky
 
     // the sun without cascades (low tier) and the warm light bounced off the ground (a little, the environment map
     // already brings most of the fill)
@@ -256,6 +261,7 @@ export class Look {
     const T0 = TIERS[name] || TIERS.high;
     const T = { ...T0, ao: T0.ao && !off('ao'), bloom: T0.bloom && !off('bloom'), smaa: T0.smaa && !off('smaa'), dof: T0.dof && !off('dof') };
     this.T = T; this.tier = T.name;
+    setGroundTier(T.name);
     const r = this.renderer;
     // ?pr=0.5 caps the render resolution below the tier's (the phone test on an emulator without a GPU uses it)
     const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
@@ -388,6 +394,11 @@ export class Look {
     G.get('saturation').value = g.sat; G.get('contrast').value = g.contrast;
     G.get('warm').value.fromArray(g.warm); G.get('cool').value.fromArray(g.cool); G.get('gain').value.fromArray(g.gain);
     if (this.motes) { const mu = this.motes.material.uniforms; mu.sunDir.value.copy(this.sunDir); mu.sunCol.value.copy(sc); mu.amount.value = t.motes; }
+    // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun
+    const CU = this.clouds.material.uniforms, lit = 0.45 + 0.55 * Math.sin(el);
+    CU.sunDir.value.copy(this.sunDir);
+    CU.litCol.value.copy(sc).multiplyScalar(1.25 * lit);
+    CU.shadeCol.value.setRGB(0.52, 0.55, 0.62).lerp(sc, 0.25).multiplyScalar(0.85 * lit);
   }
 
   // ------------------------------------------------------------ every frame, after the camera moved
@@ -396,6 +407,7 @@ export class Look {
     this.t += dt;
     const cam = this.camera;
     this.sky.position.copy(cam.position);
+    this.clouds.position.copy(cam.position); this.clouds.material.uniforms.time.value = this.t;
     const U = this.atmos.uniforms;
     U.get('fogBase').value = (groundY ?? 0) - 2;
     U.get('fogDensity').value = this.time.fogD * (this.overview ? 0.35 : 1);

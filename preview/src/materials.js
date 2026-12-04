@@ -2,6 +2,7 @@
 // The static town mesh has no UVs, so a grey photo texture (plaster, wood, straw, sand) is projected from the
 // position, the same "box projection" idea the Blender materials use (pipeline/real.py photo()).
 import * as THREE from 'three';
+import { addGroundDetail } from './render/terrain.js';
 
 const loader = new THREE.TextureLoader();
 const textures = {};
@@ -77,6 +78,7 @@ export function groundMaterial() {
   if (cache.__ground) return cache.__ground;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0.0 });
   addPhoto(m, photoTexture('sand'), 7.0, 1.4);
+  addGroundDetail(m, { layer: 'base' });
   m.name = 'ground';
   cache.__ground = m;
   return m;

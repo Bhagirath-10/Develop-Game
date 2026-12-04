@@ -2,6 +2,7 @@
 // bird, people, or stick in the ground and walls.  Small fixed sub-steps, so a slow computer (1 frame a second
 // with software WebGL) gets the same flight as a fast one.
 import * as THREE from 'three';
+import { photoTexture } from '../materials.js';
 
 export const G = 9.81;
 const STEP = 1 / 120;
@@ -44,11 +45,11 @@ export function strawTarget() {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), wood); leg.position.set(x, 0.9, -0.15); leg.rotation.z = rz; g.add(leg);
   }
   const back = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.7, 6), wood); back.position.set(0, 0.8, -0.55); back.rotation.x = -0.35; g.add(back);
-  const straw = new THREE.MeshStandardMaterial({ color: 0xcaa95a, roughness: 1 });
+  const straw = new THREE.MeshStandardMaterial({ color: 0xcaa95a, roughness: 1, map: photoTexture('straw') });
   const butt = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.32, 24).rotateX(Math.PI / 2), straw); butt.position.y = 1.25; g.add(butt);
-  // painted rings (ochre, red earth, black centre)
-  [[0.5, 0xb5652e], [0.34, 0xe9dcc0], [0.2, 0x8a2a1a], [0.08, 0x1d1712]].forEach(([r, c], i) => {
-    const ring = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+  // painted rings (ochre, lime, red earth, black centre), dulled by sun and dust; the straw shows through the paint
+  [[0.5, 0x8c5c34], [0.34, 0xc9bd9c], [0.2, 0x6a2616], [0.08, 0x1d1712]].forEach(([r, c], i) => {
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: c, roughness: 1, map: photoTexture('straw') }));
     ring.position.set(0, 1.25, 0.162 + i * 0.001); g.add(ring);
   });
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });

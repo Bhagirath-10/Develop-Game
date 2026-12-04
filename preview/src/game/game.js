@@ -9,6 +9,7 @@ import { HI, NAMES } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -204,7 +205,7 @@ class Game {
       return { id: 'straw_' + (i + 1), mesh: m, pos: p };
     });
     // shooting line mark (a strip of lime on the ground)
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe8e0c8 }));
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc8bfa4, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
     line.position.copy(R).addScaledVector(this.rangePerp, 2.5).add(V(0, 0.04, 0)); line.rotation.y = Math.atan2(this.rangePerp.x, this.rangePerp.z) + Math.PI / 2;
     this.root.add(line);
     // the tree at the end of the range, with a high branch for the bird
@@ -221,17 +222,17 @@ class Game {
   }
   makeTree(p) {
     const g = new THREE.Group(); g.position.copy(p);
-    const bark = new THREE.MeshStandardMaterial({ color: 0x5d4632, roughness: 0.95 });
+    const bark = kitMaterials(this.c.base, this.manifest).bark;
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.32, 7.2, 9), bark); trunk.position.y = 3.6; g.add(trunk);
     const dirOut = this.rangeDir.clone().negate();                // the branch points back at the range
     const a = Math.atan2(dirOut.x, dirOut.z);
     const bdir = V(Math.sin(a), 0.3, Math.cos(a)).normalize();
     const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, 2.6, 7), bark);
     branch.position.set(0, 4.3, 0).addScaledVector(bdir, 1.3); branch.quaternion.setFromUnitVectors(UP, bdir); g.add(branch);
-    const leaf = new THREE.MeshStandardMaterial({ color: 0x4f6b2c, roughness: 0.85, flatShading: true });
-    [[0, 8.4, 0, 2.3], [1.3, 7.7, 0.6, 1.7], [-1.2, 7.8, -0.4, 1.8], [0.3, 7.4, -1.3, 1.5], [-0.5, 7.5, 1.3, 1.5]].forEach(([x, y, z, r]) => {
-      const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leaf); b.position.set(x, y, z); b.castShadow = true; g.add(b);
-    });
+    // the crown: sprays of leaves (src/render/kit.js), all above the bird's branch so the bird stays in sight
+    const bins = new Bins();
+    smallCrown(bins, V(0, 7.9, 0), 2.8, 29, 6.4);
+    for (const m of bins.meshes(kitMaterials(this.c.base, this.manifest), true)) g.add(m);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.root.add(g);
     const perch = V(0, 4.3, 0).addScaledVector(bdir, 2.45).add(V(0, 0.06, 0));

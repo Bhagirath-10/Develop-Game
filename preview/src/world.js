@@ -6,10 +6,12 @@
 //   here       three.js x = east, y = up, z = -north (the same as glTF), relative to the floating origin O (whole km)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
+import { SchoolDressing } from './school.js';
+import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -42,23 +44,57 @@ function treeGeometries(model, seed) {
   for (let i = 0; i < n; i++) {
     const a = R() * Math.PI * 2, d = R() * r * 0.55;
     const cr = r * (0.42 + R() * 0.25);
-    const g = new THREE.IcosahedronGeometry(cr, 1);
-    g.scale(1, 0.62 + R() * 0.2, 1);
+    const sy = 0.62 + R() * 0.2;
     const y = model.kind === 'bush' ? h * 0.45 : h - cr * 0.8 - R() * h * 0.18;
-    g.translate(Math.cos(a) * d, y, Math.sin(a) * d);
-    // jitter the corners a little so the clumps are not perfect balls
-    const p = g.attributes.position;
-    for (let k = 0; k < p.count; k++) p.setXYZ(k, p.getX(k) + (R() - 0.5) * cr * 0.25, p.getY(k) + (R() - 0.5) * cr * 0.2, p.getZ(k) + (R() - 0.5) * cr * 0.25);
-    clumps.push(g.index ? g.toNonIndexed() : g);
+    const c = new THREE.Vector3(Math.cos(a) * d, y, Math.sin(a) * d);
+    // a lumpy ball: the corners jittered (shared corners move together, so there are no cracks); normals point out
+    // from the middle of the clump, so it is lit softly like a mass of leaves, not like cut stone
+    const g = mergeVertices(new THREE.IcosahedronGeometry(cr, 1).deleteAttribute('normal').deleteAttribute('uv'));
+    const p = g.attributes.position, nrm = new Float32Array(p.count * 3), v = new THREE.Vector3();
+    for (let k = 0; k < p.count; k++) {
+      v.fromBufferAttribute(p, k); const n = v.clone().normalize();
+      v.multiplyScalar(1 + (R() - 0.5) * 0.5); v.y *= sy;
+      p.setXYZ(k, v.x + c.x, v.y + c.y, v.z + c.z);
+      nrm[k * 3] = n.x; nrm[k * 3 + 1] = n.y * 0.8 + 0.2; nrm[k * 3 + 2] = n.z;
+    }
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    clumps.push(g.toNonIndexed());
   }
   const leaves = mergeGeometries(clumps);
-  leaves.computeVertexNormals();
   return { trunk, leaves };
 }
 
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
 const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+// the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
+// and are darker underneath, so from afar they read as foliage
+function leafPattern() {
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'); g.fillStyle = '#262626'; g.fillRect(0, 0, S, S);
+  let s = 3; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < 110; i++) {
+    const v = Math.round(70 + R() * 185), x = R() * S, y = R() * S, r = 6 + R() * 12;
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    for (const [dx, dy] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) { g.beginPath(); g.ellipse(x + dx, y + dy, r, r * 0.6, R() * 3, 0, Math.PI * 2); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+const LEAF_TEX = typeof document !== 'undefined' ? leafPattern() : null;
+LEAF_MAT.onBeforeCompile = (sh) => {
+  sh.uniforms.leafTex = { value: LEAF_TEX };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLeafP;\nvarying vec3 vLeafN;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeafP = position; vLeafN = normal;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D leafTex;\nvarying vec3 vLeafP;\nvarying vec3 vLeafN;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 ln = normalize(vLeafN);
+        float t = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
+        diffuseColor.rgb *= (0.4 + 1.0 * t) * (0.55 + 0.45 * smoothstep(-0.6, 0.7, ln.y));
+      }`);
+};
+LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
 const LEAF_COLOURS = { neem: [0x3d5a1e, 0x4b6a24, 0x334f1a], fig: [0x2f4f1c, 0x3b5c22, 0x45642a], bush: [0x55602a, 0x4a5a25] };
 
 // Far trees of one tile: one instanced trunk + leaf-clump mesh per model.  Trees near the walker are hidden here
@@ -173,6 +209,9 @@ export async function loadTile(tile, base, opts) {
   if (tile.terrain_layers && tile.terrain_layers.length && terrain.material.map) {
     layers.forEach((m, i) => {
       m.receiveShadow = true;
+      // detail over the photo layers: patches of colour, paths (src/render/terrain.js); the base photo, under most of
+      // the ground, is also read a second time so its repeat does not show
+      addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : 'over', retile: i === 0 });
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = 8;
       if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
     });
@@ -222,6 +261,8 @@ function finishTile(group, ground, st, place, opts) {
   });
   st.scene.name = 'static';
   group.add(st.scene);
+  // a dressed place (the school of arms, src/school.js): adds trees and props to the placements, so before the trees
+  const dressed = opts.dress ? opts.dress.dress(tile, place, ground, group, opts) : null;
 
   // One merged copy of the solid parts, only for walking (stand on platforms and walls, bump into houses).
   let collider = null;
@@ -241,7 +282,7 @@ function finishTile(group, ground, st, place, opts) {
 
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
-  return { group, ground, collider, place, trees };
+  return { group, ground, collider, place, trees, dressed };
 }
 
 // ---------------------------------------------------------------- the whole loaded world
@@ -252,6 +293,7 @@ export class World {
     this.tiles = new Map();           // id -> { group, ground, collider, place, tile }
     this.origin = { x: 0, y: 0 };     // floating origin O in whole km
     this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
+    this.dress = new SchoolDressing(manifest, base);
   }
 
   // three.js position of a world point (km, km, height m) relative to the origin
@@ -262,10 +304,12 @@ export class World {
     const t = entry.tile;
     entry.group.position.set((t.x - this.origin.x) * 1000, 0, -(t.y - this.origin.y) * 1000);
     entry.group.updateMatrixWorld(true);
+    setGroundOrigin(this.origin.x, this.origin.y);
   }
 
   async load(ids, opts, progress) {
     let done = 0;
+    await this.dress.ready; opts = { ...opts, dress: this.dress };
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
     if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
@@ -289,6 +333,9 @@ export class World {
     if (this.props) this.props.update(this, centre);
     if (this.animals) this.animals.update(this, centre);
   }
+
+  // walls and roofs of the dressed places the follow camera keeps out of
+  dressBlockers() { const out = []; for (const e of this.tiles.values()) if (e.dressed) out.push(...e.dressed.blockers); return out; }
 
   // every frame: animals play their clips and walkers pace
   tickLife(dt) { if (this.animals) this.animals.tick(dt, this); }
