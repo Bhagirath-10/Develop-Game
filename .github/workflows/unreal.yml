@@ -476,13 +476,16 @@ jobs:
           # sg.* 1 = medium; GI and reflections 2 = high, the lowest levels that keep Lumen on
           LUMEN="sg.ViewDistanceQuality 1,sg.AntiAliasingQuality 1,sg.ShadowQuality 1,sg.GlobalIlluminationQuality 2,sg.ReflectionQuality 2,sg.PostProcessQuality 1,sg.TextureQuality 1,sg.EffectsQuality 1,sg.FoliageQuality 1,sg.ShadingQuality 1,r.ScreenPercentage 100"
           BASIC="sg.ViewDistanceQuality 1,sg.AntiAliasingQuality 1,sg.ShadowQuality 1,sg.GlobalIlluminationQuality 1,sg.ReflectionQuality 1,sg.PostProcessQuality 1,sg.TextureQuality 1,sg.EffectsQuality 1,sg.FoliageQuality 1,sg.ShadingQuality 1,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 2,r.Shadow.Virtual.Enable 0,r.Nanite 0,r.ScreenPercentage 100"
+          # set before the renderer starts (device-profile cvars): no background PSO precaching (lavapipe crashed in
+          # vkCreateGraphicsPipelines on a precache thread) and no Nanite mesh-shader path on the software driver
+          EARLY="r.PSOPrecaching=0,r.Vulkan.AllowPSOPrecaching=0,r.Nanite.MeshShaderRasterization=0"
           ORDER=0
           attempt() {   # attempt <name> <minutes> <xvfb|offscreen> <console commands> [more game arguments]
             local name=$1 mins=$2 display=$3 cmds=$4; shift 4
             local out="$S/$name" code=0 t0
             mkdir -p "$out"; t0=$(date +%s); ORDER=$((ORDER + 1))
             local args=("-RathayugaShots=$out" "-RathayugaShotsLabel=$name" "-RathayugaShotsMaxMinutes=$mins" -RathayugaShotsWarmup=40 -RathayugaShotsFrames=24
-                        -vulkan -SkipVulkanProfileCheck -AllowCPUDevices -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
+                        -vulkan -SkipVulkanProfileCheck -AllowCPUDevices "-dpcvars=$EARLY" -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
             echo "::group::attempt $name ($display, up to $mins min)"
             if [ "$display" = xvfb ]; then
               timeout --kill-after=60 $((mins * 60 + 300)) xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" "$GAME" "${args[@]}" > "$out/game.log" 2>&1 || code=$?
