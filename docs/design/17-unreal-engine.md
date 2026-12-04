@@ -51,6 +51,7 @@ unreal/
       SRathayugaTouchControls.h/.cpp              Slate touch buttons USE, SHOOT, RUN, AIM (sticks from the virtual joysticks)
       RathayugaPlayerController.h/.cpp            adds the touch buttons on touch devices
       RathayugaGameMode.h/.cpp                    spawns streamer + environment, places the player, smoke test
+      RathayugaShots.h/.cpp                       screenshot mode for CI (-RathayugaShots=<dir>): fixed views, report.json
       RathayugaEnvironment.h/.cpp                 sun, sky atmosphere, sky light, height fog
       RathayugaInteractable.h/.cpp                interface for things the player can use
       Tests/                                      automation tests Rathayuga.* (19)
@@ -60,6 +61,7 @@ unreal/
     import_assets.py              inside the editor: bundle -> materials, meshes, data assets, map L_Hastinapura (idempotent)
     sync_game_data.py             game/ -> Content/GameData (minified JSON, staged into packages); --check
     check_test_report.py          reads the automation report, fails on a failed test or too few tests
+    shots_summary.py              CI pictures: attempts, pictures and the settings the game reported -> README, report.json
     ci_docker.sh                  runs one command inside the engine container
   Content/Rathayuga/Maps/         L_Hastinapura.umap (made by import_assets.py, not committed)
 ```
@@ -206,11 +208,37 @@ carries the same public-only gate as the other workflows, so the private reposit
 | `check` | ubuntu-latest | Is the secret `EPIC_GHCR_TOKEN` set? If not: a **notice** and the engine jobs are **skipped** (the run stays green). Decides Linux/Android targets and whether the Windows job may run. |
 | `assets` | ubuntu-latest | `fetch_assets.py` gets the newest farm outputs; what is missing (tiles, props, animals, hero, textures) is built here with Blender; preview trees; `prepare_assets.py` -> artifact `unreal-input-assets`. |
 | `linux` (matrix `linux`, `android`) | ubuntu-latest, or the variable `UE_LINUX_RUNNER` | Frees disk, logs in to `ghcr.io` with the token (stdin), pulls `ghcr.io/epicgames/unreal-engine:dev-slim-5.5.x`, compiles `RathayugaEditor` and `Rathayuga`, imports the assets and builds the map, runs `Automation RunTests Rathayuga` headless (linux leg), packages Linux and starts it headless for a 90 s smoke test, packages the Android APK (android leg, only if the image has the Android platform; else a notice). Caches the derived data. |
+| `pictures` | ubuntu-latest (no container, no GPU) | Only when the linux leg made the package. Installs Xvfb and Mesa's software Vulkan (lavapipe), starts the packaged game in the screenshot mode (below), pushes the pictures, the game's report and a README to the branch `results-unreal`, artifact `unreal-pictures`. Fails (with the README saying why) only when no picture was made. |
 | `windows` | `[self-hosted, windows, unreal]` | Only when `UE_WINDOWS_RUNNER` is `true` **and** the owner (or `UE_WINDOWS_ALLOWED_ACTOR`) started the run by hand. Compile, import, tests, Win64 Development + Shipping packages, smoke test. |
 
 Artifacts: `rathayuga-linux.tar`, `rathayuga-android-arm64.apk`, `rathayuga-win64.zip`,
 `unreal-test-reports` (automation report, smoke result, import report), `unreal-test-reports-windows`,
-and `unreal-logs-*` when a job fails.
+`unreal-pictures` (pictures, reports, full game logs) and `unreal-logs-*` when a job fails.
+
+### Pictures
+
+The runners have no GPU, so the job `pictures` renders the packaged Linux game on the CPU with Mesa's Vulkan driver
+lavapipe, in a virtual X screen (Xvfb) at 1280x720:
+
+    xvfb-run Linux/Rathayuga.sh -RathayugaShots=<dir> -RathayugaShotsWarmup=40 -RathayugaShotsFrames=24
+        -RathayugaShotsMaxMinutes=45 -vulkan -ResX=1280 -ResY=720 -windowed -ExecCmds="sg.* ..." -unattended -nosound
+
+`ARathayugaShotDirector` (`RathayugaShots.h`, spawned by the game mode only with `-RathayugaShots`) waits until the hero
+stands on the ground, no tile is pending, every tile actor is built and nothing is loading; lets 40 frames pass
+(pipeline compiles, Lumen, TSR, exposure); then for each view places the camera, sets the sun, waits 24 frames, saves
+a screenshot without UI (`FScreenshotRequest`) and waits for the file; it writes `report.json` after every view (views,
+camera, sun, frame times, graphics API, device, feature level, the `sg.*`, Lumen, Nanite, shadow, AA and screen
+percentage settings as the engine has them) and quits. Views: the hero's follow camera at the school of arms; a 3/4
+view from 30 m over the school to the houses; street level in the main street of Hastinapura; the town from 230 m;
+the 3/4 view again with a low evening sun.
+
+Attempts, each only if the one before did not get every picture: 1. `lumen_medium`: `sg.*` medium, GI and
+reflections high (the lowest levels that keep Lumen on), screen percentage 100; 2. `basic_sm5`: no Lumen (screen-space
+reflections), no virtual shadow maps, no Nanite, `-sm5`; 3. `offscreen_sm5` (only if 1 and 2 made none): as 2 with
+`-RenderOffscreen` instead of the X screen. The README on `results-unreal` names the attempt and the settings every
+picture used, and why an attempt made fewer or none (from the game's report and log); the lavapipe device and its
+features (`vulkaninfo`) are recorded there too. Linux packages carry Vulkan SM5 shaders next to SM6 for this
+(`DefaultEngine.ini`): lavapipe may lack features SM6 needs.
 
 ### What is checked where
 
@@ -306,5 +334,6 @@ When a group is ported and green in CI, its C# folder is no longer the reference
 | **Shader compile time vs the 6 h job limit.** The first cook compiles many shaders. | timeout | derived data is cached between runs (`actions/cache`); only 2 tiles by default; a bigger runner if needed |
 | **Self-hosted runner security.** A public repository with a self-hosted runner can run strangers' code. | someone's pull request runs on the owner's PC | no pull request triggers at all; the Windows job runs only when started by hand by the owner (or one allowed account) and only with `UE_WINDOWS_RUNNER=true` |
 | **Mission files padded with whitespace** (152 MB in `game/missions`). | big packages | `sync_game_data.py` minifies (152 MB -> 5.4 MB); the files in `game/` were not changed |
+| **Software rendering for the pictures.** lavapipe runs on the runner's CPU; Unreal may refuse the device, lack an SM6 feature, or need minutes per frame with Lumen. | no or few pictures | SM5 shaders are packaged as a fallback; three attempts with cheaper settings; the README on `results-unreal` says which settings were used and why pictures are missing; the job fails only without any picture |
 | **Farm artifacts expire** (kept a few days). | nothing to import | the `assets` job builds what is missing with Blender (slower) |
 | **Doc number.** The task named doc 20; the next free number was 17. | — | this document is 17 |

@@ -5,6 +5,8 @@
 //  - Every map gets a tile streamer and an environment (sun, sky) if it has none.
 //  - Smoke test for CI: -RathayugaSmokeTest=<seconds> [-RathayugaSmokeOut=<file.json>] runs the game for that long,
 //    writes what happened (hero placed on the ground? how many tiles?) as JSON and quits.
+//  - Pictures for CI: -RathayugaShots=<dir> spawns an ARathayugaShotDirector (RathayugaShots.h) that waits for the
+//    world, takes the fixed screenshots, writes <dir>/report.json and quits. Without either flag nothing changes.
 #pragma once
 
 #include "CoreMinimal.h"

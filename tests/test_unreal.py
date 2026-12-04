@@ -207,6 +207,22 @@ for g in ('Coords', 'TileStreamer', 'Data', 'Input', 'Assets'):
 for case in ('Hysteresis', 'TilesNotOnTheMap', 'Teleport', 'MaxResident', 'LoadOrder', 'Pins', 'PhoneRing', 'PcRing'):
     check('Rathayuga.TileStreamer.' + case in tests, 'tests: TileStreamerTests.cs case %s is mirrored' % case)
 
+# Screenshot mode (-RathayugaShots): only with the flag, fixed views, screenshot request, report, quit.
+shots_h, shots_cpp = headers.get('RathayugaShots.h', ''), sources.get('RathayugaShots.cpp', '')
+gm_cpp = strip_code(sources.get('RathayugaGameMode.cpp', ''))
+check(re.search(r'class\s+RATHAYUGA_API\s+ARathayugaShotDirector\s*:\s*public\s+AActor', shots_h) is not None, 'shots: ARathayugaShotDirector actor exists')
+check(re.search(r'if\s*\(\s*ARathayugaShotDirector::IsRequested\(\)\s*\)\s*\{[^}]*SpawnActor<ARathayugaShotDirector>', gm_cpp) is not None,
+      'shots: the game mode spawns the director only when -RathayugaShots is given')
+check('TEXT("RathayugaShots=")' in shots_cpp and 'FScreenshotRequest::RequestScreenshot(' in shots_cpp and 'TEXT("report.json")' in shots_cpp
+      and 'FPlatformMisc::RequestExit' in shots_cpp and 'IsPlacedOnGround' in shots_cpp and 'GetPendingTileCount' in shots_cpp,
+      'shots: waits for the world, requests screenshots, writes report.json, quits')
+for opt in ('RathayugaShotsWarmup=', 'RathayugaShotsFrames=', 'RathayugaShotsMaxMinutes=', 'RathayugaShotsSettleSeconds=', 'RathayugaShotsLabel='):
+    check('TEXT("%s")' % opt in shots_cpp, 'shots: option -%s' % opt)
+view_names = re.findall(r'TEXT\("([a-z_]+)"\)\s*,\s*TEXT\("[^"]+"\)\s*,\s*8\.', shots_cpp) + re.findall(r'Follow\.Name\s*=\s*TEXT\("([a-z_]+)"\)', shots_cpp)
+check(len(set(view_names)) >= 5 and 'Follow.bFollowHero = true' in shots_cpp and re.search(r'SunElevationDeg\s*=\s*[0-9.]+f', shots_cpp) is not None,
+      'shots: %d fixed views, one with the follow camera, one at another time of day (%s)' % (len(set(view_names)), ', '.join(sorted(set(view_names)))))
+check('"RHI"' in build_cs, 'Build.cs: depends on RHI (device name in the screenshot report)')
+
 # Speeds and start point agree with the preview (preview/build_assets.py).
 ba = read(os.path.join(REPO, 'preview', 'build_assets.py'))
 ch = headers.get('RathayugaCharacter.h', '')
@@ -268,6 +284,8 @@ for (sec, key), val in want.items():
 tsdk = ini_get(eng, '/Script/AndroidRuntimeSettings.AndroidRuntimeSettings', 'TargetSDKVersion')
 check(tsdk is not None and tsdk.isdigit() and int(tsdk) >= 35, 'DefaultEngine.ini: TargetSDKVersion %s >= 35 (Google Play)' % tsdk)
 check('PCD3D_SM6' in json.dumps(eng.get('/Script/WindowsTargetPlatform.WindowsTargetSettings', [])), 'DefaultEngine.ini: Windows DX12 SM6')
+lin = [v for k, v in eng.get('/Script/LinuxTargetPlatform.LinuxTargetSettings', []) if k == '+TargetedRHIs']
+check('SF_VULKAN_SM6' in lin and 'SF_VULKAN_SM5' in lin, 'DefaultEngine.ini: Linux Vulkan SM6 and SM5 (SM5 for devices without SM6, e.g. the software Vulkan of the CI pictures)')
 andr = ini_sections(os.path.join(CFG, 'Android', 'AndroidEngine.ini'))
 check(ini_get(andr, '/Script/Engine.RendererSettings', 'r.DynamicGlobalIlluminationMethod') == '0', 'AndroidEngine.ini: no Lumen GI on phones')
 check(ini_get(andr, '/Script/Engine.RendererSettings', 'r.Shadow.Virtual.Enable') == '0', 'AndroidEngine.ini: no virtual shadow maps on phones')
@@ -348,6 +366,49 @@ check(IA.tile_origin_cm(8, 9) == (0.0, -100000.0, 0.0) and IA.world_to_ue_cm(8.6
 check(IA.pick_clip(['p_sainik_walk', 'p_sainik_crouch_walk', 'idle'], 'walk') == 'p_sainik_walk' and IA.pick_clip(['a'], 'run') is None, 'import: clip names are matched')
 png = IA.png_bytes(4, 4, (128, 128, 255, 255))
 check(png.startswith(b'\x89PNG') and b'IEND' in png, 'import: default textures are PNG')
+engine_names = sorted(set(re.findall(r'unreal\.([A-Z]\w*)(?:\.([A-Z][A-Z0-9_]+)\b)?', imp)))
+check(all(len(c) > 1 and (not m or len(m) > 1) for c, m in engine_names), 'import preflight: only real engine names in the script (no "unreal.X" from its own text)')
+check('def lod_tools' in imp and 'LOD1 is skipped for every prop' in imp and 'self.lod_tool = False' in imp
+      and not re.search(r'get_editor_subsystem\(unreal\.StaticMeshEditorSubsystem\)\s*\n\s*for ', imp),
+      'import: prop LOD1 tries several ways and warns once when none works')
+
+import shots_summary as SS  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    att = os.path.join(tmp, 'shots', 'lumen_medium')
+    os.makedirs(att)
+    with open(os.path.join(att, '01_follow_start.png'), 'wb') as f:
+        f.write(IA.png_bytes(8, 8, (90, 120, 160, 255)))
+    with open(os.path.join(att, 'attempt.json'), 'w') as f:
+        json.dump({'name': 'lumen_medium', 'order': 1, 'display': 'xvfb', 'minutes': 45, 'exit_code': 0, 'seconds': 900,
+                   'console': ['sg.ShadowQuality 1'], 'args': []}, f)
+    with open(os.path.join(att, 'report.json'), 'w') as f:
+        json.dump({'finished': True, 'ok': False, 'reason': 'time limit of 45 min reached', 'views_planned': 5, 'views_saved': 1,
+                   'views': [{'name': 'follow_start', 'ok': True, 'file': '01_follow_start.png', 'camera': {'mode': 'follow camera of the hero'},
+                              'sun': {'elevation_deg': 48, 'azimuth_deg': 120, 'game_default': True}, 'frames_waited': 24},
+                             {'name': 'town_wide', 'ok': False, 'file': '', 'message': 'stopped: time limit of 45 min reached'}],
+                   'settle': {'done': True, 'timed_out': True, 'state': 'tiles pending 1'},
+                   'render': {'rhi': 'Vulkan', 'adapter': 'llvmpipe', 'feature_level': 'SM5', 'width': 1280, 'height': 720,
+                              'cvars': {'r.DynamicGlobalIlluminationMethod': '1', 'r.Lumen.DiffuseIndirect.Allow': '1', 'sg.ShadowQuality': '1'},
+                              'lumen_gi_by_cvars': True}}, f)
+    with open(os.path.join(att, 'game.log'), 'w') as f:
+        f.write('LogVulkanRHI: Display: Found 1 device\nnoise\nLogRathayuga: Display: Shots: view 1/5\n')
+    os.makedirs(os.path.join(tmp, 'shots', 'basic_sm5'))
+    with open(os.path.join(tmp, 'shots', 'basic_sm5', 'game.log'), 'w') as f:
+        f.write('LogVulkanRHI: Error: vkCreateDevice failed VK_ERROR_INITIALIZATION_FAILED\n')
+    old_out = os.environ.pop('GITHUB_OUTPUT', None)
+    res = SS.summarize(os.path.join(tmp, 'shots'), os.path.join(tmp, 'res'), 'run', 'success')
+    if old_out is not None:
+        os.environ['GITHUB_OUTPUT'] = old_out
+    readme = read(os.path.join(tmp, 'res', 'README.md'))
+    check(res['pictures'] == 1 and res['best'] == 'lumen_medium' and os.path.exists(os.path.join(tmp, 'res', 'lumen_medium', '01_follow_start.png')),
+          'shots_summary.py: picks the attempt with the pictures and copies them')
+    check('![01_follow_start.png](lumen_medium/01_follow_start.png)' in readme and '| Feature level | SM5 |' in readme and 'Lumen' in readme,
+          'shots_summary.py: README shows the pictures and the settings the game reported')
+    check('time limit' in readme and 'did not settle' in readme and 'never reached the map' in readme and 'Vulkan device was refused' in readme,
+          'shots_summary.py: README says why views or attempts are missing')
+    res = SS.summarize(os.path.join(tmp, 'none'), os.path.join(tmp, 'res2'), 'run', 'failure')
+    check(res['pictures'] == 0 and 'could not be downloaded' in read(os.path.join(tmp, 'res2', 'README.md')) and 'No picture was made' in read(os.path.join(tmp, 'res2', 'README.md')),
+          'shots_summary.py: a missing package is reported, not hidden')
 
 try:
     import numpy as np  # noqa: F401
@@ -455,7 +516,25 @@ check('-nullrhi' in jobs.get('linux', '') and 'Automation RunTests Rathayuga' in
 check('RathayugaSmokeTest' in jobs.get('linux', ''), 'workflow: smoke test of the packaged game')
 for n in re.findall(r'--min-tests (\d+)', wf):
     check(int(n) <= len(tests), 'workflow: --min-tests %s is not more than the %d tests in the source' % (n, len(tests)))
-for art in ('rathayuga-win64.zip', 'rathayuga-android-arm64.apk', 'rathayuga-linux.tar', 'unreal-test-reports'):
+pic = jobs.get('pictures', '')
+check(bool(pic), 'workflow: job pictures exists')
+pic_if = re.search(r'^    if: (.*)$', pic, re.M)
+pic_if = pic_if.group(1) if pic_if else ''
+check("needs.linux.outputs.linux_package == 'true'" in pic_if and '!cancelled()' in pic_if and re.search(r'^    needs: \[linux\]', pic, re.M) is not None,
+      'workflow: pictures runs only when the linux leg made the package')
+check(re.search(r'linux_package: \$\{\{ steps\.package\.outputs\.linux_package \}\}', jobs.get('linux', '')) is not None
+      and 'echo "linux_package=true" >> "$GITHUB_OUTPUT"' in jobs.get('linux', ''), 'workflow: the linux leg reports the package as a job output')
+check(re.search(r'^    runs-on: ubuntu-latest\s*$', pic, re.M) is not None and 'container:' not in pic and 'ci_docker.sh' not in pic and 'secrets.' not in pic,
+      'workflow: pictures runs on the plain runner, without the engine container or secrets')
+check('mesa-vulkan-drivers' in pic and 'xvfb-run' in pic and 'lvp_icd' in pic and '-RathayugaShots=' in pic and '-ResX=1280 -ResY=720' in pic,
+      'workflow: pictures renders with lavapipe under Xvfb at 1280x720 in the screenshot mode')
+check('basic_sm5' in pic and '-RenderOffscreen' in pic and 'shots_summary.py' in pic, 'workflow: pictures has fallbacks and a report of what happened')
+tmo = re.search(r'^    timeout-minutes: (\d+)', pic, re.M)
+check(tmo is not None and 60 <= int(tmo.group(1)) <= 360, 'workflow: pictures has a generous time limit (%s min)' % (tmo.group(1) if tmo else None))
+check(re.search(r'^    permissions:\n      contents: write\s*$', pic, re.M) is not None and 'git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-unreal' in pic
+      and 'GH_TOKEN: ${{ github.token }}' in pic, 'workflow: pictures pushes the branch results-unreal with the built-in token')
+check(all('contents: write' not in b for j, b in jobs.items() if j != 'pictures'), 'workflow: only the pictures job may write')
+for art in ('rathayuga-win64.zip', 'rathayuga-android-arm64.apk', 'rathayuga-linux.tar', 'unreal-test-reports', 'unreal-pictures'):
     check('name: %s' % art in wf, 'workflow: artifact %s' % art)
 check('::notice' in jobs.get('check', '') and 'EPIC_GHCR_TOKEN' in jobs.get('check', ''), 'workflow: a missing token gives a notice, not a failure')
 
@@ -476,7 +555,7 @@ if os.path.exists(doc):
     d = read(doc)
     for heading in ('Decision', 'Project layout', 'Coordinates', 'Asset flow', 'Streaming', 'CI', 'Owner steps', 'Porting plan', 'Risks'):
         check(re.search(r'^#+ .*%s' % re.escape(heading), d, re.M) is not None, 'doc 17: section "%s"' % heading)
-    for word in ('EPIC_GHCR_TOKEN', 'UE_WINDOWS_RUNNER', 'read:packages', 'Bhagirath-10', 'self-hosted'):
+    for word in ('EPIC_GHCR_TOKEN', 'UE_WINDOWS_RUNNER', 'read:packages', 'Bhagirath-10', 'self-hosted', 'RathayugaShots', 'results-unreal', 'lavapipe'):
         check(word in d, 'doc 17 mentions %s' % word)
 ur = os.path.join(REPO, 'unity', 'README.md')
 check(os.path.exists(ur) and 'superseded' in read(ur).lower(), 'unity/README.md marks the Unity project as superseded')

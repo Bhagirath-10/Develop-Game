@@ -132,6 +132,7 @@ class Importer:
         self.props = {}
         self.animals = {}
         self.trees = {}
+        self.lod_tool = None
 
     # ---- logging
     def log(self, text):
@@ -424,30 +425,86 @@ class Importer:
                     self.trees[(int(k), part)] = mesh
         self.log('%d tree meshes' % len(self.trees))
 
+    @staticmethod
+    def lod_tools():
+        """Ways to copy a mesh into another mesh's LOD slot, best first: [(name, object with set_lod_from_static_mesh)].
+
+        Under -run=pythonscript the editor subsystem lookup can return None (its module is loaded after the editor's
+        subsystems were made), so a free instance of the subsystem class (the call keeps no state in it) and the old
+        static library are tried as well. Names are looked up with getattr so that preflight() does not report the
+        old library on engines that dropped it."""
+        tools = []
+        cls = getattr(unreal, 'StaticMeshEditorSubsystem', None)
+        if cls is not None:
+            try:
+                sub = unreal.get_editor_subsystem(cls)
+            except Exception:
+                sub = None
+            if sub is not None:
+                tools.append(('editor subsystem', sub))
+            try:
+                tools.append(('own StaticMeshEditorSubsystem instance', cls()))
+            except Exception:
+                pass
+        lib = getattr(unreal, 'EditorStaticMeshLibrary', None)
+        if lib is not None and hasattr(lib, 'set_lod_from_static_mesh'):
+            tools.append(('EditorStaticMeshLibrary', lib))
+        return [(n, t) for n, t in tools if hasattr(t, 'set_lod_from_static_mesh')]
+
+    def set_lod1(self, mesh, lod):
+        """Copies lod into LOD1 of mesh with the first tool that works (remembered for the next props). False when
+        none works; then LOD1 is skipped for every prop with one warning."""
+        if self.lod_tool is False:
+            return False
+        tried = []
+        candidates = [self.lod_tool] if self.lod_tool else self.lod_tools()
+        for name, tool in candidates:
+            try:
+                result = tool.set_lod_from_static_mesh(mesh, 1, lod, 0, True)
+            except Exception as exc:
+                tried.append('%s: %s' % (name, exc))
+                continue
+            if result is None or result >= 0:
+                if self.lod_tool is None:
+                    self.log('prop LOD1 set with the %s' % name)
+                self.lod_tool = (name, tool)
+                return True
+            tried.append('%s: returned %s' % (name, result))
+        if self.lod_tool is None:
+            self.warn('prop LOD1 is skipped for every prop: no way to set it in this engine run (%s)' % ('; '.join(tried) or 'nothing found'))
+            self.lod_tool = False
+        else:
+            self.warn('prop %s: LOD1 not set (%s)' % (mesh.get_name(), '; '.join(tried)))
+        return False
+
     def import_props(self):
-        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        self.lod_tool = None          # None: not tried yet, False: nothing works, else (name, tool)
+        lod_done = lod_skipped = 0
         for pid, rec in self.bundle.get('props', {}).items():
             folder = '%s/Props/%s' % (ROOT, safe_name(pid))
             mesh = self.first_of(self.import_file(os.path.join(self.dir, rec['file']), folder), unreal.StaticMesh)
             if mesh is None:
                 self.warn('prop %s not imported' % pid)
                 continue
-            if rec.get('lod1'):
+            if rec.get('lod1') and self.lod_tool is not False:
                 lod_assets = self.import_file(os.path.join(self.dir, rec['lod1']), folder + '/LOD1')
                 lod = self.first_of(lod_assets, unreal.StaticMesh)
-                if lod is not None:
-                    try:
-                        sub.set_lod_from_static_mesh(mesh, 1, lod, 0, True)
-                    except Exception as exc:
-                        self.warn('prop %s: LOD1 not set (%s)' % (pid, exc))
+                if lod is not None and self.set_lod1(mesh, lod):
+                    lod_done += 1
+                else:
+                    lod_skipped += 1
                 self.eal.delete_directory(folder + '/LOD1')
+            elif rec.get('lod1'):
+                lod_skipped += 1
             if rec.get('blocks'):
                 body = mesh.get_editor_property('body_setup')
                 if body is not None:
                     body.set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
             self.eal.save_loaded_asset(mesh)
             self.props[pid] = mesh
-        self.log('%d props' % len(self.props))
+        self.log('%d props (LOD1 set on %d, skipped on %d)' % (len(self.props), lod_done, lod_skipped))
+        self.report['prop_lod1'] = {'set': lod_done, 'skipped': lod_skipped,
+                                    'tool': self.lod_tool[0] if self.lod_tool else None}
 
     def skeletal(self, rel, folder):
         assets = self.import_file(os.path.join(self.dir, rel), folder)
@@ -605,8 +662,9 @@ class Importer:
 
     # ---- all
     def preflight(self):
-        """Log every unreal.X / unreal.X.Y name this script uses that this engine build does not have, all at once
-        (each missing name otherwise stops one whole CI run)."""
+        """Log every engine class and enum member this script names (written as the module name, a dot and the
+        class, optionally a dot and an upper-case member) that this engine build does not have, all at once (each
+        missing name otherwise stops one whole CI run)."""
         import re
         try:
             src = open(__file__, encoding='utf-8').read()
