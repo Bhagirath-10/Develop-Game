@@ -86,6 +86,18 @@ const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 
 const closeDialogs = () => { try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
 closeDialogs();
 
+// 3b. the title screen (preview/src/ui) answers a real tap with the main menu; then straight into play for the touch checks
+const ui0 = await ev('window.__preview.ui ? window.__preview.ui.mode() : null');
+if (ui0 === 'title') {
+  sh(`adb shell input tap ${Math.round(W / 2)} ${Math.round(H / 2)}`);
+  await sleep(2500);
+  const ui1 = await ev('window.__preview.ui.mode()');
+  check('a tap on the title opens the main menu', ui1 === 'menu', { before: ui0, after: ui1 });
+  shot('01b_menu', 'the main menu after a tap on the title');
+  await ev('window.__preview.ui.skipToPlay()');
+  await sleep(2000);
+}
+
 // 4. a finger held and pushed up on the left half walks the hero
 const a = await state();
 const x = Math.round(W * 0.2), y0 = Math.round(H * 0.72), y1 = Math.round(H * 0.5);
@@ -104,7 +116,10 @@ const yawOf = 'window.__preview.state().camYaw';
 const c0 = await ev(yawOf);
 const rx = Math.round(W * 0.7), ry = Math.round(H * 0.45);
 closeDialogs();
-sh(`adb shell input swipe ${rx} ${ry} ${Math.round(W * 0.45)} ${ry} 1200`);
+// a slow finger: at under 1 frame a second the WebView merges quick moves into one, so move in steps and hold
+sh(`adb shell input motionevent DOWN ${rx} ${ry}`);
+for (let k = 1; k <= 6; k++) { sh(`adb shell input motionevent MOVE ${Math.round(rx - W * 0.04 * k)} ${ry}`); await sleep(1500); }
+sh(`adb shell input motionevent UP ${Math.round(rx - W * 0.24)} ${ry}`);
 await sleep(2000);
 const c1 = await ev(yawOf);
 const turn = Math.abs(Math.atan2(Math.sin(c1 - c0), Math.cos(c1 - c0)));
@@ -116,8 +131,9 @@ const r = await ev(`(() => { const e = document.getElementById('run'); const s =
 check('the RUN button is on screen', r && r.shown, r);
 if (r && r.shown) {
   closeDialogs();
-  sh(`adb shell input tap ${Math.round(r.x)} ${Math.round(r.y)}`);
-  await sleep(1500);
+  sh(`adb shell input motionevent DOWN ${Math.round(r.x)} ${Math.round(r.y)}`); await sleep(1200);
+  sh(`adb shell input motionevent UP ${Math.round(r.x)} ${Math.round(r.y)}`);
+  await sleep(4000);
   const t = await ev(`document.getElementById('run').textContent`);
   check('tapping RUN switches to running', t === 'WALK', { before: r.text, after: t });
 }
