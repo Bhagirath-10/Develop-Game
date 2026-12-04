@@ -71,7 +71,12 @@ public class MainActivity extends Activity {
         setContentView(web);
         hideBars();
         if (state != null) web.restoreState(state);
-        else web.loadUrl("https://" + HOST + "/index.html");
+        else {
+            // test builds only: extra page settings from the launch (am start --es query "q=low&pr=0.5"), used by the
+            // phone test on an emulator without a GPU
+            String q = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? getIntent().getStringExtra("query") : null;
+            web.loadUrl("https://" + HOST + "/index.html" + (q != null && q.matches("[A-Za-z0-9=&._-]*") ? "?" + q : ""));
+        }
     }
 
     private WebResourceResponse serve(String path) {

@@ -257,7 +257,9 @@ export class Look {
     const T = { ...T0, ao: T0.ao && !off('ao'), bloom: T0.bloom && !off('bloom'), smaa: T0.smaa && !off('smaa'), dof: T0.dof && !off('dof') };
     this.T = T; this.tier = T.name;
     const r = this.renderer;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, T.pixelRatio));
+    // ?pr=0.5 caps the render resolution below the tier's (the phone test on an emulator without a GPU uses it)
+    const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, T.pixelRatio, prCap));
     // cascaded sun shadows
     if (this.csm) { this.unsetupAll(); this.csm.remove(); this.csm.lights.forEach((l) => l.dispose()); this.csm = null; }
     this.shadowsOn = T.cascades > 0 && !this.noShadows;
