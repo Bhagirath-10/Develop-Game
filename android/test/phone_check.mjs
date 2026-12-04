@@ -45,15 +45,42 @@ const pg = pages.find((p) => p.url.includes('appassets.androidplatform.net')) ||
 check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), { seconds: secs(), url: pg && pg.url });
 if (!pg) { shot('00_no_page', 'the screen when the game page did not open'); finish(); }
 
-const ws = new WebSocket(pg.webSocketDebuggerUrl);
-await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error('devtools connection failed')); });
-let nid = 0; const pend = new Map();
-ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } };
-const ev = (expr) => new Promise((ok) => {
-  const id = ++nid; const timer = setTimeout(() => { pend.delete(id); ok(undefined); }, 60000);
-  pend.set(id, (d) => { clearTimeout(timer); ok(d.result && d.result.result ? d.result.result.value : undefined); });
-  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true, awaitPromise: true } }));
+// The devtools connection to the page. On the slow emulator it can drop or point at a page the WebView has since
+// replaced, so a call that gets no answer reconnects to the current game page and tries again.
+let ws = null; let nid = 0; const pend = new Map(); let reconnects = 0;
+const connect = async () => {
+  try { if (ws) ws.close(); } catch { /* already closed */ }
+  let list = [];
+  try { list = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); } catch { /* not yet */ }
+  const t = list.find((p) => p.url.includes('appassets.androidplatform.net'));
+  if (!t) { console.log(`  [${secs()} s] no game page in the devtools list: ${JSON.stringify(list.map((p) => p.url))}`); ws = null; return false; }
+  const w = new WebSocket(t.webSocketDebuggerUrl);
+  const ok = await new Promise((res) => { w.onopen = () => res(true); w.onerror = () => res(false); setTimeout(() => res(false), 20000); });
+  if (!ok) { console.log(`  [${secs()} s] devtools connection failed`); ws = null; return false; }
+  w.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } };
+  w.onclose = () => { if (ws === w) { console.log(`  [${secs()} s] devtools connection closed`); ws = null; } };
+  ws = w; return true;
+};
+const ev1 = (expr, ms) => new Promise((ok) => {
+  if (!ws) return ok({ lost: true });
+  const id = ++nid; const timer = setTimeout(() => { pend.delete(id); ok({ lost: true }); }, ms);
+  pend.set(id, (d) => {
+    clearTimeout(timer);
+    if (d.result && d.result.exceptionDetails) console.log(`  [${secs()} s] page error in a test call: ${JSON.stringify(d.result.exceptionDetails).slice(0, 300)}`);
+    ok({ value: d.result && d.result.result ? d.result.result.value : undefined });
+  });
+  try { ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true, awaitPromise: true } })); } catch { clearTimeout(timer); pend.delete(id); ok({ lost: true }); }
 });
+const ev = async (expr) => {
+  for (let k = 0; k < 3; k++) {
+    const r = await ev1(expr, 60000);
+    if (!r.lost) return r.value;
+    reconnects++; console.log(`  [${secs()} s] no answer from the page: reconnecting (${reconnects})`);
+    await connect();
+  }
+  return undefined;
+};
+if (!(await connect())) { await sleep(5000); await connect(); }
 const status = () => ev(`(() => { const p = window.__preview; return p ? { ready: !!p.ready, frames: p.frames, errors: (p.errors || []).slice(0, 5) } : null; })()`);
 
 // 2. the page loads (assets from inside the APK) with no errors
@@ -61,6 +88,7 @@ let st = null;
 const deadline = Date.now() + 12 * 60 * 1000;
 while (Date.now() < deadline) {
   st = await status();
+  console.log(`  [${secs()} s] loading: ${JSON.stringify(st)}`);
   if (st && (st.ready || st.errors.length)) break;
   await sleep(5000);
 }
@@ -146,5 +174,5 @@ check('no errors while playing', end && !end.errors.length, end && end.errors);
 let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
 check('the app did not crash', !/FATAL EXCEPTION|com\.rathayuga\.preview/.test(crash), crash.slice(0, 400));
 shot('04_end', 'the end of the test');
-ws.close();
-finish({ screen: scr, quality: q });
+try { if (ws) ws.close(); } catch { /* closed */ }
+finish({ screen: scr, quality: q, reconnects });
