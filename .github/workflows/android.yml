@@ -110,7 +110,7 @@ jobs:
     needs: [apk]
     concurrency:
       group: android-phone-test
-      cancel-in-progress: true
+      cancel-in-progress: false      # one emulator at a time, in order; a newer run waits instead of cancelling
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
