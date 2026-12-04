@@ -13,10 +13,22 @@ const OUT = process.argv[2] || 'phone';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// the emulator can put its own "Pixel is starting" screen (shown while the home app is off) over the game: bring the
+// game back to the front whenever another window has the focus
+const front = () => {
+  let focus = '';
+  try { focus = sh(`adb shell dumpsys window | grep -m1 mCurrentFocus`); } catch { /* none */ }
+  if (focus && !focus.includes('com.rathayuga.preview')) {
+    console.log(`  another window is in front (${focus.trim()}): bringing the game back`);
+    try { sh('adb shell am start -n com.rathayuga.preview/.MainActivity'); } catch { /* retried next time */ }
+    return false;
+  }
+  return true;
+};
 const t0 = Date.now(); const secs = () => Math.round((Date.now() - t0) / 1000);
 const checks = []; const shots = [];
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${detail === undefined ? '' : JSON.stringify(detail)}`); };
-const shot = (name, note) => { execSync(`adb exec-out screencap -p > ${OUT}/${name}.png`); shots.push({ file: `${name}.png`, note }); console.log(`  [${secs()} s] ${name}.png`); };
+const shot = (name, note) => { front(); execSync(`adb exec-out screencap -p > ${OUT}/${name}.png`); shots.push({ file: `${name}.png`, note }); console.log(`  [${secs()} s] ${name}.png`); };
 const finish = (extra = {}) => {
   const ok = checks.length > 0 && checks.every((c) => c.ok);
   fs.writeFileSync(`${OUT}/report.json`, JSON.stringify({ ok, seconds: secs(), checks, shots, ...extra }, null, 1));
@@ -38,6 +50,7 @@ sh(`adb forward tcp:9222 localabstract:${sock}`);
 // the slow emulator can take a minute or more before the WebView has its page
 let pages = [];
 for (let i = 0; i < 90 && !pages.some((p) => p.url.includes('appassets.androidplatform.net')); i++) {
+  if (i % 5 === 0) front();
   try { pages = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); } catch { /* not yet */ }
   await sleep(2000);
 }
@@ -87,6 +100,7 @@ const status = () => ev(`(() => { const p = window.__preview; return p ? { ready
 let st = null;
 const deadline = Date.now() + 12 * 60 * 1000;
 while (Date.now() < deadline) {
+  front();
   st = await status();
   console.log(`  [${secs()} s] loading: ${JSON.stringify(st)}`);
   if (st && (st.ready || st.errors.length)) break;
@@ -111,7 +125,7 @@ const state = () => ev('window.__preview.state()');
 const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 1000);
 
 // close any system box (e.g. "isn't responding") that would swallow the touches
-const closeDialogs = () => { try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
+const closeDialogs = () => { front(); try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
 closeDialogs();
 
 // 3b. the title screen (preview/src/ui) answers a real tap with the main menu; then straight into play for the touch checks
