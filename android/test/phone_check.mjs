@@ -35,14 +35,15 @@ check('the app starts (process and WebView up)', pid && sock, { pid, sock });
 if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
 sh(`adb forward tcp:9222 localabstract:${sock}`);
 
+// the slow emulator can take a minute or more before the WebView has its page
 let pages = [];
-for (let i = 0; i < 30 && !pages.length; i++) {
+for (let i = 0; i < 90 && !pages.some((p) => p.url.includes('appassets.androidplatform.net')); i++) {
   try { pages = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); } catch { /* not yet */ }
-  if (!pages.length) await sleep(1000);
+  await sleep(2000);
 }
 const pg = pages.find((p) => p.url.includes('appassets.androidplatform.net')) || pages[0];
-check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), pg && pg.url);
-if (!pg) finish();
+check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), { seconds: secs(), url: pg && pg.url });
+if (!pg) { shot('00_no_page', 'the screen when the game page did not open'); finish(); }
 
 const ws = new WebSocket(pg.webSocketDebuggerUrl);
 await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error('devtools connection failed')); });
