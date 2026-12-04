@@ -11,8 +11,10 @@ name: Review preview
 #       world.yml and characters.yml built earlier in the same run are used instead; only the mission's characters that
 #       the farm's request in nightly.txt does not build are built here)
 #   3. preview: build_assets.py, npm ci + esbuild, then test_preview.mjs in headless Chromium (Playwright, software
-#               WebGL): screenshots, walk check, people on the ground, tile seam; then screenshots, report.json and
-#               the built page go to the branch "results-preview" (one commit that replaces what was there)
+#               WebGL) at the high quality tier (shadows, AO, bloom ...; about 0.3 FPS, the waits count frames):
+#               screenshots, walk check, people on the ground, tile seam, and test_mission.mjs at the low tier;
+#               then screenshots, report.json and the built page go to the branch "results-preview" (one commit that
+#               replaces what was there)
 # Runs when preview/ changes on a branch, by hand from the Actions page, or from nightly.yml.  Nothing secret is used:
 # only the built-in token, for the publish step.  Tile and character files stay with the run as artifacts (3 days).
 
@@ -195,7 +197,7 @@ jobs:
     needs: [plan, tiles, chars]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     permissions:
       contents: write
     steps:
@@ -265,17 +267,22 @@ jobs:
           npm run build
           npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
-      - name: Screenshot test (test_preview.mjs)
+      - name: Screenshot test (test_preview.mjs, the high quality tier so the pictures show the full look)
         id: test
         working-directory: preview
+        timeout-minutes: 30
+        env:
+          PREVIEW_Q: high
         run: |
           set +e
           node test_preview.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
-      - name: Mission test (test_mission.mjs plays ch01 from start to end)
+      - name: Mission test (test_mission.mjs plays ch01 from start to end, the low quality tier)
         id: mission
         working-directory: preview
-        timeout-minutes: 30
+        timeout-minutes: 40
+        env:
+          MISSION_Q: low
         run: |
           set +e
           node test_mission.mjs

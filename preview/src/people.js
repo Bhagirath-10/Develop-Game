@@ -17,21 +17,86 @@ const gltf = new GLTFLoader();
 const HANG_BONES = ['DEF-spine.006', 'DEF-spine.004', 'DEF-spine.003', 'DEF-spine.001', 'DEF-spine',
   'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', 'DEF-hand.L', 'DEF-hand.R'];
 
+// What a character material is, from its Blender name ("Dhoti_glb", "Gold.001", "Human.body_glb" ...)
+const CLOTH = /^(dhoti|sash|uttariya|choli|turban|yajnopavita|blouse|kamarband|cloth|shawl|dupatta|lungi|angavastra|veil|sari|skirt|wool|cotton|silk|braid_tie)/i;
+const METAL = /(gold|silver|brass|bronze|copper|steel|iron|metal)/i;
+const HAIR = /^(hair|haircap|beard|brow|lash)/i;
+const SKIN = /^human\.body/i;
+const baseName = (m) => (m.name || '').replace(/_glb/g, '').replace(/\.\d+$/, '').replace(/_mat$/, '');
+
+// Skin: light wraps a little round the terminator and the wrapped part turns red (light scattered under the skin),
+// so faces and arms are soft instead of plastic.
+const WRAP = /* glsl */ `
+  float wrapNL = dot( geometryNormal, directLight.direction );
+  vec3 wrapW = vec3( 0.42, 0.22, 0.16 );
+  vec3 wrapI = clamp( ( vec3( wrapNL ) + wrapW ) / ( 1.0 + wrapW ), 0.0, 1.0 );
+  reflectedLight.directDiffuse += wrapI * wrapI * directLight.color * BRDF_Lambert( material.diffuseColor ) * 1.05;`;
+function skinShading(m) {
+  const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+  m.onBeforeCompile = (sh, r) => {
+    if (own) own.call(m, sh, r);
+    const chunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', WRAP);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', chunk);
+  };
+  m.customProgramCacheKey = () => 'skin-wrap';
+}
+
+// cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring
+function toCloth(m, sheen) {
+  const c = new THREE.MeshPhysicalMaterial({
+    name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
+    roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
+    sheen, sheenRoughness: 0.55, sheenColor: m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.35),
+    transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest,
+  });
+  if (m.normalMap) c.normalScale.copy(m.normalScale);
+  return c;
+}
+
 function paint(root, colours) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    mats.forEach((m) => {
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const out = list.map((m) => {
       const key = (m.name || '').replace(/\.\d+$/, '');
-      const c = colours[key];
+      const name = baseName(m);
+      const c = colours[key] || colours[name];
       if (c && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);   // only paint the ones that came white
-      if (key === 'Human.body') { m.roughness = 0.62; }
-      if (['Dhoti', 'Sash', 'Uttariya', 'Choli'].includes(key)) { m.roughness = 0.88; m.side = THREE.DoubleSide; }
-      m.envMapIntensity = 0.8;
+      m.envMapIntensity = 1.0;
+      if (SKIN.test(name)) { m.roughness = 0.5; m.metalness = 0; skinShading(m); return m; }
+      if (METAL.test(name)) {                               // jewellery and weapons: real metal, shining with the sky
+        m.metalness = 1; m.roughness = /gold|brass|bronze|copper/i.test(name) ? 0.26 : 0.34; m.envMapIntensity = 1.4;
+        if (/gold/i.test(name) && m.color.r > 0.6) m.color.setRGB(1.0, 0.74, 0.34);
+        return m;
+      }
+      if (CLOTH.test(name)) return toCloth(m, 0.7);
+      if (HAIR.test(name)) { m.roughness = Math.max(0.55, Math.min(0.75, m.roughness ?? 0.7)); return toCloth(m, 0.35); }
+      if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
+      if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
+      return m;
     });
+    o.material = Array.isArray(o.material) ? out : out[0];
     o.castShadow = true; o.receiveShadow = true;
     o.frustumCulled = false;      // skinned meshes have stale bounds once the bones move
   });
+}
+
+// A soft dark patch under the feet: the contact shadow that keeps a person on the ground (also where the sun's
+// shadow is off or far from them).
+let blobTex = null;
+function contactShadow(rig) {
+  if (!blobTex) {
+    const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d'); const r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    r.addColorStop(0, 'rgba(0,0,0,0.85)'); r.addColorStop(0.35, 'rgba(0,0,0,0.55)'); r.addColorStop(0.7, 'rgba(0,0,0,0.15)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, S, S); blobTex = new THREE.CanvasTexture(cv);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
+    map: blobTex, transparent: true, depthWrite: false, opacity: 0.62, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  }));
+  m.scale.set(0.75, 1, 0.62); m.position.y = rig.footY + 0.02; m.name = 'contact_shadow'; m.renderOrder = 1;
+  rig.root.add(m); rig.contact = m;
 }
 
 // Hang every rigid mesh on the nearest suitable bone so it follows the walk.
@@ -131,6 +196,7 @@ export async function loadCharacter(url, colours) {
     const box = new THREE.Box3().setFromObject(root);
     const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
     rig.anim = makeAnimator(root, clips, root.userData.rathayuga_clips || {});
+    contactShadow(rig);
     return rig;
   }
   poseArms(root, bones);         // 1. the arms where Blender posed them, so the armlets and bracers fit
@@ -141,6 +207,7 @@ export async function loadCharacter(url, colours) {
   for (const n of ['DEF-thigh.L', 'DEF-thigh.R', 'DEF-shin.L', 'DEF-shin.R', 'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', 'DEF-spine.003', 'DEF-foot.L', 'DEF-foot.R']) {
     if (bones[n]) rig.rest[n] = bones[n].quaternion.clone();
   }
+  contactShadow(rig);
   return rig;
 }
 
@@ -278,5 +345,24 @@ export class Labels {
       it.d.style.display = show ? 'block' : 'none';
       if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
     }
+  }
+}
+
+// Turn the head (and a little the neck) by yaw radians about the up direction, after the clip has posed the body:
+// people look around, at whoever talks, or at the player.  Only for bones a clip drives (else it would add up).
+const _hq = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+export function turnHead(rig, yaw, pitch = 0) {
+  if (!rig || !rig.anim) return;
+  if (!rig.headBones) {
+    const driven = new Set(); for (const c of Object.values(rig.anim.by)) for (const t of c.tracks) driven.add(t.name.split('.')[0]);
+    rig.headBones = [['DEF-spine.004', 0.25], ['DEF-spine.005', 0.3], ['DEF-spine.006', 0.45]]
+      .map(([n, k]) => [rig.bones[n], k]).filter(([b]) => b && b.parent && driven.has(b.name));
+  }
+  for (const [b, k] of rig.headBones) {
+    b.parent.getWorldQuaternion(_pq);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(rig.root.getWorldQuaternion(_hq));
+    _wq.setFromAxisAngle(_up, yaw * k).multiply(_hq.setFromAxisAngle(right, pitch * k));
+    // world-space turn expressed in the parent's space: q' = P^-1 * W * P * q
+    b.quaternion.premultiply(_pq.clone().invert().multiply(_wq).multiply(_pq));
   }
 }
