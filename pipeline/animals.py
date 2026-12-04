@@ -62,7 +62,7 @@ SPEC = {
     'bullock': dict(roster='ox_draught', name='Zebu bullock (draught ox, Kankrej type)', tris=11600, max_tris=12000, tex=1024, voxel=0.008, clips=['idle', 'walk', 'graze'], walk=(1.0, 1.35), zones=['house_front', 'gate', 'field_edge', 'market_street', 'village', 'courtyard']),
     'calf':    dict(roster='cow', name='Zebu calf', tris=7700, max_tris=8000, tex=1024, voxel=0.0048, clips=['idle', 'walk', 'graze'], walk=(0.9, 0.9), zones=['courtyard', 'village', 'field_edge', 'river_bank', 'market_street']),
     'goat':    dict(roster='goat', name='Goat (Indian, long ears)', tris=7700, max_tris=8000, tex=1024, voxel=0.0042, clips=['idle', 'walk', 'trot', 'graze'], walk=(0.9, 0.8), trot=(2.0, 0.5), zones=['courtyard', 'village', 'field_edge', 'house_front']),
-    'dog':     dict(roster='dog_village', name='Village dog (Indian pariah type)', tris=7700, max_tris=8000, tex=1024, voxel=0.0036, clips=['idle', 'walk', 'trot', 'sniff'], walk=(1.2, 0.75), trot=(2.6, 0.44), zones=['house_front', 'market_street', 'village', 'gate', 'well_square', 'field_edge']),
+    'dog':     dict(roster='dog_village', name='Village dog (Indian pariah type)', tris=7700, max_tris=8000, tex=1024, voxel=0.0036, clips=['idle', 'walk', 'trot', 'sniff'], walk=(0.85, 0.6), trot=(2.2, 0.4), reach=0.2, heel=1.0, uv_angle=66, slivers=True, zones=['house_front', 'market_street', 'village', 'gate', 'well_square', 'field_edge']),
     'chicken': dict(roster='junglefowl', name='Village hen (red junglefowl type)', tris=3850, max_tris=4000, tex=512, voxel=0.0022, clips=['idle', 'walk', 'peck'], walk=(0.45, 0.5), zones=['courtyard', 'village', 'house_front']),
     'horse':   dict(roster='horse_riding', name='Horse (bay, riding / chariot; Marwari type)', tris=11600, max_tris=12000, tex=1024, voxel=0.008, clips=['idle', 'walk', 'trot', 'graze'], walk=(1.6, 1.1), trot=(3.6, 0.72), zones=['gate', 'school_of_arms', 'market_street']),
 }
@@ -345,48 +345,70 @@ def goat_tab():
 
 # ================================================================ dog (Indian pariah / native dog)
 def dog_tab():
+    """The Indian pariah (INDog): a medium, square-built dog, about 0.55 m at the withers; a deep chest down to the
+    elbow and leg below it about as long as the chest is deep, a moderate tuck-up, a level back; a strong medium neck;
+    a wedge head with a defined stop and a muzzle a little shorter than the skull; upright triangular ears; a sickle
+    tail with a brush of hair carried up over the back; a short dense coat, fawn with a darker saddle and cream throat,
+    chest, belly and legs."""
     t = Tab(1.0); D = t.D
-    D['torso'] = t.rows([(-0.34, 0.50, 0.42, 0.035, 0.9, 0.9, 0.5), (-0.31, 0.53, 0.38, 0.075, 0.9, 0.8, 0.55), (-0.25, 0.54, 0.40, 0.085, 0.95, 0.8, 0.55),
-                         (-0.17, 0.54, 0.425, 0.078, 0.95, 0.8, 0.5), (-0.08, 0.545, 0.39, 0.085, 0.9, 0.8, 0.5), (0.02, 0.55, 0.335, 0.098, 0.85, 0.75, 0.52),
-                         (0.12, 0.565, 0.30, 0.104, 0.75, 0.65, 0.55), (0.21, 0.57, 0.305, 0.095, 0.6, 0.6, 0.56), (0.28, 0.54, 0.34, 0.08, 0.55, 0.6, 0.56),
-                         (0.33, 0.48, 0.37, 0.055, 0.6, 0.6, 0.55), (0.355, 0.43, 0.385, 0.025, 0.6, 0.6, 0.55)], 4)
-    D['neck'] = t.rows([(0.15, 0.46, 0.082, 0.10, 0.11, 0.85, 0.8), (0.22, 0.505, 0.072, 0.08, 0.09, 0.85, 0.8), (0.29, 0.55, 0.06, 0.062, 0.068, 0.85, 0.8),
-                        (0.35, 0.59, 0.05, 0.05, 0.052, 0.85, 0.8), (0.405, 0.625, 0.042, 0.04, 0.036, 0.85, 0.8)], 5)
-    t.head((0.40, 0.63), 16, 0.215, [(0.00, 0.046, 0.036, 0.044, 0.8, 0.85), (0.03, 0.05, 0.045, 0.055, 0.8, 0.8), (0.07, 0.05, 0.046, 0.056, 0.8, 0.75),
-                                     (0.10, 0.038, 0.04, 0.04, 0.85, 0.7), (0.135, 0.03, 0.034, 0.03, 0.85, 0.7), (0.17, 0.026, 0.029, 0.025, 0.85, 0.7),
-                                     (0.20, 0.021, 0.023, 0.02, 0.85, 0.75), (0.215, 0.009, 0.01, 0.01, 0.9, 0.8)])
-    m = 0.205
-    D['front'] = dict(x=0.056, pts=t.rows([(0.19, 0.50), (0.28, 0.40), (0.215, 0.30), (0.235, 0.075), (0.245, 0.035), (0.258, 0.012), (0.285, 0.0)], 2),
-                      flesh=t.rows([(0.27, 0.40, 0.03, 0.04, 0.04), (0.23, 0.33, 0.032, 0.036, 0.036), (0.217, 0.27, 0.025, 0.027, 0.024), (0.222, 0.20, 0.019, 0.018, 0.016),
-                                    (0.228, 0.13, 0.015, 0.013, 0.013), (0.234, 0.08, 0.015, 0.012, 0.014), (0.244, 0.04, 0.016, 0.014, 0.014), (0.25, 0.025, 0.017, 0.016, 0.014)], 5))
-    D['hind'] = dict(x=0.052, pts=t.rows([(-0.24, 0.44), (-0.145, 0.31), (-0.27, 0.13), (-0.25, 0.03), (-0.236, 0.012), (-0.21, 0.0)], 2),
-                     flesh=t.rows([(-0.23, 0.42, 0.03, 0.05, 0.052), (-0.18, 0.35, 0.034, 0.04, 0.056), (-0.17, 0.30, 0.032, 0.028, 0.045), (-0.215, 0.22, 0.02, 0.016, 0.028),
-                                   (-0.26, 0.15, 0.015, 0.012, 0.018), (-0.262, 0.11, 0.013, 0.012, 0.014), (-0.255, 0.05, 0.014, 0.013, 0.013), (-0.245, 0.025, 0.016, 0.015, 0.013)], 5))
-    D['hoof'] = dict(hoof_spec('paw', 0.025, 0.05, 0.022))
-    D['tail'] = t.rows([(-0.315, 0.50, 0.02), (-0.36, 0.57, 0.024), (-0.37, 0.65, 0.026), (-0.335, 0.71, 0.025), (-0.27, 0.72, 0.02), (-0.235, 0.67, 0.013)], 3)
-    t.mus((0.07, 0.22, 0.44), (0.035, 0.07, 0.08), 0.01); t.mus((0.058, 0.225, 0.29), (0.025, 0.03, 0.05), 0.005); t.mus((0.07, -0.23, 0.42), (0.045, 0.075, 0.075), 0.013)
-    t.mus((0.058, -0.20, 0.30), (0.03, 0.04, 0.05), 0.007); t.mus((0.0, 0.32, 0.39), (0.045, 0.05, 0.05), 0.012); t.ell((0.052, -0.235, 0.43), (0.036, 0.085, 0.09), 8)   # thigh mass: flank into thigh, no seam
-    t.hell(0.05, -0.025, 0.04, (0.018, 0.04, 0.03)); t.hell(0.03, 0.035, 0.03, (0.02, 0.03, 0.02))
-    t.bump((0.07, -0.25, 0.52), 0.025, 0.012); t.line([(0.0, 0.18, 0.575), (0.0, -0.32, 0.51)], 0.012, 0.004)
-    t.ribs((0.09, 0.06, 0.40), (0.06, 0.10, 0.09), 0.032, 0.002, 0.35); t.bump((0.08, -0.12, 0.46), (0.03, 0.06, 0.05), -0.01)
-    t.line([(0.08, 0.17, 0.53), (0.09, 0.27, 0.41)], 0.01, 0.005); t.bump((0.06, 0.19, 0.30), 0.016, 0.008); t.bump((0.052, -0.285, 0.14), 0.014, 0.008)
-    t.hbump(0.085, 0.045, 0.03, 0.014, 0.004); t.hbump(0.0, 0.05, 0.0, 0.02, 0.006)
-    t.line([t.hp(0.09, 0.055, 0.0), t.hp(0.0, 0.058, 0.0)], 0.006, -0.004)                               # the furrow up the forehead
-    t.hbump(m * 1.04, 0.005, 0.01, 0.006, -0.005); t.line([t.hp(m * 0.62, -0.025, 0.022), t.hp(m * 1.03, -0.015, 0.012)], 0.004, -0.003)
-    D['eyes'] = dict(c=t.sc(t.hp(0.088, 0.028, 0.034)), r=0.0095, out=(0.85, 0.55, 0.1), open=(38, 22))
-    D['ears'] = dict(root=t.hp(0.02, 0.045, 0.034), dir=(0.3, -0.12, 1.0), L=0.085, W=0.036, shape='tri', plane=(1, -0.2, 0), open=(0.3, 1.0, 0.0), cup=0.65, droop=0.0, tipin=0.0, thick=0.0045)
+    D['torso'] = t.rows([(-0.335, 0.505, 0.425, 0.04, 0.9, 0.9, 0.5), (-0.30, 0.535, 0.39, 0.078, 0.9, 0.8, 0.55), (-0.24, 0.545, 0.38, 0.09, 0.95, 0.8, 0.55),
+                         (-0.16, 0.545, 0.37, 0.086, 0.95, 0.8, 0.5), (-0.07, 0.548, 0.34, 0.092, 0.9, 0.8, 0.5), (0.03, 0.553, 0.303, 0.104, 0.85, 0.75, 0.52),
+                         (0.12, 0.562, 0.284, 0.11, 0.75, 0.7, 0.55), (0.20, 0.567, 0.287, 0.104, 0.62, 0.66, 0.56), (0.27, 0.545, 0.315, 0.09, 0.55, 0.62, 0.56),
+                         (0.32, 0.50, 0.35, 0.066, 0.6, 0.6, 0.55), (0.35, 0.45, 0.375, 0.034, 0.6, 0.6, 0.55)], 4)
+    D['neck'] = t.rows([(0.17, 0.47, 0.088, 0.11, 0.12, 0.85, 0.8), (0.22, 0.522, 0.078, 0.09, 0.10, 0.85, 0.8), (0.267, 0.572, 0.068, 0.074, 0.08, 0.85, 0.8),
+                        (0.302, 0.614, 0.058, 0.062, 0.06, 0.85, 0.8), (0.328, 0.65, 0.052, 0.052, 0.042, 0.85, 0.8)], 5)
+    t.head((0.335, 0.655), 14, 0.194, [(-0.025, 0.042, 0.036, 0.048, 0.8, 0.85), (0.012, 0.056, 0.050, 0.058, 0.8, 0.8), (0.05, 0.059, 0.054, 0.06, 0.8, 0.78),
+                                      (0.078, 0.054, 0.049, 0.053, 0.85, 0.75), (0.098, 0.039, 0.043, 0.041, 0.85, 0.72), (0.124, 0.033, 0.037, 0.034, 0.85, 0.72),
+                                      (0.15, 0.029, 0.031, 0.029, 0.85, 0.75), (0.172, 0.025, 0.025, 0.025, 0.9, 0.78), (0.186, 0.019, 0.018, 0.019, 0.9, 0.8),
+                                      (0.194, 0.008, 0.008, 0.010, 0.9, 0.8)], k=1.08)
+    m = 0.184
+    D['front'] = dict(x=0.058, pts=t.rows([(0.165, 0.545), (0.29, 0.42), (0.195, 0.30), (0.212, 0.095), (0.23, 0.036), (0.243, 0.014), (0.273, 0.0)], 2),
+                      flesh=t.rows([(0.275, 0.405, 0.036, 0.047, 0.047), (0.235, 0.345, 0.038, 0.045, 0.05), (0.198, 0.29, 0.032, 0.033, 0.04), (0.197, 0.24, 0.025, 0.028, 0.026),
+                                    (0.201, 0.18, 0.022, 0.023, 0.021), (0.206, 0.13, 0.02, 0.019, 0.018), (0.212, 0.095, 0.02, 0.018, 0.019), (0.221, 0.06, 0.019, 0.017, 0.017),
+                                    (0.23, 0.036, 0.02, 0.018, 0.017), (0.238, 0.022, 0.021, 0.02, 0.018)], 5))
+    D['hind'] = dict(x=0.054, pts=t.rows([(-0.225, 0.44), (-0.13, 0.30), (-0.26, 0.125), (-0.245, 0.034), (-0.232, 0.013), (-0.205, 0.0)], 2),
+                     flesh=t.rows([(-0.22, 0.43, 0.038, 0.06, 0.064), (-0.17, 0.36, 0.04, 0.056, 0.07), (-0.14, 0.30, 0.034, 0.036, 0.06), (-0.18, 0.24, 0.027, 0.025, 0.042),
+                                   (-0.225, 0.175, 0.021, 0.018, 0.03), (-0.258, 0.125, 0.019, 0.016, 0.021), (-0.254, 0.08, 0.018, 0.016, 0.017), (-0.248, 0.046, 0.019, 0.017, 0.017),
+                                   (-0.24, 0.025, 0.02, 0.018, 0.017)], 5))
+    D['hoof'] = dict(hoof_spec('paw', 0.027, 0.056, 0.024))
+    D['damp'] = {'hind_upper': (-0.21, -0.11, 0.30, 0.36)}                                                   # the thigh lets go of the flank
+    # tail rows: (f, z, side half width, outer half depth, inner half depth): the brush hangs on the outer side of the curl
+    D['tail'] = t.rows([(-0.315, 0.51, 0.025, 0.025, 0.025), (-0.362, 0.57, 0.032, 0.04, 0.03), (-0.372, 0.645, 0.036, 0.048, 0.03),
+                        (-0.342, 0.707, 0.036, 0.047, 0.029), (-0.285, 0.727, 0.03, 0.037, 0.024), (-0.235, 0.705, 0.014, 0.017, 0.011)], 5)
+    t.mus((0.07, 0.22, 0.45), (0.035, 0.07, 0.08), 0.01); t.mus((0.06, 0.22, 0.31), (0.025, 0.03, 0.05), 0.006); t.mus((0.07, -0.22, 0.42), (0.045, 0.075, 0.075), 0.012)
+    t.mus((0.058, -0.18, 0.30), (0.03, 0.04, 0.05), 0.007); t.mus((0.0, 0.32, 0.40), (0.05, 0.05, 0.05), 0.012)
+    t.ell((0.055, -0.205, 0.41), (0.04, 0.095, 0.10), 8)                                                     # thigh mass: flank into thigh, no seam
+    t.ell((0.0, 0.30, 0.37), (0.055, 0.05, 0.05), mirror=False)                                                # forechest
+    t.hell(0.04, -0.022, 0.036, (0.013, 0.034, 0.022)); t.hell(0.065, 0.008, 0.046, (0.01, 0.028, 0.014))       # jaw muscle, cheek bone (the wedge)
+    t.bump((0.07, -0.25, 0.52), 0.025, 0.005); t.line([(0.0, 0.18, 0.57), (0.0, -0.32, 0.51)], 0.012, 0.002)
+    t.ribs((0.09, 0.06, 0.40), (0.06, 0.10, 0.09), 0.032, 0.0006, 0.35, fine=True); t.bump((0.08, -0.12, 0.46), (0.03, 0.06, 0.05), -0.004)
+    t.line([(0.08, 0.17, 0.53), (0.09, 0.27, 0.42)], 0.012, 0.004); t.bump((0.06, 0.20, 0.30), 0.016, 0.006); t.bump((0.054, -0.27, 0.135), 0.014, 0.006)
+    t.hbump(0.075, 0.05, 0.03, 0.016, 0.004)                                                                  # brows
+    t.line([t.hp(0.088, 0.05, 0.0), t.hp(0.02, 0.058, 0.0)], 0.007, -0.003)                                 # the furrow up the forehead
+    t.hbump(m * 1.035, 0.004, 0.012, 0.006, -0.005); t.line([t.hp(m * 0.62, -0.03, 0.026), t.hp(m * 1.02, -0.017, 0.014)], 0.004, -0.003)
+    D['eyes'] = dict(c=t.sc(t.hp(0.078, 0.03, 0.039)), r=0.0115, out=(0.85, 0.6, 0.1), open=(38, 22))
+    D['ears'] = dict(root=t.hp(0.025, 0.054, 0.04), dir=(0.45, -0.03, 1.0), L=0.098, W=0.046, shape='tri', plane=(1, -0.8, 0), open=(0.9, 1.0, 0.0), cup=0.7, droop=0.0, tipin=0.0, thick=0.005)
     D['poll'] = t.hp(0.0, 0.05)[1:]; D['muzzle'] = t.hp(m, 0.0)[1:]
-    D['coat'] = dict(base=(0.42, 0.22, 0.085), rough=0.72, hair=0.5, bump=0.4, dust=(0.04, 0.12), belly_z=0.30)
-    t.paint(t.m_above(0.50, 0.58), (0.24, 0.12, 0.045), 0.55); t.paint(t.m_ell((0.0, -0.33, 0.68), (0.06, 0.08, 0.06), 0.7), (0.22, 0.11, 0.04), 0.5)
-    pale = ('max', ('mul', t.m_below(0.40, 0.46), ('inv', t.m_side(0.05, 0.085))), t.m_ell((0.0, 0.33, 0.40), (0.05, 0.07, 0.12), 0.7), t.m_ell((0.0, 0.38, 0.52), (0.045, 0.09, 0.07), 0.7),
-            t.m_ell(t.hp(0.16, -0.03, 0.0), (0.03, 0.08, 0.03), 0.7), t.m_below(0.07, 0.14), t.m_ell((0.0, -0.24, 0.66), (0.04, 0.04, 0.035), 0.6))
-    t.paint(pale, (0.62, 0.50, 0.33), 0.85)
-    t.paint(t.m_ell(t.hp(m * 0.9, 0.01, 0.0), (0.03, 0.04, 0.03), 0.8), (0.14, 0.07, 0.03), 0.6)
-    t.paint(t.m_ell(t.hp(m * 1.04, 0.004, 0.0), (0.018, 0.012, 0.016), 0.35), (0.012, 0.01, 0.01), 1.0)
-    t.paint(t.m_ell(t.hp(0.088, 0.028, 0.034), 0.02, 0.5), (0.03, 0.02, 0.012), 0.85)
-    t.paint(t.m_ell(t.hp(0.0, 0.12, 0.05), (0.03, 0.03, 0.04), 0.7), (0.20, 0.10, 0.04), 0.5)
-    t.paint(('below', 0.006, 0.012), (0.03, 0.025, 0.022), 1.0)
-    t.rough(t.m_ell(t.hp(m * 1.04, 0.004, 0.0), (0.016, 0.012, 0.014), 0.4), 0.25)
+    # coat: short dense fur (fine streaks along the hair, clumps, dark-tipped hairs on the back)
+    D['coat'] = dict(base=(0.33, 0.16, 0.058), rough=0.86, hair=0.75, bump=0.7, dust=(0.03, 0.10), belly_z=0.30,
+                     fur=dict(across=210.0, along=26.0, clump=55.0, tips=(0.10, 0.045, 0.016)))
+    t.paint(('mul', t.m_above(0.49, 0.57), t.m_noise(5.0, 0.15, 0.85)), (0.17, 0.08, 0.03), 0.5)          # darker saddle, dark-tipped hairs
+    t.paint(t.m_ell((0.0, -0.33, 0.70), (0.07, 0.09, 0.07), 0.7), (0.16, 0.075, 0.027), 0.55)                # top of the tail
+    t.paint(t.m_ell(t.hp(0.03, 0.06, 0.0), (0.05, 0.06, 0.04), 0.7), (0.20, 0.095, 0.035), 0.4)             # crown
+    cream = (0.60, 0.47, 0.30)
+    pale = ('max', ('mul', t.m_below(0.31, 0.36), t.m_above(0.25, 0.28), ('inv', t.m_side(0.04, 0.08))),   # belly
+            t.m_ell((0.0, 0.33, 0.40), (0.05, 0.07, 0.11), 0.7),                                             # chest
+            ('mul', t.m_ell((0.0, 0.27, 0.52), (0.05, 0.11, 0.09), 0.7), t.m_below(0.57, 0.62)),             # throat
+            t.m_ell(t.hp(0.10, -0.035, 0.0), (0.035, 0.08, 0.025), 0.7),                                     # under the jaw
+            ('mul', t.m_below(0.05, 0.11), t.m_noise(6.0, 0.25, 0.5)),                                       # pale toes, not always
+            t.m_below(0.025, 0.04),                                                                         # toes
+            t.m_ell((0.0, -0.235, 0.70), (0.03, 0.03, 0.03), 0.6))                                           # tail tip
+    t.paint(pale, cream, 0.9)
+    t.paint(t.m_ell(t.hp(m * 0.92, 0.01, 0.0), (0.035, 0.045, 0.035), 0.8), (0.09, 0.045, 0.02), 0.55)      # dark muzzle
+    t.paint(t.m_ell(t.hp(m * 1.035, 0.004, 0.0), (0.02, 0.013, 0.018), 0.35), (0.012, 0.01, 0.01), 1.0)     # nose
+    t.paint(t.m_ell(t.hp(0.078, 0.03, 0.039), 0.02, 0.5), (0.04, 0.025, 0.014), 0.8)                       # eye rims
+    t.paint(('below', 0.006, 0.012), (0.03, 0.025, 0.022), 1.0)                                              # pads and nails
+    t.rough(t.m_ell(t.hp(m * 1.035, 0.004, 0.0), (0.018, 0.013, 0.016), 0.4), 0.25)
     return t
 
 # ================================================================ hen (red junglefowl type)
@@ -586,8 +608,8 @@ def body_parts(D):
         for sx in (1, -1):
             parts.append(('leg',) + loft(leg_stations(L['flesh'], sx * L['x']), 16))
             if D.get('hoof'): parts += hoof_parts(D['hoof'], sx * L['x'], L['pts'])
-    if D.get('tail') and len(D['tail'][0]) == 3:
-        parts.append(('tail',) + loft(leg_stations([(f, z, r, r, r) for f, z, r in D['tail']], 0.0, sub=3), 10))
+    if D.get('tail') and len(D['tail'][0]) in (3, 5):                          # (f, z, r) or (f, z, side, outer, inner half widths)
+        parts.append(('tail',) + loft(leg_stations([tuple(r) + (r[2],) * 2 if len(r) == 3 else tuple(r) for r in D['tail']], 0.0, sub=3), 12 if len(D['tail'][0]) == 5 else 10))
     for E in D['ell']:
         for sx in ((1, -1) if E['mirror'] and abs(E['c'][0]) > 1e-6 else (1,)):
             c = E['c']; parts.append(('ell',) + ellipsoid(Bv((sx * c[0], c[1], c[2])), E['r'], 18, 12, pitch=E['pitch']))
@@ -889,9 +911,14 @@ def coat_material(aid, D):
         col = K.mix(K.mth('MULTIPLY', fringe, 0.25), col, (0.26, 0.16, 0.075))
         height = K.mth('ADD', K.mth('MULTIPLY', shingle, 0.8), K.mth('MULTIPLY', shaft, 0.15))
     else:
-        sa = 75.0 / s; sl = 7.0 / s
+        fur = C.get('fur')                                                     # short dense fur (dog): finer, shorter streaks in clumps
+        sa = (fur['across'] if fur else 75.0) / s; sl = (fur['along'] if fur else 7.0) / s
         body = K.noise((sa, sl, sa * 0.8), 5, rough=0.6); legs = K.noise((sa, sa, sl), 5, rough=0.6)
         hair = K.mixf(legm, body, legs); streak = K.rng(hair, 0.42, 0.72)
+        if fur:                                                                # clumps: the coat lies in small overlapping tufts
+            ck = fur['clump'] / s; clump = K.noise((ck, ck * 0.45, ck), 3, rough=0.5)
+            hair = K.mth('ADD', K.mth('MULTIPLY', hair, 0.65), K.mth('MULTIPLY', clump, 0.5))
+            col = K.mix(K.mth('MULTIPLY', K.mth('MULTIPLY', K.rng(body, 0.5, 0.75), K.rng(K.Z, 0.42 * s, 0.54 * s)), 0.4), col, fur['tips'])   # dark-tipped guard hairs on top
         col = K.mix(K.mth('MULTIPLY', streak, C['hair'] * 0.45), col, (0.55, 0.55, 0.55), 'MULTIPLY')
         fine = K.noise(320.0 / s, 2)
         col = K.mix(K.mth('MULTIPLY', K.rng(fine, 0.3, 0.7), 0.25), col, (1.15, 1.12, 1.1), 'MULTIPLY')
@@ -1168,15 +1195,49 @@ def remesh_body(parts, voxel, smooth=8):
     return body
 
 def decimate_to(ob, tris_target):
+    """Collapse-decimate to exactly tris_target triangles where the collapse allows it (the ratio is refined a few
+    times from the undecimated mesh; the closest count not above the target is kept), so the LOD counts in the
+    catalogue do not drift by a triangle or two when a table changes."""
     ob.data.calc_loop_triangles(); n = len(ob.data.loop_triangles)
-    if n > tris_target:
-        d = ob.modifiers.new('dec', 'DECIMATE'); d.ratio = tris_target / n; d.use_collapse_triangulate = True; apply_mods(ob)
+    if n <= tris_target: return n
+    src = ob.data; tries = []; r = tris_target / n
+    for _ in range(8):
+        ob.data = src.copy(); d = ob.modifiers.new('dec', 'DECIMATE'); d.ratio = min(1.0, r); d.use_collapse_triangulate = True; apply_mods(ob)
+        ob.data.calc_loop_triangles(); k = len(ob.data.loop_triangles); tries.append((k, ob.data))
+        if k == tris_target: break
+        r *= (tris_target + (0.5 if k < tris_target else -0.5)) / max(k, 1)
+    ok = [x for x in tries if x[0] <= tris_target]
+    keep = max(ok, key=lambda x: x[0])[1] if ok else min(tries, key=lambda x: x[0])[1]
+    ob.data = keep; nm = src.name
+    for _, me in tries:
+        if me is not keep: bpy.data.meshes.remove(me)
+    bpy.data.meshes.remove(src); keep.name = nm
     ob.data.calc_loop_triangles(); return len(ob.data.loop_triangles)
 
-def bone_weights(ob, arm, rigid=None, sides=True, smooth=6):
+def fix_slivers(ob, min_deg=12.0, rounds=3):
+    """Turn edges round needle-thin triangles left by the decimation (the triangle count stays): a sliver flips over
+    when the skin bends and shades as a dark notch.  Returns the slivers left."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(ob.data); lim = math.radians(min_deg)
+    def thin(f):
+        return min(l.calc_angle() for l in f.loops) < lim
+    for _ in range(rounds):
+        bad = [f for f in bm.faces if len(f.verts) == 3 and thin(f)]
+        if not bad: break
+        reg = set(bad)
+        for f in bad:
+            for e in f.edges: reg.update(e.link_faces)
+        edges = list({e for f in reg for e in f.edges if not e.is_boundary and all(len(x.verts) == 3 for x in e.link_faces)})
+        bmesh.ops.beautify_fill(bm, faces=list(reg), edges=edges, method='ANGLE')
+    left = sum(1 for f in bm.faces if len(f.verts) == 3 and thin(f))
+    bm.to_mesh(ob.data); bm.free(); ob.data.update(); return left
+
+def bone_weights(ob, arm, rigid=None, sides=True, smooth=6, damp=None):
     """Vertex groups from the distance to each deform bone, scaled by the flesh round the bone (so a thick torso does not
     pull the legs and a thin leg does not pull the belly); leg bones only on their own side; tail bones only behind; neck
-    bones only in front of the withers; ear bones only for the ears.  Then smoothed over the mesh's edges, 4 bones a vertex."""
+    bones only in front of the withers; ear bones only for the ears.  Then smoothed over the mesh's edges, 4 bones a vertex.
+    damp {bone name start: (f full, f none, z low, z high)}: that bone's pull fades out going forward from f full to f none
+    above z low .. z high (table metres), so a swinging thigh does not drag the flank into a crease."""
     me = ob.data; P = np.array([v.co for v in me.vertices]); bones = [b for b in arm.data.bones if b.use_deform]; nb = len(bones); nv = len(P)
     H = np.array([b.head_local for b in bones]); Tl = np.array([b.tail_local for b in bones])
     Dm = np.stack([_segd(P, H[i], Tl[i]) for i in range(nb)], 1); gate = np.zeros_like(Dm, bool)
@@ -1192,13 +1253,19 @@ def bone_weights(ob, arm, rigid=None, sides=True, smooth=6):
     for i in range(nb):
         sel = Dm[near == i, i]
         if len(sel) > 8: rad[i] = max(np.median(sel), 0.004)
-    Wt = (rad[None, :] / np.maximum(Dm, 1e-5)) ** 5; Wt[gate] = 0
+    keep = np.ones_like(Dm)
+    for pre, (f0, f1, z0, z1) in (damp or {}).items():
+        sf = np.clip((-P[:, 1] - f0) / (f1 - f0), 0, 1); sz = np.clip((P[:, 2] - z0) / (z1 - z0), 0, 1)
+        fade = 1.0 - (sf * sf * (3 - 2 * sf)) * (sz * sz * (3 - 2 * sz))
+        for i, nm in enumerate(names):
+            if nm.startswith(pre): keep[:, i] = fade
+    Wt = (rad[None, :] / np.maximum(Dm, 1e-5)) ** 5 * keep; Wt[gate] = 0
     Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-12)
     E = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get('vertices', E); E = E.reshape(-1, 2)
     cnt = np.zeros(nv); np.add.at(cnt, E[:, 0], 1); np.add.at(cnt, E[:, 1], 1); has = cnt > 0
     for it in range(smooth):
         acc = np.zeros_like(Wt); np.add.at(acc, E[:, 0], Wt[E[:, 1]]); np.add.at(acc, E[:, 1], Wt[E[:, 0]])
-        Wt[has] = 0.5 * Wt[has] + 0.5 * acc[has] / cnt[has, None]; Wt[gate] = 0
+        Wt[has] = 0.5 * Wt[has] + 0.5 * acc[has] / cnt[has, None]; Wt *= keep; Wt[gate] = 0
         Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-12)
     idx = np.argsort(-Wt, 1)[:, :4]; out = np.zeros_like(Wt)
     for k in range(4): out[np.arange(nv), idx[:, k]] = Wt[np.arange(nv), idx[:, k]]
@@ -1232,6 +1299,7 @@ def build_animal(aid):
     n_thin = sum(P.tris(o) for o, _, _ in thin)
     cspec = cards_spec(aid, D); n_cards = sum(2 * len(c[1]) for _, cs in cspec for c in cs)
     n_body = decimate_to(lo, sp['tris'] - n_thin - n_cards)
+    if sp.get('slivers'): print('  slivers left %d' % fix_slivers(lo), flush=True)
     C = D['coat']; pts_col = (0.012, 0.010, 0.009)
     mats = {'coat': coat_material(aid, D), 'eye': eye_material(D), 'horn': horn_material(D),
             'hair': hair_material(pts_col), 'comb': flat_material('comb', (0.55, 0.03, 0.02), 0.45, 0.3, 500.0),
@@ -1248,7 +1316,7 @@ def build_animal(aid):
     for ob, _, _ in thin:
         c = ob.copy(); c.data = ob.data.copy(); sc.collection.objects.link(c); hi_thin.append(c)
     lo = join([lo] + [o for o, _, _ in thin]); hi = join([hi] + hi_thin)
-    P.unwrap(lo, margin=0.004, angle=80)
+    P.unwrap(lo, margin=0.004, angle=sp.get('uv_angle', 80))
     res = sp['tex']; maps = bake_animal(lo, hi, res)
     bpy.data.objects.remove(hi, do_unlink=True)
     mat = P.game_material('M_' + aid, maps)
@@ -1256,9 +1324,9 @@ def build_animal(aid):
     for u in [u for u in me.uv_layers if u.name != 'UVMap']: me.uv_layers.remove(u)
     me.materials.clear(); me.materials.append(mat)
     arm = make_armature(aid + '_skeleton', bones)
-    bone_weights(lo, arm, rigid)
+    bone_weights(lo, arm, rigid, damp=D.get('damp'))
     l1 = lo.copy(); l1.data = lo.data.copy(); sc.collection.objects.link(l1); l1.name = aid + '_LOD1'; l1.data.name = aid + '_LOD1'; lo.data.name = aid + '_LOD0'
-    d = l1.modifiers.new('dec', 'DECIMATE'); d.ratio = 0.34; d.use_collapse_triangulate = True; apply_mods(l1)
+    decimate_to(l1, round(0.34 * P.tris(lo)))
     if cspec:                                                                    # alpha-cut hair / feather cards (LOD1: every other card)
         sys.path.insert(0, ROOT); import lib_scene as LS
         for grp, cs in cspec:
@@ -1484,12 +1552,13 @@ def clip_frames(aid, name, sk, D):
                 for s in 'LR':
                     names = tuple((b + '.' + s) if b else None for b in LEGS[leg])
                     p = (t + offs[leg + '.' + s]) % 1.0 if offs else None
-                    leg_pose(sk, Q, W, rest, names, p, v, T, duty, name, front=(leg == 'front'), LC=Lc, fwd=fwd if (leg == 'front' and s == 'L') else 0.0)
+                    leg_pose(sk, Q, W, rest, names, p, v, T, duty, name, front=(leg == 'front'), LC=Lc, fwd=fwd if (leg == 'front' and s == 'L') else 0.0,
+                             reach=sp.get('reach', 0.0) * v * T * duty if (leg == 'front' and p is not None) else 0.0, heel=sp.get('heel', -1.0))
         out.append((Q, Lc))
     return out, True, v
 
 _GRAZE = {}
-CHEST = {'dog': 0.16, 'goat': 0.06}                                              # chest pitched down while grazing / sniffing
+CHEST = {'dog': 0.25, 'goat': 0.06}                                              # chest pitched down while grazing / sniffing
 def graze_pose(sk, D, aid, name):
     """Neck and head pitches that bring the muzzle (beak) to the ground ahead of the fore hooves (cached): the neck
     lowers from its root with both neck bones sharing the bend, and the face hangs steeply as a grazing animal holds it."""
@@ -1501,8 +1570,8 @@ def graze_pose(sk, D, aid, name):
     base = W0[sk.parent['neck1']]
     toes = [sk.tail(W0, n) for n in sk.names if n.startswith(('front_foot', 'toes'))]; toe_y = min(p[1] for p in toes) if toes else 0.0
     zt = 0.01 if bird else {'sniff': 0.09, 'goat': 0.10}.get(name if name == 'sniff' else aid, 0.025) * size
-    face = math.radians({'chicken': 55, 'dog': 50, 'goat': 62}.get(aid, 70))
-    ahead = (0.12 if bird else {'goat': 0.2, 'dog': 0.16}.get(aid, 0.3)) * size
+    face = math.radians({'chicken': 55, 'dog': 55, 'goat': 62}.get(aid, 70))
+    ahead = (0.12 if bird else {'goat': 0.2, 'dog': 0.4}.get(aid, 0.3)) * size
     def R(a): M = np.eye(4); M[:3, :3] = qmat(pitch(a)); return M
     best = None
     for a1 in np.linspace(0.0, 1.8, 37):
@@ -1516,9 +1585,11 @@ def graze_pose(sk, D, aid, name):
                 if best is None or err < best[0]: best = (err, (float(a1), float(a2), float(a3)))
     _GRAZE[key] = best[1]; return best[1]
 
-def leg_pose(sk, Q, W, rest, names, p, v, T, duty, clip, front=True, bird=False, LC=None, fwd=0.0):
+def leg_pose(sk, Q, W, rest, names, p, v, T, duty, clip, front=True, bird=False, LC=None, fwd=0.0, reach=0.0, heel=-1.0):
     """Pose one leg: the foot follows the ground (stance) or a swing arc; joints by planar IK.  fwd: stand this foot
-    that much further forward (a grazing animal's leading fore foot)."""
+    that much further forward (a grazing animal's leading fore foot); reach: centre this foot's stride that much
+    further forward (a dog's fore foot lands well ahead of the shoulder and leaves under the elbow); heel: +1 lifts the heel
+    as the stance ends (a paw rolling over its toes), -1 lays the foot flatter."""
     if bird: sc_, up, lo_, can, foot = None, names[0], names[1], names[2], names[3]
     else: sc_, up, lo_, can, foot = names
     top = sk.head(rest, up); toe0 = sk.tail(rest, foot); fet0 = sk.head(rest, foot); L1 = sk.len[up]; L2 = sk.len[lo_]; L3 = sk.len[can]
@@ -1531,12 +1602,12 @@ def leg_pose(sk, Q, W, rest, names, p, v, T, duty, clip, front=True, bird=False,
     else:
         s = (p - duty) / (1 - duty); e = 0.5 - 0.5 * math.cos(math.pi * s); dy = stance_len / 2 - stance_len * e
         dz = lift * math.sin(math.pi * s) ** 0.9; flex = math.sin(math.pi * min(1.0, s * 1.25)) ** 1.2; roll = 1.0 - s
-    toe = toe0 + np.array([0.0, dy, dz])
+    toe = toe0 + np.array([0.0, dy - reach, dz])
     if sc_:
         Q[sc_] = pitch(-0.12 * (dy / max(stance_len, 0.01)) if v else 0.0); W.update(sk.world(Q, LC))
     Hj = sk.head(W, up)
     fdir0 = toe0 - fet0; Lf = np.linalg.norm(fdir0); fa0 = math.atan2(fdir0[1], -fdir0[2])
-    fa = fa0 + (0.0 if p is None else (-0.5 * roll if p < duty else 0.0) + (0.9 if front else 0.6) * flex * (1 if not bird else -0.8))
+    fa = fa0 + (0.0 if p is None else (0.5 * heel * roll if p < duty else 0.0) + (0.9 if front else 0.6) * flex * (1 if not bird else -0.8))
     fet = toe - Lf * np.array([0.0, math.sin(fa), -math.cos(fa)])
     cdir0 = fet0 - sk.head(rest, can); ca0 = math.atan2(cdir0[1], -cdir0[2])
     ca = ca0 + (0.0 if p is None else ((1.1 if front else 0.45) * flex * (1 if not bird else -0.6)))

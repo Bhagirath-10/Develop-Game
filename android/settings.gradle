@@ -1,0 +1,11 @@
+// Android wrapper of the browser preview (preview/): one WebView that serves the built page from the APK's assets.
+// The real game is the Unreal Engine project in unreal/; this app is for playing the preview on a phone today.
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'RathayugaPreview'
+include ':app'

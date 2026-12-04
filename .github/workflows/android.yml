@@ -1,0 +1,83 @@
+# Android preview app: the browser preview (preview/) wrapped in a WebView (android/), so the current slice can be
+# installed and played on a phone today. The real game is the Unreal Engine project (unreal/, unreal.yml); this app
+# is a stopgap until the owner's Epic token lets unreal.yml package the Unreal APK.
+#
+# What it packs: the full page the calling "Review preview" run built and tested (its artifact preview-site; the
+# results-preview branch keeps only a trimmed copy). preview.yml calls this workflow only after its preview and
+# mission tests passed, so to build an APK on demand, start "Review preview" by hand. Output: the artifact
+# rathayuga-preview-android (an APK signed with the runner's debug key: install it by side-loading; uninstall the
+# old one first, as each run signs with a new key) and the rolling pre-release "android-preview" on this repository.
+name: Android preview app
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Build the APK
+    concurrency:
+      group: android-preview
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+      - name: The tested page (artifact preview-site of this run)
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+      - name: Put the page into the app's assets
+        run: |
+          set -e
+          test -f res/site/index.html && test -f res/site/app.js && test -f res/site/assets/manifest.json
+          A=android/app/src/main/assets/site
+          rm -rf "$A" && mkdir -p "$A" && cp -r res/site/. "$A/"
+          find "$A" -name '*.map' -delete
+          echo "Page in the APK: $(du -sh "$A" | cut -f1), $(find "$A" -type f | wc -l) files" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Build (gradle assembleDebug)
+        working-directory: android
+        run: gradle --no-daemon --stacktrace assembleDebug -PversionCode=${{ github.run_number }}
+      - name: Check the APK
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          mkdir -p out && cp "$APK" out/rathayuga-preview.apk
+          unzip -l out/rathayuga-preview.apk | grep -q 'assets/site/index.html'
+          unzip -l out/rathayuga-preview.apk | grep -q 'assets/site/assets/manifest.json'
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging out/rathayuga-preview.apk | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|uses-permission)" | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/apksigner" verify out/rathayuga-preview.apk
+          echo "APK size: $(du -h out/rathayuga-preview.apk | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rathayuga-preview-android
+          path: out/rathayuga-preview.apk
+          retention-days: 30
+          compression-level: 0
+      - name: Pre-release android-preview (a direct download link for the phone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release delete android-preview --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --prerelease --target "$SHA" \
+            --title "Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})" \
+            --notes "The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. This is a preview, not the Unreal Engine game."
+          echo "Download: https://github.com/${GITHUB_REPOSITORY}/releases/download/android-preview/rathayuga-preview.apk" | tee -a "$GITHUB_STEP_SUMMARY"

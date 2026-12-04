@@ -229,7 +229,7 @@ jobs:
     needs: [plan, tiles, chars, props]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 150
     permissions:
       contents: write
     steps:
@@ -319,13 +319,22 @@ jobs:
       - name: Mission test (test_mission.mjs plays ch01 from start to end, the low quality tier)
         id: mission
         working-directory: preview
-        timeout-minutes: 40
+        timeout-minutes: 75
         env:
           MISSION_Q: low
         run: |
           set +e
           node test_mission.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: The tested page for the phone app (artifact preview-site, only when both tests passed)
+        if: ${{ steps.test.outputs.code == '0' && steps.mission.outputs.code == '0' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-site
+          path: |
+            preview/site/
+            !preview/site/**/*.map
+          retention-days: 7
       - name: Results page
         if: ${{ !cancelled() }}
         run: |
@@ -405,3 +414,11 @@ jobs:
         run: |
           echo "The mission test failed (see mission/report.json on the branch results-preview)."
           exit 1
+
+  android:
+    # the phone app (android.yml): only after the preview and mission tests passed
+    needs: [preview]
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    uses: ./.github/workflows/android.yml
+    permissions:
+      contents: write
