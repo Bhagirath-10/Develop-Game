@@ -197,6 +197,7 @@
             "hi": "घोड़े के पीछे चलो। उसे कभी मोड़ो मत, कभी हाँको मत। वह जहाँ चाहे जाता है।"
           },
           "target": "npc_horse_ashvamedha",
+          "location": "loc_kurujangala_marsh",
           "params": {
             "on_horse": true,
             "min_distance_m": 20,

@@ -966,6 +966,12 @@ namespace Rathayuga.Tests.Robot
                     W.Npcs.TryGetValue(e.EntityId, out FakeWorld.FakeNpc npc);
                     WorldPos tp;
                     ctx.TryGetPositionOf(e.EntityId, out tp);
+                    if (TargetReachesPlaceObjective.IsChase(d))
+                    {
+                        // A chase: run the target down (within catch_m) before it gets to its location.
+                        b.Set("chasing " + e.LocalId);
+                        return DistTo(tp) > d.PNum("catch_m", 3) * 0.5 ? tp : (WorldPos?)null;
+                    }
                     if (npc != null && npc.Task == "walk_to")
                     {
                         string walkLoc = npc.TaskArgs != null ? MissionParser.Str(npc.TaskArgs, "location") : null;
@@ -1033,7 +1039,14 @@ namespace Rathayuga.Tests.Robot
                 {
                     _run.Note(d.Type + " " + d.Id + ": target '" + d.Target + "' is not spawned by the mission (nothing to lose)");
                 }
-                if (d.PNum("stay_in_radius_m", 0) > 0 || d.PBool("stay_in_radius")) return null;
+                double stay = d.PNum("stay_in_radius_m", 0);
+                if (stay <= 0 && d.PBool("stay_in_radius")) stay = 5;
+                if (stay > 0)
+                {
+                    // StayPost: time only counts at the post (the location, else where the defend started).
+                    if (d.Location != null && PosOf(ctx, d.Location, out WorldPos post) && DistTo(post) > stay * 0.5) return post;
+                    return null;
+                }
                 string near = PlaceOf(d) ?? d.Target;
                 if (near != null && PosOf(ctx, near, out WorldPos p) && DistTo(p) > 10) return p;
                 return null;

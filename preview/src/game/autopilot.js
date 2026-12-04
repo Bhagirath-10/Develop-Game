@@ -8,7 +8,7 @@
 // steps of opts.step), and no drawing while it plays (main.js asks skipRender()) except when the test asks for a
 // picture (renderFrames).  What it did and where it got stuck is in status() for the report.
 import * as THREE from 'three';
-import { OBJECTIVES, flatM } from './mission.js';
+import { OBJECTIVES, flatM, isChase, routeEnd, between } from './mission.js';
 import { SPEED } from './systems.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -240,10 +240,197 @@ export class Autopilot {
     const id = this.placeOf(o); const p = this.posOf(id);
     if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
     const r = o.radius(5) * 0.5;
+    if (this.watched(p)) { this.sneakTo(p, o.radius(5), dt, o.def.id); return; }      // someone must not see the player now
     if (flat(p).distanceTo(flat(this.g.heroF0())) > 60) { this.near(id, r, o.def.id); return; }      // to the place in one jump
     this.travel(p, this.speedFor(o), dt, r, o.def.id);
   }
-  do_reach_unseen(o) { const id = this.placeOf(o); if (!this.near(id, o.radius(3) * 0.5, o.def.id)) this.why = `${o.def.id}: to ${id} unseen`; }
+  // a stealth objective runs and someone looks out near here or near p
+  watched(p) { return !this.blown() && (this.lookers(this.g.heroF0()).length > 0 || (p && this.lookers(p).length > 0)); }
+  // every stealth rule running has already seen the player and set its seen flag (a flag is set once: nothing more to
+  // lose by being seen again; a counter of sightings, count_spotted_in, still counts, so then the bot keeps hiding)
+  blown() {
+    const r = this.g.runner; if (!r.ctx) return false;
+    const rules = r.tracker.active.filter((o) => o.state === 'active' && o.unseen).map((o) => o.unseen);
+    return rules.length > 0 && rules.every((u) => u.seen && u.seenFlag && P(u.o.def, 'count_spotted_in') == null);
+  }
+  // reach_unseen: walks there (no jump into anyone's view). The bot plays the detect meter as a player does
+  // (game.updateStealth: a watcher sees in a 60 degree cone up to 45 m with line of sight, an idle one turns to anyone
+  // within 7 m; his meter fills in detect_meter_s, at half speed beyond 15 m, and empties at 0.35 a second):
+  //  - in someone's view: run to the nearest spot nobody sees (behind cover, out of the cone, out of the 30 m a guarded
+  //    place is watched from);
+  //  - out of view: when the way to the goal (and, for a goal in view, on to cover again) can be run before any meter
+  //    would fill, run it; else creep at 0.6 of a run from hidden spot to hidden spot round the cones, and wait in cover
+  //    while the meters empty or a guard looks away.
+  // Far away it jumps to a hidden spot 50 m out.
+  do_reach_unseen(o, dt) {
+    const id = this.placeOf(o); const p = this.posOf(id);
+    if (!p) { this.why = `${o.def.id}: no position for ${id}`; return; }
+    if (this.blown()) { this.travel(p, SPEED.run, dt, o.radius(3) * 0.8, `${o.def.id}: seen already (${o.unseen.seenFlag}), going on`); return; }
+    this.sneakTo(p, o.radius(3), dt, o.def.id, true);
+  }
+  // is a stealth session watching a hero standing at p (a session with a place: only within 30 m of it)
+  sessionOn(s, p) {
+    if (!s.place) return true;
+    const c = this.g.runner.ctx; const q = c && c.positionOf(s.place);
+    return q ? flatM(this.g.f0ToKm(p), q) < 30 : true;
+  }
+  // the watchers that would look at a hero standing at p
+  lookers(at) {
+    const out = [];
+    for (const [w, list] of this.g.stealthWatchers()) {
+      if (w.gone || w.dead || w.down) continue;
+      if (list.some((s) => this.sessionOn(s, at))) out.push(w);
+    }
+    return out;
+  }
+  // how fast watcher w's meter would fill (per second) with the hero standing at p: 0 = he does not see p. turn: he
+  // does not see p now, but an idle watcher turns to anyone within 7 m (game.updateNpcs), and then would
+  rateAt(w, p, out = null) {
+    const g = this.g; const on = (g.stealthWatchers().get(w) || []).filter((s) => this.sessionOn(s, p));
+    if (!on.length || w.gone || w.dead || w.down) return 0;
+    const detectS = Math.min(...on.map((s) => s.detectS || 1.5));
+    const dist = g.watcherSees(w, p);
+    if (dist !== null) return (dist < 15 ? 1 : 0.5) / detectS;
+    const idle = !(w.speed > 0.05) && !w.faceTarget;
+    if (idle && flat(w.pos).distanceTo(flat(p)) < 7.5 && g.lineOfSight(g.headOf(w), g.sceneOf(p).add(V(0, 1.2, 0)))) { if (out) out.turn = true; return 1 / detectS; }
+    return 0;
+  }
+  // how much a hero standing at p would be seen: 0 = by nobody
+  exposure(p) { let e = 0; for (const w of this.lookers(p)) e += this.rateAt(w, p); return e; }
+  // what each watcher's meter would gain on a run along the points pts at speed (m/s). A watcher who first has to turn
+  // round (the hero comes within 7 m behind him) takes TURN_S to face him (he turns at 4 a second, game.updateNpcs)
+  pathFill(pts, speed) {
+    const TURN_S = 0.25;
+    const fill = new Map(); const turning = new Map(); let T = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i]; const len = flat(a).distanceTo(flat(b)); const n = Math.max(1, Math.ceil(len / 0.5));
+      for (let k = 1; k <= n; k++) {
+        const p = a.clone().lerp(b, k / n); const dt = (len / n) / speed; T += dt;
+        for (const w of this.lookers(p)) {
+          // a guard who looks round (game.postGuards) may have turned by then: he is planned with where he will look
+          const yaw = w.yaw; if (w.scan && T >= w.scan.left) w.yaw = this.g.scanYaw(w, w.scan.k + 1 + Math.floor((T - w.scan.left) / w.scan.every));
+          const why = {}; const r = this.rateAt(w, p, why); w.yaw = yaw; if (r <= 0) continue;
+          if (why.turn && !fill.has(w)) { const t = (turning.get(w) || 0) + dt; turning.set(w, t); if (t < TURN_S) continue; }
+          fill.set(w, (fill.get(w) || 0) + r * dt);
+        }
+      }
+    }
+    return fill;
+  }
+  // the nearest spot around p that nobody sees (null when there is none within 16 m)
+  coverNear(p) {
+    const g = this.g;
+    for (let rad = 1.5; rad <= 16; rad += 1.5) {
+      let best = null;
+      for (let k = 0; k < 24; k++) {
+        const q = g.onGround(p.clone().add(V(Math.sin(k * Math.PI / 12) * rad, 0, Math.cos(k * Math.PI / 12) * rad)));
+        if (this.exposure(q) > 0) continue;
+        const e = this.exposure(p.clone().lerp(q, 0.5));
+        if (!best || e < best.e) best = { q, e };
+      }
+      if (best) return best.q;
+    }
+    return null;
+  }
+  // goal: frame-0 point; R: the objective's radius (the bot stops at 0.6 R); ends: reaching the goal ends the
+  // stealth (reach_unseen), so the run need not go on to cover
+  sneakTo(goal, R, dt, why, ends = false) {
+    const g = this.g; const hero = g.heroF0(); const d = flat(goal).distanceTo(flat(hero)); const r = R * 0.6;
+    if (d <= r) return true;
+    // far: one jump to a spot about 50 m out that nobody sees (as the engine's journey skip), on the side the watchers turn their backs to
+    if (d > 60) {
+      const ws = this.lookers(goal);
+      const back = V(0, 0, 0); for (const w of ws) back.add(V(-Math.sin(w.yaw), 0, -Math.cos(w.yaw)));
+      const toHero = flat(hero).sub(flat(goal)).normalize();
+      const base = back.lengthSq() > 1e-6 ? back.normalize() : toHero;
+      for (let k = 0; k < 16; k++) {
+        const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
+        const dir = base.clone().applyAxisAngle(V(0, 1, 0), a);
+        const q = g.onGround(goal.clone().addScaledVector(dir, 50));
+        if (this.exposure(q) === 0) { this.jump(q); this.face(goal); this.why = `${why}: to a hidden spot 50 m out`; return false; }
+      }
+      this.jump(g.onGround(goal.clone().addScaledVector(toHero, 50))); this.why = `${why}: to 50 m out (no hidden spot)`; return false;
+    }
+    const here = this.exposure(hero);
+    // a bolt: after waiting in cover a long while with every meter empty (someone who walks with the player, a guard
+    // who never looks away), the player makes a run for it; the meters decide
+    if (this.bolt && this.simT < this.bolt.until && flat(this.bolt.goal).distanceTo(flat(goal)) < 1) {
+      this.travel(goal, SPEED.run, dt, ends ? R * 0.9 : r, `${why}: a run for it`); this.why = `${why}: nobody looks away; a run for it, ${Math.round(d)} m to go`; return false;
+    }
+    // a run: to a spot where the objective is met (reach_unseen: any point on its radius; else the goal itself, and on
+    // to cover when the goal is in view) if no meter would fill on the way
+    const worst = (pts) => { let m = 0; for (const [w, f] of this.pathFill(pts, SPEED.run)) m = Math.max(m, (w.meter || 0) + f); return m; };
+    const runs = [];
+    if (ends) {
+      const out = d > 1e-3 ? flat(hero).sub(flat(goal)).normalize() : V(1, 0, 0);
+      for (let k = 0; k < 24; k++) runs.push(g.onGround(goal.clone().addScaledVector(out.clone().applyAxisAngle(V(0, 1, 0), k * Math.PI / 12), R * 0.95)));
+    } else runs.push(hero.clone().lerp(goal, Math.max(0, (d - r * 0.8) / d)));
+    let run = null;
+    for (const s of runs) {
+      if (flat(s).distanceTo(flat(hero)) > 14) continue;
+      const pts = [hero, s];
+      if (!ends && this.exposure(s) > 0) { const c = this.coverNear(s); if (!c) continue; pts.push(c); }
+      const m = worst(pts);
+      if (m < 0.92 && (!run || m + flat(s).distanceTo(flat(hero)) / 100 < run.m)) run = { s, m: m + flat(s).distanceTo(flat(hero)) / 100 };
+    }
+    if (run) {
+      const to = ends ? run.s : goal;
+      this.travel(to, SPEED.run, dt, ends ? 0 : r, `${why}: a quick run while nobody can see`); this.sneak = null;
+      this.why = `${why}: a quick run unseen, ${Math.round(d)} m to go`; return false;
+    }
+    // in view: run for the nearest cover
+    if (here > 0) {
+      const c = this.coverNear(hero);
+      if (c) { this.travel(c, SPEED.run, dt, 0.2, `${why}: out of sight`); this.sneak = null; this.why = `${why}: seen, running out of sight`; return false; }
+    }
+    // where to go first, near a place a watcher keeps: a hidden spot 6 m out from the radius whose run in fills the
+    // meters least (from behind him, out of his turn ring as far as can be), else the place itself
+    let tgt = goal;
+    if (this.lookers(goal).length && d - R >= 5.5) {
+      if (!this.staging || this.simT - this.staging.t > 1 || flat(this.staging.goal).distanceTo(flat(goal)) > 1) {
+        let best = null;
+        for (let k = 0; k < 24; k++) {
+          const dir = V(Math.sin(k * Math.PI / 12), 0, Math.cos(k * Math.PI / 12));
+          const s = g.onGround(goal.clone().addScaledVector(dir, R * 0.95)); const q = g.onGround(goal.clone().addScaledVector(dir, R * 0.95 + 6));
+          if (this.exposure(q) > 0) continue;
+          let m = 0; for (const [, f] of this.pathFill([q, s], SPEED.run)) m = Math.max(m, f);
+          const cost = m + flat(q).distanceTo(flat(hero)) / 200;
+          if (!best || cost < best.cost) best = { q, cost };
+        }
+        this.staging = { t: this.simT, goal: goal.clone(), q: best && best.q };
+      }
+      if (this.staging.q) tgt = this.staging.q;
+    }
+    // a step: of 24 ways (and standing still), the one nobody sees that gets closest; if every way is seen and here is
+    // not, wait (the meters empty, a guard looks away); if here is seen too, the way that is seen least, at a run
+    if (!this.sneak || this.simT - this.sneak.t > 0.3 || here > 0) {
+      const step = SPEED.run * 0.6;
+      let best = null;
+      for (let k = 0; k <= 24; k++) {
+        const dir = k < 24 ? V(Math.sin(k * Math.PI / 12), 0, Math.cos(k * Math.PI / 12)) : V(0, 0, 0);
+        const q = hero.clone().addScaledVector(dir, step);
+        const q2 = hero.clone().addScaledVector(dir, step * 3);
+        const e = this.exposure(q) + 0.5 * this.exposure(q2);
+        const cost = e * 1000 + flat(q).distanceTo(flat(tgt));
+        if (!best || cost < best.cost) best = { cost, dir, e };
+      }
+      if (best.e > 0 && here === 0) best = { dir: V(0, 0, 0), e: 0 };
+      this.sneak = { t: this.simT, dir: best.dir, fast: here > 0 };
+    }
+    const dir = this.sneak.dir;
+    const calm = this.lookers(hero).concat(this.lookers(goal)).every((w) => !(w.meter > 0.05));
+    if (dir.lengthSq() < 1e-6 || (this.exposure(hero.clone().addScaledVector(dir, SPEED.run * 0.6 * dt)) > 0 && here === 0)) {
+      this.waitT = (this.waitT || 0) + (calm ? dt : 0);
+      if (this.waitT > 8) { this.waitT = 0; this.bolt = { until: this.simT + 6, goal: goal.clone() }; this.note('stealth-bolt', 'reach unseen: no way round the watchers opened in 8 s of empty meters; the autopilot ran for it'); }
+    } else this.waitT = 0;
+    if (dir.lengthSq() < 1e-6) { this.why = `${why}: waiting in cover till nobody looks (${Math.round(d)} m to go)`; this.g.state.speed = 0; return false; }
+    const speed = this.sneak.fast ? SPEED.run : SPEED.run * 0.6;
+    const next = hero.clone().addScaledVector(dir, Math.min(speed * dt, flat(tgt).distanceTo(flat(hero)) || 0.01));
+    if (this.exposure(next) > 0 && here === 0) { this.sneak = null; this.why = `${why}: waiting in cover till nobody looks`; this.g.state.speed = 0; return false; }
+    this.travel(next, speed, dt, 0, `${why}: creeping unseen`);
+    this.why = `${why}: creeping unseen, ${Math.round(d)} m to go`;
+    return false;
+  }
   do_deliver(o, dt) {
     const d = o.def; const g = this.g; const item = d.target && d.target.startsWith('item_') ? d.target : null;
     if (item && g.hub.inventory.count(item) < o.count()) {
@@ -296,12 +483,13 @@ export class Autopilot {
   }
   do_watch_cutscene(o) { if (!this.conversationTarget(o)) this.why = `${o.def.id}: watching`; }
   do_choose(o) { if (!this.conversationTarget(o)) this.why = `${o.def.id}: waiting for the choice`; }
-  do_collect(o) {
+  do_collect(o, dt) {
     const g = this.g;
     const mine = g.sys.pickups.filter((p) => !p.taken && p.objectiveId === o.def.id);
     const arrows = g.spent ? g.spent.pickups.filter((x) => !x.taken) : [];
     const list = mine.length ? mine : arrows;
     if (!list.length) { this.why = `${o.def.id}: nothing to pick up for ${o.def.target}`; return; }
+    if (this.watched(list[0].pos)) { this.sneakTo(list[0].pos, 1.2, dt, `${o.def.id}: picking up`); return; }
     this.jump(list[0].pos); this.why = `${o.def.id}: picking up (${list.length} left)`;
   }
   do_hit_targets(o) {
@@ -372,14 +560,27 @@ export class Autopilot {
   do_follow(o, dt) {
     const d = o.def; const g = this.g; const tgt = g.sys.entities(d.target)[0];
     if (!tgt) { this.why = `${d.id}: nobody to follow (${d.target})`; return; }
-    const lead = tgt.lead; const goal = lead && lead.goal ? g.onGround(g.kmToF0(lead.goal)) : this.posOf(d.location);
+    const lead = tgt.lead; const goal = lead && lead.goal ? g.onGround(g.kmToF0(lead.goal)) : this.posOf(routeEnd(d, g.runner.ctx));
     const behind = goal ? flat(tgt.pos).sub(flat(goal)) : V(1, 0, 0); if (behind.lengthSq() < 1e-6) behind.set(1, 0, 0);
-    const catchM = Number(P(d, 'catch_m')) || 0;
-    const keep = catchM ? catchM * 0.5 : Math.max(3, Number(P(d, 'min_distance_m')) || Number(P(d, 'min_m')) || Number(P(d, 'min_gap_m')) || Number(P(d, 'keep_distance_m')) || 4);
-    const want = tgt.pos.clone().addScaledVector(behind.normalize(), catchM ? keep : Math.min(keep + 1, 9));
+    const catchM = isChase(d) ? Number(P(d, 'catch_m')) || 3 : 0;
+    // the gap to keep: a chase closes in; a band [min, max] (keep_between_m / keep_distance_m, or a min and a leash)
+    // keeps a little beyond its min, well inside its max; else 5 m
+    const num = (k) => (typeof P(d, k) === 'number' ? P(d, k) : 0);
+    const lo = num('min_distance_m') || num('min_m') || num('min_gap_m') || num('keep_distance_m') || between(d, 0);
+    const hi = num('max_distance_m') || num('leash_m') || num('max_gap_m') || num('keep_within_m') || num('max_m') || num('lose_distance_m') || between(d, 1);
+    const gap = catchM ? catchM * 0.5 : lo > 0 ? Math.min(lo + Math.max(2, Math.min(6, hi ? (hi - lo) * 0.2 : 3)), hi ? hi - 3 : 1e9) : 5;
+    const want = tgt.pos.clone().addScaledVector(behind.normalize(), gap);
+    // someone (the followed one, a guard) must not see the player: creep after him out of their view, never jump
+    if (this.watched(want) && flat(want).distanceTo(flat(g.heroF0())) < 45) { this.sneakTo(want, 3, dt, `${d.id}: following ${d.target}`); return; }
     if (flat(want).distanceTo(flat(g.heroF0())) > 30) this.jump(want); else this.travel(want, SPEED.chariot * 1.2, dt, 0.3, d.id);
     // long roads: the led one is skipped along too (the engine's skip journey takes the followed target)
-    if (goal && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) { g.sys.moveThing(tgt, g.onGround(goal.clone().addScaledVector(behind, 200))); this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)'); }
+    if (goal && flat(tgt.pos).distanceTo(flat(goal)) > LONG_M) {
+      g.sys.moveThing(tgt, g.onGround(goal.clone().addScaledVector(behind, 200)));
+      // the rest of the column (people walking to the same place) is skipped along with it, just behind it
+      const where = (lead && lead.location) || routeEnd(d, g.runner.ctx); let k = 0;
+      for (const n of g.npcs.values()) if (n !== tgt && n.task === 'walk_to' && n.taskArgs && n.taskArgs.location === where && flat(n.pos).distanceTo(flat(goal)) > 200) g.sys.moveThing(n, g.onGround(goal.clone().addScaledVector(behind, 202 + 2 * k++)));
+      this.note('journey', 'roads over 1.5 km are skipped to their last 200 m (as the engine\'s skip journey)');
+    }
     this.why = `${d.id}: following ${d.target}`;
   }
   do_drive_chariot(o, dt) {
@@ -413,7 +614,7 @@ export class Autopilot {
       pause: (p = true) => { self.paused = p; if (!p) self.shot = null; },
       render: (n = 2) => { self.renderLeft = Math.max(self.renderLeft, n); },
       configure: (o) => self.configure(o),
-      peek: (fn) => fn(self.g),          // debugging from a test: autopilot().peek((g) => g.arch)
+      peek: (fn) => fn(self.g, self),    // debugging from a test: autopilot().peek((g, ap) => g.arch)
     };
   }
   report() {

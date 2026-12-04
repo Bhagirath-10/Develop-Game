@@ -282,7 +282,8 @@
             "watchers": [
               "lookout"
             ],
-            "detect_meter_s": 2.0
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch04.lookout_saw_sainik"
           }
         }
       ],
@@ -327,7 +328,7 @@
             "en": "Wrestle the lookout down without killing him.",
             "hi": "पहरेदार को बिना मारे पटक दो।"
           },
-          "target": "obj_clan_lookout",
+          "target": "obj_lookout",
           "minigame": "wrestling",
           "params": {
             "non_lethal": true,

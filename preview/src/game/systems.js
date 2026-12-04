@@ -12,7 +12,7 @@
 // Every stand-in is reported in `gaps` (shown by the automatic test of all missions, test_all_missions.mjs) so the
 // report keeps content gaps apart from logic bugs.  Nothing here knows a mission id.
 import * as THREE from 'three';
-import { flatM } from './mission.js';
+import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -169,10 +169,9 @@ export class MissionWorld {
     if (t === 'deliver') this.setupDeliver(d);
     if (t === 'escort') for (const x of this.entities(d.target)) x.escort = d.id;
     if (t === 'follow') {
-      // no end place in the data (C#: it ends when the target arrives anywhere, so something must walk it there):
-      // the preview leads it to the place the story goes next (see followGoal) and says so
-      const guess = d.location ? null : this.followGoal(d);
-      const where = d.location || guess;
+      // where its route ends (mission.js routeEnd: the location, else the place of its walk_to task); a chase with no
+      // place runs from the player (its flee task); with a place, a target nothing walks is led there by the preview
+      const where = isChase(d) && !d.location ? null : routeEnd(d, c);
       const goal = where && c.resolveLocation(where);
       const fast = P(d, 'by_chariot') || P(d, 'on_horse') || P(d, 'mount') || P(d, 'drive') || P(d, 'vehicle');
       let speed = fast ? SPEED.chariot * 0.8 : SPEED.walk;
@@ -182,8 +181,7 @@ export class MissionWorld {
         const need = (flatM(tp, goal) / timer.left) * 1.33;
         if (need > speed) { speed = Math.min(SPEED.chariot, need); this.gap('systems', 'lead:' + d.id, `follow ${d.id}: ${d.target} has no pace in the data; the preview leads it at ${speed.toFixed(1)} m/s to beat the stage timer`); }
       }
-      for (const x of this.entities(d.target)) { x.lead = { objectiveId: d.id, goal, location: where, speed }; }
-      if (!d.location) this.gap('systems', 'follow:' + d.id, `follow ${d.id}: no end place and nothing walks ${d.target}${goal ? `; the preview leads it to ${where} (the next place in the mission)` : ', it stands still'}`);
+      for (const x of this.entities(d.target)) { if (goal && !(x.task === 'walk_to' && x.taskArgs && x.taskArgs.location === where)) x.lead = { objectiveId: d.id, goal, location: where, speed }; }
     }
     if (t === 'drive_chariot') this.mount(d);
     if (t === 'race') this.startRace(d);
@@ -195,19 +193,6 @@ export class MissionWorld {
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');
     const t = f && c.timers.get(f.when.timer); return t && t.running ? t : null;
-  }
-  // where a follow without an end place goes: another objective's place in the same stage, else the first place the
-  // next stage names (its objectives, then what it spawns)
-  followGoal(d) {
-    const c = this.ctx; const st = c.stage; const here = new Set();
-    for (const a of st.on_enter || []) if (a.location) here.add(a.location);
-    const placeOf = (o) => o.location || (typeof o.target === 'string' && o.target.startsWith('loc_') ? o.target : null);
-    for (const o of st.objectives || []) if (o.id !== d.id && placeOf(o) && c.resolveLocation(placeOf(o))) return placeOf(o);
-    const nx = typeof st.next === 'string' ? st.next : Array.isArray(st.next) && st.next.length ? st.next[st.next.length - 1].goto : null;
-    const ns = nx && (c.def.stages || []).find((x) => x.id === nx); if (!ns) return null;
-    for (const o of ns.objectives || []) if (placeOf(o) && c.resolveLocation(placeOf(o))) return placeOf(o);
-    for (const a of ns.on_enter || []) if (a.location && !here.has(a.location) && c.resolveLocation(a.location)) return a.location;
-    return null;
   }
   onObjectiveEnd(e) {
     this.pickups = this.pickups.filter((p) => { if (p.objectiveId !== e.objectiveId) return true; this.g.root.remove(p.mesh); return false; });
@@ -345,7 +330,9 @@ export class MissionWorld {
       r.done = true;
       const place = 1 + r.rivals.filter((x) => x.time < r.t).length;
       this.g.hub.log(`race over in ${r.t.toFixed(1)} s: place ${place}`);
-      this.g.bus.emit('RaceFinished', { place, objectiveId: r.objectiveId });
+      // how far behind the nearest rival still on the road is (metres of route left to him)
+      const behind = r.rivals.filter((x) => x.time >= r.t).map((x) => r.len * (1 - r.t / x.time));
+      this.g.bus.emit('RaceFinished', { place, objectiveId: r.objectiveId, leadM: place === 1 && behind.length ? Math.min(...behind) : 0 });
     }
   }
   along(r, m) {
@@ -378,16 +365,6 @@ export class MissionWorld {
   armTargets(d) {
     const arrows = Number(P(d, 'arrows')) || Number(P(d, 'max_shots')) || Number(P(d, 'targets')) || (d.count > 0 ? d.count : 1) + 2;
     this.g.startArchery({ objectiveId: d.id, minigame: d.minigame ?? null, params: { ...(d.params || {}), arrows } });
-  }
-  // a hit_targets round that ended short of its count: the objective neither passes nor fails (C# counts TargetHit
-  // only), so the preview hands out another round after a moment instead of leaving the player stuck
-  rearmTargets(dt) {
-    const c = this.ctx; if (!c || this.g.arch) { this.rearmT = 0; return; }
-    const o = c.runner.tracker.active.find((x) => x.state === 'active' && x.def.type === 'hit_targets');
-    if (!o) return;
-    this.rearmT = (this.rearmT || 0) + dt; if (this.rearmT < 1.5) return;
-    this.rearmT = 0; this.armTargets(o.def);
-    this.gap('systems', 'rearm:' + o.def.id, `hit_targets ${o.def.id}: the round ended short of ${o.def.count || 1} hits and nothing fails it; the preview gives another round`);
   }
   clearTargets() {
     const g = this.g; if (!this.saveStraw) return;
@@ -486,13 +463,8 @@ export class MissionWorld {
     return true;
   }
   finishMinigame(success) {
-    const mg = this.mg; if (!mg) return; const c = this.ctx;
-    if (c) {
-      const p = mg.params;
-      for (const k of ['win_counter', 'wins_counter', 'count_good_in', 'count_falls_won_in']) if (typeof p[k] === 'string') c.addCounter(p[k], mg.wins || (success ? 1 : 0));
-      if (!success && typeof p.lost_flag === 'string') c.setFlag(p.lost_flag, true);
-      if (success && typeof p.win_flag === 'string') c.setFlag(p.win_flag, true);
-    }
+    const mg = this.mg; if (!mg) return;
+    // the counters and flags of the result (wins, lost bout) are the runner's (mission.js Minigame): only the result here
     this.g.hub.log(`minigame ${mg.minigame}: ${success ? 'won' : 'lost'} (${mg.wins} wins, ${mg.mistakes} mistakes)`);
     this.closeMinigame();
     this.g.bus.emit('MinigameResult', { minigame: mg.minigame, objectiveId: mg.objectiveId, success, score: mg.wins });
@@ -637,7 +609,6 @@ export class MissionWorld {
     this.updatePickups(t);
     this.updateRace(dt);
     this.updateMinigame(dt);
-    this.rearmTargets(dt);
     // props that walk: escorted things, the vehicle and its load follow the player; led things go to their place
     for (const p of g.props.values()) {
       if (p.escort || (this.vehicle && this.passengers().includes(p))) this.keepNear(p, hero, dt, 2.2);

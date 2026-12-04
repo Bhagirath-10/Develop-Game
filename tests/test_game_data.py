@@ -76,6 +76,20 @@ for f in sorted(os.listdir(mdir)):
     if m.get('kind') == 'story': check(rp is not None, '%s: a story mission says whether it can be replayed' % f)
     if one_time: check(rp is not None and not rp['allowed'] and bool(rp.get('reason')), '%s: a one-time choice is not replayable and gives a reason' % f)
     elif m.get('kind') == 'story' and rp is not None: check(rp['allowed'], '%s: a story mission without a one-time choice can be replayed' % f)
+    # objective rules (doc 02 B14): a follow ends somewhere (MissionDb's load check), an archery round has the arrows for its count
+    acts = [a for s in m['stages'] for a in (s.get('on_enter') or []) + (s.get('on_exit') or []) if isinstance(a, dict)]
+    def walks_to(t):
+        ids = {t, t[4:] if t.startswith('obj_') else t} | {a.get('id') for a in acts if a.get('do') == 'spawn_npc' and a.get('npc') == t}
+        return any(a.get('do') == 'set_npc_task' and a.get('task') == 'walk_to' and a.get('location') and a.get('id') in ids for a in acts)
+    for s in m['stages']:
+        for o in s.get('objectives', []):
+            p = o.get('params') or {}
+            if o['type'] == 'follow':
+                chase = (isinstance(p.get('catch_m'), (int, float)) and p['catch_m'] > 0) or p.get('chase') is True or p.get('catch') is True
+                check(bool(o.get('location')) or chase or walks_to(o.get('target') or ''), '%s: follow %s has an end (a location, a walk_to task for its target, or a chase)' % (f, o['id']))
+            arrows = p.get('arrows', p.get('max_shots'))
+            if o['type'] == 'hit_targets' and isinstance(arrows, (int, float)):
+                check(arrows >= o.get('count', 1), '%s: hit_targets %s has at least count (%d) arrows' % (f, o['id'], o.get('count', 1)))
     if locations is not None:
         locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
         missing = sorted(locs - locations)

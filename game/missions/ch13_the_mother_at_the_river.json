@@ -143,6 +143,7 @@
             "hi": "कृष्ण ने कर्ण को अपने ही रथ में बिठा लिया है। खाली रथ लेकर सम्मानजनक दूरी पर पीछे चलो।"
           },
           "target": "obj_krishna_chariot",
+          "location": "loc_karna_krishna_halt",
           "params": {
             "min_m": 60,
             "max_m": 200,

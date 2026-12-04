@@ -177,6 +177,36 @@
         },
         {
           "do": "set_npc_task",
+          "id": "rear_guard",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yudhishthira",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "draupadi",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhaumya",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
           "id": "kshema",
           "task": "follow_player"
         },

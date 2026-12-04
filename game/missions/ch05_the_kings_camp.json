@@ -323,10 +323,8 @@
           "target": "npc_s_ashvapala",
           "location": "loc_kings_camp_well",
           "radius_m": 4,
-          "done_when": {
-            "type": "flag",
-            "flag": "ch05.well_calmed",
-            "equals": true
+          "params": {
+            "done_flag": "ch05.well_calmed"
           }
         },
         {

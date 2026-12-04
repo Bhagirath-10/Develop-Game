@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using Rathayuga.Core;
 
@@ -39,126 +40,231 @@ namespace Rathayuga.Missions
         private static bool IsItem(string id) => id != null && id.StartsWith("item_", System.StringComparison.Ordinal);
     }
 
-    /// <summary>drive_chariot: the player reached the place (default 10 m) while on a vehicle.</summary>
+    /// <summary>
+    /// drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase
+    /// (params.catch_m and params.chase), came within catch_m of the chased thing while on a vehicle.
+    /// </summary>
     public sealed class DriveChariotObjective : Objective
     {
         protected override void OnTick(float dt)
         {
             if (string.IsNullOrEmpty(Ctx.PlayerVehicle)) return;
-            if (PlayerNear(PlaceId ?? Def.Target, Radius(10))) RuleMet();
+            if (Caught() || PlayerNear(PlaceId ?? Def.Target, Radius(10))) RuleMet();
+        }
+    }
+
+    /// <summary>reach_unseen: the player reached the place (default 3 m) unseen (UnseenRule).</summary>
+    public sealed class ReachUnseenObjective : Objective
+    {
+        protected override void OnTick(float dt)
+        {
+            if (PlayerNear(PlaceId ?? Def.Target, Radius(3))) RuleMet();
         }
     }
 
     /// <summary>
-    /// reach_unseen: the player reached the place (default 3 m) and no watcher's detect meter
-    /// filled. A full meter sets the "seen" flag that the stage fails on:
-    /// params.seen_flag, else params.detect_flag, else the flag of the stage's first "flag" fail check.
-    /// A partly filled meter sets the "half seen" flag: params.half_seen_flag, else "&lt;first part of
+    /// The player must not be seen while the objective runs. reach_unseen always; follow and escort
+    /// with a seen / half flag param, params.watchers / patrols / detect_meter_s or stay_hidden =
+    /// true; any other type with params.watchers / patrols / detect_meter_s, stay_hidden = true or
+    /// a seen flag param.
+    /// Who watches: params.watchers, else params.patrols (a name or a list), else (follow) the
+    /// target, else any watcher.
+    /// A full detect meter (WatcherAlert meter 1) sets seen_flag / detect_flag / (reach_unseen,
+    /// follow) fail_flag, else the stage's first fail flag; with none of those it adds 1 to the
+    /// counter of the stage's first counter_at_least fail; and it adds 1 to count_spotted_in.
+    /// Counters count sightings (a meter coming up full), not frames. Seen with nothing of these
+    /// to set, the objective fails.
+    /// A partly filled meter sets half_seen_flag / half_flag / glance_flag, else "&lt;first part of
     /// the seen flag&gt;.half_seen" (ch01: "ch01.half_seen", used by its medal).
-    /// params.count_spotted_in counts full meters. params.watchers limits who can see the player.
     /// </summary>
-    public sealed class ReachUnseenObjective : Objective
+    public sealed class UnseenRule
     {
-        private string _seenFlag;
-        private string _halfFlag;
-        private System.Collections.Generic.HashSet<string> _watchers;
-        private bool _seen;
+        private static readonly string[] SeenParams = { "seen_flag", "detect_flag" };
+        private static readonly string[] SeenParamsOwn = { "seen_flag", "detect_flag", "fail_flag" };
+        private static readonly string[] HalfParams = { "half_seen_flag", "half_flag", "glance_flag" };
 
-        /// <summary>The flag set when the player is seen (for tests and debug).</summary>
-        public string SeenFlag => _seenFlag;
-        public string HalfSeenFlag => _halfFlag;
+        private readonly MissionCtx _ctx;
+        private readonly ObjectiveDef _def;
+        private readonly HashSet<string> _full = new HashSet<string>(System.StringComparer.Ordinal);
 
-        protected override void OnStart()
+        /// <summary>The flag a full meter sets, or null.</summary>
+        public string SeenFlag { get; }
+        /// <summary>With no seen flag: the counter a sighting adds 1 to, or null.</summary>
+        public string SeenCounter { get; }
+        /// <summary>The flag a partly filled meter sets, or null.</summary>
+        public string HalfSeenFlag { get; }
+        /// <summary>The entity ids that can see the player; null = any watcher.</summary>
+        public HashSet<string> Watchers { get; }
+        /// <summary>A watcher's meter came up full.</summary>
+        public bool Seen { get; private set; }
+
+        /// <summary>The rule of an objective, or null when it has none.</summary>
+        public static UnseenRule For(ObjectiveDef def, MissionCtx ctx)
         {
-            _seenFlag = Def.P("seen_flag") ?? Def.P("detect_flag") ?? StageFailFlag(Ctx.Stage);
-            _halfFlag = Def.P("half_seen_flag");
-            if (_halfFlag == null && _seenFlag != null)
+            string t = def.Type;
+            bool own = t == "reach_unseen" || t == "follow";
+            bool marks = Has(def, "watchers") || Has(def, "patrols") || Has(def, "detect_meter_s") || def.PBool("stay_hidden")
+                || Any(def, SeenParams) || Any(def, HalfParams) || (t == "follow" && Has(def, "fail_flag"));
+            return t == "reach_unseen" || marks ? new UnseenRule(def, ctx, own) : null;
+        }
+
+        private UnseenRule(ObjectiveDef def, MissionCtx ctx, bool own)
+        {
+            _ctx = ctx;
+            _def = def;
+            SeenFlag = def.PFirst(own ? SeenParamsOwn : SeenParams) ?? StageFail(ctx.Stage, "flag");
+            SeenCounter = SeenFlag == null ? StageFail(ctx.Stage, "counter") : null;
+            HalfSeenFlag = def.PFirst(HalfParams);
+            if (HalfSeenFlag == null && SeenFlag != null)
             {
-                int dot = _seenFlag.IndexOf('.');
-                _halfFlag = (dot > 0 ? _seenFlag.Substring(0, dot) : _seenFlag) + ".half_seen";
+                int dot = SeenFlag.IndexOf('.');
+                HalfSeenFlag = (dot > 0 ? SeenFlag.Substring(0, dot) : SeenFlag) + ".half_seen";
             }
-            if (Def.Params["watchers"] is JArray w)
+            List<string> names = Names(def.Params["watchers"]) ?? Names(def.Params["patrols"]);
+            if (names == null && def.Type == "follow" && def.Target != null) names = new List<string> { def.Target };
+            if (names != null)
             {
-                _watchers = new System.Collections.Generic.HashSet<string>(System.StringComparer.Ordinal);
-                foreach (JToken t in w)
+                Watchers = new HashSet<string>(System.StringComparer.Ordinal);
+                foreach (string n in names)
                 {
-                    foreach (SpawnedEntity e in Ctx.EntitiesFor((string)t)) _watchers.Add(e.EntityId);
-                    _watchers.Add(Ctx.EntityIdOf((string)t));
+                    foreach (SpawnedEntity e in ctx.EntitiesFor(n)) Watchers.Add(e.EntityId);
+                    string id = ctx.EntityIdOf(n);
+                    if (id != null) Watchers.Add(id);
                 }
             }
-            Listen<WatcherAlert>(OnAlert);
         }
 
-        private void OnAlert(WatcherAlert a)
+        public void OnAlert(WatcherAlert a)
         {
-            if (_watchers != null && !_watchers.Contains(a.WatcherEntityId)) return;
+            if (Watchers != null && !Watchers.Contains(a.WatcherEntityId)) return;
+            string id = a.WatcherEntityId ?? "";
             if (a.Meter >= 1f)
             {
-                if (_seenFlag != null) Ctx.SetFlag(_seenFlag, true);
-                CountInto(1, "count_spotted_in");
-                _seen = true;
+                if (SeenFlag != null) _ctx.SetFlag(SeenFlag, true);
+                if (_full.Add(id))
+                {
+                    if (SeenFlag == null && SeenCounter != null) _ctx.AddCounter(SeenCounter, 1);
+                    string spotted = _def.P("count_spotted_in");
+                    if (spotted != null) _ctx.AddCounter(spotted, 1);
+                }
+                Seen = true;
             }
-            else if (a.Meter > 0f && _halfFlag != null)
+            else
             {
-                Ctx.SetFlag(_halfFlag, true);
+                _full.Remove(id);
+                if (a.Meter > 0f && HalfSeenFlag != null) _ctx.SetFlag(HalfSeenFlag, true);
             }
         }
 
-        protected override void OnTick(float dt)
-        {
-            // Seen with no flag to fail on: the objective cannot be done unseen any more.
-            if (_seen && _seenFlag == null && Def.P("count_spotted_in") == null) { Fail(); return; }
-            if (PlayerNear(PlaceId ?? Def.Target, Radius(3))) RuleMet();
-        }
+        /// <summary>Seen, and nothing (flag, counter) to report it with.</summary>
+        public bool MustFail(ObjectiveDef def) => Seen && SeenFlag == null && SeenCounter == null && def.P("count_spotted_in") == null;
 
-        /// <summary>The flag of the first "flag ... equals true" check in the stage's fail list.</summary>
-        public static string StageFailFlag(StageDef stage)
+        /// <summary>
+        /// The stage's first fail check of a kind: "flag" (a flag that must be true, also inside any /
+        /// all) or "counter" (counter_at_least): its flag or counter name.
+        /// </summary>
+        public static string StageFail(StageDef stage, string kind)
         {
             if (stage == null) return null;
             foreach (FailDef f in stage.Fail)
             {
-                string flag = FirstFlag(f.When);
-                if (flag != null) return flag;
+                string name = First(f.When, kind);
+                if (name != null) return name;
             }
             return null;
         }
 
-        private static string FirstFlag(JObject c)
+        /// <summary>The flag of the first "flag ... equals true" check in the stage's fail list.</summary>
+        public static string StageFailFlag(StageDef stage) => StageFail(stage, "flag");
+
+        private static string First(JObject c, string kind)
         {
             if (c == null) return null;
             string type = MissionParser.Str(c, "type");
-            if (type == "flag")
+            if (kind == "flag" && type == "flag")
             {
                 JToken eq = c["equals"];
                 bool wantsTrue = eq == null || (eq.Type == JTokenType.Boolean && (bool)eq);
                 return wantsTrue ? MissionParser.Str(c, "flag") : null;
             }
+            if (kind == "counter" && type == "counter_at_least") return MissionParser.Str(c, "counter");
             if ((type == "any" || type == "all") && c["of"] is JArray of)
             {
                 foreach (JToken t in of)
                 {
-                    string f = FirstFlag(t as JObject);
+                    string f = First(t as JObject, kind);
                     if (f != null) return f;
                 }
             }
             return null;
         }
+
+        private static bool Has(ObjectiveDef def, string key) => def.Params[key] != null && def.Params[key].Type != JTokenType.Null;
+
+        private static bool Any(ObjectiveDef def, string[] keys)
+        {
+            foreach (string k in keys) if (Has(def, k)) return true;
+            return false;
+        }
+
+        private static List<string> Names(JToken t)
+        {
+            if (t == null) return null;
+            if (t.Type == JTokenType.String) return string.IsNullOrEmpty((string)t) ? null : new List<string> { (string)t };
+            if (!(t is JArray a)) return null;
+            var list = new List<string>();
+            foreach (JToken x in a) if (x.Type == JTokenType.String) list.Add((string)x);
+            return list;
+        }
     }
 
     /// <summary>
-    /// Shared rule of follow and escort: the target reached its end point (the location, within
-    /// radius_m, default 8 m; or an NpcArrived event for it). If params give a distance limit
-    /// (max_distance_m, leash_m, max_gap_m, keep_within_m) and the player stays further away than
-    /// that for params.lost_after_s (default 10 s), params.lost_flag is set, or without that flag
-    /// the objective fails.
+    /// Shared rule of follow and escort: the target reached its end point: the location (within
+    /// radius_m, default 8 m), or, with no location, the end of its route: the place of its walk_to
+    /// task in the mission (RouteEnd), or NpcArrived for it (a follow needs one of these or a
+    /// chase: MissionDb checks it at load).
+    /// A chase (params.catch_m, or params.chase / params.catch = true): done when the player is
+    /// within catch_m (default 3 m) of the target; the target reaching the location is its escape
+    /// (sets the lost flag, else the objective fails).
+    /// Distance limit (max_distance_m, leash_m, max_gap_m, keep_within_m, max_m, lose_distance_m,
+    /// keep_between_m[1] or keep_distance_m[1] when it is a band [min, max]): the player further
+    /// away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for
+    /// escort also fail_flag), or without one the objective fails. Too close (min_distance_m,
+    /// min_gap_m, min_m, keep_distance_m, keep_between_m[0] or keep_distance_m[0]): each time adds
+    /// 1 to too_close_counter / slack_counter.
+    /// Unseen: see UnseenRule (follow: params.watchers, else the target watches).
     /// </summary>
     public abstract class TargetReachesPlaceObjective : Objective
     {
+        private static readonly string[] Leash = { "max_distance_m", "leash_m", "max_gap_m", "keep_within_m", "max_m", "lose_distance_m" };
+        private static readonly string[] NearMin = { "min_distance_m", "min_gap_m", "min_m", "keep_distance_m" };
+
         private double _farFor;
         private bool _lost;
+        private bool _close;
+        private bool _chase;
+        private string _lostFlag;
+
+        /// <summary>A chase: params.catch_m &gt; 0, or params.chase / params.catch = true.</summary>
+        public static bool IsChase(ObjectiveDef d) => d.PNum("catch_m", 0) > 0 || d.PBool("chase") || d.PBool("catch");
+
+        /// <summary>The place a follow / escort ends at: its location, else the place of the target's walk_to task (null when none).</summary>
+        public static string RouteEnd(ObjectiveDef d, MissionCtx ctx)
+        {
+            if (d.Location != null) return d.Location;
+            if (d.Target == null) return null;
+            foreach (SpawnedEntity e in ctx.EntitiesFor(d.Target))
+            {
+                JObject t = e.LastTaskAction;
+                if (t != null && MissionParser.Str(t, "task") == "walk_to" && MissionParser.Str(t, "location") != null) return MissionParser.Str(t, "location");
+            }
+            return null;
+        }
 
         protected override void OnStart()
         {
+            _chase = IsChase(Def);
+            _lostFlag = Def.Type == "escort" ? Def.PFirst("lost_flag", "fail_flag") : Def.PFirst("lost_flag");
             Listen<NpcArrived>(OnArrived);
         }
 
@@ -166,30 +272,68 @@ namespace Rathayuga.Missions
         {
             if (!Ctx.Matches(Def.Target, a.EntityId, null, null)) return;
             if (Def.Location != null && a.LocationId != null && a.LocationId != Def.Location) return;
+            if (_chase)
+            {
+                if (Def.Location != null) Escaped();
+                return;
+            }
             RuleMet();
+        }
+
+        private void Escaped()
+        {
+            if (_lost) return;
+            _lost = true;
+            if (_lostFlag != null) Ctx.SetFlag(_lostFlag, true);
+            else Fail();
         }
 
         protected override void OnTick(float dt)
         {
-            if (Def.Location != null && Ctx.TryGetPositionOf(Def.Target, out WorldPos t) &&
-                Ctx.TryResolveLocation(Def.Location, out WorldPos goal) && t.FlatDistanceM(goal) <= Radius(8))
+            if (_chase)
             {
-                RuleMet();
-                return;
+                if (Caught()) { RuleMet(); return; }
+                if (Def.Location != null && TargetAt(Def.Location)) Escaped();
             }
-            CheckLeash(dt);
+            else
+            {
+                string end = RouteEnd(Def, Ctx);
+                if (end != null && TargetAt(end)) { RuleMet(); return; }
+            }
+            CheckDistance(dt);
         }
 
-        private void CheckLeash(float dt)
+        private bool TargetAt(string place)
         {
-            double limit = Def.PNum("max_distance_m", Def.PNum("leash_m", Def.PNum("max_gap_m", Def.PNum("keep_within_m", 0))));
+            return Ctx.TryGetPositionOf(Def.Target, out WorldPos t) && Ctx.TryResolveLocation(place, out WorldPos goal) && t.FlatDistanceM(goal) <= Radius(8);
+        }
+
+        /// <summary>A band [min, max] in keep_between_m or keep_distance_m (keep_distance_m may also be a plain minimum).</summary>
+        private double Band(int i)
+        {
+            double v = Def.PPair("keep_between_m", i);
+            return v > 0 ? v : Def.PPair("keep_distance_m", i);
+        }
+
+        private void CheckDistance(float dt)
+        {
+            bool known = Ctx.TryPlayerDistanceTo(Def.Target, out double d);
+            double min = Def.PNumFirst(Band(0), NearMin);
+            if (min > 0 && known)
+            {
+                if (d < min && !_close)
+                {
+                    _close = true;
+                    CountInto(1, "too_close_counter", "slack_counter");
+                }
+                else if (d >= min) _close = false;
+            }
+            double limit = Def.PNumFirst(Band(1), Leash);
             if (limit <= 0 || _lost) return;
-            if (Ctx.TryPlayerDistanceTo(Def.Target, out double d) && d > limit) _farFor += dt;
+            if (known && d > limit) _farFor += dt;
             else _farFor = 0;
             if (_farFor < Def.PNum("lost_after_s", 10)) return;
-            _lost = true;
-            if (Def.P("lost_flag") != null) SetFlagParam("lost_flag", true);
-            else Fail();
+            Escaped();
         }
     }
 
@@ -200,8 +344,11 @@ namespace Rathayuga.Missions
     public sealed class EscortObjective : TargetReachesPlaceObjective { }
 
     /// <summary>
-    /// race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag;
-    /// params.place_flag gets the place number; a lost race sets params.lost_flag.
+    /// race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else
+    /// lost_flag / lose_flag; params.place_flag gets the place number. params.place: the place the
+    /// player must make: finishing behind it sets lost_flag / lose_flag, else the stage's first fail
+    /// flag, else fails the objective. params.lead_flag {flag, meters}: won with the nearest rival
+    /// at least that far behind (RaceFinished.LeadM) sets the flag.
     /// </summary>
     public sealed class RaceObjective : Objective
     {
@@ -210,9 +357,25 @@ namespace Rathayuga.Missions
             RequestMinigame(Def.Minigame);
             Listen<RaceFinished>(r =>
             {
+                if (r.ObjectiveId != null && r.ObjectiveId != Def.Id) return;
+                string lostFlag = Def.PFirst("lost_flag", "lose_flag");
                 if (r.Place == 1) SetFlagParam("win_flag", true);
-                else SetFlagParam("lost_flag", true);
+                else if (lostFlag != null) Ctx.SetFlag(lostFlag, true);
                 SetFlagParam("place_flag", r.Place);
+                if (r.Place == 1 && Def.Params["lead_flag"] is JObject lead)
+                {
+                    string flag = MissionParser.Str(lead, "flag");
+                    JToken m = lead["meters"];
+                    double meters = m != null && (m.Type == JTokenType.Integer || m.Type == JTokenType.Float) ? (double)m : 0;
+                    if (flag != null && r.LeadM >= meters) Ctx.SetFlag(flag, true);
+                }
+                double need = Def.PNum("place", 0);
+                if (need > 0 && r.Place > need && lostFlag == null)
+                {
+                    string f = UnseenRule.StageFailFlag(Ctx.Stage);
+                    if (f != null) Ctx.SetFlag(f, true);
+                    else { Fail(); return; }
+                }
                 RuleMet();
             });
         }

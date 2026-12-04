@@ -396,6 +396,7 @@
             "hi": "बिना दीपक का एक रथ। दूरी से उसका पीछा करो।"
           },
           "target": "obj_bhanu_chariot",
+          "location": "loc_raiders_banyan",
           "params": {
             "min_distance_m": 40,
             "max_distance_m": 150
