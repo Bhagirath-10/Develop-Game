@@ -123,6 +123,8 @@ if (r && r.shown) {
 }
 
 // 7. still no errors and no crash
+const lost = await ev('window.__preview.three.renderer.getContext().isContextLost()');
+check('the 3D graphics are still running (WebGL context not lost)', lost === false, { lost });
 const end = await status();
 check('no errors while playing', end && !end.errors.length, end && end.errors);
 let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
