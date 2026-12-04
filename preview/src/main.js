@@ -194,6 +194,14 @@ function freeSpot(p, maxR = 60, room = 3) {
 }
 
 // ---------------------------------------------------------------- input: keys, mouse, touch
+// Phones and tablets whose browser reports a fine pointer (seen in an Android WebView): turn on the touch layout
+// anyway (the CSS blocks for '(pointer: coarse)': RUN and bow buttons, no keyboard help).
+if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.maxTouchPoints > 0 && !matchMedia('(pointer: coarse)').matches) {
+  for (const sheet of document.styleSheets) {
+    let rules; try { rules = sheet.cssRules; } catch { continue; }
+    for (const r of rules) if (r.media && /pointer:\s*coarse/.test(r.media.mediaText)) r.media.appendMedium('all');
+  }
+}
 const keys = new Set();
 addEventListener('keydown', (e) => {
   if (game && game.key(e)) { e.preventDefault(); return; }
@@ -592,7 +600,7 @@ Object.assign(api, {
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),
-      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, animals: world.animals ? world.animals.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, animalModels: manifest.life && manifest.life.animals ? manifest.life.animals.catalogue.length : 0, hero: hero && hero.c.id,
+      speed: state.speed, camYaw: state.camYaw, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, animals: world.animals ? world.animals.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, animalModels: manifest.life && manifest.life.animals ? manifest.life.animals.catalogue.length : 0, hero: hero && hero.c.id,
       npcs: npcs.map((n) => ({ id: n.c.id, name: n.c.short, x: n.obj.position.x, y: n.obj.position.y, z: n.obj.position.z, ground: world.heightAt(n.obj.position, true) })),
       renderer: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, blocked: state.blocked };
   },

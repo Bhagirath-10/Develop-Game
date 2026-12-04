@@ -70,6 +70,8 @@ if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not 
 // 3. frames keep coming (the game is running, not frozen)
 const f0 = (await status()).frames; await sleep(20000); const s1 = await status();
 const q = await ev('window.__preview.quality()');
+const touch = await ev(`({ coarse: matchMedia('(pointer: coarse)').matches, maxTouchPoints: navigator.maxTouchPoints, help: getComputedStyle(document.getElementById('help')).display })`);
+check('the phone layout is on (touch buttons, no keyboard help)', touch && touch.help === 'none', touch);
 check('frames keep coming (not frozen)', s1.frames > f0 + 5, { frames_in_20s: s1.frames - f0, fps: q && q.fps, tier: q && q.tier, why: q && q.why });
 shot('01_loaded', 'the app just after the game loaded');
 
@@ -93,7 +95,7 @@ const b = await state();
 check('a drag on the left half walks the hero', dist(a, b) > 1, { moved_m: +dist(a, b).toFixed(2), from: [a.x_km, a.y_km], to: [b.x_km, b.y_km], fps: b.fps });
 
 // 5. a drag on the right half turns the camera (the view changes, the hero stays put)
-const yawOf = '(() => { const c = window.__preview.three.camera; const v = c.getWorldDirection(c.up.clone()); return Math.atan2(v.x, v.z); })()';
+const yawOf = 'window.__preview.state().camYaw';
 const c0 = await ev(yawOf);
 const rx = Math.round(W * 0.7), ry = Math.round(H * 0.45);
 sh(`adb shell input swipe ${rx} ${ry} ${Math.round(W * 0.45)} ${ry} 1200`);
