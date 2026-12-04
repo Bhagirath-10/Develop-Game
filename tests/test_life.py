@@ -44,8 +44,13 @@ for key, path, spec in (('props', os.path.join(P, 'out', 'props', 'catalogue.jso
     bad = [k for k, e in cat.items() if k in lib and lib[k]['lod_tris'] != e['lod_tris']]
     check(not bad, '%s: library LOD triangle counts match the catalogue%s' % (key, '' if not bad else ' (not: %s)' % bad))
     check(all(e['lod_tris'][1] < e['lod_tris'][0] for e in cat.values()), '%s: LOD1 has fewer triangles than LOD0' % key)
-    lim = 11000 if key == 'props' else 8000
-    check(all(e['lod_tris'][0] <= lim for e in cat.values()), '%s: LOD0 at most %d triangles (largest %s %d)' % (key, lim, *max(((k, e['lod_tris'][0]) for k, e in cat.items()), key=lambda x: x[1])))
+    if key == 'props':
+        lim = 11000
+        check(all(e['lod_tris'][0] <= lim for e in cat.values()), '%s: LOD0 at most %d triangles (largest %s %d)' % (key, lim, *max(((k, e['lod_tris'][0]) for k, e in cat.items()), key=lambda x: x[1])))
+    else:                                       # each animal has its own budget (animals.py max_tris: 12k cattle / horse, 8k goat, dog, calf, 4k hen)
+        over = [(k, e['lod_tris'][0], spec[k].get('max_tris', 8000)) for k, e in cat.items() if k in spec and e['lod_tris'][0] > spec[k].get('max_tris', 8000)]
+        check(not over, '%s: LOD0 within each animal\'s triangle budget (%s)' % (key, ', '.join('%s %d/%d' % (k, e['lod_tris'][0], spec[k].get('max_tris', 8000)) for k, e in cat.items() if k in spec)) + ('' if not over else ': over %s' % over))
+        check(all(e['lod_tris'][1] <= 0.4 * e['lod_tris'][0] for e in cat.values()), '%s: LOD1 about a third of LOD0' % key)
     for k, e in cat.items():
         if k not in lib: continue
         w, d = e['footprint_m']; b = lib[k]['box']
