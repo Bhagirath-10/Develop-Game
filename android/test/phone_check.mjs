@@ -1,0 +1,123 @@
+// Phone test of the Android preview app, run by .github/workflows/android.yml on an Android emulator after the app
+// was installed and started (android/test/phone_test.sh). It talks to the page inside the app through the WebView's
+// devtools socket (debug builds only) with plain CDP over Node's built-in WebSocket, and drives the game with real
+// touch input (adb shell input), the way a player's finger would.
+//
+// Checks: the app starts; the page loads with no errors; frames keep coming; a drag on the left half of the screen
+// walks the hero; the RUN button switches to running; the app did not crash. Pictures of the phone screen and
+// report.json go to the folder given as the first argument.
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+
+const OUT = process.argv[2] || 'phone';
+fs.mkdirSync(OUT, { recursive: true });
+const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const t0 = Date.now(); const secs = () => Math.round((Date.now() - t0) / 1000);
+const checks = []; const shots = [];
+const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${detail === undefined ? '' : JSON.stringify(detail)}`); };
+const shot = (name, note) => { execSync(`adb exec-out screencap -p > ${OUT}/${name}.png`); shots.push({ file: `${name}.png`, note }); console.log(`  [${secs()} s] ${name}.png`); };
+const finish = (extra = {}) => {
+  const ok = checks.length > 0 && checks.every((c) => c.ok);
+  fs.writeFileSync(`${OUT}/report.json`, JSON.stringify({ ok, seconds: secs(), checks, shots, ...extra }, null, 1));
+  console.log(ok ? 'PHONE TEST OK' : 'PHONE TEST FAILED');
+  process.exit(ok ? 0 : 1);
+};
+
+// 1. the app is running and its WebView's devtools socket is up
+let sock = '';
+for (let i = 0; i < 90 && !sock; i++) {
+  try { sock = sh(`adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1`); } catch { /* not yet */ }
+  if (!sock) await sleep(2000);
+}
+let pid = ''; try { pid = sh('adb shell pidof com.rathayuga.preview'); } catch { /* not running */ }
+check('the app starts (process and WebView up)', pid && sock, { pid, sock });
+if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
+sh(`adb forward tcp:9222 localabstract:${sock}`);
+
+let pages = [];
+for (let i = 0; i < 30 && !pages.length; i++) {
+  try { pages = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); } catch { /* not yet */ }
+  if (!pages.length) await sleep(1000);
+}
+const pg = pages.find((p) => p.url.includes('appassets.androidplatform.net')) || pages[0];
+check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), pg && pg.url);
+if (!pg) finish();
+
+const ws = new WebSocket(pg.webSocketDebuggerUrl);
+await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error('devtools connection failed')); });
+let nid = 0; const pend = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); } };
+const ev = (expr) => new Promise((ok) => {
+  const id = ++nid; const timer = setTimeout(() => { pend.delete(id); ok(undefined); }, 60000);
+  pend.set(id, (d) => { clearTimeout(timer); ok(d.result && d.result.result ? d.result.result.value : undefined); });
+  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true, awaitPromise: true } }));
+});
+const status = () => ev(`(() => { const p = window.__preview; return p ? { ready: !!p.ready, frames: p.frames, errors: (p.errors || []).slice(0, 5) } : null; })()`);
+
+// 2. the page loads (assets from inside the APK) with no errors
+let st = null;
+const deadline = Date.now() + 12 * 60 * 1000;
+while (Date.now() < deadline) {
+  st = await status();
+  if (st && (st.ready || st.errors.length)) break;
+  await sleep(5000);
+}
+check('the game loads inside the app', st && st.ready, { seconds: secs(), ...(st || {}) });
+check('no errors while loading', st && !st.errors.length, st && st.errors);
+if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not load'); finish(); }
+
+// 3. frames keep coming (the game is running, not frozen)
+const f0 = (await status()).frames; await sleep(20000); const s1 = await status();
+const q = await ev('window.__preview.quality()');
+check('frames keep coming (not frozen)', s1.frames > f0 + 5, { frames_in_20s: s1.frames - f0, fps: q && q.fps, tier: q && q.tier, why: q && q.why });
+shot('01_loaded', 'the app just after the game loaded');
+
+// screen size in the units adb input uses (the app is full screen and landscape)
+const scr = await ev('({ w: Math.round(innerWidth * devicePixelRatio), h: Math.round(innerHeight * devicePixelRatio), dpr: devicePixelRatio })');
+const W = scr.w, H = scr.h;
+const state = () => ev('window.__preview.state()');
+const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 1000);
+
+// 4. a finger held and pushed up on the left half walks the hero
+const a = await state();
+const x = Math.round(W * 0.2), y0 = Math.round(H * 0.72), y1 = Math.round(H * 0.5);
+sh(`adb shell input motionevent DOWN ${x} ${y0}`);
+for (let k = 1; k <= 4; k++) { sh(`adb shell input motionevent MOVE ${x} ${Math.round(y0 + (y1 - y0) * k / 4)}`); await sleep(150); }
+await sleep(6000);
+shot('02_walking', 'walking: a finger held on the left half of the screen');
+await sleep(4000);
+sh(`adb shell input motionevent UP ${x} ${y1}`);
+await sleep(1500);
+const b = await state();
+check('a drag on the left half walks the hero', dist(a, b) > 1, { moved_m: +dist(a, b).toFixed(2), from: [a.x_km, a.y_km], to: [b.x_km, b.y_km], fps: b.fps });
+
+// 5. a drag on the right half turns the camera (the view changes, the hero stays put)
+const yawOf = '(() => { const c = window.__preview.three.camera; const v = c.getWorldDirection(c.up.clone()); return Math.atan2(v.x, v.z); })()';
+const c0 = await ev(yawOf);
+const rx = Math.round(W * 0.7), ry = Math.round(H * 0.45);
+sh(`adb shell input swipe ${rx} ${ry} ${Math.round(W * 0.45)} ${ry} 1200`);
+await sleep(2000);
+const c1 = await ev(yawOf);
+const turn = Math.abs(Math.atan2(Math.sin(c1 - c0), Math.cos(c1 - c0)));
+check('a drag on the right half turns the camera', turn > 0.05, { turned_rad: +turn.toFixed(3) });
+shot('03_looked', 'after turning the camera with a drag on the right half');
+
+// 6. the RUN button switches to running
+const r = await ev(`(() => { const e = document.getElementById('run'); const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none', x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio, text: e.textContent }; })()`);
+check('the RUN button is on screen', r && r.shown, r);
+if (r && r.shown) {
+  sh(`adb shell input tap ${Math.round(r.x)} ${Math.round(r.y)}`);
+  await sleep(1500);
+  const t = await ev(`document.getElementById('run').textContent`);
+  check('tapping RUN switches to running', t === 'WALK', { before: r.text, after: t });
+}
+
+// 7. still no errors and no crash
+const end = await status();
+check('no errors while playing', end && !end.errors.length, end && end.errors);
+let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
+check('the app did not crash', !/FATAL EXCEPTION|com\.rathayuga\.preview/.test(crash), crash.slice(0, 400));
+shot('04_end', 'the end of the test');
+ws.close();
+finish({ screen: scr, quality: q });
