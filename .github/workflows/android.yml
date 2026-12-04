@@ -180,8 +180,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
-          gh release delete android-preview --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --prerelease --target "$SHA" \
-            --title "Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})" \
-            --notes "The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. This is a preview, not the Unreal Engine game."
+          set -e
+          TITLE="Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})"
+          NOTES="The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. This is a preview, not the Unreal Engine game."
+          # keep the release and replace its file: the old link stays valid at every moment, and no tag is made again
+          # (creating the release from a run started by a push was refused with HTTP 403 once, after the old one was deleted)
+          if gh release view android-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android-preview out/rathayuga-preview.apk --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit android-preview -R "$GITHUB_REPOSITORY" --prerelease --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --prerelease --target "$SHA" --title "$TITLE" --notes "$NOTES"
+          fi
           echo "Download: https://github.com/${GITHUB_REPOSITORY}/releases/download/android-preview/rathayuga-preview.apk" | tee -a "$GITHUB_STEP_SUMMARY"
