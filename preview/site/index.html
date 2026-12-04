@@ -27,6 +27,7 @@
   #run { display: none; }
   @media (max-width: 640px), (pointer: coarse) {
     #banner { font-size: 11px; top: auto; bottom: 10px; }
+    body.game #banner { display: none; }   /* in the game the top and bottom rules would both apply and stretch it down the screen */
     #help { display: none; }
     #minimap { width: 110px; height: 110px; }
     #hud { font-size: 11px; min-width: 0; }
