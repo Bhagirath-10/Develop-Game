@@ -4,7 +4,9 @@ import json, os, sys
 from PIL import Image, ImageDraw
 src, out, run, branch, sha = sys.argv[1:6]
 os.makedirs(os.path.join(out, 'characters'), exist_ok=True)
-infos = sorted((json.load(open(os.path.join(src, f))) for f in os.listdir(src) if f.endswith('.json')), key=lambda i: i['id'])
+# only the <id>.json info files describe a character (skip <id>_anims.json and other extras)
+infos = [json.load(open(os.path.join(src, f))) for f in os.listdir(src) if f.endswith('.json') and '_' + f.rsplit('_', 1)[-1] not in ('_anims.json',)]
+infos = sorted((i for i in infos if isinstance(i, dict) and 'id' in i), key=lambda i: i['id'])
 rows = []; thumbs = []
 for i in infos:
     for img in i.get('images', []):
