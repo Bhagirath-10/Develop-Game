@@ -126,7 +126,8 @@ for s in S:
                 cs = [(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]
                 off = [(x - p0[0]) * n_[0] + (y - p0[1]) * n_[1] for x, y in cs]; al = [(x - p0[0]) * u[0] + (y - p0[1]) * u[1] for x, y in cs]
                 if min(off) < T.LOT_FRONT_M - 0.01: in_strip.append('%s %s %s' % (s['id'], b, h['k']))
-                if max(off) > 10.6 and min(off) < 13.8 and max(al) > 11.0 and min(al) < L - 11.0: in_court.append('%s %s %s' % (s['id'], b, h['k']))
+                perp = (b[3] - b[1]) if k_ in (0, 2) else (b[2] - b[0])                      # (a narrow block of shop-houses back to back has no courtyard)
+                if perp >= T.LOT_COURT_MIN_M and max(off) > 10.6 and min(off) < 13.8 and max(al) > 11.0 and min(al) < L - 11.0: in_court.append('%s %s %s' % (s['id'], b, h['k']))
                 if h['k'] in ('house', 'shrine') and min(off) <= 4.0: iv.append((max(0.0, min(al)), min(L, max(al))))
             got = reach = 0.0
             for lo, hi in sorted(iv):
@@ -240,6 +241,21 @@ for rid, pts, wid, cls in RD:
         near = [p for p in pts if WS.square_out(p, (cx, cy), h) < T.GATE_APPROACH_M / 1000 + 1e-6 and T.wet_m(p[0] * 1000, p[1] * 1000, 2, RV)]
         if near: road_err.append('%s: a point at %s gate in water' % (rid, s['id']))
 check(not road_err, 'roads into walled towns run through a gate and its dry approach (no road ends in water at a town)' + ('' if not road_err else ': ' + '; '.join(road_err[:5])))
+# inside a walled town a road runs along the streets: no block (nor its houses) within its half width of its middle line
+on_blocks = []; nseg = 0
+for s in walled:
+    cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000; h = T.settlement_radius_m(s) * 0.82
+    lots = [it[1] for it in T.settlement_plan(s, RV) if it[0] == 'lot']
+    for rid, pts, wid, cls in RD:
+        for a, c in zip(pts, pts[1:]):
+            a, c = (a[0] * 1000, a[1] * 1000), (c[0] * 1000, c[1] * 1000); L = math.dist(a, c)
+            if max(abs(a[0] - cx), abs(a[1] - cy)) > h or max(abs(c[0] - cx), abs(c[1] - cy)) > h: continue
+            nseg += 1
+            for k in range(int(L / 1.0) + 1):
+                q = (a[0] + (c[0] - a[0]) * k / max(1, int(L)), a[1] + (c[1] - a[1]) * k / max(1, int(L)))
+                hit = [b for b in lots if math.hypot(max(b[0] - q[0], 0, q[0] - b[2]), max(b[1] - q[1], 0, q[1] - b[3])) < wid / 2 - 0.5]
+                if hit: on_blocks.append('%s %s at (%.0f, %.0f)' % (rid, s['id'], q[0], q[1])); break
+check(nseg and not on_blocks, 'roads inside walled towns run along the streets (%d pieces): none crosses a block of houses' % nseg + ('' if not on_blocks else ': ' + '; '.join(on_blocks[:5])))
 # the rule itself, on a made-up river through the north gate of a made-up town, and one along its whole east side
 town = dict(id='test_town', kind='town', pos_km=[50.0, 50.0], size=0.5); hx = T.settlement_radius_m(town) * 0.82 / 1000
 gx0 = T.gate_slots(town)[2][3][0] / 1000.0                                         # a stream from the north through the north gate
@@ -301,7 +317,8 @@ try:
         check(np.abs(np.sort(Pm, axis=0) - np.sort(want, axis=0)).max() < 0.02, 'quantized positions read back within 2 cm (glTF axes: x east, y up, -z north)')
         check(J.get('extensionsRequired') == ['KHR_mesh_quantization'], 'static glb declares KHR_mesh_quantization')
         col = mud['attrs']['COLOR_0'][:, :3] * np.array(mud['base_colour'][:3]) * np.array(mud['material_extras'].get('texture_mean', [1, 1, 1]))
-        check(np.abs(col.min(axis=0) - TX.palette_colours('mud', [0.0])[0]).max() < 0.01 and np.abs(col.max(axis=0) - TX.palette_colours('mud', [1.0])[0]).max() < 0.01,
+        pc = TX.palette_colours('mud', [0.0, 1.0])
+        check(all(min(np.abs(c - pc[0]).max(), np.abs(c - pc[1]).max()) < 0.01 for c in col) and np.abs(col - pc[0]).max(axis=1).min() < 0.01 and np.abs(col - pc[1]).max(axis=1).min() < 0.01,
               'material colour (texture mean x baseColorFactor) x COLOR_0 gives the Blender palette colours')
         mt = J['materials'][[m['name'] for m in J['materials']].index('mud')]; uris = [J['images'][J['textures'][i]['source']]['uri'] for i in range(len(J['textures']))]
         uv = mud['attrs']['TEXCOORD_0']; import pbr_lib

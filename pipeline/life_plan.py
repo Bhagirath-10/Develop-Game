@@ -123,7 +123,7 @@ def wall_zones(items, pad=1.0):
     return out
 
 def building_zones(items):
-    """Huts, round huts, tents and the palace as polygons (things must not stand in them)."""
+    """Huts, round huts, tents, the palace and street trees as polygons (things must not stand in them)."""
     out = []
     for it in items:
         k = it[0]
@@ -135,6 +135,8 @@ def building_zones(items):
             (x, y), rot = it[1], it[2]; out.append(obb(dict(box=[-2.5, -2.0, 2.5, 2.0]), (x, y), rot))
         elif k == 'palace':
             (x, y) = it[1]; out.append(rect_poly(x - 82, y - 70, x + 82, y + 66))
+        elif k == 'tree':                                                          # shade trees of the main street (their trunks)
+            (x, y) = it[1]; out.append(rect_poly(x - 0.9, y - 0.9, x + 0.9, y + 0.9))
     return out
 
 # ================================================================ anchors of each zone: (x, y, facing rot, band) ...
@@ -156,6 +158,7 @@ def anchors_courtyard(s, items, Z, R):
     out = []; inset = (Z['band_m'][0] + Z['band_m'][1]) / 2
     for b in lots_of(items):
         for (p0, p1, n) in _edges(b):
+            if (b[2] - b[0] if n[0] else b[3] - b[1]) < TB.LOT_COURT_MIN_M: continue   # a narrow block of shop-houses back to back: no courtyard
             L = math.dist(p0, p1); u = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L); d = Z['corner_skip_m'] + R.uniform(0, Z['spacing_m'])
             while d < L - Z['corner_skip_m']:
                 x, y = p0[0] + u[0] * d - n[0] * inset, p0[1] + u[1] * d - n[1] * inset
@@ -168,18 +171,23 @@ def _market_span(s, items, Z):
     return y1 - L, y1
 
 def anchors_market(s, items, Z, R):
+    """The bazaar in the main street: a row of stalls in front of the shops on each side (facing the middle), hawkers on
+    mats, resting carts and stray cattle a little further out (facing the middle), and two rows of stalls back to back
+    down the middle where no road runs (the road and its margin are kept clear by the keep-clear rules)."""
     av = avenue(s, items)
     if not av: return []
-    w, e = av; y0, y1 = _market_span(s, items, Z); out = []
-    for x, face in ((w + Z['setback_m'], (1.0, 0.0)), (e - Z['setback_m'], (-1.0, 0.0)), (w + Z['inner_row_m'], (-1.0, 0.0)), (e - Z['inner_row_m'], (1.0, 0.0))):
+    w, e = av; m = (w + e) / 2; y0, y1 = _market_span(s, items, Z); out = []
+    rows = [(w + Z['setback_m'], (1.0, 0.0)), (e - Z['setback_m'], (-1.0, 0.0))]
+    if Z.get('centre_row_m') is not None: rows += [(m - Z['centre_row_m'], (-1.0, 0.0)), (m + Z['centre_row_m'], (1.0, 0.0))]
+    for x, face in rows:
         y = y0 + R.uniform(0, 2)
         while y < y1:
             out.append(((x, y), rot_facing(*face), ('market', x, face))); y += Z['spacing_m'] * R.uniform(0.95, 1.2)
-    if Z.get('hawker_row_m') and Z.get('hawker_sets'):                          # hawkers on mats, resting carts: facing the open road
+    if Z.get('hawker_row_m') and Z.get('hawker_sets'):                          # hawkers on mats, resting carts: facing the middle of the street
         for x, face in ((w + Z['hawker_row_m'], (1.0, 0.0)), (e - Z['hawker_row_m'], (-1.0, 0.0))):
             y = y0 + R.uniform(0, 4)
             while y < y1:
-                out.append(((x + R.uniform(-0.8, 0.8), y), rot_facing(*face) + R.uniform(-0.15, 0.15), ('hawker', x, face))); y += Z.get('hawker_spacing_m', 8.0) * R.uniform(0.8, 1.4)
+                out.append(((x + R.uniform(-0.3, 0.3), y), rot_facing(*face) + R.uniform(-0.15, 0.15), ('hawker', x, face))); y += Z.get('hawker_spacing_m', 8.0) * R.uniform(0.8, 1.4)
     return out
 
 def anchors_well_square(s, items, Z, R):
@@ -191,9 +199,9 @@ def anchors_well_square(s, items, Z, R):
     w, e = av; y0, y1 = _market_span(s, items, Z); out = []; n = Z['count'].get(kind, 1); half = TB.settlement_radius_m(s) * 0.82
     ys = [y0 - Z['first_m'], (y0 + y1) / 2 - 30.0] + [y0 - Z['first_m'] - Z['step_m'] * (i + 1) for i in range(n)] + [y1 - 25.0, y0 + 25.0]
     ys = [y for y in ys if y > cy - half + 45]                                  # candidates in order; plan() keeps the first 'count' that fit
-    for i, y in enumerate(ys):
+    for i, y in enumerate(ys):                                                 # facing along the street, the trough and shrine on the shop side
         left = i % 2 == 0; x = (w + Z['setback_m']) if left else (e - Z['setback_m'])
-        out.append(((x, y), rot_facing(1.0 if left else -1.0, 0.0), ('square',)))
+        out.append(((x, y), rot_facing(0.0, 1.0 if left else -1.0), ('square',)))
     return out
 
 def anchors_gate(s, items, Z, R):

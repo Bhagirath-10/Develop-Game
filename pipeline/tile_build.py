@@ -40,7 +40,7 @@ Shared by all tiles, in pipeline/out/world/textures/ (pbr_lib.py, made once and 
   <set>_basecolor.jpg|png, <set>_normal.jpg, <set>_orm.jpg   tileable procedural PBR sets (plaster, mud brick, timber,
                         thatch, stone, road, ground ...); PBR_TEXTURES=0 skips making them here
 Everything is made from fixed seeds, so building a tile again gives the same result."""
-import hashlib, json, math, os, random, sys, time
+import hashlib, heapq, json, math, os, random, sys, time
 ROOT = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(ROOT)
 sys.path.insert(0, ROOT)
 import world_shape as WS
@@ -158,12 +158,15 @@ def gates_of(s, RV=()):
 
 def through_gates(pts, towns, approach_m=GATE_APPROACH_M, RV=()):
     """The road polyline pts (km) changed so that where it crosses a town wall it does so at the nearest gate: it runs
-    to a point in front of the gate, through the gate to the town centre, and leaves the same way."""
+    to a point in front of the gate, through the gate and along the streets to the town's hub (street_net: the palace
+    forecourt or the middle of the main street), and leaves the same way."""
     for s in towns:
         cx, cy = s['pos_km']; h = settlement_radius_m(s) * 0.82 / 1000.0; sq = (cx - h, cy - h, cx + h, cy + h)
         ins = [inside(p, sq) for p in pts]
         if not any(ins) and not any(clip_t(a, b, sq) for a, b in zip(pts, pts[1:])): continue
-        G = [((gx / 1000.0, gy / 1000.0), (gx / 1000.0 + math.sin(a) * approach_m / 1000.0, gy / 1000.0 - math.cos(a) * approach_m / 1000.0)) for gx, gy, a in gates_of(s, RV)]
+        net = town_net(s, RV); hub = (net['hub'][0] / 1000.0, net['hub'][1] / 1000.0)    # inside: along the streets to the hub
+        G = [((gx / 1000.0, gy / 1000.0), (gx / 1000.0 + math.sin(a) * approach_m / 1000.0, gy / 1000.0 - math.cos(a) * approach_m / 1000.0),
+              [(x / 1000.0, y / 1000.0) for x, y in net['routes'][(gx, gy, a)][1:]]) for gx, gy, a in gates_of(s, RV)]
         if not G: continue
         def gate_near(q): return min(G, key=lambda g: math.dist(g[0], q))
         def around(a, b):                                                      # a corner waypoint if a-b would cut the town
@@ -176,12 +179,12 @@ def through_gates(pts, towns, approach_m=GATE_APPROACH_M, RV=()):
         if not ins[first]:                                                     # comes in from outside
             ct = clip_t(pts[first], pts[first + 1], sq); a, b = pts[first], pts[first + 1]
             g = gate_near((a[0] + (b[0] - a[0]) * ct[0], a[1] + (b[1] - a[1]) * ct[0]))
-            new = pts[:first + 1] + around(pts[first], g[1]) + [g[1], g[0], (cx, cy)]
-        else: new = pts[:first] + [(cx, cy)] if first else [(cx, cy)]
+            new = pts[:first + 1] + around(pts[first], g[1]) + [g[1], g[0]] + g[2]
+        else: new = pts[:first] + [hub] if first else [hub]
         if not ins[last]:                                                      # goes out again
             ct = clip_t(pts[last - 1], pts[last], sq); a, b = pts[last - 1], pts[last]
             g = gate_near((a[0] + (b[0] - a[0]) * ct[1], a[1] + (b[1] - a[1]) * ct[1]))
-            new += [g[0], g[1]] + around(g[1], pts[last]) + pts[last:]
+            new += g[2][-2::-1] + [g[0], g[1]] + around(g[1], pts[last]) + pts[last:]
         elif last + 1 < len(pts): new += pts[last + 1:]
         pts = [p for k, p in enumerate(new) if k == 0 or math.dist(p, new[k - 1]) > 1e-9]
     return pts
@@ -279,6 +282,130 @@ GATE_HALF_M = 11.25          # city.gate_half_width(): half the gatehouse width 
 GATE_TUCK_M = 1.0            # city.GATE_TUCK: a wall beside a gate ends this far inside the gate tower
 WALL_BASE_M = 13.0           # city.WALL_BASE: rampart width at the ground; walls run on this far past a corner
 
+# the street grid of a walled town (settlement_plan): blocks of about 55 m between 9 m streets, laid out from the streets
+# that run in from the four gates (so every gate opens onto a street) and, but in a fort, a main north-south street of
+# AVENUE_M (the bazaar: shops face it from narrow blocks of shop-houses either side)
+STREET_M = 9.0               # a street between two blocks
+AVENUE_M = 28.0              # the main street
+BLOCK_PITCH_M = 64.0         # block + street
+MIN_BLOCK_M = 12.0           # narrower strips are left open
+WALL_IN_M = 15.0             # blocks keep this far in from the wall line (a lane runs inside the rampart)
+GATE_PLAZA_M = 70.0          # no shop strip this near a north or south gate: a small square where its street meets the main street
+AV_TREE_M = 4.2              # shade trees along the main street stand this far out from the shop fronts
+MARKET_M = 220.0             # the market (life.json market_street length_m) ends 80 m short of the palace (or north of the middle)
+ROAD_CLEAR_M = 4.0           # a road inside a town runs this far from any block (its 9 m along a street's middle)
+
+def gate_offset_m(s):
+    """How far the middle-slot gates stand from the middle of their side (gate_slots): the south and east gates at
+    +offset, the north and west gates at -offset (0 for an odd number of 60 m slots)."""
+    half = settlement_radius_m(s) * 0.82; n = max(1, int(2 * half / 60.0)); return (n // 2 + 0.5) * 2 * half / n - half
+
+def fill_blocks(a, b, pitch=BLOCK_PITCH_M, st=STREET_M):
+    """Blocks filling [a, b] with st-wide streets between them, as near pitch apart as fits: [(a0, a1)]."""
+    L = b - a; n = max(1, int(round((L + st) / pitch))); w = (L - (n - 1) * st) / n
+    if w > pitch + 2: n += 1; w = (L - (n - 1) * st) / n
+    return [(a + i * (w + st), a + i * (w + st) + w) for i in range(n)]
+
+def axis_blocks(c, half, fixed):
+    """Block intervals along one axis of a town (c middle, half its half side) around the fixed streets [(a, b)]."""
+    lo, hi = c - half + WALL_IN_M, c + half - WALL_IN_M; out = []; cur = lo
+    for a, b in sorted(fixed) + [(hi, hi)]:
+        a = min(a, hi)
+        if a - cur >= MIN_BLOCK_M: out += fill_blocks(cur, a)
+        cur = max(cur, b)
+    return out
+
+def market_span(s, pal=None):
+    """(y south, y north) of the market in the main street (life_plan._market_span with length MARKET_M)."""
+    cy = s['pos_km'][1] * 1000.0; y1 = (pal[1] - 80.0) if pal else cy + MARKET_M / 2
+    return y1 - MARKET_M, y1
+
+_NET = {}
+def street_net(s, RV, blocks, pal, cache=True):
+    """The roads inside a walled town: dict(hub=(x, y), routes={(gx, gy, rot): [(x, y) m from the gate to the hub]}).
+    They run along the streets only: a grid of street middle lines (both sides of every block, the main street, the
+    gate streets, the lane inside the wall) whose pieces keep ROAD_CLEAR_M from every block, the palace and river water;
+    the shortest way with the fewest turns (each costs 40 m) from the gate to the hub (the palace forecourt, else the
+    middle of the main street, else the street crossing nearest the middle).  A gate with no way gets a straight line."""
+    key = (s.get('id'), id(RV))
+    if cache and key in _NET and _NET[key][0] is RV: return _NET[key][1]
+    cx, cy = s['pos_km'][0] * 1000.0, s['pos_km'][1] * 1000.0; half = settlement_radius_m(s) * 0.82; c = ROAD_CLEAR_M
+    gates = gates_of(s, RV); lim = half - WALL_BASE_M / 2 - 4.0
+    X = [cx] + [gx for gx, gy, rot in gates if abs(math.sin(rot)) < 0.5]; Y = [cy] + [gy for gx, gy, rot in gates if abs(math.sin(rot)) >= 0.5]
+    X += [v for b in blocks for v in (b[0] - STREET_M / 2, b[2] + STREET_M / 2)]; Y += [v for b in blocks for v in (b[1] - STREET_M / 2, b[3] + STREET_M / 2)]
+    if pal: Y.insert(1, pal[1] - 80.0)
+    def lines(vs):                                                                 # one line per street (the gate lines and the middle first)
+        out = []
+        for v in vs:
+            if all(abs(v - u) > 0.5 for u in out): out.append(round(v, 3))
+        return out
+    X, Y = lines(X), lines(Y)
+    X = sorted(x for x in X if abs(x - cx) <= lim + 0.01); Y = sorted(y for y in Y if abs(y - cy) <= lim + 0.01)
+    obst = [(b[0] - c, b[1] - c, b[2] + c, b[3] + c) for b in blocks] + ([(pal[0] - 82 - c, pal[1] - 70 - c, pal[0] + 82 + c, pal[1] + 66 + c)] if pal else [])
+    def free(a, b):                                                                # an axis-aligned street piece a-b
+        x0_, x1_, y0_, y1_ = min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1])
+        if any(o[0] < x1_ + 1e-6 and x0_ - 1e-6 < o[2] and o[1] < y1_ + 1e-6 and y0_ - 1e-6 < o[3] for o in obst): return False
+        if RV:
+            for t in (0.0, 0.5, 1.0):
+                if wet_m(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 3.0, RV): return False
+        return True
+    nx, ny = len(X), len(Y); E_ = {}                                                # (i, j) -> [(i2, j2, length, direction)]
+    for j in range(ny):
+        for i in range(nx - 1):
+            if free((X[i], Y[j]), (X[i + 1], Y[j])):
+                L = X[i + 1] - X[i]; E_.setdefault((i, j), []).append((i + 1, j, L, 0)); E_.setdefault((i + 1, j), []).append((i, j, L, 1))
+    for i in range(nx):
+        for j in range(ny - 1):
+            if free((X[i], Y[j]), (X[i], Y[j + 1])):
+                L = Y[j + 1] - Y[j]; E_.setdefault((i, j), []).append((i, j + 1, L, 2)); E_.setdefault((i, j + 1), []).append((i, j, L, 3))
+    want = (cx, pal[1] - 80.0) if pal else (cx, cy)
+    nodes = sorted(E_, key=lambda n: (math.hypot(X[n[0]] - want[0], Y[n[1]] - want[1]), n))
+    hub_n = nodes[0] if nodes else None; hub = (X[hub_n[0]], Y[hub_n[1]]) if hub_n else want
+    routes = {}
+    for g in gates:
+        gx, gy, rot = g; f = forward(rot); start = None
+        if hub_n:                                                                  # the first street crossing straight in from the gate
+            cand = [(n, (X[n[0]] - gx) * -f[0] + (Y[n[1]] - gy) * -f[1]) for n in E_
+                    if abs((X[n[0]] - gx) * f[1] - (Y[n[1]] - gy) * f[0]) < 0.01]
+            cand = [(d, n) for n, d in cand if d > 4.0]
+            if cand: start = min(cand)[1]
+        path = None
+        if start is not None:                                                      # Dijkstra over (crossing, heading): turns cost 40 m,
+            best = {}; hq = [(0.0, start, -1)]; prev = {(start, -1): None}         # the main street counts 0.6 of its length
+            while hq:
+                d, n, dr = heapq.heappop(hq)
+                if (n, dr) in best: continue
+                best[(n, dr)] = d
+                if n == hub_n:
+                    st = (n, dr); path = []
+                    while st is not None: path.append(st[0]); st = prev[st]
+                    path.reverse(); break
+                for i2, j2, L, d2 in E_.get(n, []):
+                    n2 = (i2, j2); w = L * (0.6 if d2 >= 2 and abs(X[i2] - cx) < 0.01 else 1.0) + (40.0 if dr not in (-1, d2) else 0.0)
+                    if (n2, d2) in best: continue
+                    if d + w < best.get(('q', n2, d2), 1e18):
+                        best[('q', n2, d2)] = d + w; prev[(n2, d2)] = (n, dr); heapq.heappush(hq, (d + w, n2, d2))
+        if path:
+            pts = [(gx, gy)] + [(X[i], Y[j]) for i, j in path]
+            out = [pts[0]]
+            for k in range(1, len(pts) - 1):                                           # keep the turns only
+                a, b, c_ = out[-1], pts[k], pts[k + 1]
+                if abs((b[0] - a[0]) * (c_[1] - b[1]) - (b[1] - a[1]) * (c_[0] - b[0])) > 1e-6: out.append(b)
+            out.append(pts[-1]); routes[g] = out
+        else: routes[g] = [(gx, gy), hub]
+    net = dict(hub=hub, routes=routes)
+    if cache: _NET[key] = (RV, net)
+    return net
+
+def town_net(s, RV=()):
+    """street_net of a walled town as settlement_plan lays it out (cached per settlement and river set)."""
+    key = (s.get('id'), id(RV))
+    if key not in _NET or _NET[key][0] is not RV: settlement_plan(s, RV)
+    if key not in _NET or _NET[key][0] is not RV:                                    # (a fort without a main street: no trees asked for it)
+        items = settlement_plan(s, RV); pal = next((it[1] for it in items if it[0] == 'palace'), None)
+        street_net(s, RV, [it[1] for it in items if it[0] == 'lot'], pal)
+    return _NET[key][1]
+
 def settlement_plan(s, RV=(), clear=None):
     """Layout of one settlement in world metres, made only from its id (doc 04 C4: city_plan).  Items:
     ('wall', p0, p1, H), ('gate', p, rot), ('tower', p, rot, w, H), ('palace', p), ('lot', (x0, y0, x1, y1), rich,
@@ -317,36 +444,40 @@ def settlement_plan(s, RV=(), clear=None):
             d = seg_dist((x0_ + x1_) / 2, (y0_ + y1_) / 2, gt[0], gt[1], ex, ey); return d < 9.0 + math.hypot(x1_ - x0_, y1_ - y0_) / 2
         pal = None
         if kind == 'capital': pal = (cx, cy + half * 0.25); items.append(('palace', pal))
-        g = 64.0; street = 9.0; n = int(2 * half // g); blocks = []
-        for i in range(n):
-            for j in range(n):
-                lx0 = cx - half + 16 + i * g; ly0 = cy - half + 16 + j * g; lx1 = lx0 + g - street; ly1 = ly0 + g - street
-                if lx1 > cx + half - 12 or ly1 > cy + half - 12: continue
+        o = gate_offset_m(s); bl = MIN_BLOCK_M
+        if kind == 'fort': fx_ = [(cx + d - STREET_M / 2, cx + d + STREET_M / 2) for d in sorted({-o, o})]
+        elif o > AVENUE_M / 2 + STREET_M / 2 + bl:                                         # the main street, and the gate streets beside it
+            fx_ = [(cx - AVENUE_M / 2, cx + AVENUE_M / 2), (cx - o - STREET_M / 2, cx - o + STREET_M / 2), (cx + o - STREET_M / 2, cx + o + STREET_M / 2)]
+        else: a_ = max(AVENUE_M / 2, o + STREET_M / 2 + 1.0); fx_ = [(cx - a_, cx + a_)]   # (the gates open onto the main street itself)
+        fy_ = [(cy + d - STREET_M / 2, cy + d + STREET_M / 2) for d in sorted({-o, o})]     # the streets in from the west and east gates
+        gts = [it for it in items if it[0] == 'gate']; blocks = []
+        for lx0, lx1 in axis_blocks(cx, half, fx_):
+            for ly0, ly1 in axis_blocks(cy, half, fy_):
                 mx, my = (lx0 + lx1) / 2, (ly0 + ly1) / 2
                 if pal and abs(mx - pal[0]) < 115 and abs(my - pal[1]) < 100: continue
-                if abs(mx - cx) < g / 2 and kind != 'fort': continue                       # main north-south street
+                if kind != 'fort' and (abs(lx1 - (cx - AVENUE_M / 2)) < 0.01 or abs(lx0 - (cx + AVENUE_M / 2)) < 0.01) and lx1 - lx0 < 30 \
+                        and any(abs(math.sin(gt[2])) < 0.5 and abs(my - gt[1][1]) < GATE_PLAZA_M for gt in gts): continue   # a square inside the north / south gate
                 if any(moved_gate(gt, lx0, ly0, lx1, ly1) for gt in moved): continue         # a street in from a moved gate
                 if wet(mx, my, 30) or kept_clear(lx0, ly0, lx1, ly1): continue
                 blocks.append((lx0, ly0, lx1, ly1))
         hub = pal or (cx, cy)                                                          # richest by the palace (or the middle), poorest at the walls
         av_w = max([b[2] for b in blocks if (b[0] + b[2]) / 2 < cx] or [None]) if kind != 'fort' else None
         av_e = min([b[0] for b in blocks if (b[0] + b[2]) / 2 > cx] or [None]) if kind != 'fort' else None
-        gts = [it for it in items if it[0] == 'gate']
         for b in blocks:
             mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
             rich = round(max(0.05, min(0.95, 1.0 - math.hypot(mx - hub[0], my - hub[1]) / (half * 1.1))), 3)
             items.append(('lot', b, rich, block_shops(b, gts, av_w, av_e)))
-        if av_w is not None and av_e is not None and av_e - av_w > 40.0:                # shade trees down the middle of the main street, off
-            mx = (av_w + av_e) / 2; my1 = (pal[1] - 80.0) if pal else cy + 110.0        # the market (life_plan._market_span), the palace and the
-            roads_in = [(gt[1], (cx, cy)) for gt in gts]                                 # roads from the gates to the middle
+        if av_w is not None and av_e is not None and kind != 'fort':                   # shade trees along both sides of the main street, off the
+            m0, m1 = market_span(s, pal)                                               # market (life_plan._market_span), the palace square and the roads
+            RT = street_net(s, RV, blocks, pal, cache=clear is None); segs = [(a, b) for r in RT['routes'].values() for a, b in zip(r, r[1:])]
             y = cy - half + 26.0
             while y < cy + half - 22.0:
-                for sx in (-1, 1):
-                    p = (mx + sx * 5.5 + R.uniform(-0.8, 0.8), y + R.uniform(-2.0, 2.0))
-                    if my1 - 230.0 < p[1] < my1 + 12.0 or (pal and abs(p[1] - pal[1]) < 75.0): continue
-                    if any(seg_dist(p[0], p[1], g[0], g[1], c[0], c[1]) < 9.5 for g, c in roads_in): continue
+                for x in (av_w + AV_TREE_M, av_e - AV_TREE_M):
+                    p = (x + R.uniform(-0.4, 0.4), y + R.uniform(-2.0, 2.0))
+                    if m0 - 6.0 < p[1] < m1 + 12.0 or (pal and abs(p[1] - pal[1]) < 110.0): continue
+                    if any(seg_dist(p[0], p[1], a[0], a[1], b[0], b[1]) < 8.0 for a, b in segs): continue
                     if wet(p[0], p[1], 10) or kept_clear(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3): continue
-                    items.append(('tree', p, round(R.uniform(1.5, 2.2), 2)))
+                    items.append(('tree', p, round(R.uniform(1.4, 2.0), 2)))
                 y += R.uniform(15.0, 19.0)
     elif kind in CAMPS:
         for k in range(int(10 + rad / 6)):
@@ -365,6 +496,7 @@ def settlement_plan(s, RV=(), clear=None):
 # ================================================================ town blocks (pure Python: city.lots builds them, tests/test_world.py checks them)
 LOT_FRONT_M = 1.1            # nothing built stands nearer a block's street edge (life.json house-front strip: -1.0 .. 1.9 m)
 LOT_COURT_M = (10.4, 14.0)   # street houses end, back ranges start this far in: the courtyard strip between stays open
+LOT_COURT_MIN_M = 28.0       # a block narrower than this (across that edge) has no courtyard strip: its houses stand back to back
 #                              (life.json courtyard band 10.6 .. 13.8 m: yards, hearths, cattle, washing)
 EDGE_ROT = (0.0, math.pi / 2, math.pi, -math.pi / 2)    # rot of a house fronting block edge 0 S, 1 E, 2 N, 3 W (front out)
 
@@ -407,7 +539,8 @@ def lot_plan(b, rich=0.2, seed=0, shops=()):
                wall 'mud' | 'lime' | 'brick' (mud plaster, lime plaster, bare mud brick), roof 'thatch_gable' |
                'thatch_hip' | 'thatch_end' (gable end to the street) | 'tile_gable' | 'tile_hip' | 'barrel' | 'terrace'
                (flat roof with a pavilion), shop, balcony, dado (ochre plinth band), plinth, h1, h2 (storey heights),
-               tint, row 'front' (street) | 'back' (range facing the courtyard from inside) | 'yard', edge
+               tint, age (0 new .. 1 old: thatch colour and sag, weathering), row 'front' (street) | 'back' (range
+               facing the courtyard from inside) | 'yard', edge
       'shrine' a sacred tree on a railed brick platform, in a gap of a street row; 'tree' (s: size); 'well';
       'shed'   open cattle shed on posts (w, d)
     Street houses make a near-closed row along every edge: fronts LOT_FRONT_M + porch in from the street, mostly party
@@ -438,7 +571,8 @@ def lot_plan(b, rich=0.2, seed=0, shops=()):
         if room - porch < 4.2: porch = 0.0
         return dict(storeys=st, wall=wall, roof=roof, porch=round(porch, 2), shop=shop, balcony=balcony,
                     dado=wall == 'lime' and R.random() < 0.5, plinth=round(R.uniform(0.25, 0.4) + 0.3 * rich * R.random(), 2),
-                    h1=round(R.uniform(2.5, 2.9) + 0.35 * rich, 2), h2=round(R.uniform(2.3, 2.7), 2), tint=round(R.random(), 3))
+                    h1=round(R.uniform(2.5, 2.9) + 0.35 * rich, 2), h2=round(R.uniform(2.3, 2.7), 2), tint=round(R.random(), 3),
+                    age=round(max(0.0, min(1.0, R.random() * 0.85 + 0.3 * (1.0 - rich) - 0.05)), 3))
     def row(k, a0, a1, base, deep, kind):
         """Houses along edge k from along a0 to a1, front line base (+ porch) in from the edge, backs at most deep in."""
         L = E[k][3]; shop = k in shops and kind == 'front'; segs = []; s = a0
@@ -756,8 +890,8 @@ def build(tid):
             super().__init__(); s.tags = {}; s.parts = {0: ('misc', 'none')}; s.part = 0; s.call = 0
         def begin(s, kind, mode):                                                # mode: 'hull' (one collider), 'pieces' (one per big piece), 'none'
             s.part = len(s.parts); s.parts[s.part] = (kind, mode); return s.part
-        def add(s, mat, verts, faces, tint=None, frame=None):
-            out = super().add(mat, verts, faces, tint, frame); s.call += 1
+        def add(s, mat, verts, faces, tint=None, frame=None, vt=None):
+            out = super().add(mat, verts, faces, tint, frame, vt); s.call += 1
             s.tags.setdefault(mat, []).extend([(s.part, s.call)] * len(faces)); return out
     def one_part(fn):                                                             # each house / hut / cow inside a block is its own collider
         if getattr(fn, 'one_part', False): return fn
@@ -803,7 +937,8 @@ def build(tid):
             if len(f_) > 1 and f_[0] == f_[-1]: f_.pop()
             if len(f_) >= 3: fs.append(tuple(f_))
         if fs: mb.add('river', vs, fs, tint=0.5); river_shore.extend(shore)
-    # ---- settlements: items whose anchor is in this tile
+    # ---- settlements: items whose anchor is in this tile (houses stand level on the highest ground under them)
+    city.GROUND = hz
     for s in all_settlements(W):
         rad = settlement_radius_m(s); cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
         if cx + rad < OX or cx - rad > OX + S or cy + rad < OY or cy - rad > OY + S: continue
@@ -826,6 +961,7 @@ def build(tid):
             elif k == 'tree': p = loc(it[1]); rt = random.Random(it[-1]); mb.trees.append((p[0], p[1], it[2], rt.random(), rt.random()))
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
+    city.GROUND = None
     # ---- street life: props and animals in sets (pipeline/life_plan.py + game/world/life.json); LIFE=0 skips
     place['life'] = []
     if os.environ.get('LIFE', '1') != '0':
@@ -923,10 +1059,12 @@ def build(tid):
     obs = mb.build(M) if mb.d else {}
     if 'river' in obs and len(river_shore) == len(obs['river'].data.vertices):
         at = obs['river'].data.attributes.new('shore', 'FLOAT', 'POINT'); at.data.foreach_set('value', river_shore)
-    for k_, o in obs.items():                                                        # set the built things onto the ground
-        if k_ == 'river': continue
-        mesh = o.data; co = [0.0] * (len(mesh.vertices) * 3); mesh.vertices.foreach_get('co', co)
-        for q in range(0, len(co), 3): co[q + 2] += hz(co[q], co[q + 1])
+    for k_, o in obs.items():                                                        # set the built things onto the ground (a level house:
+        if k_ == 'river': continue                                                     # all its corners on one height, city.level_on)
+        mesh = o.data; co = [0.0] * (len(mesh.vertices) * 3); mesh.vertices.foreach_get('co', co); lv = mb.lv.get(k_) or []
+        for q in range(0, len(co), 3):
+            L_ = lv[q // 3] if q // 3 < len(lv) else None
+            co[q + 2] += hz(co[q], co[q + 1]) if L_ is None else L_
         mesh.vertices.foreach_set('co', co); mesh.update()
     trees = [tr for tr in mb.trees if 0 <= tr[0] < S and 0 <= tr[1] < S]           # (city.lots may plant trees: keep the tile's own)
     lib = RL.tree_lib(); nmod = len(lib) - 1
