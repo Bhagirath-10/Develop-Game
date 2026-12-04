@@ -1,6 +1,10 @@
 package com.rathayuga.preview;
 
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
+import android.util.Log;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -30,6 +34,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // test builds: the phone test (android/test/) reads the page through the WebView's devtools socket
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -50,6 +56,13 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());   // stay inside the game: no outside pages
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {   // the page's console in logcat (tag RathayugaWeb)
+                Log.i("RathayugaWeb", m.messageLevel() + " " + m.message() + " [" + m.sourceId() + ":" + m.lineNumber() + "]");
+                return true;
             }
         });
         setContentView(web);

@@ -6,11 +6,18 @@
 # results-preview branch keeps only a trimmed copy). preview.yml calls this workflow only after its preview and
 # mission tests passed, so to build an APK on demand, start "Review preview" by hand. Output: the artifact
 # rathayuga-preview-android (an APK signed with the runner's debug key: install it by side-loading; uninstall the
-# old one first, as each run signs with a new key) and the rolling pre-release "android-preview" on this repository.
+# old one first, as each run signs with a new key). The job "phone" then installs it on an Android emulator and plays
+# it with touch input (android/test/); only when that passes is it published as the rolling pre-release
+# "android-preview" on this repository. The phone pictures go to the branch results-phone.
 name: Android preview app
 
 on:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      preview_run:
+        description: 'id of a passing "Review preview" run whose tested page (artifact preview-site, kept 7 days) to pack'
+        required: true
 
 permissions:
   contents: read
@@ -26,14 +33,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
-      contents: write
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - name: The tested page (artifact preview-site of this run)
+        if: ${{ !inputs.preview_run }}
         uses: actions/download-artifact@v4
         with:
           name: preview-site
           path: res/site
+      - name: The tested page (artifact preview-site of the given preview run)
+        if: ${{ inputs.preview_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+          run-id: ${{ inputs.preview_run }}
+          github-token: ${{ github.token }}
       - name: Put the page into the app's assets
         run: |
           set -e
@@ -70,6 +87,73 @@ jobs:
           path: out/rathayuga-preview.apk
           retention-days: 30
           compression-level: 0
+
+  phone:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Phone test (Android emulator, touch input)
+    needs: [apk]
+    concurrency:
+      group: android-phone-test
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rathayuga-preview-android
+          path: out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Hardware acceleration for the emulator (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, start and play the app on an emulated phone (Android 14, Pixel 6 size)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 8000M
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash android/test/phone_test.sh out/rathayuga-preview.apk phone
+      - name: Phone test pictures and logs (artifact and branch results-phone)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -d phone || { echo "no phone results"; exit 0; }
+          {
+            echo "# Phone test of the Android preview app (run ${GITHUB_RUN_NUMBER})"; echo
+            echo "Android $(cat phone/android_version.txt 2>/dev/null), $(cat phone/webview_version.txt 2>/dev/null | xargs), emulator with software graphics (no GPU), so the frame rate is far below a real phone's."; echo
+            python3 -c "import json;r=json.load(open('phone/report.json'));print('Result: **%s** in %s s' % ('passed' if r['ok'] else 'FAILED', r['seconds']));print();print('| check | result | detail |');print('|---|---|---|');[print('| %s | %s | \x60%s\x60 |' % (c['name'], 'pass' if c['ok'] else '**FAIL**', json.dumps(c.get('detail'))[:160].replace('|','/'))) for c in r['checks']];print();[print('**%s**\n\n![%s](%s)\n' % (s['note'], s['file'], s['file'])) for s in r['shots']]" 2>/dev/null || echo "No report.json: the test did not finish."
+          } > phone/README.md
+          cat phone/README.md >> "$GITHUB_STEP_SUMMARY"
+          cd phone
+          git init -q -b results-phone
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Phone test of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-phone
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: phone-test
+          path: phone/
+          retention-days: 14
+      - name: Phone test result
+        run: |
+          test "$(cat phone/code 2>/dev/null)" = "0" || { echo "The phone test failed (see phone/report.json on the branch results-phone)."; exit 1; }
       - name: Pre-release android-preview (a direct download link for the phone)
         env:
           GH_TOKEN: ${{ github.token }}

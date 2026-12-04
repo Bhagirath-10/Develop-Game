@@ -80,6 +80,7 @@ jobs:
     uses: ./.github/workflows/preview.yml
     permissions:
       contents: write
+      actions: read
     with:
       from_run: true
 
