@@ -186,11 +186,20 @@ jobs:
           TITLE="Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})"
           NOTES="The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. This is a preview, not the Unreal Engine game."
           # keep the release and replace its file: the old link stays valid at every moment, and no tag is made again
-          # (creating the release from a run started by a push was refused with HTTP 403 once, after the old one was deleted)
           if gh release view android-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload android-preview out/rathayuga-preview.apk --clobber -R "$GITHUB_REPOSITORY"
             gh release edit android-preview -R "$GITHUB_REPOSITORY" --prerelease --title "$TITLE" --notes "$NOTES"
           else
-            gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --prerelease --target "$SHA" --title "$TITLE" --notes "$NOTES"
+            # the workflow token may not create a tag on a commit that changes workflow files (HTTP 403), so the tag goes
+            # on a small separate commit that holds only a README, and the release is made on that existing tag
+            if ! git ls-remote --exit-code --tags origin android-preview >/dev/null 2>&1; then
+              T=$(mktemp -d)
+              printf '# Rathayuga preview for Android\n\nThe APK is attached to the release android-preview. Built from %s.\n' "$SHA" > "$T/README.md"
+              git -C "$T" init -q
+              git -C "$T" add README.md
+              git -C "$T" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Tag for the Android preview release"
+              git -C "$T" push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/tags/android-preview
+            fi
+            gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$TITLE" --notes "$NOTES"
           fi
           echo "Download: https://github.com/${GITHUB_REPOSITORY}/releases/download/android-preview/rathayuga-preview.apk" | tee -a "$GITHUB_STEP_SUMMARY"
