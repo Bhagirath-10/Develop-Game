@@ -24,7 +24,7 @@
   .label { position: fixed; transform: translate(-50%, -100%); padding: 2px 7px; border-radius: 10px; background: rgba(28, 20, 12, 0.78); color: var(--ink);
            font-size: 12px; white-space: nowrap; pointer-events: none; border: 1px solid rgba(217, 164, 65, 0.4); }
   .label.poi { background: rgba(60, 35, 10, 0.8); color: #ffe3a6; font-size: 11px; }
-  #run { display: none; }
+  #run { display: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
   @media (max-width: 640px), (pointer: coarse) {
     #banner { font-size: 11px; top: auto; bottom: 10px; }
     body.game #banner { display: none; }   /* in the game the top and bottom rules would both apply and stretch it down the screen */
