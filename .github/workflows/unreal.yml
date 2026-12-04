@@ -1,0 +1,422 @@
+name: Unreal
+
+# The Unreal Engine 5.5 project in unreal/ (docs/design/17-unreal-engine.md):
+#   1. static:  tests/test_unreal.py (no engine): project file, module and target names, .h/.cpp pairs, UCLASS bodies,
+#               config sections, input mappings, this workflow's gates, the Python scripts and the asset preparation
+#   2. check:   is the engine reachable? The engine comes as Epic's container image (ghcr.io/epicgames/unreal-engine),
+#               which needs the owner's token (secret EPIC_GHCR_TOKEN, doc 17 "Owner steps"). Without it the engine
+#               jobs are SKIPPED with a notice, never failed.
+#   3. assets:  the pipeline outputs (newest tile-*/preview-tile-*, world-textures, char-files-*/preview-char-*,
+#               preview-props, preview-animals artifacts of the other workflows; what is missing is built here with
+#               Blender), the trees of the preview, then unreal/Scripts/prepare_assets.py -> artifact unreal-input-assets
+#   4. linux:   in the engine container: compile the editor (RathayugaEditor) and the game, import the assets
+#               (import_assets.py, map L_Hastinapura), run the automation tests headless (Rathayuga.*), cook and
+#               package Linux (+ start the packaged game with -nullrhi for a smoke test) and Android arm64 (APK, when the
+#               image has the Android platform)
+#   5. windows: only on the owner's own Windows machine with UE 5.5 installed (self-hosted runner with the labels
+#               self-hosted, windows, unreal; repository variable UE_WINDOWS_RUNNER = true), only when started by hand
+#               by the owner: compile, test, package Win64 Development + Shipping
+# Artifacts: rathayuga-linux.tar, rathayuga-android-arm64.apk, rathayuga-win64.zip, unreal-test-reports.
+#
+# Safety: no pull_request triggers (a self-hosted runner on a public repository must never run code from strangers'
+# pull requests); every job carries the public-only gate (the private repository never runs Actions); the token is
+# only passed to docker login on stdin.
+
+on:
+  push:
+    branches-ignore: ["results*", "wip-*"]
+    paths:
+      - unreal/**
+      - .github/workflows/unreal.yml
+      - tests/test_unreal.py
+  workflow_dispatch:
+    inputs:
+      tiles:
+        description: 'world tiles to import (the map shows these; the game starts at the school of arms in t_08_09)'
+        required: false
+        default: 't_08_09,t_09_09'
+      hero:
+        description: 'playable hero (roster id)'
+        required: false
+        default: 'p_sainik'
+      android:
+        description: 'also package Android arm64 (needs an engine image with the Android platform)'
+        type: boolean
+        required: false
+        default: true
+      ue_image:
+        description: 'engine image to use instead of the default list (for example ghcr.io/epicgames/unreal-engine:dev-5.5.4)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unreal-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TILES: ${{ inputs.tiles || 't_08_09,t_09_09' }}
+  HERO: ${{ inputs.hero || 'p_sainik' }}
+  MPFB_SHA: d9648f3257a0b9712281d466245f30d656250154
+  MAKEHUMAN_SHA: a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+  UE_IMAGES: ghcr.io/epicgames/unreal-engine:dev-slim-5.5.4 ghcr.io/epicgames/unreal-engine:dev-slim-5.5 ghcr.io/epicgames/unreal-engine:dev-5.5.4 ghcr.io/epicgames/unreal-engine:dev-5.5
+  UE_ROOT_LINUX: /home/ue4/UnrealEngine
+  ANDROID_NDK_VERSION: 25.1.8937393
+  ANDROID_PLATFORM: android-36
+  ANDROID_BUILD_TOOLS: 36.0.0
+
+jobs:
+  static:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Static checks (no engine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: tests/test_unreal.py
+        run: |
+          pip install -q "$(grep -i '^numpy' requirements.txt)"
+          python3 tests/test_unreal.py
+
+  check:
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Engine access and runners
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      has_token: ${{ steps.c.outputs.has_token }}
+      windows: ${{ steps.c.outputs.windows }}
+      targets: ${{ steps.c.outputs.targets }}
+    steps:
+      - id: c
+        env:
+          TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
+          WINDOWS: ${{ vars.UE_WINDOWS_RUNNER == 'true' && github.event_name == 'workflow_dispatch' && (github.actor == github.repository_owner || github.actor == vars.UE_WINDOWS_ALLOWED_ACTOR) }}
+          ANDROID: ${{ github.event.inputs.android != 'false' }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+            echo "Engine image token: present" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Unreal engine jobs skipped::The secret EPIC_GHCR_TOKEN is not set, so the engine image cannot be pulled. The static checks ran; compile, tests and packaging are skipped. See docs/design/17-unreal-engine.md, Owner steps."
+            echo "Engine image token: missing, engine jobs skipped (doc 17, Owner steps)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "windows=$WINDOWS" >> "$GITHUB_OUTPUT"
+          if [ "$ANDROID" = "true" ]; then echo 'targets=["linux","android"]' >> "$GITHUB_OUTPUT"; else echo 'targets=["linux"]' >> "$GITHUB_OUTPUT"; fi
+          echo "Windows runner job: $WINDOWS; Android: $ANDROID" >> "$GITHUB_STEP_SUMMARY"
+
+  assets:
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' || needs.check.outputs.windows == 'true') }}
+    name: Pipeline assets for the import
+    needs: [static, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Newest outputs of the world, character and preview workflows
+        id: fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 unreal/Scripts/fetch_assets.py --tiles "$TILES" --hero "$HERO" --out pipeline/out
+      - name: Blender and its system libraries (only for what was not found)
+        if: ${{ steps.fetch.outputs.missing_tiles != '' || steps.fetch.outputs.missing_props == 'true' || steps.fetch.outputs.missing_hero == 'true' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: numpy and Pillow
+        run: pip install -q "$(grep -i '^numpy' requirements.txt)" "$(grep -i '^pillow' requirements.txt)"
+      - name: Texture sets (procedural)
+        if: ${{ steps.fetch.outputs.missing_textures == 'true' }}
+        run: python pipeline/pbr_lib.py pipeline/out/world/textures
+      - name: Build the missing tiles (10 m grid as world.yml, few samples)
+        if: ${{ steps.fetch.outputs.missing_tiles != '' }}
+        env:
+          MISSING: ${{ steps.fetch.outputs.missing_tiles }}
+          GRID_M: "10"
+          SPP: "8"
+          VIEW: "0"
+        run: |
+          for t in ${MISSING//,/ }; do
+            python pipeline/tile_build.py "$t" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -20
+            test -f "pipeline/out/world/$t/${t}_terrain.glb"
+          done
+      - name: Build the props and animals
+        if: ${{ steps.fetch.outputs.missing_props == 'true' }}
+        run: |
+          python pipeline/props.py 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -20
+          python pipeline/animals.py 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -20
+      - uses: actions/cache@v4
+        if: ${{ steps.fetch.outputs.missing_hero == 'true' }}
+        id: mp
+        with:
+          path: |
+            vendor/mpfb2
+            vendor/makehuman
+          key: mpfb-${{ env.MPFB_SHA }}-${{ env.MAKEHUMAN_SHA }}
+      - name: MPFB2 and the MakeHuman eyes and skins (CC0 data)
+        if: ${{ steps.fetch.outputs.missing_hero == 'true' && steps.mp.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        run: |
+          set -e
+          fetch() { mkdir -p "$2"; git -C "$2" init -q; git -C "$2" remote add origin "$1"; git -C "$2" fetch -q --depth 1 origin "$3"; git -C "$2" checkout -q FETCH_HEAD; rm -rf "$2/.git"; }
+          fetch https://github.com/makehumancommunity/mpfb2 vendor/mpfb2 "$MPFB_SHA"
+          mkdir -p vendor/mh && git -C vendor/mh init -q && git -C vendor/mh remote add origin https://github.com/makehumancommunity/makehuman
+          git -C vendor/mh sparse-checkout set makehuman/data/eyes makehuman/data/skins
+          git -C vendor/mh fetch -q --depth 1 --filter=blob:none origin "$MAKEHUMAN_SHA" && git -C vendor/mh checkout -q FETCH_HEAD
+          mkdir -p vendor/makehuman && mv vendor/mh/makehuman/data vendor/makehuman/data && rm -rf vendor/mh
+      - name: Build the hero (MPFB2 body; the game runs without one)
+        if: ${{ steps.fetch.outputs.missing_hero == 'true' }}
+        continue-on-error: true
+        env:
+          BODY_BACKEND: mpfb
+          MPFB_DIR: ${{ github.workspace }}/vendor/mpfb2/src/mpfb
+          SPP: "8"
+        run: python pipeline/char_build.py "$HERO" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -40; test -f "pipeline/out/chars/$HERO/$HERO.glb"
+      - name: Trees of the preview (numpy + Pillow, no Blender)
+        working-directory: preview
+        run: python -c "import build_assets as B; print(B.export_trees())"
+      - name: Prepare the bundle (unreal/Scripts/prepare_assets.py)
+        run: |
+          python3 unreal/Scripts/prepare_assets.py --src pipeline/out --trees preview/site/assets/trees --tiles "$TILES" --hero "$HERO" --out bundle
+          du -sh bundle; python3 -c "import json;b=json.load(open('bundle/bundle.json'));print('tiles', [t['id'] for t in b['tiles']], 'hero', bool(b['hero']))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unreal-input-assets
+          path: bundle/
+          retention-days: 3
+
+  linux:
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' && needs.assets.result == 'success') }}
+    name: Engine ${{ matrix.target }} (container)
+    needs: [check, assets]
+    runs-on: ${{ vars.UE_LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.check.outputs.targets) }}
+    env:
+      WORK: /mnt/ue
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space; docker data on the big disk
+        run: |
+          df -h / /mnt || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
+          if [ "$TARGET" != "android" ]; then sudo rm -rf /usr/local/lib/android; fi
+          sudo docker image prune --all --force > /dev/null || true
+          sudo systemctl stop docker docker.socket || true
+          sudo mkdir -p /mnt/docker "$WORK"
+          f=/etc/docker/daemon.json
+          if [ -s "$f" ]; then sudo jq '. + {"data-root": "/mnt/docker"}' "$f" | sudo tee /tmp/daemon.json > /dev/null; else echo '{"data-root": "/mnt/docker"}' | sudo tee /tmp/daemon.json > /dev/null; fi
+          sudo mv /tmp/daemon.json "$f"
+          sudo systemctl start docker
+          sudo chown -R "$(id -u):$(id -g)" "$WORK"
+          df -h / /mnt
+      - uses: actions/download-artifact@v4
+        with:
+          name: unreal-input-assets
+          path: ${{ env.WORK }}/bundle
+      - name: The engine image (docker login with the owner's token)
+        env:
+          TOKEN: ${{ secrets.EPIC_GHCR_TOKEN }}
+          GHCR_USER: ${{ vars.EPIC_GHCR_USER || github.repository_owner }}
+          IMAGE_OVERRIDE: ${{ inputs.ue_image }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          for img in $IMAGE_OVERRIDE $UE_IMAGES; do
+            echo "pulling $img"
+            if docker pull -q "$img"; then echo "UE_IMAGE=$img" >> "$GITHUB_ENV"; echo "Engine image: $img" >> "$GITHUB_STEP_SUMMARY"; break; fi
+          done
+          docker image ls
+          df -h / /mnt
+          if ! grep -q '^UE_IMAGE=' "$GITHUB_ENV"; then echo "::error::no engine image could be pulled: is the GitHub account linked to an Epic Games account (doc 17, Owner steps)?"; exit 1; fi
+      - name: Android platform in the image?
+        if: ${{ matrix.target == 'android' }}
+        id: android
+        run: |
+          if docker run --rm "$UE_IMAGE" bash -c "ls $UE_ROOT_LINUX/Engine/Binaries/Linux/ | grep -qi 'AndroidTargetPlatform'"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Android skipped::The engine image $UE_IMAGE has no Android target platform (Epic's Linux images are built for Linux only). Use an image with Android support (workflow input ue_image) or build the APK on the Windows runner. See doc 17, Risks."
+          fi
+      - name: Android SDK, NDK and JDK 17 (mounted into the container)
+        if: ${{ matrix.target == 'android' && steps.android.outputs.ok == 'true' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK packages
+        if: ${{ matrix.target == 'android' && steps.android.outputs.ok == 'true' }}
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$ANDROID_NDK_VERSION" "platform-tools" "cmake;3.22.1" > /dev/null
+          echo "ANDROID_SDK_DIR=$SDK" >> "$GITHUB_ENV"
+          echo "JAVA_DIR=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Project and game data into the work folder
+        run: |
+          rm -rf "$WORK/project"
+          cp -r unreal "$WORK/project"
+          python3 unreal/Scripts/sync_game_data.py --src game --dst "$WORK/project/Content/GameData"
+          mkdir -p "$WORK/out" "$WORK/home" "$WORK/ddc"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.WORK }}/ddc
+          key: unreal-ddc-${{ matrix.target }}-${{ env.UE_IMAGE }}-${{ hashFiles('unreal/Source/**', 'unreal/Config/**', 'unreal/Scripts/import_assets.py') }}
+          restore-keys: |
+            unreal-ddc-${{ matrix.target }}-${{ env.UE_IMAGE }}-
+      - name: Compile the editor and the game module
+        run: |
+          bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Build/BatchFiles/Linux/Build.sh RathayugaEditor Linux Development -Project=/work/project/Rathayuga.uproject -WaitMutex -NoHotReload"
+          bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Build/BatchFiles/Linux/Build.sh Rathayuga Linux Development -Project=/work/project/Rathayuga.uproject -WaitMutex"
+      - name: Import the assets and build the map (import_assets.py)
+        run: |
+          bash unreal/Scripts/ci_docker.sh "RATHAYUGA_BUNDLE=/work/bundle $UE_ROOT_LINUX/Engine/Binaries/Linux/UnrealEditor-Cmd /work/project/Rathayuga.uproject -run=pythonscript -script=/work/project/Scripts/import_assets.py -unattended -nullrhi -nosplash -nosound -stdout -FullStdOutLogOutput" | grep -E 'Rathayuga|Error|error:' | tail -200 || true
+          python3 -c "import json,sys;r=json.load(open('$WORK/project/Saved/RathayugaImport/report.json'));print(json.dumps({k:v for k,v in r.items() if k!='warnings'},indent=1)[:4000]);sys.exit(0 if r.get('ok') else 1)"
+          python3 -c "import json;r=json.load(open('$WORK/project/Saved/RathayugaImport/report.json'));print('REQUIRE=' + '+'.join(k for k,v in (('tiles',bool(r.get('tiles'))),('hero',r.get('hero'))) if v))" >> "$GITHUB_ENV"
+      - name: Automation tests (Rathayuga.*, headless)
+        if: ${{ matrix.target == 'linux' }}
+        run: |
+          bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Binaries/Linux/UnrealEditor-Cmd /work/project/Rathayuga.uproject -ExecCmds='Automation RunTests Rathayuga;Quit' -TestExit='Automation Test Queue Empty' -ReportExportPath=/work/out/tests -RathayugaRequireAssets=$REQUIRE -unattended -nullrhi -nosplash -nosound -stdout -FullStdOutLogOutput" | grep -E 'Rathayuga|Test Completed|Error' | tail -200 || true
+          python3 unreal/Scripts/check_test_report.py "$WORK/out/tests" --min-tests 19 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Cook and package Linux, smoke test
+        if: ${{ matrix.target == 'linux' }}
+        run: |
+          bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/work/project/Rathayuga.uproject -platform=Linux -clientconfig=Development -build -cook -stage -pak -iostore -package -archive -archivedirectory=/work/out/archive -noP4 -utf8output -unattended -nocompileeditor -skipbuildeditor" | tail -120
+          GAME=$(cd "$WORK/out/archive" && ls -d */Rathayuga.sh 2>/dev/null | head -1)
+          test -n "$GAME" || { echo "::error::packaged game not found"; ls -R "$WORK/out/archive" | head -50; exit 1; }
+          bash unreal/Scripts/ci_docker.sh "timeout 600 /work/out/archive/$GAME -nullrhi -RathayugaSmokeTest=90 -RathayugaSmokeOut=/work/out/smoke.json -unattended -nosound -nosplash -stdout" | grep -E 'Rathayuga|Error' | tail -80 || true
+          python3 -c "import json,sys;r=json.load(open('$WORK/out/smoke.json'));print(r);sys.exit(0 if r.get('pawn') and r.get('data_loaded') else 1)"
+          python3 -c "import json;r=json.load(open('$WORK/out/smoke.json'));print('Smoke test: ' + ('passed' if r.get('ok') else 'started, but not everything there') + ' ' + json.dumps(r))" >> "$GITHUB_STEP_SUMMARY"
+          tar -C "$WORK/out/archive" -cf "$WORK/out/rathayuga-linux.tar" .
+      - name: Cook and package Android arm64 (ASTC)
+        if: ${{ matrix.target == 'android' && steps.android.outputs.ok == 'true' }}
+        run: |
+          bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/work/project/Rathayuga.uproject -platform=Android -cookflavor=ASTC -clientconfig=Development -build -cook -stage -pak -iostore -package -archive -archivedirectory=/work/out/archive -noP4 -utf8output -unattended -nocompileeditor -skipbuildeditor" | tail -120
+          APK=$(find "$WORK/out/archive" -name '*.apk' | head -1)
+          test -n "$APK" || { echo "::error::no APK made"; exit 1; }
+          cp "$APK" "$WORK/out/rathayuga-android-arm64.apk"
+          ls -l "$WORK/out/rathayuga-android-arm64.apk"
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.target == 'linux' }}
+        with:
+          name: rathayuga-linux.tar
+          path: ${{ env.WORK }}/out/rathayuga-linux.tar
+          retention-days: 7
+          compression-level: 6
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.target == 'android' }}
+        with:
+          name: rathayuga-android-arm64.apk
+          path: ${{ env.WORK }}/out/rathayuga-android-arm64.apk
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && matrix.target == 'linux' }}
+        with:
+          name: unreal-test-reports
+          path: |
+            ${{ env.WORK }}/out/tests/
+            ${{ env.WORK }}/out/smoke.json
+            ${{ env.WORK }}/project/Saved/RathayugaImport/report.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: unreal-logs-${{ matrix.target }}
+          path: |
+            ${{ env.WORK }}/project/Saved/Logs/
+            ${{ env.WORK }}/out/uatlogs/
+            ${{ env.WORK }}/home/Library/Logs/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: docker logout
+        if: ${{ always() }}
+        run: docker logout ghcr.io || true
+
+  windows:
+    # The owner's own machine (self-hosted runner, labels self-hosted, windows, unreal; UE 5.5 installed). Runs only
+    # when the repository variable UE_WINDOWS_RUNNER is 'true' AND the owner started the workflow by hand: never on a
+    # push or a pull request, so no stranger's code ever runs on that machine.
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (vars.UE_WINDOWS_RUNNER == 'true' && github.event_name == 'workflow_dispatch' && (github.actor == github.repository_owner || github.actor == vars.UE_WINDOWS_ALLOWED_ACTOR) && needs.assets.result == 'success') }}
+    name: Engine Windows (self-hosted)
+    needs: [check, assets]
+    runs-on: [self-hosted, windows, unreal]
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      UE_ROOT: ${{ vars.UE_ROOT_WIN || 'C:\Program Files\Epic Games\UE_5.5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unreal-input-assets
+          path: bundle
+      - name: Game data
+        run: python unreal/Scripts/sync_game_data.py --src game --dst unreal/Content/GameData
+      - name: Compile the editor and the game module
+        run: |
+          & "$env:UE_ROOT\Engine\Build\BatchFiles\Build.bat" RathayugaEditor Win64 Development "-Project=$PWD\unreal\Rathayuga.uproject" -WaitMutex -NoHotReload
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:UE_ROOT\Engine\Build\BatchFiles\Build.bat" Rathayuga Win64 Development "-Project=$PWD\unreal\Rathayuga.uproject" -WaitMutex
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Import the assets and build the map
+        run: |
+          $env:RATHAYUGA_BUNDLE = "$PWD\bundle"
+          & "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\unreal\Rathayuga.uproject" -run=pythonscript "-script=$PWD\unreal\Scripts\import_assets.py" -unattended -nullrhi -nosplash -nosound -stdout
+          python -c "import json,sys;r=json.load(open(r'unreal/Saved/RathayugaImport/report.json'));print(r.get('errors'));sys.exit(0 if r.get('ok') else 1)"
+      - name: Automation tests (Rathayuga.*)
+        run: |
+          $req = python -c "import json;r=json.load(open(r'unreal/Saved/RathayugaImport/report.json'));print('+'.join(k for k,v in (('tiles',bool(r.get('tiles'))),('hero',r.get('hero'))) if v))"
+          & "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\unreal\Rathayuga.uproject" "-ExecCmds=Automation RunTests Rathayuga;Quit" "-TestExit=Automation Test Queue Empty" "-ReportExportPath=$PWD\out\tests" "-RathayugaRequireAssets=$req" -unattended -nullrhi -nosplash -nosound -stdout
+          python unreal/Scripts/check_test_report.py out/tests --min-tests 19 --summary "$env:GITHUB_STEP_SUMMARY"
+      - name: Package Win64 Development and Shipping, smoke test
+        run: |
+          foreach ($cfg in @('Development', 'Shipping')) {
+            & "$env:UE_ROOT\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$PWD\unreal\Rathayuga.uproject" -platform=Win64 "-clientconfig=$cfg" -build -cook -stage -pak -iostore -package -archive "-archivedirectory=$PWD\out\archive\$cfg" -noP4 -utf8output -unattended -nocompileeditor -skipbuildeditor
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $game = Get-ChildItem -Recurse "$PWD\out\archive\Development" -Filter Rathayuga.exe | Select-Object -First 1
+          $p = Start-Process -FilePath $game.FullName -ArgumentList "-nullrhi -RathayugaSmokeTest=90 -RathayugaSmokeOut=$PWD\out\smoke.json -unattended -nosound" -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); Write-Error "smoke test did not finish" }
+          Get-Content "$PWD\out\smoke.json"
+          Compress-Archive -Path "$PWD\out\archive\*" -DestinationPath "$PWD\out\rathayuga-win64.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rathayuga-win64.zip
+          path: out/rathayuga-win64.zip
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: unreal-test-reports-windows
+          path: |
+            out/tests/
+            out/smoke.json
+          retention-days: 14
+          if-no-files-found: ignore

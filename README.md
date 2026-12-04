@@ -12,7 +12,8 @@ an open-world game in the world of the Mahabharata, planned like GTA V / RDR2 / 
 This repository holds the **content farm**: tools that build the world map tiles, the
 characters and realistic pictures on GitHub Actions in parallel, the game data (missions,
 characters, world map) and the research and design documents.
-**It is not a playable game yet**: there is no game engine project yet (planned: Unity 6, URP).
+**It is not a playable game yet**: the game project is starting in Unreal Engine 5.5 in `unreal/`
+(see [docs/design/17-unreal-engine.md](docs/design/17-unreal-engine.md)); the earlier Unity project in `unity/` is superseded.
 
 ## What is here
 
@@ -24,6 +25,8 @@ characters, world map) and the research and design documents.
 | `pipeline/` | Blender (Python) builders: city, streets, characters (`char_build.py`), world tiles (`tile_build.py`) |
 | `pipeline/tex/`, `pipeline/tree/`, `pipeline/chars/` | free textures, tree models and human models (licences in [ASSETS.md](ASSETS.md)) |
 | `design/` | generators of the design screens |
+| `unreal/` | the game: Unreal Engine 5.5 C++ project, import scripts (doc 17) |
+| `unity/` | superseded Unity project, kept as the reference for the port |
 | `tests/` | automatic checks |
 | `.github/workflows/` | the workflows below |
 
@@ -39,6 +42,7 @@ the same time → **publish** (one job writes the pictures and a report to its o
 | `characters.yml` | `characters.txt` changes | one job per character (`priority 1`, `ids a,b`, `all`) | `results-characters` |
 | `world.yml` | `world.txt` changes | one job per 1 km map tile (`chapter 1`, `settlement hastinapura`, `region a`, `tiles a,b`, `all`), then one stitched world map with an edge check | `results-world` |
 | `preview.yml` | `preview/` changes, by hand, or from `nightly.yml` | the browser review preview (a viewer and walker, not the game): one job per tile and per character, then `build_assets.py`, the page bundle and a headless Chromium screenshot and walk test (`preview/test_preview.mjs`) | `results-preview` |
+| `unreal.yml` | `unreal/` changes, or by hand | static checks; with the owner's engine token: compile, import, automation tests, Linux / Android packages; Windows only on the owner's own runner, by hand (doc 17) | — (artifacts) |
 | `catalogue.yml` | called, or by hand | one page with all counts, the character sheet, the world map and the pictures | `results-catalogue` |
 | `nightly.yml` | every night (once on the default branch), `nightly.txt` changes, or by hand | the whole chain: tests → world + characters side by side → review preview → pictures → catalogue | all of the above |
 

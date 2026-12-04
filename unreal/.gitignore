@@ -1,0 +1,18 @@
+# Unreal build output and caches (never committed).
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.code-workspace
+.vscode/
+.idea/
+# Made by unreal/Scripts/sync_game_data.py from game/ (the source of truth stays in game/).
+Content/GameData/
+# Made by unreal/Scripts/import_assets.py from pipeline/out (rebuilt by CI and by every developer).
+Content/Rathayuga/Imported/
+Content/Rathayuga/Maps/L_Hastinapura.umap
+Content/Rathayuga/Maps/L_Hastinapura_BuiltData.uasset
+# Script input bundles.
+Scripts/__pycache__/
