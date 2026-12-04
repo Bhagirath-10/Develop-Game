@@ -281,8 +281,9 @@ WALL_BASE_M = 13.0           # city.WALL_BASE: rampart width at the ground; wall
 
 def settlement_plan(s, RV=(), clear=None):
     """Layout of one settlement in world metres, made only from its id (doc 04 C4: city_plan).  Items:
-    ('wall', p0, p1, H), ('gate', p, rot), ('tower', p, rot, w, H), ('palace', p), ('lot', (x0, y0, x1, y1), rich),
-    ('hut', p, rot, w, d), ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed.
+    ('wall', p0, p1, H), ('gate', p, rot), ('tower', p, rot, w, H), ('palace', p), ('lot', (x0, y0, x1, y1), rich,
+    shops) (rich 0..1: wealth, highest by the palace; shops: the block edges 0 S, 1 E, 2 N, 3 W that face the main street or
+    a gate street; tile_build.lot_plan lays out its houses), ('hut', p, rot, w, d), ('round_hut', p, r), ('tent', p, rot), ('tree', p, size); every item has a seed.
     Town walls are closed: beside a gate they run into its towers, at a corner they cross under a corner tower (only a
     river cuts them)."""
     sid = s.get('id', 'x'); R = random.Random(seed_of('settlement', sid)); kind = str(s.get('kind', 'village'))
@@ -316,7 +317,7 @@ def settlement_plan(s, RV=(), clear=None):
             d = seg_dist((x0_ + x1_) / 2, (y0_ + y1_) / 2, gt[0], gt[1], ex, ey); return d < 9.0 + math.hypot(x1_ - x0_, y1_ - y0_) / 2
         pal = None
         if kind == 'capital': pal = (cx, cy + half * 0.25); items.append(('palace', pal))
-        g = 64.0; street = 9.0; n = int(2 * half // g)
+        g = 64.0; street = 9.0; n = int(2 * half // g); blocks = []
         for i in range(n):
             for j in range(n):
                 lx0 = cx - half + 16 + i * g; ly0 = cy - half + 16 + j * g; lx1 = lx0 + g - street; ly1 = ly0 + g - street
@@ -326,8 +327,27 @@ def settlement_plan(s, RV=(), clear=None):
                 if abs(mx - cx) < g / 2 and kind != 'fort': continue                       # main north-south street
                 if any(moved_gate(gt, lx0, ly0, lx1, ly1) for gt in moved): continue         # a street in from a moved gate
                 if wet(mx, my, 30) or kept_clear(lx0, ly0, lx1, ly1): continue
-                rich = 0.45 if math.hypot(mx - cx, my - cy) < half * 0.4 else 0.15
-                items.append(('lot', (lx0, ly0, lx1, ly1), rich))
+                blocks.append((lx0, ly0, lx1, ly1))
+        hub = pal or (cx, cy)                                                          # richest by the palace (or the middle), poorest at the walls
+        av_w = max([b[2] for b in blocks if (b[0] + b[2]) / 2 < cx] or [None]) if kind != 'fort' else None
+        av_e = min([b[0] for b in blocks if (b[0] + b[2]) / 2 > cx] or [None]) if kind != 'fort' else None
+        gts = [it for it in items if it[0] == 'gate']
+        for b in blocks:
+            mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            rich = round(max(0.05, min(0.95, 1.0 - math.hypot(mx - hub[0], my - hub[1]) / (half * 1.1))), 3)
+            items.append(('lot', b, rich, block_shops(b, gts, av_w, av_e)))
+        if av_w is not None and av_e is not None and av_e - av_w > 40.0:                # shade trees down the middle of the main street, off
+            mx = (av_w + av_e) / 2; my1 = (pal[1] - 80.0) if pal else cy + 110.0        # the market (life_plan._market_span), the palace and the
+            roads_in = [(gt[1], (cx, cy)) for gt in gts]                                 # roads from the gates to the middle
+            y = cy - half + 26.0
+            while y < cy + half - 22.0:
+                for sx in (-1, 1):
+                    p = (mx + sx * 5.5 + R.uniform(-0.8, 0.8), y + R.uniform(-2.0, 2.0))
+                    if my1 - 230.0 < p[1] < my1 + 12.0 or (pal and abs(p[1] - pal[1]) < 75.0): continue
+                    if any(seg_dist(p[0], p[1], g[0], g[1], c[0], c[1]) < 9.5 for g, c in roads_in): continue
+                    if wet(p[0], p[1], 10) or kept_clear(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3): continue
+                    items.append(('tree', p, round(R.uniform(1.5, 2.2), 2)))
+                y += R.uniform(15.0, 19.0)
     elif kind in CAMPS:
         for k in range(int(10 + rad / 6)):
             a = R.uniform(0, 6.283); d = rad * math.sqrt(R.random()); p = (cx + d * math.cos(a), cy + d * math.sin(a))
@@ -341,6 +361,170 @@ def settlement_plan(s, RV=(), clear=None):
             else: items.append(('hut', p, R.uniform(0, 6.28), R.uniform(4, 7), R.uniform(3.5, 5)))
         items.append(('tree', (cx + 6, cy + 4), 2.3))
     return [it + (seed_of(sid, k),) for k, it in enumerate(items)] + [it + (seed_of(sid, *key),) for it, key in extra]
+
+# ================================================================ town blocks (pure Python: city.lots builds them, tests/test_world.py checks them)
+LOT_FRONT_M = 1.1            # nothing built stands nearer a block's street edge (life.json house-front strip: -1.0 .. 1.9 m)
+LOT_COURT_M = (10.4, 14.0)   # street houses end, back ranges start this far in: the courtyard strip between stays open
+#                              (life.json courtyard band 10.6 .. 13.8 m: yards, hearths, cattle, washing)
+EDGE_ROT = (0.0, math.pi / 2, math.pi, -math.pi / 2)    # rot of a house fronting block edge 0 S, 1 E, 2 N, 3 W (front out)
+
+def block_edges(b):
+    """Edges 0 S, 1 E, 2 N, 3 W of block b = (x0, y0, x1, y1): [(start corner, unit along, unit inward, length)].  The
+    along direction is the local +X of a house fronting that edge with rot EDGE_ROT[k] (city.py frame, front -Y)."""
+    x0, y0, x1, y1 = b
+    return [((x0, y0), (1.0, 0.0), (0.0, 1.0), x1 - x0), ((x1, y0), (0.0, 1.0), (-1.0, 0.0), y1 - y0),
+            ((x1, y1), (-1.0, 0.0), (0.0, -1.0), x1 - x0), ((x0, y1), (0.0, -1.0), (1.0, 0.0), y1 - y0)]
+
+def block_shops(b, gates, av_w=None, av_e=None):
+    """Edges of block b that face the main north-south street (av_w / av_e: its west and east edge) or the street in from
+    a gate (within 200 m of it): their houses are shops."""
+    out = set(); mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    if av_w is not None and abs(b[2] - av_w) < 0.01: out.add(1)
+    if av_e is not None and abs(b[0] - av_e) < 0.01: out.add(3)
+    for gt in gates:
+        (gx, gy), rot = gt[1], gt[2]; fx, fy = forward(rot); vx, vy = -fx, -fy             # into the town
+        if not 0.0 < (mx - gx) * vx + (my - gy) * vy < 200.0: continue
+        for k, (p0, u, nin, L) in enumerate(block_edges(b)):
+            if abs(u[0] * vx + u[1] * vy) < 0.99: continue                                # the edge runs along the gate street
+            mid = (p0[0] + u[0] * L / 2, p0[1] + u[1] * L / 2); side = (mid[0] - gx) * -vy + (mid[1] - gy) * vx
+            if abs(side) < 10.0 and -nin[0] * (gx - mid[0]) - nin[1] * (gy - mid[1]) > 0: out.add(k)
+    return tuple(sorted(out))
+
+def lot_seed(it):
+    """Seed of a 'lot' item's lot_plan: what city.lots draws from city.R once that is seeded with the item's seed (as
+    tile_build.build and props.scene_street do), so both build the same houses."""
+    return random.Random(it[-1]).getrandbits(48)
+
+def house_corners(h):
+    """Ground footprint of a lot_plan house (walls and the porch in front of them): 4 (x, y) corners."""
+    c, s_ = math.cos(h['rot']), math.sin(h['rot']); w, d, p = h['w'] / 2, h['d'] / 2, h.get('porch', 0.0)
+    return [(h['x'] + x * c - y * s_, h['y'] + x * s_ + y * c) for x, y in ((-w, -d - p), (w, -d - p), (w, d), (-w, d))]
+
+def lot_plan(b, rich=0.2, seed=0, shops=()):
+    """Buildings of one town block b = (x0, y0, x1, y1) metres, made only from the seed (so every tile builds it alike):
+    [dict(k=kind, x, y, rot, ...)] with x, y in the block's coordinates and rot as ROTATION_RULE (front = forward(rot)).
+      'house'  w, d (walls), porch (veranda, balcony posts or shop counter in front of the front wall), storeys 1 | 2,
+               wall 'mud' | 'lime' | 'brick' (mud plaster, lime plaster, bare mud brick), roof 'thatch_gable' |
+               'thatch_hip' | 'thatch_end' (gable end to the street) | 'tile_gable' | 'tile_hip' | 'barrel' | 'terrace'
+               (flat roof with a pavilion), shop, balcony, dado (ochre plinth band), plinth, h1, h2 (storey heights),
+               tint, row 'front' (street) | 'back' (range facing the courtyard from inside) | 'yard', edge
+      'shrine' a sacred tree on a railed brick platform, in a gap of a street row; 'tree' (s: size); 'well';
+      'shed'   open cattle shed on posts (w, d)
+    Street houses make a near-closed row along every edge: fronts LOT_FRONT_M + porch in from the street, mostly party
+    walls, now and then a lane of 2-3 m, a shrine or a tree in a gap; corner houses take the corners.  Behind them the
+    courtyard strip (LOT_COURT_M) stays open; back ranges face it from inside; the middle is a common yard with a well,
+    trees and a shed.  rich (0..1) sets widths, storeys, finishes and roofs: by the palace wide two-storey lime-plastered
+    houses under clay tile, barrel and terrace roofs; at the walls narrow mud cottages under thatch.  Edges in shops
+    get rows of narrow open-fronted shops."""
+    R = random.Random(seed_of('lot', seed)); x0, y0, x1, y1 = b; E = block_edges(b); F = LOT_FRONT_M; C0, C1 = LOT_COURT_M
+    out = []; rich = max(0.0, min(1.0, float(rich)))
+    def at(k, s, off):
+        p0, u, n, _ = E[k]; return (p0[0] + u[0] * s + n[0] * off, p0[1] + u[1] * s + n[1] * off)
+    def spec(w, shop, row, room):
+        """Storeys, finish, roof, porch of one house (room: metres free between its front line and its deepest back)."""
+        st = 2 if R.random() < min(0.85, (0.16 + 0.55 * rich + (0.25 if shop else 0.0)) * (0.45 if row == 'back' else 1.0)) else 1
+        r = R.random(); wall = 'lime' if r < 0.08 + 0.6 * rich else ('brick' if r < 0.3 + 0.6 * rich else 'mud')
+        r = R.random(); p_tile = 0.06 + 0.48 * rich + (0.1 * rich if wall != 'mud' else 0.0); p_bar = 0.05 + 0.15 * rich
+        p_ter = 0.14 * rich if st == 2 and w >= 6.0 and row == 'front' else 0.0
+        if r < p_tile: roof = R.choice(('tile_gable', 'tile_hip', 'tile_hip'))
+        elif r < p_tile + p_bar: roof = 'barrel'
+        elif r < p_tile + p_bar + p_ter: roof = 'terrace'
+        else: roof = R.choice(('thatch_gable', 'thatch_hip', 'thatch_end') if w < 7.0 else ('thatch_gable', 'thatch_gable', 'thatch_hip', 'thatch_end'))
+        porch = 0.0; balcony = False
+        if shop: porch = R.uniform(0.9, 1.2)
+        elif row == 'front' and R.random() < 0.3 + 0.35 * rich: porch = R.uniform(1.0, 1.4)
+        elif row == 'back' and R.random() < 0.35: porch = R.uniform(0.8, 1.1)
+        if st == 2: balcony = porch > 0 or R.random() < 0.45
+        if room - porch < 4.2: porch = 0.0
+        return dict(storeys=st, wall=wall, roof=roof, porch=round(porch, 2), shop=shop, balcony=balcony,
+                    dado=wall == 'lime' and R.random() < 0.5, plinth=round(R.uniform(0.25, 0.4) + 0.3 * rich * R.random(), 2),
+                    h1=round(R.uniform(2.5, 2.9) + 0.35 * rich, 2), h2=round(R.uniform(2.3, 2.7), 2), tint=round(R.random(), 3))
+    def row(k, a0, a1, base, deep, kind):
+        """Houses along edge k from along a0 to a1, front line base (+ porch) in from the edge, backs at most deep in."""
+        L = E[k][3]; shop = k in shops and kind == 'front'; segs = []; s = a0
+        wlo, whi = ((3.8, 6.4) if shop else (4.5 + 3.0 * rich, 7.5 + 5.0 * rich)) if kind == 'front' else (5.5, 10.5)   # back ranges: long rows of rooms
+        p_gap = (0.05, 0.06) if kind == 'front' else (0.18, 0.12)                       # (lane, gap with a shrine / tree)
+        while a1 - s > wlo * 0.75:
+            if segs:
+                r = R.random(); free = s - a0 > C0 + 0.5 and a1 - s > C0 + 6.0       # no lanes at the corners
+                if free and r < p_gap[0]: g = R.uniform(2.2, 3.2); segs.append(['lane', s, g]); s += g; continue
+                if free and r < p_gap[0] + p_gap[1]:
+                    g = R.uniform(3.4, 4.6); segs.append([R.choice(('shrine', 'tree', 'tree')) if kind == 'front' else R.choice(('tree', 'shed', 'lane')), s, g]); s += g; continue
+                s += 0.0 if R.random() < 0.6 else R.uniform(0.15, 0.8)                    # party walls, or a slit between
+            w = R.uniform(wlo, whi); segs.append(['house', s, w]); s += w
+        while segs and segs[-1][0] != 'house': segs.pop()
+        if not segs: return []
+        if segs[-1][1] + segs[-1][2] > a1:                                             # fit the row to end at a1
+            segs[-1][2] = a1 - segs[-1][1]
+            if segs[-1][2] < wlo * 0.75: segs.pop()
+            while segs and segs[-1][0] != 'house': segs.pop()
+        if not segs: return []
+        hw = sum(g[2] for g in segs if g[0] == 'house'); gw = segs[-1][1] + segs[-1][2] - a0 - hw
+        f_ = (a1 - a0 - gw) / hw if hw > 0 else 1.0; s = a0; got = []
+        for g in segs:
+            g[1] = s; g[2] = g[2] * f_ if g[0] == 'house' else g[2]; s += g[2]
+        for kk, s0, w in segs:
+            if kk == 'house':
+                S = spec(w, shop, kind, deep - base); f = base + S['porch'] + R.uniform(0.0, 0.35 if kind == 'front' else 0.2)
+                dlo, dhi = ((5.5 + 1.0 * rich, 8.0 + 1.0 * rich) if not shop else (6.0, 8.5)) if kind == 'front' else (4.0, 5.6)
+                d = min(R.uniform(dlo, dhi), deep - f)
+                if d < 3.2: continue
+                x, y = at(k, s0 + w / 2, f + d / 2)
+                h = dict(k='house', x=round(x, 3), y=round(y, 3), rot=EDGE_ROT[k], w=round(w, 3), d=round(d, 3), row=kind, edge=k, s0=s0, back=f + d, **S)
+                if S['roof'] == 'thatch_end' and w > d * 1.3: h['roof'] = 'thatch_hip'
+                got.append(h)
+            elif kk == 'shrine': x, y = at(k, s0 + w / 2, base + 1.9); got.append(dict(k='shrine', x=round(x, 3), y=round(y, 3), rot=EDGE_ROT[k], s0=s0, back=base + 3.5))
+            elif kk == 'tree': x, y = at(k, s0 + w / 2, base + R.uniform(1.4, 2.6)); got.append(dict(k='tree', x=round(x, 3), y=round(y, 3), s=round(R.uniform(0.8, 1.25), 2), s0=s0, back=0.0))
+            elif kk == 'shed' and deep - base > 4.5:
+                d = min(4.5, deep - base - 0.3); x, y = at(k, s0 + w / 2, base + 0.3 + d / 2)
+                got.append(dict(k='shed', x=round(x, 3), y=round(y, 3), rot=EDGE_ROT[k], w=round(w - 0.6, 2), d=round(d, 2), s0=s0, back=base + 0.3 + d))
+        return got
+    def corner(rw, lo, hi):
+        """Deepest back of the row's houses whose along span meets [lo, hi]."""
+        return max([h['back'] for h in rw if h['k'] in ('house', 'shed') and h['s0'] < hi and h['s0'] + h['w'] > lo] or [0.0])
+    def ring(base, deep_of, kind):
+        W_, D_ = x1 - x0, y1 - y0; rows = {}
+        for k in (0, 2):                                                               # south and north rows take the corners
+            lo = base if kind == 'back' else F
+            rows[k] = row(k, lo, W_ - lo, base, deep_of(D_), kind)
+        z = C0 + 0.3 if kind == 'front' else C1 + 6.3                                # how far in the east / west row reaches
+        lo = base if kind == 'back' else F
+        cd = lambda k, end: corner(rows[k], W_ - z, W_) if end else corner(rows[k], 0.0, z)
+        a0 = max(lo, cd(0, True) + 0.3); a1 = D_ - max(lo, cd(2, False) + 0.3); rows[1] = row(1, a0, a1, base, deep_of(W_), kind) if a1 - a0 > 3.0 else []
+        a0 = max(lo, cd(2, True) + 0.3); a1 = D_ - max(lo, cd(0, False) + 0.3); rows[3] = row(3, a0, a1, base, deep_of(W_), kind) if a1 - a0 > 3.0 else []
+        return [h for k in range(4) for h in rows[k]]
+    front = ring(F, lambda perp: min(C0, perp / 2 - 0.3), 'front'); out += front
+    W_, D_ = x1 - x0, y1 - y0
+    if min(W_, D_) - 2 * C1 > 9.0:                                                     # back ranges round the inner yard
+        back = ring(C1, lambda perp: min(C1 + 6.0, perp / 2 - 1.5), 'back'); out += back
+        ins = max([h['back'] for h in back] or [C1]) if back else C1
+        ix0, iy0, ix1, iy1 = x0 + ins + 1.0, y0 + ins + 1.0, x1 - ins - 1.0, y1 - ins - 1.0
+        if ix1 - ix0 > 4.0 and iy1 - iy0 > 4.0:                                       # the common yard: a well, trees, a shed or cottages
+            wx, wy = (ix0 + ix1) / 2 + R.uniform(-0.2, 0.2) * (ix1 - ix0), (iy0 + iy1) / 2 + R.uniform(-0.2, 0.2) * (iy1 - iy0)
+            out.append(dict(k='well', x=round(wx, 3), y=round(wy, 3)))
+            nx_, ny_ = max(1, int((ix1 - ix0) // 11.0)), max(1, int((iy1 - iy0) // 11.0)); cw, ch = (ix1 - ix0) / nx_, (iy1 - iy0) / ny_; big = nx_ * ny_ > 4
+            if not big:                                                                # a small yard: shade trees and a shed in its corners
+                cs = [(ix0, iy0), (ix1, iy0), (ix1, iy1), (ix0, iy1)]; R.shuffle(cs); shed_ = min(ix1 - ix0, iy1 - iy0) > 9.0 and R.random() < 0.45
+                for q, (qx, qy) in enumerate(cs[:3]):
+                    qx += 1.6 if qx == ix0 else -1.6; qy += 1.6 if qy == iy0 else -1.6
+                    if q == 0 and shed_:
+                        sw, sd = R.uniform(3.6, 4.6), R.uniform(3.0, 3.4); qx += (sw / 2 - 1.2) * (1 if qx < wx else -1); qy += (sd / 2 - 1.2) * (1 if qy < wy else -1)
+                        if abs(qx - wx) > sw / 2 + 1.6 or abs(qy - wy) > sd / 2 + 1.6: out.append(dict(k='shed', x=round(qx, 3), y=round(qy, 3), rot=0.0, w=round(sw, 2), d=round(sd, 2)))
+                    elif R.random() < 0.8 and math.hypot(qx - wx, qy - wy) > 3.0: out.append(dict(k='tree', x=round(qx, 3), y=round(qy, 3), s=round(R.uniform(0.9, 1.4), 2)))
+                nx_ = ny_ = 0
+            for i in range(nx_):
+                for j in range(ny_):
+                    cx_, cy_ = ix0 + (i + 0.5) * cw, iy0 + (j + 0.5) * ch; r = R.random()
+                    if math.hypot(cx_ - wx, cy_ - wy) < 4.5: cx_, cy_ = cx_ + (3.0 if cx_ < wx else -3.0), cy_   # (the well keeps its space)
+                    if r < (0.45 if big else 0.12) and min(cw, ch) > 7.5:
+                        w, d = R.uniform(4.5, 6.5), R.uniform(3.8, 4.8); S = spec(w, False, 'back', 9.0); S['porch'] = 0.0
+                        if math.hypot(cx_ - wx, cy_ - wy) > 6.5: out.append(dict(k='house', x=round(cx_, 3), y=round(cy_, 3), rot=R.choice(EDGE_ROT), w=round(w, 3), d=round(d, 3), row='yard', edge=-1, **S))
+                    elif r < (0.6 if big else 0.4) and min(cw, ch) > 6.0:
+                        if math.hypot(cx_ - wx, cy_ - wy) > 5.0: out.append(dict(k='shed', x=round(cx_, 3), y=round(cy_, 3), rot=R.choice(EDGE_ROT), w=round(R.uniform(3.5, 5.0), 2), d=round(R.uniform(3.0, 3.8), 2)))
+                    elif r < 0.85: out.append(dict(k='tree', x=round(cx_ + R.uniform(-1.5, 1.5), 3), y=round(cy_ + R.uniform(-1.5, 1.5), 3), s=round(R.uniform(0.9, 1.4), 2)))
+    for h in out:
+        h.pop('s0', None); h.pop('back', None)
+    return out
 
 def anchor(it):
     """World metre point that decides which tile builds an item."""
@@ -584,7 +768,7 @@ def build(tid):
             try: return fn(mb_, *a, **k)
             finally: mb_.part = prev
         w.one_part = True; return w
-    for nm in ('hut', 'house2', 'round_hut', 'stall', 'cow', 'cart'): setattr(city, nm, one_part(getattr(city, nm)))
+    for nm in ('hut', 'house2', 'round_hut', 'stall', 'cow', 'cart', 'townhouse', 'tree_shrine', 'well', 'shed'): setattr(city, nm, one_part(getattr(city, nm)))
     mb = KMB(); mb.trees = []
     loc = lambda p: (p[0] - OX, p[1] - OY)                                        # world metres -> tile metres
     # ---- roads: 10 m pieces of the world polylines whose middle is in this tile (inside town walls the streets take over)
@@ -634,12 +818,12 @@ def build(tid):
             elif k == 'gate': p = loc(it[1]); city.gate(mb, p[0], p[1], it[2]); place['buildings'].append(dict(kind='gate', pos=[round(p[0], 1), round(p[1], 1)], rot=round(it[2], 3)))
             elif k == 'palace': p = loc(it[1]); city.palace(mb, p[0], p[1]); place['buildings'].append(dict(kind='palace', pos=[round(p[0], 1), round(p[1], 1)]))
             elif k == 'lot':
-                b = it[1]; city.lots(mb, b[0] - OX, b[1] - OY, b[2] - OX, b[3] - OY, rich=it[2], dens=0.95, trees=True)
+                b = it[1]; city.lots(mb, b[0] - OX, b[1] - OY, b[2] - OX, b[3] - OY, rich=it[2], dens=0.95, trees=True, shops=it[3], seed=lot_seed(it))
                 place['buildings'].append(dict(kind='town_block', box=[round(b[0] - OX, 1), round(b[1] - OY, 1), round(b[2] - OX, 1), round(b[3] - OY, 1)]))
             elif k == 'hut': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], it[3], it[4]); place['buildings'].append(dict(kind='hut', pos=[round(p[0], 1), round(p[1], 1)], rot=round(it[2], 2)))
             elif k == 'round_hut': p = loc(it[1]); city.round_hut(mb, p[0], p[1], it[2]); place['buildings'].append(dict(kind='round_hut', pos=[round(p[0], 1), round(p[1], 1)]))
             elif k == 'tent': p = loc(it[1]); city.hut(mb, p[0], p[1], it[2], 4.0, 3.0, roof='gable'); place['buildings'].append(dict(kind='tent', pos=[round(p[0], 1), round(p[1], 1)], rot=round(it[2], 2)))
-            elif k == 'tree': p = loc(it[1]); mb.trees.append((p[0], p[1], it[2], 0.1, 0.5))
+            elif k == 'tree': p = loc(it[1]); rt = random.Random(it[-1]); mb.trees.append((p[0], p[1], it[2], rt.random(), rt.random()))
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
     # ---- street life: props and animals in sets (pipeline/life_plan.py + game/world/life.json); LIFE=0 skips

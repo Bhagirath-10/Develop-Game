@@ -184,6 +184,8 @@ def materials():
     M['timber'] = tinted('timber', [(0.085, 0.05, 0.03), (0.12, 0.075, 0.04), (0.07, 0.045, 0.03)], rough=0.7, n2=6, bump=0.4, base_dirt=False, stripes=(20, 20, 1.5))
     M['lime'] = tinted('lime', [(0.52, 0.48, 0.40), (0.60, 0.56, 0.48), (0.46, 0.41, 0.33)], rough=0.8, n2=7, bump=0.25, var=(0.68, 1.05))
     M['brick'] = mat_brick()
+    M['tile'] = tinted('tile', [(0.30, 0.12, 0.06), (0.36, 0.15, 0.075), (0.25, 0.105, 0.055), (0.33, 0.17, 0.10)], rough=0.7, n2=14, bump=0.45,
+                       base_dirt=False, stripes=(1, 9, 1), var=(0.75, 1.08))                          # clay roof tiles (rows along the eaves)
     M['earthwork'] = tinted('earthwork', [(0.20, 0.155, 0.10), (0.25, 0.195, 0.125)], n1=0.15, n2=3, bump=0.5, base_dirt=False)
     M['cloth'] = tinted('cloth', [(0.45, 0.07, 0.03), (0.62, 0.30, 0.04), (0.60, 0.55, 0.42), (0.08, 0.10, 0.28), (0.50, 0.38, 0.08), (0.30, 0.03, 0.05)], rough=0.8, n2=30, bump=0.1, base_dirt=False, var=(0.85, 1.05))
     M['leaf'] = tinted('leaf', [(0.018, 0.045, 0.010), (0.03, 0.07, 0.014), (0.05, 0.085, 0.018), (0.024, 0.055, 0.016)], rough=0.9, n1=0.4, n2=2.2, bump=0.6, base_dirt=False, var=(0.55, 1.15))
@@ -387,33 +389,181 @@ def fortifications(mb):
         mb.add('moat', [(ax, ay, 0.04), (bx, ay, 0.04), (bx, by, 0.04), (ax, by, 0.04)], [(0, 1, 2, 3)])
     return gates
 
+# ---------------------------------------------------------------- town houses (tile_build.lot_plan says which, where and how)
+def gable_open(w, d, h, z0, over=0.5, drop=0.25):
+    """Gable roof without end triangles (the gable walls are built in the wall material): two slopes and the soffit."""
+    a, b = w / 2 + over, d / 2 + over
+    v = [(-a, -b, z0 - drop), (a, -b, z0 - drop), (a, b, z0 - drop), (-a, b, z0 - drop), (-a, 0, z0 + h), (a, 0, z0 + h)]
+    return v, [(0, 1, 5, 4), (2, 3, 4, 5), (3, 2, 1, 0)]
+
+def gable_ends(w, d, h, z0, over=0.5, drop=0.25, inset=0.04):
+    """The two plastered gable walls under gable_open(w, d, h, z0, over, drop): pentagons at x = -w/2 and w/2."""
+    b = d / 2 + over; zr = z0 + h - (h + drop) * (d / 2) / b - inset; a = w / 2; v = []; f = []
+    for sx in (-1, 1):
+        n = len(v); v += [(sx * a, -d / 2, z0), (sx * a, d / 2, z0), (sx * a, d / 2, zr), (sx * a, 0, z0 + h - inset), (sx * a, -d / 2, zr)]
+        f.append(tuple(n + i for i in ((0, 4, 3, 2, 1) if sx < 0 else (0, 1, 2, 3, 4))))
+    return v, f
+
+def turn90(vf):
+    """Turns local corners a quarter turn about z (x, y) -> (-y, x): a roof made along x then runs along y."""
+    v, f = vf; return [(-y, x, z) for x, y, z in v], f
+
+def slope(w, y0, y1, z0, z1, th=0.12, x=0.0):
+    """Sloping plate (lean-to roof, awning board) from (y0, z0) to (y1, z1), w wide, th thick."""
+    a = w / 2
+    v = [(x - a, y0, z0), (x + a, y0, z0), (x + a, y1, z1), (x - a, y1, z1), (x - a, y0, z0 + th), (x + a, y0, z0 + th), (x + a, y1, z1 + th), (x - a, y1, z1 + th)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (2, 3, 7, 6)]                                    # under, top, low edge (outward when y1 > y0)
+    return v, (f if y1 > y0 else [tuple(reversed(q)) for q in f])
+
+def _roof(mb, fr, S, w, d, z, wall, t):
+    """The roof of a townhouse on walls w x d whose top is at z (see tile_build.lot_plan for the kinds)."""
+    rf = S.get('roof', 'thatch_gable'); tt = R.random()
+    if rf in ('thatch_gable', 'thatch_hip'):
+        rh = d * R.uniform(0.38, 0.62); ov = R.uniform(0.5, 0.8); fn = gable if rf == 'thatch_gable' else hip
+        mb.add('thatch', *fn(w, d, rh, z, over=ov), tint=tt, frame=fr)
+        if S.get('row') == 'front':                                                   # thick eaves and a ridge pole where people look up at them
+            rl = w + 2 * ov + 0.3 if rf == 'thatch_gable' else 2 * max(0.2, (w / 2 + ov) - (d / 2 + ov) * 0.9) + 0.3   # (a hip's ridge is short)
+            mb.add('thatch', *fn(w, d, rh, z - 0.2, over=ov + 0.14), tint=tt, frame=fr); mb.add('timber', *box(rl, 0.13, 0.13, z + rh - 0.03), frame=fr)
+    elif rf == 'thatch_end':                                                          # ridge at right angles to the street: a gable end faces it
+        rh = w * R.uniform(0.45, 0.58); ov = R.uniform(0.5, 0.75)
+        mb.add('thatch', *turn90(gable_open(d, w, rh, z, over=ov)), tint=tt, frame=fr); mb.add('thatch', *turn90(gable_open(d, w, rh, z - 0.18, over=ov + 0.12)), tint=tt, frame=fr)
+        mb.add(wall, *turn90(gable_ends(d, w, rh, z, over=ov)), tint=t, frame=fr)
+        mb.add('timber', *box(0.13, d + 2 * ov + 0.3, 0.13, z + rh - 0.03), frame=fr)
+        mb.add('timber', *box(0.5, 0.08, 0.6, z + 0.5, y=-d / 2 - 0.03), frame=fr)                                 # gable vent
+    elif rf in ('tile_gable', 'tile_hip'):                                            # clay tiles: lower pitch, a ridge of round tiles
+        rh = d * R.uniform(0.24, 0.32); ov = R.uniform(0.45, 0.6)
+        if rf == 'tile_gable':
+            mb.add('tile', *gable_open(w, d, rh, z, over=ov, drop=0.15), tint=tt, frame=fr)
+            mb.add(wall, *gable_ends(w, d, rh, z, over=ov, drop=0.15), tint=t, frame=fr); rl = w + 2 * ov
+        else:
+            mb.add('tile', *hip(w, d, rh, z, over=ov, drop=0.15), tint=tt, frame=fr)
+            rl = max(0.4, 2 * max(0.2, (w / 2 + ov) - (d / 2 + ov) * 0.9))
+        mb.add('tile', *box(rl + 0.1, 0.26, 0.16, z + rh - 0.06), tint=tt, frame=fr)
+        if R.random() < 0.5:
+            for sx in (-1, 1): mb.add('pot', *cone(0.13, 0.45, z + rh + 0.08, 6, x=sx * rl / 2), frame=fr)                # clay finials
+    elif rf == 'barrel':                                                              # wagon roof of the Sanchi / Bharhut reliefs
+        hk = d * R.uniform(0.38, 0.46); rich = S.get('wall') == 'lime'
+        mb.add('timber' if rich else 'thatch', *barrel(w + 0.7, d + 0.6, hk, z - 0.1, 10), tint=tt, frame=fr)
+        mb.add('timber', *box(w + 0.9, 0.16, 0.16, z + hk - 0.18), frame=fr)
+        if rich:
+            for px in (-w / 3, 0, w / 3): mb.add('gold', *cone(0.14, 0.6, z + hk - 0.15, 6, x=px), frame=fr)
+    else:                                                                             # terrace: flat roof, parapet, a pavilion at the back
+        mb.add(wall, *box(w + 0.1, d + 0.1, 0.18, z), tint=t, frame=fr)
+        for (bw, bd_, px, py) in ((w + 0.1, 0.22, 0, -d / 2 + 0.06), (w + 0.1, 0.22, 0, d / 2 - 0.06), (0.22, d - 0.3, -w / 2 + 0.06, 0), (0.22, d - 0.3, w / 2 - 0.06, 0)):
+            mb.add(wall, *box(bw, bd_, 0.65, z + 0.18, x=px, y=py, top=True), tint=t, frame=fr)
+        pw, pd = min(w - 1.2, R.uniform(2.8, 4.0)), min(d * 0.5, 3.2); py = d / 2 - pd / 2 - 0.5; px = R.uniform(-1, 1) * max(0.0, w - pw - 1.2) / 2
+        mb.add('lime', *box(pw, pd, 2.1, z + 0.18, x=px, y=py, top=False), tint=t, frame=fr)
+        mb.add('timber', *barrel(pw + 0.6, pd + 0.5, pd * 0.45, z + 2.2, 8, x=px, y=py), frame=fr)
+        mb.add('timber', *box(0.9, 0.08, 1.3, z + 0.3, x=px, y=py - pd / 2 - 0.03), frame=fr)
+        mb.add('cloth', *box(0.05, 0.05, 2.2, z + 0.8, x=w / 2 - 0.4, y=-d / 2 + 0.4), tint=R.random(), frame=fr)              # flag pole
+
+def townhouse(mb, cx, cy, a, w, d, S=None):
+    """Town house of mud brick and timber (front towards local -Y): one or two storeys on a plinth, lime or mud plaster or
+    bare mud brick, an ochre plinth band, doors and shuttered windows, veranda posts or a balcony, an open shop front
+    with a counter, and a thatch, clay tile, barrel or terrace roof.  S: a tile_build.lot_plan house (storeys, wall,
+    roof, porch, shop, balcony, dado, plinth, h1, h2, tint)."""
+    S = S or {}; fr = (cx, cy, a); t = S.get('tint', R.random()); wall = S.get('wall', 'mud'); st = S.get('storeys', 1)
+    pl = S.get('plinth', 0.35); h1 = S.get('h1', 2.7); h2 = S.get('h2', 2.5); p = S.get('porch', 0.0); shop = S.get('shop', False)
+    terrace = S.get('roof') == 'terrace'
+    if S.get('row', 'front') == 'front' or p > 0:                                      # plinth (and veranda floor); back ranges stand on the yard
+        mb.add('brick' if wall != 'mud' else 'earthwork', *box(w + 0.3, d + 0.15 + p, pl, 0, taper=0.03, y=(0.15 - p) / 2), tint=0.5, frame=fr)
+    else: pl = 0.0
+    z1 = pl + h1
+    if shop:                                                                          # open front: back wall set in, piers, lintel, shelves
+        rd = 0.9
+        mb.add(wall, *box(w, d - rd, h1, pl, y=rd / 2, top=False), tint=t, frame=fr)
+        for sx in (-1, 1): mb.add(wall, *box(0.45, rd, h1, pl, x=sx * (w / 2 - 0.225), y=-d / 2 + rd / 2, top=False), tint=t, frame=fr)
+        mb.add(wall, *box(w - 0.9, rd, 0.5, z1 - 0.5, y=-d / 2 + rd / 2), tint=t, frame=fr)
+        mb.add('timber', *box(w - 1.0, 0.16, 0.18, z1 - 0.62, y=-d / 2 - 0.02), frame=fr)
+        for k in range(2): mb.add('timber', *box(w - 1.1, 0.35, 0.05, pl + 1.0 + 0.55 * k, y=-d / 2 + rd - 0.18), frame=fr)    # shelves
+        mb.add('timber', *box(w - 1.0, 1.0, 0.45, pl, y=-d / 2 - 0.05), frame=fr); mb.add('thatch', *box(w - 1.0, 1.0, 0.03, pl + 0.45, y=-d / 2 - 0.05), tint=0.9, frame=fr)
+        for i in range(R.randint(2, 4)):                                              # goods on the counter and the shelves
+            x = R.uniform(-w / 2 + 0.8, w / 2 - 0.8); k = R.random()
+            if k < 0.5: r = R.uniform(0.13, 0.2); mb.add('pot', *cyl(r * 0.7, r * 1.6, pl + 0.48, 7, x, -d / 2 - 0.1, r2=r), frame=fr)
+            elif k < 0.8: mb.add('goods', *box(0.5, 0.4, 0.22, pl + 0.48, taper=0.06, x=x, y=-d / 2 - 0.1), frame=fr)
+            else: mb.add('cloth', *box(0.6, 0.3, 0.12, pl + 1.06, x=x, y=-d / 2 + rd - 0.2), frame=fr)
+        if R.random() < 0.6:                                                          # cloth awning on two poles, or a propped shutter board
+            mb.add('cloth', *slope(w - 0.4, -d / 2 - 0.02, -d / 2 - p - 0.05, z1 - 0.55, z1 - 0.9, 0.03), tint=R.random(), frame=fr)
+            for sx in (-1, 1): mb.add('timber', *box(0.08, 0.08, z1 - 0.9, 0, x=sx * (w / 2 - 0.3), y=-d / 2 - p + 0.08), frame=fr)
+        else: mb.add('timber', *slope(w - 1.0, -d / 2 - 0.02, -d / 2 - 0.9, z1 - 0.6, z1 - 0.25, 0.06), frame=fr)
+    else:
+        mb.add(wall, *box(w, d, h1, pl, taper=0.03, top=False), tint=t, frame=fr)
+        if S.get('dado') and S.get('row', 'front') == 'front': mb.add('ochre', *box(w + 0.06, d + 0.06, 0.85, pl, top=False), tint=R.random(), frame=fr)
+        dw = R.uniform(0.9, 1.15) + (0.25 if wall == 'lime' else 0.0); dh = min(h1 - 0.5, R.uniform(1.9, 2.1)); dx = R.uniform(-1, 1) * max(0.0, w / 2 - dw - 0.8)
+        mb.add('timber', *box(dw, 0.1, dh, pl, x=dx, y=-d / 2 - 0.03), frame=fr); mb.add('timber', *box(dw + 0.45, 0.15, 0.15, pl + dh, x=dx, y=-d / 2 - 0.05), frame=fr)
+        if not S.get('row') == 'back':                                                # one or two small shuttered windows, high up
+            for wx in ((-w / 4, w / 4) if w > 6.5 else (dx - dw / 2 - 0.9 if dx > 0 else dx + dw / 2 + 0.9,)):
+                if abs(wx - dx) > dw / 2 + 0.5 and abs(wx) < w / 2 - 0.5: mb.add('timber', *box(0.6, 0.07, 0.65, pl + 1.35, x=wx, y=-d / 2 - 0.03), frame=fr)
+    if st == 2:
+        zb = z1; ins = 0.0 if R.random() < 0.6 else 0.3
+        mb.add('timber', *box(w + 0.2, d + 0.2, 0.2, zb - 0.06), frame=fr)                                           # floor beams showing as a band
+        mb.add(wall, *box(w - ins, d - ins, h2, zb + 0.22, top=False), tint=t, frame=fr)
+        for px in ((-w * 0.24, w * 0.24) if w > 5.0 else (0.0,)): mb.add('timber', *box(0.85, 0.08, 1.2, zb + 0.75, x=px, y=-(d - ins) / 2 - 0.03), frame=fr)   # upper windows
+        if S.get('balcony'):
+            bd = max(0.8, p); bw = w * 0.82
+            mb.add('timber', *box(bw, bd, 0.13, zb + 0.09, y=-d / 2 - bd / 2), frame=fr)
+            mb.add('timber', *box(bw, 0.05, 0.55, zb + 0.22, y=-d / 2 - bd + 0.04), tint=0.9, frame=fr)                 # railing screen
+            if p > 0:
+                for px in np.linspace(-bw / 2 + 0.1, bw / 2 - 0.1, max(2, int(bw / 2.3) + 1)): mb.add('timber', *box(0.16, 0.16, zb - pl, pl, x=px, y=-d / 2 - p + 0.12), frame=fr)
+            else:
+                for px in (-bw / 2 + 0.2, bw / 2 - 0.2): mb.add('timber', *box(0.12, bd, 0.3, zb - 0.3, x=px, y=-d / 2 - bd / 2), frame=fr)   # brackets
+        elif p > 0 and not shop:
+            for px in np.linspace(-w / 2 + 0.2, w / 2 - 0.2, max(2, int(w / 2.8) + 1)): mb.add('timber', *box(0.16, 0.16, zb - pl - 0.1, pl, x=px, y=-d / 2 - p + 0.12), frame=fr)
+            mb.add('tile' if S.get('roof', '').startswith('tile') else 'thatch', *slope(w + 0.2, -d / 2, -d / 2 - p - 0.35, zb - 0.02, zb - 0.45, 0.1), tint=R.random(), frame=fr)
+        wt, dt, zt = w - ins, d - ins, zb + 0.22 + h2
+    else:
+        if p > 0 and not shop:                                                        # veranda: posts, beam and a lean-to roof
+            for px in np.linspace(-w / 2 + 0.2, w / 2 - 0.2, max(2, int(w / 2.8) + 1)): mb.add('timber', *box(0.16, 0.16, h1 - 0.45, pl, x=px, y=-d / 2 - p + 0.12), frame=fr)
+            mb.add('timber', *box(w, 0.14, 0.16, z1 - 0.45, y=-d / 2 - p + 0.12), frame=fr)
+            mb.add('tile' if S.get('roof', '').startswith('tile') else 'thatch', *slope(w + 0.2, -d / 2, -d / 2 - p - 0.35, z1 - 0.1, z1 - 0.55, 0.1), tint=R.random(), frame=fr)
+        wt, dt, zt = w, d, z1
+    _roof(mb, fr, S, wt, dt, zt, wall, t)
+
+def tree_shrine(mb, cx, cy, a):
+    """Sacred tree (caitya-vrksa) on a square brick platform with a timber railing, in a gap of a street row."""
+    fr = (cx, cy, a)
+    mb.add('brick', *box(3.0, 3.0, 0.55, 0, taper=0.04), tint=0.5, frame=fr); mb.add('lime', *box(2.4, 2.4, 0.15, 0.55), tint=0.7, frame=fr)
+    for px in (-1.35, 1.35):                                                          # railing: top rails, corner and middle posts
+        mb.add('timber', *box(0.12, 2.8, 0.1, 1.15, x=px), frame=fr); mb.add('timber', *box(2.8, 0.12, 0.1, 1.15, y=px), frame=fr)
+        for q in (-1.35, 0.0, 1.35): mb.add('timber', *box(0.13, 0.13, 0.65, 0.55, x=px, y=q), frame=fr)
+        mb.add('timber', *box(0.13, 0.13, 0.65, 0.55, x=0.0, y=px), frame=fr)
+    mb.add('ochre', *box(0.35, 0.35, 0.55, 0.7, x=0.55, y=-0.6), tint=0.3, frame=fr)                                    # a red-smeared stone
+    mb.add('cloth', *box(0.04, 0.04, 2.4, 0.55, x=-1.1, y=-1.1), frame=fr); mb.add('cloth', *box(0.04, 0.5, 0.35, 2.5, x=-1.1, y=-0.85), tint=0.15, frame=fr)
+    tree(mb, cx, cy, R.uniform(1.0, 1.35))
+
+def well(mb, cx, cy):
+    """Brick well head with a timber frame and pulley beam, and a wet trough."""
+    mb.add('brick', *cyl(0.95, 0.75, 0, 12, cx, cy)); mb.add('timber', *cyl(0.68, 0.02, 0.75, 10, cx, cy), tint=0.0)       # (dark water far down)
+    a = R.uniform(0, 3.1); fr = (cx, cy, a)
+    for sx in (-1, 1): mb.add('timber', *box(0.16, 0.16, 2.2, 0, x=sx * 1.15), frame=fr)
+    mb.add('timber', *box(2.6, 0.14, 0.14, 2.1), frame=fr); mb.add('timber', *cyl(0.12, 0.2, 2.0, 8, 0, 0), frame=fr)
+    mb.add('brick', *box(1.4, 0.5, 0.35, 0, y=-1.5), frame=fr)
+
+def shed(mb, cx, cy, a, w, d):
+    """Open cattle shed: posts and a low thatch roof, a manger along the back."""
+    fr = (cx, cy, a); h = R.uniform(2.0, 2.3)
+    for px in (-w / 2 + 0.15, w / 2 - 0.15):
+        for py in (-d / 2 + 0.15, d / 2 - 0.15): mb.add('timber', *box(0.14, 0.14, h, 0, x=px, y=py), frame=fr)
+    tt = R.random(); mb.add('thatch', *gable(w, d, d * 0.35, h, over=0.4), tint=tt, frame=fr)
+    mb.add('earthwork', *box(w - 0.6, 0.5, 0.45, 0, y=d / 2 - 0.45), frame=fr)
+
 # ---------------------------------------------------------------- city blocks
-def lots(mb, x0, y0, x1, y1, rich=0.15, dens=1.0, trees=True):
-    """Houses along the four street fronts of a block, small huts, yards and trees inside."""
+def lots(mb, x0, y0, x1, y1, rich=0.15, dens=1.0, trees=True, shops=(), seed=None):
+    """A town block: the houses, shops, back ranges, shrines, trees, well and sheds of tile_build.lot_plan (rows of
+    houses along all four street fronts, courtyards behind them, a common yard in the middle), on a trodden yard.
+    seed: the layout's seed (default: drawn from R, which the caller seeds per block)."""
+    import tile_build as TB
     mb.add('yard', [(x0, y0, 0.03), (x1, y0, 0.03), (x1, y1, 0.03), (x0, y1, 0.03)], [(0, 1, 2, 3)])
-    D = 11.0
-    edges = [((x0 + D, y0), (x1 - D, y0), 0.0), ((x1, y0 + 1), (x1, y1 - 1), math.pi / 2), ((x1 - D, y1), (x0 + D, y1), math.pi), ((x0, y1 - 1), (x0, y0 + 1), -math.pi / 2)]
-    for (pa, pb, a) in edges:
-        L = math.hypot(pb[0] - pa[0], pb[1] - pa[1]); ux, uy = (pb[0] - pa[0]) / L, (pb[1] - pa[1]) / L; nx, ny = -uy, ux; s = 1.0
-        while s < L - 5:
-            w = R.uniform(6.0, 11.0); w = min(w, L - s - 0.5)
-            if w < 4.5: break
-            d = R.uniform(5.0, 7.5); sb = R.uniform(1.2, 2.6); cx = pa[0] + ux * (s + w / 2) + nx * (sb + d / 2); cy = pa[1] + uy * (s + w / 2) + ny * (sb + d / 2)
-            if R.random() < dens:
-                k = R.random()
-                if k < rich: house2(mb, cx, cy, a, w - 0.8, d, rich=R.random() < 0.35)
-                elif k < rich + 0.18: house2(mb, cx, cy, a, w - 0.8, d)
-                else: hut(mb, cx, cy, a, w - 1.0, d)
-            s += w + R.uniform(0.3, 2.5)
-    ix0, iy0, ix1, iy1 = x0 + D + 3, y0 + D + 3, x1 - D - 3, y1 - D - 3
-    if ix1 - ix0 > 6 and iy1 - iy0 > 6:
-        area = (ix1 - ix0) * (iy1 - iy0)
-        for i in range(int(area / 62 * dens)):
-            x, y = R.uniform(ix0, ix1), R.uniform(iy0, iy1); k = R.random()
-            if k < 0.4: round_hut(mb, x, y, R.uniform(1.8, 2.8))
-            elif k < 0.72: hut(mb, x, y, R.uniform(0, 6.28), R.uniform(4, 6), R.uniform(3.5, 4.5))
-            elif trees: tree(mb, x, y, R.uniform(0.9, 1.5))
-        for i in range(int(area / 400)): cow(mb, R.uniform(ix0, ix1), R.uniform(iy0, iy1))
+    drawn = R.getrandbits(48); seed = drawn if seed is None else seed               # (drawn either way: the details below stay alike)
+    for h in TB.lot_plan((x0, y0, x1, y1), rich, seed, shops):
+        k = h['k']
+        if k == 'house': townhouse(mb, h['x'], h['y'], h['rot'], h['w'], h['d'], h)
+        elif k == 'shrine': tree_shrine(mb, h['x'], h['y'], h['rot'])
+        elif k == 'well': well(mb, h['x'], h['y'])
+        elif k == 'shed':
+            shed(mb, h['x'], h['y'], h['rot'], h['w'], h['d'])
+            if R.random() < 0.6: cow(mb, h['x'] + R.uniform(-1, 1), h['y'] + R.uniform(-0.6, 0.6))
+        elif k == 'tree' and trees: tree(mb, h['x'], h['y'], h['s'])
 
 def palace(mb, cx, cy, W=150, D=120):
     """Royal enclosure on a raised brick platform: assembly hall (sabha), residence, treasury, stables, elephant yard."""
