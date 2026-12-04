@@ -70,6 +70,10 @@ if yaml:
         except yaml.YAMLError as e:
             err = str(e).replace('\n', ' ')[:200]
         check(not err, 'workflow %s: valid YAML%s' % (f, ': ' + err if err else ''))
+        # GitHub also rejects a step whose with:/env: is empty (null), which plain YAML allows
+        empty = [] if err else ['%s step %s %s' % (j, i + 1, k) for j, job in (doc.get('jobs') or {}).items()
+                                for i, st in enumerate(job.get('steps') or []) for k in ('with', 'env') if k in st and not st[k]]
+        check(not empty, 'workflow %s: no empty with:/env: in a step%s' % (f, ': ' + ', '.join(empty) if empty else ''))
 
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
