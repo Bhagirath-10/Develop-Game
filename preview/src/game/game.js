@@ -7,6 +7,8 @@ import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from '.
 import { Hud } from './hud.js';
 import { HI, NAMES } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
+import { MissionWorld, STAND_Y } from './systems.js';
+import { Autopilot } from './autopilot.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -64,7 +66,7 @@ class Game {
   heroF0() { return this.state.pos.clone().sub(this.root.position); }
   kmToF0(p) { return V((p.x - this.origin0.x) * 1000, 0, -(p.y - this.origin0.y) * 1000); }
   f0ToKm(v) { return { x: this.origin0.x + v.x / 1000, y: this.origin0.y - v.z / 1000 }; }
-  ground(v) { return this.world.heightAt(this.sceneOf(v), false); }
+  ground(v) { return this.world.heightAt(this.sceneOf(v), false) ?? (this.sys ? STAND_Y : null); }   // off the built tiles: the stand-in ground (systems.js)
   free(v, r = 3, room = 0.8) { return this.c.freeSpot(this.sceneOf(v), r, room).sub(this.root.position); }
   onGround(v) { const h = this.ground(v); if (h !== null) v.y = h; return v; }
 
@@ -114,9 +116,15 @@ class Game {
       },
     };
     const game = this;
+    // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
+    this.sys = new MissionWorld(this); this.simT = 0;
+    await this.sys.init();
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
-    this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets(), solids: (p) => this.solidsAt(p), wind: V() });
+    // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
+    // (the floating origin moved, far missions) they are put into the same frame
+    this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
+      solids: (p) => this.solidsAt(p), origin: () => this.root.position, wind: V() });
     this.buildRange();
     // the giver stands at his place (a world NPC: his roster id is his entity id)
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
@@ -124,6 +132,8 @@ class Game {
     this.setupInput();
     this.setHelp();
     this.onItems();
+    // test only: ?autopilot=1 plays the mission by itself through the real rules (autopilot.js)
+    if (this.params.get('autopilot')) this.autopilot = new Autopilot(this, { choice: Number(this.params.get('apchoice') || 0) });
   }
 
   // ------------------------------------------------------------ places (LocationDb): POI + offset east/north, as designed
@@ -134,7 +144,10 @@ class Game {
   // such places are listed in this.moved (and the mission log; test_mission.mjs reports them) so the layout can be fixed.
   location(id) {
     if (this.locCache.has(id)) return this.locCache.get(id);
-    const raw = this.rawLocation(id, 0); if (!raw) return null;
+    const raw = this.rawLocation(id, 0) ?? this.sys.rawPlace(id);
+    // not on a built tile (or no spot known): the place stands on the stand-in ground and is recorded (systems.js)
+    if (!raw || !this.sys.builtTile(raw)) { const km = this.sys.standInPlace(id, raw); this.locCache.set(id, km); return km; }
+    if (!this.world.tileAt(raw.x, raw.y)) return raw;       // built but not loaded yet: the designed spot, snapped once it is
     const want = this.onGround(this.kmToF0(raw));
     const p = this.free(want, 45, ROOM[id] ?? 1.2);
     const off = flat(p).distanceTo(flat(want));
@@ -228,7 +241,7 @@ class Game {
   spawnNpc(req) {
     const id = req.entityId || `npc${this.nextId++}`;
     const pos = this.slotFor(req);
-    const spec = PEOPLE[req.npcId] || { char: null, fallback: {} };
+    const spec = PEOPLE[req.npcId] || this.sys.specFor(req);
     const n = { id, npcId: req.npcId, localId: req.localId, model: req.model, spec, pos, yaw: this.rangeDir ? Math.atan2(this.rangeDir.x, this.rangeDir.z) : 0, home: pos.clone(),
       obj: new THREE.Group(), rig: null, standIn: false, task: req.task || null, hurt: false, dead: false, gone: false, phase: 0, breath: Math.random() * 6, speed: 0, path: null, meter: 0, headTurn: 0, nextTurn: 4 + Math.random() * 6, shootT: 2 + Math.random() * 5 };
     if (req.model === 'prince') n.yaw = Math.atan2(this.rangeDir.x, this.rangeDir.z);
@@ -309,6 +322,7 @@ class Game {
       const m = this.carryMesh(model.slice(8)); m.position.copy(p.pos).add(V(0, 0.12, 0)); m.rotation.z = Math.PI / 2; p.obj.add(m); p.item = model.slice(8);
     } else {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x8a6a4a })); m.position.copy(p.pos).add(V(0, 0.2, 0)); p.obj.add(m);
+      this.sys.gap('props', model, 'no model in the preview: a box');
     }
     this.root.add(p.obj); this.props.set(id, p);
     return id;
@@ -420,7 +434,8 @@ class Game {
       const dHero = flat(n.pos).distanceTo(flat(hero));
       // someone the player has to talk to stops walking when the player comes up to him
       const waits = dHero < 5 && (wanted.has(n.npcId) || wanted.has(n.localId));
-      if (n.task === 'walk_with_player') this.followTrail(n, hero, dt);
+      if (this.sys.npcTask(n, hero, dt)) { /* generic tasks of the mission files (systems.js) */ }
+      else if (n.task === 'walk_with_player') this.followTrail(n, hero, dt);
       else if (n.path && n.path.length) { if (!waits) this.walkPath(n, dt); }
       else if (n.task === 'go_home' && !n.path?.length) n.task = null;
       // where he looks
@@ -517,7 +532,7 @@ class Game {
   // ------------------------------------------------------------ stealth: the princes must not see the bird go up
   updateStealth(dt) {
     const s = this.stealth; if (!s) return;
-    const carrying = (this.items.get('item_wooden_bird') || 0) > 0;
+    const carrying = true;           // the watchers look out for the player while the stealth objective runs
     const near = s.place ? (this.runner.ctx?.playerDistanceTo(s.place) ?? 1e9) : 0;
     const hero = this.heroF0(); const chest = this.sceneOf(hero).add(V(0, 1.2, 0));
     for (const w of s.watchers) {
@@ -548,7 +563,7 @@ class Game {
 
   // ------------------------------------------------------------ archery minigame (hit_targets with minigame "archery")
   startArchery(e) {
-    this.arch = { objectiveId: e.objectiveId, total: e.params.arrows || 5, left: e.params.arrows || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
+    this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || 5, left: e.params.arrows || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
     this.hud.toast(this.hud.t('aim_help'), 6);
     this.touchButtons(true);
@@ -583,11 +598,12 @@ class Game {
   }
   arrowLanded(arrow, target) {
     const a = this.arch;
+    if (arrow.owner === 'player') this.hub.log(`arrow: ${target ? target.kind + ' ' + target.id : 'missed'}`);
     if (a) a.inFlight--;
     if (target && target.kind === 'straw') {
       this.hud.toast(this.hud.t('hit'), 1.5);
       if (a) a.hits++;
-      this.bus.emit('TargetHit', { target: 'straw_targets', entityId: target.id });
+      this.bus.emit('TargetHit', { target: (a && a.target) || 'straw_targets', entityId: target.id });
     } else if (target && target.kind === 'bird') this.hud.toast(this.hud.t('wrong_target'), 2);
     else if (!target) this.hud.toast(this.hud.t('miss'), 1.2);
     this.endRoundIfDone();
@@ -596,7 +612,7 @@ class Game {
     const a = this.arch; if (!a || a.done || a.left > 0 || a.inFlight > 0) return;
     a.done = true;
     // the round is over: report it first (so a won round counts as done), then the last reed arrow is gone
-    this.bus.emit('MinigameResult', { minigame: 'archery', objectiveId: a.objectiveId, success: a.hits >= a.need, score: a.hits });
+    this.bus.emit('MinigameResult', { minigame: a.minigame === undefined ? 'archery' : a.minigame, objectiveId: a.objectiveId, success: a.hits >= a.need, score: a.hits });
     this.hub.inventory.take('item_reed_arrows_5', 1);
     setTimeout(() => { if (this.arch === a) this.stopArchery(); }, 600);
   }
@@ -777,16 +793,8 @@ class Game {
     // the floating origin moved: keep the mission's things where they are in the world
     const o = this.world.origin;
     this.root.position.set((this.origin0.x - o.x) * 1000, 0, -(this.origin0.y - o.y) * 1000);
-    const gdt = dt * this.timeScale;
-    this.hud.tickCard(gdt);
-    this.triggers.tick(gdt);
-    this.runner.tick(gdt);
-    this.updateNpcs(gdt);
-    this.updateStealth(gdt);
-    this.flight.update(gdt);
-    this.updateFalling(gdt);
-    this.updatePickups();
-    this.updateArchery(gdt);
+    // the autopilot (test only) runs several logic steps a frame; else one step of the frame's time
+    if (this.autopilot && this.autopilot.on) this.autopilot.frame(dt); else this.step(dt * this.timeScale);
     this.updatePrompt();
     this.updateMarkers(performance.now() / 1000);
     this.updateTags();
@@ -798,6 +806,19 @@ class Game {
       this.passShown = true; const r = this.passResult;
       setTimeout(() => this.hud.passedScreen(r, this.def, (t) => this.text(t), () => { this.hud.failScreen(null); this.passShown = false; this.passResult = null; }), 300);
     }
+  }
+  // one step of the mission logic and the world's people (no drawing)
+  step(gdt) {
+    this.hud.tickCard(gdt);
+    this.triggers.tick(gdt);
+    this.runner.tick(gdt);
+    this.updateNpcs(gdt);
+    this.updateStealth(gdt);
+    this.flight.update(gdt);
+    this.updateFalling(gdt);
+    this.updatePickups();
+    this.updateArchery(gdt);
+    this.sys.update(gdt, (this.simT += gdt));
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -901,6 +922,7 @@ class Game {
     if (this.failInfo) { if (e.code === 'Enter' || e.code === 'KeyR') { this.retry(); return true; } return e.code !== 'Escape'; }
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
+    if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
       case 'KeyH': this.hud.setLang(this.hud.lang === 'en' ? 'hi' : 'en'); return true;
@@ -1064,7 +1086,7 @@ class Game {
           arrowsLeft: g.spent ? g.spent.pickups.filter((p) => !p.taken).length : null, headOff: !!g.headOff, birdPlaced: !!g.bird,
           meters: [...g.npcs.values()].map((n) => n.meter).filter((m) => m > 0),
           npcs: [...g.npcs.values()].map((n) => ({ id: n.id, npc: n.npcId, local: n.localId, want: n.spec.char, char: n.charId, standIn: !!n.standIn, loaded: !!n.loaded, task: n.task, dist: Math.round(flat(n.pos).distanceTo(flat(g.heroF0())) * 10) / 10 })),
-          lang: g.hud.lang, log: g.log.slice(-12),
+          lang: g.hud.lang, log: g.log.slice(-12), sys: g.sys.state(), hero: g.hub.world.heroId,
           placeLabel: g.placeLabelName, placeLabelShown: !!g.placeLabelShown, moved: Object.fromEntries(g.moved),
           labels: [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && e.textContent.trim()).map((e) => e.textContent.trim()),
         };
@@ -1169,6 +1191,9 @@ class Game {
         return { toward, minDist: other ? Math.round(minDist * 100) / 100 : null, underRoof: inside, through, walked: Math.round(walked * 10) / 10, endFromGoal: Math.round(end * 10) / 10 };
       },
       _game: g,
+      // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
+      gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
+      autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];
         g.root.updateMatrixWorld(true);

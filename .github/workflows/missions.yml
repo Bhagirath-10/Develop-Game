@@ -1,0 +1,187 @@
+name: Every mission
+
+# Plays every mission of game/missions/ (186) from its start to MISSION PASSED in the browser preview (preview/), with
+# the test autopilot (preview/src/game/autopilot.js: a bot that goes only through the real mission rules), and reports
+# honestly what works and what is missing:
+#   1. play:   12 jobs, each plays one twelfth of the missions (preview/test_all_missions.mjs, headless Chromium with
+#              software WebGL at the low quality tier; the autopilot draws only the frames it takes pictures of)
+#   2. report: merges the shards (preview/report_missions.mjs) and pushes README.md (a table per chapter with the
+#              pictures), results.json and history.json to the branch "results-missions" (one commit that replaces
+#              what was there; history.json carries the counts of the earlier runs, for the nightly progress)
+# The page is the one a passing "Review preview" run built and tested (its artifact preview-site: the world tiles,
+# characters and models), with the code (bundle, page, game data, missions) rebuilt from this commit, as the
+# "Packing a page from an earlier run" step of android.yml does.
+# Only page errors (script errors, missing files, a crashed page or test) fail the run; missions that fail, stall or
+# run out of time are content and logic gaps to fix, and are reported without failing it.
+# Nothing secret is used: only the built-in token, to read the preview run's artifact and for the publish step.
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run:
+        description: 'id of a passing "Review preview" run whose tested page (artifact preview-site, kept 7 days) to play in'
+        required: true
+      missions:
+        description: 'only these missions (comma separated ids); empty: all'
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      preview_run:
+        description: 'id of the "Review preview" run with the artifact preview-site; empty: this run'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: missions-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+  SHARDS: 12
+
+jobs:
+  play:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: Missions, shard ${{ matrix.shard }} of 12
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tested page (artifact preview-site of this run)
+        if: ${{ !inputs.preview_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+      - name: The tested page (artifact preview-site of the given preview run)
+        if: ${{ inputs.preview_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+          run-id: ${{ inputs.preview_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Packing the page - the code (bundle, page, game data, missions) from this commit, the models from the preview run
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          test -f ../res/site/assets/manifest.json
+          cp site/app.js site/index.html ../res/site/
+          rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
+          rm -rf site && mv ../res/site site
+          echo "Page: $(du -sh site | cut -f1), $(ls site/assets/game/missions/*.json | wc -l) missions" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Playwright (Chromium)
+        working-directory: preview
+        run: |
+          set -e
+          npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+      - name: Play the missions of this shard
+        id: play
+        working-directory: preview
+        env:
+          SHARD: ${{ matrix.shard }}/12
+          MISSIONS: ${{ inputs.missions }}
+          MISSION_Q: low
+          MISSION_TIME_S: "360"
+          BUDGET_S: "6300"
+          OUT: out/missions
+        run: |
+          set +e
+          node test_all_missions.mjs
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: missions-shard-${{ matrix.shard }}
+          path: preview/out/missions
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Shard result
+        if: ${{ steps.play.outputs.code != '0' }}
+        run: |
+          echo "Page errors or a crash in this shard (see the log above and results-*.json in the artifact)."
+          exit 1
+
+  report:
+    name: Report to the branch "results-missions"
+    needs: [play]
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled()) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: missions-shard-*
+          path: dl
+          merge-multiple: true
+      - name: The previous report (for "newly passing" and the history)
+        run: |
+          mkdir -p prev
+          if git fetch -q --depth 1 origin results-missions 2>/dev/null; then
+            git show FETCH_HEAD:results.json > prev/results.json 2>/dev/null || rm -f prev/results.json
+            git show FETCH_HEAD:history.json > prev/history.json 2>/dev/null || rm -f prev/history.json
+          fi
+          ls -la prev
+      - name: Merge the shards
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          PREVIEW_RUN: ${{ inputs.preview_run }}
+        run: |
+          set -e
+          mkdir -p dl
+          node preview/report_missions.mjs dl "$RUNNER_TEMP/res" prev/results.json prev/history.json
+          sed '/^## Chapter\|^## Side missions/,$d' "$RUNNER_TEMP/res/README.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/res"
+          git init -q -b results-missions
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Every mission, run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-missions
+      - name: Result (fails only on page errors, a crashed test or a missing shard)
+        run: |
+          node -e '
+            const r = require(process.env.RUNNER_TEMP + "/res/results.json");
+            const bad = r.results.filter((x) => x.page_error).map((x) => x.id);
+            const crashed = r.shards.filter((s) => s.crashed || s.error);
+            const want = Number(process.env.SHARDS);
+            console.log(JSON.stringify(r.counts));
+            if (bad.length) console.log("page errors:", bad.join(", "));
+            if (crashed.length) console.log("crashed shards:", crashed.map((s) => s.shard || s.file).join(", "));
+            if (r.shards.length < want) console.log("only " + r.shards.length + " of " + want + " shards reported");
+            process.exit(bad.length || crashed.length || r.shards.length < want ? 1 : 0);
+          '

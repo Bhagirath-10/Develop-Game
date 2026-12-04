@@ -7,6 +7,7 @@ import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, pickTier, FpsGovernor } from './render/quality.js';
 import { GroundLife } from './render/groundlife.js';
+import { createUi } from './ui/ui.js';
 
 const P = new URLSearchParams(location.search);
 // ?q=low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (low with software
@@ -79,6 +80,23 @@ const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
   speed: 0, mode: 'walk', fast: false, phase: 0, view: 'follow', viewArg: 0, onSolid: false, blocked: '',
 };
+
+// ---------------------------------------------------------------- the menus round the world (src/ui): title, pause, map, saves ...
+// tune: what the settings and the gamepad change in the walker (invert look, camera shake, the left stick)
+const tune = { invertY: false, shake: 1, pad: { x: 0, y: 0 } };
+const ui = createUi({
+  params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
+  world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
+  setView: (v) => setView(v), setQuality, quality: () => api.quality(),
+  setAutoQuality: (on) => { tierPick.auto = on; if (on) governor.reset(); },
+  timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
+  placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
+  loadAroundKm: async (x, y, onProgress) => {
+    const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
+    if (ids.length) { await world.load(ids, OPT, onProgress); world.nearAt = null; updateFarLand(); }
+  },
+});
+api.ui = ui.testApi();
 
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
@@ -166,6 +184,7 @@ async function boot() {
   }
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
+  await ui.booted();
   api.ready = true;
 }
 
@@ -228,7 +247,7 @@ canvas.addEventListener('wheel', (e) => { state.camDist = THREE.MathUtils.clamp(
 function look(dx, dy) {
   if (state.view !== 'follow') setView('follow');
   state.camYaw -= dx * 0.005;
-  state.camPitch = THREE.MathUtils.clamp(state.camPitch - dy * 0.004, -1.2, 0.5);
+  state.camPitch = THREE.MathUtils.clamp(state.camPitch - dy * 0.004 * (tune.invertY ? -1 : 1), -1.2, 0.5);
 }
 
 // phones: left half of the screen is a move stick, right half turns the camera
@@ -303,8 +322,8 @@ function treeAt(p, pad = 0) {
 
 function updateHero(dt) {
   const locked = game && game.inputLocked();     // cutscenes, mission screens
-  const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
-  const r = locked ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+  const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y - tune.pad.y;
+  const r = locked ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x + tune.pad.x;
   const running = keys.has('ShiftLeft') || keys.has('ShiftRight') || state.mode === 'run';
   const S = manifest.speeds_mps;
   let target = Math.hypot(f, r) > 0.1 ? (state.fast ? S.fast : running ? S.run : S.walk) * Math.min(1, Math.hypot(f, r)) : 0;
@@ -439,7 +458,7 @@ function updateCamera(dt) {
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
-  const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1);
+  const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1) * tune.shake;
   cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
   const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
   camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
@@ -556,24 +575,31 @@ function frame(now) {
   const rawDt = (now - last) / 1000;
   const dt = Math.min(0.25, rawDt); last = now;
   if (!api.ready) return;
-  updateHero(dt);
-  if (game) game.update(dt);
-  updatePeople(dt);
-  if (!(game && game.cameraUpdate(dt))) updateCamera(dt);
+  // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
+  const frozen = ui.frozen();
+  if (!frozen) {
+    updateHero(dt);
+    if (game) game.update(dt);
+    updatePeople(dt);
+  }
+  if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
-  world.tickLife(dt);
-  if (ground) {
+  if (!frozen) world.tickLife(dt);
+  if (ground && !frozen) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
+  if (frozen && !ui.wantsRender()) return;          // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
   looks.focus = shot ? shot.look : null;
-  looks.render(dt, state.pos, state.ground ?? state.pos.y);
+  // the mission autopilot of the tests (src/game/autopilot.js) draws only the frames it takes pictures of
+  if (!(game && game.autopilot && game.autopilot.skipRender())) looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y);
+  ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
   updateHud(now); drawMinimap(); stream(now);
-  governor.update(rawDt, looks.tier);
+  if (!frozen) governor.update(rawDt, looks.tier);
   api.frames++;
 }
 requestAnimationFrame(frame);
@@ -590,6 +616,16 @@ addEventListener('resize', () => {
   fitCamera();
   looks.resize();
 });
+
+// put the hero exactly at a km point (a save put back): on the floor under z (m) or on the ground, facing deg (0 north)
+function placeKm(x, y, z, deg) {
+  const p = world.toLocal(x, y);
+  const f = z != null ? floorAt(p, z) : null;
+  p.y = f ?? world.heightAt(p, false) ?? 0;
+  state.pos.copy(p); state.vy = 0; state.speed = 0;
+  if (deg != null) { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); state.camPitch = -0.28; }
+  camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); cam.inited = false;
+}
 
 // ---------------------------------------------------------------- hooks for the automatic test (test_preview.mjs)
 Object.assign(api, {
@@ -611,6 +647,7 @@ Object.assign(api, {
   // deg = compass direction the hero looks (0 north, 90 east)
   face: (deg) => { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); },
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
+  placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });
 

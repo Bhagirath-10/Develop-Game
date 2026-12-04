@@ -34,7 +34,8 @@ namespace Rathayuga.Missions
             Add("chapter_at_least", (o, ctx) => ctx.Progress != null && ctx.Progress.Chapter >= Num(o, "value"), "value");
             Add("objective_done", (o, ctx) => ctx.DoneObjectives.Contains(Str(o, "objective")), "objective");
             Add("stage_reached", (o, ctx) => ctx.StagesReached.Contains(Str(o, "stage")), "stage");
-            Add("approach_is", (o, ctx) => ctx.Approach != null && ctx.Approach == Str(o, "approach"), "approach");
+            // the chosen approach: set by ApproachChosen, or by a conversation that sets the flag "approach" (schema: approaches)
+            Add("approach_is", (o, ctx) => (ctx.Approach ?? (ctx.GetFlag("approach") is JValue v && v.Type == JTokenType.String ? (string)v : null)) == Str(o, "approach"), "approach");
             Add("fails_at_least", (o, ctx) => ctx.Def != null && ctx.Log.FailsAt(ctx.Def.Id, ctx.CheckpointStage ?? ctx.StageId) >= Num(o, "value"), "value");
 
             // --- hero numbers

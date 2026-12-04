@@ -61,6 +61,16 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | views | `O` overview, `V` low flight, `N` next person, `Esc` back | — |
 | other | `T` time of day, `L` names on/off | — |
 
+Menus (`src/ui/`): `Esc` or `P` pause (phone: the round pause button top left; gamepad: Menu), `M` map, `J` journal;
+in the menus arrows / `W S` move, `A D` or left / right change a setting, `Enter` chooses, `Esc` goes back, `Q` / `E`
+switch the pause tabs; on the map drag or arrows pan, the wheel, pinch or `+ -` zoom, `C` centres, a click sets a way mark.
+A gamepad (Gamepad API) works everywhere: sticks and d-pad, A choose, B back, LB / RB tabs, Start pause.
+
+The page starts on the title screen (the world circling behind it), then the main menu: New game (the opening across
+Hastinapura, hold to skip, then ch01), Continue (the newest save), Chapters, Load, Settings, Credits. `?skipintro=1`,
+`?mission=...`, `?title=0` or a browser driven by a test (`navigator.webdriver`) go straight into play as before;
+`?title=1` always shows the title. Settings and saves are kept in the browser (`localStorage`).
+
 Page options: `?q=low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi).
@@ -142,6 +152,29 @@ To keep the run short with software WebGL it uses test hooks in `window.__previe
 `tick` (fast-forward a timer). Screenshots `out/mission/m01_start_blip.png` … and `out/mission/report.json`.
 It runs at the low tier (`MISSION_Q=medium` or `high` for more of the look; much slower with software WebGL).
 
+```bash
+cd preview && npm run build && node test_all_missions.mjs           # every mission; MISSIONS=a,b or SHARD=3/12
+node report_missions.mjs out/missions out/missions_report            # one README.md with a table per chapter
+```
+
+`test_all_missions.mjs` plays every mission of `game/missions/` from start to end with the test autopilot
+(`src/game/autopilot.js`, on with `?autopilot=1`): a bot that only goes through the mission rules (walks or skips long
+roads, talks, picks answer `CHOICE`, skips cutscenes, fights through the health model, shoots real arrows, plays the
+minigames, drives and races). Per mission: passed / failed (stage, fail id, reason) / softlock / timeout / page error,
+the stand-ins it needed (places not built get flat ground, people not built a built body of the same sex, props a box:
+`src/game/systems.js`), the time and 2-4 screenshots (`out/missions/`). Only page errors give exit code 1. The workflow
+`missions.yml` runs it in 12 shards on a "Review preview" run's page and pushes the report to the branch
+`results-missions`.
+
+```bash
+cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|phone for one of the two runs
+```
+
+The screens test walks title, the opening (skipped), main menu, chapters, settings (Hindi and the quality tier applied
+at once), credits, new game, pause (the world frozen), the pause map (zoom, a way mark), the journal, save, quit to
+title and Continue (position and mission put back), once in a 1280 x 720 window with keyboard and mouse and once as a
+Pixel 7 held sideways with touch. Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
+
 ## Look and quality tiers
 
 `src/render/` makes the picture (`look.js`, `groundlife.js`, `quality.js`):
@@ -193,4 +226,11 @@ mapping and the colour grade are on in every tier, so low still has the same col
 - `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,
   archery, cutscene cameras, blips; `hud.js` — objective, subtitles, timers, start card, fail and pass screens;
   `archery.js` — bow, arrows, straw target, wooden bird; `text.js` — names and the Hindi text;
-  `copy_data.mjs` — copies the game data for the page; `test_mission.mjs` — the mission test
+  `copy_data.mjs` — copies the game data for the page; `test_mission.mjs` — the mission test;
+  `systems.js` — the generic mission systems (health, fights, escort, races, minigames, stand-ins); `autopilot.js` —
+  the test bot; `test_all_missions.mjs` / `report_missions.mjs` — every mission, and its report
+- `src/ui/` — the screens round the world: `ui.js` (title, opening, main menu, chapters, loading, pause, journal,
+  settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
+  cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),
+  `settings.js`, `strings.js` (English and Hindi words, opening narration, tips), `make_data.mjs` (chapters, missions
+  and map data for the menus, `site/assets/game/ui_data.json`); `test_screens.mjs` — the screens test

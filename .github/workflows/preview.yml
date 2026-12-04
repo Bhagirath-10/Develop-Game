@@ -326,8 +326,16 @@ jobs:
           set +e
           node test_mission.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
-      - name: The tested page for the phone app (artifact preview-site, only when both tests passed)
-        if: ${{ steps.test.outputs.code == '0' && steps.mission.outputs.code == '0' }}
+      - name: Screens test (test_screens.mjs walks title, opening, menus, pause, map, journal, settings, save and continue; desktop and phone)
+        id: screens
+        working-directory: preview
+        timeout-minutes: 40
+        run: |
+          set +e
+          node test_screens.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: The tested page for the phone app (artifact preview-site, only when the tests passed)
+        if: ${{ steps.test.outputs.code == '0' && steps.mission.outputs.code == '0' && steps.screens.outputs.code == '0' }}
         uses: actions/upload-artifact@v4
         with:
           name: preview-site
@@ -342,6 +350,7 @@ jobs:
           R="$RUNNER_TEMP/res"; mkdir -p "$R/screens"
           cp preview/out/*.png "$R/screens/" 2>/dev/null || true
           mkdir -p "$R/mission" && cp preview/out/mission/* "$R/mission/" 2>/dev/null || true
+          mkdir -p "$R/menus" && cp -r preview/out/screens/. "$R/menus/" 2>/dev/null || true
           cp preview/out/report.json "$R/" 2>/dev/null || echo '{"ok": false, "errors": ["the test wrote no report"]}' > "$R/report.json"
           mkdir -p "$R/site" && cp -r preview/site/. "$R/site/"
           python - "$R" "${GITHUB_RUN_NUMBER}" "${GITHUB_REF_NAME}" "${GITHUB_SHA}" <<'PY'
@@ -380,6 +389,16 @@ jobs:
           for s in rep.get('screenshots', []):
               f = 'screens/' + os.path.basename(s['file'])
               if os.path.exists(os.path.join(R, f)): L += ['**%s**' % s.get('note', ''), '', '![%s](%s)' % (os.path.basename(f), f), '']
+          sr = os.path.join(R, 'menus', 'report.json')
+          if os.path.exists(sr):
+              S = json.load(open(sr))
+              L += ['## Screens round the world (test_screens.mjs): **%s**' % ('passed' if S.get('passed') else 'FAILED'), '']
+              for name, run_ in S.get('runs', {}).items():
+                  bad = [c for c in run_.get('checks', []) if not c['ok']]
+                  L += ['**%s**: %d checks, %d failed%s' % (name, len(run_.get('checks', [])), len(bad), ''.join('; `%s`' % c['name'] for c in bad[:6])), '']
+                  for s_ in run_.get('screenshots', []):
+                      f = os.path.relpath(os.path.join(R, 'menus', os.path.relpath(s_['file'], 'out/screens')), R)
+                      if os.path.exists(os.path.join(R, f)): L += ['%s: %s' % (name, s_.get('note', '')), '', '![%s](%s)' % (os.path.basename(f), f), '']
           L += ['## Walk it yourself', '', 'The built page is in `site/`. Download this branch, then serve the folder and open it:', '',
                 '```bash', 'git clone --depth 1 -b results-preview https://github.com/%s.git preview-results' % os.environ.get('GITHUB_REPOSITORY', ''),
                 'cd preview-results/site && python3 -m http.server 8765    # then open http://127.0.0.1:8765/', '```', '']
@@ -414,6 +433,20 @@ jobs:
         run: |
           echo "The mission test failed (see mission/report.json on the branch results-preview)."
           exit 1
+      - name: Screens test result
+        if: ${{ steps.screens.outputs.code != '0' }}
+        run: |
+          echo "The screens test failed (see menus/report.json and the pictures on the branch results-preview)."
+          exit 1
+
+  missions:
+    # every mission played by the test autopilot in the page this run tested (missions.yml, branch results-missions)
+    needs: [preview]
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    uses: ./.github/workflows/missions.yml
+    permissions:
+      contents: write
+      actions: read
 
   android:
     # the phone app (android.yml): only after the preview and mission tests passed

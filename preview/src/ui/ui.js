@@ -1,0 +1,898 @@
+// The screens round the world (doc 11): title, the opening, main menu, chapters, loading, pause, the pause map (C7),
+// the journal Smriti (C8), settings (C14-C16), saves (C11) and credits.  DOM over the 3D view; keyboard, mouse,
+// gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
+// camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
+// ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
+import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI } from './strings.js';
+import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
+import * as SV from './saves.js';
+import { PauseMap, iconCanvas } from './map.js';
+import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
+import { Session } from './session.js';
+import { textOf } from '../game/mission.js';
+import { HI } from '../game/text.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PLAYABLE = ['ch01_school_of_arms'];
+const PAUSE_TABS = ['map', 'journal', 'settings', 'save', 'load'];
+
+// a chariot wheel: twelve spokes, rim studs (the emblem, the loading and the saving sign)
+export function wheelSvg(cls = '') {
+  let sp = '', st = '';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    sp += `<line x1="${(c * 9).toFixed(2)}" y1="${(s * 9).toFixed(2)}" x2="${(c * 37).toFixed(2)}" y2="${(s * 37).toFixed(2)}"/>`;
+    const b = a + Math.PI / 12; st += `<circle cx="${(Math.cos(b) * 44).toFixed(2)}" cy="${(Math.sin(b) * 44).toFixed(2)}" r="2.2"/>`;
+  }
+  return `<svg class="wheel ${cls}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="44" stroke-width="6"/><circle r="37.5" stroke-width="1.6"/>` +
+    `<g stroke-width="3.2" stroke-linecap="round">${sp}</g><circle r="12" stroke-width="2"/></g><g fill="currentColor"><circle r="6.5"/>${st}</g></svg>`;
+}
+
+export function createUi(ctx) { return new Ui(ctx); }
+
+class Ui {
+  // ctx: { params, base, state, world(), manifest(), game(), gameApi(), camera, looks, setView, setQuality, setAutoQuality,
+  //        quality(), tune, placeKm, loadAroundKm, timeName(), setTimeName(), look(dx, dy), errors }
+  constructor(ctx) {
+    this.c = ctx; this.P = ctx.params;
+    this.settings = loadSettings(null);
+    this.lang = pickLanguage(this.settings, this.P);
+    const force = this.P.get('title') === '1';
+    this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
+    this.mode = 'boot'; this.stack = []; this.memory = []; this.playTime = 0; this.waypoint = null; this.saving = 0;
+    this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'kb';
+    this.data = null;
+    this.dataP = fetch(ctx.base + 'game/ui_data.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    this.session = new Session({ game: ctx.game, gameApi: ctx.gameApi, state: ctx.state, get world() { return ctx.world(); }, manifest: ctx.manifest,
+      placeKm: ctx.placeKm, loadAroundKm: ctx.loadAroundKm, timeName: ctx.timeName, setTimeName: ctx.setTimeName });
+    this.titleCam = new TitleCam({ get world() { return ctx.world(); }, manifest: ctx.manifest, camera: ctx.camera, looks: ctx.looks });
+    this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
+
+    this.root = el('div', 'ui', document.body); this.root.id = 'ui';
+    this.layer = el('div', 'ui-layer', this.root);
+    this.fade = el('div', 'ui-fade', this.root);
+    this.savingEl = el('div', 'ui-saving', this.root, `${wheelSvg('spin')}<span></span>`);
+    this.pauseBtn = el('button', 'ui-pausebtn', document.body, '<i></i><i></i>'); this.pauseBtn.type = 'button'; this.pauseBtn.setAttribute('aria-label', 'Pause');
+    this.pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); if (this.mode === 'play') this.pause(); });
+    applyCss(this.settings); this.applyTune();
+    this.setupLoading();
+    this.setupInput();
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && !this.direct) this.pause(); });
+    addEventListener('resize', () => { this.needRender = 2; });
+  }
+  t(k) { return (S[this.lang] && S[this.lang][k]) || S.en[k] || k; }
+  tx(obj) { if (!obj) return ''; return textOf(obj, (key, t) => (this.lang === 'hi' ? HI[key] ?? t.hi ?? null : null)); }
+  get game() { return this.c.game(); }
+  lt(o) { return o ? (o[this.lang] || o.en) : ''; }
+
+  // ================================================================ hooks of main.js
+  // the world is loaded: show the title (or go straight into play)
+  async booted() {
+    this.data = await this.dataP;
+    this.stopTips();
+    const g = this.game;
+    if (g) {
+      g.hud.setLang(this.lang);
+      const prev = g.hud.onLang; g.hud.onLang = (l) => { prev && prev(l); if (l !== this.lang) { this.lang = l; this.settings.language = l; storeSettings(this.settings); this.render(); } };
+      this.listenGame(g);
+    }
+    this.applyQuality(true);
+    document.documentElement.lang = this.lang;
+    if (this.direct) { this.setMode('play'); return; }
+    this.c.setTimeName('evening');
+    this.setMode('title');
+  }
+  // true: the world stands still (pause, loading)
+  // (also a full panel of the main menu: it covers the world, so the world is not drawn behind it)
+  frozen() { return this.mode === 'pause' || this.mode === 'loading' || (this.mode === 'menu' && this.stack.length > 1); }
+  // per frame: play time, autosave timer, the camera of the title and the opening (true: the UI placed the camera)
+  update(dt) {
+    if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
+    if (this.mode === 'title' || this.mode === 'menu') { this.titleCam.update(dt); return true; }
+    if (this.mode === 'intro') { this.introCam.update(dt); return true; }
+    if (this.mode === 'loading' || (this.mode === 'pause' && this.camHold)) return true;
+    return false;
+  }
+  // while frozen the picture is drawn again only when needed (a save picture, a new window size)
+  wantsRender() { return !this.frozen() || this.thumbWanted || this.needRender > 0; }
+  afterRender(canvas) {
+    if (this.needRender > 0) this.needRender--;
+    if (!this.thumbWanted) return;
+    const [w, h] = (this.data && this.data.ui.save.thumbnail_px) || [320, 180];
+    try {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+      const r = canvas.width / canvas.height, rr = w / h; let sw = canvas.width, sh = canvas.height, sx = 0, sy = 0;
+      if (r > rr) { sw = sh * rr; sx = (canvas.width - sw) / 2; } else { sh = sw / rr; sy = (canvas.height - sh) / 2; }
+      x.drawImage(canvas, sx, sy, sw, sh, 0, 0, w, h);
+      this.thumbWanted(c.toDataURL('image/jpeg', 0.62));
+    } catch { this.thumbWanted(null); }
+    this.thumbWanted = null;
+  }
+  thumbnail() {
+    return new Promise((ok) => { let done = false; this.thumbWanted = (d) => { if (!done) { done = true; ok(d); } }; setTimeout(() => { if (!done) { done = true; this.thumbWanted = null; ok(null); } }, 8000); });
+  }
+
+  // ================================================================ modes
+  setMode(m) {
+    const was = this.mode; this.mode = m;
+    document.body.classList.toggle('ui-on', m !== 'play');
+    document.body.classList.toggle('ui-intro-on', m === 'intro');
+    document.body.classList.toggle('ui-title-on', m === 'title' || m === 'menu');
+    if (m === 'play') { this.c.setView('follow'); this.c.looks.overview = false; }
+    else if (m === 'title' || m === 'menu' || m === 'intro') this.c.setView('free');
+    if (m === 'pause' && was !== 'pause') this.needRender = 1;
+    this.render();
+  }
+  pause(tab) {
+    if (this.mode !== 'play') return;
+    this.stack = tab ? ['pause', tab] : ['pause'];
+    this.setMode('pause');
+  }
+  resume() { this.stack = []; this.closeMap(); this.setMode('play'); }
+
+  // ================================================================ rendering
+  render() {
+    this.closeMap(true);
+    this.layer.innerHTML = ''; this.layer.className = 'ui-layer ' + (this.lang === 'hi' ? 'hi ' : '') + 'm-' + this.mode;
+    this.view = null; this.modal = null;
+    if (this.mode === 'title') this.view = this.renderTitle();
+    else if (this.mode === 'menu') this.view = this.renderMenuStack();
+    else if (this.mode === 'pause') this.view = this.renderPauseStack();
+    else if (this.mode === 'intro') this.view = this.renderIntro();
+    this.focusGroup = this.view && this.view.group || null;
+    this.focusFirst();
+    this.renderHints();
+  }
+  screenId() {
+    if (this.mode === 'menu' || this.mode === 'pause') return this.stack[this.stack.length - 1] || this.mode;
+    return this.mode;
+  }
+  renderHints() {
+    if (!(this.mode === 'menu' || this.mode === 'pause') || this.device === 'touch') return;
+    const pad = this.device === 'pad';
+    const tabs = this.mode === 'pause' && this.stack.length > 1;
+    const k = (a, b) => `<kbd class="${pad ? 'pad' : ''}">${pad ? b : a}</kbd>`;
+    el('div', 'ui-hints', this.layer, `<span>${k('Enter', 'A')} ${esc(this.t('select'))}</span><span>${k('Esc', 'B')} ${esc(this.t('back'))}</span>` +
+      (tabs ? `<span>${k('Q', 'LB')}${k('E', 'RB')} ${esc(this.t('tabs'))}</span>` : ''));
+  }
+
+  // ---------------------------------------------------------------- title
+  renderTitle() {
+    const v = el('div', 'ui-title', this.layer);
+    const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
+    v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
+      `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">Rise of a Maharathi</div><div class="t-sub2" lang="hi">रथयुग · महारथी का उदय</div></div>` +
+      `<div class="t-press">${esc(press)}</div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
+    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    return { el: v };
+  }
+  toMenu() { this.stack = ['main']; this.setMode('menu'); }
+
+  // ---------------------------------------------------------------- main menu and its screens
+  renderMenuStack() {
+    const id = this.stack[this.stack.length - 1];
+    if (id === 'main') return this.renderMain();
+    return this.renderPanel(id, false);
+  }
+  renderMain() {
+    const v = el('div', 'ui-main', this.layer);
+    v.innerHTML = `<div class="mm-shade"></div><div class="mm-col"><div class="mm-logo">${wheelSvg('mm-wheel')}<div><b>RATHAYUGA</b><small>Rise of a Maharathi</small></div></div><nav class="mm-list"></nav><div class="mm-note"></div></div>` +
+      `<div class="mm-foot">${esc(this.t('preview_note'))}</div>`;
+    const list = v.querySelector('.mm-list');
+    const latest = SV.latestSave();
+    const add = (id, label, fn, sub) => {
+      const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id;
+      b.addEventListener('click', fn); return b;
+    };
+    if (latest) add('continue', this.t('continue'), () => this.continueGame(), this.saveLine(latest.save));
+    add('new_game', this.t('new_game'), () => this.newGame());
+    add('chapters', this.t('chapters'), () => this.push('chapters'));
+    add('load_game', this.t('load_game'), () => this.push('load'));
+    add('settings', this.t('settings'), () => this.push('settings'));
+    add('credits', this.t('credits'), () => this.push('credits'));
+    return { el: v, group: 'main', back: () => { this.stack = []; this.setMode('title'); } };
+  }
+  push(id) { this.stack.push(id); this.needRender = 1; this.render(); }
+  back() {
+    if (this.modal) { this.modal.cancel(); return; }
+    if (this.view && this.view.innerBack && this.view.innerBack()) return;
+    if (this.mode === 'menu') { if (this.stack.length > 1) { this.stack.pop(); this.render(); } else this.view && this.view.back && this.view.back(); return; }
+    if (this.mode === 'pause') { if (this.stack.length > 1) { this.stack.pop(); this.render(); } else this.resume(); }
+  }
+
+  // a full panel: header (title or the pause tabs, Back), body
+  renderPanel(id, inPause) {
+    const v = el('div', 'ui-panel' + (inPause ? ' in-pause' : ''), this.layer);
+    v.dataset.screen = id;
+    const head = el('header', 'p-head', v);
+    const backBtn = el('button', 'p-back', head, `<span>‹</span> ${esc(this.t('back'))}`); backBtn.type = 'button'; backBtn.dataset.ui = 'back';
+    backBtn.addEventListener('click', () => this.back());
+    if (inPause) {
+      const tabs = el('div', 'p-tabs', head);
+      for (const tid of PAUSE_TABS) {
+        const b = el('button', 'p-tab' + (tid === id ? ' on' : ''), tabs, esc(this.t(tid))); b.type = 'button'; b.dataset.ui = 'tab_' + tid;
+        b.addEventListener('click', () => { this.stack = ['pause', tid]; this.render(); });
+      }
+    } else el('h2', 'p-title', head, esc(this.t(id === 'load' ? 'load_game' : id)));
+    const body = el('div', 'p-body', v);
+    const res = { el: v, group: 'p' };
+    const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
+      load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res) }[id];
+    if (sub) sub();
+    return res;
+  }
+
+  // ---------------------------------------------------------------- chapters
+  buildChapters(body, res) {
+    const D = this.data; body.classList.add('ch');
+    if (!D) { body.textContent = '…'; return; }
+    const list = el('div', 'ch-list', body), detail = el('div', 'ch-detail', body);
+    const g = this.game; const passed = g ? g.hub.missionLog.passed : new Map();
+    const active = this.session.missionNow()?.ctx.def.id;
+    const show = (ch) => {
+      const ms = D.missions.filter((m) => m.chapter === ch.n);
+      const story = ms.filter((m) => m.kind === 'story');
+      const others = {}; for (const m of ms) if (m.kind !== 'story') others[m.kind] = (others[m.kind] || 0) + 1;
+      detail.innerHTML = `<div class="ch-num">${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.parva))}</div><h3>${esc(this.lt(ch.title))}</h3><p class="ch-ev">${esc(this.lt(ch.event))}</p>` +
+        `<h4>${esc(this.t('story_missions'))}</h4><ul class="ch-ms"></ul>` +
+        (Object.keys(others).length ? `<h4>${esc(this.t('other_work'))}</h4><p class="ch-oth">${Object.entries(others).map(([k, n]) => `${n} ${esc(this.t('kind_' + k))}`).join(' · ')}</p>` : '');
+      const ul = detail.querySelector('.ch-ms');
+      for (const m of story) {
+        const ok = PLAYABLE.includes(m.id) && g && g.runner.missions[m.id];
+        const st = passed.has(m.id) ? 'passed' : active === m.id ? 'active' : ok ? 'playable' : 'locked';
+        const li = el('li', 'ch-m ' + st, ul);
+        li.innerHTML = `<div class="ch-mt"><b>${esc(this.tx(m.title))}</b>${m.side ? `<i>${esc(this.t(m.side === 'pandava_side' ? 'side_pandava' : 'side_kaurava'))}</i>` : ''}</div>` +
+          `<p>${esc(this.tx(m.summary))}</p><div class="ch-st">${esc(st === 'passed' ? this.t('passed') : st === 'active' ? this.t('active') : ok ? this.t('playable') : this.t('not_in_preview'))}</div>`;
+        if (ok) {
+          const b = el('button', 'ui-btn gold', li, esc(this.t('play'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_' + m.id;
+          b.addEventListener('click', () => this.playMission(m.id));
+        }
+      }
+    };
+    for (const ch of D.chapters) {
+      const has = D.missions.some((m) => m.chapter === ch.n && PLAYABLE.includes(m.id));
+      const b = el('button', 'ch-item' + (has ? ' has' : ''), list, `<span class="n">${ch.n}</span><span class="tt">${esc(this.lt(ch.title))}</span>${has ? '<i></i>' : ''}`);
+      b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'chapter_' + ch.n;
+      b.addEventListener('focus', () => { show(ch); for (const x of list.children) x.classList.toggle('sel', x === b); });
+      b.addEventListener('click', () => { this.focusEl(b, true); show(ch); for (const x of list.children) x.classList.toggle('sel', x === b); const f = detail.querySelector('[data-f]'); if (f) { this.focusGroup = 'detail'; this.focusEl(f); } });
+    }
+    show(D.chapters[0]); list.firstChild.classList.add('sel');
+    res.innerBack = () => { if (this.focusGroup === 'detail') { this.focusGroup = 'p'; this.focusEl(list.querySelector('.sel') || list.firstChild); return true; } return false; };
+    res.right = () => { const f = detail.querySelector('[data-f]'); if (f && this.focusGroup !== 'detail') { this.focusGroup = 'detail'; this.focusEl(f); return true; } return false; };
+    res.left = () => res.innerBack();
+  }
+
+  // ---------------------------------------------------------------- settings
+  settingRows() {
+    const q = this.c.quality();
+    return [
+      ['group', 's_group_lang'],
+      ['language', 'choice', [['system', 's_system'], ['en', null, 'English'], ['hi', null, 'हिन्दी']]],
+      ['subtitles', 'choice', [['on', 's_on'], ['story', 's_story'], ['off', 's_off']]],
+      ['subtitle_size', 'choice', [['S', null, 'S'], ['M', null, 'M'], ['L', null, 'L'], ['XL', null, 'XL']]],
+      ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
+      ['speaker_names', 'toggle'],
+      ['group', 's_group_display'],
+      ['quality', 'choice', [['auto', 's_auto'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
+      ['hud_scale', 'slider', 75, 150, 5, '%'],
+      ['camera_shake', 'slider', 0, 100, 10, '%'],
+      ['group', 's_group_controls'],
+      ['invert_look', 'toggle'],
+      ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
+      ['touch_button_scale', 'slider', 75, 150, 5, '%'],
+      ['group', 's_group_sound'],
+      ['master_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
+      ['music_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
+      ['sfx_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
+      ['group', 's_group_game'],
+      ['difficulty', 'choice', [['katha', 'd_katha'], ['yoddha', 'd_yoddha'], ['maharathi', 'd_maharathi']], 's_diff_note'],
+    ];
+  }
+  static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale',
+    master_volume: 's_master', music_volume: 's_music', sfx_volume: 's_sfx', difficulty: 's_difficulty' };
+  buildSettings(body, res) {
+    body.classList.add('set');
+    const list = el('div', 'set-list', body); const note = el('div', 'set-note', body);
+    const s = this.settings;
+    for (const row of this.settingRows()) {
+      if (row[0] === 'group') { el('h4', 'set-group', list, esc(this.t(row[1]))); continue; }
+      const [key, type] = row;
+      const r = el('div', 'set-row', list); r.dataset.f = 'p'; r.dataset.ui = 'set_' + key; r.tabIndex = -1;
+      el('span', 'set-label', r, esc(this.t(Ui.LABEL[key])));
+      const ctl = el('span', 'set-ctl ' + type, r);
+      const hint = row[type === 'choice' ? 3 : 6];
+      r.addEventListener('focus', () => { note.textContent = hint ? (S.en[hint] ? this.t(hint) : hint) : ''; });
+      if (type === 'choice') {
+        const opts = row[2]; const label = () => { const o = opts.find((x) => x[0] === s[key]) || opts[0]; return o[1] ? this.t(o[1]) : o[2]; };
+        ctl.innerHTML = `<button type="button" class="arr" data-d="-1">‹</button><b></b><button type="button" class="arr" data-d="1">›</button>`;
+        const show = () => { ctl.querySelector('b').textContent = label(); };
+        r.adjust = (d) => { const i = Math.max(0, opts.findIndex((x) => x[0] === s[key])); const n = opts[(i + d + opts.length) % opts.length][0]; this.setSetting(key, n); show(); };
+        ctl.querySelectorAll('.arr').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.adjust(Number(b.dataset.d)); }));
+        r.activate = () => r.adjust(1);
+        show();
+      } else if (type === 'slider') {
+        const [, , min, max, step, unit] = row;
+        ctl.innerHTML = `<input type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}" tabindex="-1"><b></b>`;
+        const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
+        const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
+        inp.addEventListener('input', () => { this.setSetting(key, Number(inp.value)); show(); });
+        inp.addEventListener('pointerdown', () => this.focusEl(r));
+        r.adjust = (d) => { this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
+        show();
+      } else if (type === 'toggle') {
+        ctl.innerHTML = '<i></i><b></b>';
+        const show = () => { r.classList.toggle('yes', !!s[key]); ctl.querySelector('b').textContent = s[key] ? this.t('s_on') : this.t('s_off'); };
+        r.activate = () => { this.setSetting(key, !s[key]); show(); };
+        r.adjust = () => r.activate();
+        ctl.addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.activate(); });
+        show();
+      }
+      r.addEventListener('click', () => this.focusEl(r));
+    }
+    const reset = el('button', 'ui-btn set-reset', list, esc(this.t('s_reset'))); reset.type = 'button'; reset.dataset.f = 'p'; reset.dataset.ui = 'set_reset';
+    reset.addEventListener('click', () => { const d = defaults(this.data && this.data.ui.settings_defaults); for (const k of Object.keys(d)) this.setSetting(k, d[k], true); storeSettings(this.settings); this.render(); });
+  }
+  setSetting(key, value, quiet) {
+    const s = this.settings; if (s[key] === value) return;
+    s[key] = value;
+    if (!quiet) storeSettings(s);
+    if (key === 'language') {
+      const l = pickLanguage(s, this.P);
+      if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
+    } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
+    else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else applyCss(s);
+  }
+  focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
+  refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
+  applyTune() { this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = this.settings.camera_shake / 100; }
+  applyQuality(boot) {
+    const q = this.settings.quality;
+    if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
+    if (q === 'auto') { if (!boot) this.c.setAutoQuality(true); return; }
+    this.c.setAutoQuality(false); this.c.setQuality(q);
+  }
+
+  // ---------------------------------------------------------------- saves
+  saveLine(save) {
+    const h = save.header; const D = this.data;
+    const ch = D && D.chapters[(h.chapter || 1) - 1];
+    const m = h.mission && D && D.missions.find((x) => x.id === h.mission);
+    return [ch ? `${this.t('chapter')} ${ch.n}` : '', m ? this.tx(m.title) : h.place_name ? this.lt(h.place_name) : this.t('free_roam')].filter(Boolean).join(' · ');
+  }
+  fmtWhen(iso) { try { return new Date(iso).toLocaleString(this.lang === 'hi' ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; } }
+  fmtPlay(s) { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : `${m} min ${s % 60} s`; }
+  buildSaves(body, res, kind) {
+    body.classList.add('sv');
+    if (kind === 'save' && this.session.missionNow()) el('p', 'sv-note', body, esc(this.t('in_mission_save')));
+    const grid = el('div', 'sv-grid', body);
+    const n = this.data ? this.data.ui.save : { manual_slots: 16, auto_slots: 3 };
+    let any = false, blank = false;
+    // Load lists the saves there are; Save lists the player's own saves and one empty slot for a new one
+    for (const { slot, kind: k, save } of SV.listSaves(n.manual_slots, n.auto_slots)) {
+      if (kind === 'save' && k === 'auto') continue;
+      if (!save && (kind === 'load' || blank)) continue;
+      if (!save) blank = true;
+      if (save) any = true;
+      const num = Number(slot.split('_')[1]);
+      const card = el('button', 'sv-card' + (save ? '' : ' empty') + (k === 'auto' ? ' auto' : ''), grid); card.type = 'button'; card.dataset.ui = 'slot_' + slot;
+      const usable = kind === 'save' || !!save; if (usable) card.dataset.f = 'p'; else card.disabled = true;
+      const h = save && save.header;
+      card.innerHTML = `<div class="sv-pic">${h && h.thumbnail ? `<img alt="" src="${h.thumbnail}">` : save ? wheelSvg('sv-wheel') : '<i class="sv-plus"></i>'}</div>` +
+        `<div class="sv-txt"><b>${esc(k === 'auto' ? this.t('slot_auto') : this.t('slot_manual'))} ${num}</b>` +
+        (h ? `<span>${esc(this.saveLine(save))}</span><small>${esc(this.fmtWhen(h.saved_at))} · ${esc(this.t('play_time'))} ${esc(this.fmtPlay(h.play_time_s))}${h.checkpoint ? ` · ${esc(this.t('at_checkpoint'))}` : ''}</small>`
+          : `<span class="e">${esc(kind === 'save' ? this.t('save_here') : this.t('empty'))}</span>`) + '</div>';
+      card.addEventListener('click', () => {
+        if (kind === 'save') {
+          if (save) this.confirm(this.t('overwrite'), () => this.saveTo(slot)); else this.saveTo(slot);
+        } else if (save) {
+          if (this.mode === 'pause') this.confirm(this.t('load_q'), () => this.loadSlot(slot)); else this.loadSlot(slot);
+        }
+      });
+    }
+    if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
+    res.grid = true;
+  }
+
+  // ---------------------------------------------------------------- credits
+  buildCredits(body) {
+    body.classList.add('cr');
+    const list = this.lang === 'hi' ? CREDITS_HI : CREDITS;
+    const box = el('div', 'cr-roll', body, `${wheelSvg('cr-wheel')}<h3>RATHAYUGA</h3><div class="cr-sub">Rise of a Maharathi</div>`);
+    for (const [h, p] of list) el('div', 'cr-item', box, `<h4>${esc(h)}</h4><p>${esc(p)}</p>`);
+    el('div', 'cr-end', box, '॥');
+  }
+
+  // ---------------------------------------------------------------- pause
+  renderPauseStack() {
+    const id = this.stack[this.stack.length - 1];
+    if (id === 'pause') return this.renderPause();
+    return this.renderPanel(id, true);
+  }
+  renderPause() {
+    const v = el('div', 'ui-pause', this.layer);
+    const g = this.game; const r = this.session.missionNow();
+    const D = this.data; const ch = D && D.chapters[((g && g.progress.chapter) || 1) - 1];
+    const tname = this.c.timeName();
+    const money = g ? g.money : 0;
+    v.innerHTML = `<div class="pz-shade"></div><div class="pz-col"><div class="pz-head"><small>${esc(this.t('paused'))}</small><b>${ch ? `${esc(this.t('chapter'))} ${ch.n} · ${esc(this.lt(ch.title))}` : 'RATHAYUGA'}</b></div><nav class="pz-list"></nav></div>` +
+      `<aside class="pz-info"><div class="pz-row"><span>${esc(this.t('mission'))}</span><b>${r ? esc(this.text(r.ctx.def.title)) : esc(this.t('free_roam'))}</b></div>` +
+      (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
+      `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
+      `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
+      `<div class="pz-row"><span>nishka</span><b>${Math.floor(money)}${money % 1 ? ` · ${Math.round((money % 1) * 100)} krishnala` : ''}</b></div></aside>`;
+    const list = v.querySelector('.pz-list');
+    const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
+    add('resume', this.t('resume'), () => this.resume());
+    add('map', this.t('map'), () => this.push('map'));
+    add('journal', this.t('journal'), () => this.push('journal'));
+    add('settings', this.t('settings'), () => this.push('settings'));
+    add('save', this.t('save'), () => this.push('save'));
+    add('load', this.t('load'), () => this.push('load'));
+    add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
+    return { el: v, group: 'main' };
+  }
+  text(t) { const g = this.game; return g ? g.text(t) : this.tx(t); }
+  tabStep(d) {
+    if (this.mode !== 'pause' || this.stack.length < 2) return;
+    const i = PAUSE_TABS.indexOf(this.stack[1]); this.stack = ['pause', PAUSE_TABS[(i + d + PAUSE_TABS.length) % PAUSE_TABS.length]]; this.render();
+  }
+
+  // ---------------------------------------------------------------- journal (Smriti)
+  buildJournal(body) {
+    body.classList.add('jr');
+    const g = this.game, D = this.data; const r = this.session.missionNow();
+    const now = el('section', 'jr-now', body);
+    if (r) {
+      const def = r.ctx.def;
+      const done = r.ctx.doneObjectives;
+      const objs = [];
+      for (const st of def.stages) for (const o of st.objectives || []) if (o.hud && (done.has(o.id) || st.id === r.ctx.stageId)) objs.push({ o, done: done.has(o.id) });
+      now.innerHTML = `<div class="jr-ch">${esc(this.t('chapter'))} ${def.chapter} · ${esc(this.t('mission'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
+        `<ul class="jr-objs">${objs.map(({ o, done: d }) => `<li class="${d ? 'done' : 'now'}"><i></i>${esc(this.text(o.hud))}</li>`).join('')}</ul>`;
+    } else now.innerHTML = `<h3>${esc(this.t('free_roam'))}</h3><p class="jr-sum">${esc(this.t(g ? 'j_no_mission' : 'j_none'))}</p>`;
+    el('h4', 'jr-h', now, esc(this.t('j_log')));
+    const log = el('ol', 'jr-log', now);
+    const items = this.memory.slice(-40).reverse();
+    if (!items.length) el('li', 'e', log, esc(this.t('j_none')));
+    for (const m of items) {
+      const li = el('li', 'k-' + m.t, log);
+      if (m.t === 'line') {
+        const line = g && g.def.id === m.mission ? (g.def.dialogue.find((c) => c.id === m.conv)?.lines[m.index]) : null;
+        if (!line) { li.remove(); continue; }
+        const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name('p_sainik') : g.hud.name(m.speaker);
+        li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${esc(this.text(line.text))}</span>`;
+      } else if (m.t === 'obj') {
+        const o = g && g.def.id === m.mission ? g.def.stages.flatMap((s) => s.objectives || []).find((x) => x.id === m.id) : null;
+        if (!o || !o.hud) { li.remove(); continue; }
+        li.innerHTML = `<i></i><span>${esc(this.text(o.hud))}</span>`;
+      } else {
+        const def = D && D.missions.find((x) => x.id === m.mission);
+        li.innerHTML = `<em>${esc(this.t(m.t === 'start' ? 'j_started' : m.t === 'pass' ? 'j_passed' : m.t === 'fail' ? 'j_failed' : 'j_checkpoint'))}</em> <span>${def ? esc(this.tx(def.title)) : ''}</span>`;
+      }
+    }
+    // missions by chapter
+    const ms = el('section', 'jr-ms', body);
+    el('h4', 'jr-h', ms, esc(this.t('j_missions')));
+    if (D) {
+      const passed = g ? g.hub.missionLog.passed : new Map(); const act = r && r.ctx.def.id;
+      for (const ch of D.chapters) {
+        const story = D.missions.filter((m) => m.chapter === ch.n && m.kind === 'story');
+        const sec = el('div', 'jr-chap' + (ch.n === 1 ? ' open' : ''), ms);
+        const hb = el('button', 'jr-chh', sec, `<span>${ch.n}</span><b>${esc(this.lt(ch.title))}</b><small>${story.filter((m) => passed.has(m.id)).length} / ${story.length}</small>`);
+        hb.type = 'button'; hb.dataset.f = 'p'; hb.dataset.ui = 'jr_ch_' + ch.n;
+        hb.addEventListener('click', () => sec.classList.toggle('open'));
+        hb.activate = () => sec.classList.toggle('open');
+        const ul = el('ul', 'jr-list', sec);
+        for (const m of story) {
+          const st = passed.has(m.id) ? 'passed' : act === m.id ? 'active' : PLAYABLE.includes(m.id) ? 'open' : 'locked';
+          el('li', st, ul, `<i></i><span>${esc(this.tx(m.title))}</span><small>${esc(st === 'passed' ? this.t('passed') : st === 'active' ? this.t('active') : st === 'open' ? this.t('available') : this.t('not_in_preview'))}</small>`);
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- the pause map
+  buildMap(body, res) {
+    body.classList.add('mp');
+    const host = el('div', 'mp-host', body);
+    const side = el('aside', 'mp-side', body);
+    const g = this.game; const m = this.c.manifest(); const w = this.c.world();
+    if (!this.data) { host.textContent = '…'; return; }
+    const places = (m.pois || []).map((p) => ({ kind: p.kind, x: p.pos_km[0], y: p.pos_km[1], id: p.id, label: this.lang === 'hi' ? (POI_HI[p.id] || p.name) : p.name }));
+    const blips = () => {
+      const out = [];
+      if (g) for (const [id, b] of g.hud.blips) {
+        if (id === 'ui:waypoint') continue;
+        const p = g.blipPos(b); if (!p) continue;
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
+      }
+      return out;
+    };
+    const player = () => { const k = w.toWorldKm(this.c.state.pos); return { x: k.x, y: k.y, yaw: this.c.state.yaw }; };
+    this.map = new PauseMap(host, {
+      data: this.data.map, manifest: m, base: this.c.base, player, blips, places: () => places,
+      chapter: () => (g ? g.progress.chapter : 1), lang: () => this.lang, t: (k) => this.t(k),
+      waypoint: () => this.waypoint, onWaypoint: (km) => this.setWaypoint(km),
+    });
+    this.map.view.s = 420; this.map.centreOnPlayer();
+    // legend: select a kind to jump to the nearest one
+    const kinds = [['you', 'you'], ['giver', 'giver'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
+      ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint']];
+    el('h4', 'mp-h', side, esc(this.t('legend')));
+    const leg = el('div', 'mp-leg', side);
+    for (const [k, label] of kinds) {
+      const all = () => k === 'you' ? [player()] : k === 'waypoint' ? (this.waypoint ? [this.waypoint] : []) : [...blips(), ...places].filter((b) => b.kind === k);
+      if (!all().length && k !== 'waypoint') continue;
+      const b = el('button', 'mp-item', leg); b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'legend_' + k;
+      b.appendChild(iconCanvas(k, k === 'giver' ? { letter: 'A' } : {})); el('span', '', b, esc(this.t(label)));
+      b.addEventListener('click', () => {
+        const list = all(); if (!list.length) return; const me = player();
+        list.sort((a, c) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(c.x - me.x, c.y - me.y));
+        this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
+      });
+    }
+    const tools = el('div', 'mp-tools', host);
+    const tool = (id, label, fn, cls = '') => { const b = el('button', 'mp-tool ' + cls, tools, label); b.type = 'button'; b.title = this.t(id); b.dataset.ui = 'map_' + id; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); };
+    tool('zoom_in', '+', () => this.map.zoom(1.5)); tool('zoom_out', '−', () => this.map.zoom(1 / 1.5));
+    tool('centre', '◎', () => this.map.centreOnPlayer()); tool('labels', 'Aa', () => { this.map.labels = !this.map.labels; this.map.redraw(); }, 'small');
+    el('div', 'mp-help', host, esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')));
+    res.mapKeys = true;
+  }
+  closeMap() { if (this.map) { this.map.destroy(); this.map = null; } }
+  setWaypoint(km) {
+    this.waypoint = km; const g = this.game;
+    if (!g) return;
+    if (km) g.hud.setBlip('ui:waypoint', { pos: { x: km.x, y: km.y }, kind: 'waypoint' }); else g.hud.clearBlip('ui:waypoint');
+  }
+
+  // ---------------------------------------------------------------- confirm dialog
+  confirm(msg, yes, no) {
+    const back = el('div', 'ui-modal', this.layer, `<div class="md-box"><p>${esc(msg)}</p><div class="md-btns"></div></div>`);
+    const btns = back.querySelector('.md-btns');
+    const prevGroup = this.focusGroup, prevFocus = this.layer.querySelector('[data-f].focus');
+    const close = () => { back.remove(); this.modal = null; this.focusGroup = prevGroup; if (prevFocus && prevFocus.isConnected) this.focusEl(prevFocus); };
+    const mk = (id, label, fn, cls) => { const b = el('button', 'ui-btn ' + cls, btns, esc(label)); b.type = 'button'; b.dataset.f = 'modal'; b.dataset.ui = 'modal_' + id; b.addEventListener('click', () => { close(); fn && fn(); }); return b; };
+    const y = mk('yes', this.t('yes'), yes, 'gold'); mk('no', this.t('no'), no, '');
+    this.modal = { cancel: () => { close(); no && no(); } };
+    this.focusGroup = 'modal'; this.focusEl(y);
+  }
+
+  // ---------------------------------------------------------------- the opening
+  renderIntro() {
+    const v = el('div', 'ui-intro', this.layer);
+    v.innerHTML = `<div class="in-place"></div><div class="in-sub"><span></span></div>` +
+      `<div class="in-skip"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><span>${esc(this.t('hold_skip'))}</span></div>`;
+    v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.holdStart('pointer'); });
+    v.addEventListener('pointerup', () => this.holdEnd('pointer')); v.addEventListener('pointercancel', () => this.holdEnd('pointer'));
+    return { el: v };
+  }
+  async newGame() {
+    if (this.mode === 'pause') { this.confirm(this.t('new_q'), () => this.startNew()); return; }
+    this.startNew();
+  }
+  async startNew() {
+    await this.fadeOut();
+    this.session.reset(); this.memory = []; this.playTime = 0; this.setWaypoint(null);
+    this.session.toGiver();
+    this.c.setTimeName('morning');
+    this.introToken = {}; const token = this.introToken; this.introIndex = null;
+    this.stack = []; this.setMode('intro');
+    this.fadeIn();
+    const sub = this.layer.querySelector('.in-sub span'), place = this.layer.querySelector('.in-place');
+    for (let i = 0; i < INTRO.length && this.introToken === token; i++) {
+      const text = this.tx(INTRO[i]); const dur = lineSeconds(text);
+      this.introCam.shot(Math.min(i, SHOTS.length - 1), dur + 0.6);
+      place.innerHTML = SHOTS[i] && SHOTS[i].place ? `<b>${esc(this.lang === 'hi' ? 'हस्तिनापुर' : 'Hastinapura')}</b><small>${esc(this.lang === 'hi' ? 'कुरुओं का नगर' : 'City of the Kurus')}</small>` : '';
+      place.classList.toggle('on', !!(SHOTS[i] && SHOTS[i].place));
+      sub.textContent = text; sub.parentNode.classList.remove('on'); void sub.offsetWidth; sub.parentNode.classList.add('on');
+      this.introIndex = i;
+      if (await this.waitIntro(dur * 1000, token)) break;
+    }
+    if (this.introToken !== token) return;
+    this.introToken = null;
+    await this.fadeOut(400);
+    await this.enterPlay(() => this.session.startMission(), 0.4);
+    this.autosave();                     // the start of the chapter (doc 11 C11.1)
+  }
+  // a line's time; `introHeld` (a test hook) stops the clock so a slow machine can take its picture
+  waitIntro(ms, token) { return new Promise((ok) => { let left = ms, t = performance.now(); const tick = () => { const now = performance.now(); if (!this.introHeld) left -= now - t; t = now; if (this.introToken !== token || this.skipIntro) { ok(true); return; } if (left <= 0) { ok(false); return; } setTimeout(tick, 50); }; tick(); }); }
+  holdStart(src) {
+    if (this.mode !== 'intro') return;
+    if (!this.hold) this.hold = { src, t0: performance.now() };
+    this.layer.querySelector('.in-skip')?.classList.add('on');
+    clearTimeout(this.skipHideT);
+  }
+  holdEnd(src) {
+    if (!this.hold || this.hold.src !== src) return;
+    this.hold = null; this.setHoldRing(0);
+    this.skipHideT = setTimeout(() => this.layer.querySelector('.in-skip')?.classList.remove('on'), 2000);
+  }
+  setHoldRing(f) { const c = this.layer.querySelector('.in-skip .fg'); if (c) c.style.strokeDashoffset = String(100.5 * (1 - f)); }
+  tickHold() {
+    if (!this.hold || this.mode !== 'intro') return;
+    const f = Math.min(1, (performance.now() - this.hold.t0) / 1200); this.setHoldRing(f);
+    if (f >= 1) { this.hold = null; this.skipIntro = true; setTimeout(() => { this.skipIntro = false; }, 200); }
+  }
+
+  // ---------------------------------------------------------------- into play: the loading screen, then the world
+  // work() does the change (start a mission, put a save back); the screen shows at least `minS` seconds
+  async enterPlay(work, minS = 1.2) {
+    this.closeMap(); this.stack = [];
+    this.setMode('loading');
+    this.showLoading(true); this.fadeIn();
+    const t0 = performance.now();
+    let out = null;
+    try { out = await work((f) => this.loadProgress(f)); } catch (e) { console.error(e); (this.c.errors || []).push('menu: ' + (e && e.message || e)); }
+    this.loadProgress(1);
+    const left = minS * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);
+    await this.fadeOut(250);
+    this.showLoading(false);
+    this.setMode('play');
+    this.fadeIn();
+    return out;
+  }
+  async continueGame() {
+    const l = SV.latestSave(); if (!l) return;
+    await this.loadSlot(l.slot);
+  }
+  async loadSlot(slot) {
+    const save = SV.readSlot(slot);
+    if (!save || !(await SV.verify(save))) { this.confirm(this.t('damaged'), null); return; }
+    await this.fadeOut();
+    this.restoring = true;
+    await this.enterPlay(async (progress) => {
+      const r = await this.session.restore(save, progress);
+      this.playTime = save.header.play_time_s || 0;
+      this.memory = (save.body.journal && save.body.journal.remembered) || [];
+      this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
+      // the save keeps the player's settings too (as asked for the preview; doc 11 C11.5 keeps them per device)
+      if (save.body.settings) for (const [k, v] of Object.entries(save.body.settings)) if (k in this.settings && k !== 'language') this.setSetting(k, v, true);
+      storeSettings(this.settings);
+      this.lastLoad = { slot, ...r };
+      return r;
+    });
+    setTimeout(() => { this.restoring = false; }, 200);
+  }
+  async playMission(id) {
+    const go = async () => { await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(() => this.session.startMission(id)); this.autosave(); };
+    if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
+  }
+  async quitToTitle() {
+    await this.fadeOut();
+    this.closeMap(); this.session.reset(); this.setWaypoint(null); this.memory = []; this.playTime = 0;
+    this.c.setTimeName('evening');
+    this.stack = []; this.setMode('title');
+    this.fadeIn();
+  }
+
+  // ---------------------------------------------------------------- saving
+  async saveTo(slot, kind = 'manual') {
+    const g = this.game; const snap = this.session.snapshot();
+    const D = this.data; const pos = snap.position;
+    const poi = (this.c.manifest().pois || []).reduce((best, p) => { const d = Math.hypot(p.pos_km[0] - pos.x_km, p.pos_km[1] - pos.y_km); return !best || d < best.d ? { p, d } : best; }, null);
+    this.showSaving(true);
+    const thumb = await this.thumbnail();
+    const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, settings: { ...this.settings }, stats: { play_time_s: Math.round(this.playTime) } };
+    const header = {
+      play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: 'p_sainik',
+      place: poi ? poi.p.id : null, place_name: poi ? { en: poi.p.name, hi: POI_HI[poi.p.id] || null } : null, region: pos.region,
+      percent: D ? Math.round((snap.body.missions.passed.length / D.missions.length) * 1000) / 10 : 0, difficulty: this.settings.difficulty,
+      mission: snap.active ? snap.active.id : null, checkpoint: snap.active ? snap.active.checkpoint_stage : null, thumbnail: thumb,
+    };
+    const save = await SV.makeSave(slot, kind, header, body);
+    const ok = await SV.writeSlot(slot, save);
+    this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
+    setTimeout(() => this.showSaving(false), 1500);
+    if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
+    return ok;
+  }
+  autosave() {
+    if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;   // the older tests keep their storage clean
+    if (this.restoring || this.autoPending) return;                  // putting a save back is not new progress
+    this.autoPending = true;
+    setTimeout(() => {
+      this.autoPending = false;
+      if (this.restoring || !(this.mode === 'play' || this.mode === 'pause')) return;
+      const n = this.data ? this.data.ui.save.auto_slots : 3;
+      this.saveTo(SV.nextAutoSlot(n), 'auto');
+    }, 80);
+  }
+  showSaving(on) {
+    if (on) { this.saving++; this.savingEl.querySelector('span').textContent = this.t('saving'); this.savingEl.classList.add('on'); }
+    else if (--this.saving <= 0) { this.saving = 0; this.savingEl.classList.remove('on'); }
+  }
+
+  // ---------------------------------------------------------------- the journal's memory and autosaves (events of the mission)
+  listenGame(g) {
+    const b = g.bus; const mem = (m) => { this.memory.push({ mission: g.def.id, ...m }); if (this.memory.length > 200) this.memory.shift(); };
+    b.on('MissionStarted', (e) => mem({ t: 'start', mission: e.missionId }));
+    b.on('ObjectiveCompleted', (e) => mem({ t: 'obj', id: e.objectiveId }));
+    b.on('DialogueLine', (e) => mem({ t: 'line', conv: e.conversation, index: e.index, speaker: e.speaker }));
+    b.on('MissionFailed', () => mem({ t: 'fail' }));
+    b.on('MissionPassed', () => mem({ t: 'pass' }));
+    // autosaves: at a checkpoint of a mission (after its first stage) and after a mission is passed (doc 11 C11.1)
+    b.on('StageStarted', (e) => {
+      if (!e.checkpoint) return;
+      if (g.runner.ctx && g.runner.ctx.stagesReached.size > 1) mem({ t: 'cp' });
+      this.autosave();
+    });
+    b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+  }
+
+  // ================================================================ loading screen (the page's #loading, also at boot)
+  setupLoading() {
+    this.loadEl = document.getElementById('loading');
+    if (!this.loadEl) return;
+    this.loadEl.classList.add('ui-loadscreen');
+    if (!this.loadEl.querySelector('.ls-mark')) {
+      const mark = el('div', 'ls-mark', null, `${wheelSvg('spin')}<b>RATHAYUGA</b><small>Rise of a Maharathi</small>`); this.loadEl.prepend(mark);
+      this.tipEl = el('div', 'ls-tip', this.loadEl);
+    } else this.tipEl = this.loadEl.querySelector('.ls-tip');
+    this.startTips();
+  }
+  startTips() {
+    if (!this.tipEl) return;
+    let i = Math.floor(Math.random() * TIPS.length);
+    const show = () => { const tp = TIPS[i++ % TIPS.length]; this.tipEl.innerHTML = `<small>${esc(this.t(tp.kind === 'tip' ? 'tip' : tp.kind === 'epic' ? 'from_epic' : 'from_earth'))}</small><span>${esc(tp[this.lang] || tp.en)}</span>`; this.tipEl.classList.remove('on'); void this.tipEl.offsetWidth; this.tipEl.classList.add('on'); };
+    show(); clearInterval(this.tipT); this.tipT = setInterval(show, 6000);
+  }
+  stopTips() { clearInterval(this.tipT); this.tipT = 0; }
+  showLoading(on) {
+    if (!this.loadEl) return;
+    this.loadEl.style.display = on ? '' : 'none';
+    this.loadEl.classList.toggle('again', on);
+    if (on) { this.loadProgress(0); const t = document.getElementById('loadtext'); if (t) t.textContent = this.t('loading') + '…'; this.startTips(); } else this.stopTips();
+  }
+  loadProgress(f) { const b = document.getElementById('loadbar'); if (b) b.style.width = `${Math.round(f * 100)}%`; }
+
+  fadeOut(ms = 350) { this.fade.classList.add('on'); return sleep(ms); }
+  fadeIn() { setTimeout(() => this.fade.classList.remove('on'), 60); }
+
+  // ================================================================ input: keyboard, mouse, touch, gamepad
+  setupInput() {
+    addEventListener('keydown', (e) => this.onKey(e), true);
+    addEventListener('keyup', (e) => {
+      if (this.mode === 'intro' && ['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(e.code)) { this.holdEnd('key'); e.stopImmediatePropagation(); }
+    }, true);
+    addEventListener('pointerdown', (e) => {
+      const dev = e.pointerType === 'touch' ? 'touch' : 'kb';
+      if (dev !== this.device) { this.device = dev; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
+    }, true);
+    this.pad = { prev: [], rep: {}, t: 0 };
+    setInterval(() => { this.pollPad(); this.tickHold(); }, 33);
+  }
+  renderHintsOnly() { this.layer.querySelector('.ui-hints')?.remove(); this.renderHints(); if (this.mode === 'title') { const p = this.layer.querySelector('.t-press'); if (p) p.textContent = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any'); } }
+  onKey(e) {
+    const code = e.code; const m = this.mode;
+    if (m === 'boot') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
+    if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
+    const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); return true; };
+    if (m === 'play') {
+      if (e.repeat) return;
+      if (code === 'Escape' && this.c.state.view !== 'follow') return;      // the walker's own views (overview, low flight): Esc goes back
+      if (code === 'Escape' || code === 'KeyP') { this.pause(); return eat(); }
+      if (code === 'KeyM') { this.pause('map'); return eat(); }
+      if (code === 'KeyJ') { this.pause('journal'); return eat(); }
+      return;
+    }
+    if (m === 'loading') return eat();
+    if (m === 'title') { if (!e.repeat && !['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(code)) this.toMenu(); return eat(); }
+    if (m === 'intro') {
+      if (['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(code)) { if (!e.repeat) this.holdStart('key'); }
+      else this.layer.querySelector('.in-skip')?.classList.add('on');
+      return eat();
+    }
+    // menus and pause
+    if (this.map && !this.modal && this.map.key(code)) return eat();
+    switch (code) {
+      case 'ArrowUp': case 'KeyW': this.move(-1, 'v'); break;
+      case 'ArrowDown': case 'KeyS': this.move(1, 'v'); break;
+      case 'ArrowLeft': case 'KeyA': this.side(-1); break;
+      case 'ArrowRight': case 'KeyD': this.side(1); break;
+      case 'Enter': case 'NumpadEnter': case 'Space': if (!e.repeat) this.activate(); break;
+      case 'Escape': case 'Backspace': if (!e.repeat) this.back(); break;
+      case 'KeyQ': case 'PageUp': if (!this.modal) this.tabStep(-1); break;
+      case 'KeyE': case 'PageDown': if (!this.modal) this.tabStep(1); break;
+      case 'KeyM': if (m === 'pause' && !this.modal) { this.stack = ['pause', 'map']; this.render(); } break;
+      case 'KeyJ': if (m === 'pause' && !this.modal) { this.stack = ['pause', 'journal']; this.render(); } break;
+      default: return eat();
+    }
+    return eat();
+  }
+  focusables(group = this.focusGroup) {
+    return [...this.layer.querySelectorAll(group ? `[data-f="${group}"]` : '[data-f]')].filter((x) => x.offsetParent !== null && !x.disabled);
+  }
+  focusFirst() {
+    if (!this.view) return;
+    const list = this.focusables(); if (!list.length) return;
+    if (this.device === 'touch' && this.mode !== 'pause') { this.focusEl(list[0], true); return; }
+    this.focusEl(list[0]);
+  }
+  focusEl(x, quiet) {
+    if (!x) return;
+    for (const o of this.layer.querySelectorAll('[data-f].focus')) o.classList.remove('focus');
+    x.classList.add('focus'); if (x.dataset.f) this.focusGroup = x.dataset.f;
+    try { x.focus({ preventScroll: true }); } catch { /* not focusable */ }
+    if (!quiet) x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  current() { return this.layer.querySelector('[data-f].focus'); }
+  move(d, axis) {
+    const list = this.focusables(); if (!list.length) return;
+    const cur = this.current(); let i = list.indexOf(cur);
+    let step = d;
+    if (this.view && this.view.grid && axis === 'v' && !this.modal && cur) {
+      const top = cur.offsetTop; const cols = list.filter((x) => x.offsetTop === list[0].offsetTop).length || 1; step = d * cols; void top;
+    }
+    i = i < 0 ? 0 : Math.min(list.length - 1, Math.max(0, i + step));
+    this.focusEl(list[i]);
+  }
+  side(d) {
+    const cur = this.current();
+    if (this.modal) { this.move(d); return; }
+    if (cur && cur.adjust) { cur.adjust(d); return; }
+    if (this.view && this.view.grid) { this.move(d); return; }
+    if (this.view && d > 0 && this.view.right && this.view.right()) return;
+    if (this.view && d < 0 && this.view.left && this.view.left()) return;
+    if (this.mode === 'pause' && this.stack.length > 1 && !cur?.adjust) this.tabStep(d);
+  }
+  activate() {
+    const cur = this.current(); if (!cur) return;
+    if (cur.activate) cur.activate(); else cur.click();
+  }
+
+  pollPad() {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
+    const prev = this.pad.prev; const now = performance.now();
+    const pressed = (i) => B(i) && !prev[i];
+    const ax = (i) => { const v = p.axes[i] || 0; return Math.abs(v) < 0.2 ? 0 : v; };
+    const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
+    if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
+    // a held direction repeats (first after 0.35 s, then every 0.12 s)
+    const dir = (name, on) => { const r = this.pad.rep[name]; if (!on) { delete this.pad.rep[name]; return false; } if (!r) { this.pad.rep[name] = now + 350; return true; } if (now >= r) { this.pad.rep[name] = now + 120; return true; } return false; };
+    const m = this.mode;
+    if (m === 'play') {
+      this.c.tune.pad.x = ax(0); this.c.tune.pad.y = ax(1);
+      const lx = ax(2), ly = ax(3); if (lx || ly) this.c.look(lx * 14, ly * 10);
+      if (pressed(9)) this.pause();
+      if (pressed(0) && this.game) this.game.interact();
+    } else {
+      this.c.tune.pad.x = this.c.tune.pad.y = 0;
+      if (m === 'title') { if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }
+      else if (m === 'intro') { if (B(0) || B(1) || B(9)) this.holdStart('pad'); else this.holdEnd('pad'); }
+      else if (m === 'menu' || m === 'pause') {
+        if (this.map && !this.modal) { const z = (p.buttons[7]?.value || 0) - (p.buttons[6]?.value || 0); this.map.pad(ax(0), ax(1), z); }
+        if (dir('up', B(12) || (!this.map && ax(1) < -0.5))) this.move(-1, 'v');
+        if (dir('down', B(13) || (!this.map && ax(1) > 0.5))) this.move(1, 'v');
+        if (dir('left', B(14) || (!this.map && ax(0) < -0.5))) this.side(-1);
+        if (dir('right', B(15) || (!this.map && ax(0) > 0.5))) this.side(1);
+        if (pressed(0)) this.activate();
+        if (pressed(1)) this.back();
+        if (pressed(4)) this.tabStep(-1);
+        if (pressed(5)) this.tabStep(1);
+        if (pressed(9) && m === 'pause') this.resume();
+        if (pressed(3) && this.map) this.map.centreOnPlayer();
+      }
+    }
+    this.pad.prev = p.buttons.map((b) => !!(b && b.pressed));
+  }
+
+  // ================================================================ test hooks (window.__preview.ui, test_screens.mjs)
+  testApi() {
+    const u = this;
+    return {
+      screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
+      focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
+      saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
+      memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
+      // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
+      skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
+    };
+  }
+}
