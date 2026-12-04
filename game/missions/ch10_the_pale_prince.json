@@ -107,7 +107,7 @@
             "en": "Shakuni leaves for his own house with Kanaka. Get under his window unseen.",
             "hi": "शकुनि कनक के साथ अपने घर जाता है। बिना दिखे उसकी खिड़की के नीचे पहुँचो।"
           },
-          "location": "loc_shakuni_house",
+          "location": "loc_shakuni_house_window",
           "radius_m": 3,
           "params": {
             "watchers": ["gandhara_guard", "kanaka"],

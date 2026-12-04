@@ -8,9 +8,8 @@ namespace Rathayuga.Missions
 
     /// <summary>
     /// wait: done when every rule the file gives is met (with no rule: at once):
-    /// - time: time_limit_s or params.seconds. With params.stay_in_radius_m (or stay_in_radius
-    ///   = true, 5 m) time only counts while the player stays near where he started; leaving
-    ///   sets params.moved_flag.
+    /// - time: time_limit_s or params.seconds. With a stay radius (StayPost) time only counts while
+    ///   the player is at his post.
     /// - params.until_timer: that mission timer ran out.
     /// - params.switch_to: the player now controls that hero.
     /// - params.game_days: that many game days passed (sleep / rest skips count).
@@ -18,29 +17,20 @@ namespace Rathayuga.Missions
     public sealed class WaitObjective : Objective
     {
         private double _counted;
-        private WorldPos _start;
+        private StayPost _post;
         private int _startDay;
 
         protected override void OnStart()
         {
-            _start = Ctx.PlayerPosition;
+            _post = new StayPost(Def, Ctx, false);
             _startDay = Ctx.Hub.Clock != null ? Ctx.Hub.Clock.Day : 0;
             Check();
         }
 
         protected override void OnTick(float dt)
         {
-            double r = StayRadius();
-            if (r > 0 && Ctx.PlayerPosition.FlatDistanceM(_start) > r) SetFlagParam("moved_flag", true);
-            else _counted += dt;
+            if (_post.Inside()) _counted += dt;
             Check();
-        }
-
-        private double StayRadius()
-        {
-            double r = Def.PNum("stay_in_radius_m", 0);
-            if (r <= 0 && Def.PBool("stay_in_radius")) r = 5;
-            return r;
         }
 
         private void Check()
@@ -58,21 +48,83 @@ namespace Rathayuga.Missions
     }
 
     /// <summary>
+    /// The place a wait or defend keeps the player at: params.stay_in_radius_m (stay_in_radius =
+    /// true: 5 m) around where he stood when it started (defend: around its location, if it has
+    /// one): time only counts inside, and being outside sets params.moved_flag / fail_flag. With no
+    /// stay radius but a location and one of those flags: leaving the location's radius_m (default
+    /// 5 m) after being inside sets the flag, and time counts everywhere.
+    /// </summary>
+    public sealed class StayPost
+    {
+        private readonly MissionCtx _ctx;
+        private readonly string _flag;
+        private readonly bool _hasCentre;
+        private readonly WorldPos _centre;
+        private readonly double _r;
+        private readonly bool _counts;
+        private bool _was;
+
+        public StayPost(ObjectiveDef def, MissionCtx ctx, bool atLocation)
+        {
+            _ctx = ctx;
+            _flag = def.PFirst("moved_flag", "fail_flag");
+            _r = def.PNum("stay_in_radius_m", 0);
+            if (_r <= 0 && def.PBool("stay_in_radius")) _r = 5;
+            bool hasLoc = def.Location != null && ctx.TryResolveLocation(def.Location, out _centre);
+            if (_r > 0)
+            {
+                if (!(atLocation && hasLoc)) _centre = ctx.PlayerPosition;
+                _hasCentre = true;
+                _counts = true;
+            }
+            else if (hasLoc && _flag != null)
+            {
+                _r = def.RadiusM > 0 ? def.RadiusM : 5;
+                _hasCentre = true;
+                _counts = false;
+            }
+        }
+
+        /// <summary>True while the time counts; sets the flag when the player is out.</summary>
+        public bool Inside()
+        {
+            if (!_hasCentre) return true;
+            bool inR = _ctx.PlayerPosition.FlatDistanceM(_centre) <= _r;
+            if (inR) _was = true;
+            bool outside = !inR && (_counts || _was);
+            if (outside && _flag != null) _ctx.SetFlag(_flag, true);
+            return _counts ? inR : true;
+        }
+    }
+
+    /// <summary>
     /// defend: the target (an NPC or prop; a place cannot die) stays alive until the time
     /// (time_limit_s / params.seconds) runs out, or until params.until_objective / params.until
     /// (an objective id, a timer or a flag) is met. The target dying fails the objective.
+    /// With a stay radius, time only counts while the player is at his post (StayPost).
     /// </summary>
     public sealed class DefendObjective : Objective
     {
-        protected override void OnStart() => Check();
+        private StayPost _post;
+        private double _held;
 
-        protected override void OnTick(float dt) => Check();
+        protected override void OnStart()
+        {
+            _post = new StayPost(Def, Ctx, true);
+            Check();
+        }
+
+        protected override void OnTick(float dt)
+        {
+            if (_post.Inside()) _held += dt;
+            Check();
+        }
 
         private void Check()
         {
             if (TargetLost(this, Ctx)) { Fail(); return; }
             double need = DurationS;
-            bool timeOver = need > 0 && Elapsed >= need;
+            bool timeOver = need > 0 && _held >= need;
             bool untilMet = UntilMet();
             bool hasUntil = Def.P("until_objective") != null || Def.P("until") != null;
             if (timeOver || untilMet || (need <= 0 && !hasUntil)) RuleMet();

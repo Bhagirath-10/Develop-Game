@@ -712,24 +712,34 @@ CLEANUP: despawn everything in the cleanup list except cleanup.keep;
 
 ### Objective rules
 
+Both runners (the C# `MissionRunner` and the preview's `preview/src/game/mission.js`) follow this table; `engine-tests/Missions/ObjectiveRulesTests.cs` checks the C# side.
+
 | type | done when |
 |---|---|
 | `go_to` | player inside `radius_m` of `location` |
 | `talk_to` | player used Namaskara on `target` in range |
-| `follow` / `escort` | target reached its end point; fail if too far for too long |
+| `follow` / `escort` | target reached its end point: the `location` (within `radius_m`, default 8 m), or, with no location, the end of its route: the place of its `walk_to` task in the mission, or `NpcArrived` for it. A follow with no location, no `walk_to` task for its target and no chase is a load error. Too far (`max_distance_m`, `leash_m`, `max_gap_m`, `keep_within_m`, `max_m`, `lose_distance_m`, the band max of `keep_between_m` or `keep_distance_m` as `[min, max]`) for `lost_after_s` (default 10 s): sets `lost_flag` (escort: also `fail_flag`), else fails. Too close (`min_distance_m`, `min_gap_m`, `min_m`, `keep_distance_m` as a number, the band min of `keep_between_m` or `keep_distance_m`) adds 1 to `too_close_counter` / `slack_counter` |
+| `follow` / `escort` chase | `params.catch_m` (or `chase` / `catch` = true; default 3 m): done when the player is within `catch_m` of the target. The target reaching `location` is its escape: sets the lost flag, else fails |
 | `deliver` | player in range of `location` while holding `target` item |
 | `collect` | picked up `count` of `target` |
 | `defeat` | `count` of the `target` group are down or fled |
-| `defend` / `survive` | the timer ran out and the target or player is alive |
-| `race` | crossed the finish line (place in `params`) |
-| `hit_targets` | `count` hits in the minigame |
-| `reach_unseen` | reached the place and no watcher's detect meter filled; a full meter sets a flag the stage can fail on |
-| `wait` | time passed |
+| `defend` / `survive` | the timer ran out and the target or player is alive. A stay radius (`stay_in_radius_m`, or `stay_in_radius` = true for 5 m) around the location (wait: where the player stood) is a post: time only counts there, and being away sets `moved_flag` / `fail_flag` |
+| `race` | crossed the finish line. Place 1 sets `win_flag`, else `lost_flag` / `lose_flag`; `place_flag` gets the place. `params.place`: finishing behind it sets the lost flag, else the stage's first fail flag, else fails. `lead_flag` {flag, meters}: won that far ahead |
+| `hit_targets` | `count` hits; with a minigame the round must be over, or every arrow (`arrows`, else `max_shots`) hit. A round that ends with fewer hits than `count` fails (retry gives a new round), so `arrows` must be at least `count` |
+| `reach_unseen` | reached the place unseen (see "Unseen" below) |
+| `wait` | time passed (and `until_timer`, `switch_to`, `game_days` if given); with a stay radius, only time at the post counts |
 | `choose` | a choice was made (in a `choice` conversation, or among `approaches`) |
-| `minigame` | the minigame reported success |
-| `drive_chariot` | reached the place by chariot |
+| `minigame` | the minigame reported success (sets `success_flag` / `win_flag`, adds 1 to `win_counter`). A loss with `lost_flag` / `lose_flag` sets it and counts as done; without one it fails. The score is added to `wins_counter`, `count_good_in`, `count_falls_won_in`, `count_hits_in` |
+| `drive_chariot` | reached the place by chariot; or, with `params.chase` (a thing) and `catch_m`, came within `catch_m` of it on a vehicle |
 | `recite` | the spoken-message minigame passed; each wrong word adds 1 to the counter named in `params.mistakes_counter` |
 | `watch_cutscene` | the conversation `target` finished |
+
+Rules for every type:
+
+- **`done_flag` / `found_flag`**: set to true when the objective is done.
+- **World incidents**: a world system reports what happened to an objective with `ObjectiveIncident {objectiveId, param, amount, value}`. A param with "flag" in its name sets the flag it names (to `value`, default true); any other param adds `amount` (default 1) to the counter it names. The param may also be an object with the name in `flag` / `counter`. This is how `jolt_counter`, `spill_flag`, `weapon_drawn_flag`, `sets_flag_on_fail` and the like are written.
+- **`obj_` targets**: an `obj_x` id is first the entity the mission spawned as `obj_x`; if there is none, the one spawned as `x`, or with model `x`; else a world group named `obj_x`.
+- **Unseen**: `reach_unseen` always; `follow` / `escort` with a seen or half-seen flag, `watchers`, `patrols`, `detect_meter_s` or `stay_hidden`; any other type with `watchers`, `patrols`, `detect_meter_s`, `stay_hidden` or a seen flag. Watchers: `params.watchers`, else `params.patrols`, else (follow) the target, else anyone. A full detect meter sets `seen_flag` / `detect_flag` / (reach_unseen, follow) `fail_flag`, else the stage's first fail flag; with none of these it adds 1 to the counter of the stage's first `counter_at_least` fail (sightings, not frames); `count_spotted_in` counts sightings too. Seen with nothing to set, the objective fails. A partly filled meter sets `half_seen_flag` / `half_flag` / `glance_flag`, else `<first part of the seen flag>.half_seen`.
 
 ### Why data files
 

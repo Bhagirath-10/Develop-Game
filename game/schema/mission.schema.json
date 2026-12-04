@@ -344,15 +344,15 @@
           "enum": ["go_to", "talk_to", "follow", "escort", "deliver", "collect", "defeat", "defend", "survive", "race", "hit_targets", "reach_unseen", "wait", "choose", "minigame", "drive_chariot", "recite", "watch_cutscene"]
         },
         "hud": { "$ref": "#/$defs/text", "description": "Short goal text at the bottom of the screen." },
-        "target": { "type": "string", "description": "An npc_, loc_, item_ or entity id." },
-        "location": { "$ref": "#/$defs/location_id" },
+        "target": { "type": "string", "description": "An npc_, loc_, item_ or entity id. An obj_x id is the entity the mission spawned as obj_x, else the one spawned as x (or with model x), else a world group." },
+        "location": { "$ref": "#/$defs/location_id", "description": "follow / escort: where the target's route ends (with none, the place of the target's walk_to task; a follow with neither must be a chase). A chase: the target reaching it is its escape." },
         "radius_m": { "type": "number", "exclusiveMinimum": 0 },
         "count": { "type": "integer", "minimum": 1 },
         "time_limit_s": { "type": "number", "exclusiveMinimum": 0 },
         "optional": { "type": "boolean", "default": false },
         "show_blip": { "type": "boolean", "default": true },
         "minigame": { "enum": ["archery", "dice", "chariot_race", "wrestling", "recite_message", "forge", "wheel_fitting", "tracking"] },
-        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on). fast_travel_after_km (number > 0, travel legs go_to / deliver / drive_chariot / escort / follow with a location): the player may skip the rest of the journey once he has travelled that many km on the leg, or at once after the first play (doc 16 M6); never with the king's men after him." },
+        "params": { "type": "object", "description": "Free settings for the objective type (minigame difficulty, words to recite, and so on). fast_travel_after_km (number > 0, travel legs go_to / deliver / drive_chariot / escort / follow with a location): the player may skip the rest of the journey once he has travelled that many km on the leg, or at once after the first play (doc 16 M6); never with the king's men after him. catch_m (follow / escort / drive_chariot with chase): a chase, done within that many metres of the target (follow / escort: chase or catch = true gives 3 m; drive_chariot: chase names the chased thing). hit_targets: arrows (else max_shots) must be at least count, a round that ends short of count fails. minigame: lost_flag / lose_flag makes a loss count as done. Any param with 'flag' in its name, or naming a counter, can be set by the world (ObjectiveIncident). Unseen (reach_unseen; others with watchers, patrols, detect_meter_s, stay_hidden or a seen flag): seen_flag / detect_flag (reach_unseen, follow: also fail_flag), half_seen_flag / half_flag / glance_flag, count_spotted_in. Every rule: doc 02 B14 'Objective rules'." },
         "done_when": { "$ref": "#/$defs/condition", "description": "Use only when the normal rule of the type is not enough." }
       }
     },

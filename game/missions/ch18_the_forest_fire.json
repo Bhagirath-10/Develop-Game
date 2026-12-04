@@ -328,6 +328,7 @@
             "hi": "लकड़ी जैसे दुबले विदुर वृक्षों में चले जाते हैं। उनके पीछे चलो। पुकारो मत।"
           },
           "target": "npc_vidura",
+          "location": "loc_vidura_tree",
           "params": {
             "min_distance_m": 15,
             "max_distance_m": 80,

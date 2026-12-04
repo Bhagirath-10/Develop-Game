@@ -14,6 +14,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 
 // The mission's people and the built characters (game/characters/roster.json ids, pipeline/out/chars/<id>/<id>.glb) that
@@ -371,8 +372,15 @@ class Game {
     b.on('ChoiceOffered', (e) => { this.choice = e; this.showChoices(); });
     b.on('ChoiceMade', () => { this.choice = null; hud.choices(null); });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
-    b.on('StealthStarted', (e) => { this.stealth = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; });
-    b.on('StealthEnded', () => { if (this.stealth) for (const w of this.stealth.watchers) w.meter = 0; this.stealth = null; });
+    b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; this.postGuards(s); });
+    // a session ends with its objective (objectives end with their stage; a done one no longer watches)
+    const endStealth = (e) => {
+      const s = this.stealths && this.stealths.get(e.objectiveId); if (!s) return;
+      this.stealths.delete(e.objectiveId);
+      const still = this.stealthWatchers(); for (const w of s.watchers) if (!still.has(w)) { w.meter = 0; w.scan = null; }
+    };
+    b.on('StealthEnded', endStealth);
+    b.on('ObjectiveCompleted', endStealth);
     b.on('ObjectiveCompleted', (e) => { if (e.objectiveId === 'pick_arrows' || e.objectiveId === 'deliver_bows' || e.objectiveId === 'place_bird') hud.toast('✓'); });
     b.on('MissionFailed', (e) => {
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
@@ -449,6 +457,10 @@ class Game {
         if (n.nextTurn <= 0) { n.headTurn = n.headTurn ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6); n.nextTurn = n.headTurn ? 2.2 : 5 + Math.random() * 6; }
         face += n.headTurn;
       } else if (dHero < 7) face = yawTo(n.pos, hero);
+      else if (n.scan && !(n.speed > 0.05)) {
+        n.scan.left -= dt; if (n.scan.left <= 0) { n.scan.k++; n.scan.left = n.scan.every; }
+        face = this.scanYaw(n);
+      }
       if (face !== null) n.yaw = lerpAngle(n.yaw, face, Math.min(1, dt * 4));
       n.obj.position.copy(n.pos); n.obj.rotation.y = n.yaw;
       if (n.rig) { n.phase += dt * (n.speed > 0.05 ? 2 + n.speed * 1.2 : 0); this.c.animate(n.rig, n.phase, n.speed / 1.4, n.breath); }
@@ -530,23 +542,61 @@ class Game {
   }
 
   // ------------------------------------------------------------ stealth: the princes must not see the bird go up
-  updateStealth(dt) {
-    const s = this.stealth; if (!s) return;
-    const carrying = true;           // the watchers look out for the player while the stealth objective runs
-    const near = s.place ? (this.runner.ctx?.playerDistanceTo(s.place) ?? 1e9) : 0;
-    const hero = this.heroF0(); const chest = this.sceneOf(hero).add(V(0, 1.2, 0));
+  // Several stealth objectives can run at once (a follow whose target must not see the player and a reach_unseen in the
+  // same stage): one session each (StealthStarted / StealthEnded by objective id). A watcher looks while any of its
+  // sessions is on (a session with a place: only when the player is within 30 m of it); its meter fills at the
+  // fastest of their detect times.
+  get stealth() { return this.stealths && this.stealths.size ? this.stealths.values().next().value : null; }
+  set stealth(v) {
+    if (!this.stealths) this.stealths = new Map();
+    if (v == null) { for (const s of this.stealths.values()) for (const w of s.watchers) { w.meter = 0; w.scan = null; } this.stealths.clear(); } else this.stealths.set(v.objectiveId, v);
+  }
+  // PREVIEW: a spawned NPC faces the player (so that people one talks to greet him), and the preview has no walls
+  // inside its buildings. A guard who keeps a place (a watcher of a session with a place, standing within 9 m of it,
+  // idle or on stand_guard, more than 12 m from the player) would so stare at a player he cannot know is there, through
+  // walls the engine has. Instead he keeps watch from his post: he looks out from it (away from the centre of the POI
+  // the place is set off, a door looks out of its building; a place at the POI's centre: away from where the player
+  // is), and every SCAN_S seconds he looks a quarter turn to one side, back, then to the other side (NPC scan). The
+  // player must time his way past that view, and keep out of the guard's turn ring (game.updateNpcs: 7 m).
+  postGuards(s) {
+    if (!s || !s.place) return;
+    const at = this.locF0(s.place); if (!at) return;
+    const poi = this.poiOf(s.place);
+    const centre = poi ? this.onGround(this.kmToF0({ x: poi.pos_km[0], y: poi.pos_km[1] })) : null;
+    const hero = this.heroF0();
     for (const w of s.watchers) {
-      let sees = false;
-      if (carrying && near < 30 && !w.gone) {
-        const eye = this.headOf(w); const to = chest.clone().sub(eye); const dist = to.length();
-        const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw));
-        const ang = Math.acos(THREE.MathUtils.clamp(flat(to).normalize().dot(fwd), -1, 1));
-        if (dist < 45 && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest)) {
-          sees = true;
-          w.meter = Math.min(1, w.meter + (dt / s.detectS) * (dist < 15 ? 1 : 0.5));
-        }
-      }
-      if (!sees) w.meter = Math.max(0, w.meter - dt * 0.35);
+      if ((w.task && w.task !== 'stand_guard') || (w.path && w.path.length) || w.faceTarget || w.scan) continue;
+      if (flat(w.pos).distanceTo(flat(at)) > 9 || flat(w.pos).distanceTo(flat(hero)) <= 12) continue;
+      const base = centre && flat(at).distanceTo(flat(centre)) >= 3 ? yawTo(centre, at) : yawTo(hero, w.pos);
+      w.yaw = base; w.obj.rotation.y = base;
+      w.scan = { base, k: 0, left: SCAN_S, every: SCAN_S };
+    }
+  }
+  // where a scanning guard looks now, and after his next turn (the autopilot plans with both)
+  scanYaw(w, k = w.scan.k) { return w.scan.base + [0, Math.PI / 2, 0, -Math.PI / 2][k % 4]; }
+  stealthWatchers() {
+    const out = new Map();
+    for (const s of (this.stealths || new Map()).values()) for (const w of s.watchers) { if (!out.has(w)) out.set(w, []); out.get(w).push(s); }
+    return out;
+  }
+  // would watcher w see the hero standing at p (frame 0)?  60 degrees each side of where he looks, 45 m, line of sight
+  watcherSees(w, p = this.heroF0()) {
+    if (!w || w.gone || w.dead || w.down) return null;
+    const chest = this.sceneOf(p).add(V(0, 1.2, 0));
+    const eye = this.headOf(w); const to = chest.clone().sub(eye); const dist = to.length();
+    const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw));
+    const ang = Math.acos(THREE.MathUtils.clamp(flat(to).normalize().dot(fwd), -1, 1));
+    return dist < 45 && ang < THREE.MathUtils.degToRad(60) && this.lineOfSight(eye, chest) ? dist : null;
+  }
+  updateStealth(dt) {
+    const all = this.stealthWatchers(); if (!all.size) return;
+    for (const [w, list] of all) {
+      const on = list.filter((s) => !s.place || (this.runner.ctx?.playerDistanceTo(s.place) ?? 1e9) < 30);
+      const dist = on.length ? this.watcherSees(w) : null;
+      if (dist !== null) {
+        const detectS = Math.min(...on.map((s) => s.detectS || 1.5));
+        w.meter = Math.min(1, w.meter + (dt / detectS) * (dist < 15 ? 1 : 0.5));
+      } else w.meter = Math.max(0, w.meter - dt * 0.35);
       if (w.meter > 0) this.bus.emit('WatcherAlert', { watcherEntityId: w.id, meter: w.meter });
     }
   }
@@ -563,7 +613,7 @@ class Game {
 
   // ------------------------------------------------------------ archery minigame (hit_targets with minigame "archery")
   startArchery(e) {
-    this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || 5, left: e.params.arrows || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
+    this.arch = { objectiveId: e.objectiveId, target: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.target, minigame: e.minigame, total: e.params.arrows || e.params.max_shots || 5, left: e.params.arrows || e.params.max_shots || 5, hits: 0, need: this.runner.ctx?.stage?.objectives.find((o) => o.id === e.objectiveId)?.count || 1, inFlight: 0, done: false, draw: 0, drawing: false };
     this.flight.wind.copy(this.rangePerp).multiplyScalar((e.params.wind || 0) * 4);
     this.hud.toast(this.hud.t('aim_help'), 6);
     this.touchButtons(true);
@@ -970,7 +1020,7 @@ class Game {
   drawMinimap(ctx, W, km, k) {
     const half = W / 2, edge = half - 14;
     // watchers and their view during the stealth part
-    if (this.stealth) for (const w of this.stealth.watchers) {
+    for (const w of this.stealthWatchers().keys()) {
       const p = this.f0ToKm(w.pos); const x = (p.x - km.x) * 1000 * k + half, y = half - (p.y - km.y) * 1000 * k;
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI - w.yaw);
       ctx.fillStyle = w.meter > 0 ? 'rgba(230,60,40,0.35)' : 'rgba(240,220,160,0.18)';

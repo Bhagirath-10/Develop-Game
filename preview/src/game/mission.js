@@ -164,8 +164,13 @@ export class MissionCtx {
     }
   }
 
-  // entities: mission-local id ("drona"), roster id ("npc_drona"), group ("princes" = every spawned model "prince")
-  findSpawned(id) { return this.cleanup.find((e) => e.localId === id) || this.cleanup.find((e) => e.npcId === id) || null; }
+  // entities: mission-local id ("drona"), roster id ("npc_drona"), group ("princes" = every spawned model "prince").
+  // An "obj_" id the mission did not spawn under that name means the same as the name without "obj_" (MissionCtx.Bare):
+  // "obj_gate_guards" = the spawned "gate_guards", "obj_panchala_scouts" = every spawned model "panchala_scout".
+  findSpawned(id) {
+    const b = bareId(id);
+    return this.cleanup.find((e) => e.localId === id) || this.cleanup.find((e) => e.npcId === id) || (b && this.cleanup.find((e) => e.localId === b)) || null;
+  }
   entityIdOf(id) { if (id == null) return null; const e = this.findSpawned(id); return e ? e.entityId : id; }
   entitiesFor(id) {
     const one = this.findSpawned(id); if (one) return [one];
@@ -177,7 +182,9 @@ export class MissionCtx {
     if (npcId != null && npcId === target) return true;
     if (entityId != null && entityId === target) return true;
     const e = this.cleanup.find((x) => x.entityId === entityId);
-    return !!e && (e.localId === target || e.npcId === target || e.model === target || inGroup(e, target));
+    if (!e) return false;
+    const b = bareId(target);
+    return e.localId === target || e.npcId === target || e.model === target || inGroup(e, target) || (!!b && (e.localId === b || e.model === b));
   }
   resolveLocation(id) {
     if (!id) return null;
@@ -234,9 +241,15 @@ export class MissionCtx {
   }
 }
 function inGroup(e, group) {
-  if (e.model && e.model + 's' === group) return true;
-  return !!(e.localId && e.localId.startsWith(group + '_'));
+  for (const g of [group, bareId(group)]) {
+    if (!g) continue;
+    if (e.model && e.model + 's' === g) return true;
+    if (e.localId && e.localId.startsWith(g + '_')) return true;
+  }
+  return false;
 }
+// "obj_gate_guards" -> "gate_guards"; null for any other id
+export function bareId(id) { return typeof id === 'string' && id.startsWith('obj_') && id.length > 4 ? id.slice(4) : null; }
 
 // ---------------------------------------------------------------- actions (ActionExec)
 const DONE = { done: true, blocking: false };
@@ -347,10 +360,20 @@ class Objective {
   constructor(def, ctx) { this.def = def; this.ctx = ctx; this.state = 'active'; this.elapsed = 0; this.subs = []; this.ruleMet = false; }
   begin() {
     if (this.ctx.doneObjectives.has(this.def.id)) { this.state = 'done'; return; }
+    // what world systems report about this objective (a jolt, a spill, a clean kill): the flag or counter its param names
+    this.listen('ObjectiveIncident', (e) => { if (e.objectiveId === this.def.id) incident(this, e.param, e.amount, e.value); });
+    // unseen: who watches, and what a full / partly filled detect meter does (Unseen)
+    this.unseen = Unseen.for(this);
+    if (this.unseen) this.listen('WatcherAlert', (a) => this.unseen.alert(a));
     this.onStart(); this.checkDone();
   }
-  tick(dt) { if (this.state !== 'active') return; this.elapsed += dt; this.onTick(dt); this.checkDone(); }
-  end() { this.subs.forEach((u) => u()); this.subs = []; }
+  tick(dt) {
+    if (this.state !== 'active') return;
+    this.elapsed += dt;
+    if (this.unseen && this.unseen.mustFail) { this.fail(); return; }        // seen, with nothing to set: it cannot be done unseen any more
+    this.onTick(dt); this.checkDone();
+  }
+  end() { this.subs.forEach((u) => u()); this.subs = []; if (this.unseen) this.unseen.end(); }
   onStart() {} onTick() {}
   listen(type, fn) { this.subs.push(this.ctx.hub.bus.on(type, (e) => { if (this.state !== 'active') return; fn(e); this.checkDone(); })); }
   met() { this.ruleMet = true; }
@@ -359,6 +382,7 @@ class Objective {
     if (this.state !== 'active' || !this.ruleMet) return;
     if (this.def.done_when && !this.ctx.eval(this.def.done_when)) return;
     this.state = 'done'; this.ctx.doneObjectives.add(this.def.id);
+    for (const p of DONE_FLAGS) this.setFlagParam(p, true);
     this.ctx.hub.bus.emit('ObjectiveCompleted', { missionId: this.ctx.def.id, objectiveId: this.def.id });
   }
   get placeId() { const d = this.def; return d.location ?? (d.target && d.target.startsWith('loc_') ? d.target : null); }
@@ -370,6 +394,33 @@ class Objective {
   setFlagParam(p, v) { const f = P(this.def, p); if (f) this.ctx.setFlag(f, v); }
   requestMinigame(game) { if (game) this.ctx.hub.bus.emit('MinigameRequested', { minigame: game, objectiveId: this.def.id, params: this.def.params || {} }); }
   isMine(r, game) { return r.objectiveId != null ? r.objectiveId === this.def.id : game != null && r.minigame === game; }
+}
+
+// params of any objective set to true when it is done
+const DONE_FLAGS = ['done_flag', 'found_flag'];
+// ObjectiveIncident: a world system reports that what params[param] names happened: a param with "flag" in its name sets
+// that flag (to value, default true), any other adds amount (default 1) to the counter it names (Objective.Incident).
+// The param may be a name or an object with the name in "flag" / "counter" ({"flag": "ch08.big_lead", "meters": 500}).
+export function incident(o, param, amount, value) {
+  const raw = P(o.def, param);
+  const name = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw.flag ?? raw.counter : raw;
+  if (typeof name !== 'string' || !name) { o.ctx.warnOnce(`incident ${param} of ${o.def.id}: the objective has no such flag or counter param`); return; }
+  if (param.includes('flag')) o.ctx.setFlag(name, value ?? true);
+  else o.ctx.addCounter(name, typeof amount === 'number' ? amount : 1);
+}
+// the first of these params the objective gives (aliases the mission files use for the same thing)
+const PFirst = (def, ...keys) => { for (const k of keys) { const v = P(def, k); if (typeof v === 'string' && v) return v; } return null; };
+const PNumFirst = (def, keys, fb) => { for (const k of keys) { const v = P(def, k); if (typeof v === 'number') return v; } return fb; };
+// a chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase (a thing) or, for
+// follow / escort, of the target
+function caught(o) {
+  const fu = o.def.type === 'follow' || o.def.type === 'escort';
+  const m = PNum(o.def, 'catch_m', fu ? 3 : 0); if (m <= 0) return false;
+  const ch = P(o.def, 'chase');
+  const who = typeof ch === 'string' ? ch : o.def.type === 'follow' || o.def.type === 'escort' ? o.def.target : null;
+  if (!who) return false;
+  for (const id of [who, ...o.ctx.entitiesFor(who).map((e) => e.entityId)]) { const d = o.ctx.playerDistanceTo(id); if (d !== null && d <= m) return true; }
+  return false;
 }
 
 class GoTo extends Objective {
@@ -386,36 +437,63 @@ class Deliver extends Objective {
     this.met();
   }
 }
-// reach_unseen: reach the place with no watcher's detect meter full (a full meter sets the stage's fail flag;
-// a partly filled one sets "<first part of that flag>.half_seen").
+// reach_unseen: reach the place (radius_m, default 3 m) unseen (Unseen).
 class ReachUnseen extends Objective {
-  onStart() {
-    const d = this.def;
-    this.seenFlag = P(d, 'seen_flag') ?? P(d, 'detect_flag') ?? stageFailFlag(this.ctx.stage);
-    this.halfFlag = P(d, 'half_seen_flag') ?? (this.seenFlag ? this.seenFlag.split('.')[0] + '.half_seen' : null);
-    const w = P(d, 'watchers');
-    if (Array.isArray(w)) {
-      this.watchers = new Set();
-      for (const t of w) { for (const e of this.ctx.entitiesFor(t)) this.watchers.add(e.entityId); this.watchers.add(this.ctx.entityIdOf(t)); }
-    }
-    this.listen('WatcherAlert', (a) => {
-      if (this.watchers && !this.watchers.has(a.watcherEntityId)) return;
-      if (a.meter >= 1) { if (this.seenFlag) this.ctx.setFlag(this.seenFlag, true); this.countInto(1, 'count_spotted_in'); this.seen = true; }
-      else if (a.meter > 0 && this.halfFlag) this.ctx.setFlag(this.halfFlag, true);
-    });
-    // PREVIEW: tell the page who watches and how fast the meter fills (the C# stealth lane owns this)
-    this.ctx.hub.bus.emit('StealthStarted', { objectiveId: d.id, watchers: this.watchers ? [...this.watchers] : null, detectS: PNum(d, 'detect_meter_s', 1.5), place: this.placeId, target: d.target });
-  }
-  onTick() {
-    if (this.seen && !this.seenFlag && P(this.def, 'count_spotted_in') == null) { this.fail(); return; }
-    if (this.playerNear(this.placeId ?? this.def.target, this.radius(3))) this.met();
-  }
-  end() { super.end(); this.ctx.hub.bus.emit('StealthEnded', { objectiveId: this.def.id }); }
+  onTick() { if (this.playerNear(this.placeId ?? this.def.target, this.radius(3))) this.met(); }
 }
-function stageFailFlag(stage) {
+// Unseen (UnseenRule): the player must not be seen while the objective runs. reach_unseen always; follow and escort
+// with a seen / half flag param, params.watchers / patrols / detect_meter_s or stay_hidden = true; any other type with
+// params.watchers / patrols / detect_meter_s, stay_hidden = true or a seen flag param.
+// Who watches: params.watchers, else params.patrols (a name or a list), else (follow) the target, else any watcher.
+// A full detect meter (WatcherAlert meter 1) sets seen_flag / detect_flag / (reach_unseen, follow) fail_flag, else the
+// stage's first fail flag; with none of those it adds 1 to the counter of the stage's first counter_at_least fail;
+// and it adds 1 to count_spotted_in. Seen with nothing of these to set, the objective fails.
+// A partly filled meter sets half_seen_flag / half_flag / glance_flag, else "<first part of the seen flag>.half_seen".
+const SEEN = ['seen_flag', 'detect_flag'];
+const HALF = ['half_seen_flag', 'half_flag', 'glance_flag'];
+class Unseen {
+  static for(o) {
+    const d = o.def; const t = d.type; const has = (k) => P(d, k) != null;
+    const own = t === 'reach_unseen' || t === 'follow';
+    const marks = has('watchers') || has('patrols') || has('detect_meter_s') || P(d, 'stay_hidden') === true || [...SEEN, ...HALF].some(has) || (t === 'follow' && has('fail_flag'));
+    return t === 'reach_unseen' || marks ? new Unseen(o, own) : null;
+  }
+  constructor(o, own) {
+    const d = o.def; const c = o.ctx; this.o = o; this.seen = false;
+    this.seenFlag = PFirst(d, ...SEEN, ...(own ? ['fail_flag'] : [])) ?? stageFail(c.stage, 'flag');
+    this.seenCounter = this.seenFlag ? null : stageFail(c.stage, 'counter');
+    this.halfFlag = PFirst(d, ...HALF) ?? (this.seenFlag ? this.seenFlag.split('.')[0] + '.half_seen' : null);
+    const named = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v ? [v] : null);
+    const w = named(P(d, 'watchers')) ?? named(P(d, 'patrols')) ?? (d.type === 'follow' && d.target ? [d.target] : null);
+    if (w) { this.watchers = new Set(); for (const t of w) { for (const e of c.entitiesFor(t)) this.watchers.add(e.entityId); const id = c.entityIdOf(t); if (id) this.watchers.add(id); } }
+    // PREVIEW: tell the page who watches and how fast the meter fills (the C# stealth lane owns this)
+    c.hub.bus.emit('StealthStarted', { objectiveId: d.id, watchers: this.watchers ? [...this.watchers] : null, detectS: PNum(d, 'detect_meter_s', 1.5), place: d.type === 'reach_unseen' ? o.placeId : null, target: d.target, follow: d.type === 'follow' });
+  }
+  // counters count sightings: a watcher's meter coming up full (not each frame it stays full)
+  alert(a) {
+    const id = a.watcherEntityId;
+    if (this.watchers && !this.watchers.has(id)) return;
+    const c = this.o.ctx; this.full = this.full || new Set();
+    if (a.meter >= 1) {
+      if (this.seenFlag) c.setFlag(this.seenFlag, true);
+      if (!this.full.has(id)) { this.full.add(id); if (!this.seenFlag && this.seenCounter) c.addCounter(this.seenCounter, 1); this.o.countInto(1, 'count_spotted_in'); }
+      this.seen = true;
+    } else {
+      this.full.delete(id);
+      if (a.meter > 0 && this.halfFlag) c.setFlag(this.halfFlag, true);
+    }
+  }
+  // seen, and nothing (flag, counter) to report it with
+  get mustFail() { return this.seen && !this.seenFlag && !this.seenCounter && P(this.o.def, 'count_spotted_in') == null; }
+  end() { this.o.ctx.hub.bus.emit('StealthEnded', { objectiveId: this.o.def.id }); }
+}
+// the stage's first fail check of a kind: 'flag' (a flag that must be true; inside any / all too) or 'counter'
+// (counter_at_least): its flag / counter name
+function stageFail(stage, kind) {
   const first = (c) => {
     if (!c) return null;
-    if (c.type === 'flag') return c.equals === undefined || c.equals === true ? c.flag : null;
+    if (kind === 'flag' && c.type === 'flag') return c.equals === undefined || c.equals === true ? c.flag : null;
+    if (kind === 'counter' && c.type === 'counter_at_least') return c.counter || null;
     if ((c.type === 'any' || c.type === 'all') && c.of) for (const x of c.of) { const f = first(x); if (f) return f; }
     return null;
   };
@@ -436,7 +514,9 @@ class Collect extends Objective {
     });
   }
 }
-// hit_targets: count hits; with a minigame the round must also be over, or every arrow must have hit.
+// hit_targets: count hits; with a minigame the round must also be over, or every arrow (params.arrows, else
+// params.max_shots) must have hit. A round that is over (MinigameResult for it) with fewer hits than count fails the
+// objective (the mission's retry gives a new round).
 class HitTargets extends Objective {
   onStart() {
     this.hits = 0; this.roundOver = false;
@@ -445,34 +525,46 @@ class HitTargets extends Objective {
       if (this.def.target != null && h.target != null && h.target !== this.def.target && !this.ctx.matches(this.def.target, h.entityId, null, h.target)) return;
       this.hits++; this.countInto(1, 'count_hits_in'); this.check();
     });
-    this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.def.minigame)) return; this.roundOver = true; this.check(); });
+    this.listen('MinigameResult', (r) => {
+      if (!this.isMine(r, this.def.minigame)) return;
+      this.roundOver = true; this.check();
+      if (this.hits < this.count()) this.fail();
+    });
   }
   check() {
     if (this.hits < this.count()) return;
-    const arrows = PNum(this.def, 'arrows', 0);
+    const arrows = PNumFirst(this.def, ['arrows', 'max_shots'], 0);
     if (this.def.minigame == null || this.roundOver || (arrows > 0 && this.hits >= arrows)) this.met();
   }
 }
+// minigame: the minigame reported success (sets success_flag and win_flag, adds 1 to win_counter). A loss sets
+// lost_flag / lose_flag and then counts as done (the story goes on from a lost bout); with no such flag a loss fails
+// the objective. Either way the result's score is added to wins_counter, count_good_in, count_falls_won_in and
+// count_hits_in.
 class Minigame extends Objective {
   get game() { return this.def.minigame ?? P(this.def, 'kind'); }
   onStart() {
     this.requestMinigame(this.game);
-    this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.game)) return; if (r.success) { this.setFlagParam('success_flag', true); this.met(); } else this.fail(); });
+    this.listen('MinigameResult', (r) => {
+      if (!this.isMine(r, this.game)) return;
+      if (r.score > 0) this.countInto(r.score, 'wins_counter', 'count_good_in', 'count_falls_won_in', 'count_hits_in');
+      if (r.success) { this.setFlagParam('success_flag', true); this.setFlagParam('win_flag', true); this.countInto(1, 'win_counter'); this.met(); return; }
+      const lost = PFirst(this.def, 'lost_flag', 'lose_flag');
+      if (lost) { this.ctx.setFlag(lost, true); this.met(); } else this.fail();
+    });
   }
 }
 // wait: done when every rule the file gives is met (with no rule: at once): the time (time_limit_s / params.seconds;
 // with params.stay_in_radius_m, or stay_in_radius = true for 5 m, time only counts while the player stays near where he
-// started, and leaving sets params.moved_flag), params.until_timer ran out, params.switch_to is the hero now,
-// params.game_days game days passed.
+// started, and leaving sets params.moved_flag / fail_flag), params.until_timer ran out, params.switch_to is the hero now,
+// params.game_days game days passed. A wait with a location and moved_flag / fail_flag but no stay radius is a post:
+// leaving the location's radius_m after being inside sets that flag (time counts as usual).
 class Wait extends Objective {
-  onStart() { this.counted = 0; this.start = this.ctx.playerPosition(); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
+  onStart() { this.counted = 0; this.post = new Post(this, false); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
   onTick(dt) {
-    const r = this.stayRadius();
-    if (r > 0 && flatM(this.ctx.playerPosition(), this.start) > r) this.setFlagParam('moved_flag', true);
-    else this.counted += dt;
+    if (this.post.inside()) this.counted += dt;
     this.check();
   }
-  stayRadius() { let r = PNum(this.def, 'stay_in_radius_m', 0); if (r <= 0 && P(this.def, 'stay_in_radius') === true) r = 5; return r; }
   check() {
     const need = this.durationS;
     if (need > 0 && this.counted < need) return;
@@ -482,16 +574,40 @@ class Wait extends Objective {
     this.met();
   }
 }
+// The place a wait or defend keeps the player at (StayPost): params.stay_in_radius_m (stay_in_radius = true: 5 m)
+// around where he stood when it started (defend: around its location, if it has one): time only counts inside, and
+// being outside sets moved_flag / fail_flag. With no stay radius but a location and one of those flags: leaving the
+// location's radius_m after being inside sets the flag, and time counts everywhere.
+class Post {
+  constructor(o, atLocation) {
+    const d = o.def; this.o = o; this.was = false;
+    this.flag = PFirst(d, 'moved_flag', 'fail_flag');
+    this.r = PNum(d, 'stay_in_radius_m', 0); if (this.r <= 0 && P(d, 'stay_in_radius') === true) this.r = 5;
+    const loc = d.location ? o.ctx.resolveLocation(d.location) : null;
+    if (this.r > 0) { this.centre = (atLocation && loc) || o.ctx.playerPosition(); this.counts = true; }
+    else if (loc && this.flag) { this.centre = loc; this.r = d.radius_m > 0 ? d.radius_m : 5; this.counts = false; }
+  }
+  // true while the time counts; sets the flag when the player is out
+  inside() {
+    if (!this.centre) return true;
+    const inR = flatM(this.o.ctx.playerPosition(), this.centre) <= this.r;
+    if (inR) this.was = true;
+    const out = !inR && (this.counts || this.was);
+    if (out && this.flag) this.o.ctx.setFlag(this.flag, true);
+    return this.counts ? inR : true;
+  }
+}
 // defend: the target (an NPC or prop; a place cannot die) stays alive until the time runs out, or until
 // params.until_objective / params.until (an objective id, a timer or a flag) is met. The target dying fails it.
+// With a stay radius, time only counts while the player is at his post (Post).
 function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
 class Defend extends Objective {
-  onStart() { this.check(); }
-  onTick() { this.check(); }
+  onStart() { this.held = 0; this.post = new Post(this, true); this.check(); }
+  onTick(dt) { if (this.post.inside()) this.held += dt; this.check(); }
   check() {
     if (targetLost(this)) { this.fail(); return; }
     const need = this.durationS; const c = this.ctx;
-    const timeOver = need > 0 && this.elapsed >= need;
+    const timeOver = need > 0 && this.held >= need;
     const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
     const untilMet = (uo && c.doneObjectives.has(uo)) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
     if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
@@ -517,52 +633,89 @@ class Defeat extends Objective {
     });
   }
 }
-// follow / escort: the target reached its end point (the location within radius_m, default 8 m, or NpcArrived).
-// With a distance limit (max_distance_m, leash_m, max_gap_m, keep_within_m) and the player further away than that
-// for params.lost_after_s (default 10 s), params.lost_flag is set, or without that flag the objective fails.
+// follow / escort (TargetReachesPlaceObjective): the target reached its end point: the location (within radius_m,
+// default 8 m), or, with no location, the end of its route: the place of its walk_to task in the mission, or
+// NpcArrived for it (a follow needs one of these or a chase: MissionDb checks it at load).
+// A chase (params.catch_m, or params.chase / params.catch = true): done when the player is within catch_m (default 3 m)
+// of the target; the target reaching the location is its escape (sets the lost flag, else the objective fails).
+// Distance limit (max_distance_m, leash_m, max_gap_m, keep_within_m, max_m, lose_distance_m, keep_between_m[1] or
+// keep_distance_m[1] when it is a band [min, max]): the
+// player further away than that for params.lost_after_s (default 10 s) sets the lost flag (lost_flag; for escort also
+// fail_flag), or without one the objective fails. Too close (min_distance_m, min_gap_m, min_m, keep_distance_m,
+// keep_between_m[0] or keep_distance_m[0]): each time adds 1 to too_close_counter / slack_counter.
+// Unseen (follow: params.watchers, else the target watches): see Unseen.
+const LEASH = ['max_distance_m', 'leash_m', 'max_gap_m', 'keep_within_m', 'max_m', 'lose_distance_m'];
+const NEAR_MIN = ['min_distance_m', 'min_gap_m', 'min_m', 'keep_distance_m'];
+// a band [min, max] in keep_between_m or keep_distance_m (keep_distance_m may also be a plain minimum)
+export const between = (d, i) => { for (const k of ['keep_between_m', 'keep_distance_m']) { const v = P(d, k); if (Array.isArray(v) && typeof v[i] === 'number') return v[i]; } return 0; };
+export function isChase(d) { return PNum(d, 'catch_m', 0) > 0 || P(d, 'chase') === true || P(d, 'catch') === true; }
+// the place a follow / escort ends at: its location, else the place of the target's walk_to task (null when none)
+export function routeEnd(def, ctx) {
+  if (def.location) return def.location;
+  for (const e of ctx.entitiesFor(def.target)) { const t = e.lastTaskAction; if (t && t.task === 'walk_to' && t.location) return t.location; }
+  return null;
+}
 class TargetReachesPlace extends Objective {
   onStart() {
-    this.farFor = 0; this.lost = false;
+    const d = this.def; const c = this.ctx;
+    this.farFor = 0; this.lost = false; this.close = false; this.chase = isChase(d);
+    this.lostFlag = PFirst(d, 'lost_flag', ...(d.type === 'escort' ? ['fail_flag'] : []));
     this.listen('NpcArrived', (a) => {
-      if (!this.ctx.matches(this.def.target, a.entityId, null, null)) return;
-      if (this.def.location && a.locationId && a.locationId !== this.def.location) return;
+      if (!c.matches(d.target, a.entityId, null, null)) return;
+      if (d.location && a.locationId && a.locationId !== d.location) return;
+      if (this.chase) { if (d.location) this.escaped(); return; }
       this.met();
     });
   }
+  escaped() {
+    if (this.lost) return;
+    this.lost = true;
+    if (this.lostFlag) this.ctx.setFlag(this.lostFlag, true); else this.fail();
+  }
   onTick(dt) {
     const c = this.ctx; const d = this.def;
-    // a chase (params.catch_m): caught when the player is that close. NOT in the C# runner yet (it ignores catch_m,
-    // so such a follow without a place never ends there); the preview reads it so these missions can be played
-    const catchM = PNum(d, 'catch_m', 0);
-    if (catchM > 0) { const dist = c.playerDistanceTo(d.target); if (dist !== null && dist <= catchM) { this.met(); return; } }
-    if (d.location) {
-      const t = c.positionOf(d.target), goal = c.resolveLocation(d.location);
-      if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; }
+    if (this.chase) {
+      if (caught(this)) { this.met(); return; }
+      if (d.location) { const t = c.positionOf(d.target), goal = c.resolveLocation(d.location); if (t && goal && flatM(t, goal) <= this.radius(8)) this.escaped(); }
+    } else {
+      const end = routeEnd(d, c);
+      if (end) { const t = c.positionOf(d.target), goal = c.resolveLocation(end); if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; } }
     }
-    const limit = PNum(d, 'max_distance_m', PNum(d, 'leash_m', PNum(d, 'max_gap_m', PNum(d, 'keep_within_m', 0))));
-    if (limit <= 0 || this.lost) return;
     const dist = c.playerDistanceTo(d.target);
+    const min = PNumFirst(d, NEAR_MIN, between(d, 0));
+    if (min > 0 && dist !== null) {
+      if (dist < min && !this.close) { this.close = true; this.countInto(1, 'too_close_counter', 'slack_counter'); } else if (dist >= min) this.close = false;
+    }
+    const limit = PNumFirst(d, LEASH, between(d, 1));
+    if (limit <= 0 || this.lost) return;
     if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
     if (this.farFor < PNum(d, 'lost_after_s', 10)) return;
-    this.lost = true;
-    if (P(d, 'lost_flag') != null) this.setFlagParam('lost_flag', true); else this.fail();
+    this.escaped();
   }
 }
 class Follow extends TargetReachesPlace {}
 class Escort extends TargetReachesPlace {}
-// drive_chariot: the player reached the place (default 10 m) while on a vehicle.
+// drive_chariot: the player reached the place (default 10 m) while on a vehicle; or, a chase (params.catch_m and
+// params.chase), came within catch_m of the chased thing while on a vehicle.
 class DriveChariot extends Objective {
-  onTick() { if (!this.ctx.playerVehicle) return; if (this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met(); }
+  onTick() { if (!this.ctx.playerVehicle) return; if (caught(this) || this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met(); }
 }
-// race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else params.lost_flag;
-// params.place_flag gets the place number.
+// race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else lost_flag / lose_flag;
+// params.place_flag gets the place number. params.place: the place the player must make: finishing behind it sets
+// lost_flag / lose_flag, else the stage's first fail flag, else fails the objective. params.lead_flag
+// {flag, meters}: won with the nearest rival at least that far behind (RaceFinished leadM) sets the flag.
 class Race extends Objective {
   onStart() {
     this.requestMinigame(this.def.minigame);
     this.listen('RaceFinished', (r) => {
       if (r.objectiveId != null && r.objectiveId !== this.def.id) return;
-      if (r.place === 1) this.setFlagParam('win_flag', true); else this.setFlagParam('lost_flag', true);
+      const lostFlag = PFirst(this.def, 'lost_flag', 'lose_flag');
+      if (r.place === 1) this.setFlagParam('win_flag', true); else if (lostFlag) this.ctx.setFlag(lostFlag, true);
       this.setFlagParam('place_flag', r.place);
+      const lead = P(this.def, 'lead_flag');
+      if (r.place === 1 && lead && typeof lead.flag === 'string' && (r.leadM ?? 0) >= (Number(lead.meters) || 0)) this.ctx.setFlag(lead.flag, true);
+      const need = PNum(this.def, 'place', 0);
+      if (need > 0 && r.place > need && !lostFlag) { const f = stageFail(this.ctx.stage, 'flag'); if (f) this.ctx.setFlag(f, true); else { this.fail(); return; } }
       this.met();
     });
   }

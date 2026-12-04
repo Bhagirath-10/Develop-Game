@@ -96,6 +96,25 @@ namespace Rathayuga.Missions
     public struct RaceFinished
     {
         public int Place;
+        /// <summary>The race objective it ends, or null (any race objective).</summary>
+        public string ObjectiveId;
+        /// <summary>Won: metres the nearest rival was behind at the finish (0 = not known). params.lead_flag.</summary>
+        public double LeadM;
+    }
+
+    /// <summary>
+    /// A world system reports that something an objective's params name happened (a jolt of the cart,
+    /// a spilt pot, a clean kill, the hero struck a fleeing man). The runner sets the flag or adds to
+    /// the counter that params[Param] names: a Param with "flag" in its name sets that flag (to Value,
+    /// default true), any other adds Amount (0 counts as 1) to the counter it names.
+    /// Example: bus.Publish(new ObjectiveIncident { ObjectiveId = "drive", Param = "jolt_counter" }).
+    /// </summary>
+    public struct ObjectiveIncident
+    {
+        public string ObjectiveId;
+        public string Param;
+        public int Amount;
+        public Newtonsoft.Json.Linq.JToken Value;
     }
 
     /// <summary>The player died (condition player_dead).</summary>

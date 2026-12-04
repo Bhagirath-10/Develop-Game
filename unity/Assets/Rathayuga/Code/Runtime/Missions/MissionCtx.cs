@@ -172,11 +172,26 @@ namespace Rathayuga.Missions
 
         /// <summary>
         /// Finds a spawned entity by mission-local id ("drona") or by roster id ("npc_drona").
+        /// An "obj_" id the mission did not spawn under that name means the same as the name without
+        /// "obj_" (see Bare): "obj_gate_guards" finds the spawned "gate_guards".
         /// Null when the mission did not spawn it.
         /// </summary>
         public SpawnedEntity FindSpawned(string id)
         {
-            return Cleanup.ByLocalId(id) ?? Cleanup.ByNpcId(id);
+            SpawnedEntity e = Cleanup.ByLocalId(id) ?? Cleanup.ByNpcId(id);
+            if (e != null) return e;
+            string bare = Bare(id);
+            return bare != null ? Cleanup.ByLocalId(bare) : null;
+        }
+
+        /// <summary>
+        /// The name an "obj_" target stands for when the mission spawned the thing under a plain local
+        /// id or model: "obj_gate_guards" -> "gate_guards", "obj_panchala_scouts" -> "panchala_scouts"
+        /// (every spawned model "panchala_scout"). Null for any other id.
+        /// </summary>
+        public static string Bare(string id)
+        {
+            return id != null && id.Length > 4 && id.StartsWith("obj_", StringComparison.Ordinal) ? id.Substring(4) : null;
         }
 
         /// <summary>
@@ -214,6 +229,13 @@ namespace Rathayuga.Missions
 
         private static bool IsInGroup(SpawnedEntity e, string group)
         {
+            if (InGroupByName(e, group)) return true;
+            string bare = Bare(group);
+            return bare != null && InGroupByName(e, bare);
+        }
+
+        private static bool InGroupByName(SpawnedEntity e, string group)
+        {
             if (e.Model != null && e.Model + "s" == group) return true;
             if (e.LocalId != null && e.LocalId.StartsWith(group + "_", StringComparison.Ordinal)) return true;
             return false;
@@ -235,6 +257,8 @@ namespace Rathayuga.Missions
             {
                 if (e.LocalId == target || e.NpcId == target || e.Model == target) return true;
                 if (IsInGroup(e, target)) return true;
+                string bare = Bare(target);
+                if (bare != null && (e.LocalId == bare || e.Model == bare)) return true;
             }
             return false;
         }

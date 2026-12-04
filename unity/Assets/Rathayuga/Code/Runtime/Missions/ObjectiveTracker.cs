@@ -48,14 +48,50 @@ namespace Rathayuga.Missions
             }
             Journey = JourneyLeg.For(def);
             Journey?.Track(ctx);
+            // What world systems report about this objective (a jolt, a spill, a clean kill): see ObjectiveIncident.
+            Listen<ObjectiveIncident>(e =>
+            {
+                if (e.ObjectiveId == Def.Id) Incident(e.Param, e.Amount, e.Value);
+            });
+            // Unseen: who watches, and what a full / partly filled detect meter does (UnseenRule).
+            Unseen = UnseenRule.For(def, ctx);
+            if (Unseen != null) Listen<WatcherAlert>(Unseen.OnAlert);
             OnStart();
             CheckDone();
+        }
+
+        /// <summary>The unseen rule of this objective, or null when nobody must not see the player.</summary>
+        public UnseenRule Unseen { get; private set; }
+
+        /// <summary>Params of any objective set to true when it is done.</summary>
+        public static readonly string[] DoneFlags = { "done_flag", "found_flag" };
+
+        /// <summary>
+        /// Sets the flag or adds to the counter that params[param] names (ObjectiveIncident): a param
+        /// with "flag" in its name sets that flag (to value, default true); any other adds amount
+        /// (0 counts as 1) to the counter it names.
+        /// </summary>
+        public void Incident(string param, int amount, JToken value)
+        {
+            // The param is a name, or an object with the name in "flag" / "counter" ({"flag": "ch08.big_lead", "meters": 500}).
+            string name = param != null ? Def.P(param) : null;
+            if (name == null && param != null && Def.Params[param] is JObject named)
+                name = MissionParser.Str(named, "flag") ?? MissionParser.Str(named, "counter");
+            if (string.IsNullOrEmpty(name))
+            {
+                Ctx.WarnOnce("incident " + param + " of " + Def.Id + ": the objective has no such flag or counter param");
+                return;
+            }
+            if (param.Contains("flag")) Ctx.SetFlag(name, value ?? new JValue(true));
+            else Ctx.AddCounter(name, amount != 0 ? amount : 1);
         }
 
         internal void Tick(float dt)
         {
             if (State != ObjectiveState.Active) return;
             Elapsed += dt;
+            // Seen, with nothing to report it with: the objective cannot be done unseen any more.
+            if (Unseen != null && Unseen.MustFail(Def)) { Fail(); return; }
             if (Journey != null)
             {
                 Journey.Track(Ctx);
@@ -115,6 +151,7 @@ namespace Rathayuga.Missions
             if (Def.DoneWhen != null && !Ctx.Eval(Def.DoneWhen)) return;
             State = ObjectiveState.Done;
             Ctx.DoneObjectives.Add(Def.Id);
+            foreach (string p in DoneFlags) SetFlagParam(p, true);
             Ctx.Hub.Bus.Publish(new ObjectiveCompleted { MissionId = Ctx.Def.Id, ObjectiveId = Def.Id });
         }
 
@@ -159,6 +196,25 @@ namespace Rathayuga.Missions
             if (string.IsNullOrEmpty(minigame)) return;
             if (Ctx.Hub.TryGet(out IMinigameHost host)) host.Start(minigame, Def.Id, Def.Params);
             else Ctx.Hub.Bus.Publish(new MinigameRequested { Minigame = minigame, ObjectiveId = Def.Id, Params = Def.Params });
+        }
+
+        /// <summary>
+        /// A chase: the player came within params.catch_m (follow / escort: default 3 m) of params.chase
+        /// (a thing) or, for follow and escort, of the target.
+        /// </summary>
+        protected bool Caught()
+        {
+            bool followOrEscort = Def.Type == "follow" || Def.Type == "escort";
+            double m = Def.PNum("catch_m", followOrEscort ? 3 : 0);
+            if (m <= 0) return false;
+            string who = Def.P("chase") ?? (followOrEscort ? Def.Target : null);
+            if (who == null) return false;
+            if (Ctx.TryPlayerDistanceTo(who, out double d) && d <= m) return true;
+            foreach (SpawnedEntity e in Ctx.EntitiesFor(who))
+            {
+                if (Ctx.TryPlayerDistanceTo(e.EntityId, out d) && d <= m) return true;
+            }
+            return false;
         }
 
         /// <summary>Is this minigame result for this objective?</summary>

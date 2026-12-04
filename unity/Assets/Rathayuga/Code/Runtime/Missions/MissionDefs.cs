@@ -198,6 +198,35 @@ namespace Rathayuga.Missions
 
         public bool PBool(string key) => Params[key]?.Type == JTokenType.Boolean && (bool)Params[key];
 
+        /// <summary>The first of these string params that is given (the names the files use for the same thing).</summary>
+        public string PFirst(params string[] keys)
+        {
+            foreach (string k in keys)
+            {
+                string v = P(k);
+                if (!string.IsNullOrEmpty(v)) return v;
+            }
+            return null;
+        }
+
+        /// <summary>The first of these number params that is given, else the fallback.</summary>
+        public double PNumFirst(double fallback, params string[] keys)
+        {
+            foreach (string k in keys)
+            {
+                JToken t = Params[k];
+                if (t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float)) return (double)t;
+            }
+            return fallback;
+        }
+
+        /// <summary>Element i of a number-pair param ("keep_between_m": [8, 14]), else 0.</summary>
+        public double PPair(string key, int i)
+        {
+            if (Params[key] is JArray a && a.Count > i && (a[i].Type == JTokenType.Integer || a[i].Type == JTokenType.Float)) return (double)a[i];
+            return 0;
+        }
+
         public override string ToString() => Id + " (" + Type + ")";
     }
 

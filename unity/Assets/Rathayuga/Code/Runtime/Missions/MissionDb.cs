@@ -175,6 +175,9 @@ namespace Rathayuga.Missions
                     if (until != null) usedTimers.Add(new KeyValuePair<string, string>(until, ow));
                     string untilObj = o.P("until_objective");
                     if (untilObj != null) objectiveDoneRefs.Add(new KeyValuePair<string, string>(untilObj, ow));
+                    // A follow ends where its target ends: it needs a location, a walk_to task for the target, or a chase.
+                    if (o.Type == "follow" && o.Location == null && !TargetReachesPlaceObjective.IsChase(o) && !HasWalkTo(m, o.Target))
+                        Errors.Add(ow + ": a follow needs a location, a walk_to task for its target (set_npc_task) or a chase (params.catch_m)");
                 }
                 for (int i = 0; i < s.Fail.Count; i++) CheckFail(s.Fail[i], sw + " fail[" + i + "]", Cond);
 
@@ -243,6 +246,29 @@ namespace Rathayuga.Missions
         }
 
         private static bool IsTarget(MissionDef m, string next) => next == "pass" || next == "fail" || m.GetStage(next) != null;
+
+        /// <summary>
+        /// Does the mission give the target (its id, its bare id, or a spawned id with that npc) a
+        /// walk_to task with a location (TargetReachesPlaceObjective.RouteEnd)?
+        /// </summary>
+        private static bool HasWalkTo(MissionDef m, string target)
+        {
+            if (target == null) return false;
+            var ids = new HashSet<string>(StringComparer.Ordinal) { target };
+            if (MissionCtx.Bare(target) != null) ids.Add(MissionCtx.Bare(target));
+            foreach (StageDef s in m.Stages)
+                foreach (JArray list in new[] { s.OnEnter, s.OnExit })
+                    foreach (JToken t in list)
+                        if (t is JObject a && MissionParser.Str(a, "do") == "spawn_npc" && MissionParser.Str(a, "npc") == target && MissionParser.Str(a, "id") != null)
+                            ids.Add(MissionParser.Str(a, "id"));
+            foreach (StageDef s in m.Stages)
+                foreach (JArray list in new[] { s.OnEnter, s.OnExit })
+                    foreach (JToken t in list)
+                        if (t is JObject a && MissionParser.Str(a, "do") == "set_npc_task" && MissionParser.Str(a, "task") == "walk_to" &&
+                            MissionParser.Str(a, "location") != null && ids.Contains(MissionParser.Str(a, "id") ?? ""))
+                            return true;
+            return false;
+        }
 
         private void CheckFail(FailDef f, string where, Action<JToken, string> cond)
         {

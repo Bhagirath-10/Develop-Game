@@ -76,8 +76,10 @@ namespace Rathayuga.Missions
 
     /// <summary>
     /// hit_targets: count hits (default 1) on the target. With a minigame the round must also be
-    /// over (a MinigameResult for it), or every arrow (params.arrows) must have hit, so the
-    /// player can still go for a medal after the needed hits. Each hit adds 1 to params.count_hits_in.
+    /// over (a MinigameResult for it), or every arrow (params.arrows, else params.max_shots) must
+    /// have hit, so the player can still go for a medal after the needed hits. A round that is over
+    /// with fewer hits than count fails the objective (the mission's retry gives a new round).
+    /// Each hit adds 1 to params.count_hits_in.
     /// </summary>
     public sealed class HitTargetsObjective : Objective
     {
@@ -102,18 +104,24 @@ namespace Rathayuga.Missions
                 if (!IsMine(r, Def.Minigame)) return;
                 _roundOver = true;
                 Check();
+                if (_hits < Count()) Fail();
             });
         }
 
         private void Check()
         {
             if (_hits < Count()) return;
-            double arrows = Def.PNum("arrows", 0);
+            double arrows = Def.PNumFirst(0, "arrows", "max_shots");
             if (Def.Minigame == null || _roundOver || (arrows > 0 && _hits >= arrows)) RuleMet();
         }
     }
 
-    /// <summary>minigame: the minigame reported success (sets params.success_flag). A loss fails the objective.</summary>
+    /// <summary>
+    /// minigame: the minigame reported success (sets params.success_flag and win_flag, adds 1 to
+    /// win_counter). A loss sets lost_flag / lose_flag and then counts as done (the story goes on
+    /// from a lost bout); with no such flag a loss fails the objective. Either way the result's
+    /// score is added to wins_counter, count_good_in, count_falls_won_in and count_hits_in.
+    /// </summary>
     public sealed class MinigameObjective : Objective
     {
         private string Game => Def.Minigame ?? Def.P("kind");
@@ -124,9 +132,19 @@ namespace Rathayuga.Missions
             Listen<MinigameResult>(r =>
             {
                 if (!IsMine(r, Game)) return;
+                if (r.Score > 0) CountInto(r.Score, "wins_counter", "count_good_in", "count_falls_won_in", "count_hits_in");
                 if (r.Success)
                 {
                     SetFlagParam("success_flag", true);
+                    SetFlagParam("win_flag", true);
+                    CountInto(1, "win_counter");
+                    RuleMet();
+                    return;
+                }
+                string lost = Def.PFirst("lost_flag", "lose_flag");
+                if (lost != null)
+                {
+                    Ctx.SetFlag(lost, true);
                     RuleMet();
                 }
                 else Fail();

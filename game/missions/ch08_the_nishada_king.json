@@ -174,7 +174,7 @@
         { "do": "play_cutscene", "conversation": "c_fire" }
       ],
       "objectives": [
-        { "id": "shoot", "type": "minigame", "minigame": "archery", "hud": { "key": "m.ch08_the_nishada_king.o.shoot", "en": "Shoot at the gourds in the firelight with Ekalavya (5 arrows).", "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।" }, "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 5, "params": { "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" } },
+        { "id": "shoot", "type": "minigame", "minigame": "archery", "hud": { "key": "m.ch08_the_nishada_king.o.shoot", "en": "Shoot at the gourds in the firelight with Ekalavya (5 arrows).", "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।" }, "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3, "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" } },
         { "id": "after_contest", "type": "talk_to", "hud": { "key": "m.ch08_the_nishada_king.o.talk", "en": "Sit by the fire with Ekalavya.", "hi": "एकलव्य के साथ आग के पास बैठो।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "radius_m": 3 }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],

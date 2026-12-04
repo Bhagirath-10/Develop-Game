@@ -4054,6 +4054,20 @@
    "note": "Gandhara lane west of the palace. [DESIGN]"
   },
   {
+   "id": "loc_shakuni_house_window",
+   "name": {
+    "en": "Under Shakuni's back window",
+    "hi": "शकुनि की पिछली खिड़की के नीचे"
+   },
+   "at": {
+    "poi": "raja_nivesana"
+   },
+   "offset_m": [-230, -14],
+   "kind": "other",
+   "chapters": [10, 10],
+   "note": "The back of the house, away from the door its guard keeps; the talk inside can be heard here. [DESIGN]"
+  },
+  {
    "id": "loc_shakuni_tent",
    "name": {
     "en": "Shakuni's tent",

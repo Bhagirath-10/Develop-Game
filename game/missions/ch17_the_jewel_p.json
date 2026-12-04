@@ -231,6 +231,7 @@
             "hi": "भीम के रथ को दृष्टि में रखो।"
           },
           "target": "npc_bhima",
+          "location": "loc_ganga_hermitage_ford",
           "params": {
             "on_horse": true,
             "max_distance_m": 300
