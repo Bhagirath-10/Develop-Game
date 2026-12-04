@@ -16,6 +16,9 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 # the emulator has no GPU: hide "isn't responding" boxes of background apps (the launcher) that would swallow the
 # touches. (hide_error_dialogs is not used: with it Android closes a slow foreground app instead of waiting.)
 adb shell settings put global anr_show_background 0
+# the home-screen app (launcher) stalls on the GPU-less emulator and its "isn't responding" box covers the game: the
+# test does not need it, so it is switched off for the test (the app is started directly with am start)
+for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 "$l" >/dev/null 2>&1 || true; done
 adb install -r -g "$APK" 2>&1 | tail -2
 adb logcat -c
 # the low tier: software graphics on the emulator draw under 1 frame a second. (?pr=0.5 and ?shadows=0 left the 3D view
