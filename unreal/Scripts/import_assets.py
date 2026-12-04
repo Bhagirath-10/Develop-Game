@@ -213,6 +213,31 @@ class Importer:
         return tex
 
     # ---- master materials
+    def prop(self, expr, output, name, required=True):
+        """Connect an expression to a material input, finding the input's Python name even where it differs between
+        engine builds (MP_WORLD_POSITION_OFFSET was missing in the first 5.5 import). An optional input that cannot be
+        found is skipped with a warning; the inputs this build does have are logged once."""
+        enum = unreal.MaterialProperty
+        member = getattr(enum, name, None)
+        if member is None:
+            want = name.lower().replace('mp_', '', 1).replace('_', '')
+            for cand in dir(enum):
+                if cand.startswith('_'):
+                    continue
+                if cand.lower().replace('mp_', '', 1).replace('_', '') == want:
+                    member = getattr(enum, cand)
+                    break
+        if member is None:
+            if not getattr(self, '_props_logged', False):
+                self._props_logged = True
+                self.log('material inputs in this engine build: %s' % ', '.join(c for c in dir(enum) if not c.startswith('_')))
+            if required:
+                raise AttributeError('material input %s not found in this engine build' % name)
+            self.warn('material input %s not in this engine build: skipped' % name)
+            return False
+        unreal.MaterialEditingLibrary.connect_material_property(expr, output, member)
+        return True
+
     def _expr(self, mat, cls, x, y, **props):
         e = self.mel.create_material_expression(mat, cls, x, y)
         for k, v in props.items():
@@ -245,9 +270,9 @@ class Importer:
         metal = E(mat, unreal.MaterialExpressionScalarParameter, -800, 400, parameter_name='MetallicFactor', default_value=0.0)
 
         if kind == 'foliage':
-            mel.connect_material_property(tint, '', unreal.MaterialProperty.MP_BASE_COLOR)
-            mel.connect_material_property(base, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
-            mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
+            self.prop(tint, '', 'MP_BASE_COLOR')
+            self.prop(base, 'A', 'MP_OPACITY_MASK')
+            self.prop(rough, '', 'MP_ROUGHNESS')
             mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
             mat.set_editor_property('opacity_mask_clip_value', 0.45)
         else:
@@ -255,23 +280,23 @@ class Importer:
             col = E(mat, unreal.MaterialExpressionMultiply, -250, -300)
             mel.connect_material_expressions(tint, '', col, 'A')
             mel.connect_material_expressions(vcol, '', col, 'B')
-            mel.connect_material_property(col, '', unreal.MaterialProperty.MP_BASE_COLOR)
+            self.prop(col, '', 'MP_BASE_COLOR')
             normal = E(mat, unreal.MaterialExpressionTextureSampleParameter2D, -800, 0, parameter_name='NormalTex',
                        texture=self.texture(':normal'), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
             mel.connect_material_expressions(uvm, '', normal, 'UVs')
-            mel.connect_material_property(normal, 'RGB', unreal.MaterialProperty.MP_NORMAL)
+            self.prop(normal, 'RGB', 'MP_NORMAL')
             orm = E(mat, unreal.MaterialExpressionTextureSampleParameter2D, -800, 150, parameter_name='ORMTex',
                     texture=self.texture(':linear'), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
             mel.connect_material_expressions(uvm, '', orm, 'UVs')
-            mel.connect_material_property(orm, 'R', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+            self.prop(orm, 'R', 'MP_AMBIENT_OCCLUSION')
             r = E(mat, unreal.MaterialExpressionMultiply, -250, 250)
             mel.connect_material_expressions(orm, 'G', r, 'A')
             mel.connect_material_expressions(rough, '', r, 'B')
-            mel.connect_material_property(r, '', unreal.MaterialProperty.MP_ROUGHNESS)
+            self.prop(r, '', 'MP_ROUGHNESS')
             m = E(mat, unreal.MaterialExpressionMultiply, -250, 400)
             mel.connect_material_expressions(orm, 'B', m, 'A')
             mel.connect_material_expressions(metal, '', m, 'B')
-            mel.connect_material_property(m, '', unreal.MaterialProperty.MP_METALLIC)
+            self.prop(m, '', 'MP_METALLIC')
             if kind == 'terrain_layer':
                 # Layers over the base ground: vertex alpha says how much shows (dithered: soft edges with TSR),
                 # lifted a little along the normal so they never fight with the layer below.
@@ -281,10 +306,10 @@ class Importer:
                 if dither_cls is not None:
                     dither = E(mat, dither_cls, -250, -100)
                     mel.connect_material_expressions(vcol, 'A', dither, 'Alpha')
-                    mel.connect_material_property(dither, '', unreal.MaterialProperty.MP_OPACITY_MASK)
+                    self.prop(dither, '', 'MP_OPACITY_MASK')
                 else:
                     self.warn('material %s: no DitherTemporalAA in this engine build, layer edges not dithered' % name)
-                    mel.connect_material_property(vcol, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
+                    self.prop(vcol, 'A', 'MP_OPACITY_MASK')
                 mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
                 mat.set_editor_property('opacity_mask_clip_value', 0.3333)
                 lift = E(mat, unreal.MaterialExpressionScalarParameter, -500, 550, parameter_name='LayerLiftCm', default_value=LAYER_LIFT_CM)
@@ -292,7 +317,7 @@ class Importer:
                 wpo = E(mat, unreal.MaterialExpressionMultiply, -250, 600)
                 mel.connect_material_expressions(nrm, '', wpo, 'A')
                 mel.connect_material_expressions(lift, '', wpo, 'B')
-                mel.connect_material_property(wpo, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+                self.prop(wpo, '', 'MP_WORLD_POSITION_OFFSET', required=False)
         mat.set_editor_property('two_sided', True)
         for flag in ('used_with_instanced_static_meshes', 'used_with_nanite', 'used_with_static_lighting'):
             try:
@@ -579,8 +604,29 @@ class Importer:
         self.log('map %s saved' % MAP_PATH)
 
     # ---- all
+    def preflight(self):
+        """Log every unreal.X / unreal.X.Y name this script uses that this engine build does not have, all at once
+        (each missing name otherwise stops one whole CI run)."""
+        import re
+        try:
+            src = open(__file__, encoding='utf-8').read()
+        except Exception:
+            return
+        missing = []
+        for cls, member in sorted(set(re.findall(r'unreal\.([A-Z]\w*)(?:\.([A-Z][A-Z0-9_]+)\b)?', src))):
+            obj = getattr(unreal, cls, None)
+            if obj is None:
+                missing.append(cls)
+            elif member and getattr(obj, member, None) is None:
+                missing.append('%s.%s' % (cls, member))
+        if missing:
+            self.warn('names this engine build does not have: %s' % ', '.join(missing))
+        else:
+            self.log('preflight: every engine name the import uses exists')
+
     def run(self):
         t0 = time.time()
+        self.preflight()
         if os.environ.get('RATHAYUGA_NO_MAP') != '1':
             unreal.EditorLoadingAndSavingUtils.new_blank_map(False)          # let go of the old map before deleting
         for path in (ROOT,):
