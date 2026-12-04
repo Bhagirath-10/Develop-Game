@@ -139,7 +139,7 @@ void ARathayugaTileStreamer::Tick(float DeltaSeconds)
 	if (!bStarted)
 	{
 		bStarted = true;
-		TeleportTo(Focus);
+		JumpStreamingTo(Focus);
 		return;
 	}
 	UpdateFor(Focus);
@@ -150,7 +150,7 @@ void ARathayugaTileStreamer::UpdateFor(const FVector& LocationUE)
 	ApplyPlan(Logic.Update(RathayugaCoords::UEToWorld(LocationUE, OriginXKm, OriginYKm)));
 }
 
-void ARathayugaTileStreamer::TeleportTo(const FVector& LocationUE)
+void ARathayugaTileStreamer::JumpStreamingTo(const FVector& LocationUE)
 {
 	bStarted = true;
 	ApplyPlan(Logic.Teleport(RathayugaCoords::UEToWorld(LocationUE, OriginXKm, OriginYKm)));

@@ -41,7 +41,7 @@ public:
 
 	/** Fast travel, hero switch, load: drops every tile outside the ring at the new place at once. */
 	UFUNCTION(BlueprintCallable, Category = "Rathayuga|Streaming")
-	void TeleportTo(const FVector& LocationUE);
+	void JumpStreamingTo(const FVector& LocationUE);
 
 	/** Keeps tiles loaded for a mission until UnpinTiles. False when too many tiles would be pinned. */
 	UFUNCTION(BlueprintCallable, Category = "Rathayuga|Streaming")

@@ -82,6 +82,10 @@ const W = scr.w, H = scr.h;
 const state = () => ev('window.__preview.state()');
 const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 1000);
 
+// close any system box (e.g. "isn't responding") that would swallow the touches
+const closeDialogs = () => { try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
+closeDialogs();
+
 // 4. a finger held and pushed up on the left half walks the hero
 const a = await state();
 const x = Math.round(W * 0.2), y0 = Math.round(H * 0.72), y1 = Math.round(H * 0.5);
@@ -99,6 +103,7 @@ check('a drag on the left half walks the hero', dist(a, b) > 1, { moved_m: +dist
 const yawOf = 'window.__preview.state().camYaw';
 const c0 = await ev(yawOf);
 const rx = Math.round(W * 0.7), ry = Math.round(H * 0.45);
+closeDialogs();
 sh(`adb shell input swipe ${rx} ${ry} ${Math.round(W * 0.45)} ${ry} 1200`);
 await sleep(2000);
 const c1 = await ev(yawOf);
@@ -110,6 +115,7 @@ shot('03_looked', 'after turning the camera with a drag on the right half');
 const r = await ev(`(() => { const e = document.getElementById('run'); const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none', x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio, text: e.textContent }; })()`);
 check('the RUN button is on screen', r && r.shown, r);
 if (r && r.shown) {
+  closeDialogs();
   sh(`adb shell input tap ${Math.round(r.x)} ${Math.round(r.y)}`);
   await sleep(1500);
   const t = await ev(`document.getElementById('run').textContent`);
