@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maharathi.game/schema/life.schema.json",
+  "title": "RATHAYUGA street life: props and animals placement rules",
+  "description": "game/world/life.json: the prop and animal library (from pipeline/props.py and pipeline/animals.py), sets (vignettes of things placed together), zones (where sets go, with spacing, fill and seeds) and what must be kept clear. pipeline/life_plan.py applies it to a settlement layout.",
+  "type": "object",
+  "required": ["schema_version", "about", "units", "rotation", "density", "keep_clear", "library", "sets", "zones", "engine"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "about": { "type": "string" },
+    "units": { "type": "object", "additionalProperties": { "type": "string" } },
+    "rotation": { "type": "string" },
+    "engine": { "type": "object", "additionalProperties": { "type": "string" } },
+    "density": {
+      "description": "Multiplier of each zone's fill by settlement kind (0 = no street life).",
+      "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 2 }
+    },
+    "keep_clear": {
+      "type": "object", "additionalProperties": false,
+      "required": ["road_margin_m", "gate_half_m", "gate_inside_m", "gate_outside_m", "street_lane_m"],
+      "properties": {
+        "road_margin_m": { "type": "number", "minimum": 0 },
+        "gate_half_m": { "type": "number", "minimum": 3.25 },
+        "gate_inside_m": { "type": "number", "minimum": 0 },
+        "gate_outside_m": { "type": "number", "minimum": 0 },
+        "street_lane_m": { "type": "number", "minimum": 3, "maximum": 9 },
+        "note": { "type": "string" }
+      }
+    },
+    "library": {
+      "type": "object", "additionalProperties": false, "required": ["props", "animals"],
+      "properties": {
+        "props": { "type": "object", "additionalProperties": { "$ref": "#/$defs/thing" } },
+        "animals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/thing" } }
+      }
+    },
+    "sets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["members"],
+        "properties": {
+          "members": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "at"],
+              "properties": {
+                "id": { "type": "string" },
+                "at": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                "rot": { "type": "number", "minimum": -360, "maximum": 360 },
+                "p": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "clip": { "enum": ["idle", "walk", "trot", "graze", "sniff", "peck"] },
+                "rot_jitter": { "type": "number", "minimum": 0, "maximum": 180 }
+              }
+            }
+          },
+          "together": { "type": "boolean", "description": "members are made to touch (a cart and its yoked bullocks): no overlap test between them" },
+          "all_or_nothing": { "type": "boolean" },
+          "jitter_m": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "propertyNames": { "enum": ["house_front", "courtyard", "market_street", "well_square", "gate", "field_edge", "river_bank", "school_of_arms", "village"] },
+      "additionalProperties": {
+        "type": "object", "required": ["where", "settlements", "fill", "seed", "sets"],
+        "properties": {
+          "where": { "type": "string" },
+          "settlements": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+          "fill": { "type": "number", "minimum": 0, "maximum": 1 },
+          "seed": { "type": "integer" },
+          "sets": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } },
+          "spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+          "band_m": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "corner_skip_m": { "type": "number", "minimum": 0 },
+          "end_m": { "type": "number", "minimum": 0 },
+          "length_m": { "type": "number", "exclusiveMinimum": 0 },
+          "setback_m": { "type": "number", "minimum": 0 },
+          "inner_row_m": { "type": "number", "minimum": 0 },
+          "hawker_row_m": { "type": "number", "minimum": 0, "description": "market street: a row of hawkers on mats and resting carts this far in from each avenue edge, facing the road (the middle stays open)" },
+          "hawker_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+          "hawker_sets": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } },
+          "count": { "type": ["integer", "object"] },
+          "first_m": { "type": "number" },
+          "step_m": { "type": "number", "exclusiveMinimum": 0 },
+          "per_gate": { "type": "integer", "minimum": 1 },
+          "lateral_m": { "$ref": "#/$defs/range" },
+          "out_m": { "type": ["number", "array"] },
+          "reach_m": { "type": "number", "minimum": 0 },
+          "bank_m": { "$ref": "#/$defs/range" },
+          "poi": { "type": "string" },
+          "ring": { "$ref": "#/$defs/range" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "thing": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "box", "blocks", "lod_tris"],
+      "properties": {
+        "kind": { "type": "string" },
+        "box": { "description": "footprint in the thing's own frame: [x0, y0, x1, y1] metres, front towards -y", "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+        "blocks": { "type": "boolean" },
+        "lod_tris": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 }
+      }
+    }
+  }
+}

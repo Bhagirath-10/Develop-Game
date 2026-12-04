@@ -1,0 +1,2724 @@
+{
+ "schema_version": "1.0",
+ "about": "Street life of towns and villages (doc 12): which props (pipeline/props.py) and animals (pipeline/animals.py) go where, in sets, with density and seeds, and what must be kept clear. pipeline/life_plan.py turns this and a settlement layout (tile_build.settlement_plan) into placements; tests/test_life.py checks both.",
+ "units": {
+  "spacing_m": "metres between anchors along an edge or a row",
+  "fill": "share of anchors that get a set (0..1), times the settlement density",
+  "band_m": "metres from the block edge the set must stay in (house fronts: + into the street; courtyards: in from the edge)",
+  "at": "[along, out] metres from the anchor: along its side axis, out towards its front",
+  "rot": "degrees added to the anchor facing (counter-clockwise)",
+  "p": "chance the member is there",
+  "density": "multiplier of fill by settlement kind"
+ },
+ "rotation": "as tile_build.ROTATION_RULE: rot radians counter-clockwise, rot 0 = the front faces south; props and animals are made with the front towards local -Y",
+ "density": {
+  "capital": 1.0,
+  "city": 1.0,
+  "town": 0.9,
+  "fort": 0.6,
+  "hill_fort": 0.6,
+  "village": 1.0,
+  "ghat_village": 1.0,
+  "forest_village": 0.8,
+  "hamlet": 1.0,
+  "ashrama": 0.6,
+  "herders_camp": 0.8,
+  "camp": 0.0,
+  "war_camp": 0.0
+ },
+ "keep_clear": {
+  "road_margin_m": 1.0,
+  "gate_half_m": 8.0,
+  "gate_inside_m": 100.0,
+  "gate_outside_m": 75.0,
+  "street_lane_m": 4.6,
+  "note": "nothing on a world road (half width + margin), in a gate passage, the street inside it or its approach, in the middle lane of a street between blocks, on walls, huts, tents or the palace, in river water, or on ground kept clear for a set piece (tile_build.clear_spots; the school of arms ring is its own zone)"
+ },
+ "library": {
+  "props": {
+   "water_pot": {
+    "kind": "pottery",
+    "box": [
+     -0.2,
+     -0.2,
+     0.2,
+     0.2
+    ],
+    "blocks": false,
+    "lod_tris": [
+     520,
+     208
+    ]
+   },
+   "pot_stack": {
+    "kind": "pottery",
+    "box": [
+     -0.22,
+     -0.22,
+     0.22,
+     0.22
+    ],
+    "blocks": false,
+    "lod_tris": [
+     1572,
+     628
+    ]
+   },
+   "storage_jar": {
+    "kind": "pottery",
+    "box": [
+     -0.41,
+     -0.4,
+     0.4,
+     0.39
+    ],
+    "blocks": true,
+    "lod_tris": [
+     652,
+     260
+    ]
+   },
+   "pot_group": {
+    "kind": "pottery",
+    "box": [
+     -0.49,
+     -0.38,
+     0.65,
+     0.63
+    ],
+    "blocks": false,
+    "lod_tris": [
+     2594,
+     906
+    ]
+   },
+   "grain_basket": {
+    "kind": "household",
+    "box": [
+     -0.32,
+     -0.32,
+     0.32,
+     0.32
+    ],
+    "blocks": false,
+    "lod_tris": [
+     724,
+     289
+    ]
+   },
+   "basket_stack": {
+    "kind": "household",
+    "box": [
+     -0.36,
+     -0.36,
+     0.69,
+     0.36
+    ],
+    "blocks": false,
+    "lod_tris": [
+     1432,
+     572
+    ]
+   },
+   "winnowing_tray": {
+    "kind": "household",
+    "box": [
+     -0.3,
+     -0.28,
+     0.3,
+     0.29
+    ],
+    "blocks": false,
+    "lod_tris": [
+     514,
+     230
+    ]
+   },
+   "charpai": {
+    "kind": "household",
+    "box": [
+     -0.98,
+     -0.47,
+     0.98,
+     0.47
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1028,
+     358
+    ]
+   },
+   "stool": {
+    "kind": "household",
+    "box": [
+     -0.21,
+     -0.21,
+     0.21,
+     0.21
+    ],
+    "blocks": false,
+    "lod_tris": [
+     160,
+     72
+    ]
+   },
+   "mortar_pestle": {
+    "kind": "household",
+    "box": [
+     -0.18,
+     -0.46,
+     0.55,
+     0.18
+    ],
+    "blocks": false,
+    "lod_tris": [
+     410,
+     163
+    ]
+   },
+   "grindstone": {
+    "kind": "household",
+    "box": [
+     -0.44,
+     -0.41,
+     0.43,
+     0.39
+    ],
+    "blocks": false,
+    "lod_tris": [
+     426,
+     191
+    ]
+   },
+   "hearth": {
+    "kind": "household",
+    "box": [
+     -0.57,
+     -0.61,
+     0.57,
+     0.26
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1596,
+     558
+    ]
+   },
+   "firewood_stack": {
+    "kind": "household",
+    "box": [
+     -0.59,
+     -0.64,
+     0.58,
+     0.32
+    ],
+    "blocks": true,
+    "lod_tris": [
+     744,
+     260
+    ]
+   },
+   "cloth_line": {
+    "kind": "household",
+    "box": [
+     -2.04,
+     -0.83,
+     2.05,
+     0.11
+    ],
+    "blocks": false,
+    "lod_tris": [
+     2226,
+     889
+    ]
+   },
+   "dung_cakes_drying": {
+    "kind": "farm",
+    "box": [
+     -0.54,
+     -0.53,
+     0.53,
+     0.51
+    ],
+    "blocks": false,
+    "lod_tris": [
+     1152,
+     518
+    ]
+   },
+   "dung_cake_stack": {
+    "kind": "farm",
+    "box": [
+     -0.83,
+     -0.81,
+     0.74,
+     0.71
+    ],
+    "blocks": true,
+    "lod_tris": [
+     810,
+     282
+    ]
+   },
+   "dung_wall": {
+    "kind": "farm",
+    "box": [
+     -1.02,
+     -0.56,
+     1.02,
+     0.15
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1476,
+     590
+    ]
+   },
+   "straw_heap": {
+    "kind": "farm",
+    "box": [
+     -1.44,
+     -1.7,
+     1.91,
+     1.85
+    ],
+    "blocks": true,
+    "lod_tris": [
+     722,
+     252
+    ]
+   },
+   "grain_drying_mat": {
+    "kind": "farm",
+    "box": [
+     -1.1,
+     -1.15,
+     1.6,
+     0.75
+    ],
+    "blocks": false,
+    "lod_tris": [
+     556,
+     250
+    ]
+   },
+   "sacks": {
+    "kind": "farm",
+    "box": [
+     -0.58,
+     -0.69,
+     0.75,
+     0.69
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1415,
+     565
+    ]
+   },
+   "fodder_trough": {
+    "kind": "animal",
+    "box": [
+     -0.78,
+     -0.47,
+     0.75,
+     0.48
+    ],
+    "blocks": true,
+    "lod_tris": [
+     304,
+     120
+    ]
+   },
+   "water_trough": {
+    "kind": "animal",
+    "box": [
+     -0.94,
+     -0.74,
+     1.09,
+     0.4
+    ],
+    "blocks": true,
+    "lod_tris": [
+     140,
+     63
+    ]
+   },
+   "tether_post": {
+    "kind": "animal",
+    "box": [
+     -0.55,
+     -0.5,
+     0.91,
+     0.46
+    ],
+    "blocks": true,
+    "lod_tris": [
+     350,
+     157
+    ]
+   },
+   "hitching_rail": {
+    "kind": "animal",
+    "box": [
+     -2.02,
+     -0.97,
+     1.73,
+     0.39
+    ],
+    "blocks": true,
+    "lod_tris": [
+     488,
+     218
+    ]
+   },
+   "chicken_coop": {
+    "kind": "animal",
+    "box": [
+     -0.48,
+     -0.51,
+     0.74,
+     0.48
+    ],
+    "blocks": false,
+    "lod_tris": [
+     448,
+     178
+    ]
+   },
+   "fence_wattle": {
+    "kind": "fence",
+    "box": [
+     -1.54,
+     -0.06,
+     1.54,
+     0.04
+    ],
+    "blocks": true,
+    "lod_tris": [
+     472,
+     236
+    ]
+   },
+   "fence_rail": {
+    "kind": "fence",
+    "box": [
+     -1.55,
+     -0.05,
+     1.55,
+     0.12
+    ],
+    "blocks": true,
+    "lod_tris": [
+     430,
+     214
+    ]
+   },
+   "well": {
+    "kind": "water",
+    "box": [
+     -1.79,
+     -2.31,
+     2.2,
+     1.77
+    ],
+    "blocks": true,
+    "lod_tris": [
+     2606,
+     912
+    ]
+   },
+   "shrine": {
+    "kind": "sacred",
+    "box": [
+     -0.5,
+     -0.5,
+     0.5,
+     0.5
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1082,
+     432
+    ]
+   },
+   "tree_platform": {
+    "kind": "sacred",
+    "box": [
+     -2.06,
+     -2.06,
+     2.06,
+     2.07
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1926,
+     770
+    ]
+   },
+   "cart_solid": {
+    "kind": "vehicle",
+    "box": [
+     -1.05,
+     -3.27,
+     1.05,
+     1.37
+    ],
+    "blocks": true,
+    "lod_tris": [
+     2088,
+     730
+    ]
+   },
+   "cart_spoked": {
+    "kind": "vehicle",
+    "box": [
+     -1.05,
+     -3.27,
+     1.05,
+     1.35
+    ],
+    "blocks": true,
+    "lod_tris": [
+     3094,
+     1081
+    ]
+   },
+   "yoke": {
+    "kind": "vehicle",
+    "box": [
+     -0.95,
+     -0.23,
+     0.95,
+     0.11
+    ],
+    "blocks": false,
+    "lod_tris": [
+     352,
+     158
+    ]
+   },
+   "stall_pottery": {
+    "kind": "market",
+    "box": [
+     -2.11,
+     -1.6,
+     2.15,
+     1.35
+    ],
+    "blocks": true,
+    "lod_tris": [
+     6710,
+     2348
+    ]
+   },
+   "stall_cloth": {
+    "kind": "market",
+    "box": [
+     -1.85,
+     -1.6,
+     1.85,
+     1.35
+    ],
+    "blocks": true,
+    "lod_tris": [
+     3208,
+     1122
+    ]
+   },
+   "stall_vegetables": {
+    "kind": "market",
+    "box": [
+     -1.85,
+     -1.62,
+     1.85,
+     1.35
+    ],
+    "blocks": true,
+    "lod_tris": [
+     6988,
+     2445
+    ]
+   },
+   "stall_metalware": {
+    "kind": "market",
+    "box": [
+     -1.85,
+     -1.6,
+     1.85,
+     1.35
+    ],
+    "blocks": true,
+    "lod_tris": [
+     6992,
+     2446
+    ]
+   },
+   "archery_target": {
+    "kind": "school",
+    "box": [
+     -0.67,
+     -0.75,
+     0.67,
+     0.99
+    ],
+    "blocks": true,
+    "lod_tris": [
+     596,
+     238
+    ]
+   },
+   "weapon_rack": {
+    "kind": "school",
+    "box": [
+     -1.1,
+     -0.36,
+     1.1,
+     0.1
+    ],
+    "blocks": true,
+    "lod_tris": [
+     1080,
+     432
+    ]
+   }
+  },
+  "animals": {
+   "cow": {
+    "kind": "animal",
+    "box": [
+     -0.3,
+     -1.17,
+     0.3,
+     1.17
+    ],
+    "blocks": true,
+    "lod_tris": [
+     5712,
+     1998
+    ]
+   },
+   "bullock": {
+    "kind": "animal",
+    "box": [
+     -0.33,
+     -1.29,
+     0.33,
+     1.29
+    ],
+    "blocks": true,
+    "lod_tris": [
+     6174,
+     2160
+    ]
+   },
+   "calf": {
+    "kind": "animal",
+    "box": [
+     -0.18,
+     -0.69,
+     0.18,
+     0.69
+    ],
+    "blocks": true,
+    "lod_tris": [
+     3872,
+     1354
+    ]
+   },
+   "goat": {
+    "kind": "animal",
+    "box": [
+     -0.17,
+     -0.55,
+     0.17,
+     0.55
+    ],
+    "blocks": true,
+    "lod_tris": [
+     4024,
+     1408
+    ]
+   },
+   "dog": {
+    "kind": "animal",
+    "box": [
+     -0.11,
+     -0.48,
+     0.11,
+     0.48
+    ],
+    "blocks": true,
+    "lod_tris": [
+     3872,
+     1354
+    ]
+   },
+   "chicken": {
+    "kind": "animal",
+    "box": [
+     -0.1,
+     -0.2,
+     0.1,
+     0.2
+    ],
+    "blocks": true,
+    "lod_tris": [
+     2248,
+     786
+    ]
+   },
+   "horse": {
+    "kind": "animal",
+    "box": [
+     -0.29,
+     -1.2,
+     0.29,
+     1.2
+    ],
+    "blocks": true,
+    "lod_tris": [
+     6840,
+     2394
+    ]
+   }
+  }
+ },
+ "sets": {
+  "stoop_pots": {
+   "members": [
+    {
+     "id": "water_pot",
+     "at": [
+      0,
+      0.3
+     ]
+    },
+    {
+     "id": "pot_stack",
+     "at": [
+      0.6,
+      0.25
+     ]
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      -0.8,
+      0.5
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "cot_rest": {
+   "members": [
+    {
+     "id": "charpai",
+     "at": [
+      0,
+      0.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      1.45,
+      0.3
+     ]
+    },
+    {
+     "id": "stool",
+     "at": [
+      -1.45,
+      0.7
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "cooking": {
+   "members": [
+    {
+     "id": "hearth",
+     "at": [
+      0,
+      0.75
+     ]
+    },
+    {
+     "id": "pot_group",
+     "at": [
+      1.6,
+      0.55
+     ],
+     "p": 0.7
+    },
+    {
+     "id": "firewood_stack",
+     "at": [
+      -1.7,
+      0.6
+     ],
+     "rot": 90,
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "cow_tied": {
+   "members": [
+    {
+     "id": "tether_post",
+     "at": [
+      0.0,
+      1.45
+     ]
+    },
+    {
+     "id": "cow",
+     "at": [
+      1.5,
+      0.95
+     ],
+     "rot": 90,
+     "clip": "graze"
+    },
+    {
+     "id": "fodder_trough",
+     "at": [
+      -1.5,
+      0.75
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "goats_tied": {
+   "members": [
+    {
+     "id": "tether_post",
+     "at": [
+      0.0,
+      1.45
+     ]
+    },
+    {
+     "id": "goat",
+     "at": [
+      0.9,
+      1.1
+     ],
+     "rot": 100,
+     "clip": "graze"
+    },
+    {
+     "id": "goat",
+     "at": [
+      -0.9,
+      0.9
+     ],
+     "rot": -80,
+     "p": 0.7,
+     "clip": "idle"
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "cart_parked": {
+   "members": [
+    {
+     "id": "cart_solid",
+     "at": [
+      0.0,
+      0.5
+     ],
+     "rot": 90
+    },
+    {
+     "id": "yoke",
+     "at": [
+      3.6,
+      0.6
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "grain_work": {
+   "members": [
+    {
+     "id": "grain_drying_mat",
+     "at": [
+      0.0,
+      0.85
+     ]
+    },
+    {
+     "id": "winnowing_tray",
+     "at": [
+      1.9,
+      0.45
+     ],
+     "p": 0.8
+    },
+    {
+     "id": "mortar_pestle",
+     "at": [
+      -1.9,
+      0.45
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "dung_drying": {
+   "members": [
+    {
+     "id": "dung_cakes_drying",
+     "at": [
+      0.0,
+      0.7
+     ]
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      1.0,
+      0.4
+     ],
+     "p": 0.4
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "hens": {
+   "members": [
+    {
+     "id": "chicken_coop",
+     "at": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "id": "chicken",
+     "at": [
+      0.9,
+      1.0
+     ],
+     "rot": 60,
+     "clip": "peck"
+    },
+    {
+     "id": "chicken",
+     "at": [
+      -0.7,
+      1.3
+     ],
+     "rot": -120,
+     "clip": "walk"
+    },
+    {
+     "id": "chicken",
+     "at": [
+      1.5,
+      0.4
+     ],
+     "rot": 200,
+     "p": 0.6,
+     "clip": "idle"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "dog_rest": {
+   "members": [
+    {
+     "id": "dog",
+     "at": [
+      0.0,
+      1.1
+     ],
+     "rot": 75,
+     "clip": "idle"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "storage": {
+   "members": [
+    {
+     "id": "storage_jar",
+     "at": [
+      0.0,
+      0.3
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      1.2,
+      0.65
+     ],
+     "p": 0.7
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -1.1,
+      0.5
+     ],
+     "p": 0.7
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "stool_pot": {
+   "members": [
+    {
+     "id": "stool",
+     "at": [
+      0.0,
+      0.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      0.6,
+      0.3
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_cooking": {
+   "members": [
+    {
+     "id": "hearth",
+     "at": [
+      0,
+      0.0
+     ]
+    },
+    {
+     "id": "pot_group",
+     "at": [
+      1.5,
+      0.3
+     ]
+    },
+    {
+     "id": "firewood_stack",
+     "at": [
+      -1.6,
+      0.0
+     ],
+     "p": 0.8
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_grain": {
+   "members": [
+    {
+     "id": "storage_jar",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "grindstone",
+     "at": [
+      1.2,
+      0.2
+     ]
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -1.2,
+      0.1
+     ],
+     "p": 0.8
+    },
+    {
+     "id": "winnowing_tray",
+     "at": [
+      0.6,
+      -0.9
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_washing": {
+   "members": [
+    {
+     "id": "cloth_line",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      2.6,
+      -0.6
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_cattle": {
+   "members": [
+    {
+     "id": "cow",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 90,
+     "clip": "graze"
+    },
+    {
+     "id": "calf",
+     "at": [
+      1.8,
+      0.8
+     ],
+     "rot": 80,
+     "p": 0.7,
+     "clip": "idle"
+    },
+    {
+     "id": "fodder_trough",
+     "at": [
+      -1.9,
+      -0.3
+     ]
+    },
+    {
+     "id": "tether_post",
+     "at": [
+      -0.9,
+      0.9
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "court_bullocks": {
+   "members": [
+    {
+     "id": "bullock",
+     "at": [
+      0.0,
+      -0.65
+     ],
+     "rot": 90,
+     "clip": "idle"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      0.2,
+      0.75
+     ],
+     "rot": 90,
+     "clip": "graze"
+    },
+    {
+     "id": "fodder_trough",
+     "at": [
+      2.3,
+      0.0
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "court_dung": {
+   "members": [
+    {
+     "id": "dung_wall",
+     "at": [
+      0.0,
+      0.9
+     ],
+     "rot": 180
+    },
+    {
+     "id": "dung_cakes_drying",
+     "at": [
+      0.0,
+      -0.8
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_hens": {
+   "members": [
+    {
+     "id": "chicken_coop",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "chicken",
+     "at": [
+      1.0,
+      0.6
+     ],
+     "rot": 40,
+     "clip": "peck"
+    },
+    {
+     "id": "chicken",
+     "at": [
+      -0.9,
+      -0.5
+     ],
+     "rot": -90,
+     "clip": "walk"
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      1.2,
+      -0.6
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_cot": {
+   "members": [
+    {
+     "id": "charpai",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "stool",
+     "at": [
+      1.5,
+      0.4
+     ],
+     "p": 0.6
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -1.5,
+      0.3
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "court_cart": {
+   "members": [
+    {
+     "id": "cart_spoked",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 90
+    },
+    {
+     "id": "yoke",
+     "at": [
+      0.0,
+      -1.3
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "stall_pottery": {
+   "members": [
+    {
+     "id": "stall_pottery",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      2.45,
+      -0.4
+     ],
+     "p": 0.35
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -2.4,
+      0.4
+     ],
+     "p": 0.3
+    },
+    {
+     "id": "dog",
+     "at": [
+      1.5,
+      2.6
+     ],
+     "rot": 40,
+     "p": 0.12,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "stall_cloth": {
+   "members": [
+    {
+     "id": "stall_cloth",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      2.45,
+      -0.4
+     ],
+     "p": 0.35
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -2.4,
+      0.4
+     ],
+     "p": 0.3
+    },
+    {
+     "id": "dog",
+     "at": [
+      1.5,
+      2.6
+     ],
+     "rot": 40,
+     "p": 0.12,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "stall_vegetables": {
+   "members": [
+    {
+     "id": "stall_vegetables",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      2.45,
+      -0.4
+     ],
+     "p": 0.35
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -2.4,
+      0.4
+     ],
+     "p": 0.3
+    },
+    {
+     "id": "dog",
+     "at": [
+      1.5,
+      2.6
+     ],
+     "rot": 40,
+     "p": 0.12,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "stall_metalware": {
+   "members": [
+    {
+     "id": "stall_metalware",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      2.45,
+      -0.4
+     ],
+     "p": 0.35
+    },
+    {
+     "id": "basket_stack",
+     "at": [
+      -2.4,
+      0.4
+     ],
+     "p": 0.3
+    },
+    {
+     "id": "dog",
+     "at": [
+      1.5,
+      2.6
+     ],
+     "rot": 40,
+     "p": 0.12,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "market_cart": {
+   "members": [
+    {
+     "id": "cart_spoked",
+     "at": [
+      0.0,
+      0.2
+     ],
+     "rot": 90
+    },
+    {
+     "id": "bullock",
+     "at": [
+      -1.0,
+      2.0
+     ],
+     "rot": -90,
+     "clip": "idle"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      1.4,
+      2.1
+     ],
+     "rot": -80,
+     "clip": "graze"
+    },
+    {
+     "id": "sacks",
+     "at": [
+      0.0,
+      -1.8
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "market_tree": {
+   "members": [
+    {
+     "id": "tree_platform",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "charpai",
+     "at": [
+      0.0,
+      2.9
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "market_shrine": {
+   "members": [
+    {
+     "id": "shrine",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      0.9,
+      0.2
+     ]
+    },
+    {
+     "id": "pot_stack",
+     "at": [
+      -0.9,
+      0.2
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "hawker_grain": {
+   "members": [
+    {
+     "id": "grain_drying_mat",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      1.7,
+      -0.3
+     ]
+    },
+    {
+     "id": "winnowing_tray",
+     "at": [
+      -1.6,
+      0.3
+     ],
+     "p": 0.7
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      1.0,
+      0.95
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "hawker_pots": {
+   "members": [
+    {
+     "id": "pot_group",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "pot_stack",
+     "at": [
+      1.3,
+      0.1
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -1.1,
+      0.3
+     ]
+    },
+    {
+     "id": "stool",
+     "at": [
+      0.0,
+      -1.1
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "hawker_baskets": {
+   "members": [
+    {
+     "id": "basket_stack",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      1.0,
+      0.25
+     ]
+    },
+    {
+     "id": "winnowing_tray",
+     "at": [
+      -1.1,
+      0.3
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      0.1,
+      -1.1
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "resting_cart": {
+   "members": [
+    {
+     "id": "cart_solid",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 90
+    },
+    {
+     "id": "bullock",
+     "at": [
+      -1.0,
+      2.1
+     ],
+     "rot": -90,
+     "clip": "graze"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      1.4,
+      2.3
+     ],
+     "rot": -80,
+     "p": 0.7,
+     "clip": "idle"
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "stray_cows": {
+   "members": [
+    {
+     "id": "cow",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 70,
+     "clip": "graze"
+    },
+    {
+     "id": "calf",
+     "at": [
+      1.9,
+      0.9
+     ],
+     "rot": 40,
+     "p": 0.6,
+     "clip": "idle"
+    },
+    {
+     "id": "dog",
+     "at": [
+      -2.2,
+      1.2
+     ],
+     "rot": 150,
+     "p": 0.25,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "hawker_cot": {
+   "members": [
+    {
+     "id": "charpai",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      1.45,
+      0.2
+     ]
+    },
+    {
+     "id": "stool",
+     "at": [
+      -1.45,
+      0.4
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "well_square": {
+   "members": [
+    {
+     "id": "well",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_trough",
+     "at": [
+      3.3,
+      0.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -2.3,
+      0.9
+     ]
+    },
+    {
+     "id": "pot_stack",
+     "at": [
+      -2.5,
+      -0.4
+     ],
+     "p": 0.8
+    },
+    {
+     "id": "tree_platform",
+     "at": [
+      0.6,
+      6.8
+     ]
+    },
+    {
+     "id": "shrine",
+     "at": [
+      3.6,
+      5.6
+     ],
+     "p": 0.8
+    },
+    {
+     "id": "cow",
+     "at": [
+      4.0,
+      -2.0
+     ],
+     "rot": 100,
+     "p": 0.7,
+     "clip": "idle"
+    },
+    {
+     "id": "dog",
+     "at": [
+      -3.5,
+      -2.0
+     ],
+     "rot": 30,
+     "p": 0.6,
+     "clip": "idle"
+    },
+    {
+     "id": "charpai",
+     "at": [
+      -4.5,
+      3.6
+     ],
+     "rot": 90,
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "gate_carts": {
+   "members": [
+    {
+     "id": "cart_solid",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 90
+    },
+    {
+     "id": "bullock",
+     "at": [
+      2.45,
+      0.62
+     ],
+     "rot": 90,
+     "clip": "idle"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      2.45,
+      -0.62
+     ],
+     "rot": 90,
+     "clip": "idle"
+    },
+    {
+     "id": "sacks",
+     "at": [
+      -2.0,
+      -2.0
+     ],
+     "p": 0.6
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "gate_horses": {
+   "members": [
+    {
+     "id": "hitching_rail",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "horse",
+     "at": [
+      -0.8,
+      1.35
+     ],
+     "rot": 180,
+     "clip": "idle"
+    },
+    {
+     "id": "horse",
+     "at": [
+      0.9,
+      1.4
+     ],
+     "rot": 175,
+     "p": 0.8,
+     "clip": "idle"
+    },
+    {
+     "id": "water_trough",
+     "at": [
+      2.9,
+      0.2
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "gate_fodder": {
+   "members": [
+    {
+     "id": "straw_heap",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "fodder_trough",
+     "at": [
+      2.6,
+      0.6
+     ]
+    },
+    {
+     "id": "bullock",
+     "at": [
+      2.6,
+      2.2
+     ],
+     "rot": 90,
+     "clip": "graze"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "gate_guard": {
+   "members": [
+    {
+     "id": "hearth",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "charpai",
+     "at": [
+      2.3,
+      0.3
+     ]
+    },
+    {
+     "id": "weapon_rack",
+     "at": [
+      -2.4,
+      -0.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      1.0,
+      -0.9
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "gate_trade": {
+   "members": [
+    {
+     "id": "sacks",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      1.5,
+      0.3
+     ]
+    },
+    {
+     "id": "cart_spoked",
+     "at": [
+      -3.2,
+      0.0
+     ],
+     "rot": 90
+    },
+    {
+     "id": "dog",
+     "at": [
+      1.0,
+      1.8
+     ],
+     "rot": 60,
+     "p": 0.4,
+     "clip": "sniff"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "gate_shrine": {
+   "members": [
+    {
+     "id": "shrine",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      1.0,
+      0.3
+     ]
+    },
+    {
+     "id": "tree_platform",
+     "at": [
+      0.0,
+      -3.5
+     ],
+     "p": 0.6
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_straw": {
+   "members": [
+    {
+     "id": "straw_heap",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "dung_cake_stack",
+     "at": [
+      3.4,
+      0.6
+     ]
+    },
+    {
+     "id": "cow",
+     "at": [
+      0.0,
+      3.4
+     ],
+     "rot": 30,
+     "p": 0.7,
+     "clip": "graze"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_herd": {
+   "members": [
+    {
+     "id": "cow",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "clip": "graze"
+    },
+    {
+     "id": "cow",
+     "at": [
+      2.6,
+      1.0
+     ],
+     "rot": 40,
+     "clip": "graze"
+    },
+    {
+     "id": "cow",
+     "at": [
+      -1.6,
+      2.6
+     ],
+     "rot": -30,
+     "clip": "walk"
+    },
+    {
+     "id": "calf",
+     "at": [
+      1.2,
+      -1.8
+     ],
+     "rot": 20,
+     "clip": "idle"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      -2.8,
+      -0.6
+     ],
+     "rot": 110,
+     "p": 0.5,
+     "clip": "graze"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_goats": {
+   "members": [
+    {
+     "id": "goat",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "clip": "graze"
+    },
+    {
+     "id": "goat",
+     "at": [
+      1.3,
+      0.9
+     ],
+     "rot": 60,
+     "clip": "graze"
+    },
+    {
+     "id": "goat",
+     "at": [
+      -1.0,
+      1.4
+     ],
+     "rot": -50,
+     "clip": "walk"
+    },
+    {
+     "id": "dog",
+     "at": [
+      2.6,
+      -1.2
+     ],
+     "rot": 200,
+     "p": 0.5,
+     "clip": "idle"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_fence": {
+   "members": [
+    {
+     "id": "fence_wattle",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "fence_wattle",
+     "at": [
+      3.05,
+      0.0
+     ]
+    },
+    {
+     "id": "fence_wattle",
+     "at": [
+      6.0,
+      0.4
+     ],
+     "rot": 12
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "field_cart": {
+   "members": [
+    {
+     "id": "cart_solid",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "rot": 90
+    },
+    {
+     "id": "yoke",
+     "at": [
+      0.0,
+      2.2
+     ]
+    },
+    {
+     "id": "bullock",
+     "at": [
+      -2.0,
+      2.8
+     ],
+     "rot": 20,
+     "clip": "graze"
+    },
+    {
+     "id": "bullock",
+     "at": [
+      2.0,
+      3.2
+     ],
+     "rot": -10,
+     "clip": "graze"
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_dung": {
+   "members": [
+    {
+     "id": "dung_cake_stack",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "dung_cakes_drying",
+     "at": [
+      2.2,
+      0.0
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "field_threshing": {
+   "members": [
+    {
+     "id": "grain_drying_mat",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "winnowing_tray",
+     "at": [
+      1.9,
+      1.3
+     ]
+    },
+    {
+     "id": "sacks",
+     "at": [
+      -2.2,
+      0.4
+     ]
+    },
+    {
+     "id": "straw_heap",
+     "at": [
+      0.0,
+      -3.6
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "washing": {
+   "members": [
+    {
+     "id": "cloth_line",
+     "at": [
+      0.0,
+      -1.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      0.8,
+      0.8
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -0.5,
+      0.9
+     ]
+    },
+    {
+     "id": "grain_basket",
+     "at": [
+      1.7,
+      0.1
+     ],
+     "p": 0.5
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "cattle_drink": {
+   "members": [
+    {
+     "id": "cow",
+     "at": [
+      0.0,
+      1.0
+     ],
+     "clip": "idle"
+    },
+    {
+     "id": "cow",
+     "at": [
+      1.7,
+      0.7
+     ],
+     "rot": 12,
+     "clip": "graze"
+    },
+    {
+     "id": "calf",
+     "at": [
+      -1.4,
+      0.4
+     ],
+     "rot": -10,
+     "p": 0.7,
+     "clip": "idle"
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "bank_pots": {
+   "members": [
+    {
+     "id": "pot_group",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      1.1,
+      0.6
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -1.0,
+      0.5
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "archery": {
+   "members": [
+    {
+     "id": "archery_target",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "archery_target",
+     "at": [
+      3.2,
+      0.0
+     ]
+    },
+    {
+     "id": "archery_target",
+     "at": [
+      -3.2,
+      0.0
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "weapons": {
+   "members": [
+    {
+     "id": "weapon_rack",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "weapon_rack",
+     "at": [
+      2.7,
+      0.0
+     ],
+     "p": 0.6
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -1.7,
+      0.4
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  },
+  "school_horses": {
+   "members": [
+    {
+     "id": "hitching_rail",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "horse",
+     "at": [
+      -0.8,
+      1.35
+     ],
+     "rot": 180,
+     "clip": "idle"
+    },
+    {
+     "id": "horse",
+     "at": [
+      0.9,
+      1.4
+     ],
+     "rot": 175,
+     "clip": "graze"
+    },
+    {
+     "id": "water_trough",
+     "at": [
+      3.0,
+      0.3
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "school_fence": {
+   "members": [
+    {
+     "id": "fence_rail",
+     "at": [
+      0.0,
+      -1.0
+     ]
+    },
+    {
+     "id": "fence_rail",
+     "at": [
+      3.1,
+      -1.0
+     ]
+    },
+    {
+     "id": "fence_rail",
+     "at": [
+      -3.1,
+      -1.0
+     ]
+    }
+   ],
+   "together": true,
+   "jitter_m": 0.12
+  },
+  "school_rest": {
+   "members": [
+    {
+     "id": "charpai",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "id": "hearth",
+     "at": [
+      2.2,
+      0.3
+     ]
+    },
+    {
+     "id": "water_pot",
+     "at": [
+      -1.5,
+      0.3
+     ]
+    }
+   ],
+   "jitter_m": 0.12
+  }
+ },
+ "zones": {
+  "house_front": {
+   "where": "in front of the houses on every street edge of a town block: the strip between the house and the street lane",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "hill_fort"
+   ],
+   "spacing_m": 6.0,
+   "fill": 0.72,
+   "band_m": [
+    -1.0,
+    1.9
+   ],
+   "corner_skip_m": 3.0,
+   "end_m": 0.5,
+   "seed": 1,
+   "sets": {
+    "stoop_pots": 5,
+    "cot_rest": 4,
+    "cooking": 3,
+    "cow_tied": 3,
+    "goats_tied": 1,
+    "cart_parked": 1,
+    "grain_work": 2,
+    "dung_drying": 1,
+    "hens": 2,
+    "dog_rest": 2,
+    "storage": 2,
+    "stool_pot": 3
+   }
+  },
+  "courtyard": {
+   "where": "inside a block, the yard behind the houses of each street edge (10.6 to 13.8 m in from the edge)",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "hill_fort"
+   ],
+   "spacing_m": 10.0,
+   "fill": 0.45,
+   "band_m": [
+    10.6,
+    13.8
+   ],
+   "corner_skip_m": 14.0,
+   "end_m": 11.0,
+   "seed": 2,
+   "sets": {
+    "court_cooking": 3,
+    "court_grain": 3,
+    "court_washing": 2,
+    "court_cattle": 3,
+    "court_bullocks": 1,
+    "court_dung": 2,
+    "court_hens": 2,
+    "court_cot": 2,
+    "court_cart": 1
+   }
+  },
+  "well_square": {
+   "where": "a well with its trough, tree platform and shrine: in the main street of a town (south of the market, one side then the other), in the middle of a village",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "hill_fort",
+    "village",
+    "ghat_village",
+    "forest_village",
+    "ashrama",
+    "hamlet"
+   ],
+   "count": {
+    "capital": 3,
+    "town": 2,
+    "city": 2,
+    "fort": 1,
+    "hill_fort": 1
+   },
+   "length_m": 220.0,
+   "first_m": 40.0,
+   "step_m": 140.0,
+   "setback_m": 12.0,
+   "fill": 1.0,
+   "seed": 4,
+   "sets": {
+    "well_square": 1
+   }
+  },
+  "market_street": {
+   "where": "the main north-south street of a walled town, south of the palace: two rows of stalls facing each other on each side (a shoppers lane between), then a row of hawkers on mats, resting carts and stray cattle facing the road; the middle left open for the road",
+   "settlements": [
+    "capital",
+    "town",
+    "city"
+   ],
+   "length_m": 220.0,
+   "spacing_m": 5.2,
+   "fill": 0.85,
+   "setback_m": 4.6,
+   "inner_row_m": 13.6,
+   "seed": 3,
+   "hawker_row_m": 22.0,
+   "hawker_spacing_m": 7.5,
+   "hawker_sets": {
+    "hawker_grain": 3,
+    "hawker_pots": 3,
+    "hawker_baskets": 2,
+    "resting_cart": 1.5,
+    "stray_cows": 1.5,
+    "hawker_cot": 1
+   },
+   "sets": {
+    "stall_pottery": 4,
+    "stall_cloth": 4,
+    "stall_vegetables": 5,
+    "stall_metalware": 2,
+    "market_cart": 1,
+    "market_tree": 1,
+    "market_shrine": 1
+   }
+  },
+  "gate": {
+   "where": "outside each town gate, either side of the road: carts waiting, horses tied, the guards fire, fodder",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "hill_fort"
+   ],
+   "per_gate": 7,
+   "lateral_m": [
+    15.0,
+    34.0
+   ],
+   "out_m": [
+    12.0,
+    42.0
+   ],
+   "fill": 0.9,
+   "seed": 5,
+   "sets": {
+    "gate_carts": 3,
+    "gate_horses": 2,
+    "gate_fodder": 2,
+    "gate_guard": 1,
+    "gate_trade": 2,
+    "gate_shrine": 1
+   }
+  },
+  "field_edge": {
+   "where": "a ring outside the town walls or the village edge: straw stacks, dung-cake stores, herds grazing, carts, fences",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "hill_fort",
+    "herders_camp",
+    "village",
+    "ghat_village",
+    "forest_village",
+    "ashrama",
+    "hamlet"
+   ],
+   "spacing_m": 38.0,
+   "out_m": [
+    24.0,
+    62.0
+   ],
+   "fill": 0.7,
+   "seed": 6,
+   "sets": {
+    "field_straw": 3,
+    "field_herd": 3,
+    "field_goats": 2,
+    "field_fence": 2,
+    "field_cart": 1,
+    "field_dung": 2,
+    "field_threshing": 2
+   }
+  },
+  "river_bank": {
+   "where": "the dry bank beside river water near a settlement, facing the water: washing lines, pots, cattle drinking",
+   "settlements": [
+    "capital",
+    "town",
+    "city",
+    "fort",
+    "ghat_village",
+    "village",
+    "forest_village",
+    "ashrama",
+    "herders_camp"
+   ],
+   "spacing_m": 34.0,
+   "reach_m": 150.0,
+   "bank_m": [
+    3.0,
+    7.0
+   ],
+   "fill": 0.6,
+   "seed": 7,
+   "sets": {
+    "washing": 3,
+    "cattle_drink": 3,
+    "bank_pots": 2
+   }
+  },
+  "school_of_arms": {
+   "where": "a ring round the open yard of Drona's school of arms (POI school_of_arms, 74 to 92 % of its clear radius), facing the yard",
+   "settlements": [
+    "capital"
+   ],
+   "poi": "school_of_arms",
+   "count": 14,
+   "ring": [
+    0.74,
+    0.92
+   ],
+   "fill": 0.95,
+   "seed": 8,
+   "sets": {
+    "archery": 3,
+    "weapons": 3,
+    "school_horses": 2,
+    "school_fence": 3,
+    "school_rest": 1
+   }
+  },
+  "village": {
+   "where": "in front of each hut of a village (1.4 m beyond its door side)",
+   "settlements": [
+    "village",
+    "ghat_village",
+    "forest_village",
+    "ashrama",
+    "hamlet"
+   ],
+   "out_m": 1.4,
+   "fill": 0.85,
+   "seed": 9,
+   "sets": {
+    "stoop_pots": 3,
+    "cot_rest": 3,
+    "cooking": 3,
+    "cow_tied": 4,
+    "goats_tied": 3,
+    "grain_work": 2,
+    "dung_drying": 3,
+    "hens": 3,
+    "dog_rest": 2,
+    "storage": 1,
+    "stool_pot": 1
+   }
+  }
+ },
+ "engine": {
+  "lod": "each prop .glb has <id>_LOD0 and <id>_LOD1 (catalogue lod1_from_m); animals the same, skinned",
+  "instancing": "place props by instancing one mesh per id per tile (GPU instancing / EXT_mesh_gpu_instancing)",
+  "animals": "spawn animals at their placements with the given clip; wandering is the population system (game/world/population.json)",
+  "tile": "a placement belongs to the tile that holds its pos (as tile_build.anchor)"
+ }
+}
