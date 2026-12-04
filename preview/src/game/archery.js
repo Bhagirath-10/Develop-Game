@@ -77,10 +77,11 @@ export function woodenBird() {
 }
 
 // Arrows in flight.  targets(): [{ id, centre: Vector3 (scene), radius, kind, onHit(arrow, point) }];
-// solids(p): meshes to stick in.
+// solids(p): meshes to stick in.  onSound(kind, scenePoint, arrow): where an arrow stops, for its sound (kind: the
+// target's kind, 'ground' or 'wood' for a wall or post).
 export class ArrowFlight {
-  constructor(scene, { targets, solids, origin = null, wind = new THREE.Vector3() }) {
-    this.scene = scene; this.targets = targets; this.solids = solids; this.wind = wind;
+  constructor(scene, { targets, solids, origin = null, wind = new THREE.Vector3(), onSound = null }) {
+    this.scene = scene; this.targets = targets; this.solids = solids; this.wind = wind; this.onSound = onSound;
     this.origin = origin;          // where the arrows' frame sits in the scene (the walls are raycast in the scene)
     this.flying = []; this.stuck = []; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
   }
@@ -112,11 +113,11 @@ export class ArrowFlight {
         // then walls and ground
         this.ray.set(this.origin ? tmp.copy(p0).add(this.origin()) : p0, seg); this.ray.far = len;
         const hit = this.ray.intersectObjects(this.solids(p0), false)[0];
-        if (hit && hit.distance < bestT) { a.pos.copy(p0).addScaledVector(seg, hit.distance + 0.12); this.stick(a, null); done = true; break; }
+        if (hit && hit.distance < bestT) { a.pos.copy(p0).addScaledVector(seg, hit.distance + 0.12); this.stick(a, null, hit.object); done = true; break; }
         if (best) {
           a.pos.copy(p0).addScaledVector(seg, bestT + 0.05);
           const keep = best.onHit ? best.onHit(a, a.pos.clone()) : true;
-          if (keep === 'pass') continue;
+          if (keep === 'pass') { this.sound(best.kind, a); continue; }
           this.stick(a, best); done = true; break;
         }
         if (a.age > 6 || a.pos.y < -50) { this.remove(a); done = true; break; }
@@ -125,8 +126,10 @@ export class ArrowFlight {
     }
     for (const s of [...this.stuck]) { s.left -= dt; if (s.left <= 0) { this.scene.remove(s.mesh); this.stuck.splice(this.stuck.indexOf(s), 1); } }
   }
-  stick(a, target) {
+  sound(kind, a) { if (this.onSound) this.onSound(kind, this.origin ? a.pos.clone().add(this.origin()) : a.pos.clone(), a); }
+  stick(a, target, solid = null) {
     this.flying.splice(this.flying.indexOf(a), 1);
+    this.sound(target ? target.kind : solid && solid.userData.isGround ? 'ground' : 'wood', a);
     a.mesh.position.copy(a.pos); a.mesh.lookAt(a.pos.clone().add(a.vel));
     a.target = target; a.left = a.owner === 'player' ? 60 : 12;
     if (target && target.attach) target.attach.attach(a.mesh);

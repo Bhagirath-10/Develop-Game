@@ -99,6 +99,11 @@ try {
   check('hero moved forward while W was held', moved > 1.0, { metres: report.walked_m, fps: report.fps, blocked: s1.blocked });
   check('hero still on the ground after walking', Math.abs(s1.y - s1.floor) < 0.1 && s1.y >= s1.ground - 0.05, { y: s1.y, floor: s1.floor, ground: s1.ground });
   await shot('after_walk.png', 'after 3 s of walking');
+  // sound: the W key was the first gesture, so the audio context runs; the walk played footsteps on the ground kind
+  const a1 = await page.evaluate(() => window.__preview.audio.state());
+  report.audio_walk = { context: a1.context, step: a1.step, counts: a1.counts, bed: a1.bed, cpu_ms_per_frame: a1.cpu_ms_per_frame };
+  check('sound: the audio context runs after the first key press', a1.context === 'running', a1.context);
+  check('sound: footsteps played while walking', (a1.counts.step_hero || 0) >= 2 && !!a1.step, report.audio_walk);
 
   // 5. the moods of the time of day (T): morning gold, evening orange; then back to the afternoon
   for (const [i, name, note] of [[1, 'morning.png', 'morning: low gold sun from the east, dust in the air'], [3, 'evening.png', 'evening: low orange sun from the west, long shadows']]) {
@@ -130,6 +135,10 @@ try {
   if (s3.propModels) check('street life: village props drawn round the walker in a market street', s3.props > 20, report.street);
   else console.log('skip  street life (no props in the manifest: build pipeline/props.py, then build_assets.py)');
   if (s3.animalModels) check('street life: village animals (cattle, goats, dogs, hens) near the walker, playing their clips', s3.animals > 0, report.street);
+  const a3 = await page.evaluate(() => window.__preview.audio.state());
+  report.audio_street = { bed: a3.bed, beds: a3.beds, voices: a3.voices, counts: a3.counts };
+  check('sound: an ambience bed for the place and hour (a town murmur in the market street)', /^town:/.test(a3.bed || '') && a3.beds.town > 0.3, report.audio_street);
+  check('sound: voices stay within the limit', a3.voices <= a3.maxVoices, { voices: a3.voices, max: a3.maxVoices });
   await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts, sacks and animals near the walker');
 
   report.console_errors = report.console.filter((l) => l.startsWith('error'));

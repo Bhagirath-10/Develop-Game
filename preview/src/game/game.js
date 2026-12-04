@@ -10,6 +10,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
+import { audio } from '../audio/audio.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -126,7 +127,7 @@ class Game {
     // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
     // (the floating origin moved, far missions) they are put into the same frame
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
-      solids: (p) => this.solidsAt(p), origin: () => this.root.position, wind: V() });
+      solids: (p) => this.solidsAt(p), origin: () => this.root.position, wind: V(), onSound: (kind, p) => audio.arrowHit(kind, p) });
     this.buildRange();
     // the giver stands at his place (a world NPC: his roster id is his entity id)
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
@@ -361,7 +362,7 @@ class Game {
   listen() {
     const b = this.bus, hud = this.hud;
     b.on('MissionOffered', () => {});
-    b.on('MissionStarted', () => { hud.startCard(this.def, (t) => this.text(t)); this.passedShown = false; this.toast = null; });
+    b.on('MissionStarted', () => { hud.startCard(this.def, (t) => this.text(t)); this.passedShown = false; this.toast = null; audio.ui('start'); });
     b.on('StageStarted', (e) => {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
@@ -382,8 +383,9 @@ class Game {
     };
     b.on('StealthEnded', endStealth);
     b.on('ObjectiveCompleted', endStealth);
-    b.on('ObjectiveCompleted', (e) => { if (e.objectiveId === 'pick_arrows' || e.objectiveId === 'deliver_bows' || e.objectiveId === 'place_bird') hud.toast('✓'); });
+    b.on('ObjectiveCompleted', (e) => { if (e.objectiveId === 'pick_arrows' || e.objectiveId === 'deliver_bows' || e.objectiveId === 'place_bird') hud.toast('✓'); audio.ui('objective'); });
     b.on('MissionFailed', (e) => {
+      audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
       const acts = [['retry', hud.t('retry'), () => this.retry()]];
       if (e.canSkip) acts.push(['skip', hud.t('skip'), () => { hud.failScreen(null); this.runner.skip(); }]);
@@ -539,6 +541,7 @@ class Game {
     const t = this.straw[Math.floor(Math.random() * this.straw.length)];
     const from = this.sceneOf(n.pos).add(V(0, 1.45, 0)).addScaledVector(V(Math.sin(n.yaw), 0, Math.cos(n.yaw)), 0.4);
     const aim = this.sceneOf(t.pos).add(V((Math.random() - 0.5) * 0.6, 1.25 + (Math.random() - 0.5) * 0.5, 0));
+    audio.bowRelease(from, 0.9, false);
     this.flight.fire(from.sub(this.root.position), aimDirection(from, aim, 38).multiplyScalar(38), 'npc:' + n.id);
   }
 
@@ -619,7 +622,7 @@ class Game {
     this.hud.toast(this.hud.t('aim_help'), 6);
     this.touchButtons(true);
   }
-  stopArchery() { this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
+  stopArchery() { if (this.arch && this.arch.drawing) audio.bowCancel(); this.arch = null; this.aiming = false; this.hud.archery(null); this.flight.wind.set(0, 0, 0); this.touchButtons(false); if (this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; } this.arc && (this.arc.visible = false); }
   aimDir() { const y = this.state.camYaw, p = this.state.camPitch; return V(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)); }
   launchPoint() {
     const y = this.state.yaw; const fwd = V(Math.sin(y), 0, Math.cos(y)); const right = V(-fwd.z, 0, fwd.x);
@@ -641,9 +644,10 @@ class Game {
   shoot() {
     const a = this.arch; if (!a || a.left <= 0 || a.done) return;
     const draw = a.draw; a.draw = 0; a.drawing = false;
-    if (draw < 0.25) return;
+    if (draw < 0.25) { audio.bowCancel(); return; }
     a.left--; a.inFlight++;
     const { from, vel } = this.shotVelocity(draw);
+    audio.bowRelease(from, draw, true);
     this.flight.fire(from.sub(this.root.position), vel, 'player', { onLand: (arrow, target) => this.arrowLanded(arrow, target) });
     this.lastShot = { draw, at: performance.now() };
   }
@@ -824,6 +828,7 @@ class Game {
     this.root.updateMatrixWorld(true);
     const head = this.bird.bird.userData.head.getWorldPosition(V());
     const from = this.headOf(n).add(V(0, -0.2, 0)).addScaledVector(flat(head.clone().sub(this.headOf(n))).normalize(), 0.5);
+    audio.bowRelease(from, 1, false);
     this.flight.fire(from.clone().sub(this.root.position), aimDirection(from, head, 45).multiplyScalar(45), 'npc:' + n.id);
   }
 
@@ -855,7 +860,7 @@ class Game {
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
       this.passShown = true; const r = this.passResult;
-      setTimeout(() => this.hud.passedScreen(r, this.def, (t) => this.text(t), () => { this.hud.failScreen(null); this.passShown = false; this.passResult = null; }), 300);
+      setTimeout(() => { audio.ui('passed'); this.hud.passedScreen(r, this.def, (t) => this.text(t), () => { this.hud.failScreen(null); this.passShown = false; this.passResult = null; }); }, 300);
     }
   }
   // one step of the mission logic and the world's people (no drawing)
@@ -878,7 +883,7 @@ class Game {
       if (k.taken) { continue; }
       k.glint.scale.setScalar(0.8 + 0.4 * Math.sin(performance.now() / 180 + k.i));
       if (flat(k.pos).distanceTo(flat(hero)) < 1.3) {
-        k.taken = true; p.obj.remove(k.mesh, k.glint);
+        k.taken = true; p.obj.remove(k.mesh, k.glint); audio.ui('pickup');
         this.bus.emit('ItemPicked', { entityId: p.id, count: 1 });
         this.hud.toast(`${p.pickups.filter((x) => x.taken).length} / ${p.pickups.length}`, 1.2);
       }
@@ -890,7 +895,7 @@ class Game {
     if (a.drawing && a.left > 0) a.draw = Math.min(1, a.draw + dt / 0.7);
     if (this.aiming) this.state.yaw = this.state.camYaw;
     // an arrow on the string while drawing; a dotted arc at full draw (Kripa's lesson)
-    if (a.drawing && !this.nocked) { this.nocked = arrowMesh(); this.nocked.position.set(-0.1, 1.45, 0.3); this.c.hero.obj.add(this.nocked); }
+    if (a.drawing && !this.nocked) { this.nocked = arrowMesh(); this.nocked.position.set(-0.1, 1.45, 0.3); this.c.hero.obj.add(this.nocked); audio.bowDraw(this.launchPoint()); }
     if (!a.drawing && this.nocked) { this.c.hero.obj.remove(this.nocked); this.nocked = null; }
     if (this.nocked) this.nocked.position.z = 0.45 - 0.35 * a.draw;
     if (!this.arc) {

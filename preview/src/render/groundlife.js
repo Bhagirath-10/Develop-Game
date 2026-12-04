@@ -202,6 +202,25 @@ function heightIn(m, x, y) {          // tile-local metres east / north
   return (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
 }
 
+// The ground at a scene point, from the same 1 m map (for the sound, src/audio): { h: ground height, k: mask value }
+// or null where the map is not made yet (it is made with the grass round the walker).
+export function groundAt(world, x, z) {
+  const km = world.toWorldKm({ x, z }); const e = world.tileAt(km.x, km.y);
+  const m = e && e.groundLife; if (!m) return null;
+  const lx = x - e.group.position.x, ly = -(z - e.group.position.z);
+  const mx = Math.min(m.N - 1, Math.max(0, Math.floor(lx))), my = Math.min(m.N - 1, Math.max(0, Math.floor(ly)));
+  return { h: heightIn(m, lx, ly), k: m.mask[my * m.N + mx] };
+}
+// What a bare foot lands on at p (feet at feetY): 'water' in the shallows, 'stone' on a raised floor (platforms, steps,
+// walls), 'grass' on open ground, 'sand', 'dirt' (trodden town ground), 'packed' (roads, yards); 'dirt' when unknown.
+export function groundKind(world, p, feetY) {
+  const g = groundAt(world, p.x, p.z);
+  if (!g || g.h === null) return 'dirt';
+  if (g.h < 0.72) return 'water';
+  if (feetY - g.h > 0.3) return 'stone';
+  return g.k === 0 ? 'grass' : g.k === 1 ? 'sand' : g.k === 3 ? 'dirt' : 'packed';
+}
+
 // ---------------------------------------------------------------- the ground life round the walker
 export class GroundLife {
   constructor(scene, settings) {
