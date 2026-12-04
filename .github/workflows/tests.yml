@@ -48,7 +48,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Fast checks
-        run: python tests/test_static.py
+        run: |
+          pip install -q pyyaml==6.0.2
+          python tests/test_static.py
       - name: Game data (missions, roster, world)
         run: |
           pip install -q jsonschema==4.26.0

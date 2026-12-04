@@ -306,7 +306,7 @@ jobs:
           npm run build
           npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
-      - name: Screenshot test (test_preview.mjs, the medium quality tier: the high tier is too slow for software WebGL on a runner)
+      - name: Screenshot test (test_preview.mjs, medium quality tier, as the high tier is too slow for software WebGL on a runner)
         id: test
         working-directory: preview
         timeout-minutes: 45
