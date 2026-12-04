@@ -482,7 +482,7 @@ jobs:
             local out="$S/$name" code=0 t0
             mkdir -p "$out"; t0=$(date +%s); ORDER=$((ORDER + 1))
             local args=("-RathayugaShots=$out" "-RathayugaShotsLabel=$name" "-RathayugaShotsMaxMinutes=$mins" -RathayugaShotsWarmup=40 -RathayugaShotsFrames=24
-                        -vulkan -SkipVulkanProfileCheck -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
+                        -vulkan -SkipVulkanProfileCheck -AllowCPUDevices -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
             echo "::group::attempt $name ($display, up to $mins min)"
             if [ "$display" = xvfb ]; then
               timeout --kill-after=60 $((mins * 60 + 300)) xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" "$GAME" "${args[@]}" > "$out/game.log" 2>&1 || code=$?
