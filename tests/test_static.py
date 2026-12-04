@@ -56,5 +56,20 @@ for f in sorted(os.listdir(W)):
         check(bool(cond) and "github.event.repository.visibility == 'public'" in cond.group(1),
               'workflow %s job %s: runs only in a public repository' % (f, job))
 
+# 6. every workflow file is valid YAML (GitHub rejects a broken file without running any job, e.g. an unquoted ": " in a step name)
+try:
+    import yaml
+except ImportError:
+    yaml = None
+check(yaml is not None, 'PyYAML installed for the workflow syntax check (pip install pyyaml)')
+if yaml:
+    for f in sorted(os.listdir(W)):
+        if not f.endswith('.yml'): continue
+        try:
+            doc = yaml.safe_load(open(os.path.join(W, f))); err = '' if isinstance(doc, dict) and 'jobs' in doc else 'no jobs'
+        except yaml.YAMLError as e:
+            err = str(e).replace('\n', ' ')[:200]
+        check(not err, 'workflow %s: valid YAML%s' % (f, ': ' + err if err else ''))
+
 print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')
 sys.exit(1 if fails else 0)
