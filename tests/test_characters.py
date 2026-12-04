@@ -53,7 +53,14 @@ for st_, ok_metal in (('soldier', ('copper', 'cord', 'iron', 'silver', None)), (
     bad = [c['id'] for c in grp if plans[c['id']]['jewels']['armlet'] not in ok_metal or plans[c['id']]['jewels']['crown']]
     check(grp and not bad, 'outfit: %d %s: no gold armlets, no crowns %s' % (len(grp), st_, bad or ''))
 kings = [c for c in men if WD.station(c) == 'king']
-check(all(plans[c['id']]['jewels']['crown'] == 'mukuta' for c in kings if c.get('head') == 'crown'), 'outfit: %d kings wear the mukuta' % len(kings))
+ck = [plans[c['id']]['jewels']['crown'] for c in kings if c.get('head') == 'crown']
+check(ck and all(k in WD.CROWN_KINDS for k in ck), 'outfit: %d crowned kings wear a crown or a crested turban' % len(ck))
+check(len(set(ck)) >= 3 and max(ck.count(k) for k in set(ck)) <= 0.6 * len(ck),
+      'outfit: kings\' crowns vary in shape: %s' % ', '.join('%s %d' % (k, ck.count(k)) for k in sorted(set(ck))))
+check(all(plans[c['id']]['jewels']['crown'] == 'mukuta' for c in chars if c['id'] in ('krishna', 'duryodhana')), 'outfit: Krishna and Duryodhana keep the mukuta')
+vl = [c['id'] for c in chars if plans[c['id']].get('veil')]
+check(vl and all(c.get('sex') == 'female' and WD.station(c) in WD.VEIL for c in chars if c['id'] in vl), 'outfit: %d women veil the head (married and elder women only)' % len(vl))
+check(plans['gandhari'].get('veil') and plans['gandhari']['jewels']['crown'] is None, 'outfit: Gandhari: veil over the head, the blindfold still in sight')
 gold_arm = sum(plans[c['id']]['jewels']['armlet'] == 'gold' for c in men)
 check(gold_arm <= 0.5 * len(men), 'outfit: gold armlets on %d of %d men (not everyone)' % (gold_arm, len(men)))
 br = [c['id'] for c in men if WD.station(c) == 'brahmin' and not plans[c['id']]['jewels']['thread']]
@@ -65,6 +72,25 @@ asc = [c['id'] for c in chars if WD.station(c) == 'ascetic' and any(plans[c['id'
 check(not asc, 'outfit: ascetics wear no metal %s' % (asc or ''))
 R_ = {c['id']: c for c in chars}
 def st_of(i): return WD.outfit_style(R_[i], CB.style_for(CB.plan(R_[i]), WD)[1])
+try:
+    try: import bpy, bmesh, mathutils                          # Blender's python: the real modules
+    except ImportError:                                       # plain python: stand-ins (only the pure colour functions are used)
+        import types as _t
+        for _m in ('bpy', 'bmesh', 'mathutils'): sys.modules[_m] = _t.ModuleType(_m)
+        sys.modules['mathutils'].Vector = None
+    import lib_outfit as LO
+    for _m in ('bpy', 'bmesh', 'mathutils'):
+        if isinstance(sys.modules.get(_m), type(sys)) and not hasattr(sys.modules[_m], '__file__'): del sys.modules[_m]
+except Exception as e: LO = None; print('lib_outfit not importable without Blender:', e)
+if LO is not None and hasattr(LO, 'dye'):
+    # cloth colours for the AgX renders: saturated dyes deeper, whites and creams as they are; hem bands that read
+    sat = LO.dye(WD.C['saffron']); wh = LO.dye(WD.C['white'])
+    check(sat[0] < WD.C['saffron'][0] and sat[1] / sat[0] <= WD.C['saffron'][1] / WD.C['saffron'][0] + 1e-6 and
+          max(abs(a - b) for a, b in zip(wh, WD.C['white'])) < 0.02, 'outfit: dye(): saffron deeper, white unchanged')
+    bc = LO.band_contrast(WD.C['earth'], WD.C['brown'])
+    check(abs(LO._lum_g(bc) - LO._lum_g(WD.C['brown'])) >= 0.15, 'outfit: a hem band close to its cloth is pushed apart (reads from afar)')
+    check(LO.STRIPES['freq'] * 0.17 / LO.STRIPES['width'] < 1.0 and LO.STRIPES['width'] / LO.STRIPES['freq'] * 0.17 >= 0.025,
+          'outfit: woven stripes at least 2.5 cm wide (they read at 5-10 m)')
 k_ = st_of('krishna'); check(k_['dhoti'][0] > 0.4 and k_['dhoti'][2] < 0.1 and k_['jewels']['feather'] == 'peacock', 'outfit: Krishna: yellow pitambara and a peacock feather')
 b_ = st_of('balarama'); check(b_['dhoti'][2] > 3 * b_['dhoti'][0], 'outfit: Balarama: blue cloth')
 ka = st_of('karna'); check(ka['jewels']['kavacha'] and ka['jewels']['earrings'] == 'kundala', 'outfit: Karna: kavacha and kundala')

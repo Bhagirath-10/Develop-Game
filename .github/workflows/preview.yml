@@ -11,8 +11,10 @@ name: Review preview
 #       world.yml and characters.yml built earlier in the same run are used instead; only the mission's characters that
 #       the farm's request in nightly.txt does not build are built here)
 #   3. preview: build_assets.py, npm ci + esbuild, then test_preview.mjs in headless Chromium (Playwright, software
-#               WebGL): screenshots, walk check, people on the ground, tile seam; then screenshots, report.json and
-#               the built page go to the branch "results-preview" (one commit that replaces what was there)
+#               WebGL) at the high quality tier (shadows, AO, bloom ...; about 0.3 FPS, the waits count frames):
+#               screenshots, walk check, people on the ground, tile seam, and test_mission.mjs at the low tier;
+#               then screenshots, report.json and the built page go to the branch "results-preview" (one commit that
+#               replaces what was there)
 # Runs when preview/ changes on a branch, by hand from the Actions page, or from nightly.yml.  Nothing secret is used:
 # only the built-in token, for the publish step.  Tile and character files stay with the run as artifacts (3 days).
 
@@ -190,12 +192,37 @@ jobs:
             pipeline/out/chars/${{ matrix.id }}/*.json
           retention-days: 3
 
-  preview:
-    name: Preview test, pictures to the branch "results-preview"
-    needs: [plan, tiles, chars]
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
+  props:
+    name: Village props (pipeline/props.py)
+    needs: plan
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Blender and its system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q -r requirements.txt
+      - name: Build the street-life props (glb with LOD0/LOD1 and a catalogue)
+        run: python pipeline/props.py 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -40; test -f pipeline/out/props/catalogue.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-props
+          path: pipeline/out/props/
+          retention-days: 3
+
+  preview:
+    name: Preview test, pictures to the branch "results-preview"
+    needs: [plan, tiles, chars, props]
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
     permissions:
       contents: write
     steps:
@@ -225,6 +252,11 @@ jobs:
           pattern: char-*
           path: dl
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.from_run }}
+        with:
+          pattern: preview-props
+          path: dl
+      - uses: actions/download-artifact@v4
         if: ${{ inputs.from_run && needs.plan.outputs.build_chars != '[]' }}
         with:
           pattern: preview-char-*
@@ -250,6 +282,7 @@ jobs:
             done
             [ "$got" = 1 ] || echo "::warning::character $c was not built"
           done
+          if [ -d dl/preview-props ]; then mkdir -p pipeline/out/props; cp -r dl/preview-props/. pipeline/out/props/; else echo "::warning::the village props were not built"; fi
           rm -f pipeline/out/chars/*/*.blend
           du -sh pipeline/out/world/* pipeline/out/chars/* || true
       - name: Collect the assets (build_assets.py, numpy + Pillow, no Blender)
@@ -265,17 +298,22 @@ jobs:
           npm run build
           npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
-      - name: Screenshot test (test_preview.mjs)
+      - name: Screenshot test (test_preview.mjs, the high quality tier so the pictures show the full look)
         id: test
         working-directory: preview
+        timeout-minutes: 30
+        env:
+          PREVIEW_Q: high
         run: |
           set +e
           node test_preview.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
-      - name: Mission test (test_mission.mjs plays ch01 from start to end)
+      - name: Mission test (test_mission.mjs plays ch01 from start to end, the low quality tier)
         id: mission
         working-directory: preview
-        timeout-minutes: 30
+        timeout-minutes: 40
+        env:
+          MISSION_Q: low
         run: |
           set +e
           node test_mission.mjs

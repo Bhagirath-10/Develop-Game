@@ -5,9 +5,12 @@ name: Build world tiles
 #   1. plan:      reads world.txt ("chapter 1", "settlement hastinapura", "region a,b", "tiles a,b", "all")
 #   2. heartland: one job per heartland tile (at most 256: the GitHub matrix limit)
 #      far:       one job per tile of the far realms (Magadha, Anarta, Gandhara), a second matrix
+#      textures:  the shared PBR texture sets (pipeline/pbr_lib.py, numpy only) made once; every tile's
+#                 _static.glb and _terrain.glb point at them as ../textures/<set>_*.jpg|png (artifact "world-textures":
+#                 unpack it next to the tile folders as textures/); tile jobs skip making them (PBR_TEXTURES=0)
 #   3. stitch:    checks that neighbour tiles have the same heights on their shared edge, joins the top-down
 #                 pictures into one world map, and puts map, views and report on the branch "results-world"
-# Tile data (.glb ground, placements .json) stays with the run as artifacts (14 days).
+# Tile data (.glb ground, placements .json) and the shared textures stay with the run as artifacts (14 days).
 # Runs when world.txt changes on a branch, or by hand from the Actions page.  Nothing secret is used.
 
 on:
@@ -75,6 +78,29 @@ jobs:
           echo "far=$(python -c 'import json;print(json.dumps(json.load(open("plan.json"))["far"]))')" >> "$GITHUB_OUTPUT"
           echo "Tiles: $(cat plan.json)" >> "$GITHUB_STEP_SUMMARY"
 
+  textures:
+    name: Shared PBR textures
+    needs: plan
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Make the texture sets (procedural, nothing downloaded)
+        run: |
+          pip install -q "$(grep -i '^numpy' requirements.txt)" "$(grep -i '^pillow' requirements.txt)"
+          python pipeline/pbr_lib.py pipeline/out/world/textures
+          ls -l pipeline/out/world/textures; du -sh pipeline/out/world/textures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-textures
+          path: pipeline/out/world/textures/
+          retention-days: 14
+
   heartland:
     name: Tile ${{ matrix.tile }}
     needs: plan
@@ -101,6 +127,7 @@ jobs:
         env:
           TILE: ${{ matrix.tile }}
           SPP: ${{ inputs.spp || '32' }}
+          PBR_TEXTURES: "0"
         run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -134,6 +161,7 @@ jobs:
         env:
           TILE: ${{ matrix.tile }}
           SPP: ${{ inputs.spp || '32' }}
+          PBR_TEXTURES: "0"
         run: python pipeline/tile_build.py "$TILE" 2>&1 | grep -v -E '^(Fra:|Saved:| Time:|  mesh )' | tail -40; test -f "pipeline/out/world/$TILE/$TILE.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -143,7 +171,7 @@ jobs:
 
   stitch:
     name: World map to the branch "results-world"
-    needs: [plan, heartland, far]
+    needs: [plan, textures, heartland, far]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

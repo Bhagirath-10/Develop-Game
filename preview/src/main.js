@@ -1,56 +1,48 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import * as THREE from 'three';
-import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { World } from './world.js';
-import { loadCharacter, pose, Labels } from './people.js';
+import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
+import { Look, TIMES } from './render/look.js';
+import { TIERS, pickTier, FpsGovernor } from './render/quality.js';
+import { GroundLife } from './render/groundlife.js';
 
 const P = new URLSearchParams(location.search);
-// ?q=low: no shadows and 1 pixel per screen pixel (slow computers, software WebGL); ?shadows=0 only drops the shadows
-const LOW = P.get('q') === 'low';
-const OPT = { shadows: P.get('shadows') !== '0' && !LOW, nearTrees: LOW ? 60 : 110 };
+// ?q=low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (low with software
+// WebGL) and steps down while the frame rate is low.  ?shadows=0 only drops the shadows.
+const NO_SHADOWS = P.get('shadows') === '0';
 const BASE = 'assets/';
 const errors = [];
 const api = (window.__preview = { ready: false, errors, frames: 0 });
 window.addEventListener('error', (e) => errors.push(String(e.message || e)));
 window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason && e.reason.message || e.reason)));
 
-// ---------------------------------------------------------------- renderer, scene, sky, light
+// ---------------------------------------------------------------- renderer, scene, look (sky, light, haze, image chain)
 const canvas = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(LOW ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight, false);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.85;
-renderer.shadowMap.enabled = OPT.shadows;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const tierPick = pickTier(renderer, P);
+// objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
+const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees, nearProps: TIERS[tierPick.tier].nearProps };
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 9000);
-
-const sky = new Sky();
-sky.scale.setScalar(8000);              // must stay inside the camera's far distance; it follows the camera
-const SU = sky.material.uniforms;
-SU.turbidity.value = 3.2; SU.rayleigh.value = 2.4; SU.mieCoefficient.value = 0.004; SU.mieDirectionalG.value = 0.8;
-// The sky shader is made for a darker exposure; scale it down so the blue shows (the land keeps its exposure).
-function dimSky(m, k) {
-  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', `gl_FragColor = vec4( retColor * ${k.toFixed(2)}, 1.0 );`); };
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
+const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS });
+const governor = new FpsGovernor((tier, fps) => { if (tierPick.auto) { setQuality(tier); api.tierLog.push(`${Math.round(fps)} FPS: ${tier}`); } });
+api.tierLog = [`start ${tierPick.tier} (${tierPick.why})`];
+function setQuality(name) {
+  if (!TIERS[name] || name === looks.tier) return looks.tier;
+  looks.setTier(name);
+  if (ground) ground.setSettings(TIERS[name].grass);
+  governor.reset(); fitCamera();
+  return looks.tier;
 }
-dimSky(sky.material, 0.55);
-scene.add(sky);
 
-const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
-sun.castShadow = OPT.shadows;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = sun.shadow.camera.bottom = -70; sun.shadow.camera.right = sun.shadow.camera.top = 70;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 900;
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
-scene.add(sun, sun.target);
 // Land outside the built tiles: a flat plain in the haze, so the world does not end in a white void.
 // It is not walkable and not built content (the walker stops at the edge of the built tiles).
 // The plain has a hole where the built tiles are (their bounding box).
-const farLand = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: new THREE.Color(0.10, 0.11, 0.055), roughness: 1 }));
+const farLand = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: new THREE.Color(0.16, 0.14, 0.085), roughness: 1 }));
 farLand.name = 'far_land_not_built';
 scene.add(farLand);
 function updateFarLand() {
@@ -65,34 +57,13 @@ function updateFarLand() {
   farLand.geometry = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
   farLand.position.y = 3.2;
 }
-const hemi = new THREE.HemisphereLight(0xbcd2e8, 0x5a4630, 0.55);
-scene.add(hemi);
 
-// Time of day: elevation and compass direction the sun shines from (225 = south-west, like the tile renders).
-const TIMES = [{ name: 'afternoon', el: 38, az: 225 }, { name: 'morning', el: 14, az: 100 }, { name: 'noon', el: 70, az: 180 }, { name: 'evening', el: 8, az: 265 }];
+// Time of day (src/render/look.js TIMES: afternoon, morning, noon, evening): sun, sky, haze, dust and colour grade.
 let timeIdx = 0;
-const sunDir = new THREE.Vector3();
-let pmrem = null, envRT = null;
 function setTime(i) {
   timeIdx = (i + TIMES.length) % TIMES.length;
-  const t = TIMES[timeIdx], el = THREE.MathUtils.degToRad(t.el), az = THREE.MathUtils.degToRad(t.az);
-  sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();   // x east, -z north
-  SU.sunPosition.value.copy(sunDir);
-  sun.intensity = 1.0 + 2.4 * Math.min(1, Math.sin(el) * 2.2);
-  sun.color.setHSL(0.09, 0.6, 0.62 + 0.3 * Math.min(1, Math.sin(el) * 2));
-  hemi.intensity = 0.35 + 0.3 * Math.sin(el);
-  // sky light for reflections and soft fill
-  if (!pmrem) pmrem = new THREE.PMREMGenerator(renderer);
-  const sc = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(1000); dimSky(s2.material, 0.55); Object.assign(s2.material.uniforms.sunPosition.value, sunDir);
-  for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = SU[k].value;
-  sc.add(s2);
-  if (envRT) envRT.dispose();
-  envRT = pmrem.fromScene(sc, 0, 1, 20000);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.45;
-  // haze colour = the sky near the horizon, warmer when the sun is low
-  const haze = new THREE.Color().setHSL(0.09 - 0.03 * (1 - Math.sin(el)), 0.25, 0.68 - 0.12 * (1 - Math.sin(el)));
-  if (!scene.fog) scene.fog = new THREE.FogExp2(haze, 0.0009); else scene.fog.color.copy(haze);
+  looks.setTime(TIMES[timeIdx]);
+  if (ground) ground.setDustColour(new THREE.Color(0.62, 0.52, 0.4).multiply(looks.sunColor).multiplyScalar(0.5 + 0.5 * Math.sin(THREE.MathUtils.degToRad(TIMES[timeIdx].el))));
 }
 
 // ---------------------------------------------------------------- loading
@@ -101,8 +72,9 @@ function progress(f, text) { loadBar.style.width = `${Math.round(f * 100)}%`; if
 
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
-let world, manifest, hero, npcs = [];
+let world, manifest, hero, npcs = [], ground = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
+const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
   speed: 0, mode: 'walk', fast: false, phase: 0, view: 'follow', viewArg: 0, onSolid: false, blocked: '',
@@ -113,6 +85,7 @@ async function boot() {
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
   world = new World(manifest, BASE);
   scene.add(world.root);
+  ground = new GroundLife(scene, looks.T.grass);
   setTime(0);
 
   const start = manifest.start;
@@ -138,19 +111,40 @@ async function boot() {
   state.pos.copy(freeSpot(world.toLocal(start.x_km, start.y_km), 80, 7));
   state.yaw = Math.PI; state.camYaw = Math.PI;          // face north (three.js -z)
 
-  // People stand in a loose half circle a few metres in front of the start, looking at the hero.
-  npcRigs.forEach((rig, i) => {
-    const c = others[i];
-    const a = state.yaw + (i - (npcRigs.length - 1) / 2) * 0.42;
-    const d = 6 + (i % 2) * 1.6;
-    const p = state.pos.clone().add(new THREE.Vector3(Math.sin(a) * d, 0, Math.cos(a) * d));
-    p.copy(freeSpot(p, 6, 1.8));
-    const obj = new THREE.Group(); obj.add(rig.root); rig.root.position.y = -rig.footY;
-    obj.position.copy(p); obj.rotation.y = Math.atan2(state.pos.x - p.x, state.pos.z - p.z);
-    world.root.add(obj);
-    const npc = { rig, c, obj, breath: i * 1.7 };
-    npcs.push(npc);
-    labels.add(c.short, (v) => v.copy(obj.position).add(new THREE.Vector3(0, rig.height + 0.3, 0)).applyMatrix4(world.root.matrixWorld));
+  // People stand about in small groups a few metres in front of the start: two or three talking together, the last one
+  // on his own (sitting in the shade when there is a clip for it); they take turns talking, shift their weight, look
+  // at whoever speaks and now and then at the player.
+  const sizes = npcRigs.length >= 6 ? [3, 2, 1] : npcRigs.length >= 4 ? [2, 2, npcRigs.length - 4] : [npcRigs.length];
+  const spots = [[7.5, -2.8], [9.5, 3.6], [14, 0.4]];        // metres ahead, metres to the right
+  const fwd0 = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw)), right0 = new THREE.Vector3(-fwd0.z, 0, fwd0.x);
+  let k = 0;
+  sizes.forEach((size, gi) => {
+    if (!size) return;
+    const [ahead, side] = spots[gi % spots.length];
+    const centre = freeSpot(state.pos.clone().addScaledVector(fwd0, ahead).addScaledVector(right0, side), 12, 2.6);
+    const group = { centre, members: [], speaker: -1, nextTurn: 0 };
+    groups.push(group);
+    for (let m = 0; m < size && k < npcRigs.length; m++, k++) {
+      const rig = npcRigs[k], c = others[k];
+      const a = (m / size) * Math.PI * 2 + gi * 1.1 + 0.4;
+      const r = size === 1 ? 0 : 0.85 + 0.2 * size + 0.15 * Math.sin(k * 3.1);
+      const p = freeSpot(centre.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), 4, 1.2);
+      const obj = new THREE.Group(); obj.add(rig.root); rig.root.position.y = -rig.footY;
+      obj.position.copy(p);
+      // face the middle of the group (a lone person faces the start)
+      const to = size === 1 ? state.pos : centre;
+      obj.rotation.y = Math.atan2(to.x - p.x, to.z - p.z) + (size === 1 ? 0.5 : (Math.sin(k * 7.3) * 0.25));
+      world.root.add(obj);
+      const npc = { rig, c, obj, breath: k * 1.7, group, head: 0, headWant: 0, glanceT: 2 + k * 1.3, baseYaw: obj.rotation.y, sitting: false };
+      if (rig.anim) {
+        rig.anim.mixer.timeScale = 0.85 + 0.3 * ((k * 0.618) % 1);        // each a little faster or slower
+        if (rig.anim.act.idle) rig.anim.act.idle.time = (k * 2.3) % rig.anim.by.idle.duration;
+        if (size === 1 && rig.anim.by.sit_cross) { setClip(rig, 'sit_cross'); npc.sitting = true; }
+      }
+      group.members.push(npc);
+      npcs.push(npc);
+      labels.add(c.short, (v) => v.copy(obj.position).add(new THREE.Vector3(0, (npc.sitting ? 0.62 : 1) * rig.height + 0.3, 0)).applyMatrix4(world.root.matrixWorld));
+    }
   });
   if (!GAME) labels.add(`${heroC.short} (you)`, (v) => v.copy(hero.obj.position).add(new THREE.Vector3(0, heroRig.height + 0.3, 0)));   // no tag over the player in the mission
   for (const p of manifest.pois || []) {
@@ -341,7 +335,7 @@ function updateHero(dt) {
   state.ground = world.heightAt(state.pos, false);
   // floating origin
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (ground) ground.shift(shift); updateFarLand(); }
 
   hero.obj.position.copy(state.pos);
   hero.obj.rotation.y = state.yaw;
@@ -351,10 +345,24 @@ function updateHero(dt) {
 }
 
 // ---------------------------------------------------------------- camera
+// Third person like a modern open-world game: the camera hangs over the hero's right shoulder, follows him on a soft
+// spring (a little lag when he starts and stops, the height eases over steps), widens the view a little when he runs,
+// pulls in in front of walls and roofs behind him and eases back out, and bobs and sways gently with his steps.
 function setView(v, arg = 0) { state.view = v; state.viewArg = arg; }
 const camTarget = new THREE.Vector3();
+const cam = { vel: new THREE.Vector3(), d: 4.2, fov: 55, baseFov: 55, bob: 0, inited: false };
+// critically damped spring, implicit (stable at 1 FPS too): moves x toward `to`, returns the new velocity
+function spring(x, v, to, omega, dt) {
+  const f = 1 + 2 * dt * omega, oo = omega * omega, det = 1 / (f + dt * dt * oo);
+  for (const k of ['x', 'y', 'z']) {
+    const nx = (f * x[k] + dt * v[k] + dt * dt * oo * to[k]) * det;
+    v[k] = (v[k] + dt * oo * (to[k] - x[k])) * det; x[k] = nx;
+  }
+}
+const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
+  looks.overview = state.view === 'overview';
   if (state.view === 'overview') {
     // high view over the middle of the loaded tiles, looking north-east
     const box = new THREE.Box3(); for (const e of world.tiles.values()) box.expandByObject(e.ground);
@@ -362,13 +370,13 @@ function updateCamera(dt) {
     const span = Math.max(size.x, size.z);
     camera.position.set(c.x - span * 0.32, span * 0.3, c.z + span * 0.42);
     camera.lookAt(c.x + span * 0.04, 0, c.z - span * 0.08);
-    scene.fog.density = 0.00012;
+    setFov(cam.baseFov, 1);
     return;
   }
-  scene.fog.density = 0.0009;
   if (state.view === 'aerial') {          // low flying view like the tile renders: from the south-west, 120 m up
     camera.position.set(state.pos.x - 170, state.pos.y + 120, state.pos.z + 170);
     camera.lookAt(state.pos.x + 60, state.pos.y, state.pos.z - 60);
+    setFov(cam.baseFov, 1);
     return;
   }
   if (state.view === 'side') {            // from the hero's right side, to see the walk
@@ -379,28 +387,61 @@ function updateCamera(dt) {
   }
   if (state.view === 'npc' && npcs[state.viewArg]) {
     const n = npcs[state.viewArg]; const o = n.obj; world.root.updateMatrixWorld();
-    const p = o.getWorldPosition(new THREE.Vector3()); const face = n.rig.height * 0.9;
+    const p = o.getWorldPosition(new THREE.Vector3()); const face = n.rig.height * (n.sitting ? 0.55 : 0.9);
     const fwd = new THREE.Vector3(Math.sin(o.rotation.y), 0, Math.cos(o.rotation.y));
     camera.position.copy(p).addScaledVector(fwd, 1.5).add(new THREE.Vector3(0.35, face - 0.05, 0));
     camera.lookAt(p.x, p.y + face - 0.25, p.z);
     return;
   }
-  camTarget.lerp(new THREE.Vector3(state.pos.x, state.pos.y + 1.55, state.pos.z), Math.min(1, dt * 12));
-  if (camTarget.distanceTo(state.pos) > 20) camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z);
-  const dist = state.camDist * (state.fast ? 2.2 : 1);
-  const back = new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
-  // keep the camera out of walls: pull it in front of the first thing behind the hero
-  let d = dist;
-  const objs = solidsNear(state.pos);
-  if (objs.length) {
-    ray.set(camTarget, back); ray.far = dist;
-    const hit = ray.intersectObjects(objs, false)[0];
-    if (hit) d = Math.max(0.8, hit.distance - 0.25);
+  // the pivot (the hero's head) follows on a spring: quick sideways, softer up and down
+  const want = _cp.set(state.pos.x, state.pos.y + 1.55, state.pos.z);
+  if (!cam.inited || camTarget.distanceTo(want) > 6) { camTarget.copy(want); cam.vel.set(0, 0, 0); cam.inited = true; }
+  else {
+    const y0 = camTarget.y, vy0 = cam.vel.y;
+    spring(camTarget, cam.vel, want, state.fast ? 14 : 9, dt);
+    const vy = { x: 0, y: vy0, z: 0 }, py = { x: 0, y: y0, z: 0 }; spring(py, vy, { x: 0, y: want.y, z: 0 }, 6, dt);
+    camTarget.y = py.y; cam.vel.y = vy.y;
   }
-  camera.position.copy(camTarget).addScaledVector(back, d);
+  const S = manifest.speeds_mps;
+  const run = THREE.MathUtils.clamp((state.speed - S.walk * 1.2) / (S.run - S.walk * 1.2), 0, 1);
+  const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run);
+  const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
+  const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
+  // over the right shoulder (less when close, none in fast travel)
+  const shoulder = state.fast ? 0 : 0.5 * THREE.MathUtils.clamp(state.camDist / 4.2, 0.45, 1.2);
+  const pivot = camTarget.clone().addScaledVector(right, shoulder);
+  // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
+  let d = dist;
+  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : []);   // walls, roofs and close props (stall awnings, carts)
+  if (objs.length && !state.fast) {
+    ray.set(camTarget, right); ray.far = shoulder + 0.25;
+    const hs = ray.intersectObjects(objs, false)[0];
+    if (hs) pivot.copy(camTarget).addScaledVector(right, Math.max(0, hs.distance - 0.25));
+    for (const off of [0, -0.22, 0.22]) {
+      const o = pivot.clone().addScaledVector(right, off);
+      ray.set(o, back); ray.far = dist + 0.3;
+      const hit = ray.intersectObjects(objs, false)[0];
+      if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
+    }
+  }
+  cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
+  camera.position.copy(pivot).addScaledVector(back, cam.d);
+  // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
+  const moving = THREE.MathUtils.clamp(state.speed / S.walk, 0, 3.2) * (state.fast ? 0 : 1);
+  cam.bob += dt * (state.speed > 0.1 ? 4.2 + state.speed * 1.4 : 0);
+  const bobY = Math.sin(cam.bob * 2) * 0.012 * moving, swayX = Math.sin(cam.bob) * 0.008 * moving;
+  camera.position.addScaledVector(right, swayX); camera.position.y += bobY;
   const g = world.heightAt(camera.position, false);
-  if (g !== null && camera.position.y < g + 0.4) camera.position.y = g + 0.4;
-  camera.lookAt(camTarget.x, camTarget.y + 0.15, camTarget.z);
+  if (g !== null && camera.position.y < g + 0.35) camera.position.y = g + 0.35;
+  _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
+  camera.lookAt(_cf);
+  camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
+  // a wider view when running and in fast travel
+  setFov(cam.baseFov + 7 * run + (state.fast ? 9 : 0), dt * 3);
+}
+function setFov(f, k) {
+  const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
+  if (Math.abs(nf - camera.fov) > 0.01) { cam.fov = nf; camera.fov = nf; camera.updateProjectionMatrix(); }
 }
 
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
@@ -453,64 +494,111 @@ function updateHud(now) {
   hud.innerHTML = `<b>${e ? e.tile.id : 'outside'}</b> ${e ? e.tile.biome + ' · ' + (e.tile.settlements.join(', ') || e.tile.region) : ''}<br>` +
     `x ${km.x.toFixed(3)} km · y ${km.y.toFixed(3)} km · h ${state.pos.y.toFixed(1)} m<br>` +
     `${mode} ${(state.speed * 3.6).toFixed(1)} km/h${state.blocked ? ' · <i>' + state.blocked + '</i>' : ''}<br>` +
-    `${fps.toFixed(0)} FPS · ${TIMES[timeIdx].name} · origin ${world.origin.x},${world.origin.y} km<br>` +
+    `${fps.toFixed(0)} FPS · ${looks.tier} · ${TIMES[timeIdx].name} · origin ${world.origin.x},${world.origin.y} km<br>` +
     `hero: ${hero.c.short}`;
+}
+
+// ---------------------------------------------------------------- the walker's people: talk in turns, look about
+const _hp = new THREE.Vector3();
+function updatePeople(dt) {
+  for (const g of groups) {
+    if (g.members.length < 2) continue;
+    g.nextTurn -= dt;
+    if (g.nextTurn > 0) continue;
+    let next = Math.floor(Math.random() * g.members.length); if (next === g.speaker) next = (next + 1) % g.members.length;
+    g.speaker = Math.random() < 0.18 ? -1 : next;                 // now and then nobody talks for a moment
+    g.members.forEach((m, i) => { if (!m.sitting) setClip(m.rig, i === g.speaker ? 'talk' : null); });
+    g.nextTurn = 4 + Math.random() * 5;
+  }
+  for (const n of npcs) {
+    n.breath += dt; pose(n.rig, 0, 0, n.breath);
+    const p = n.obj.position, dh = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
+    n.glanceT -= dt;
+    if (n.glanceT < 0) {
+      n.glancing = dh < 10 && Math.random() < 0.5;
+      n.lookAround = !n.glancing && Math.random() < 0.45 ? (Math.random() - 0.5) * 1.7 : 0;
+      n.glanceT = n.glancing ? 1.5 + Math.random() * 2 : 3 + Math.random() * 5;
+    }
+    const g = n.group; const sp = g && g.speaker >= 0 ? g.members[g.speaker] : null;
+    let to = null;
+    if (n.glancing || dh < 2.4) to = _hp.copy(state.pos);
+    else if (sp && sp !== n) to = _hp.copy(sp.obj.position);
+    let want = n.lookAround || 0;
+    if (to) { want = Math.atan2(to.x - p.x, to.z - p.z) - n.obj.rotation.y; want = Math.atan2(Math.sin(want), Math.cos(want)); }
+    want = THREE.MathUtils.clamp(want, -1.15, 1.15);
+    n.head += (want - n.head) * Math.min(1, dt * 2.5);
+    turnHead(n.rig, n.head, 0);
+    // someone the player walks up to turns toward him; then back to the group
+    if (!n.sitting) {
+      const yawTo = dh < 2.4 ? Math.atan2(state.pos.x - p.x, state.pos.z - p.z) : n.baseYaw;
+      let d = yawTo - n.obj.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      n.obj.rotation.y += d * Math.min(1, dt * 1.6);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- main loop
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  const rawDt = (now - last) / 1000;
+  const dt = Math.min(0.25, rawDt); last = now;
   if (!api.ready) return;
   updateHero(dt);
   if (game) game.update(dt);
-  for (const n of npcs) { n.breath += dt; pose(n.rig, 0, 0, n.breath); }
+  updatePeople(dt);
   if (!(game && game.cameraUpdate(dt))) updateCamera(dt);
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
-  // the sun's shadow box follows the hero (or covers the overview)
-  const big = state.view === 'overview';
-  sun.shadow.camera.left = sun.shadow.camera.bottom = big ? -900 : -70; sun.shadow.camera.right = sun.shadow.camera.top = big ? 900 : 70;
-  sun.shadow.camera.far = big ? 4000 : 900; sun.shadow.camera.updateProjectionMatrix();
-  const focus = big ? camera.position.clone().setY(0).add(new THREE.Vector3(0, 0, -400)) : state.pos;
-  sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(sunDir, big ? 1500 : 400);
-  sky.position.copy(camera.position);
-  renderer.render(scene, camera);
+  if (ground) {
+    ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
+    if (!state.fast) ground.feet(dt, state.pos, state.speed);
+  }
+  // depth of field in cutscenes: focus on the one the shot looks at
+  const shot = game && game.cine && game.shot && game.shot();
+  looks.focus = shot ? shot.look : null;
+  looks.render(dt, state.pos, state.ground ?? state.pos.y);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
   updateHud(now); drawMinimap(); stream(now);
+  governor.update(rawDt, looks.tier);
   api.frames++;
 }
 requestAnimationFrame(frame);
 
 function fitCamera() {
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect < 1 ? 68 : 55;        // phones held upright see a bit wider
+  cam.baseFov = camera.aspect < 1 ? 68 : 55;        // phones held upright see a bit wider
+  camera.fov = cam.fov = cam.baseFov;
   camera.updateProjectionMatrix();
+  camera.userData.pxScale = renderer.getPixelRatio() * innerHeight / 720;
 }
 fitCamera();
 addEventListener('resize', () => {
   fitCamera();
-  renderer.setSize(innerWidth, innerHeight, false);
+  looks.resize();
 });
 
 // ---------------------------------------------------------------- hooks for the automatic test (test_preview.mjs)
 Object.assign(api, {
   setView,
+  // quality tier: setQuality('low' | 'medium' | 'high') returns the tier now in use; quality() what is on
+  setQuality,
+  quality: () => ({ tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
+    ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio() }),
   look,
-  three: { scene, camera, renderer },
+  three: { scene, camera, renderer, look: looks },
   setTime,
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),
-      speed: state.speed, fps, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], hero: hero && hero.c.id,
+      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, hero: hero && hero.c.id,
       npcs: npcs.map((n) => ({ id: n.c.id, name: n.c.short, x: n.obj.position.x, y: n.obj.position.y, z: n.obj.position.z, ground: world.heightAt(n.obj.position, true) })),
       renderer: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, blocked: state.blocked };
   },
   // deg = compass direction the hero looks (0 north, 90 east)
   face: (deg) => { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); },
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
-  teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); },
+  teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });
 
 boot().catch((e) => {

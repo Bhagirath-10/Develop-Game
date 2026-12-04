@@ -2,6 +2,8 @@
 //   node preview/test_preview.mjs            (after: python3 preview/build_assets.py && npm run build)
 // Starts a small static server, opens the page in Chromium (Playwright), waits for the world to load, takes
 // screenshots, walks the hero forward for 3 s and checks he moved and stayed on the ground.
+// The page runs at the quality tier PREVIEW_Q (default high: shadows, ambient occlusion, bloom, grass ...), so the
+// screenshots show the full look even with software WebGL; the waits count rendered frames, not seconds.
 // Writes preview/out/report.json and preview/out/*.png.  Exits with 1 on any failure.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +18,8 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const report = { started: new Date().toISOString(), checks: [], errors: [], console: [], screenshots: [] };
+const QUALITY = process.env.PREVIEW_Q || 'high';
+const report = { started: new Date().toISOString(), quality: QUALITY, checks: [], errors: [], console: [], screenshots: [], steps: [] };
 const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail) : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,13 +29,14 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 let failed = false;
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(180000);         // software WebGL: one frame can take seconds, more on a busy machine
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') report.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => report.errors.push(String(e)));
   page.on('requestfailed', (r) => report.errors.push(`request failed: ${r.url()}`));
   page.on('response', (r) => { if (r.status() >= 400) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
 
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/?q=${QUALITY}`, { waitUntil: 'load' });
   const gl = await page.evaluate(() => { const c = document.createElement('canvas'); const g = c.getContext('webgl2') || c.getContext('webgl'); return g ? g.getParameter(g.VERSION) + ' / ' + (g.getExtension('WEBGL_debug_renderer_info') ? g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL) : '') : null; });
   check('webgl available', gl, gl);
   report.webgl = gl;
@@ -43,8 +47,10 @@ try {
   if (loadErr.length) throw new Error('load failed');
   await page.waitForFunction(() => window.__preview.frames > 5, null, { timeout: 60000 });
 
-  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); };
-  const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 60000 }); };
+  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), shot: name }); console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${name}`); };
+  const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 240000 }); };
+  report.render = await page.evaluate(() => window.__preview.quality());
+  check(`quality tier ${QUALITY} in use`, report.render.tier === QUALITY, report.render);
 
   // 1. overview from above, and a low flight over the start like the tile renders
   await page.evaluate(() => window.__preview.setView('aerial'));
@@ -70,18 +76,18 @@ try {
   await shot('npc.png', `close-up of ${s0.npcs[0] && s0.npcs[0].name}`);
   if (s0.npcs[1]) { await page.evaluate(() => window.__preview.setView('npc', 1)); await frames(3); await shot('npc2.png', `close-up of ${s0.npcs[1].name}`); }
 
-  // 4. walk forward for 3 s
+  // 4. walk forward for 3 s (and at least 10 frames: with software WebGL a frame of the high tier takes seconds)
   await page.evaluate(() => window.__preview.setView('follow'));
   await frames(2);
   const fA = await page.evaluate(() => window.__preview.frames); const tA = Date.now();
   await page.keyboard.down('KeyW');
-  await sleep(1000);
+  await frames(3);
   await shot('walking.png', 'mid-walk, third person');
   await page.evaluate(() => window.__preview.setView('side'));
-  await sleep(700);
+  await frames(2);
   await shot('walk_side.png', 'mid-walk, seen from the side (legs and arms swing)');
   await page.evaluate(() => window.__preview.setView('follow'));
-  await sleep(1300);
+  await page.waitForFunction(([f, t]) => window.__preview.frames >= f && Date.now() >= t, [fA + 10, tA + 3000], { timeout: 240000 });
   await page.keyboard.up('KeyW');
   const fB = await page.evaluate(() => window.__preview.frames); const tB = Date.now();
   await frames(3);
@@ -94,7 +100,15 @@ try {
   check('hero still on the ground after walking', Math.abs(s1.y - s1.floor) < 0.1 && s1.y >= s1.ground - 0.05, { y: s1.y, floor: s1.floor, ground: s1.ground });
   await shot('after_walk.png', 'after 3 s of walking');
 
-  // 5. run across the tile border (fast travel) and check the ground on both sides meets
+  // 5. the moods of the time of day (T): morning gold, evening orange; then back to the afternoon
+  for (const [i, name, note] of [[1, 'morning.png', 'morning: low gold sun from the east, dust in the air'], [3, 'evening.png', 'evening: low orange sun from the west, long shadows']]) {
+    await page.evaluate((k) => window.__preview.setTime(k), i);
+    await frames(3);
+    await shot(name, note);
+  }
+  await page.evaluate(() => window.__preview.setTime(0));
+
+  // 6. run across the tile border (fast travel) and check the ground on both sides meets
   const seam = await page.evaluate(() => {
     const out = [];
     for (let y = 9.05; y < 10; y += 0.1) out.push({ y, west: window.__preview.heightAtKm(8.9995, y), east: window.__preview.heightAtKm(9.0005, y) });
@@ -108,9 +122,19 @@ try {
   const s2 = await page.evaluate(() => window.__preview.state());
   report.seam = s2;
 
+  // 7. a market street of Hastinapura: village props (pipeline/props.py) placed by life_plan.py are drawn near the walker
+  await page.evaluate(() => { window.__preview.teleportKm(8.981, 9.335); window.__preview.face(0); window.__preview.setView('follow'); });
+  await frames(6);
+  const s3 = await page.evaluate(() => window.__preview.state());
+  report.street = { props: s3.props, propModels: s3.propModels, x_km: s3.x_km, y_km: s3.y_km };
+  if (s3.propModels) check('street life: village props drawn round the walker in a market street', s3.props > 20, report.street);
+  else console.log('skip  street life (no props in the manifest: build pipeline/props.py, then build_assets.py)');
+  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts and sacks near the walker');
+
   report.console_errors = report.console.filter((l) => l.startsWith('error'));
   check('no console errors', report.console_errors.length === 0 && report.errors.length === 0, [...report.console_errors, ...report.errors].slice(0, 10));
   report.renderer = s1.renderer;
+  report.render = await page.evaluate(() => window.__preview.quality());
 } catch (e) {
   report.errors.push(String(e && e.stack || e));
   check('test ran to the end', false, String(e));

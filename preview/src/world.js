@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
+import { NearProps } from './life.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -159,14 +160,28 @@ export async function loadTile(tile, base, opts) {
   const group = new THREE.Group(); group.name = tile.id;
   group.userData.tile = tile;
   const [ter, st, place, groundBuf] = await Promise.all([
-    loadGLB(base + tile.terrain), loadGLB(base + tile.static),
+    loadGLB(base + tile.terrain), loadGLB(base + (tile.static_pbr || tile.static)),
     fetch(base + tile.placements).then((r) => r.json()),
     fetch(base + tile.ground).then((r) => r.arrayBuffer()),
   ]);
 
-  // Ground: the exported mesh as built; colour each point from the ground grid (row = north, column = east).
+  // Ground: the exported mesh as built.  PBR tiles (manifest terrain_layers): keep the glTF materials, the first
+  // primitive is the opaque base layer, the others are ground layers blended over it (COLOR_0 alpha = how much shows).
   let terrain = null;
-  ter.scene.traverse((o) => { if (o.isMesh && !terrain) terrain = o; });
+  const layers = [];
+  ter.scene.traverse((o) => { if (o.isMesh) { if (!terrain) terrain = o; layers.push(o); } });
+  if (tile.terrain_layers && tile.terrain_layers.length && terrain.material.map) {
+    layers.forEach((m, i) => {
+      m.receiveShadow = true;
+      for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = 8;
+      if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
+    });
+    terrain.geometry.computeBoundsTree();
+    terrain.name = 'ground'; terrain.userData.isGround = true;
+    ter.scene.name = 'ground_layers';
+    group.add(ter.scene);
+    return finishTile(group, terrain, st, place, opts);
+  }
   const geo = terrain.geometry;
   const n = tile.grid_n, step = tile.grid_m, rgb = new Uint8Array(groundBuf);
   const pos = geo.attributes.position, colours = new Float32Array(pos.count * 3), c = new THREE.Color();
@@ -182,12 +197,24 @@ export async function loadTile(tile, base, opts) {
   const ground = new THREE.Mesh(geo, groundMaterial());
   ground.name = 'ground'; ground.receiveShadow = true; ground.userData.isGround = true;
   group.add(ground);
+  return finishTile(group, ground, st, place, opts);
+}
 
+const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
+function finishTile(group, ground, st, place, opts) {
+  const tile = group.userData.tile;
   // Static town mesh: walls, gates, palace, houses, huts, roads, river strip, fields.
+  // PBR tiles (manifest static_pbr): GLTFLoader already made MeshStandardMaterial with map, normalMap, roughnessMap,
+  // aoMap and vertex colours (COLOR_0 = colour variation x baked corner shading); flat shading where the mesh has no normals.
   const solids = [];
   st.scene.traverse((o) => {
     if (!o.isMesh) return;
-    o.material = staticMaterial(o.material.name || 'mud');
+    const name = o.material.name || 'mud';
+    if (tile.static_pbr && !['river', 'water', 'moat'].includes(name)) {
+      const m = o.material;
+      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
+      if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
+    } else o.material = staticMaterial(name);
     if (!o.material.flatShading && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();   // water is smooth
     o.castShadow = !['road', 'yard', 'crop', 'river', 'water', 'moat'].includes(o.material.name) && opts.shadows;
     o.receiveShadow = true;
@@ -240,6 +267,7 @@ export class World {
   async load(ids, opts, progress) {
     let done = 0;
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps }); this.root.add(this.props.group); }
     await Promise.all(ids.map(async (id) => {
       const tile = this.m.tiles.find((t) => t.id === id);
       const e = await loadTile(tile, this.base, opts);
@@ -247,6 +275,7 @@ export class World {
       progress && progress(++done / ids.length);
     }));
     if (this.near.loading) await this.near.loading;
+    if (this.props.loading) await this.props.loading;
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
@@ -255,6 +284,7 @@ export class World {
     if (this.nearAt && this.nearAt.distanceTo(centre) < 8) return;
     this.nearAt = centre.clone(); this.root.updateMatrixWorld(true);
     this.near.update(this, centre);
+    if (this.props) this.props.update(this, centre);
   }
 
   tileAt(xKm, yKm) {

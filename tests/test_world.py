@@ -247,9 +247,21 @@ try:
         want = np.concatenate([TX.to_gltf(data['mud'][0])[list(f)] for f in data['mud'][1]])
         check(np.abs(np.sort(Pm, axis=0) - np.sort(want, axis=0)).max() < 0.02, 'quantized positions read back within 2 cm (glTF axes: x east, y up, -z north)')
         check(J.get('extensionsRequired') == ['KHR_mesh_quantization'], 'static glb declares KHR_mesh_quantization')
-        col = mud['attrs']['COLOR_0'][:, :3] * np.array(mud['base_colour'][:3])
-        check(np.abs(col.min(axis=0) - TX.palette_colours('mud', [0.0])[0]).max() < 0.01 and np.abs(col.max(axis=0) - TX.base_colour('mud')).max() < 0.01,
-              'material base colour x COLOR_0 gives the Blender palette colours')
+        col = mud['attrs']['COLOR_0'][:, :3] * np.array(mud['base_colour'][:3]) * np.array(mud['material_extras'].get('texture_mean', [1, 1, 1]))
+        check(np.abs(col.min(axis=0) - TX.palette_colours('mud', [0.0])[0]).max() < 0.01 and np.abs(col.max(axis=0) - TX.palette_colours('mud', [1.0])[0]).max() < 0.01,
+              'material colour (texture mean x baseColorFactor) x COLOR_0 gives the Blender palette colours')
+        mt = J['materials'][[m['name'] for m in J['materials']].index('mud')]; uris = [J['images'][J['textures'][i]['source']]['uri'] for i in range(len(J['textures']))]
+        uv = mud['attrs']['TEXCOORD_0']; import pbr_lib
+        check(all(k in mt['pbrMetallicRoughness'] for k in ('baseColorTexture', 'metallicRoughnessTexture')) and 'normalTexture' in mt and 'occlusionTexture' in mt
+              and all(u.startswith(TX.TEX_URI) and os.path.basename(u) in pbr_lib.files('mud_plaster').values() for u in uris),
+              'textured material: base colour, normal and ORM maps of the shared PBR set (%s)' % ', '.join(uris))
+        check(uv.min() >= 0 and uv.max() <= 4.0 / pbr_lib.SETS['mud_plaster']['size_m'] + 1.01, 'texture coordinates: metres / repeat, small numbers (%.2f..%.2f)' % (uv.min(), uv.max()))
+        # corner shading: a 3 m wall standing on the ground gets a corner row at the dirt line, darker below it
+        mbW = {'mud': (np.array([(0, 0, 0), (4, 0, 0), (4, 0, 3), (0, 0, 3)], float), [(0, 1, 2, 3)], [1.0] * 4)}
+        TX.export_static(os.path.join(tmp, 'w.glb'), mbW, {'mud': [(1, 1)]}, {0: ('misc', 'none'), 1: ('house', 'hull')}, {'tile': 'test'}, raw={'mud': mbW['mud'][0]})
+        Jw, pw = TX.read_glb(os.path.join(tmp, 'w.glb')); Pw = np.concatenate([p['attrs']['POSITION'] for p in pw]); Cw = np.concatenate([p['attrs']['COLOR_0'][:, 0] for p in pw])
+        low, high = Cw[Pw[:, 1] < 0.01].mean(), Cw[Pw[:, 1] > 2.9].mean()
+        check(np.any(np.abs(Pw[:, 1] - TX.BANDS['mud']) < 0.01) and low < 0.75 * high, 'wall on the ground: dirt line row at %.1f m, foot %.0f %% as bright as the top' % (TX.BANDS['mud'], 100 * low / high))
         wat = [p for p in prims if p['node'] == 'water_water'][0]
         check(abs(wat['attrs']['POSITION'][:, 1].max() - 0.65) < 0.001 and wat['extras'].get('water') and not wat['extras'].get('solid'), 'water surface at 0.65 m, flagged water, not solid')
         rv = np.array([(0, 0, 0), (6, 0, 0), (6, 2, 0), (0, 2, 0), (0, 0, 3), (6, 0, 3), (6, 2, 3), (0, 2, 3)], float)
@@ -287,6 +299,21 @@ built = sorted(glob.glob(os.path.join(REPO, 'pipeline', 'out', 'world', '*', '*_
 big = ['%s %.1f MB' % (os.path.basename(f), os.path.getsize(f) / 1e6) for f in built if os.path.getsize(f) > STATIC_MAX_MB * 1e6]
 if built: check(not big, '%d built tiles: every _static.glb under %.0f MB (largest %.1f MB)' % (len(built), STATIC_MAX_MB, max(os.path.getsize(f) for f in built) / 1e6) + ('' if not big else ': ' + ', '.join(big)))
 else: print('skip  static glb size (no tiles built in pipeline/out/world)')
+# ---- street life in built tiles: every entry names a library prop or animal, with tile position, height and turn
+LIFE = json.load(open(os.path.join(REPO, 'game', 'world', 'life.json'), encoding='utf-8'))['library']
+known = {k: set(LIFE[k]) for k in ('props', 'animals')}
+lived = [f for f in sorted(glob.glob(os.path.join(REPO, 'pipeline', 'out', 'world', '*', '*_placements.json'))) if 'life' in json.load(open(f))]
+if lived:
+    bad_life, n_life = [], 0
+    for f in lived:
+        P = json.load(open(f)); size = float(P.get('size_m', 1000))
+        for q in P['life']:
+            n_life += 1; kind = 'animals' if q.get('type') == 'animal' else 'props'
+            if q.get('id') not in known[kind] or not (0 <= q['pos'][0] <= size and 0 <= q['pos'][1] <= size) or 'z' not in q or 'yaw_deg' not in q:
+                bad_life.append('%s %s' % (os.path.basename(f), q.get('id')))
+    check(n_life and not bad_life, '%d built tiles with street life: %d props and animals, each a library id inside its tile with height and turn' % (len(lived), n_life)
+          + ('' if not bad_life else ': ' + ', '.join(bad_life[:5])))
+else: print('skip  street life in built tiles (no tile built with place.life)')
 import nightly_plan as N
 try:
     cfg = N.read(); N.check(cfg); check(True, 'nightly.txt: parts %s, world %r, characters %r' % (','.join(cfg['parts']), cfg['world'], cfg['characters']))

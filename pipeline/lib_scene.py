@@ -671,7 +671,7 @@ def long_hair(body, rig, kind='bun', color=None, grey=0.0, flowers=False, seed=5
     mat = hair_mat_grey('HairLong', melanin=0.90, red=0.33 if not wild else 0.45, rough=0.28 if not wild else 0.42, color=color if grey <= 0 else None)
     _, nkh, nkt = (lambda M: (M[0], np.array(M[1][:]), np.array(M[2][:])))(_bone(rig, 'DEF-spine.004'))
     _, s1h, _ = (lambda M: (M[0], np.array(M[1][:]), np.array(M[2][:])))(_bone(rig, 'DEF-spine.001'))
-    obs = []; strands = []
+    obs = []; strands = []; n_scalp = braid = None
     if kind == 'bun':
         B = np.array([c[0], hf['back'] + 0.004, ear[2] - 0.028])
         B = _push_out(bvh, B[None, None], 0.034)[0, 0]
@@ -759,6 +759,8 @@ def long_hair(body, rig, kind='bun', color=None, grey=0.0, flowers=False, seed=5
         Lt = np.cross(Tn, Dp)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; Lr = s[-1]
         width = 0.034 - 0.012 * (s / Lr) + 0.006 * (1 - _ss(0.0, 0.05, s))
+        n_scalp = len(strands)
+        braid = dict(C=C.ravel().tolist(), Lt=Lt.ravel().tolist(), Dp=Dp.ravel().tolist(), width=width.tolist(), pitch=0.058, tassel=0.07)
         strands += _braid_strands(C, Lt, Dp, width, rng, per=1500)
         # cord ties: one at the top of the braid, one above the tassel
         for sv, rr_ in ((0.02, 0.0105), (Lr - 0.075, 0.0085)):
@@ -814,6 +816,8 @@ def long_hair(body, rig, kind='bun', color=None, grey=0.0, flowers=False, seed=5
         strands += [np.r_[P[i], H_[i, 1:] + noise[i, 1:]] for i in range(len(E))]
     hair = _curves_object(name, strands, mat, rig, body, grey=grey if grey > 0 else None, rng=rng,
                           r_root=0.00011 if not wild else 0.00013)
+    if braid is not None:            # for the .glb (braid_cards): the plait's centre line, and which strands are the scalp's
+        hair['ry_braid'] = braid; hair['ry_scalp_n'] = n_scalp
     hair_cap(body, rig, w, color if grey <= 0 else ((0.05 + 0.25 * grey),) * 3)
     for o in obs:
         if o is not None: o.matrix_world = mathutils.Matrix.Identity(4)
@@ -881,10 +885,14 @@ def jata(body, rig, grey=0.9, seed=7, locks=300, hang=0.30, hang_len=0.32, name=
     def tgt_ring(R):
         u = R - Kc; phi = np.arctan2(u[:, 1], u[:, 0])
         return Kc + np.c_[np.cos(phi) * rb0, np.sin(phi) * rb0, np.zeros(len(R))]
-    strands = []
+    strands = []; lock_lines = []                       # lock centre lines and radii, for the .glb (char_build: one card per lock)
+    def lock(Cl, per, r, **kw):
+        lock_lines.append((np.asarray(Cl, float), float(r)))
+        return _lock_hairs(Cl, rng, per=per, r=r, **kw)
     # fine hair combed up from the hairline to the knot: the scalp never shows between the locks
     _, Pf = _scalp_paths(body, rig, co, tris, bvh, hf, tgt_ring, 16000, 9, rng, vol=0.004, part=False, w=w)
     strands += list(Pf + rng.normal(0, 0.0008, Pf.shape) * np.linspace(0, 1, Pf.shape[1])[None, :, None])
+    n_fine = len(strands)
     R, P = _scalp_paths(body, rig, co, tris, bvh, hf, tgt_ring, locks, 9, rng, vol=0.007, part=False, w=w)
     low_back = (R[:, 2] < ear[2] + 0.05) & (R[:, 1] > ear[1] - 0.015)
     hanging = low_back & (rng.random(len(R)) < hang / max(low_back.mean(), 1e-3) * 0.5)
@@ -897,13 +905,13 @@ def jata(body, rig, grey=0.9, seed=7, locks=300, hang=0.30, hang_len=0.32, name=
         f = h / Hk; rr = rb0 - (rb0 - rt0) * f ** 1.5 - inset[i] * t + bulge[i] * np.sin(np.pi * t)
         coil = Kc + np.c_[np.cos(ph) * rr, np.sin(ph) * rr * 0.92, h]
         Cl = _smooth_line(np.r_[P[i, :-1], coil], 2)
-        strands += _lock_hairs(Cl, rng, per=34, r=rng.uniform(0.004, 0.0065), frizz=0.0016)
+        strands += lock(Cl, 34, rng.uniform(0.004, 0.0065), frizz=0.0016)
     # locks wound across the top close the knot in a rounded crown
     for j in range(26):
         ph0 = rng.uniform(0, 2 * np.pi); m = 26; t = np.linspace(0, 1, m)
         ph = ph0 + 2 * np.pi * rng.uniform(0.6, 1.0) * t; rr = rt0 * (1.0 - 0.85 * t) * rng.uniform(0.8, 1.05)
         h = Hk * (0.88 + 0.12 * np.sin(np.pi * 0.5 * t)) + 0.006 * np.cos(np.pi * t)
-        strands += _lock_hairs(Kc + np.c_[np.cos(ph) * rr, np.sin(ph) * rr, h], rng, per=34, r=0.0045)
+        strands += lock(Kc + np.c_[np.cos(ph) * rr, np.sin(ph) * rr, h], 34, 0.0045)
     # hanging locks
     idx = np.nonzero(hanging)[0]
     if len(idx):
@@ -917,10 +925,12 @@ def jata(body, rig, grey=0.9, seed=7, locks=300, hang=0.30, hang_len=0.32, name=
         Hh = _hang(Ph[:, -1], hang_len * rng.uniform(0.6, 1.0, len(idx)), grid, c, rng, m=22, layer=rng.uniform(0.006, 0.014, len(idx)), wave=0.003)
         Hh = _push_out(bvh, Hh, 0.007)
         for i in range(len(idx)):
-            strands += _lock_hairs(_smooth_line(np.r_[Ph[i], Hh[i, 1:]], 2), rng, per=40, r=rng.uniform(0.0035, 0.005))
+            strands += lock(_smooth_line(np.r_[Ph[i], Hh[i, 1:]], 2), 40, rng.uniform(0.0035, 0.005))
     mat = hair_mat_grey('Jata', melanin=0.93, red=0.35, rough=0.5, ash=0.6)
     grey = min(grey, 0.78)                                   # matted, dusty locks keep some dark hair
     hair = _curves_object(name, strands, mat, rig, body, r_root=0.00013, r_tip=0.00008, grey=grey, rng=rng)
+    hair['ry_fine_n'] = n_fine; hair['ry_lock_n'] = [len(L_) for L_, _ in lock_lines]; hair['ry_lock_r'] = [r_ for _, r_ in lock_lines]
+    hair['ry_lock_pts'] = np.concatenate([L_ for L_, _ in lock_lines]).ravel().tolist()
     hair_cap(body, rig, w, ((0.04 + 0.12 * grey),) * 3)
     # a cord of twine round the base of the knot
     ring = [Kc + np.array([math.cos(a) * (rb0 + 0.002), math.sin(a) * (rb0 + 0.002) * 0.92, 0.010]) for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
@@ -1461,3 +1471,439 @@ def lash_card(body, rig, female=False, seed=13, name='lashes_glb'):
     me.materials.append(m)
     print('lash card: %d verts' % len(me.vertices))
     return ob
+
+
+# ---------------------------------------------------------------- hair cards: the hair of the game file (.glb)
+# The renders draw hair as strands (particle hair, Curves hair), which a .glb cannot carry and a game cannot draw.  The
+# .glb gets what games use instead (char_build._hair_proxies):
+#   * hair cards: narrow strips, each standing for a clump of strands, that follow the groom of the strands (k-means on
+#     the strands' whole paths: a card is the mean path of its clump, as wide as the clump spreads), in two layers (a
+#     dense inner one and a thinner outer one), with drawn hairs in an alpha-masked texture (glTF MASK): dark roots,
+#     lighter tips, single white hairs for the grey share.  Round clumps (matted locks, braid locks) get crossed cards;
+#     both sides of every card are drawn;
+#   * close beards and stubble: shells over the skin (the beard area lifted by 0.5..3 mm) with a tiling texture of short
+#     curly hairs, thinner further out and towards the edge of the beard;
+#   * under all head hair an opaque cap in the hair colour with the same hairy texture, so no skin shows between cards.
+# Vertex colours (COLOR_0, which glTF multiplies in) darken the inner layer and the roots (cheap ambient occlusion) and
+# thin the hairs out at the edges (alpha).  Everything is built on the posed body; char_build skins it to the rig.
+CARD_COLS = 8                 # texture atlas: 0-2 dense clumps, 3-4 medium, 5 a pointed lock, 6 sparse, 7 stray hairs
+CARD_WHITE = (0.50, 0.48, 0.44)
+
+def _hair_palette(color, grey=0.0):
+    """(pigmented hair colour, white share).  A light grey plain colour (old people) is a mix of dark and white hairs."""
+    import numpy as np
+    c = np.array(color if color is not None else (0.022, 0.015, 0.011), float)[:3]
+    if c.mean() > 0.06:
+        dark = np.array((0.030, 0.024, 0.020)); wt = np.array(CARD_WHITE)
+        return dark, float(max(grey, min(0.97, (c.mean() - dark.mean()) / (wt.mean() - dark.mean()))))
+    return c, float(grey)
+
+def _hair_colours(n, rng, dark, grey):
+    """Per-hair linear colours (n,3): shade variation, a few redder hairs, white ones for the grey share."""
+    import numpy as np
+    shade = np.exp(rng.normal(0.0, 0.20, n))
+    col = dark[None] * shade[:, None] * np.c_[np.exp(rng.normal(0, 0.06, n)), np.ones(n), np.exp(rng.normal(0, 0.06, n))]
+    wh = rng.random(n) < grey
+    col[wh] = np.array(CARD_WHITE)[None] * np.exp(rng.normal(0.0, 0.10, int(wh.sum())))[:, None]
+    return col, wh
+
+def _store_image(name, img, fill):
+    """Straight-alpha RGBA float image (linear colour, alpha) -> packed sRGB Blender image; empty pixels get `fill`."""
+    import numpy as np
+    H, W = img.shape[:2]
+    a = img[..., 3:4]; img[..., :3] = np.where(a > 1e-4, img[..., :3], fill[None, None, :])
+    img[..., :3] = _srgb(img[..., :3])
+    im = bpy.data.images.get(name)
+    if im is not None: bpy.data.images.remove(im)
+    im = bpy.data.images.new(name, W, H, alpha=True)
+    im.pixels.foreach_set(img.astype(np.float32).ravel()); im.alpha_mode = 'STRAIGHT'; im.file_format = 'PNG'; im.pack()
+    return im
+
+def _splat(acc, X, Y, a, col, W, H, wrap=False, dys=(0,)):
+    """Add soft dots (opacity a[0] (k,), gaussian radius a[1] (k,) px) of colour col (k,3) at pixel positions X, Y into
+    acc = [log transmittance, colour sum (k,3), weight] (flat arrays of H*W): the pixels dx = -1..2 (and dys) round
+    each point.  With wrap the image tiles."""
+    import numpy as np
+    for dx in (-1, 0, 1, 2):
+        for dy in dys:
+            px = np.floor(X).astype(np.int64) + dx; py = np.floor(Y).astype(np.int64) + dy
+            d2 = (px + 0.5 - X) ** 2 + (py + 0.5 - Y) ** 2
+            w = a[0] * np.exp(-0.5 * d2 / a[1] ** 2)
+            if wrap: px %= W; py %= H
+            ok = (w > 0.003) & (px >= 0) & (px < W) & (py >= 0) & (py < H)
+            idx = py[ok] * W + px[ok]; ww = np.minimum(w[ok], 0.985)
+            acc[0] += np.bincount(idx, np.log1p(-ww), W * H)
+            acc[2] += np.bincount(idx, ww, W * H)
+            for k in range(3): acc[1][:, k] += np.bincount(idx, ww * col[ok, k], W * H)
+
+def hair_card_texture(name, color=None, grey=0.0, seed=21, W=1024, H=512):
+    """Atlas of hair clumps for hair cards, drawn hair by hair: CARD_COLS columns (u), each a clump from the root
+    (v = 0) to the tip (v = 1): dense clumps, medium ones, a pointed lock, sparse ones and stray hairs.  Hairs start
+    near the root, end at different lengths (thin, uneven tips), wave a little and gather into a few sub-clumps towards
+    the tip; roots darker, tips lighter and a little warmer (sun); a share `grey` of the hairs is white.  RGBA, colour
+    stored sRGB, alpha = hair coverage (glTF alphaMode MASK at 0.5)."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    dark, g = _hair_palette(color, grey)
+    cw = W // CARD_COLS
+    # (hairs, root spread, gather to the sub-clumps, shortest hair, width px)
+    spec = [(230, 0.36, 0.25, 0.72, 2.6), (230, 0.34, 0.35, 0.70, 2.6), (210, 0.32, 0.45, 0.66, 2.5),
+            (150, 0.34, 0.40, 0.60, 2.4), (150, 0.36, 0.55, 0.55, 2.4), (150, 0.26, 0.80, 0.62, 2.4),
+            (75, 0.40, 0.25, 0.45, 2.2), (34, 0.44, 0.15, 0.35, 2.0)]
+    acc = [np.zeros(W * H), np.zeros((W * H, 3)), np.zeros(W * H)]
+    Hs = np.arange(H) + 0.5; t = Hs / H
+    for ci, (n, sp, cl, lmin, wd) in enumerate(spec):
+        x_lo, x_hi = ci * cw + 2.0, (ci + 1) * cw - 3.0; xc = (x_lo + x_hi) / 2; half = (x_hi - x_lo) / 2
+        nk = int(rng.integers(3, 6)); cc = xc + rng.uniform(-0.5, 0.5, nk) * half
+        z_ = rng.normal(0, sp, n * 3); z_ = z_[np.abs(z_) < 0.95][:n]                # a truncated normal: no hairs piled at the edges
+        if len(z_) < n: z_ = np.r_[z_, rng.uniform(-0.9, 0.9, n - len(z_))]
+        xr = xc + z_ * half
+        ck = np.argmin(np.abs(xr[:, None] - cc[None]), 1)
+        t0 = np.abs(rng.normal(0, 0.05, n)) + 0.12 * (rng.random(n) < 0.3) * rng.random(n); t1 = 1.0 - (1.0 - lmin) * rng.random(n) ** 1.6
+        amp = rng.uniform(0.3, 2.2, n) * (1 + 1.5 * (ci == 7)); fq = rng.uniform(0.4, 2.2, n); ph = rng.uniform(0, 6.283, n)
+        gat = cl * rng.uniform(0.5, 1.0, n)
+        col, wh = _hair_colours(n, rng, dark, g)
+        T = t[None, :]; u = np.clip((T - t0[:, None]) / np.maximum(t1 - t0, 1e-3)[:, None], 0, 1)
+        X = xr[:, None] + (cc[ck] - xr)[:, None] * gat[:, None] * _ss(0.1, 1.0, T) + amp[:, None] * np.sin(6.283 * fq[:, None] * T + ph[:, None])
+        X = np.clip(X, x_lo, x_hi)
+        inside = (T >= t0[:, None]) & (T <= t1[:, None])
+        wpx = wd * rng.uniform(0.8, 1.2, n)[:, None] * (1 - 0.65 * _ss(0.55, 1.0, u))
+        op = rng.uniform(0.55, 1.0, n)[:, None] * _ss(0.0, 0.10, u) * inside        # uneven opacity: cut by the mask, hairs drop out one by one
+        rt = np.where(wh[:, None], 0.80 + 0.20 * _ss(0.0, 0.3, T), 0.50 + 0.50 * _ss(0.0, 0.35, T)) * (1 + 0.30 * _ss(0.5, 1.0, T) * ~wh[:, None])
+        C = col[:, None, :] * rt[..., None]
+        C[..., 0] *= 1 + 0.10 * _ss(0.5, 1.0, T) * ~wh[:, None]; C[..., 2] *= 1 - 0.10 * _ss(0.5, 1.0, T) * ~wh[:, None]
+        Y = np.broadcast_to(Hs[None, :], X.shape)
+        _splat(acc, X.ravel(), Y.ravel(), (op.ravel(), np.maximum(0.45, wpx.ravel() * 0.42)), C.reshape(-1, 3), W, H)
+    A = 1 - np.exp(acc[0]); Cm = acc[1] / np.maximum(acc[2], 1e-9)[:, None]
+    img = np.concatenate([Cm, A[:, None]], 1).reshape(H, W, 4)
+    fill = (Cm * A[:, None]).sum(0) / max(A.sum(), 1e-9)
+    im = _store_image(name, img, fill)
+    print('hair card texture %s: %dx%d, white share %.2f, cover %.2f' % (name, W, H, g, float(A.mean())))
+    return im
+
+def hair_fuzz_texture(name, color=None, grey=0.0, seed=23, S=512, clumps=300, per=(6, 13), length=(40, 150), curl=1.0, spread=4.5):
+    """Tiling texture of short curly hair (close beards, short curly hair, the hair cap): `clumps` small locks per tile,
+    each a curling path (radius and length random) followed by a few hairs side by side that gather towards its end,
+    wrapped round the tile edges; darker roots, lighter tips, white hairs for the grey share.  RGBA like
+    hair_card_texture."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    dark, g = _hair_palette(color, grey)
+    K = int(length[1]); s = np.arange(K, dtype=float)
+    Lc = rng.uniform(*length, clumps); th0 = rng.uniform(0, 2 * np.pi, clumps)
+    kc = rng.choice((-1, 1), clumps) * rng.uniform(0.5, 1.5, clumps) * curl / rng.uniform(30, 85, clumps)   # 1 / curl radius (px)
+    th = th0[:, None] + kc[:, None] * s[None]
+    CX = rng.uniform(0, S, clumps)[:, None] + np.cumsum(np.cos(th), 1); CY = rng.uniform(0, S, clumps)[:, None] + np.cumsum(np.sin(th), 1)
+    NX, NY = -np.sin(th), np.cos(th)
+    hx, hy, hop, hcol = [], [], [], []
+    for c in range(clumps):
+        nh = int(rng.integers(*per)); off = rng.normal(0, spread, nh); Lh = Lc[c] * rng.uniform(0.55, 1.0, nh)
+        col, wh = _hair_colours(nh, rng, dark, g)
+        u = s[None] / Lh[:, None]; inside = u <= 1.0
+        gat = off[:, None] * (1 - 0.6 * np.clip(s[None] / Lc[c], 0, 1)) + rng.normal(0, 0.4, (nh, K)).cumsum(1) * 0.08
+        hx.append(CX[c][None] + NX[c][None] * gat); hy.append(CY[c][None] + NY[c][None] * gat)
+        hop.append(rng.uniform(0.5, 1.0, nh)[:, None] * inside * _ss(0.0, 0.12, u))
+        rt = np.where(wh[:, None], 0.85 + 0.15 * u, 0.50 + 0.65 * np.clip(u, 0, 1))
+        hcol.append(col[:, None, :] * rt[..., None])
+    X = np.concatenate(hx); Y = np.concatenate(hy); OP = np.concatenate(hop); C = np.concatenate(hcol)
+    acc = [np.zeros(S * S), np.zeros((S * S, 3)), np.zeros(S * S)]
+    _splat(acc, X.ravel(), Y.ravel(), (OP.ravel(), np.full(OP.size, 0.8)), C.reshape(-1, 3), S, S, wrap=True, dys=(-1, 0, 1, 2))
+    A = 1 - np.exp(acc[0]); Cm = acc[1] / np.maximum(acc[2], 1e-9)[:, None]
+    img = np.concatenate([Cm, A[:, None]], 1).reshape(S, S, 4)
+    fill = (Cm * A[:, None]).sum(0) / max(A.sum(), 1e-9)
+    im = _store_image(name, img, fill * 0.6)
+    print('hair fuzz texture %s: %d locks, white share %.2f, cover %.2f' % (name, clumps, g, float(A.mean())))
+    return im
+
+def hair_edge_image(name, img):
+    """The fuzz texture for a cap that is solid inside and breaks up into the hairs at its edge: alpha 0.6 where the
+    texture has no hair, 1 on the hairs; with the cap's vertex alpha going from 1 inside to 0.45 at the edge, the mask
+    (alpha > 0.5) keeps all of it inside and only the drawn hairs at the hairline."""
+    import numpy as np
+    W, H = img.size; px = np.zeros(W * H * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)
+    px[:, 3] = np.clip(0.45 * px[:, 3] + 0.6, 0, 1)
+    im = bpy.data.images.get(name)
+    if im is not None: bpy.data.images.remove(im)
+    im = bpy.data.images.new(name, W, H, alpha=True)
+    im.pixels.foreach_set(px.ravel()); im.alpha_mode = 'STRAIGHT'; im.file_format = 'PNG'; im.pack()
+    return im
+
+def hair_card_material(name, img, cutoff=0.5, rough=0.5, opaque=False, repeat=False, color=(0.02, 0.015, 0.012)):
+    """Material of hair cards / shells / caps for the .glb: texture colour x vertex colour 'Col' as base colour, texture
+    alpha x vertex alpha cut at `cutoff` (the glTF exporter writes alphaMode MASK); `opaque`: no alpha (the cap)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; pr = nt.nodes['Principled BSDF']
+    vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
+    if img is None:                                   # a plain colour (x vertex colour): `color`
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+        mx.inputs[6].default_value = (*color, 1.0); nt.links.new(vc.outputs['Color'], mx.inputs[7]); nt.links.new(mx.outputs[2], pr.inputs['Base Color'])
+        pr.inputs['Roughness'].default_value = rough; pr.inputs['Specular IOR Level'].default_value = 0.15
+        m.use_backface_culling = False; m['ry_keep'] = 1; m['ry_hair'] = 'cap'; m['cm_color'] = tuple(color)
+        return m
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'; tx.extension = 'REPEAT' if repeat else 'EXTEND'
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    nt.links.new(tx.outputs['Color'], mx.inputs[6]); nt.links.new(vc.outputs['Color'], mx.inputs[7]); nt.links.new(mx.outputs[2], pr.inputs['Base Color'])
+    if not opaque:
+        mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'
+        nt.links.new(tx.outputs['Alpha'], mu.inputs[0]); nt.links.new(vc.outputs['Alpha'], mu.inputs[1])
+        gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = cutoff
+        nt.links.new(mu.outputs[0], gt.inputs[0]); nt.links.new(gt.outputs[0], pr.inputs['Alpha'])
+        m.blend_method = 'CLIP'
+    pr.inputs['Roughness'].default_value = rough; pr.inputs['Specular IOR Level'].default_value = 0.12
+    m.use_backface_culling = False; m['ry_keep'] = 1; m['ry_hair'] = 'cards' if not opaque else 'cap'
+    return m
+
+def _mesh_object(name, V, F, UV, COL, NRM=None, mats=()):
+    """Mesh object from vertices (n,3), faces (list of index tuples), per-vertex uv (n,2), colour (n,4) and, if given,
+    custom vertex normals (n,3)."""
+    import numpy as np
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], [tuple(f) for f in F])
+    lv = np.zeros(len(me.loops), np.int64); me.loops.foreach_get('vertex_index', lv)
+    uv = me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv', np.asarray(UV, np.float32)[lv].ravel())
+    ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'POINT'); ca.data.foreach_set('color', np.clip(np.asarray(COL, np.float32), 0, 1).ravel())
+    me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
+    if NRM is not None:
+        N = np.asarray(NRM, float); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
+        me.normals_split_custom_set_from_vertices([tuple(x) for x in N])
+    for m in mats: me.materials.append(m)
+    me.update()
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+def resample_strands(strands, m):
+    """List of (k_i,3) polylines -> (n, m, 3) points evenly spaced along each, and the lengths (n,)."""
+    import numpy as np
+    n = len(strands); out = np.zeros((n, m, 3)); lens = np.zeros(n)
+    sizes = np.array([len(s) for s in strands]); f = np.linspace(0, 1, m)
+    for k in np.unique(sizes):
+        idx = np.nonzero(sizes == k)[0]
+        P = np.stack([strands[i] for i in idx]).astype(float)
+        if k < 2: out[idx] = P[:, :1]; continue
+        d = np.linalg.norm(np.diff(P, axis=1), axis=2); s = np.c_[np.zeros(len(idx)), np.cumsum(d, 1)]; Lt = s[:, -1]
+        sn = s / np.maximum(Lt, 1e-12)[:, None]
+        for j, fj in enumerate(f):
+            i1 = np.clip((sn < fj).sum(1), 1, k - 1); i0 = i1 - 1
+            r = np.arange(len(idx)); a = sn[r, i0]; b = sn[r, i1]
+            w = np.clip((fj - a) / np.maximum(b - a, 1e-12), 0, 1)[:, None]
+            out[idx, j] = P[r, i0] * (1 - w) + P[r, i1] * w
+        lens[idx] = Lt
+    return out, lens
+
+def _kmeans(X, k, rng, it=12):
+    import numpy as np
+    X = X.astype(np.float32); n = len(X); k = max(1, min(k, n))
+    C = X[rng.choice(n, k, replace=False)].copy(); x2 = (X * X).sum(1)
+    lab = np.zeros(n, np.int64)
+    for _ in range(it):
+        lab = np.empty(n, np.int64)
+        for a in range(0, n, 8000):
+            d = x2[a:a + 8000, None] - 2 * X[a:a + 8000] @ C.T + (C * C).sum(1)[None]; lab[a:a + 8000] = d.argmin(1)
+        cnt = np.bincount(lab, minlength=k)
+        for j in range(X.shape[1]): C[:, j] = np.bincount(lab, X[:, j], k) / np.maximum(cnt, 1)
+        e = np.nonzero(cnt == 0)[0]
+        if len(e): C[e] = X[rng.choice(n, len(e), replace=False)]
+    return lab
+
+class BodySurface:
+    """Nearest point / outward normal on the posed body (for pushing cards out of the skin and for their normals)."""
+    def __init__(self, body):
+        import numpy as np
+        self.co, self.tris, self.bvh = _posed_mesh(body)
+    def nearest(self, P):
+        import numpy as np
+        V_ = mathutils.Vector; Q = np.asarray(P, float).reshape(-1, 3)
+        loc = np.zeros_like(Q); nor = np.zeros_like(Q); nor[:, 2] = 1.0
+        for i, p in enumerate(Q):
+            l, nv, _, _ = self.bvh.find_nearest(V_(p), 0.6)
+            if l is not None: loc[i] = l[:]; nor[i] = nv[:]
+            else: loc[i] = p
+        return loc.reshape(np.shape(P)), nor.reshape(np.shape(P))
+    def push_out(self, P, off):
+        """Points closer than off to the skin (or under it) moved out along the skin normal; returns (points, normals)."""
+        import numpy as np
+        Q = np.asarray(P, float).reshape(-1, 3).copy(); offs = np.broadcast_to(np.asarray(off, float), np.shape(P)[:-1]).reshape(-1)
+        loc, nor = self.nearest(Q); s = ((Q - loc) * nor).sum(1)
+        m = s < offs; Q[m] += nor[m] * (offs[m] - s[m])[:, None]
+        return Q.reshape(np.shape(P)), nor.reshape(np.shape(P))
+
+def strand_cards(name, S, surf, n_cards, rng, mat, mode='flat', layers=2, across=3, wk=1.3, wmin=0.004, wmax=0.03,
+                 off=0.0012, lift=0.002, outer=0.45, ao=0.62, root_w=2.0, bulge=0.12, max_strands=14000, flatten=0.0, reach=1.0, root_a=1.0, root_narrow=0.0,
+                 labels=None, widths=None, tip_narrow=0.35):
+    """Hair cards from strands S (n, m, 3) (posed world space, root first): the strands are grouped into n_cards
+    clumps by their whole paths (k-means), each clump becomes a strip along its mean path, as wide as the clump spreads
+    across (x wk, within wmin..wmax), lying across the skin's outward normal (mode 'flat': combed hair, beards), or two
+    crossed strips where a clump is round (mode 'auto': matted locks, braids).  A share `outer` of the cards is doubled
+    by a thinner outer layer lifted by `lift`.  UV: an atlas column of hair_card_texture (dense ones inside, sparse ones
+    outside), root at v = 0.  Returns the mesh object (or None) and its triangle count."""
+    import numpy as np
+    n, m, _ = S.shape
+    if n == 0: return None, 0
+    if n > max_strands: S = S[rng.choice(n, max_strands, replace=False)]; n = max_strands
+    if flatten > 0:                       # short hair standing off the scalp: laid down along it (the hair's volume
+        _, Nr = surf.nearest(S[:, 0])     # comes from the layers instead), keeping the strand's direction over the skin
+        D = S - S[:, :1]; h = (D * Nr[:, None]).sum(2)
+        S = S - Nr[:, None] * (h * flatten)[..., None]
+        L1 = np.linalg.norm(np.diff(S, axis=1), axis=2).sum(1); L0 = np.linalg.norm(np.diff(D + S[:, :1], axis=1), axis=2).sum(1)
+        S = S[:, :1] + (S - S[:, :1]) * np.clip(L0 / np.maximum(L1, 1e-9), 1.0, 1.6)[:, None, None]
+    if labels is None:
+        X = S.reshape(n, -1).copy(); X[:, :3] *= root_w
+        lab = _kmeans(X, n_cards, rng)
+    else: lab = np.asarray(labels)
+    V, F, UV, COL, NRM = [], [], [], [], []
+    cw = 1.0 / CARD_COLS; mg = 0.004
+    def strip(C, Wd, w, Nn, col, tone, alpha=1.0, flip=False, ac=across, bl=bulge):
+        base = len(V); mm = len(C)
+        for j in range(mm):
+            for a in range(ac):
+                s_ = a / (ac - 1) - 0.5
+                s_ *= 1 - root_narrow * (1 - _ss(0.0, 0.35, j / (mm - 1)))            # narrower at the root: no flat top edge
+                p = C[j] + Wd[j] * w[j] * s_ + Nn[j] * w[j] * bl * (1 - 4 * s_ * s_) * (ac > 2)
+                V.append(p); NRM.append(Nn[j])
+                uu = (s_ + 0.5) if not flip else (0.5 - s_)
+                UV.append((col * cw + mg + uu * (cw - 2 * mg), j / (mm - 1)))
+                v = j / (mm - 1); COL.append((*([tone * (0.72 + 0.28 * _ss(0.0, 0.35, v))] * 3), alpha * (root_a + (1 - root_a) * _ss(0.0, 0.45, v))))
+        for j in range(mm - 1):
+            for a in range(ac - 1):
+                i0 = base + j * ac + a
+                F.append((i0, i0 + 1, i0 + ac + 1, i0 + ac))
+    ntri = 0
+    for c in range(lab.max() + 1):
+        idx = np.nonzero(lab == c)[0]
+        if not len(idx): continue
+        Sc = S[idx]; C = Sc.mean(0)
+        if np.linalg.norm(C[-1] - C[0]) < 0.002: continue
+        T = np.gradient(C, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
+        _, Nn = surf.nearest(C)
+        Nn = Nn - T * (Nn * T).sum(1)[:, None]; Nn /= np.maximum(np.linalg.norm(Nn, axis=1), 1e-9)[:, None]
+        Wd = np.cross(T, Nn); Wd /= np.maximum(np.linalg.norm(Wd, axis=1), 1e-9)[:, None]
+        O = Sc - C[None]
+        sw = np.sqrt(((O * Wd[None]).sum(2) ** 2).mean(0)); sn_ = np.sqrt(((O * Nn[None]).sum(2) ** 2).mean(0))
+        w = np.clip(3.46 * sw * wk, wmin, wmax) if len(idx) > 1 else np.full(m, wmin * 1.5)
+        if widths is not None: w = np.full(m, float(np.mean(widths[idx]))) * (1 - 0.45 * _ss(0.6, 1.0, np.linspace(0, 1, m)))
+        w = np.convolve(np.r_[w[0], w, w[-1]], [0.25, 0.5, 0.25], 'valid') * (1 - tip_narrow * _ss(0.55, 1.0, np.linspace(0, 1, m)))
+        round_ = mode == 'auto' and len(idx) > 2 and np.median(sn_) > 0.55 * np.median(sw)
+        tint = float(np.exp(rng.normal(0, 0.08)))
+        if reach > 0 and len(idx) > 2:          # the card starts where the clump's first roots are, not at their mean
+            r0 = (Sc[:, 0] - C[0]) @ T[0]; sh = min(0.0, float(np.percentile(r0, 12))) * reach
+            C = C + T[0][None] * (sh * (1 - _ss(0.0, 0.5, np.linspace(0, 1, m))))[:, None]
+        C0, _ = surf.push_out(C, off)
+        col = int(rng.integers(0, 3)) if not round_ else int(rng.choice((0, 1, 2, 5)))
+        if round_:
+            wr = np.maximum(w, np.clip(3.46 * sn_ * wk, wmin, wmax))
+            strip(C0, Wd, wr, Nn, col, ao * 1.15 * tint, ac=2)
+            strip(C0, Nn, wr, Wd, int(rng.choice((0, 1, 5))), ao * 1.15 * tint, ac=2, flip=True)
+            ntri += 4 * (m - 1)
+        else:
+            strip(C0, Wd, w, Nn, col, ao * tint, flip=bool(rng.random() < 0.5))
+            ntri += 2 * (m - 1) * (across - 1)
+        for L in range(1, layers):
+            if rng.random() > outer: continue
+            sh = rng.normal(0, 0.25) * w
+            C1 = C0 + Wd * sh[:, None] + Nn * (lift * L * _ss(0.0, 0.25, np.linspace(0, 1, m)))[:, None]
+            C1, _ = surf.push_out(C1, off + lift * L * 0.5)
+            strip(C1, Wd, w * rng.uniform(0.7, 0.95), Nn, int(rng.choice((3, 4, 6, 6, 7))), min(1.0, (ao + (1 - ao) * L / max(layers - 1, 1)) * tint), flip=bool(rng.random() < 0.5))
+            ntri += 2 * (m - 1) * (across - 1)
+    if not F: return None, 0
+    V = np.array(V); V, _ = surf.push_out(V, off * 0.6)
+    ob = _mesh_object(name, V, F, UV, COL, NRM, (mat,))
+    print('hair cards %s: %d strands -> %d clumps, %d triangles' % (name, n, lab.max() + 1, ntri))
+    return ob, ntri
+
+def hair_shells(name, body, w, mat, offsets=(0.0006,), density=(1.0,), lo=0.25, tile=0.012, seed=3, cap_mat=None, cap_off=None, cap_lo=0.5,
+                lenw=None, cap_fade=False):
+    """Shells over the area of vertex weights w on the posed body: copies of its skin lifted by each offset, UV = the
+    body's UV map scaled so one texture tile covers `tile` metres (different shift per shell, so their hairs do not
+    line up); vertex alpha = density of the shell x the weight (hairs thin out to the edge, cut by the mask); the shells
+    come down to the skin towards the edge and, with per-vertex lengths lenw (0..1), where the hair is shorter.  With
+    cap_mat also an opaque cap (weights >= cap_lo) at cap_off under them; cap_fade: the cap reaches further out and
+    its vertex alpha falls towards that edge (for a cap material of hair_edge_image: a hairline of hairs, not of faces).  Returns [(object, triangles)]."""
+    import bmesh, numpy as np
+    rng = np.random.default_rng(seed)
+    co, _, _ = _posed_mesh(body)
+    out = []
+    jobs = [(o_, d_, False) for o_, d_ in zip(offsets, density)]
+    if cap_mat is not None: jobs.insert(0, (cap_off if cap_off is not None else 0.0005, 1.0, True))
+    for k, (o_, d_, cap) in enumerate(jobs):
+        bm = bmesh.new(); bm.from_mesh(body.data); bm.verts.ensure_lookup_table()
+        wl = bm.verts.layers.float.new('ry_w')
+        for v in bm.verts: v.co = co[v.index]; v[wl] = w[v.index]
+        thr = (cap_lo * 0.55 if cap_fade else cap_lo) if cap else lo
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if sum(w[v.index] for v in f.verts) / len(f.verts) < thr], context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        if not bm.faces: bm.free(); continue
+        bm.normal_update()
+        for v in bm.verts:                     # thinner towards the edge, and where the hair is shorter (lenw)
+            k_ = 1.0 if cap else (lenw[v.index] if lenw is not None else 1.0) * (0.3 + 0.7 * _ss(lo, lo + 0.45, w[v.index]))
+            v.co += v.normal * max(0.0004, o_ * k_)
+        uvl = bm.loops.layers.uv.active
+        if uvl is not None:
+            r = []                                   # metres per uv unit along the edges of each face (median: no seams)
+            for f in bm.faces:
+                L_ = list(f.loops)
+                for a_, b_ in zip(L_, L_[1:] + L_[:1]):
+                    du = (a_[uvl].uv - b_[uvl].uv).length
+                    if du > 1e-9: r.append((a_.vert.co - b_.vert.co).length / du)
+            sc = float(np.median(r)) / tile if r else 1.0
+            sh = mathutils.Vector(rng.uniform(0, 1, 2)); ang = rng.uniform(0, 2 * math.pi); R = mathutils.Matrix.Rotation(ang, 2)
+            for f in bm.faces:
+                for l in f.loops: l[uvl].uv = R @ (l[uvl].uv * sc) + sh
+        cl = bm.verts.layers.color.new('Col')
+        for v in bm.verts:
+            a = (0.45 + 0.55 * _ss(cap_lo * 0.55, cap_lo + 0.1, v[wl]) if cap_fade else 1.0) if cap else d_ * _ss(lo * 0.5, min(1.0, lo + 0.35), v[wl])
+            t = 0.75 if cap else 0.8 + 0.2 * k / max(len(jobs) - 1, 1)
+            v[cl] = (t, t, t, a)
+        me = bpy.data.meshes.new(name + ('_cap' if cap else '_%d' % k)); bm.to_mesh(me); bm.free()
+        for f in me.polygons: f.use_smooth = True
+        if me.uv_layers: me.uv_layers[0].name = 'UVMap'
+        for u in list(me.uv_layers)[1:]: me.uv_layers.remove(u)
+        for nm_ in [a_.name for a_ in me.attributes if a_.name == 'ry_w' or (a_.name not in ('Col', 'position', 'sharp_face', 'material_index')
+                    and not a_.name.startswith('.') and a_.domain in ('POINT', 'CORNER', 'FACE') and a_.name not in me.uv_layers)]:
+            try: me.attributes.remove(me.attributes[nm_])     # the body's own colour / zone layers: not wanted in the .glb
+            except RuntimeError: pass
+        me.materials.append(cap_mat if cap else mat)
+        ob = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(ob)
+        nt = sum(len(p.vertices) - 2 for p in me.polygons)
+        out.append((ob, nt))
+    print('hair shells %s: %s' % (name, ', '.join('%s %d tris' % (o.name, t) for o, t in out)))
+    return out
+
+def braid_cards(name, braid, M, mat, rng, sides=6, step=0.006, cols=(0, 1, 2)):
+    """A three-strand plait for the .glb from the centre line long_hair stored (ry_braid; M: that object's world
+    matrix): the three locks of _braid_strands as tubes of hair texture (an atlas column wrapped once round each lock,
+    root to tip along it), crossing over and under each other along the plait, opening into the tassel at the end.
+    Returns (object, triangles)."""
+    import numpy as np
+    Mx = np.array(M); R3 = Mx[:3, :3]; k_ = float(np.cbrt(abs(np.linalg.det(R3))))
+    C = np.array(braid['C']).reshape(-1, 3) @ R3.T + Mx[:3, 3]
+    Lt = np.array(braid['Lt']).reshape(-1, 3) @ R3.T / k_; Dp = np.array(braid['Dp']).reshape(-1, 3) @ R3.T / k_
+    width = np.array(braid['width']) * k_; pitch = braid['pitch'] * k_; tassel = braid['tassel'] * k_
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; Lb = s[-1]
+    ns = max(8, int(Lb / step)); sq = np.linspace(0, Lb, ns)
+    Ci = np.c_[[np.interp(sq, s, C[:, j]) for j in range(3)]].T
+    Li = np.c_[[np.interp(sq, s, Lt[:, j]) for j in range(3)]].T; Di = np.c_[[np.interp(sq, s, Dp[:, j]) for j in range(3)]].T
+    wi = np.interp(sq, s, width)
+    tas = _ss(Lb - tassel, Lb - tassel * 0.3, sq)
+    V, F, UV, COL, NRM = [], [], [], [], []
+    cw = 1.0 / CARD_COLS; mg = 0.004
+    for i in range(3):
+        th = 2 * np.pi * sq / pitch + 2 * np.pi * i / 3
+        lat = (wi * 0.36) * np.sin(th) * (1 - tas); dep = (wi * 0.15) * np.sin(2 * th) * (1 - tas)
+        Si = Ci + Li * lat[:, None] + Di * dep[:, None]
+        rs = wi * 0.30 * (1 + 0.7 * tas)
+        T = np.gradient(Si, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
+        A = Li - T * (Li * T).sum(1)[:, None]; A /= np.maximum(np.linalg.norm(A, axis=1), 1e-9)[:, None]; B = np.cross(T, A)
+        col = int(cols[i % len(cols)]); base = len(V); tone = float(np.exp(rng.normal(0, 0.06)))
+        for j in range(ns):
+            for k in range(sides + 1):
+                a = 2 * np.pi * k / sides; d = A[j] * np.cos(a) + B[j] * np.sin(a) * 0.8
+                V.append(Si[j] + d * rs[j]); NRM.append(d)
+                uu = 1 - abs(1 - 2 * k / sides)                       # 0 -> 1 -> 0 round the lock: the sparse column edges at the sides
+                UV.append((col * cw + mg + uu * (cw - 2 * mg), 0.08 + 0.92 * sq[j] / Lb))
+                v = sq[j] / Lb; COL.append((tone * (0.85 + 0.15 * np.cos(a - np.pi / 2) ** 2),) * 3 + (1.0,))
+        for j in range(ns - 1):
+            for k in range(sides):
+                i0 = base + j * (sides + 1) + k
+                F.append((i0, i0 + sides + 1, i0 + sides + 2, i0 + 1))
+    ob = _mesh_object(name, np.array(V), F, UV, COL, NRM, (mat,))
+    nt = 2 * len(F)
+    print('braid cards %s: plait %.2f m, %d triangles' % (name, Lb, nt))
+    return ob, nt

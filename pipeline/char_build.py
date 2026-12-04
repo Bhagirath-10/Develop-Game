@@ -315,57 +315,215 @@ def _islands(me):
     roots = np.array([f(i) for i in range(len(par))])
     return [np.nonzero(roots == r)[0] for r in np.unique(roots)]
 
-def _hair_proxies(body, rig, root):
-    """Meshes that stand for the hair in the .glb (hair strands do not export): coarse tubes along every n-th strand of
-    each Curves hair object, and for particle hair a shell over its area.  Temporary: removed after the export."""
-    import bpy, bmesh, numpy as np, lib_scene as L
+HAIR_TRIS = int(E('HAIR_TRIS', '15000'))      # triangle budget of all hair cards, shells and caps of one character
+# per kind of hair: points along a card, cards (at the full budget), 'flat' / 'auto' (crossed cards for round clumps),
+# min / max card width (m), how far over the clump's spread the card reaches, outer layer share and lift, budget weight
+CARD_KIND = {
+    'scalp': dict(m=5, n=300, mode='flat', wmin=0.010, wmax=0.026, wk=1.5, outer=0.8, lift=0.0040, off=0.0016, layers=3, flatten=0.7, share=0.8),
+    'long': dict(m=9, n=560, mode='auto', wmin=0.006, wmax=0.034, wk=1.35, outer=0.45, lift=0.0030, off=0.0014, root_a=0.85, share=1.0),
+    'jata': dict(m=8, n=200, mode='flat', wmin=0.008, wmax=0.030, wk=1.35, outer=0.3, lift=0.0025, off=0.0016, root_a=0.85, across=2, ao=0.75, share=0.4),
+    'beard': dict(m=9, n=420, mode='flat', wmin=0.006, wmax=0.020, wk=1.25, outer=0.5, lift=0.0035, off=0.0025, across=2, root_a=0.4, ao=0.5,
+                  root_narrow=0.5, share=1.0),
+    'moustache': dict(m=7, n=160, mode='flat', wmin=0.004, wmax=0.010, wk=1.6, outer=0.4, lift=0.0012, off=0.0008, across=2, root_a=0.6,
+                      root_narrow=0.3, tip_narrow=0.2, ao=0.8, share=0.2),
+}
+
+def _hair_sources(body):
+    """Every strand hair of the character, posed, in world space: [dict(kind, name, strands [(k,3)], colour, grey,
+    group)] from the Curves hair objects (long hair, braids, jata, long beards, moustaches) and the particle systems of
+    the body (short hair, hair under a turban, beards, stubble; lashes and card brows have their own cards)."""
+    import bpy, numpy as np
     out = []
     for o in [o for o in bpy.data.objects if o.type == 'CURVES' and not o.hide_render]:
         cv = o.data; n = len(cv.curves)
         if not n: continue
         pts = np.zeros(len(cv.points) * 3, np.float32); cv.position_data.foreach_get('vector', pts); pts = pts.reshape(-1, 3)
         M = np.array(o.matrix_world); pts = pts @ M[:3, :3].T + M[:3, 3]
-        sizes = np.array([c.points_length for c in cv.curves]); off = np.r_[0, np.cumsum(sizes)[:-1]]
-        step = max(1, n // 900); bm = bmesh.new(); r = 0.0035 if n > 5000 else 0.0025
-        for i in range(0, n, step):
-            P = pts[off[i]:off[i] + sizes[i]]
-            if len(P) < 2: continue
-            P = P[np.linspace(0, len(P) - 1, min(len(P), 8)).astype(int)]
-            rings = []
-            for k, p in enumerate(P):
-                t = P[min(k + 1, len(P) - 1)] - P[max(k - 1, 0)]; t /= max(np.linalg.norm(t), 1e-9)
-                a = np.cross(t, [0.3, 0.5, 0.8]); a /= max(np.linalg.norm(a), 1e-9); b = np.cross(t, a)
-                rr = r * (1 - 0.6 * k / (len(P) - 1))
-                rings.append([bm.verts.new(p + (a * np.cos(q) + b * np.sin(q)) * rr) for q in np.linspace(0, 2 * np.pi, 4, endpoint=False)])
-            for r0, r1 in zip(rings[:-1], rings[1:]):
-                for j in range(4): bm.faces.new((r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j]))
-        me = bpy.data.meshes.new(o.name + '_glb'); bm.to_mesh(me); bm.free()
+        sizes = np.array([c.points_length for c in cv.curves])
         g = o.data.attributes.get('grey'); gf = 0.0
         if g is not None:
             a_ = np.zeros(n, np.float32); g.data.foreach_get('value', a_); gf = float(a_.mean())
-        base = _flat_colour(o.data.materials[0] if len(o.data.materials) else None) or (0.022, 0.015, 0.011)
-        col = tuple(base[j] * (1 - gf) + 0.55 * gf for j in range(3))
-        m = bpy.data.materials.new(o.name + '_glb_mat'); m.use_nodes = True; m['cm_color'] = col; me.materials.append(m)
-        pr = m.node_tree.nodes['Principled BSDF']; pr.inputs['Base Color'].default_value = (*col, 1.0); pr.inputs['Roughness'].default_value = 0.7
-        px = bpy.data.objects.new(o.name + '_glb', me); bpy.context.scene.collection.objects.link(px); px.parent = root
-        px.matrix_world = __import__('mathutils').Matrix.Identity(4); px.hide_render = True; out.append(px)
+        nm = o.name.split('.')[0]
+        kind = 'jata' if nm.startswith('hair_jata') else 'moustache' if nm.startswith('moustache') else 'beard' if nm.startswith('beard') else 'long'
+        strands = np.split(pts, np.cumsum(sizes)[:-1])
+        locks = None
+        if o.get('ry_braid') is not None and o.get('ry_scalp_n'):        # a braid: drawn from its centre line (braid_cards)
+            strands = strands[:int(o['ry_scalp_n'])]
+        if o.get('ry_lock_n') is not None and o.get('ry_fine_n'):        # jata: the fine hair, and one card per matted lock
+            strands = strands[:int(o['ry_fine_n'])]
+            Lp = np.array(o['ry_lock_pts'], float).reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+            locks = (np.split(Lp, np.cumsum(list(o['ry_lock_n']))[:-1]), np.array(o['ry_lock_r'], float) * float(np.cbrt(abs(np.linalg.det(M[:3, :3])))))
+        out.append(dict(kind=kind, name=nm, obj=o, strands=strands, grey=gf, braid=o.get('ry_braid'), locks=locks,
+                        col=_flat_colour(o.data.materials[0] if len(o.data.materials) else None) or (0.022, 0.015, 0.011),
+                        group='hair_Caucasian' if kind in ('long', 'jata') else 'cm_beard' if kind == 'beard' else 'cm_moustache' if kind == 'moustache' else None))
+    dg = bpy.context.evaluated_depsgraph_get(); ev = body.evaluated_get(dg)
+    for i, ps in enumerate(body.particle_systems):
+        vgn = ps.vertex_group_density
+        if ps.name.startswith('lashes') or not vgn or vgn not in body.vertex_groups: continue
+        if ps.name.startswith('brow') and bpy.data.objects.get('brows') is not None: continue   # the brow cards go as they are
+        eps = ev.particle_systems[i]; st = eps.settings; n = len(eps.particles)
+        if not n: continue
+        k = 2 ** st.display_step + 1
+        P = np.array([[eps.co_hair(ev, particle_no=j, step=s)[:] for s in range(k)] for j in range(n)])
+        M = np.array(body.matrix_world)
+        if np.abs(M - np.eye(4)).max() > 1e-6: P = P @ M[:3, :3].T + M[:3, 3]
+        m = body.material_slots[st.material - 1].material if 0 < st.material <= len(body.material_slots) else None
+        kind = 'brow' if ps.name.startswith('brow') else 'beard' if 'beard' in ps.name else 'scalp'
+        lg = ps.vertex_group_length if ps.vertex_group_length in body.vertex_groups else None
+        out.append(dict(kind=kind, name=ps.name, obj=None, strands=list(P), grey=0.0, col=_flat_colour(m) or (0.022, 0.015, 0.011), group=vgn, lgroup=lg))
+    return out
+
+def _cap_under_cards(cards, surf, roots=None, reach=0.008, inset=0.026):
+    """Weights of the body vertices for the cap under long hair: 1 where the skin lies under the hair cards (a card
+    point lower than 2 cm over it, within `reach`) and where the hair grows (near its roots), falling to 0 over `inset`
+    towards the edge of that area, so the cap's cut edge stays under the cards and never shows below the hairline."""
+    import numpy as np
+    from mathutils.kdtree import KDTree
+    V = [np.zeros((0, 3))]; bw = np.array([(a, b, 1 - a - b) for a in np.linspace(0, 1, 5) for b in np.linspace(0, 1, 5) if a + b <= 1])
+    for o in cards:                                # points all over the cards' triangles, not just their corners
+        P = np.array([v.co[:] for v in o.data.vertices]); o.data.calc_loop_triangles()
+        T = np.array([t.vertices[:] for t in o.data.loop_triangles])
+        if len(T): V.append(np.einsum('kj,tjc->tkc', bw, P[T]).reshape(-1, 3))
+    V = np.concatenate(V)
+    w = np.zeros(len(surf.co))
+    if not len(V): return w
+    loc, _ = surf.nearest(V); V = V[np.linalg.norm(V - loc, axis=1) < 0.02]
+    if not len(V): return w
+    kd = KDTree(len(V))
+    for i, p in enumerate(V): kd.insert(p, i)
+    kd.balance()
+    lo_, hi_ = V.min(0) - 0.03, V.max(0) + 0.03
+    near = np.nonzero(np.all((surf.co > lo_) & (surf.co < hi_), axis=1))[0]
+    def shrunk(grow, inset):                   # 1 inside the area, falling to 0 over `inset` towards its edge
+        w = np.zeros(len(surf.co))
+        if grow.any() and (~grow).any():
+            bare = near[~grow]; kb = KDTree(len(bare))
+            for j, i in enumerate(bare): kb.insert(surf.co[i], j)
+            kb.balance()
+            for i in near[grow]: w[i] = min(1.0, kb.find(surf.co[i])[2] / inset)
+        return w
+    w = shrunk(np.array([kd.find(surf.co[i])[2] < reach for i in near]), inset)
+    if roots is not None and len(roots):           # and only where the hair grows: cards also reach out over bare skin
+        kr = KDTree(len(roots))
+        for i, p in enumerate(roots): kr.insert(p, i)
+        kr.balance()
+        w = np.minimum(w, shrunk(np.array([len(kr.find_range(surf.co[i], 0.008)) >= 2 for i in near]), 0.03))
+    return w
+
+def _hair_proxies(body, rig, root):
+    """Meshes that stand for the hair in the .glb (strands do not export), made the way games make hair
+    (lib_scene 'hair cards'): cards along the strands' groom with an alpha-masked texture of drawn hairs, in two layers;
+    shells with short curly hairs for close beards and stubble; an opaque hair-coloured cap under the head hair; drawn
+    lashes along the upper lids.  At most HAIR_TRIS triangles for all of it.  Temporary: removed after the export.
+    The render's own dark scalp caps (lib_scene.hair_cap) are hidden for the export (the new cap replaces them); they
+    are listed in _hair_proxies.hidden to be shown again."""
+    import bpy, numpy as np, lib_scene as L, mathutils
+    out = []; t0 = time.time(); _hair_proxies.hidden = []; _hair_proxies.info = info = dict(tris=0, parts=[])
+    def keep(ob, nt, bone=True):
+        ob.parent = root; ob.matrix_world = mathutils.Matrix.Identity(4); ob.hide_render = True
+        if bone: ob['ry_bone'] = 'DEF-spine.006'
+        out.append(ob); info['tris'] += nt; info['parts'].append('%s %d' % (ob.name, nt))
     # eyelashes: a strip with drawn lashes along each upper lid (the particle lashes of the renders do not export)
     if any(ps.name.startswith('lashes') for ps in body.particle_systems):
         try:
             lc = L.lash_card(body, rig, female=body.name == 'mb_female')
             if lc is not None:
-                lc.parent = root; lc.matrix_world = __import__('mathutils').Matrix.Identity(4); lc.hide_render = True; out.append(lc)
+                lc.parent = root; lc.matrix_world = mathutils.Matrix.Identity(4); lc.hide_render = True; out.append(lc)
         except Exception as e: print('lash card failed:', e)
-    # particle hair (short hair, hair under a turban, beards): a shell over the area it grows from
-    for ps in body.particle_systems:
-        vgn = ps.vertex_group_density
-        if not vgn or vgn not in body.vertex_groups or ps.name.startswith('lashes'): continue
-        if ps.name.startswith('brow') and bpy.data.objects.get('brows') is not None: continue   # the brow cards go as they are
-        st = ps.settings; m = body.material_slots[st.material - 1].material if 0 < st.material <= len(body.material_slots) else None
-        col = _flat_colour(m) or (0.022, 0.015, 0.011)
-        w = L.vg_weights(body, vgn)
-        cap = L.hair_cap(body, rig, w, tuple(c_ * 2 for c_ in col), offset=0.0006 if ps.name.startswith('brow') else 0.002 if 'beard' in ps.name else 0.004, name=ps.name + '_glb')
-        cap.data.materials[0]['cm_color'] = col; cap.hide_render = True; out.append(cap)
+    srcs = _hair_sources(body)
+    if not srcs: return out
+    surf = L.BodySurface(body); rng = np.random.default_rng(int(E('HAIR_SEED', '7')))
+    tex = {}
+    def mats(col, grey, fuzz=False):
+        key = (tuple(round(c, 3) for c in col), round(grey, 2), fuzz)
+        if key not in tex:
+            nm = 'hair_%d' % len(tex)
+            if fuzz:
+                im = L.hair_fuzz_texture(nm + '_fuzz', color=col, grey=grey, seed=31 + len(tex))
+                tex[key] = (L.hair_card_material(nm + '_shell', im, cutoff=0.5, repeat=True),
+                            L.hair_card_material(nm + '_cap', L.hair_edge_image(nm + '_capfuzz', im), cutoff=0.5, repeat=True, rough=0.7))
+            else:
+                im = L.hair_card_texture(nm + '_cards', color=col, grey=grey, seed=21 + len(tex))
+                tex[key] = L.hair_card_material(nm + '_cards', im, cutoff=0.5)
+        return tex[key]
+    # the cap under the head hair, in the colour of the main head hair
+    head = [s for s in srcs if s['kind'] in ('scalp', 'long', 'jata')]
+    if head:
+        h = max(head, key=lambda s: len(s['strands']))
+        cap_w = L.vg_weights(body, h['group'] or 'hair_Caucasian')
+        if h['kind'] == 'scalp': _, cap = mats(h['col'], h['grey'], fuzz=True)       # short hair: a curly hair texture
+        else:                                                                       # under long hair: its shadowed colour
+            dk, g_ = L._hair_palette(h['col'], h['grey'])
+            cap = L.hair_card_material('hair_cap_plain', None, opaque=True, rough=0.7, color=tuple(dk * (1 - g_) * 0.8 + np.array(L.CARD_WHITE) * g_ * 0.8))
+            cap_w = None                           # made after the cards: under them (cap_under_cards)
+        def make_cap(w):
+            for ob, nt in L.hair_shells('hair_cap_glb', body, w, None, offsets=(), cap_mat=cap, cap_off=0.0009, cap_lo=0.6 if h['kind'] == 'scalp' else 0.5,
+                                         tile=0.02, cap_fade=h['kind'] == 'scalp'):
+                keep(ob, nt)
+        if cap_w is not None: make_cap(cap_w)
+        for o in bpy.data.objects:                 # the render's plain dark caps: hidden, this one has the hair texture
+            if o.type == 'MESH' and o.name.split('.')[0] == 'hair_cap' and not o.hide_render:
+                o.hide_render = True; _hair_proxies.hidden.append(o)
+    # how long each source's hair is: close beards and stubble become shells, the rest cards
+    plan = []
+    for s in srcs:
+        S, lens = L.resample_strands(s['strands'], CARD_KIND.get(s['kind'], CARD_KIND['scalp'])['m'])
+        s['S'] = S; s['len'] = float(np.median(lens)) if len(lens) else 0.0
+        if s['kind'] in ('beard', 'brow') and s['len'] < 0.009: s['shell'] = True
+        elif s['kind'] == 'scalp' and s['len'] < 0.045: s['shell'] = True                  # short (curly) hair: shells
+        elif s['len'] > 0.003: plan.append(s)
+    # card counts from the triangle budget (what the cap and shells leave), shared by the sources' weights
+    shells = [s for s in srcs if s.get('shell')]
+    for s in shells:
+        w = L.vg_weights(body, s['group']); Ls = s['len']
+        if s['kind'] == 'scalp':                   # the hair's height over the scalp: about half its length
+            k = 4; top = 0.0015 + 0.45 * Ls; tile = 0.025
+        else:
+            k = 1 if Ls < 0.0025 and s['kind'] != 'beard' else 4; top = Ls * 1.1 + 0.0012; tile = 0.018
+        offs = tuple(0.0004 + top * (i + 1) / k for i in range(k)) if k > 1 else (0.0004,)
+        dens = tuple(1.0 - 0.40 * i / max(k - 1, 1) for i in range(k))
+        sh, _ = mats(s['col'], s['grey'], fuzz=True)
+        lw = L.vg_weights(body, s['lgroup']) if s.get('lgroup') else None
+        for ob, nt in L.hair_shells(s['name'] + '_shell', body, w, sh, offsets=offs, density=dens, lo=0.2, tile=tile, lenw=lw):
+            keep(ob, nt)
+    for s in plan:                                     # long beards: a close curly layer on the skin under the cards
+        if s['kind'] in ('beard', 'moustache') and s['group'] in body.vertex_groups:
+            sh, _ = mats(s['col'], s['grey'], fuzz=True)
+            for ob, nt in L.hair_shells(s['name'] + '_shell', body, L.vg_weights(body, s['group']), sh, offsets=(0.0012,),
+                                        density=(1.0,), lo=0.2, tile=0.018):
+                keep(ob, nt)
+    reserve = 0
+    for s in plan:                                     # braids: three tubes of 6 sides, a ring every 6 mm
+        if s.get('braid'):
+            Cb = np.array(s['braid']['C']).reshape(-1, 3); reserve += 36 * int(np.linalg.norm(np.diff(Cb, axis=0), axis=1).sum() / 0.006)
+        if s.get('locks'): reserve += 14 * len(s['locks'][0])
+    if head and cap_w is None: reserve += 800                # the cap under long hair, made last
+    left = max(2000, HAIR_TRIS - info['tris'] - reserve)
+    wsum = sum(CARD_KIND.get(s['kind'], CARD_KIND['scalp'])['share'] for s in plan) or 1.0
+    for s in plan:                                     # each source's share of what is left: as many cards as fit
+        K = dict(CARD_KIND.get(s['kind'], CARD_KIND['scalp']))
+        tri_card = 2 * (K['m'] - 1) * (K.get('across', 3) - 1) * (1 + K['outer'] * (K.get('layers', 2) - 1))
+        k = max(8, min(K['n'], int(left * K['share'] / wsum / tri_card)))
+        mat = mats(s['col'], s['grey'])
+        nm = (s['name'] if s['obj'] is not None else s['name']) + '_cards'
+        ob, nt = L.strand_cards(nm, s['S'], surf, k, rng, mat, mode=K['mode'], wmin=K['wmin'], wmax=K['wmax'], wk=K['wk'],
+                                outer=K['outer'], lift=K['lift'], off=K['off'], layers=K.get('layers', 2), flatten=K.get('flatten', 0.0),
+                                across=K.get('across', 3), root_a=K.get('root_a', 1.0), ao=K.get('ao', 0.62), root_narrow=K.get('root_narrow', 0.0),
+                                tip_narrow=K.get('tip_narrow', 0.35))
+        if ob is not None: keep(ob, nt, bone=s['kind'] not in ('long', 'jata'))
+        if s.get('locks'):                             # matted locks: a card along each, as wide as the lock
+            Sl, _ = L.resample_strands(s['locks'][0], 8)
+            ob, nt = L.strand_cards(s['name'] + '_locks', Sl, surf, len(Sl), rng, mat, mode='flat', layers=1, across=2,
+                                    labels=np.arange(len(Sl)), widths=s['locks'][1] * 2.6, off=0.002, reach=0.0, ao=0.8)
+            if ob is not None: keep(ob, nt, bone=False)
+        if s.get('braid'):
+            ob, nt = L.braid_cards(s['name'] + '_braid', s['braid'], s['obj'].matrix_world, mat, rng)
+            keep(ob, nt, bone=False)
+    if head and cap_w is None:                         # under long hair: the cap covers the skin under its cards only
+        cards = [o for o in out if o.name.startswith((h['name'] + '_cards', h['name'] + '_locks'))]
+        R = np.array([st[0] for st in h['strands']] + ([lk[0] for lk in h['locks'][0]] if h.get('locks') else []))
+        make_cap(_cap_under_cards(cards, surf, roots=R))
+    print('glb hair: %d triangles (%s) in %.1f s' % (info['tris'], ', '.join(info['parts']), time.time() - t0))
     return out
 
 def _skin_to_rig(objs, body, rig):
@@ -414,7 +572,9 @@ def _skin_to_rig(objs, body, rig):
         near = np.array([(kd2 if cloth else kd).find(p)[1] for p in P])
         if cloth: Wv = W[near]
         else:
-            j = int(np.argmax(W[near].sum(0))); Wv = np.zeros((len(V), len(defs)), np.float32); Wv[:, j] = 1.0
+            j = int(np.argmax(W[near].sum(0)))
+            if ob.get('ry_bone') in [g.name for g in defs]: j = [g.name for g in defs].index(ob['ry_bone'])   # hair: the head
+            Wv = np.zeros((len(V), len(defs)), np.float32); Wv[:, j] = 1.0
         Dv = np.einsum('nb,bij->nij', Wv, D)                                      # blended deform (armature space)
         Q = np.c_[P, np.ones(len(P))] @ Rai.T                                    # posed, armature space
         Q0 = np.einsum('nij,nj->ni', np.linalg.inv(Dv), Q)                          # rest, armature space
@@ -466,6 +626,7 @@ def _glb_set_extras(path, extras):
 
 # ---------------------------------------------------------------- game skeleton, skin weights and props for the .glb
 LOWER_CLOTH = ('dhoti', 'skirt')        # long lower garments: skinned to the skirt bones (anim.skirt_weights)
+DHOTI_BACK_R = 0.09                     # m: the most a dhoti's back counts as standing off the pelvis axis (_skirt_profile)
 WAIST_BANDS = ('waist_sash', 'belt', 'kamarband')     # bands round the waist: on the spine bones only
 
 def _rig_D(rig):
@@ -554,6 +715,13 @@ def _skirt_profile(rig, Drig, sk):
         ok = ~np.isnan(rr)
         rr = np.interp(z, z[ok], rr[ok]) if ok.any() else np.full(len(z), 0.15)
         out[k] = np.convolve(np.r_[rr[0], rr, rr[-1]], [0.25, 0.5, 0.25], 'valid')
+    if all(o.name.split('.')[0].startswith('dhoti') for o in obs) and 'back' in out and np.mean([v[0] for v in out.values()]) < 0.2:
+        # a dhoti close round the legs (not a wide one, a skirt in all but name): its back is the tucked kaccha, close
+        # round the seat whatever the body's girth: what is measured there on a heavy body is the body, not loose cloth.
+        # Taken as loose cloth, it made the back hem bone spread the cloth out behind the sitter (anim.skirt_helpers, off
+        # the ground) while the sides lay over the knees in front: the hem between them torn 6 x long.  Close cloth is
+        # folded forward under the seat instead, as on a slim body.
+        out['back'] = np.minimum(out['back'], DHOTI_BACK_R)
     print('skirt profile: hem %.2f m, radius at the hem %s, at the hips %s' % (hem, ', '.join('%s %.2f' % (k, v[0]) for k, v in out.items()),
                                                                           ', '.join('%s %.2f' % (k, v[-1]) for k, v in out.items())))
     return dict(z=z, r=out, hem=hem)
@@ -781,9 +949,11 @@ def export_glb(out, pid, body=None, rig=None):
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_image_format='JPEG',
                                   export_jpeg_quality=85, **anim_opts)
         print('glb export %.0f s' % (time.time() - t0))
+        hair_tris = getattr(_hair_proxies, 'info', {}).get('tris', 0) if tmp else 0
         face = {'skin_texture': any(m.get('ry_bake') for _, m in swaps), 'eye_texture': 'eye_cornea_glb' in [mt.name for mt in cache.values()],
                 'brows': 'cards' if any(o.name.split('.')[0] == 'brows' for o in sel) else 'none',
-                'lashes': 'cards' if any(o.name.startswith('lashes_glb') for o in sel) else 'none'}
+                'lashes': 'cards' if any(o.name.startswith('lashes_glb') for o in sel) else 'none',
+                'hair': dict(kind='cards', triangles=hair_tris) if hair_tris else 'none'}
         if anim_info:
             _glb_set_extras(path, {'rathayuga_clips': anim_info['clips'], 'rathayuga_anim': {k: v for k, v in anim_info.items() if k != 'clips'},
                                    'rathayuga_sockets': anim_info['skeleton']['sockets'], 'rathayuga_face': face})
@@ -805,6 +975,8 @@ def export_glb(out, pid, body=None, rig=None):
             arm = skel.data; bpy.data.objects.remove(skel); bpy.data.armatures.remove(arm)
             for a in acts: bpy.data.actions.remove(a)
         for o in tmp: bpy.data.objects.remove(o)
+        for o in getattr(_hair_proxies, 'hidden', []): o.hide_render = False
+        _hair_proxies.hidden = []
     return path
 
 def portraits(p, out, H):

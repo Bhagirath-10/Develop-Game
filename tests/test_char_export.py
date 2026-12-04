@@ -8,7 +8,9 @@
    - looping clips close without a jump and the planted feet do not slide in walk and run;
    - seated (sit_cross) nothing goes through the ground: not the bow on the back, not the long lower garment;
    - the face: eyes keep iris and pupil colour (baked texture, clear outer shell cut out), the skin has its colour
-     texture and the brows are a soft-edged hair texture (check_face).
+     texture and the brows are a soft-edged hair texture (check_face);
+   - the hair: alpha-masked hair cards / shells with a drawn hair texture, at most HAIR_TRIS_MAX triangles, skinned, head
+     hair and beards on the head bone (check_hair).
 Needs numpy; skips when numpy is missing or no .glb is built.  CHAR_GLB=<file>[,<file>] picks files.
    python3 tests/test_char_export.py            (python3 tests/test_char_export.py --stretch <glb>: print the stretch table)"""
 import json, os, struct, sys
@@ -302,6 +304,53 @@ def check_face(path):
         la = [m for n, m in mats.items() if n.startswith('LashCard')]
         check(bool(la) and la[0].get('alphaMode') == 'BLEND', '%s.glb: eyelashes are a lash texture (alpha blend)' % cid)
 
+HAIR_TRIS_MAX = 16000                 # hair cards, shells and cap of one character (aim: about 15k)
+
+def check_hair(path):
+    """The hair in the game file is made the way games make it (char_build._hair_proxies): hair cards / shells with a
+    texture of drawn hairs in an alpha mask (glTF MASK: no sorting problems, both sides drawn), not the old solid tubes
+    and shells; at most HAIR_TRIS_MAX triangles; skinned, the head hair and beards to the head bone only."""
+    g = Glb(path); cid = os.path.basename(path)[:-4]; J = g.J
+    hair = g.extras.get('rathayuga_face', {}).get('hair')
+    if hair is None:
+        print('skip  %s.glb: built before the hair cards: rebuild it (python pipeline/char_build.py %s)' % (cid, cid)); return
+    if hair == 'none': print('ok    %s.glb: no hair (bald)' % cid); return
+    mats = J.get('materials', [])
+    hm = {i for i, m in enumerate(mats) if m.get('name', '').startswith('hair_') and m['name'].endswith(('_cards', '_shell'))}
+    check(bool(hm), '%s.glb: hair card / shell materials' % cid)
+    for i in sorted(hm):
+        m = mats[i]; pbr = m.get('pbrMetallicRoughness', {}); tex = pbr.get('baseColorTexture')
+        ok = m.get('alphaMode') == 'MASK' and tex is not None and m.get('doubleSided', False)
+        check(ok, '%s.glb: %s is alpha-masked (MASK), double-sided, with a hair texture' % (cid, m['name']))
+        if ok:
+            px = glb_image(g, tex)
+            if px is not None:
+                check(px.shape[-1] == 4, '%s.glb: %s texture has an alpha channel' % (cid, m['name']))
+                if px.shape[-1] == 4:
+                    a = px[..., 3] > 0.5; cover = float(a.mean())
+                    # hairs with gaps between them: neither empty nor a solid sheet; and the hairs are thin (few wide runs)
+                    edges = float(np.abs(np.diff(a.astype(np.int8), axis=1)).mean())
+                    check(0.15 < cover < 0.85 and edges > 0.05, '%s.glb: %s texture is drawn hairs (%.0f %% covered, %.2f edges per pixel)' % (cid, m['name'], cover * 100, edges))
+    meshes = [(nd, J['meshes'][nd['mesh']]) for nd in J['nodes'] if 'mesh' in nd]
+    tris = 0; head = g.joint_names.index('DEF-spine.006') if 'DEF-spine.006' in g.joint_names else None
+    old = [me.get('name', '') for _, me in meshes if me.get('name', '').endswith('_glb')
+           and me['name'][:-4].split('.')[0] in ('hair', 'beard', 'hair_long', 'hair_wild', 'hair_jata', 'beard_long', 'moustache', 'brow_L', 'brow_R')]
+    check(not old, '%s.glb: no old solid hair stand-ins%s' % (cid, (' (%s)' % ', '.join(old)) if old else ''))
+    for nd, me in meshes:
+        name = me.get('name', '')
+        for pr in me['primitives']:
+            if pr.get('material') not in hm and not name.startswith('hair_cap_glb'): continue
+            n = J['accessors'][pr['indices']]['count'] // 3; tris += n
+            check('JOINTS_0' in pr['attributes'] and 'skin' in nd, '%s.glb: %s is skinned to the skeleton' % (cid, name))
+            if head is not None and 'JOINTS_0' in pr['attributes'] and not name.startswith(('hair_long', 'hair_wild', 'hair_jata')):
+                jt = g.acc(pr['attributes']['JOINTS_0']).astype(int); wt = g.acc(pr['attributes']['WEIGHTS_0'])
+                skin_j = J['skins'][nd['skin']]['joints']; names = [J['nodes'][j].get('name') for j in skin_j]
+                top = np.array([names[jt[k, np.argmax(wt[k])]] for k in range(len(jt))])
+                share = float((top == 'DEF-spine.006').mean())
+                check(share > 0.99, '%s.glb: %s follows the head bone (%.0f %% of its vertices)' % (cid, name, share * 100))
+    check(0 < tris <= HAIR_TRIS_MAX, '%s.glb: hair %d triangles (at most %d)' % (cid, tris, HAIR_TRIS_MAX))
+    if isinstance(hair, dict): check(abs(hair.get('triangles', tris) - tris) <= tris * 0.02 + 10, '%s.glb: hair triangle count matches the scene extras (%s / %d)' % (cid, hair.get('triangles'), tris))
+
 def glb_files():
     glbs = [x for x in (os.environ.get('CHAR_GLB') or '').split(',') if x]
     if glbs: return glbs
@@ -320,7 +369,7 @@ if __name__ == '__main__':
     files = glb_files()
     if not files: print('skip  character export checks: no built character (pipeline/out/chars/<id>/<id>.glb)')
     for f in files:
-        try: check_glb(f); check_face(f)
+        try: check_glb(f); check_face(f); check_hair(f)
         except Exception as e:
             import traceback; traceback.print_exc(); check(False, '%s: export check failed: %s' % (f, e))
     print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')

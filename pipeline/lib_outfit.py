@@ -6,120 +6,158 @@ def _pr(name):
     m = bpy.data.materials.new(name); m.use_nodes = True
     return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
 
-# hem borders woven into the cloth: (from, to, which border colour) along the cloth's height (UV v, 0 = hem)
+# hem borders woven into the cloth: (from, to, which border colour) along the cloth's height (UV v, 0 = hem).  Bands are
+# a few cm wide at least, so they still read on a figure 5-10 m away (finer lines vanish at that distance).
 BORDERS = {
-    'border': ((0.0, 0.035, 0), (0.035, 0.085, 1), (0.085, 0.10, 0)),                 # a band with dark edges (the old look)
-    'wide': ((0.0, 0.02, 0), (0.02, 0.16, 1), (0.16, 0.18, 0)),                       # a broad band of gold or colour
-    'double': ((0.0, 0.04, 1), (0.04, 0.055, 0), (0.10, 0.125, 1)),                   # two bands with plain cloth between
-    'bands': ((0.0, 0.03, 0), (0.05, 0.06, 1), (0.08, 0.09, 1), (0.11, 0.12, 1)),      # a hem and three thin woven lines
-    'stripes': ((0.0, 0.03, 0), (0.03, 0.07, 1), (0.07, 0.08, 0)),
-    'checks': ((0.0, 0.04, 0),),
+    'border': ((0.0, 0.035, 0), (0.035, 0.095, 1), (0.095, 0.115, 0)),                # a band with dark edges (the old look)
+    'wide': ((0.0, 0.025, 0), (0.025, 0.17, 1), (0.17, 0.195, 0)),                     # a broad band of gold or colour
+    'double': ((0.0, 0.05, 1), (0.05, 0.07, 0), (0.115, 0.155, 1)),                    # two bands with plain cloth between
+    'bands': ((0.0, 0.04, 0), (0.065, 0.09, 1), (0.115, 0.14, 1), (0.165, 0.19, 1)),   # a hem and three woven lines
+    'stripes': ((0.0, 0.035, 0), (0.035, 0.08, 1), (0.08, 0.095, 0)),
+    'checks': ((0.0, 0.05, 0),),
 }
+STRIPES = dict(freq=2.0, width=0.36, check_v=5.5)     # warp stripes per UV unit round the cloth (about 17 cm), share of a period
 
-def _cloth_pattern(nt, tc, col_out, pattern, pattern_col, border, freq=6.0, width=0.22):
-    """Woven pattern over the base colour: 'stripes' (warp stripes running down the cloth), 'checks' (stripes both ways),
-    then the hem border of BORDERS[pattern] in the two border colours.  Needs the cloth's UVs (u round, v up)."""
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['UV'], sep.inputs[0])
+# The renders use AgX (lib_scene.setup_cycles), which keeps skin and whites soft but lifts a bright saturated dye toward
+# white: saffron turned peach, turmeric cream.  Most of that was white light the cloth itself added: a 4 % white
+# specular and a white sheen spread over a matt, rough cloth by the large studio lights (saffron + white = peach).
+# Dyed cotton has almost no gloss, and what silk shines with is tinted by its dye, so cloth gets a low specular and a
+# dye-tinted sheen and specular tint; dye() then deepens strongly saturated colours a little (AgX compresses chroma
+# the more the brighter a colour is).  Greys and whites (low saturation) are left as they are, and skin is not cloth.
+CLOTH_SPEC = dict(cotton=0.16, silk=0.28)
+
+def _sat(c):
+    mx = max(c); return 0.0 if mx <= 1e-6 else 1.0 - min(c) / mx
+
+def dye(color, deepen=(0.12, 1.3), push=0.5, floor=0.5):
+    """A cloth colour as it should be put into the shader so it reads true under AgX: strongly saturated colours deeper
+    (value; the brighter the colour the more, since AgX washes bright dyes out the most: saffron, turmeric) and a little
+    purer (the weakest channel pulled down); weak ones (whites, creams, greys) nearly unchanged (s^2 weighting).
+    Tuned on swatches under the portrait lights (char_build.portraits)."""
+    c = [max(0.0, float(x)) for x in color[:3]]; s = _sat(c); w = s * s
+    if w < 1e-4: return tuple(c)
+    lo = min(c); mx = max(c); Y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    out = [x - push * w * lo * (1.0 - (x - lo) / max(mx - lo, 1e-6)) for x in c]      # pull the weakest channel(s) down
+    k = max(floor, 1.0 - w * (deepen[0] + deepen[1] * Y))
+    return tuple(max(0.0, x * k) for x in out)
+
+def _lum_g(c):
+    """Lightness of a linear colour as the eye judges it (display gamma)."""
+    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) ** (1 / 2.2)
+
+def band_contrast(band, base, need=0.16):
+    """A hem band or stripe colour pushed away from the cloth's own colour (in lightness) until it reads from afar:
+    darker bands darker, lighter bands lighter.  Colours already far apart in hue or lightness stay."""
+    band = tuple(float(x) for x in band[:3]); base = tuple(float(x) for x in base[:3])
+    A = [x ** (1 / 2.2) for x in base]; B = [x ** (1 / 2.2) for x in band]
+    if sum((a - b) ** 2 for a, b in zip(A, B)) ** 0.5 > 0.30: return band
+    la, lb = _lum_g(base), _lum_g(band)
+    if abs(la - lb) >= need: return band
+    if lb <= la or la > 0.75:                       # darken
+        tgt = max(0.02, la - need); k = (tgt / max(lb, 1e-3)) ** 2.2
+    else:                                           # lighten (keep the hue: scale, at most to 0.9 in a channel)
+        tgt = min(0.97, la + need); k = min((tgt / max(lb, 1e-3)) ** 2.2, 0.9 / max(max(band), 1e-3))
+    return tuple(x * k for x in band)
+
+def _tile_noise(H, W, seed, n=10):
+    """Soft dye / fold variation in UV space, repeating seamlessly across u (whole waves per tile), values about 0..1."""
+    rng = np.random.default_rng(seed); u = (np.arange(W) + 0.5) / W; v = (np.arange(H) + 0.5) / H
+    U, Vv = np.meshgrid(u, v); acc = np.zeros((H, W))
+    for i in range(n):
+        fu = int(rng.integers(1, 4)) * rng.choice((-1, 1)); fv = rng.uniform(3, 12) * (1 + i // 4)
+        acc += rng.uniform(0.5, 1.0) / (1 + i // 4) * np.sin(2 * np.pi * (fu * U + fv * Vv) + rng.uniform(0, 6.28))
+    acc = acc / (acc.std() + 1e-6)
+    return np.clip(0.5 + 0.11 * acc, 0.0, 1.0)
+
+def _srgb(x):
+    x = np.clip(x, 0.0, 1.0); return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
+
+def cloth_image(name, color, pattern=None, pattern_col=None, border=None, freq=None, width=None, fold=0.3, seed=0, W=256, H=1024,
+                edges=None):
+    """The cloth's whole colour as a picture in its UV space (u round the body, one tile per UV unit; v 0 = hem, 1 = top):
+    the dye with soft variation, warp stripes or checks, the woven hem border.  The same picture colours the render and
+    the game .glb (the glTF exporter reads an image wired straight into Base Color), so both show the same pattern.
+    edges: the border also runs up both side edges (u = 0 and 1; a veil's edges round the face), edges = the cloth's
+    length round (u) over its height (v), so the side bands are as wide as the hem's."""
+    freq = STRIPES['freq'] if freq is None else freq; width = STRIPES['width'] if width is None else width
+    u = (np.arange(W) + 0.5) / W; v = (np.arange(H) + 0.5) / H; U, Vv = np.meshgrid(u, v)
+    col = np.empty((H, W, 3)); col[:] = color
     if pattern in ('stripes', 'checks') and pattern_col is not None:
-        def lines(src, f):
-            mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = f; nt.links.new(src, mu.inputs[0])
-            fr = nt.nodes.new('ShaderNodeMath'); fr.operation = 'FRACT'; nt.links.new(mu.outputs[0], fr.inputs[0])
-            lt = nt.nodes.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = width; nt.links.new(fr.outputs[0], lt.inputs[0])
-            return lt.outputs[0]
-        fac = lines(sep.outputs['X'], freq)
-        if pattern == 'checks':
-            mx_ = nt.nodes.new('ShaderNodeMath'); mx_.operation = 'MAXIMUM'
-            nt.links.new(fac, mx_.inputs[0]); nt.links.new(lines(sep.outputs['Y'], freq * 5.5), mx_.inputs[1]); fac = mx_.outputs[0]
-        st = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(fac, st.inputs[0]); nt.links.new(col_out, st.inputs[1])
-        st.inputs[2].default_value = (*pattern_col, 1); col_out = st.outputs[0]
+        f = np.mod(U * freq, 1.0) < width
+        if pattern == 'checks': f |= np.mod(Vv * freq * STRIPES['check_v'], 1.0) < width * 0.8
+        col[f] = pattern_col
     segs = BORDERS.get(pattern or 'border') if border else None
     if segs:
-        ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
-        e = ramp.color_ramp.elements; pos = []
-        for a, b, k in segs: pos += [(a, (*border[k], 1.0)), (b, (1, 1, 1, 0.0))]
-        clean = []
-        for q, c in pos:                                   # a band's end and the next band's start at the same place
-            if clean and abs(clean[-1][0] - q) < 1e-6: clean[-1] = (q, c)
-            else: clean.append((q, c))
-        e[0].position = clean[0][0]; e[0].color = clean[0][1]; e[1].position = clean[1][0]; e[1].color = clean[1][1]
-        for q, c in clean[2:]:
-            el = e.new(q); el.color = c
-        nt.links.new(sep.outputs['Y'], ramp.inputs[0])
-        sel = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(ramp.outputs['Alpha'], sel.inputs[0])
-        nt.links.new(col_out, sel.inputs[1]); nt.links.new(ramp.outputs['Color'], sel.inputs[2]); col_out = sel.outputs[0]
-    return col_out
+        for a, b, k in segs: col[(Vv >= a) & (Vv < b)] = border[k]
+        if edges:
+            D = np.minimum(U, 1.0 - U) * edges
+            for a, b, k in segs: col[(D >= a) & (D < b) & (Vv >= a)] = border[k]
+    col *= (1.0 - fold + fold * _tile_noise(H, W, seed))[..., None]
+    rgba = np.ones((H, W, 4), np.float32); rgba[..., :3] = _srgb(col)
+    img = bpy.data.images.new(name + '_dye', W, H, alpha=False); img.pixels.foreach_set(rgba.ravel()); img.pack()
+    return img
 
-def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, border=None, fold=0.35, pattern=None, pattern_col=None,
-              stripe_freq=6.0, stripe_width=0.22):
-    """Cloth: a fine weave (bump), soft dye and fold shading, and optionally a woven hem border (border = two colours)
-    and a pattern (see _cloth_pattern; pattern=None keeps the old single border)."""
-    m, nt, p = _pr(name)
-    tc = nt.nodes.new('ShaderNodeTexCoord')
-    if pattern is not None:
-        uvw = 'UV' if (border or pattern in ('stripes', 'checks')) else 'Object'
-        nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 6
-        nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
-        base = nt.nodes.new('ShaderNodeMixRGB'); base.blend_type = 'MULTIPLY'; base.inputs[0].default_value = fold
-        base.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], base.inputs[2])
-        w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.bands_direction = 'X'; w1.inputs['Scale'].default_value = weave
-        w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.bands_direction = 'Y' if uvw == 'UV' else 'Z'; w2.inputs['Scale'].default_value = weave
-        for w in (w1, w2):
-            w.inputs['Distortion'].default_value = 1.5; w.inputs['Detail'].default_value = 1.0
-            nt.links.new(tc.outputs[uvw], w.inputs['Vector'])
-        mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
-        nt.links.new(w1.outputs['Color'], mx.inputs[1]); nt.links.new(w2.outputs['Color'], mx.inputs[2])
-        col_out = base.outputs[0]
-        if uvw == 'UV':
-            col_out = _cloth_pattern(nt, tc, col_out, pattern, pattern_col, border, stripe_freq, stripe_width)
-            # the pattern's fold shading: multiply the patterned colour again by the noise (the base mix shaded the plain colour)
-        nt.links.new(col_out, p.inputs['Base Color'])
-        m['cm_color'] = tuple(c * (1 - 0.5 * fold) for c in color)
-        p.inputs['Roughness'].default_value = rough
-        try:
-            p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
-        except Exception: pass
-        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.0006
-        nt.links.new(mx.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
-        return m
-    uvw = 'UV' if border else 'Object'
-    # weave: two crossing wave textures
+def _cloth_finish(m, nt, p, tc, color, rough, sheen, silk, weave, bump, uvw):
+    """Gloss, sheen and weave shared by every cloth: a low dye-tinted specular, a dye-tinted sheen, a fine weave bump."""
+    mx_ = max(max(color), 1e-4); tint = tuple(0.35 + 0.65 * c / mx_ for c in color)       # the dye's hue at full value
+    p.inputs['Roughness'].default_value = rough
+    try:
+        p.inputs['Specular IOR Level'].default_value = CLOTH_SPEC['silk' if silk else 'cotton']
+        p.inputs['Specular Tint'].default_value = (*tint, 1)
+        p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
+        p.inputs['Sheen Tint'].default_value = (*tint, 1)
+    except Exception: pass
     w1 = nt.nodes.new('ShaderNodeTexWave'); w1.wave_type = 'BANDS'; w1.bands_direction = 'X'; w1.inputs['Scale'].default_value = weave
-    w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.bands_direction = 'Y' if border else 'Z'; w2.inputs['Scale'].default_value = weave
+    w2 = nt.nodes.new('ShaderNodeTexWave'); w2.wave_type = 'BANDS'; w2.bands_direction = 'Y' if uvw == 'UV' else 'Z'; w2.inputs['Scale'].default_value = weave
     for w in (w1, w2):
         w.inputs['Distortion'].default_value = 1.5; w.inputs['Detail'].default_value = 1.0
         nt.links.new(tc.outputs[uvw], w.inputs['Vector'])
     mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1
     nt.links.new(w1.outputs['Color'], mx.inputs[1]); nt.links.new(w2.outputs['Color'], mx.inputs[2])
-    # large soft noise = dirt / dye variation and fold shading
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.0006
+    nt.links.new(mx.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+
+def mat_cloth(name, color, rough=0.85, weave=900.0, bump=0.25, sheen=0.06, border=None, fold=0.35, pattern=None, pattern_col=None,
+              stripe_freq=None, stripe_width=None, silk=None, raw=False, edges=None):
+    """Cloth: a fine weave (bump), soft dye and fold shading, and optionally a woven hem border (border = two colours)
+    and a pattern (stripes / checks / the BORDERS hem bands; needs the cloth's UVs: u round, v up from the hem).
+    Patterned cloth gets its colour from a picture (cloth_image), which the .glb keeps; plain cloth exports its colour
+    ('cm_color').  The render's colours go through dye() (raw=True keeps them as given), bands through band_contrast().
+    The .glb keeps the true dye colours: the game's ACES tone map does not wash bright dyes out the way AgX does (dye()'s
+    deepening there made turmeric and yellow look mustard).  A patterned cloth therefore holds two pictures: the game's
+    (first input of a plain Mix node, which the glTF exporter finds first) and the render's (what the Mix shows)."""
+    silk = (sheen >= 0.12) if silk is None else silk
+    c0 = tuple(float(x) for x in color[:3]); color = c0 if raw else dye(c0)
+    m, nt, p = _pr(name)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    m['cm_color'] = tuple(c * (1 - 0.5 * fold) for c in c0)         # plain colour for the .glb export: the true dye
+    uv = pattern is not None and (border or pattern in ('stripes', 'checks'))
+    if uv:
+        pc = None if pattern_col is None else band_contrast(dye(pattern_col) if not raw else pattern_col, color)
+        bd = None if not border else tuple(band_contrast(dye(b) if not raw else b, color) for b in border)
+        seed = sum(ord(ch) for ch in name) + int(sum(c0) * 1000)
+        def tex(img):
+            tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'; tx.extension = 'REPEAT'
+            nt.links.new(tc.outputs['UV'], tx.inputs['Vector']); return tx
+        tx = tex(cloth_image(name, color, pattern, pc, bd, stripe_freq, stripe_width, fold, seed=seed, edges=edges))
+        if raw: nt.links.new(tx.outputs['Color'], p.inputs['Base Color'])
+        else:
+            pcg = None if pattern_col is None else band_contrast(pattern_col, c0)
+            bdg = None if not border else tuple(band_contrast(b, c0) for b in border)
+            tg = tex(cloth_image(name + '_game', c0, pattern, pcg, bdg, stripe_freq, stripe_width, fold, seed=seed, edges=edges))
+            mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MIX'; mx.inputs[0].default_value = 1.0
+            nt.links.new(tg.outputs['Color'], mx.inputs[1]); nt.links.new(tx.outputs['Color'], mx.inputs[2])
+            nt.links.new(mx.outputs[0], p.inputs['Base Color'])
+        m['ry_keep'] = 1                                               # the .glb exporter reads the (game) picture as it is
+        _cloth_finish(m, nt, p, tc, color, rough, sheen, silk, weave, bump, 'UV')
+        return m
+    uvw = 'Object'
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 6
     nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
     base = nt.nodes.new('ShaderNodeMixRGB'); base.blend_type = 'MULTIPLY'; base.inputs[0].default_value = fold
     base.inputs[1].default_value = (*color, 1); nt.links.new(nz.outputs['Fac'], base.inputs[2])
-    col_out = base.outputs[0]
-    if border:
-        sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['UV'], sep.inputs[0])
-        ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
-        e = ramp.color_ramp.elements
-        e[0].position = 0.0; e[0].color = (*border[0], 1)
-        e[1].position = 0.035; e[1].color = (*border[1], 1)
-        a = e.new(0.085); a.color = (*border[0], 1)
-        b = e.new(0.10); b.color = (1, 1, 1, 1)
-        nt.links.new(sep.outputs['Y'], ramp.inputs[0])
-        mb = nt.nodes.new('ShaderNodeMixRGB'); mb.blend_type = 'MULTIPLY'; mb.inputs[0].default_value = 1
-        # white in ramp keeps base colour, coloured bands replace it
-        gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.10
-        nt.links.new(sep.outputs['Y'], gt.inputs[0])
-        sel = nt.nodes.new('ShaderNodeMixRGB'); nt.links.new(gt.outputs[0], sel.inputs[0])
-        nt.links.new(ramp.outputs[0], sel.inputs[1]); nt.links.new(base.outputs[0], sel.inputs[2])
-        col_out = sel.outputs[0]
-    nt.links.new(col_out, p.inputs['Base Color'])
-    m['cm_color'] = tuple(c * (1 - 0.5 * fold) for c in color)      # plain colour for the .glb export
-    p.inputs['Roughness'].default_value = rough
-    try:
-        p.inputs['Sheen Weight'].default_value = sheen; p.inputs['Sheen Roughness'].default_value = 0.5
-    except Exception: pass
-    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 0.0006
-    nt.links.new(mx.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs[0], p.inputs['Normal'])
+    nt.links.new(base.outputs[0], p.inputs['Base Color'])
+    _cloth_finish(m, nt, p, tc, color, rough, sheen, silk, weave, bump, uvw)
     return m
 
 def mat_gold(name='Gold', color=(0.83, 0.56, 0.18), rough=0.32):

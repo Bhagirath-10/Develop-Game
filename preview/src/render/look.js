@@ -1,0 +1,428 @@
+// The look of the preview: sky, sun and sky light, cascaded sun shadows, environment reflections, haze, dust in the air,
+// and the image chain (ambient occlusion, bloom, filmic tone mapping, colour grade, anti-aliasing, depth of field).
+//
+// Light levels are relative but physically sensible: a clear-sky sun gives about six times the light of the whole sky
+// dome (sun 4.5-5 at noon, the sky through the environment map about 0.8), the camera exposure is fixed per time of day.
+// Everything lit gets the sky as an environment map (PMREM of the same Sky shader), so metal and wet or smooth
+// surfaces reflect the sky and the fill light has the sky's colour from above and the warm ground's from below.
+import * as THREE from 'three';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { CSM } from 'three/examples/jsm/csm/CSM.js';
+import {
+  EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, SMAAPreset,
+  DepthOfFieldEffect, Effect, EffectAttribute, BlendFunction,
+} from 'postprocessing';
+import { N8AOPostPass } from 'n8ao';
+import { TIERS } from './quality.js';
+
+// ---------------------------------------------------------------- time of day: the mood of each
+// el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
+// sun: colour and strength; sky: Sky shader values; fog: haze colour, density (1/m at the ground), glow toward the sun;
+// motes: dust in the air; grade: colour grade after tone mapping.
+export const TIMES = [
+  {
+    name: 'afternoon', el: 38, az: 225, exposure: 0.8,
+    sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
+    fog: [0.72, 0.70, 0.66], fogD: 0.00065, glow: 0.55, skyHaze: 0.32, motes: 0.45,
+    grade: { sat: 1.08, contrast: 1.07, warm: [0.035, 0.012, -0.03], cool: [-0.012, 0.0, 0.018], gain: [1.03, 1.0, 0.95] },
+  },
+  {
+    name: 'morning', el: 13, az: 100, exposure: 1.06,
+    sun: [1.0, 0.72, 0.44], sunI: 3.8, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
+    fog: [0.86, 0.72, 0.55], fogD: 0.00058, glow: 0.8, skyHaze: 0.5, motes: 1.0,
+    grade: { sat: 1.05, contrast: 1.05, warm: [0.05, 0.025, -0.035], cool: [-0.01, 0.006, 0.03], gain: [1.05, 1.0, 0.9] },
+  },
+  {
+    name: 'noon', el: 72, az: 180, exposure: 0.7,
+    sun: [1.0, 0.96, 0.9], sunI: 5.2, env: 0.75, turbidity: 5.5, rayleigh: 1.3, mie: 0.005, mieG: 0.8,
+    fog: [0.82, 0.8, 0.74], fogD: 0.00038, glow: 0.25, skyHaze: 0.5, motes: 0.15,
+    grade: { sat: 0.94, contrast: 1.14, warm: [0.02, 0.012, -0.012], cool: [-0.006, 0.0, 0.01], gain: [1.02, 1.0, 0.97] },
+  },
+  {
+    name: 'evening', el: 7, az: 268, exposure: 1.38,
+    sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
+    fog: [0.84, 0.6, 0.44], fogD: 0.00068, glow: 1.8, skyHaze: 0.7, motes: 1.0,
+    grade: { sat: 1.1, contrast: 1.08, warm: [0.07, 0.022, -0.045], cool: [-0.03, 0.0, 0.045], gain: [1.06, 0.98, 0.88] },
+  },
+];
+
+const SKY_DIM = 0.4;
+
+// Every lit material: no light above what a half-float buffer holds and no NaN (a mirror-smooth highlight of the sun
+// on water can reach 1e5; one such pixel would spread through the bloom and black out half the screen).
+THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace(
+  'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+  'if ( any( isnan( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );\ngl_FragColor = vec4( min( outgoingLight, vec3( 2000.0 ) ), diffuseColor.a );');      // the Sky shader is made for a darker exposure than the land
+
+// the Sky shader's output scaled (the land keeps its exposure) and capped: its sun disc is tens of thousands bright,
+// more than a half-float buffer holds (it would turn to infinity and black out the bloom).  The sky of the
+// environment map is capped low: the sun's light comes from the sun light, not again from its reflection.
+function dimSky(m, k, cap) {
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', `gl_FragColor = vec4( min( retColor * ${k.toFixed(3)}, vec3( ${cap.toFixed(1)} ) ), 1.0 );`); };
+  m.customProgramCacheKey = () => `sky-${k}-${cap}`;
+}
+
+// ---------------------------------------------------------------- image effects
+// Haze before tone mapping: exponential height fog (denser near the ground, thinner up high), coloured like the sky at
+// the horizon and brighter toward the sun (dust and water in the air scatter the sunlight forward), and the same haze
+// over the sky near the horizon so far land melts into it.  Then the exposure.
+const ATMOS = /* glsl */ `
+uniform mat4 projInv;
+uniform mat4 viewInv;
+uniform vec3 camPos;
+uniform vec3 fogCol;
+uniform vec3 sunCol;
+uniform vec3 sunDir;
+uniform float fogDensity;
+uniform float fogFalloff;
+uniform float fogBase;
+uniform float sunGlow;
+uniform float skyHaze;
+uniform float exposure;
+void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
+  vec4 vp = projInv * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+  vp.xyz /= vp.w;
+  vec3 rd = normalize(mat3(viewInv) * vp.xyz);
+  float mu = max(dot(rd, sunDir), 0.0);
+  vec3 scatter = fogCol + sunCol * sunGlow * (0.75 * pow(mu, 10.0) + 0.18 * mu * mu);
+  float amount;
+  if (depth > 0.999999) {
+    // over the sky the haze thins upward; below the horizon (past the end of the land) there is only haze
+    amount = rd.y < 0.0 ? 1.0 : skyHaze * exp(-rd.y * 7.0);
+  } else {
+    float dist = length(vp.xyz);
+    float k = rd.y * fogFalloff * dist;
+    float h = max(camPos.y - fogBase, 0.0);
+    float integ = fogDensity * exp(-fogFalloff * h) * (abs(k) > 1e-4 ? (1.0 - exp(-k)) / (rd.y * fogFalloff) : dist);
+    amount = 1.0 - exp(-integ);
+  }
+  vec3 base = inputColor.rgb;
+  if (any(isnan(base)) || any(isinf(base))) base = fogCol;
+  outputColor = vec4(mix(min(base, vec3(200.0)), scatter, clamp(amount, 0.0, 1.0)) * exposure, inputColor.a);
+}`;
+
+class AtmosphereEffect extends Effect {
+  constructor(camera) {
+    super('AtmosphereEffect', ATMOS, {
+      blendFunction: BlendFunction.NORMAL, attributes: EffectAttribute.DEPTH,
+      uniforms: new Map([
+        ['projInv', new THREE.Uniform(new THREE.Matrix4())], ['viewInv', new THREE.Uniform(new THREE.Matrix4())],
+        ['camPos', new THREE.Uniform(new THREE.Vector3())], ['fogCol', new THREE.Uniform(new THREE.Color())],
+        ['sunCol', new THREE.Uniform(new THREE.Color())], ['sunDir', new THREE.Uniform(new THREE.Vector3(0, 1, 0))],
+        ['fogDensity', new THREE.Uniform(0.0005)], ['fogFalloff', new THREE.Uniform(1 / 70)], ['fogBase', new THREE.Uniform(0)],
+        ['sunGlow', new THREE.Uniform(0.5)], ['skyHaze', new THREE.Uniform(0.5)], ['exposure', new THREE.Uniform(1)],
+      ]),
+    });
+    this.camera = camera;
+  }
+  update() {
+    const u = this.uniforms, c = this.camera;
+    u.get('projInv').value.copy(c.projectionMatrixInverse);
+    u.get('viewInv').value.copy(c.matrixWorld);
+    c.getWorldPosition(u.get('camPos').value);
+  }
+}
+
+// Colour grade after tone mapping (in display space): saturation, warm highlights and slightly cool shadows (the
+// look of a hot plain under a hazy sky), contrast, gain, a soft vignette and a little grain against banding.
+const GRADE = /* glsl */ `
+uniform float saturation;
+uniform float contrast;
+uniform vec3 warm;
+uniform vec3 cool;
+uniform vec3 gain;
+uniform float vignette;
+uniform float grain;
+uniform float gtime;
+float gHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + gtime) * 43758.5453); }
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 c = pow(clamp(inputColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l), c, saturation);
+  c += cool * (1.0 - smoothstep(0.0, 0.5, l)) + warm * smoothstep(0.35, 1.0, l);
+  c = (c - 0.5) * contrast + 0.5;
+  c *= gain;
+  vec2 d = uv - 0.5;
+  c *= 1.0 - vignette * smoothstep(0.1, 0.75, dot(d, d) * 2.2);
+  c += (gHash(uv * 1000.0) - 0.5) * grain;
+  outputColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(2.2)), inputColor.a);
+}`;
+
+class GradeEffect extends Effect {
+  constructor() {
+    super('GradeEffect', GRADE, {
+      blendFunction: BlendFunction.NORMAL,
+      uniforms: new Map([
+        ['saturation', new THREE.Uniform(1)], ['contrast', new THREE.Uniform(1)], ['warm', new THREE.Uniform(new THREE.Vector3())],
+        ['cool', new THREE.Uniform(new THREE.Vector3())], ['gain', new THREE.Uniform(new THREE.Vector3(1, 1, 1))],
+        ['vignette', new THREE.Uniform(0.28)], ['grain', new THREE.Uniform(0.012)], ['gtime', new THREE.Uniform(0)],
+      ]),
+    });
+  }
+  update(r, i, dt) { this.uniforms.get('gtime').value = (this.uniforms.get('gtime').value + (dt || 0.016)) % 100; }
+}
+
+// ---------------------------------------------------------------- dust in the air
+// Fine dust floating round the camera, seen when it catches the sun (strong toward a low sun, in the morning and the
+// evening).  The motes live in a box that wraps round the camera, so there are always some near it.
+function makeMotes(count) {
+  const g = new THREE.BufferGeometry();
+  const p = new Float32Array(count * 3), s = new Float32Array(count);
+  for (let i = 0; i < count; i++) { p[i * 3] = Math.random(); p[i * 3 + 1] = Math.random(); p[i * 3 + 2] = Math.random(); s[i] = Math.random(); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(s, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { box: { value: 16 }, cam: { value: new THREE.Vector3() }, time: { value: 0 }, sunDir: { value: new THREE.Vector3() },
+      sunCol: { value: new THREE.Color() }, amount: { value: 0 }, px: { value: 1 } },
+    vertexShader: /* glsl */ `
+      uniform float box; uniform vec3 cam; uniform float time; uniform float px;
+      attribute float seed; varying float vSeed; varying vec3 vDir; varying float vFade;
+      void main() {
+        vec3 drift = vec3(sin(time * 0.11 + seed * 31.0) * 0.6 + time * 0.25, sin(time * 0.07 + seed * 17.0) * 0.4 + time * 0.03, cos(time * 0.09 + seed * 23.0) * 0.6);
+        vec3 w = cam + (fract(position + (drift - cam) / box) - 0.5) * box;
+        vec4 mv = viewMatrix * vec4(w, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float d = length(mv.xyz);
+        vFade = smoothstep(0.4, 1.5, d) * (1.0 - smoothstep(box * 0.3, box * 0.5, d));
+        gl_PointSize = px * (1.0 + 1.6 * seed) * 22.0 / max(d, 0.5);
+        vSeed = seed; vDir = normalize(w - cam);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 sunDir; uniform vec3 sunCol; uniform float amount; uniform float time;
+      varying float vSeed; varying vec3 vDir; varying float vFade;
+      void main() {
+        vec2 q = gl_PointCoord - 0.5; float r = dot(q, q);
+        if (r > 0.25) discard;
+        float mu = max(dot(vDir, sunDir), 0.0);
+        float lit = 0.12 + 1.6 * pow(mu, 6.0) + 0.3 * mu;
+        float tw = 0.65 + 0.35 * sin(time * (1.0 + vSeed * 2.0) + vSeed * 40.0);
+        gl_FragColor = vec4(sunCol * lit * tw * amount * vFade * (1.0 - r * 4.0) * 0.55, 1.0);
+      }`,
+  });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.name = 'dust_motes'; pts.renderOrder = 10;
+  return pts;
+}
+
+// ---------------------------------------------------------------- the look
+export class Look {
+  constructor({ renderer, scene, camera, tier, noShadows = false }) {
+    Object.assign(this, { renderer, scene, camera, noShadows });
+    renderer.toneMapping = THREE.NoToneMapping;           // tone mapping is an effect of the image chain
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    this.sky = new Sky(); this.sky.scale.setScalar(8000); dimSky(this.sky.material, SKY_DIM, 40);
+    this.sky.name = 'sky';
+    scene.add(this.sky);
+    this.SU = this.sky.material.uniforms;
+
+    // the sun without cascades (low tier) and the warm light bounced off the ground (a little, the environment map
+    // already brings most of the fill)
+    this.sun = new THREE.DirectionalLight(0xffffff, 4);
+    this.sun.name = 'sun';
+    scene.add(this.sun, this.sun.target);
+    this.bounce = new THREE.HemisphereLight(0x000000, 0x8a6a48, 0.25);
+    scene.add(this.bounce);
+
+    this.sunDir = new THREE.Vector3(0, 1, 0);
+    this.time = TIMES[0];
+    this.pmrem = new THREE.PMREMGenerator(renderer);
+    this.envScene = this.makeEnvScene();
+    this.envRT = null;
+
+    this.focus = null;               // a point to focus on (cutscenes), or null
+    this.overview = false;           // the high overview: thinner haze
+    this.csm = null;
+    this.motes = null;
+    this.t = 0;
+    this.setTier(tier);
+  }
+
+  // ------------------------------------------------------------ environment: the sky (and warm ground) as seen from the land
+  makeEnvScene() {
+    const sc = new THREE.Scene();
+    const s2 = new Sky(); s2.scale.setScalar(1000); dimSky(s2.material, SKY_DIM, 3);
+    sc.add(s2);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(480, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x5e4a36 }));
+    ground.position.y = -6; sc.add(ground);
+    this.envSky = s2; this.envGround = ground;
+    return sc;
+  }
+
+  // ------------------------------------------------------------ quality tier: shadows and the image chain
+  setTier(name) {
+    // ?ao=0, ?bloom=0, ?smaa=0, ?dof=0 turn single effects off (to compare looks and costs)
+    const U = new URLSearchParams(location.search), off = (k) => U.get(k) === '0';
+    const T0 = TIERS[name] || TIERS.high;
+    const T = { ...T0, ao: T0.ao && !off('ao'), bloom: T0.bloom && !off('bloom'), smaa: T0.smaa && !off('smaa'), dof: T0.dof && !off('dof') };
+    this.T = T; this.tier = T.name;
+    const r = this.renderer;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, T.pixelRatio));
+    // cascaded sun shadows
+    if (this.csm) { this.unsetupAll(); this.csm.remove(); this.csm.lights.forEach((l) => l.dispose()); this.csm = null; }
+    this.shadowsOn = T.cascades > 0 && !this.noShadows;
+    r.shadowMap.enabled = this.shadowsOn;
+    if (this.shadowsOn) {
+      this.csm = new CSM({
+        camera: this.camera, parent: this.scene, cascades: T.cascades, maxFar: T.shadowFar, mode: 'practical',
+        shadowMapSize: T.shadowMap, lightDirection: this.sunDir.clone().negate(), lightIntensity: 1,
+        lightNear: 1, lightFar: 1400, lightMargin: 400,
+      });
+      this.csm.fade = true;
+      this.csm.lights.forEach((l, i) => {
+        l.shadow.bias = -0.00012 * (i + 1); l.shadow.normalBias = 0.025 * (1 + i * 1.5); l.shadow.radius = 2;
+        l.name = 'sun_cascade_' + i;
+      });
+      this.csmId = (this.csmId || 0) + 1;
+    }
+    this.sun.visible = !this.shadowsOn;
+    r.shadowMap.needsUpdate = true;
+    this.scene.traverse((o) => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; });
+
+    // dust motes
+    if (this.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
+    if (T.motes) { this.motes = makeMotes(T.motes); this.scene.add(this.motes); }
+
+    // image chain (a new one each time: disposing the old composer disposes its effects)
+    if (this.composer) this.composer.dispose();
+    const cam = this.camera;
+    this.atmos = new AtmosphereEffect(cam);
+    this.grade = new GradeEffect();
+    this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
+    this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 2.6, luminanceSmoothing: 0.6, intensity: 0.35, radius: 0.7, levels: 7 });
+    this.dof = new DepthOfFieldEffect(cam, { worldFocusDistance: 3, worldFocusRange: 2.2, bokehScale: 2.4, resolutionScale: 0.5 });
+    this.dof.target = new THREE.Vector3();
+    this.smaa = new SMAAEffect({ preset: SMAAPreset.HIGH });
+    const c = this.composer = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+    c.addPass(new RenderPass(this.scene, this.camera));
+    this.ao = null;
+    if (T.ao) {
+      const ao = this.ao = new N8AOPostPass(this.scene, this.camera, innerWidth, innerHeight);
+      Object.assign(ao.configuration, {
+        aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, aoSamples: T.aoHalf ? 8 : 16, denoiseSamples: T.aoHalf ? 4 : 8,
+        denoiseRadius: 10, halfRes: !!T.aoHalf, depthAwareUpsampling: true, color: new THREE.Color(0.09, 0.06, 0.04), gammaCorrection: false,
+      });
+      c.addPass(ao);
+    }
+    this.dofPass = null;
+    if (T.dof) { this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; c.addPass(this.dofPass); }
+    // SMAA samples the frame itself, so it goes first in the pass (a pass of its own after the AO pass would read the
+    // depth texture it writes to)
+    const fx = T.smaa ? [this.smaa, this.atmos] : [this.atmos]; if (T.bloom) fx.push(this.bloom); fx.push(this.toneMap, this.grade);
+    c.addPass(new EffectPass(this.camera, ...fx));
+    this.resize();
+    this.setTime(this.time);
+  }
+
+  resize() {
+    if (!this.composer) return;
+    this.composer.setSize(innerWidth, innerHeight, false);
+    if (this.csm) this.csm.updateFrustums();
+    if (this.motes) this.motes.material.uniforms.px.value = this.renderer.getPixelRatio() * innerHeight / 720;
+  }
+
+  // ------------------------------------------------------------ materials: cascaded shadows need every lit material set up
+  setupMaterial(m) {
+    if (!m || m.userData.csmId === this.csmId) return;
+    if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return;
+    if (!('ownHook' in m.userData)) m.userData.ownHook = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+    const own = m.userData.ownHook;
+    this.csm.setupMaterial(m);
+    const hook = m.onBeforeCompile;
+    m.onBeforeCompile = function (sh, r) { if (own) own.call(this, sh, r); hook.call(this, sh, r); };
+    m.userData.csmId = this.csmId; m.needsUpdate = true;
+  }
+  unsetupAll() {
+    this.scene.traverse((o) => {
+      if (!o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m.userData || !m.userData.csmId) continue;
+        if (m.defines) { delete m.defines.USE_CSM; delete m.defines.CSM_CASCADES; delete m.defines.CSM_FADE; }
+        if (m.userData.ownHook) m.onBeforeCompile = m.userData.ownHook; else delete m.onBeforeCompile;
+        delete m.userData.csmId; m.needsUpdate = true;
+      }
+    });
+    this.csm.shaders.clear();
+  }
+  prepare() {
+    if (!this.csm) return;
+    this.scene.traverse((o) => {
+      if (!o.material || !(o.isMesh || o.isSkinnedMesh || o.isInstancedMesh)) return;
+      if (Array.isArray(o.material)) o.material.forEach((m) => this.setupMaterial(m)); else this.setupMaterial(o.material);
+    });
+  }
+
+  // ------------------------------------------------------------ time of day
+  setTime(t) {
+    this.time = t;
+    const el = THREE.MathUtils.degToRad(t.el), az = THREE.MathUtils.degToRad(t.az);
+    this.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();   // x east, -z north
+    for (const U of [this.SU, this.envSky.material.uniforms]) {
+      U.sunPosition.value.copy(this.sunDir);
+      U.turbidity.value = t.turbidity; U.rayleigh.value = t.rayleigh; U.mieCoefficient.value = t.mie; U.mieDirectionalG.value = t.mieG;
+    }
+    const sc = new THREE.Color(t.sun[0], t.sun[1], t.sun[2]);
+    this.sunColor = sc;
+    this.sun.color.copy(sc); this.sun.intensity = t.sunI;
+    if (this.csm) {
+      this.csm.lightDirection.copy(this.sunDir).negate();
+      for (const l of this.csm.lights) { l.color.copy(sc); l.intensity = t.sunI; }
+    }
+    this.bounce.color.setRGB(0.25, 0.3, 0.38); this.bounce.groundColor.setRGB(0.55, 0.42, 0.3).multiply(sc);
+    this.bounce.intensity = 0.45 + 0.35 * Math.sin(el);
+    // environment map: the sky (and the ground under it) for reflections and sky light
+    this.envGround.material.color.setRGB(0.36, 0.28, 0.2).multiplyScalar(0.35 + 0.65 * Math.sin(el)).multiply(sc);
+    if (this.envRT) this.envRT.dispose();
+    this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 20000);
+    this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = t.env;
+    // haze, exposure, grade
+    const U = this.atmos.uniforms;
+    U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * Math.sin(el));
+    U.get('sunCol').value.copy(sc).multiplyScalar(t.sunI * 0.45);
+    U.get('sunDir').value.copy(this.sunDir);
+    U.get('sunGlow').value = t.glow; U.get('skyHaze').value = t.skyHaze; U.get('exposure').value = t.exposure;
+    const G = this.grade.uniforms, g = t.grade;
+    G.get('saturation').value = g.sat; G.get('contrast').value = g.contrast;
+    G.get('warm').value.fromArray(g.warm); G.get('cool').value.fromArray(g.cool); G.get('gain').value.fromArray(g.gain);
+    if (this.motes) { const mu = this.motes.material.uniforms; mu.sunDir.value.copy(this.sunDir); mu.sunCol.value.copy(sc); mu.amount.value = t.motes; }
+  }
+
+  // ------------------------------------------------------------ every frame, after the camera moved
+  // focusPos: where the player is (shadow focus for the plain sun light); groundY: ground height there
+  render(dt, focusPos, groundY) {
+    this.t += dt;
+    const cam = this.camera;
+    this.sky.position.copy(cam.position);
+    const U = this.atmos.uniforms;
+    U.get('fogBase').value = (groundY ?? 0) - 2;
+    U.get('fogDensity').value = this.time.fogD * (this.overview ? 0.35 : 1);
+    if (this.csm) {
+      if (this.fovSeen !== cam.fov || this.aspectSeen !== cam.aspect) { this.fovSeen = cam.fov; this.aspectSeen = cam.aspect; this.csm.updateFrustums(); }
+      this.csm.maxFar = this.overview ? 1600 : this.T.shadowFar;
+      if (this.maxFarSeen !== this.csm.maxFar) { this.maxFarSeen = this.csm.maxFar; this.csm.updateFrustums(); }
+      cam.updateMatrixWorld();
+      this.csm.update();
+      // the low tier draws the shadow maps every other frame (the maps keep the light's matrix they were drawn with)
+      const every = this.T.shadowEvery || 1;
+      this.frameNo = (this.frameNo || 0) + 1;
+      this.renderer.shadowMap.autoUpdate = every === 1;
+      if (every > 1 && this.frameNo % every === 0) this.renderer.shadowMap.needsUpdate = true;
+      this.prepare();
+    } else {
+      this.sun.target.position.copy(focusPos); this.sun.position.copy(focusPos).addScaledVector(this.sunDir, 400);
+    }
+    if (this.motes) { const mu = this.motes.material.uniforms; mu.cam.value.copy(cam.position); mu.time.value = this.t; }
+    if (this.dofPass) {
+      const on = !!this.focus;
+      if (on) {
+        this.dof.target.copy(this.focus);
+        const d = cam.position.distanceTo(this.focus);
+        this.dof.cocMaterial.worldFocusRange = Math.max(0.8, d * 0.55);
+      }
+      this.dofPass.enabled = on;
+    }
+    this.renderer.info.autoReset = false; this.renderer.info.reset();      // count the whole frame, not the last pass
+    this.composer.render(dt);
+  }
+}

@@ -15,12 +15,18 @@ tile edges is decided from world data, so neighbour tiles fit together:
     holding its anchor point, so a capital spread over 4 tiles is built in 4 jobs without double houses
   * fields, trees, reeds: seeded from the tile id (density from the blended biomes)
 Outputs in pipeline/out/world/<id>/:
-  <id>_terrain.glb      ground mesh (10 m grid)
+  <id>_terrain.glb      ground mesh (10 m grid; tile_export.export_terrain): one node 'terrain', one primitive per PBR
+                        ground layer 'terrain_<set>' (earth, forest floor, trodden town ground, grass, silt, mud; the
+                        first opaque, the others alpha-blended on top with the vertex alpha as weight), shared
+                        positions and normals, UVs in world metres / the set's repeat, vertex colour = large-scale
+                        colour variation
   <id>_static.glb       what is built on it (tile_export.py): walls, gates, palace, houses, huts, tents, yards, roads,
                         river water (material 'water'), fields, reeds; merged per material (one draw call each, cut
-                        at 65,535 corners), box UVs, vertex colours, real base colours, quantized positions
-                        (KHR_mesh_quantization); node names '<group>_<material>'; faceted meshes carry no normals
-                        (the client computes flat ones, as glTF requires); shapes used many times (beam ends,
+                        at 65,535 corners), per-face UVs in world metres, vertex colours (palette / texture mean, with
+                        baked contact shading: dark wall feet, dirt band 0.6 m up, dark undersides), PBR materials
+                        that point at the shared textures (base colour, normal, ORM) in ../textures/, quantized
+                        positions (KHR_mesh_quantization); node names '<group>_<material>'; faceted meshes carry no
+                        normals (the client computes flat ones, as glTF requires); shapes used many times (beam ends,
                         balusters, doors, posts, pots, roofs of one size class ...) stored once and placed by
                         instances (EXT_mesh_gpu_instancing), nodes '<group>_<material>_sharedNNN'
   <id>_collision.glb    simplified colliders: a box per house / hut / cow, convex hulls of wall runs and of the big
@@ -30,6 +36,9 @@ Outputs in pipeline/out/world/<id>/:
   <id>_map.jpg          top-down picture (1 px ~ 1 m); world_stitch.py joins them into the world map
   <id>_view.jpg         low flying view
   <id>.json             short info line (counts, time)
+Shared by all tiles, in pipeline/out/world/textures/ (pbr_lib.py, made once and kept until its VERSION changes):
+  <set>_basecolor.jpg|png, <set>_normal.jpg, <set>_orm.jpg   tileable procedural PBR sets (plaster, mud brick, timber,
+                        thatch, stone, road, ground ...); PBR_TEXTURES=0 skips making them here
 Everything is made from fixed seeds, so building a tile again gives the same result."""
 import hashlib, json, math, os, random, sys, time
 ROOT = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(ROOT)
@@ -492,6 +501,34 @@ def reed_clump(mb, x, y, s, rot, R_):
         vs += [(x - sn * w_, y + c * w_, 0.0), (x + sn * w_, y - c * w_, 0.0), (x + c * lean, y + sn * lean, h)]; fs.append((n, n + 1, n + 2))
     mb.add('reed', vs, fs)
 
+def terrain_layers(v, gw, fac, x0, y0):
+    """PBR ground layers of the terrain mesh (tile_export.export_terrain, sets in pbr_lib): ([(set, alpha per corner)],
+    macro colour per corner).  Land: dry earth under everything, then forest litter, trodden town earth and patchy grass
+    (grass where the ground kind is 'plain' or, thinner, 'dry', patchy by world noise); then river sand / silt and wet
+    mud at the water (the f_silt and f_mud blends of terrain_mat).  Weights become successive blends: alpha_k =
+    w_k / (w_0 + ... + w_k).  Macro colour: brightness and warmth from world noise at ~60 m and ~250 m, so the
+    repeating detail never shows a pattern from afar; all from world coordinates, so tiles meet."""
+    L = {k: [] for k in ('ground_earth', 'ground_forest', 'ground_town', 'ground_grass')}; macro = []
+    for (lx, ly, lz), w in zip(v, gw):
+        wx, wy = x0 + lx / 1000.0, y0 + ly / 1000.0
+        grassy = min(1.0, max(0.0, 0.5 + 0.9 * WS.noise2(wx * 7.0, wy * 7.0, 401) + 0.35 * WS.noise2(wx * 25.0, wy * 25.0, 405)))
+        pl, dr, fo, ro, sa, tw = (w.get(k, 0.0) for k in ('plain', 'dry', 'forest', 'rock', 'sand', 'town'))
+        L['ground_earth'].append(dr + ro + pl * (1.0 - 0.9 * grassy) + 0.3 * fo + sa * 0.3 + 1e-6)
+        L['ground_forest'].append(0.7 * fo)
+        L['ground_town'].append(tw)
+        g2 = min(1.0, max(0.0, (grassy - 0.3) * 2.5))                                # real patches: bare between, thick inside
+        L['ground_grass'].append(pl * 1.6 * g2 + dr * 0.6 * g2 + 0.25 * fo + 0.4 * sa * g2 + tw * 1.5 * min(1.0, max(0.0, (grassy - 0.55) * 3.0)))   # weeds where the town is little trodden
+        n1 = 0.8 * WS.noise2(wx * 9.0, wy * 9.0, 402) + 0.4 * WS.noise2(wx * 30.0, wy * 30.0, 406); n2 = WS.fbm2(wx * 4.0, wy * 4.0, 403, 2); n3 = WS.noise2(wx * 12.0, wy * 12.0, 404)
+        b = min(1.0, max(0.45, 0.8 + 0.5 * n1 + 0.2 * n2))                           # ~30 m to ~250 m light and dark ground
+        macro.append((b, b * (0.96 - 0.04 * n3), b * (0.9 - 0.1 * n3)))               # warm / cool
+    out, acc = [], None
+    for k, ws in L.items():
+        ws = [max(0.0, x) for x in ws]
+        if acc is None: acc = list(ws); out.append((k, [1.0] * len(ws))); continue
+        acc = [a + x for a, x in zip(acc, ws)]; out.append((k, [x / a if a > 1e-9 else 0.0 for x, a in zip(ws, acc)]))
+    out += [('ground_silt', fac['silt']), ('ground_mud', fac['mud'])]
+    return out, macro
+
 def build(tid):
     import bpy
     import city, real as RL
@@ -512,9 +549,9 @@ def build(tid):
         return a * (1 - u) * (1 - w) + b * u * (1 - w) + c * (1 - u) * w + d * u * w
     edges = dict(south=[round(Hz[i], 3) for i in range(n)], north=[round(Hz[(n - 1) * n + i], 3) for i in range(n)],
                  west=[round(Hz[j * n], 3) for j in range(n)], east=[round(Hz[j * n + n - 1], 3) for j in range(n)])
-    bwt = biome_weights(W); gweights = ground_weights(W); fac = {g: [] for g in GROUNDS[1:] + ('silt', 'mud')}
+    bwt = biome_weights(W); gweights = ground_weights(W); fac = {g: [] for g in GROUNDS[1:] + ('silt', 'mud')}; gw_all = []
     for (lx, ly, lz) in v:
-        wx, wy = x0 + lx / 1000.0, y0 + ly / 1000.0; w = gweights(wx, wy); acc = w.get(GROUNDS[0], 0.0)
+        wx, wy = x0 + lx / 1000.0, y0 + ly / 1000.0; w = gweights(wx, wy); acc = w.get(GROUNDS[0], 0.0); gw_all.append(w)
         for g in GROUNDS[1:]: acc += w.get(g, 0.0); fac[g].append(w.get(g, 0.0) / acc if acc > 1e-9 else 0.0)
         silt = mud = 0.0                                                            # river banks: sand and silt, wet mud at the water
         bk = RV.banks(wx, wy) if RV else None
@@ -525,6 +562,7 @@ def build(tid):
             mud = (1.0 - WS.smooth((e - bare - 1.5 - 2.5 * j) / 5.0)) * WS.smooth((fade - 0.25) / 0.4) * (lz < WS.WATER_Z + 1.2)
         fac['silt'].append(silt); fac['mud'].append(mud)
     for g, vals in fac.items(): at = me.attributes.new('f_' + g, 'FLOAT', 'POINT'); at.data.foreach_set('value', vals)
+    ground_layers = terrain_layers(v, gw_all, fac, x0, y0)
     M = city.materials(); RL.upgrade(M); M['river'] = river_mat()
     M['reed'] = city.tinted('reed', [(0.11, 0.13, 0.04), (0.20, 0.18, 0.08), (0.08, 0.11, 0.03), (0.25, 0.21, 0.10)], rough=0.8, n1=0.5, n2=3.0, bump=0.2, base_dirt=False, var=(0.7, 1.1))
     M['crop'] = city.tinted('crop_far', [(0.10, 0.13, 0.04), (0.20, 0.17, 0.075), (0.13, 0.14, 0.05), (0.16, 0.12, 0.07), (0.08, 0.11, 0.035), (0.22, 0.18, 0.085)], rough=0.9, n1=0.08, n2=2.0, bump=0.4, base_dirt=False, stripes=(9, 0.4, 1)); me.materials.append(terrain_mat((OX, OY)))
@@ -604,6 +642,16 @@ def build(tid):
             elif k == 'tree': p = loc(it[1]); mb.trees.append((p[0], p[1], it[2], 0.1, 0.5))
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
+    # ---- street life: props and animals in sets (pipeline/life_plan.py + game/world/life.json); LIFE=0 skips
+    place['life'] = []
+    if os.environ.get('LIFE', '1') != '0':
+        import life_plan as LP
+        for s in all_settlements(W):
+            rad = settlement_radius_m(s) + 450; cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
+            if cx + rad < OX or cx - rad > OX + S or cy + rad < OY or cy - rad > OY + S: continue
+            for q in LP.plan(s, RV=RVW, roads=roads(W), world=W):
+                if not inside((q['pos'][0] / 1000, q['pos'][1] / 1000), box): continue
+                p = loc(q['pos']); place['life'].append(dict(q, pos=[round(p[0], 2), round(p[1], 2)]))
     # ---- reeds: clumps along the water's edge where it is not dry sand, off settlements and roads
     mb.begin('reed', 'none')
     if RV:
@@ -705,8 +753,10 @@ def build(tid):
         p_ = b_.get('pos') or [(b_['box'][0] + b_['box'][2]) / 2, (b_['box'][1] + b_['box'][3]) / 2]; b_['z'] = round(hz(p_[0], p_[1]), 2)
         if 'rot' in b_: b_['yaw_deg'] = unity_yaw_deg(b_['rot'])
     for fl in place['fields']: fl['z'] = round(hz(fl['pos'][0], fl['pos'][1]), 2)
+    for q in place['life']: q['z'] = round(hz(q['pos'][0], q['pos'][1]), 2)
     for tr in place['trees']: tr['yaw_deg'] = unity_yaw_deg(tr['rot'])
-    return dict(W=W, t=t, box=box, biome=biome_key_, S=S, ter=ter, place=place, hz=hz, edges=edges, grid_m=step, mb=mb, obs=obs, river_shore=river_shore)
+    return dict(W=W, t=t, box=box, biome=biome_key_, S=S, ter=ter, place=place, hz=hz, edges=edges, grid_m=step, mb=mb, obs=obs, river_shore=river_shore,
+                grid=(v, n), ground_layers=ground_layers, origin=(OX, OY))
 
 def render(tid, out, B):
     import bpy, mathutils
@@ -728,12 +778,12 @@ def render(tid, out, B):
     L.camera((cx, cy, hz(cx, cy) + 90), (tx, ty, hz(tx, ty) + 3), lens=30); sc.camera.data.clip_end = 20000
     sc.render.filepath = os.path.join(out, tid + '_view.jpg'); bpy.ops.render.render(write_still=True)
 
-def export(tid, out, ter):
-    import bpy, addon_utils
-    addon_utils.enable('io_scene_gltf2', default_set=True)
-    for o in bpy.data.objects: o.select_set(o is ter)
-    path = os.path.join(out, tid + '_terrain.glb')
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_materials='NONE')
+def export(tid, out, B):
+    """<id>_terrain.glb (tile_export.export_terrain): the ground grid with its PBR layers (terrain_layers)."""
+    import tile_export as TX
+    (v, n), (layers, macro) = B['grid'], B['ground_layers']; path = os.path.join(out, tid + '_terrain.glb')
+    TX.export_terrain(path, v, n, layers, macro, origin=B['origin'], extras=dict(tile=tid, axes=ROTATION_RULE['glb'], size_m=B['S'], grid_m=B['grid_m'],
+                      content='ground grid; one primitive per PBR ground layer, later ones blended over (COLOR_0 alpha)'))
     return path
 
 def export_static(tid, out, B):
@@ -763,17 +813,20 @@ def export_static(tid, out, B):
     ex = dict(tile=tid, axes=ROTATION_RULE['glb'], rotation_rule=ROTATION_RULE, size_m=B['S'])
     sp = os.path.join(out, tid + '_static.glb'); cp = os.path.join(out, tid + '_collision.glb')
     st = TX.export_static(sp, data, mb.tags, mb.parts, dict(ex, content='static meshes: node <group>_<material> (merged) and <group>_<material>_sharedNNN (one shape placed '
-                          'by EXT_mesh_gpu_instancing), colour = baseColorFactor x COLOR_0'), shore=B['river_shore'], raw=raw)
+                          'by EXT_mesh_gpu_instancing), colour = base colour texture (shared PBR sets, ../textures/) x baseColorFactor x COLOR_0', textures=TX.TEX_URI),
+                          shore=B['river_shore'], raw=raw, origin=B['origin'])
     co = TX.export_collision(cp, TX.colliders(data, mb.tags, mb.parts, hull), dict(ex, content='colliders: boxes per house, convex hulls of walls, gate and palace pieces; ground = terrain mesh'))
     return dict(static=st, collision=co, static_mb=round(os.path.getsize(sp) / 1e6, 2), collision_mb=round(os.path.getsize(cp) / 1e6, 2))
 
 if __name__ == '__main__':
     tid = sys.argv[-1]; t0 = time.time(); out = os.path.join(ROOT, 'out', 'world', tid); os.makedirs(out, exist_ok=True)
+    if E('PBR_TEXTURES', '1') != '0':                                             # PBR_TEXTURES=0: the farm makes them once (world.yml job "textures")
+        import pbr_lib; tt = time.time(); pbr_lib.ensure(os.path.join(ROOT, 'out', 'world', 'textures')); print('PBR textures %.0f s' % (time.time() - tt), flush=True)
     B = build(tid); t = B['t']; P = B['place']
-    glb = export(tid, out, B['ter']); t1 = time.time(); SX = export_static(tid, out, B); print('static export %.1f s' % (time.time() - t1), json.dumps(SX), flush=True)
+    glb = export(tid, out, B); t1 = time.time(); SX = export_static(tid, out, B); print('static export %.1f s' % (time.time() - t1), json.dumps(SX), flush=True)
     files = dict(terrain=tid + '_terrain.glb', static=tid + '_static.glb', collision=tid + '_collision.glb')
     json.dump(dict(tile=tid, bbox_km=B['box'], biome=B['biome'], size_m=B['S'], grid_m=B['grid_m'], axes=ROTATION_RULE, files=files, edges=B['edges'], **P), open(os.path.join(out, tid + '_placements.json'), 'w'))
-    render(tid, out, B)
+    if E('RENDER', '1') != '0': render(tid, out, B)                               # RENDER=0: no pictures (quick local checks of the files)
     info = dict(tile=tid, x=t.get('x'), y=t.get('y'), map=t.get('map'), region=t.get('region'), biome=B['biome'], biome_name=t.get('biome'), bbox_km=B['box'],
                 trees=len(P['trees']), buildings=len(P['buildings']), fields=len(P['fields']), roads=[r_['id'] for r_ in P['roads']], markers=len(P['markers']),
                 settlements=[s['name'] for s in P['settlements'] if s['items_here']], glb_mb=round(os.path.getsize(glb) / 1e6, 2), static_mb=SX['static_mb'], collision_mb=SX['collision_mb'],

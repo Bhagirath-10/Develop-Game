@@ -21,6 +21,10 @@ see `docs/design/14-engine-plan.md`), and the page says so on screen.
   near the start with their names. The characters have no animations yet; the page swings the legs and arms
   in code so the hero can walk.
 - Sky, sun with shadows, haze; HUD with tile id, position in km, speed, FPS; a small map from the tile renders.
+- The look of a modern open-world game, as far as a browser allows (see "Look and quality tiers" below): a strong warm
+  sun with cascaded soft shadows and a sky-coloured fill, sky reflections on everything, ambient occlusion, height haze,
+  dust in the air, bloom, filmic tone mapping with a warm colour grade, grass, pebbles and leaves on open ground,
+  dust from running feet, an over-the-shoulder camera on a spring, and people who stand about in groups and talk.
 
 ## Run it on your computer
 
@@ -57,7 +61,8 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | views | `O` overview, `V` low flight, `N` next person, `Esc` back | — |
 | other | `T` time of day, `L` names on/off | — |
 
-Page options: `?q=low` (no shadows, for slow computers), `?shadows=0`, `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
+Page options: `?q=low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
+`?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi).
 
 ## Playable mission slice: ch01 "The School of Arms"
@@ -116,7 +121,9 @@ takes screenshots (`out/aerial.png`, `overview.png`, `hero.png`, `npc.png`, `wal
 `seam.png`), holds `W` for 3 s and checks that the hero moved and is still on the ground, that the people
 stand on the ground, that the two tiles meet at x = 9 km, and that there are no console errors.
 Results: `out/report.json` (FPS, errors, positions). It exits with 1 when a check fails.
-With software WebGL (no GPU) expect about 1 FPS; the checks allow for that.
+The test runs the page at the high tier (`PREVIEW_Q=low|medium|high`, default `high`), so the screenshots show the
+full look; it also takes `morning.png` and `evening.png` (time of day), and its waits count rendered frames.
+With software WebGL (no GPU) expect about 0.3 FPS at high and about 1 FPS at low; the checks allow for that.
 
 ```bash
 cd preview && npm run build && npm run test:mission      # node test_mission.mjs
@@ -133,14 +140,54 @@ mission ends "passed" with the honest outcome, the rewards, two medals or more, 
 To keep the run short with software WebGL it uses test hooks in `window.__preview.game`: `teleport`
 (walk distances), `aimAt` (the mouse aim at a target; drawing and letting go still use the mouse) and
 `tick` (fast-forward a timer). Screenshots `out/mission/m01_start_blip.png` … and `out/mission/report.json`.
-`MISSION_Q=high` runs it with shadows.
+It runs at the low tier (`MISSION_Q=medium` or `high` for more of the look; much slower with software WebGL).
+
+## Look and quality tiers
+
+`src/render/` makes the picture (`look.js`, `groundlife.js`, `quality.js`):
+
+- **Light**: a sun of about 5 (relative units) and a sky dome of about a sixth of that, coloured by the time of day
+  (`T`): morning gold and low from the east, noon white and harsh, afternoon warm, evening orange and long shadows.
+  The sky is the three.js `Sky` shader; the same sky (with a warm ground under it) is made into an environment map
+  (PMREM), so every material gets sky light from above, warm bounce from below and sky reflections (gold shines).
+- **Shadows**: cascaded shadow maps (three.js `CSM`, soft PCF, fading between cascades, fitted to the view and snapped
+  to texels so they do not shimmer). People also have a soft contact shadow under their feet.
+- **Image chain** (`postprocessing` + `n8ao`, exact versions in `package.json`): ambient occlusion (N8AO), depth of field
+  in cutscenes (focused on the one the shot looks at), exponential height haze coloured like the horizon and glowing
+  toward the sun, exposure, bloom on the sky and the brightest highlights, ACES filmic tone mapping, a warm colour
+  grade per time of day (warm highlights, slightly cool shadows), vignette and fine grain, SMAA anti-aliasing.
+- **Ground life**: instanced tufts of dry and green grass in patches, small weeds, pebbles, and dry leaves under the
+  trees, on open ground only (the tile's roads, yards, fields, water and house footprints are drawn into a 1 m mask),
+  swaying in the wind and growing out of the ground with distance; dust puffs from running feet; floating dust
+  motes that light up toward a low sun.
+- **Camera**: over the right shoulder, a critically damped spring on the hero's head (softer up and down), pulls in
+  in front of walls and eases back out, a wider view when running, a small step bob and sway.
+- **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.5), cloth and hair as
+  physical materials with sheen, jewellery and weapons as real metal (metalness 1) reflecting the sky.
+- **People in the walker** stand in small groups, take turns talking (the `talk` clip), shift their weight (the idle
+  clip at different speeds), look at whoever talks and now and then at the player, and turn to him when he comes close;
+  one sits (`sit_cross`).
+
+| tier | shadows | AO | bloom, SMAA, depth of field | grass radius | for |
+|---|---|---|---|---|---|
+| `high` | 3 cascades, 2048, 260 m | full resolution | yes | 42 m | computers with a GPU (default) |
+| `medium` | 2 cascades, 1024, 140 m | half resolution | yes | 30 m | laptops, phones (default on phones) |
+| `low` | 1 cascade, 1024, 70 m | no | no | 18 m | software WebGL (default there), the mission test |
+
+Without `?q=` the page starts at high (medium on phones, low with software WebGL such as SwiftShader) and steps down
+a tier while the frame rate stays under 24 FPS (`window.__preview.quality()` shows the tier and why). Haze, tone
+mapping and the colour grade are on in every tier, so low still has the same colours.
 
 ## Files
 
 - `build_assets.py` — collects tiles and characters from `pipeline/out/` into `site/assets/` + `manifest.json`
-- `src/main.js` — page start, sky and light, walking, camera, HUD, minimap, test hooks
+- `src/main.js` — page start, walking, camera, the walker's people, HUD, minimap, test hooks
+- `src/render/look.js` — sky, sun, cascaded shadows, environment map, haze, dust motes, image chain, time of day
+- `src/render/groundlife.js` — grass, pebbles, leaves on open ground; dust from feet
+- `src/render/quality.js` — the quality tiers and the frame-rate watch
 - `src/world.js` — tiles: ground, static town mesh, trees (near and far), floating origin, ground height
-- `src/people.js` — characters: colours, arm pose, rigid clothes hung on bones, walk cycle, name tags
+- `src/people.js` — characters: colours, skin / cloth / metal shading, contact shadow, arm pose, rigid clothes hung on
+  bones, clips and walk cycle, head turns, name tags
 - `src/materials.js` — town and ground materials (box-projected photo textures)
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
 - `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,

@@ -20,7 +20,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'mission');
 fs.mkdirSync(OUT, { recursive: true });
-const QUALITY = process.env.MISSION_Q || 'low';           // ?q=low: no shadows, faster with software WebGL
+const QUALITY = process.env.MISSION_Q || 'low';           // ?q=low: the cheapest tier (one shadow cascade, no AO / bloom), for software WebGL
 const report = { started: new Date().toISOString(), checks: [], errors: [], console: [], screenshots: [], steps: [] };
 const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail !== undefined ? ' ' + JSON.stringify(detail) : ''}`); return !!ok; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,6 +32,7 @@ let failed = false;
 const t0 = Date.now();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(180000);         // software WebGL: one frame can take seconds, more on a busy machine
   page.on('console', (m) => { if (m.type() === 'error') report.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => report.errors.push(String(e)));
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('fonts.g')) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
@@ -42,6 +43,7 @@ try {
   check('page and mission loaded without errors', loadErr.length === 0, loadErr);
   if (loadErr.length) throw new Error('load failed');
   check('mission slice is on (window.__preview.game)', await page.evaluate(() => !!window.__preview.game));
+  report.render = await page.evaluate(() => window.__preview.quality());
 
   const S = () => page.evaluate(() => window.__preview.game.state());
   const G = (fn, ...args) => page.evaluate(([fn, args]) => window.__preview.game[fn](...args), [fn, args]);
@@ -254,6 +256,7 @@ try {
 } finally {
   failed = report.checks.some((c) => !c.ok);
   report.ok = !failed; report.seconds = Math.round((Date.now() - t0) / 1000);
+  try { report.render_end = await browser.contexts()[0].pages()[0].evaluate(() => window.__preview.quality()); } catch { /* page gone */ }
   report.finished = new Date().toISOString();
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
   await browser.close();

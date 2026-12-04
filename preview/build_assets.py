@@ -6,7 +6,15 @@ What it writes (all under preview/site/assets/):
   manifest.json                 tiles (grid x, y, files, counts), characters (glb, name), start point, origin rule
   tiles/<id>/<id>_terrain.glb   the ground mesh, copied as built
   tiles/<id>/<id>_placements.json   copied as built
-  tiles/<id>/<id>_static.glb    walls, gates, palace, houses, huts, roads, river water and fields of the tile (page format)
+  tiles/<id>/<id>_static.glb    walls, gates, palace, houses, huts, roads, river water and fields of the tile (page format,
+                                absolute vertex colours, no textures)
+  tiles/<id>/<id>_static_pbr.glb  the same with real surfaces (manifest: static_pbr): per material POSITION, TEXCOORD_0,
+                                COLOR_0 (palette / texture mean x baked corner shading) and the glTF PBR material of the
+                                export (base colour, normal, ORM textures of the shared sets, ../textures/<set>_*.jpg), so
+                                three.js GLTFLoader makes MeshStandardMaterial with map, normalMap, roughnessMap, aoMap
+  tiles/textures/*              the shared PBR texture sets (pipeline/pbr_lib.py; from pipeline/out/world/textures, scaled to
+                                PBR_PREVIEW_PX = 512 px for software WebGL;
+                                made there if missing): every tile's glb points at ../textures/, as in pipeline/out/world
   tiles/<id>/<id>_ground.bin    ground colour of every terrain grid point (RGB bytes, sRGB)
   chars/<id>/<id>.glb + portrait
   tex/*.jpg                     small grey photo textures (plaster, wood, sand, wool, straw)
@@ -107,6 +115,89 @@ def write_glb(path, meshes):
         f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob)))
         f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
         f.write(struct.pack('<II', len(blob), 0x004E4942)); f.write(bytes(blob))
+
+def write_glb_pbr(path, meshes, materials, images):
+    """Like write_glb, but materials are glTF material dicts (as exported, textures by index) and images are uris."""
+    J = dict(asset=dict(version='2.0', generator='rathayuga preview build_assets.py'), scene=0, scenes=[dict(nodes=[])],
+             nodes=[], meshes=[], materials=list(materials), accessors=[], bufferViews=[], buffers=[])
+    if images:
+        J['images'] = [dict(uri=u) for u in images]; J['samplers'] = [dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)]
+        J['textures'] = [dict(sampler=0, source=i) for i in range(len(images))]
+    blob = bytearray(); COMP = {np.dtype(np.float32): 5126, np.dtype(np.uint16): 5123, np.dtype(np.uint8): 5121, np.dtype(np.uint32): 5125}
+    def add(arr, target, norm=False, minmax=False):
+        arr = np.ascontiguousarray(arr); off = len(blob); blob.extend(arr.tobytes())
+        while len(blob) % 4: blob.append(0)
+        J['bufferViews'].append(dict(buffer=0, byteOffset=off, byteLength=arr.nbytes, target=target))
+        typ = 'SCALAR' if arr.ndim == 1 else {2: 'VEC2', 3: 'VEC3', 4: 'VEC4'}[arr.shape[1]]
+        a = dict(bufferView=len(J['bufferViews']) - 1, componentType=COMP[arr.dtype], count=int(arr.shape[0]), type=typ)
+        if norm: a['normalized'] = True
+        if minmax: a['min'] = arr.min(axis=0).tolist(); a['max'] = arr.max(axis=0).tolist()
+        J['accessors'].append(a); return len(J['accessors']) - 1
+    for m in meshes:
+        at = {k: add(arr, 34962, norm, k == 'POSITION') for k, (arr, norm) in m['attrs'].items()}
+        J['meshes'].append(dict(name=m['name'], primitives=[dict(attributes=at, indices=add(m['indices'].astype(np.uint16 if len(m['attrs']['POSITION'][0]) < 65536 else np.uint32), 34963), material=m['material'])]))
+        J['nodes'].append(dict(mesh=len(J['meshes']) - 1, name=m['name'], extras=m.get('extras', {}))); J['scenes'][0]['nodes'].append(len(J['nodes']) - 1)
+    J['buffers'].append(dict(byteLength=len(blob)))
+    for k in [k for k, v in J.items() if isinstance(v, list) and not v]: del J[k]
+    js = json.dumps(J, separators=(',', ':')).encode()
+    while len(js) % 4: js += b' '
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob)))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+        f.write(struct.pack('<II', len(blob), 0x004E4942)); f.write(bytes(blob))
+
+def pbr_from_export(src, dst):
+    """<id>_static.glb of tile_build -> the page's textured copy: one mesh per material (instances expanded, corners
+    welded on place + texture coordinate + colour), reeds left out, the export's PBR materials kept as they are
+    (textures at ../textures/ beside the tile folders).  Returns (vertices, materials) or None for an old export."""
+    J, prims = TX.read_glb(src)
+    if not J.get('images'): return None
+    by = {}
+    for p in prims:
+        if p['extras'].get('group') == 'reeds': continue
+        P = p['attrs']['POSITION']; UV = p['attrs'].get('TEXCOORD_0', np.zeros((len(P), 2))); C = p['attrs']['COLOR_0'][:, :3]; I = p['indices'].astype(np.int64)
+        key = np.concatenate([np.round(P, 3), np.round(UV, 4), np.round(C, 3)], axis=1); u, inv = np.unique(key, axis=0, return_inverse=True)
+        by.setdefault(p['material'], []).append((u[:, :3], u[:, 3:5], u[:, 5:], inv.reshape(-1)[I], p['extras']))
+    names = [m['name'] for m in J['materials']]; meshes = []; mats = []; used = {}
+    def tex_ix(i):
+        uri = J['images'][J['textures'][i]['source']]['uri']
+        if uri not in used: used[uri] = len(used)
+        return used[uri]
+    for mat in sorted(by):
+        m = json.loads(json.dumps(J['materials'][names.index(mat)])); pm = m.get('pbrMetallicRoughness', {})
+        for slot in (pm.get('baseColorTexture'), pm.get('metallicRoughnessTexture'), m.get('normalTexture'), m.get('occlusionTexture')):
+            if slot: slot['index'] = tex_ix(slot['index'])
+        mats.append(m)
+        Ps, UVs, Cs, Is, n = [], [], [], [], 0
+        for P, UV, C, I, ex in by[mat]: Ps.append(P); UVs.append(UV); Cs.append(C); Is.append(I + n); n += len(P)
+        C = np.concatenate(Cs); C8 = np.concatenate([np.clip(np.round(C * 255), 0, 255), np.full((len(C), 1), 255)], axis=1).astype(np.uint8)
+        ex = dict(by[mat][0][4]); ex.pop('instances', None); ex.pop('shared', None)
+        meshes.append(dict(name='static_' + mat, material=len(mats) - 1, extras=ex, indices=np.concatenate(Is).astype(np.uint32),
+                           attrs={'POSITION': (np.concatenate(Ps).astype(np.float32), False), 'TEXCOORD_0': (np.concatenate(UVs).astype(np.float32), False), 'COLOR_0': (C8, True)}))
+    write_glb_pbr(dst, meshes, mats, [u for u, _ in sorted(used.items(), key=lambda kv: kv[1])])
+    return sum(len(m['attrs']['POSITION'][0]) for m in meshes), sorted(by)
+
+PBR_PREVIEW_PX = int(os.environ.get('PBR_PREVIEW_PX', '512'))     # the page's copies: half size (GPU memory of software WebGL)
+
+def copy_pbr_textures():
+    """pipeline/out/world/textures (made by pbr_lib.ensure if missing) -> assets/tiles/textures, scaled down to at most
+    PBR_PREVIEW_PX (0: as made); returns the file names."""
+    import pbr_lib
+    from PIL import Image
+    src = pbr_lib.ensure(os.path.join(OUT, 'world', 'textures')); dst = os.path.join(ASSETS, 'tiles', 'textures'); os.makedirs(dst, exist_ok=True); out = []
+    stamp = os.path.join(dst, 'SIZE.txt'); same = os.path.exists(stamp) and open(stamp).read().strip() == str(PBR_PREVIEW_PX)
+    for n in pbr_lib.SETS:
+        for f in pbr_lib.files(n).values():
+            a, b = os.path.join(src, f), os.path.join(dst, f)
+            if not same or not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a):
+                im = Image.open(a)
+                if PBR_PREVIEW_PX and max(im.size) > PBR_PREVIEW_PX:
+                    k = PBR_PREVIEW_PX / max(im.size); im = im.resize((max(1, round(im.size[0] * k)), max(1, round(im.size[1] * k))), Image.LANCZOS)
+                    im.save(b, **({'quality': 90} if f.endswith('.jpg') else {'optimize': True}))
+                else: shutil.copy(a, b)
+            out.append(f)
+    open(stamp, 'w').write(str(PBR_PREVIEW_PX))
+    return out
 
 def static_meshes(prims):
     """Static town mesh: positions and colours only (no normals, no UVs: the page shades the faces flat and projects
@@ -246,7 +337,8 @@ def prims_from_export(path):
     J, prims = TX.read_glb(path); by = {}
     for p in prims:
         if p['extras'].get('group') == 'reeds': continue
-        P = p['attrs']['POSITION']; C = p['attrs']['COLOR_0'][:, :3] * np.array(p['base_colour'][:3]); I = p['indices'].astype(np.int64)
+        mean = np.array(p.get('material_extras', {}).get('texture_mean', [1, 1, 1]))      # textured: COLOR_0 is relative to the texture's mean
+        P = p['attrs']['POSITION']; C = p['attrs']['COLOR_0'][:, :3] * np.array(p['base_colour'][:3]) * mean; I = p['indices'].astype(np.int64)
         key = np.concatenate([np.round(P, 3), np.round(C, 4)], axis=1); u, inv = np.unique(key, axis=0, return_inverse=True)
         by.setdefault(p['material'], []).append((u[:, :3], u[:, 3:], inv.reshape(-1)[I]))
     out = []
@@ -255,6 +347,12 @@ def prims_from_export(path):
         for P, C, I in by[mat]: Ps.append(P); Cs.append(C); Is.append(I + n); n += len(P)
         out.append((mat, np.concatenate(Ps), np.concatenate(Cs), np.concatenate(Is).astype(np.uint32)))
     return out
+
+def terrain_layers(glb):
+    """Names of the PBR ground layers in a terrain glb (tile_export.export_terrain), [] for an old one."""
+    try:
+        J, prims = TX.read_glb(glb); return [p['material'] for p in prims] if J.get('images') else []
+    except Exception: return []
 
 def value_noise(x, y, scale, seed):
     """Smooth value noise in world metres (cheap stand-in for Blender's noise in terrain_mat)."""
@@ -318,7 +416,7 @@ def main():
     t0 = time.time(); W = TB.load_world()
     roster = {c['id']: c for c in json.load(open(os.path.join(REPO, 'game', 'characters', 'roster.json'), encoding='utf-8'))['characters']}
     only = [a for a in sys.argv[1:] if a.startswith('t_')]
-    os.makedirs(ASSETS, exist_ok=True); make_textures(); trees = export_trees()
+    os.makedirs(ASSETS, exist_ok=True); make_textures(); trees = export_trees(); pbr_tex = copy_pbr_textures()
     tiles = []
     wdir = os.path.join(OUT, 'world')
     for tid in sorted(os.listdir(wdir)) if os.path.isdir(wdir) else []:
@@ -333,6 +431,7 @@ def main():
         if os.path.exists(exported): prims = prims_from_export(exported); source = 'tile_build export'
         else: prims = to_prims(tile_mesh_data(W, tid, place, hz)); source = 'layout re-run (tile built before the static export)'
         write_glb(os.path.join(dst, tid + '_static.glb'), static_meshes(prims))
+        pbr = pbr_from_export(exported, os.path.join(dst, tid + '_static_pbr.glb')) if os.path.exists(exported) else None
         n = H.shape[0]; open(os.path.join(dst, tid + '_ground.bin'), 'wb').write(ground_colours(W, t, n, step).tobytes())
         info = {}
         if os.path.exists(os.path.join(src, tid + '.json')): info = json.load(open(os.path.join(src, tid + '.json')))
@@ -341,7 +440,8 @@ def main():
         nverts = sum(len(p[1]) for p in prims)
         tiles.append(dict(id=tid, x=int(t['x']), y=int(t['y']), size_m=S, grid_n=n, grid_m=step, biome=place.get('biome'), region=t.get('region'),
                           terrain='tiles/%s/%s_terrain.glb' % (tid, tid), placements='tiles/%s/%s_placements.json' % (tid, tid),
-                          static='tiles/%s/%s_static.glb' % (tid, tid), map=('tiles/%s/%s_map.jpg' % (tid, tid)) if os.path.exists(os.path.join(src, tid + '_map.jpg')) else None, ground='tiles/%s/%s_ground.bin' % (tid, tid),
+                          static='tiles/%s/%s_static.glb' % (tid, tid), static_pbr=('tiles/%s/%s_static_pbr.glb' % (tid, tid)) if pbr else None,
+                          terrain_layers=terrain_layers(glb), map=('tiles/%s/%s_map.jpg' % (tid, tid)) if os.path.exists(os.path.join(src, tid + '_map.jpg')) else None, ground='tiles/%s/%s_ground.bin' % (tid, tid),
                           height_min=round(float(H.min()), 2), height_max=round(float(H.max()), 2),
                           settlements=[s['name'] for s in place.get('settlements', []) if s.get('items_here')],
                           counts=dict(trees=len(place.get('trees', [])), buildings=len(place.get('buildings', [])), fields=len(place.get('fields', [])), static_vertices=nverts),
@@ -373,9 +473,19 @@ def main():
                 # clear_m: ground the world layout keeps free of houses round the POI (tile_build.clear_spots, doc 14 B4.2 P3)
                 clear = float(p.get('clear_radius_m', getattr(TB, 'CLEAR_M', {}).get(p.get('id'), 0)) or 0)
                 pois.append(dict(id=p.get('id'), name=p.get('name'), kind=p.get('kind'), pos_km=p['pos_km'], clear_m=clear))
+    # street life: village props from pipeline/out/props (pipeline/props.py) for the props the tiles' place.life names.
+    # Animals (pipeline/out/animals) join once their models are final.
+    life = {}
+    for kind in ('props',):
+        src = os.path.join(OUT, kind); cat = os.path.join(src, 'catalogue.json')
+        if not os.path.exists(cat): continue
+        dst = os.path.join(ASSETS, kind); os.makedirs(dst, exist_ok=True)
+        items = [p for p in json.load(open(cat, encoding='utf-8'))[kind] if os.path.exists(os.path.join(src, p['id'] + '.glb'))]
+        for p in items: shutil.copy(os.path.join(src, p['id'] + '.glb'), dst)
+        life[kind] = dict(dir=kind + '/', catalogue=[dict(id=p['id'], kind=p.get('kind'), lod1_from_m=p.get('lod1_from_m')) for p in items])
     M = dict(generated=time.strftime('%Y-%m-%d %H:%M:%S'), note='Review preview of pipeline outputs, not the game.',
              tile_km=TB.tile_km(W), origin_rule='floating origin: whole km under the player, shifts when more than 2000 m away (doc 14 B3)',
-             start=start, hero=hero, trees=trees, tiles=tiles, characters=chars, pois=pois,
+             start=start, hero=hero, trees=trees, tiles=tiles, pbr_textures=dict(dir='tiles/textures/', files=pbr_tex), characters=chars, pois=pois, life=life,
              speeds_mps=dict(walk=round(5 / 3.6, 2), run=round(15 / 3.6, 2), fast=15.6))
     json.dump(M, open(os.path.join(ASSETS, 'manifest.json'), 'w'), indent=1)
     print('manifest: %d tiles, %d characters, hero %s, start %s (%.0f s)' % (len(tiles), len(chars), hero, start, time.time() - t0))
