@@ -12,15 +12,15 @@
 export const TIERS = {
   low: {
     name: 'low', pixelRatio: 1, cascades: 1, shadowMap: 1024, shadowFar: 70, shadowEvery: 2, ao: false, aoHalf: true, bloom: false, smaa: false,
-    dof: false, grass: { radius: 18, cell: 1.4 }, motes: 0, footDust: true, nearTrees: 60, nearProps: 60,
+    dof: false, grass: { radius: 18, cell: 1.4 }, motes: 0, footDust: true, nearTrees: 60, nearProps: 60, nearAnimals: 8,
   },
   medium: {
     name: 'medium', pixelRatio: 1.25, cascades: 2, shadowMap: 1024, shadowFar: 140, ao: true, aoHalf: true, bloom: true, smaa: true,
-    dof: true, grass: { radius: 30, cell: 0.95 }, motes: 220, footDust: true, nearTrees: 90, nearProps: 90,
+    dof: true, grass: { radius: 30, cell: 0.95 }, motes: 220, footDust: true, nearTrees: 90, nearProps: 90, nearAnimals: 16,
   },
   high: {
     name: 'high', pixelRatio: 2, cascades: 3, shadowMap: 2048, shadowFar: 260, ao: true, aoHalf: false, bloom: true, smaa: true,
-    dof: true, grass: { radius: 42, cell: 0.72 }, motes: 420, footDust: true, nearTrees: 110, nearProps: 120,
+    dof: true, grass: { radius: 42, cell: 0.72 }, motes: 420, footDust: true, nearTrees: 110, nearProps: 120, nearAnimals: 28,
   },
 };
 const ORDER = ['low', 'medium', 'high'];

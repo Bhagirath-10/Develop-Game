@@ -126,10 +126,11 @@ try {
   await page.evaluate(() => { window.__preview.teleportKm(8.981, 9.335); window.__preview.face(0); window.__preview.setView('follow'); });
   await frames(6);
   const s3 = await page.evaluate(() => window.__preview.state());
-  report.street = { props: s3.props, propModels: s3.propModels, x_km: s3.x_km, y_km: s3.y_km };
+  report.street = { props: s3.props, propModels: s3.propModels, animals: s3.animals, animalModels: s3.animalModels, x_km: s3.x_km, y_km: s3.y_km };
   if (s3.propModels) check('street life: village props drawn round the walker in a market street', s3.props > 20, report.street);
   else console.log('skip  street life (no props in the manifest: build pipeline/props.py, then build_assets.py)');
-  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts and sacks near the walker');
+  if (s3.animalModels) check('street life: village animals (cattle, goats, dogs, hens) near the walker, playing their clips', s3.animals > 0, report.street);
+  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts, sacks and animals near the walker');
 
   report.console_errors = report.console.filter((l) => l.startsWith('error'));
   check('no console errors', report.console_errors.length === 0 && report.errors.length === 0, [...report.console_errors, ...report.errors].slice(0, 10));

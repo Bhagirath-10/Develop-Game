@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
-import { NearProps } from './life.js';
+import { NearProps, NearAnimals } from './life.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -268,6 +268,7 @@ export class World {
     let done = 0;
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
     if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps }); this.root.add(this.props.group); }
+    if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
     await Promise.all(ids.map(async (id) => {
       const tile = this.m.tiles.find((t) => t.id === id);
       const e = await loadTile(tile, this.base, opts);
@@ -276,6 +277,7 @@ export class World {
     }));
     if (this.near.loading) await this.near.loading;
     if (this.props.loading) await this.props.loading;
+    if (this.animals.loading) await this.animals.loading;
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
@@ -285,7 +287,11 @@ export class World {
     this.nearAt = centre.clone(); this.root.updateMatrixWorld(true);
     this.near.update(this, centre);
     if (this.props) this.props.update(this, centre);
+    if (this.animals) this.animals.update(this, centre);
   }
+
+  // every frame: animals play their clips and walkers pace
+  tickLife(dt) { if (this.animals) this.animals.tick(dt, this); }
 
   tileAt(xKm, yKm) {
     for (const e of this.tiles.values()) if (xKm >= e.tile.x && xKm < e.tile.x + 1 && yKm >= e.tile.y && yKm < e.tile.y + 1) return e;
