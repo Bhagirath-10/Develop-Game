@@ -249,7 +249,11 @@ canvas.addEventListener('touchmove', (e) => {
 }, { passive: false });
 canvas.addEventListener('touchend', (e) => { for (const t of e.changedTouches) { if (touches.get(t.identifier)?.move) stick = { x: 0, y: 0 }; touches.delete(t.identifier); } });
 const runBtn = document.getElementById('run');
-runBtn.addEventListener('click', () => { state.mode = state.mode === 'run' ? 'walk' : 'run'; runBtn.textContent = state.mode === 'run' ? 'WALK' : 'RUN'; });
+const toggleRun = () => { state.mode = state.mode === 'run' ? 'walk' : 'run'; runBtn.textContent = state.mode === 'run' ? 'WALK' : 'RUN'; };
+// acts on the press itself, like a game pad button: a slow or long press on a phone fires no 'click'
+runBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleRun(); });
+runBtn.addEventListener('click', (e) => { if (e.detail === 0) toggleRun(); });   // keyboard (Enter / Space) only
+runBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------------------------------------------------------------- walking
 const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
