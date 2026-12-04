@@ -13,14 +13,18 @@ name: Unreal
 #               (import_assets.py, map L_Hastinapura), run the automation tests headless (Rathayuga.*), cook and
 #               package Linux (+ start the packaged game with -nullrhi for a smoke test) and Android arm64 (APK, when the
 #               image has the Android platform)
-#   5. windows: only on the owner's own Windows machine with UE 5.5 installed (self-hosted runner with the labels
+#   5. pictures: after the Linux package: on the plain runner (no GPU), the packaged game renders with Mesa's software
+#               Vulkan (lavapipe) under Xvfb and takes fixed screenshots (-RathayugaShots, RathayugaShots.h); the PNGs, the
+#               settings the game reported and a README go to the artifact unreal-pictures and the branch results-unreal
+#   6. windows: only on the owner's own Windows machine with UE 5.5 installed (self-hosted runner with the labels
 #               self-hosted, windows, unreal; repository variable UE_WINDOWS_RUNNER = true), only when started by hand
 #               by the owner: compile, test, package Win64 Development + Shipping
-# Artifacts: rathayuga-linux.tar, rathayuga-android-arm64.apk, rathayuga-win64.zip, unreal-test-reports.
+# Artifacts: rathayuga-linux.tar, rathayuga-android-arm64.apk, rathayuga-win64.zip, unreal-test-reports, unreal-pictures.
 #
 # Safety: no pull_request triggers (a self-hosted runner on a public repository must never run code from strangers'
 # pull requests); every job carries the public-only gate (the private repository never runs Actions); the token is
-# only passed to docker login on stdin.
+# only passed to docker login on stdin. Only the job "pictures" may write (contents: write, the built-in token, to push
+# the branch results-unreal).
 
 on:
   push:
@@ -207,6 +211,9 @@ jobs:
     needs: [check, assets]
     runs-on: ${{ vars.UE_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 350
+    outputs:
+      # set only by the linux leg once the package is made (job "pictures" starts only then)
+      linux_package: ${{ steps.package.outputs.linux_package }}
     strategy:
       fail-fast: false
       matrix:
@@ -300,6 +307,7 @@ jobs:
           python3 unreal/Scripts/check_test_report.py "$WORK/out/tests" --min-tests 19 --summary "$GITHUB_STEP_SUMMARY"
       - name: Cook and package Linux, smoke test
         if: ${{ matrix.target == 'linux' }}
+        id: package
         run: |
           bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/work/project/Rathayuga.uproject -platform=Linux -clientconfig=Development -build -cook -stage -pak -iostore -package -archive -archivedirectory=/work/out/archive -noP4 -utf8output -unattended -nocompileeditor -skipbuildeditor" | tail -120
           GAME=$(cd "$WORK/out/archive" && ls -d */Rathayuga.sh 2>/dev/null | head -1)
@@ -308,6 +316,7 @@ jobs:
           python3 -c "import json,sys;r=json.load(open('$WORK/out/smoke.json'));print(r);sys.exit(0 if r.get('pawn') and r.get('data_loaded') else 1)"
           python3 -c "import json;r=json.load(open('$WORK/out/smoke.json'));print('Smoke test: ' + ('passed' if r.get('ok') else 'started, but not everything there') + ' ' + json.dumps(r))" >> "$GITHUB_STEP_SUMMARY"
           tar -C "$WORK/out/archive" -cf "$WORK/out/rathayuga-linux.tar" .
+          echo "linux_package=true" >> "$GITHUB_OUTPUT"
       - name: Cook and package Android arm64 (ASTC)
         if: ${{ matrix.target == 'android' && steps.android.outputs.ok == 'true' }}
         run: |
@@ -355,6 +364,142 @@ jobs:
       - name: docker logout
         if: ${{ always() }}
         run: docker logout ghcr.io || true
+
+  pictures:
+    # Real pictures of the packaged Linux game (doc 17, "Pictures"). The runners have no GPU, so the game renders with
+    # Mesa's software Vulkan (lavapipe) under a virtual X screen (Xvfb) on the plain runner, not in the engine container.
+    # -RathayugaShots (RathayugaShots.h) waits for the world, takes the fixed views and writes report.json. Attempts:
+    # 1. medium settings with Lumen GI and reflections; 2. if 1 did not get every picture: no Lumen, no virtual shadows,
+    # no Nanite, -sm5; 3. if neither got a picture: as 2 but -RenderOffscreen instead of the X screen. The README on the
+    # branch "results-unreal" says which attempt each picture comes from and the settings the game reported.
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.linux.outputs.linux_package == 'true') }}
+    name: Pictures of the Linux build (software Vulkan), to the branch "results-unreal"
+    needs: [linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Pillow (picture checks)
+        run: pip install -q "$(grep -i '^pillow' requirements.txt)"
+      - uses: actions/download-artifact@v4
+        id: dl
+        continue-on-error: true
+        with:
+          name: rathayuga-linux.tar
+          path: ${{ runner.temp }}/dl
+      - name: Software Vulkan (Mesa lavapipe) and a virtual X screen
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth mesa-vulkan-drivers libvulkan1 vulkan-tools \
+            libx11-6 libxext6 libxcursor1 libxrandr2 libxinerama1 libxi6 libxss1 libxfixes3 libxkbcommon0 libxkbcommon-x11-0 > /dev/null
+          ls /usr/share/vulkan/icd.d/
+          ICD=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -1)
+          test -n "$ICD" || echo "::warning::no lavapipe ICD file found in /usr/share/vulkan/icd.d"
+          echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+          export VK_ICD_FILENAMES="$ICD" VK_DRIVER_FILES="$ICD"
+          xvfb-run -a vulkaninfo --summary > "$RUNNER_TEMP/shots/vulkaninfo.txt" 2>&1 || true
+          xvfb-run -a vulkaninfo > "$RUNNER_TEMP/shots/vulkaninfo-full.txt" 2>&1 || true
+          grep -E '^\s*(apiVersion|driverName|driverInfo|deviceName|deviceType)\s*=' "$RUNNER_TEMP/shots/vulkaninfo.txt" | sort -u | tee "$RUNNER_TEMP/shots/vulkan-device.txt"
+          { grep -E '^\s*(shaderInt64|shaderInt16|shaderFloat64|shaderBufferInt64Atomics|shaderSharedInt64Atomics|shaderImageInt64Atomics|textureCompressionBC|geometryShader|tessellationShader|minSubgroupSize|maxSubgroupSize|subgroupSize|descriptorIndexing|bufferDeviceAddress|timelineSemaphore|dynamicRendering)\s*=' "$RUNNER_TEMP/shots/vulkaninfo-full.txt" | sed 's/^ *//' | sort -u
+            for e in VK_EXT_shader_image_atomic_int64 VK_KHR_shader_atomic_int64 VK_EXT_mesh_shader VK_KHR_ray_query VK_KHR_acceleration_structure VK_EXT_descriptor_indexing VK_KHR_xcb_surface VK_KHR_xlib_surface; do
+              if grep -q "$e" "$RUNNER_TEMP/shots/vulkaninfo-full.txt"; then echo "$e: yes"; else echo "$e: no"; fi
+            done; } | tee "$RUNNER_TEMP/shots/vulkan-features.txt"
+      - name: Unpack the game
+        id: game
+        if: ${{ steps.dl.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/game"
+          tar -C "$RUNNER_TEMP/game" -xf "$RUNNER_TEMP/dl/rathayuga-linux.tar"
+          GAME=$(cd "$RUNNER_TEMP/game" && ls -d */Rathayuga.sh 2>/dev/null | head -1)
+          test -n "$GAME" || { echo "::error::Rathayuga.sh not found in rathayuga-linux.tar"; ls -R "$RUNNER_TEMP/game" | head -40; exit 1; }
+          echo "game=$RUNNER_TEMP/game/$GAME" >> "$GITHUB_OUTPUT"
+          BIN=$(find "$RUNNER_TEMP/game" -path '*/Binaries/Linux/*' -type f -name 'Rathayuga*' ! -name '*.debug' ! -name '*.sym' ! -name '*.so' | head -1)
+          echo "binary: $BIN"
+          { ldd "$BIN" 2>&1 | grep 'not found' || echo "no missing libraries"; } | tee "$RUNNER_TEMP/shots/ldd-missing.txt"
+      - name: Run the game and take the pictures
+        if: ${{ steps.game.outcome == 'success' }}
+        env:
+          GAME: ${{ steps.game.outputs.game }}
+        run: |
+          set -u
+          S="$RUNNER_TEMP/shots"
+          export LP_NUM_THREADS="$(nproc)"   # lavapipe: one render thread per core (VK_ICD_FILENAMES set above: lavapipe only)
+          # sg.* 1 = medium; GI and reflections 2 = high, the lowest levels that keep Lumen on
+          LUMEN="sg.ViewDistanceQuality 1,sg.AntiAliasingQuality 1,sg.ShadowQuality 1,sg.GlobalIlluminationQuality 2,sg.ReflectionQuality 2,sg.PostProcessQuality 1,sg.TextureQuality 1,sg.EffectsQuality 1,sg.FoliageQuality 1,sg.ShadingQuality 1,r.ScreenPercentage 100"
+          BASIC="sg.ViewDistanceQuality 1,sg.AntiAliasingQuality 1,sg.ShadowQuality 1,sg.GlobalIlluminationQuality 1,sg.ReflectionQuality 1,sg.PostProcessQuality 1,sg.TextureQuality 1,sg.EffectsQuality 1,sg.FoliageQuality 1,sg.ShadingQuality 1,r.DynamicGlobalIlluminationMethod 0,r.ReflectionMethod 2,r.Shadow.Virtual.Enable 0,r.Nanite 0,r.ScreenPercentage 100"
+          ORDER=0
+          attempt() {   # attempt <name> <minutes> <xvfb|offscreen> <console commands> [more game arguments]
+            local name=$1 mins=$2 display=$3 cmds=$4; shift 4
+            local out="$S/$name" code=0 t0
+            mkdir -p "$out"; t0=$(date +%s); ORDER=$((ORDER + 1))
+            local args=("-RathayugaShots=$out" "-RathayugaShotsLabel=$name" "-RathayugaShotsMaxMinutes=$mins" -RathayugaShotsWarmup=40 -RathayugaShotsFrames=24
+                        -vulkan -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
+            echo "::group::attempt $name ($display, up to $mins min)"
+            if [ "$display" = xvfb ]; then
+              timeout --kill-after=60 $((mins * 60 + 300)) xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" "$GAME" "${args[@]}" > "$out/game.log" 2>&1 || code=$?
+            else
+              timeout --kill-after=60 $((mins * 60 + 300)) "$GAME" -RenderOffscreen "${args[@]}" > "$out/game.log" 2>&1 || code=$?
+            fi
+            python3 -c "import json,sys;a=sys.argv;json.dump(dict(name=a[2],order=int(a[3]),display=a[4],minutes=int(a[5]),exit_code=int(a[6]),seconds=int(a[7]),console=a[8].split(','),args=a[9:]),open(a[1],'w'),indent=1)" \
+              "$out/attempt.json" "$name" "$ORDER" "$display" "$mins" "$code" "$(( $(date +%s) - t0 ))" "$cmds" "$@"
+            grep -E 'LogRathayuga|LogVulkanRHI|LogRHI|LogInit: Display: (RHI|Using)|Fatal|Error:|Assertion failed|Signal|Segmentation' "$out/game.log" | tail -n 100 || true
+            echo "::endgroup::"
+            echo "attempt $name: exit code $code, $(ls "$out"/*.png 2>/dev/null | wc -l) pictures, $(( $(date +%s) - t0 )) s"
+          }
+          complete() { python3 -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('ok') else 1)" "$S/$1/report.json" 2>/dev/null; }
+          pics() { ls "$S/$1"/*.png 2>/dev/null | wc -l; }
+          attempt lumen_medium 45 xvfb "$LUMEN"
+          if ! complete lumen_medium; then attempt basic_sm5 30 xvfb "$BASIC" -sm5; fi
+          if [ "$(pics lumen_medium)" -eq 0 ] && [ "$(pics basic_sm5)" -eq 0 ]; then attempt offscreen_sm5 25 offscreen "$BASIC" -sm5; fi
+      - name: Report and README (unreal/Scripts/shots_summary.py)
+        id: summary
+        if: ${{ !cancelled() }}
+        env:
+          DOWNLOAD: ${{ steps.dl.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          python3 unreal/Scripts/shots_summary.py --shots "$RUNNER_TEMP/shots" --out "$RUNNER_TEMP/res" --run-url "$RUN_URL" --download "$DOWNLOAD"
+          cat "$RUNNER_TEMP/res/README.md" >> "$GITHUB_STEP_SUMMARY"
+          for f in "$RUNNER_TEMP"/shots/*/game.log; do [ -f "$f" ] && gzip -k -9 "$f" || true; done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: unreal-pictures
+          path: |
+            ${{ runner.temp }}/res/
+            ${{ runner.temp }}/shots/*/game.log.gz
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Pictures to the branch
+        if: ${{ !cancelled() && steps.summary.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/res"
+          git init -q -b results-unreal
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Unreal pictures of run ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" results-unreal
+      - name: Result
+        if: ${{ !cancelled() }}
+        env:
+          PICTURES: ${{ steps.summary.outputs.pictures }}
+        run: |
+          if [ "${PICTURES:-0}" -gt 0 ]; then
+            echo "${PICTURES} pictures; see the README on the branch results-unreal for the settings they used."
+          else
+            echo "::error title=No Unreal pictures::The game made no picture with software Vulkan; the README on the branch results-unreal and the artifact unreal-pictures say what happened."
+            exit 1
+          fi
 
   windows:
     # The owner's own machine (self-hosted runner, labels self-hosted, windows, unreal; UE 5.5 installed). Runs only

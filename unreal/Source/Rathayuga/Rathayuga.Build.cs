@@ -21,5 +21,11 @@ public class Rathayuga : ModuleRules
 			"Slate",
 			"SlateCore"
 		});
+
+		// RHI: the screenshot report names the graphics device and feature level (RathayugaShots.cpp).
+		PrivateDependencyModuleNames.AddRange(new string[]
+		{
+			"RHI"
+		});
 	}
 }

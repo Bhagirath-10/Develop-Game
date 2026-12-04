@@ -6,6 +6,7 @@
 #include "RathayugaDataSubsystem.h"
 #include "RathayugaEnvironment.h"
 #include "RathayugaPlayerController.h"
+#include "RathayugaShots.h"
 #include "RathayugaTileActor.h"
 #include "RathayugaTileStreamer.h"
 #include "Dom/JsonObject.h"
@@ -91,6 +92,12 @@ void ARathayugaGameMode::StartPlay()
 	if (SmokeSeconds > 0.f)
 	{
 		GetWorldTimerManager().SetTimer(SmokeTimer, this, &ARathayugaGameMode::FinishSmokeTest, SmokeSeconds, false);
+	}
+	if (ARathayugaShotDirector::IsRequested())
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		GetWorld()->SpawnActor<ARathayugaShotDirector>(ARathayugaShotDirector::StaticClass(), FTransform::Identity, Params);
 	}
 }
 
