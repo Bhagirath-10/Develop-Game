@@ -51,6 +51,21 @@ jobs:
           path: res/site
           run-id: ${{ inputs.preview_run }}
           github-token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.preview_run }}
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Packing a page from an earlier run - the code (bundle, page, game data) from this commit, the models from that run
+        if: ${{ inputs.preview_run }}
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          cp site/app.js site/index.html ../res/site/
+          rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
       - name: Put the page into the app's assets
         run: |
           set -e
