@@ -329,7 +329,7 @@ jobs:
       - name: Screens test (test_screens.mjs walks title, opening, menus, pause, map, journal, settings, save and continue; desktop and phone)
         id: screens
         working-directory: preview
-        timeout-minutes: 30  # took 39 min on a runner before the page drew only the pictures (?draw=demand) and the two runs went side by side; 19 -> 3 min on 4 local cores
+        timeout-minutes: 45  # took 39 min on a runner before the page drew only the pictures (?draw=demand) and the two runs went side by side; 19 -> 3 min on 4 local cores
         run: |
           set +e
           node test_screens.mjs
