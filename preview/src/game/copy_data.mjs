@@ -10,6 +10,8 @@ const OUT = path.resolve(HERE, '../../site/assets/game');
 const copy = [
   ['game/world/locations.json', 'world/locations.json'],
   ['game/items/items.json', 'items/items.json'],
+  ['game/world/regions.json', 'world/regions.json'],            // places off the built tiles (stand-in ground, systems.js)
+  ['game/characters/roster.json', 'characters/roster.json'],    // who stands in for a person not built (systems.js)
 ];
 for (const f of fs.readdirSync(path.join(REPO, 'game/missions'))) if (f.endsWith('.json')) copy.push([`game/missions/${f}`, `missions/${f}`]);
 let n = 0;

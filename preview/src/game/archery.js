@@ -78,8 +78,9 @@ export function woodenBird() {
 // Arrows in flight.  targets(): [{ id, centre: Vector3 (scene), radius, kind, onHit(arrow, point) }];
 // solids(p): meshes to stick in.
 export class ArrowFlight {
-  constructor(scene, { targets, solids, wind = new THREE.Vector3() }) {
+  constructor(scene, { targets, solids, origin = null, wind = new THREE.Vector3() }) {
     this.scene = scene; this.targets = targets; this.solids = solids; this.wind = wind;
+    this.origin = origin;          // where the arrows' frame sits in the scene (the walls are raycast in the scene)
     this.flying = []; this.stuck = []; this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
   }
   fire(from, vel, owner, meta = {}) {
@@ -108,9 +109,9 @@ export class ArrowFlight {
           if (close.distanceTo(tg.centre) <= tg.radius && s < bestT) { bestT = s; best = tg; }
         }
         // then walls and ground
-        this.ray.set(p0, seg); this.ray.far = len;
+        this.ray.set(this.origin ? tmp.copy(p0).add(this.origin()) : p0, seg); this.ray.far = len;
         const hit = this.ray.intersectObjects(this.solids(p0), false)[0];
-        if (hit && hit.distance < bestT) { a.pos.copy(hit.point).addScaledVector(seg, 0.12); this.stick(a, null); done = true; break; }
+        if (hit && hit.distance < bestT) { a.pos.copy(p0).addScaledVector(seg, hit.distance + 0.12); this.stick(a, null); done = true; break; }
         if (best) {
           a.pos.copy(p0).addScaledVector(seg, bestT + 0.05);
           const keep = best.onHit ? best.onHit(a, a.pos.clone()) : true;

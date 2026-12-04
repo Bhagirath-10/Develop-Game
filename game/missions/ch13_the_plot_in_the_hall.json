@@ -345,6 +345,7 @@
               "doorkeeper"
             ],
             "fail_flag": "ch13.ph_seen",
+            "seen_flag": "ch13.ph_seen",
             "half_flag": "ch13.ph_half_seen"
           }
         },

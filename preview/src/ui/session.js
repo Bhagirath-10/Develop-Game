@@ -1,0 +1,139 @@
+// The running game as the menus see it: start a new game, put everything back for "quit to title", take a save of
+// where the player is (position, time of day, the mission and its last checkpoint, things carried, money, what was
+// passed) and put a save back.  It works on the mission slice (src/game/game.js) from outside, through the same
+// runner calls the slice's own retry uses (MissionRunner.restoreTo, then MissionRetry and enterStage).
+import { cpToJson, cpFromJson } from './saves.js';
+
+const PROGRESS0 = () => ({ chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 });
+export const yawToDeg = (yaw) => ((((Math.PI - yaw) * 180) / Math.PI) % 360 + 360) % 360;
+export const degToYaw = (deg) => Math.PI - (deg * Math.PI) / 180;
+
+export class Session {
+  // ctx: { game(), gameApi(), state, world, manifest(), placeKm(x, y, z, deg), loadAroundKm(x, y, progress), timeName(), setTimeName(name) }
+  constructor(ctx) { this.c = ctx; }
+  get game() { return this.c.game(); }
+
+  // everything back to how a new game starts; the hero at the start of the built world
+  reset() {
+    const g = this.game;
+    if (g) {
+      const r = g.runner;
+      try { if (r.ctx && (r.state === 'failed' || r.state === 'stage')) r.quit(); } catch (e) { console.warn('quit', e); }
+      r.dialogue.stopAll();
+      g.endCine(true); g.stopArchery(); g.stealth = null; g.aiming = false;
+      g.choice = null; g.hud.choices(null); g.hud.failScreen(null); g.failInfo = null; g.passShown = false; g.passResult = null;
+      g.hud.setObjective(null); g.hud.showHint(null); g.hud.showWarning(null); g.hud.prompt(null);
+      g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;
+      for (const id of [...g.hud.timers.keys()]) g.hud.hideTimer(id);
+      g.items.clear(); g.money = 0; g.onItems();
+      g.flags.clear(); g.flags.set('prologue.done', true);
+      Object.assign(g.progress, PROGRESS0());
+      const log = g.hub.missionLog; log.passed.clear(); log.fails.clear(); log.unlocks.clear();
+      r.lastResult = null; r.lastCtx = null;
+      g.triggers.declined.clear(); g.triggers.offered = null; g.triggers.hideAll(); g.triggers.acc = 1;
+      g.cpHero = null; g.headOff = false; g.clearDropped();
+      g.hud.clearBlip('ui:waypoint');
+    }
+    const m = this.c.manifest();
+    this.c.placeKm(m.start.x_km, m.start.y_km, null, 0);
+  }
+
+  // stand in front of the mission giver, facing him (the start of New game and of a chapter replay)
+  toGiver() {
+    const g = this.game, api = this.c.gameApi(); if (!g || !api) return false;
+    const ok = api.teleport(g.def.giver.npc); api.face(g.def.giver.npc);
+    return ok;
+  }
+  startMission(id) {
+    const g = this.game; if (!g) return false;
+    this.toGiver();
+    return g.triggers.accept(id || g.def.id);
+  }
+
+  missionNow() {
+    const g = this.game; if (!g) return null;
+    const r = g.runner; if (!r.ctx || (r.state !== 'stage' && r.state !== 'failed')) return null;
+    return r;
+  }
+
+  // ------------------------------------------------------------ a save of now (header and body of doc 11 C11.5)
+  snapshot(extra = {}) {
+    const g = this.game, st = this.c.state, w = this.c.world;
+    const km = w.toWorldKm(st.pos);
+    let position = { region: null, x_km: +km.x.toFixed(5), y_km: +km.y.toFixed(5), z_m: +st.pos.y.toFixed(2), heading_deg: +yawToDeg(st.yaw).toFixed(1) };
+    let active = null;
+    const r = this.missionNow();
+    if (r) {
+      // inside a mission the save keeps its last checkpoint (doc 11 C11.4): the player goes on from there
+      const cp = r.cp || r.startCp;
+      active = { id: r.ctx.def.id, checkpoint_stage: cp.stageId, stage_now: r.ctx.stageId, checkpoint: cpToJson(cp) };
+      if (g.cpHero && g.cpHero.stage === cp.stageId) {
+        const k = g.f0ToKm(g.cpHero.pos);
+        position = { region: null, x_km: +k.x.toFixed(5), y_km: +k.y.toFixed(5), z_m: +g.cpHero.pos.y.toFixed(2), heading_deg: +yawToDeg(g.cpHero.yaw).toFixed(1) };
+      }
+    }
+    const tile = w.tileAt(position.x_km, position.y_km); position.region = tile ? tile.tile.region : null;
+    const hour = g ? g.hour : null; const timeName = this.c.timeName();
+    const money = g ? g.money : 0;
+    const body = {
+      world: { day: 1, minute: hour != null ? Math.round(hour * 60) : null, time: timeName, chapter: g ? g.progress.chapter : 1, side: null,
+        flags: g ? Object.fromEntries([...g.flags].filter(([, v]) => v !== undefined)) : {} },
+      heroes: { p_sainik: {
+        unlocked: true, name: null, position,
+        purse: { nishka: Math.floor(money + 1e-9), krishnala: Math.round((money - Math.floor(money + 1e-9)) * 100) },
+        inventory: g ? [...g.items].filter(([, n]) => n > 0).map(([id, count]) => ({ id, count })) : [],
+        xp: g ? g.progress.xp : 0, level: g ? g.progress.level : 1, grade: g ? g.progress.grade : 'padati', dharma: g ? g.progress.dharma : 0,
+        standing: g ? { ...g.progress.standing } : {}, skills: g ? { ...g.progress.skill } : {},
+      } },
+      missions: {
+        passed: g ? [...g.hub.missionLog.passed].map(([id, rec]) => ({ id, ...rec })) : [],
+        fails: g ? Object.fromEntries(g.hub.missionLog.fails) : {}, unlocks: g ? [...g.hub.missionLog.unlocks] : [],
+        active,
+      },
+      ...extra.body,
+    };
+    return { body, position, active };
+  }
+
+  // ------------------------------------------------------------ put a save back
+  async restore(save, progress = () => {}) {
+    const g = this.game, b = save.body, h = b.heroes.p_sainik, pos = h.position;
+    progress(0.1);
+    this.reset();
+    await this.c.loadAroundKm(pos.x_km, pos.y_km, (f) => progress(0.1 + 0.6 * f));
+    progress(0.75);
+    if (g) {
+      for (const it of h.inventory || []) g.items.set(it.id, it.count);
+      g.money = (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100; g.onItems();
+      g.flags.clear(); for (const [k, v] of Object.entries(b.world.flags || {})) g.flags.set(k, v);
+      if (!g.flags.has('prologue.done')) g.flags.set('prologue.done', true);
+      Object.assign(g.progress, PROGRESS0(), { chapter: b.world.chapter || 1, xp: h.xp || 0, level: h.level || 1, grade: h.grade || 'padati', dharma: h.dharma || 0, standing: { ...(h.standing || {}) }, skill: { ...(h.skills || {}) } });
+      const log = g.hub.missionLog;
+      for (const p of b.missions.passed || []) { const { id, ...rec } = p; log.markPassed(id, rec); }
+      for (const [k, n] of Object.entries(b.missions.fails || {})) log.fails.set(k, n);
+      for (const u of b.missions.unlocks || []) log.unlocks.add(u);
+    }
+    this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
+    const a = b.missions.active;
+    let mission = null;
+    if (g && a && g.runner.missions[a.id]) {
+      const r = g.runner; const def = r.missions[a.id];
+      r.start(a.id);
+      const cp = cpFromJson(a.checkpoint);
+      if (cp && cp.stageId !== def.start_stage) {
+        g.endCine(true);
+        const p = g.onGround(g.kmToF0({ x: pos.x_km, y: pos.y_km })); if (pos.z_m != null) p.y = Math.max(p.y, pos.z_m);
+        g.cpHero = { stage: cp.stageId, pos: p, yaw: degToYaw(pos.heading_deg || 0) };
+        r.restoreTo(cp);
+        g.bus.emit('MissionRetry', { missionId: a.id, stageId: cp.stageId });
+        r.enterStage(cp.stageId);
+      }
+      mission = { id: a.id, stage: r.ctx ? r.ctx.stageId : null };
+    } else if (a) mission = { id: a.id, missing: true };
+    // the time of day of the save (after the mission's own start, which sets its hour)
+    if (g && b.world.minute != null) g.hour = b.world.minute / 60;
+    if (b.world.time) this.c.setTimeName(b.world.time); else if (g) g.setHour(g.hour);
+    progress(1);
+    return { mission };
+  }
+}

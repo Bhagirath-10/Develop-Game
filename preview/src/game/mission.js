@@ -65,7 +65,7 @@ export const CONDITIONS = {
   chapter_at_least: (o, c) => c.progress.chapter >= o.value,
   objective_done: (o, c) => c.doneObjectives.has(o.objective),
   stage_reached: (o, c) => c.stagesReached.has(o.stage),
-  approach_is: (o, c) => c.approach != null && c.approach === o.approach,
+  approach_is: (o, c) => { const a = c.approach ?? c.getFlag('approach'); return a != null && a === o.approach; },   // ApproachChosen, or the flag 'approach' (schema)
   fails_at_least: (o, c) => c.log.failsAt(c.def.id, c.checkpointStage ?? c.stageId) >= o.value,
   dharma_at_least: (o, c) => c.progress.dharma >= o.value,
   dharma_at_most: (o, c) => c.progress.dharma <= o.value,
@@ -122,6 +122,7 @@ export class MissionCtx {
     this.elapsed = 0; this.cleanup = []; this.blips = new Set();
     this.flagOriginals = new Map(); this.journal = []; this.warned = new Set();
     this.locCache = new Map();
+    this.crew = new Map(); this.playerVehicle = runner && runner.vehicle ? runner.vehicle : null;
   }
   get stage() { return this.def.stages.find((s) => s.id === this.stageId) || null; }
   get progress() { return this.hub.progress; }
@@ -208,7 +209,7 @@ export class MissionCtx {
   takeCheckpoint(stageId) {
     const inv = this.hub.inventory;
     return {
-      stageId, journalMark: this.journal.length, approach: this.approach,
+      stageId, journalMark: this.journal.length, approach: this.approach, crew: new Map(this.crew),
       timers: new Map([...this.timers].map(([k, t]) => [k, { ...t }])),
       counters: new Map(this.counters),
       flags: new Map([...this.flagOriginals.keys()].map((f) => [f, this.hub.flags.get(f)])),
@@ -222,7 +223,7 @@ export class MissionCtx {
     this.timers = new Map([...cp.timers].map(([k, t]) => [k, { ...t }]));
     this.counters = new Map(cp.counters);
     for (const [f, orig] of this.flagOriginals) this.hub.flags.set(f, cp.flags.has(f) ? cp.flags.get(f) : orig);
-    this.approach = cp.approach;
+    this.approach = cp.approach; this.crew = new Map(cp.crew || []);
     this.doneObjectives = new Set(cp.done); this.stagesReached = new Set(cp.reached);
     this.finishedConversations = new Set(cp.heard); this.choices = new Map(cp.choices);
     const inv = this.hub.inventory;
@@ -364,6 +365,7 @@ class Objective {
   playerNear(id, r) { const d = id ? this.ctx.playerDistanceTo(id) : null; return d !== null && d <= r; }
   radius(fb) { return this.def.radius_m > 0 ? this.def.radius_m : fb; }
   count(fb = 1) { return this.def.count > 0 ? this.def.count : fb; }
+  get durationS() { return this.def.time_limit_s > 0 ? this.def.time_limit_s : PNum(this.def, 'seconds', 0); }
   countInto(n, ...params) { for (const p of params) { const c = P(this.def, p); if (c) this.ctx.addCounter(c, n); } }
   setFlagParam(p, v) { const f = P(this.def, p); if (f) this.ctx.setFlag(f, v); }
   requestMinigame(game) { if (game) this.ctx.hub.bus.emit('MinigameRequested', { minigame: game, objectiveId: this.def.id, params: this.def.params || {} }); }
@@ -458,14 +460,121 @@ class Minigame extends Objective {
     this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.game)) return; if (r.success) { this.setFlagParam('success_flag', true); this.met(); } else this.fail(); });
   }
 }
+// wait: done when every rule the file gives is met (with no rule: at once): the time (time_limit_s / params.seconds;
+// with params.stay_in_radius_m, or stay_in_radius = true for 5 m, time only counts while the player stays near where he
+// started, and leaving sets params.moved_flag), params.until_timer ran out, params.switch_to is the hero now,
+// params.game_days game days passed.
 class Wait extends Objective {
-  onStart() { this.counted = 0; this.check(); }
-  onTick(dt) { this.counted += dt; this.check(); }
+  onStart() { this.counted = 0; this.start = this.ctx.playerPosition(); this.startDay = this.ctx.hub.clock.day ?? 1; this.check(); }
+  onTick(dt) {
+    const r = this.stayRadius();
+    if (r > 0 && flatM(this.ctx.playerPosition(), this.start) > r) this.setFlagParam('moved_flag', true);
+    else this.counted += dt;
+    this.check();
+  }
+  stayRadius() { let r = PNum(this.def, 'stay_in_radius_m', 0); if (r <= 0 && P(this.def, 'stay_in_radius') === true) r = 5; return r; }
   check() {
-    const need = this.def.time_limit_s > 0 ? this.def.time_limit_s : PNum(this.def, 'seconds', 0);
+    const need = this.durationS;
     if (need > 0 && this.counted < need) return;
     const t = P(this.def, 'until_timer'); if (t && !this.ctx.timerExpired(t)) return;
+    const hero = P(this.def, 'switch_to'); if (hero && this.ctx.heroId !== hero) return;
+    const days = PNum(this.def, 'game_days', 0); if (days > 0 && (this.ctx.hub.clock.day ?? 1) - this.startDay < days) return;
     this.met();
+  }
+}
+// defend: the target (an NPC or prop; a place cannot die) stays alive until the time runs out, or until
+// params.until_objective / params.until (an objective id, a timer or a flag) is met. The target dying fails it.
+function targetLost(o) { const t = o.def.target; return !!t && !t.startsWith('loc_') && o.ctx.isGoneOrDead(t); }
+class Defend extends Objective {
+  onStart() { this.check(); }
+  onTick() { this.check(); }
+  check() {
+    if (targetLost(this)) { this.fail(); return; }
+    const need = this.durationS; const c = this.ctx;
+    const timeOver = need > 0 && this.elapsed >= need;
+    const uo = P(this.def, 'until_objective'), u = P(this.def, 'until');
+    const untilMet = (uo && c.doneObjectives.has(uo)) || (u && (c.doneObjectives.has(u) || c.timerExpired(u) || isTruthy(c.getFlag(u))));
+    if (timeOver || untilMet || (need <= 0 && uo == null && u == null)) this.met();
+  }
+}
+// survive: the time ran out and the target (if any) is alive.
+class Survive extends Objective {
+  onStart() { this.check(); }
+  onTick() { this.check(); }
+  check() { if (targetLost(this)) { this.fail(); return; } if (this.elapsed >= this.durationS) this.met(); }
+}
+// defeat: count (default 1) of the target (or params.group) are down or fled (NpcDown).
+class Defeat extends Objective {
+  onStart() {
+    this.n = 0;
+    this.listen('NpcDown', (d) => {
+      const g = P(this.def, 'group');
+      const ok = this.ctx.matches(this.def.target, d.entityId, d.npcId, d.tag) || (Array.isArray(g) && g.some((t) => this.ctx.matches(t, d.entityId, d.npcId, d.tag)));
+      if (!ok) return;
+      this.n++; this.countInto(1, 'count_in');
+      if (d.killed) { this.countInto(1, 'kill_counter', 'count_kills_in'); this.setFlagParam('on_kill_flag', true); }
+      if (this.n >= this.count()) this.met();
+    });
+  }
+}
+// follow / escort: the target reached its end point (the location within radius_m, default 8 m, or NpcArrived).
+// With a distance limit (max_distance_m, leash_m, max_gap_m, keep_within_m) and the player further away than that
+// for params.lost_after_s (default 10 s), params.lost_flag is set, or without that flag the objective fails.
+class TargetReachesPlace extends Objective {
+  onStart() {
+    this.farFor = 0; this.lost = false;
+    this.listen('NpcArrived', (a) => {
+      if (!this.ctx.matches(this.def.target, a.entityId, null, null)) return;
+      if (this.def.location && a.locationId && a.locationId !== this.def.location) return;
+      this.met();
+    });
+  }
+  onTick(dt) {
+    const c = this.ctx; const d = this.def;
+    // a chase (params.catch_m): caught when the player is that close. NOT in the C# runner yet (it ignores catch_m,
+    // so such a follow without a place never ends there); the preview reads it so these missions can be played
+    const catchM = PNum(d, 'catch_m', 0);
+    if (catchM > 0) { const dist = c.playerDistanceTo(d.target); if (dist !== null && dist <= catchM) { this.met(); return; } }
+    if (d.location) {
+      const t = c.positionOf(d.target), goal = c.resolveLocation(d.location);
+      if (t && goal && flatM(t, goal) <= this.radius(8)) { this.met(); return; }
+    }
+    const limit = PNum(d, 'max_distance_m', PNum(d, 'leash_m', PNum(d, 'max_gap_m', PNum(d, 'keep_within_m', 0))));
+    if (limit <= 0 || this.lost) return;
+    const dist = c.playerDistanceTo(d.target);
+    if (dist !== null && dist > limit) this.farFor += dt; else this.farFor = 0;
+    if (this.farFor < PNum(d, 'lost_after_s', 10)) return;
+    this.lost = true;
+    if (P(d, 'lost_flag') != null) this.setFlagParam('lost_flag', true); else this.fail();
+  }
+}
+class Follow extends TargetReachesPlace {}
+class Escort extends TargetReachesPlace {}
+// drive_chariot: the player reached the place (default 10 m) while on a vehicle.
+class DriveChariot extends Objective {
+  onTick() { if (!this.ctx.playerVehicle) return; if (this.playerNear(this.placeId ?? this.def.target, this.radius(10))) this.met(); }
+}
+// race: the player crossed the finish line (RaceFinished). Place 1 sets params.win_flag, else params.lost_flag;
+// params.place_flag gets the place number.
+class Race extends Objective {
+  onStart() {
+    this.requestMinigame(this.def.minigame);
+    this.listen('RaceFinished', (r) => {
+      if (r.objectiveId != null && r.objectiveId !== this.def.id) return;
+      if (r.place === 1) this.setFlagParam('win_flag', true); else this.setFlagParam('lost_flag', true);
+      this.setFlagParam('place_flag', r.place);
+      this.met();
+    });
+  }
+}
+// recite: the spoken-message minigame passed. Each wrong word (ReciteMistake) adds 1 to params.mistakes_counter
+// (and count_mistakes_in); a failed round fails the objective.
+class Recite extends Objective {
+  get game() { return this.def.minigame ?? P(this.def, 'minigame') ?? 'recite_message'; }
+  onStart() {
+    this.requestMinigame(this.game);
+    this.listen('ReciteMistake', (m) => { if (m.objectiveId != null && m.objectiveId !== this.def.id) return; this.countInto(1, 'mistakes_counter', 'count_mistakes_in'); });
+    this.listen('MinigameResult', (r) => { if (!this.isMine(r, this.game)) return; if (r.success) this.met(); else this.fail(); });
   }
 }
 // watch_cutscene and choose: find the conversation (params.conversation, else the target) and start it
@@ -490,15 +599,36 @@ class WatchCutscene extends ConversationObjective {
     if (this.convId && this.ctx.finishedConversations.has(this.convId)) this.met();
   }
 }
+// choose: a choice was made in the objective's conversation; or, with target (or params.from) "approaches", an
+// approach was chosen (ApproachChosen: ctx.approach and the flag "approach"); or with "crew", every crew role got an NPC.
 class Choose extends ConversationObjective {
+  get mode() { const f = P(this.def, 'from'); return f ?? (this.def.target === 'approaches' || this.def.target === 'crew' ? this.def.target : null); }
   onStart() {
-    this.listen('ChoiceMade', (c) => { if (c.conversation === this.convId) this.met(); });
+    const c = this.ctx;
+    if (this.mode === 'approaches') {
+      const ids = (c.def.approaches || []).map((a) => a.id);
+      this.listen('ApproachChosen', (a) => { if (ids.length && !ids.includes(a.approachId)) return; c.approach = a.approachId; c.setFlag('approach', a.approachId); this.met(); });
+      if (c.approach != null) this.met();
+      return;
+    }
+    if (this.mode === 'crew') {
+      this.listen('CrewChosen', (e) => { c.crew.set(e.role, e.npcId); this.checkCrew(); });
+      this.checkCrew();
+      return;
+    }
+    this.listen('ChoiceMade', (e) => { if (e.conversation === this.convId) this.met(); });
     this.startConversation();
-    if (this.convId && this.ctx.choices.has(this.convId)) this.met();
+    if (this.convId && c.choices.has(this.convId)) this.met();
+  }
+  checkCrew() {
+    const roles = (this.ctx.def.crew || []).map((r) => r.role);
+    if (roles.some((r) => !this.ctx.crew.has(r))) return;
+    if (roles.length || this.ctx.crew.size) this.met();
   }
 }
 export const OBJECTIVES = { go_to: GoTo, deliver: Deliver, reach_unseen: ReachUnseen, talk_to: TalkTo, collect: Collect, hit_targets: HitTargets,
-  minigame: Minigame, wait: Wait, watch_cutscene: WatchCutscene, choose: Choose };
+  minigame: Minigame, wait: Wait, watch_cutscene: WatchCutscene, choose: Choose, defeat: Defeat, defend: Defend, survive: Survive,
+  follow: Follow, escort: Escort, drive_chariot: DriveChariot, race: Race, recite: Recite };
 
 class Tracker {
   constructor(runner) { this.runner = runner; this.active = []; this.hudText = null; this.blips = new Set(); }
@@ -509,7 +639,11 @@ class Tracker {
       if (!T) { ctx.info('unknown objective type ' + def.type); continue; }   // PREVIEW: types this page cannot play are skipped
       this.active.push(new T(def, ctx));
     }
-    for (const o of this.active) o.begin();
+    for (const o of this.active) {
+      // PREVIEW: the page sets up what the engine's systems would (pickups, a race, a minigame panel, who walks where)
+      if (!ctx.doneObjectives.has(o.def.id)) ctx.hub.bus.emit('ObjectiveStarted', { missionId: ctx.def.id, objectiveId: o.def.id, type: o.def.type, def: o.def });
+      o.begin();
+    }
     this.updateHud();
   }
   tick(dt) { for (const o of this.active) o.tick(dt); this.updateHud(); }
@@ -522,7 +656,7 @@ class Tracker {
   }
   get firstFailed() { return this.active.find((o) => !o.def.optional && o.state === 'failed') || null; }
   stop() {
-    for (const o of this.active) o.end();
+    for (const o of this.active) { o.end(); if (this.ctx) this.ctx.hub.bus.emit('ObjectiveEnded', { objectiveId: o.def.id, type: o.def.type, state: o.state }); }
     this.active = []; this.clearBlips(); this.stage = null;
     if (this.hudText !== null) { this.ctx && this.ctx.hub.hud.setObjective(null); this.hudText = null; }
   }
@@ -573,7 +707,8 @@ export class DialoguePlayer {
     const far = this.speakerTooFar();
     if (far !== this.paused) { this.paused = far; this.hub.hud.dialoguePaused(far, this.cur && this.cur.conv.id); if (!far) this.showLine(true); }
     // PREVIEW: talk left behind (the speaker stayed back) gives way to the next conversation, as if it had ended
-    if (far && this.queue.length) { this.cur.ctx.info('conversation ' + this.cur.conv.id + ' cut: its speaker is too far'); this.finish(); return; }
+    // (never a conversation with choices: its choice would never be offered)
+    if (far && this.queue.length && !(this.cur.conv.choices || []).length) { this.cur.ctx.info('conversation ' + this.cur.conv.id + ' cut: its speaker is too far'); this.finish(); return; }
     if (far) return;
     this.lineLeft -= dt;
     while (this.cur && !this.waitingChoice && this.lineLeft <= 0) {
@@ -652,6 +787,7 @@ export class MissionRunner {
     this.warnLeft = new Map(); this.hudTimers = new Set();
     hub.bus.on('PlayerDied', () => { if (this.ctx) this.ctx.playerDead = true; });
     hub.bus.on('EntityDestroyed', (e) => { if (this.ctx && e.entityId) this.ctx.destroyed.add(e.entityId); });
+    hub.bus.on('PlayerVehicleChanged', (e) => { this.vehicle = e.vehicle || null; if (this.ctx) this.ctx.playerVehicle = this.vehicle; });
   }
   get busy() { return this.state !== 'idle'; }
   start(id) {
@@ -700,8 +836,10 @@ export class MissionRunner {
   }
   beginExit() { this.phase = 'exiting'; this.tracker.stop(); this.queue.start(this.ctx.stage.on_exit, this.ctx); }
   goNext() {
-    const stage = this.ctx.stage; let target = stage.next;
-    if (target == null) for (const b of stage.branches || []) if (!b.if || this.ctx.eval(b.if)) { target = b.goto; break; }
+    // next: a stage id, or (like the C# parser) a list of branches {if, goto}; else the stage's branches
+    const stage = this.ctx.stage; let target = typeof stage.next === 'string' ? stage.next : null;
+    const branches = Array.isArray(stage.next) ? stage.next : stage.branches || [];
+    if (target == null) for (const b of branches) if (!b.if || this.ctx.eval(b.if)) { target = b.goto; break; }
     if (target == null) { this.failMission('no_branch', 'Mission error: no branch of stage ' + stage.id + ' fits', false); return; }
     if (target === 'pass') this.pass(); else if (target === 'fail') this.failMission('stage_' + stage.id, 'You failed.', false); else this.enterStage(target);
   }
