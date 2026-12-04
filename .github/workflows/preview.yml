@@ -229,7 +229,7 @@ jobs:
     needs: [plan, tiles, chars, props]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     permissions:
       contents: write
     steps:
@@ -329,7 +329,7 @@ jobs:
       - name: Screens test (test_screens.mjs walks title, opening, menus, pause, map, journal, settings, save and continue; desktop and phone)
         id: screens
         working-directory: preview
-        timeout-minutes: 40
+        timeout-minutes: 70  # took 39 min on a runner (software WebGL), desktop and phone
         run: |
           set +e
           node test_screens.mjs
