@@ -89,6 +89,8 @@ export class PauseMap {
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomAt(e.deltaY > 0 ? 1 / 1.2 : 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     this.ro = new ResizeObserver(() => this.redraw()); this.ro.observe(host);
+    // the names in Hindi are drawn in the page's own Devanagari font (index.html): draw again once it is loaded
+    if (opts.lang() === 'hi' && document.fonts && document.fonts.load) document.fonts.load('italic 14px "Tiro Devanagari Hindi"', 'हि').then(() => this.redraw(), () => {});
   }
   destroy() { this.ro.disconnect(); this.cv.remove(); }
   centreOnPlayer() { const p = this.o.player(); if (p) { this.view.x = p.x; this.view.y = p.y; } this.redraw(); }
@@ -188,7 +190,7 @@ export class PauseMap {
     // names (the game's own text over the map, can be turned off)
     if (this.labels) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const serif = lang === 'hi' ? '"Noto Serif Devanagari", "Tiro Devanagari Hindi", FreeSerif, serif' : 'Georgia, "Noto Serif", "Times New Roman", serif';
+      const serif = lang === 'hi' ? '"Tiro Devanagari Hindi", "Noto Serif Devanagari", FreeSerif, serif' : 'Georgia, "Noto Serif", "Times New Roman", serif';
       if (s < 420) for (const r of D.regions) {
         if (r.map !== 'heartland') continue;
         const [cx, cy] = this.toScreen((r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2);

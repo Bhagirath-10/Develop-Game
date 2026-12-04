@@ -2,9 +2,14 @@
 // settings, credits, load, new game, pause, the pause map, the journal, settings in the pause (language and quality
 // applied at once), save, quit to title, continue (the position, mission and time of day put back), credits.
 //   node preview/test_screens.mjs            (after: npm run build)
-// Runs twice: a desktop window (1280 x 720, keyboard and mouse) and a phone held sideways (Pixel 7 landscape, touch).
-// Every screen is photographed to preview/out/screens/ (the phone's to preview/out/screens/phone/); the report is
-// preview/out/screens/report.json.  Exits with 1 on a failed check or a page error.  SCREENS_ONLY=desktop|phone runs one.
+// Runs twice, side by side in one browser: a desktop window (1280 x 720, keyboard and mouse) and a phone held sideways
+// (Pixel 7 landscape, touch).  Every screen is photographed to preview/out/screens/ (the phone's to
+// preview/out/screens/phone/); the report is preview/out/screens/report.json.  Exits with 1 on a failed check, a page
+// error or a request to any host but the local server (the phone app has no internet).  SCREENS_ONLY=desktop|phone
+// runs one; SCREENS_SERIAL=1 runs them one after the other.
+// Speed (software WebGL draws a frame in seconds): the page runs with ?draw=demand, so the world is drawn only for the
+// pictures (shot() asks for two frames first), a save picture and a menu opened over the world; the menus, the
+// camera and the mission logic run at full speed in between.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -22,6 +27,7 @@ fs.mkdirSync(path.join(OUT, 'phone'), { recursive: true });
 const report = { started: new Date().toISOString(), runs: {} };
 let failed = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const T0 = Date.now();
 
 const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
@@ -39,12 +45,19 @@ async function run(name, opts) {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') R.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => R.errors.push(String(e)));
   page.on('response', (r) => { if (r.status() >= 400) R.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
-  // the Hindi webfont of the mission HUD is fetched from the internet when it is there; the screens must not need it
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  // nothing may come from the internet (fonts included): the phone app serves the page from the APK and is offline
+  const outside = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') outside.push(r.url()); });
 
   const t0 = Date.now();
   let n = 0;
+  // the next k frames are drawn (?draw=demand); at once when nothing is to be drawn (a full menu over the frozen world)
+  const draw = async (k = 2) => { await ui((x) => window.__preview.draw(x), k); await page.waitForFunction(() => window.__preview.drawLeft === 0, null, { timeout: 240000 }); };
   const shot = async (file, note) => {
+    await draw(2);
+    // the menus' fades and slides have ended (a picture is no longer taken in the middle of one; endless ones skipped)
+    await ui(() => Promise.race([new Promise((ok) => setTimeout(ok, 3000)), Promise.all(document.getAnimations()
+      .filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})))]));
     const f = path.join(dir, `${String(++n).padStart(2, '0')}_${file}.png`);
     await page.screenshot({ path: f, timeout: 300000 });
     R.screenshots.push({ file: path.relative(HERE, f), note });
@@ -60,7 +73,7 @@ async function run(name, opts) {
   const hasText = (sel, re) => ui(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source]);
 
   // ---- boot: the loading screen with its tips, then the title
-  await page.goto(`http://127.0.0.1:${port}/?title=1&q=low`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/?title=1&q=low&draw=demand`, { waitUntil: 'load' });
   await page.waitForSelector('#loading .ls-tip.on');
   await shot('loading', 'loading screen at start: wheel, bar and a rotating tip');
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
@@ -94,6 +107,7 @@ async function run(name, opts) {
   check('later chapters have no Play', !(await page.$('[data-ui^="play_"]')));
   if (!touch) { await page.keyboard.press('Escape'); await sleep(200); } else await press('back');
   check('back to the main menu', (await screen()) === 'main');
+  if (!touch) check('Back puts the focus on the entry that opened the panel', (await ui(() => window.__preview.ui.focused())) === 'chapters');
 
   await press('settings');
   check('settings open', (await screen()) === 'settings');
@@ -103,6 +117,12 @@ async function run(name, opts) {
   await page.click('[data-ui="set_language"] .arr[data-d="1"]'); await sleep(300);
   const lang = await ui(() => ({ ui: window.__preview.ui.lang(), hud: window.__preview.game.state().lang, title: document.querySelector('.p-title').textContent, html: document.documentElement.lang }));
   check('language Hindi applies to menus and HUD', lang.ui === 'hi' && lang.hud === 'hi' && /[ऀ-ॿ]/.test(lang.title), lang);
+  // Hindi is drawn in the page's own Devanagari font (site/fonts), not a system or internet one
+  const deva = await page.waitForFunction(() => { const f = [...document.fonts].filter((x) => /Noto Sans Devanagari/.test(x.family));
+    return f.some((x) => x.status === 'loaded') && document.fonts.check('16px "Noto Sans Devanagari"', 'हिन्दी') ? f.map((x) => x.status) : false; }, null, { timeout: 30000 })
+    .then((h) => h.jsonValue()).catch(() => null);
+  const fontFile = await ui(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\.woff2$/.test(u)));
+  check('Hindi uses the bundled Devanagari font (site/fonts)', !!deva && fontFile.some((u) => /\/fonts\/noto-sans-devanagari\.woff2$/.test(u)), { faces: deva, files: fontFile });
   await shot('settings_hindi', 'settings in Hindi');
   await page.click('[data-ui="set_language"] .arr[data-d="-1"]'); await sleep(200);
   check('back to English', (await ui(() => window.__preview.ui.lang())) === 'en');
@@ -153,6 +173,12 @@ async function run(name, opts) {
   const autos = await ui(() => window.__preview.ui.saves().filter((s) => s.kind === 'auto'));
   check('autosave at the start of the mission', autos.length >= 1, autos.map((s) => s.header.mission));
   await frames(4);
+  if (touch) {
+    // the mission's first cutscene: on the phone no keyboard keys in the subtitle, no RUN button over it
+    const cs = await ui(() => ({ cine: document.getElementById('game-ui').classList.contains('cine'), hint: document.querySelector('#game-ui .g-sub small')?.textContent ?? null,
+      run: getComputedStyle(document.getElementById('run')).visibility }));
+    if (cs.cine) check('phone cutscene: tap hint, no RUN button over the subtitle', cs.hint !== null && !/Enter|Space/.test(cs.hint) && cs.run === 'hidden', cs);
+  }
   await shot('play', 'in play after the opening (the mission has begun)');
 
   // on to a later checkpoint of the mission (the runner's own stage change), so the save below is taken there
@@ -241,6 +267,8 @@ async function run(name, opts) {
     { saved: saved.mission, checkpoint: saved.checkpoint, now: back.g.mission, stage: back.g.stage, load: back.load });
   const tod = await ui(() => window.__preview.ui.testTime());
   check('continue puts the time of day back', tod === saved.time, { saved: saved.time, now: tod });
+  const card = () => ui(() => document.querySelector('#game-ui .g-card').classList.contains('on'));
+  check('continue shows no mission start card (the mission was already started)', !(await card()));
   await frames(4);
   await shot('continued', 'play again after Continue');
 
@@ -263,23 +291,46 @@ async function run(name, opts) {
   await waitMode('menu');
   await press('credits');
   check('credits again from the menu', (await screen()) === 'credits');
+  await press('back');
 
-  const errs = R.errors.filter((e) => !/fonts\.(googleapis|gstatic)/.test(e));
-  check('no page errors', errs.length === 0, errs.slice(0, 8));
+  // ---- continue a second time: the same checkpoint again, and still no mission start card
+  await press('continue');
+  await waitMode('play', 120000);
+  await sleep(600);
+  const back2 = await ui(() => ({ g: window.__preview.game.state(), card: document.querySelector('#game-ui .g-card').classList.contains('on') }));
+  check('second continue puts the mission back at its checkpoint', back2.g.mission === 'stage' && back2.g.stage === saved.checkpoint, { stage: back2.g.stage, checkpoint: saved.checkpoint });
+  check('second continue shows no mission start card', !back2.card);
+  if (touch) {
+    const key = await ui(() => document.querySelector('#game-ui .g-prompt.on kbd')?.textContent ?? null);
+    if (key !== null) check('phone: the action prompt shows a tap sign, not a keyboard key', !/^[A-Z]$/.test(key), key);
+  }
+  await frames(4);
+  await shot('continued_again', 'play after a second Continue: no mission start card');
+
+  check('no page errors', R.errors.length === 0, R.errors.slice(0, 8));
+  check('no request outside the page (fonts included)', outside.length === 0, outside.slice(0, 8));
   R.seconds = Math.round((Date.now() - t0) / 1000);
   await ctx.close();
 }
 
 try {
   const only = process.env.SCREENS_ONLY;
-  if (!only || only === 'desktop') await run('desktop', { viewport: { width: 1280, height: 720 } });
-  if (!only || only === 'phone') await run('phone', { ...playwright.devices['Pixel 7 landscape'] });
+  const runs = [];
+  if (!only || only === 'desktop') runs.push(() => run('desktop', { viewport: { width: 1280, height: 720 } }));
+  if (!only || only === 'phone') runs.push(() => run('phone', { ...playwright.devices['Pixel 7 landscape'] }));
+  // the two runs have their own browser context (own storage: saves and settings), so they can run side by side
+  if (process.env.SCREENS_SERIAL === '1') for (const r of runs) await r();
+  else {
+    const out = await Promise.allSettled(runs.map((r) => r()));
+    for (const o of out) if (o.status === 'rejected') throw o.reason;
+  }
 } catch (e) {
   failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e);
 } finally {
   report.passed = !failed;
+  report.seconds = Math.round((Date.now() - T0) / 1000);
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
   await browser.close(); server.close();
 }
-console.log(failed ? 'SCREENS: FAILED' : 'SCREENS: ALL PASSED');
+console.log(`${failed ? 'SCREENS: FAILED' : 'SCREENS: ALL PASSED'} (${report.seconds} s)`);
 process.exit(failed ? 1 : 0);
