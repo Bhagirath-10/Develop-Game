@@ -275,9 +275,16 @@ class Importer:
             if kind == 'terrain_layer':
                 # Layers over the base ground: vertex alpha says how much shows (dithered: soft edges with TSR),
                 # lifted a little along the normal so they never fight with the layer below.
-                dither = E(mat, unreal.MaterialExpressionDitherTemporalAA, -250, -100)
-                mel.connect_material_expressions(vcol, 'A', dither, 'Alpha')
-                mel.connect_material_property(dither, '', unreal.MaterialProperty.MP_OPACITY_MASK)
+                # DitherTemporalAA is not exposed to Python in every engine build: then the alpha goes in as is
+                # (harder layer edges, no error)
+                dither_cls = getattr(unreal, 'MaterialExpressionDitherTemporalAA', None)
+                if dither_cls is not None:
+                    dither = E(mat, dither_cls, -250, -100)
+                    mel.connect_material_expressions(vcol, 'A', dither, 'Alpha')
+                    mel.connect_material_property(dither, '', unreal.MaterialProperty.MP_OPACITY_MASK)
+                else:
+                    self.warn('material %s: no DitherTemporalAA in this engine build, layer edges not dithered' % name)
+                    mel.connect_material_property(vcol, 'A', unreal.MaterialProperty.MP_OPACITY_MASK)
                 mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
                 mat.set_editor_property('opacity_mask_clip_value', 0.3333)
                 lift = E(mat, unreal.MaterialExpressionScalarParameter, -500, 550, parameter_name='LayerLiftCm', default_value=LAYER_LIFT_CM)
