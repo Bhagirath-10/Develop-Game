@@ -4,8 +4,9 @@
 
 `make_body(p)` takes the plan dict of char_build.plan() and returns (body, rig) named like CharMorph's
 ('mb_male' / 'mb_female' and '<that>_rig', a Rigify rig with the DEF-* bones and vertex groups wardrobe.py uses), already
-in a relaxed standing pose, with brown skin, brown eyes, eyebrows, a scalp vertex group 'hair_Caucasian' for wardrobe.head()
-and, for women with head == 'own', particle hair gathered into a bun.
+in a relaxed standing pose, with real-looking brown skin (lib_scene.real_skin_mpfb: colour zones, pores, shine, scattering,
+age lines), a slightly asymmetric face, brown eyes, hair-card eyebrows (lib_scene.brow_cards), a scalp vertex group
+'hair_Caucasian' for wardrobe.head() and, for women with head == 'own', long hair (lib_scene.long_hair).
 
 Everything it loads is CC0 (MakeHuman / MPFB2 assets); the MPFB2 code is GPL-3 and is only used as a tool.  No MB-Lab or
 CharMorph-db file is used.
@@ -111,6 +112,10 @@ def face_targets(p):
     fem = p['female']; out = []
     lean = {'chin-width': -0.25 if fem else 0.2, 'chin-bones': -0.2 if fem else 0.2, 'nose-scale-horiz': -0.2 if fem else 0.1,
             'mouth-lowerlip-volume': 0.2 if fem else 0.0, 'mouth-upperlip-volume': 0.15 if fem else 0.0, 'nose-hump': -0.2 if fem else 0.0}
+    # natural asymmetry (no real face is a mirror image): the two sides of each paired shape differ a little, and one eye
+    # sits a little higher; its own seed, so the face drawn above stays the same.  FACE_ASYM=0 keeps the face symmetric.
+    ra = np.random.default_rng(int(hashlib.md5(('asym:' + p['id']).encode()).hexdigest()[:12], 16))
+    asym = os.environ.get('FACE_ASYM', '1') == '1'
     for folder, name, neg, pos, mx in FACE_AXES:
         base = name.replace('%s-', '')
         v = float(np.clip(rng.normal(lean.get(base, 0.0), 0.6), -1.0, 1.0)) * mx
@@ -118,12 +123,20 @@ def face_targets(p):
         end = pos if v > 0 else neg
         for side in (('l', 'r') if '%s' in name else (None,)):
             nm = (name % side) if side else name
-            out.append(('%s/%s-%s.target.gz' % (folder, nm, end), round(abs(v), 3)))
+            k = float(np.clip(1.0 + ra.normal(0, 0.18), 0.6, 1.4)) if (side and asym) else 1.0
+            out.append(('%s/%s-%s.target.gz' % (folder, nm, end), round(min(1.0, abs(v) * k), 3)))
+    if asym:
+        sd = 'l' if ra.random() < 0.5 else 'r'
+        out.append(('eyes/%s-eye-trans-up.target.gz' % sd, round(float(ra.uniform(0.08, 0.18)), 3)))
+        out.append(('eyes/%s-eye-corner2-%s.target.gz' % (sd, 'up' if ra.random() < 0.5 else 'down'), round(float(ra.uniform(0.1, 0.3)), 3)))
+        out.append(('cheek/%s-cheek-volume-incr.target.gz' % ('r' if sd == 'l' else 'l'), round(float(ra.uniform(0.05, 0.2)), 3)))
     if fem:          # women are always dressed: a flat nipple keeps the blouse front smooth, as real cloth falls
         out += [('breast/nipple-point-decr.target.gz', 1.0), ('breast/nipple-size-decr.target.gz', 1.0)]
     shape = HEAD_SHAPES[int(rng.integers(len(HEAD_SHAPES)))]
     out.append(('head/%s.target.gz' % shape, round(float(rng.uniform(0.2, 0.55)), 3)))
-    return out
+    merged = {}                                          # one weight per target (the asymmetry may add to one already there)
+    for rel, w in out: merged[rel] = round(min(1.0, merged.get(rel, 0.0) + w), 3)
+    return list(merged.items())
 
 def apply_face(body, p):
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
@@ -294,12 +307,16 @@ def make_body(p):
     sub = body.modifiers.new('subdiv', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1    # render only, like CharMorph's 'RO'
     relaxed_pose(rig, pid=p['id'] if E('NATURAL_POSE', '1') == '1' else None)
     import lib_scene as L
-    L.tune_skin_mpfb(body, p['skin'])
+    import hashlib
+    if E('REAL_SKIN', '1') == '1':          # procedural real skin (lib_scene.real_skin_mpfb); REAL_SKIN=0: MPFB's own layered skin
+        L.real_skin_mpfb(body, p['skin'], female=p['female'], years=p.get('years', 30.0), beard=p.get('beard', 'none'),
+                         seed=int(hashlib.md5(('skin:' + p['id']).encode()).hexdigest()[:8], 16))
+    else: L.tune_skin_mpfb(body, p['skin'])
     L.fix_eyes_mpfb()
     L.scalp_group_mpfb(body, rig, 'hair_Caucasian')
-    L.eyebrows(body, color=p.get('hair_col'), thin=0.75 if p['female'] else 1.0)
+    L.eyebrows(body, color=p.get('hair_col'), thin=0.75 if p['female'] else 1.0, rig=rig, female=p['female'],
+               grey=min(0.85, p.get('grey', 0.0) ** 1.5 * 0.9), seed=int(hashlib.md5(('brow:' + p['id']).encode()).hexdigest()[:8], 16) % 100000)
     if p['female'] and p['head'] == 'own':
-        import hashlib
         seed = int(hashlib.md5(('hair:' + p['id']).encode()).hexdigest()[:8], 16)
         L.long_hair(body, rig, kind=p.get('long_hair') or 'bun', grey=p.get('grey', 0.0), flowers=p.get('flowers', False),
                     seed=seed, length=p.get('hair_len'), curl=p.get('curl', 0.0))

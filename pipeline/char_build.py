@@ -187,7 +187,7 @@ def _flat_colour(m):
     return None
 
 def _needs_flat(m):
-    if m is None or not m.node_tree: return False
+    if m is None or not m.node_tree or m.get('ry_keep'): return False      # ry_keep: the exporter can read it as it is
     for nd in m.node_tree.nodes:
         if nd.type == 'BSDF_PRINCIPLED':
             return nd.inputs['Base Color'].is_linked or m.get('cm_color') is not None
@@ -206,6 +206,114 @@ def _flat_material(m, col, cache):
     pr.inputs['Metallic'].default_value = met; pr.inputs['Roughness'].default_value = rough
     cache[m.name] = f
     return f
+
+# ---------------------------------------------------------------- baked textures for the .glb: skin colour and eyes
+def _bake(ob, mat, img, kind, emit_from=None):
+    """Bake one material of ob into img (Cycles, UV map of the mesh): kind 'EMIT' with the colour socket emit_from wired
+    to an emission shader for the bake, or 'DIFFUSE' (colour only).  Only ob renders while baking (fast: no hair, no
+    clothes); a mask hiding skin under the clothes is lifted, so the whole body gets its colour."""
+    import bpy
+    sc = bpy.context.scene; nt = mat.node_tree
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
+    for n in nt.nodes: n.select = False
+    tex.select = True; nt.nodes.active = tex
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output) if any(n.type == 'OUTPUT_MATERIAL' and n.is_active_output for n in nt.nodes) else next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    old_link = out.inputs['Surface'].links[0].from_socket if out.inputs['Surface'].is_linked else None
+    em = None
+    if emit_from is not None:
+        em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(emit_from, em.inputs['Color']); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    hidden = [(o, o.hide_render) for o in sc.objects if o is not ob]
+    for o, _ in hidden: o.hide_render = True
+    mods = [(m, m.show_render) for m in ob.modifiers if m.type in ('MASK', 'PARTICLE_SYSTEM')]
+    for m, _ in mods: m.show_render = False
+    eng = sc.render.engine; spp = sc.cycles.samples; sc.render.engine = 'CYCLES'; sc.cycles.samples = 1
+    sel = [(o, o.select_get()) for o in bpy.context.view_layer.objects]; act = bpy.context.view_layer.objects.active
+    try:
+        for o, _ in sel: o.select_set(False)
+        ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        sc.render.bake.margin = 8; sc.render.bake.use_clear = True
+        if kind == 'DIFFUSE': bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, margin=8, use_clear=True)
+        else: bpy.ops.object.bake(type='EMIT', margin=8, use_clear=True)
+    finally:
+        sc.render.engine = eng; sc.cycles.samples = spp
+        for o, h in hidden: o.hide_render = h
+        for m, s_ in mods: m.show_render = s_
+        for o, s_ in sel: o.select_set(s_)
+        bpy.context.view_layer.objects.active = act
+        if em is not None:
+            nt.nodes.remove(em)
+            if old_link is not None: nt.links.new(old_link, out.inputs['Surface'])
+        nt.nodes.remove(tex)
+    img.pack()
+    return img
+
+def _textured_material(name, img, rough=0.5, spec=0.5, alpha=None):
+    import bpy
+    f = bpy.data.materials.new(name); f.use_nodes = True; nt = f.node_tree; pr = nt.nodes['Principled BSDF']
+    if img is not None:
+        tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; nt.links.new(tx.outputs['Color'], pr.inputs['Base Color'])
+    pr.inputs['Roughness'].default_value = rough; pr.inputs['Specular IOR Level'].default_value = spec
+    if alpha is not None: pr.inputs['Alpha'].default_value = alpha
+    f['ry_keep'] = 1
+    return f
+
+def _glb_textures(objs, pid, cache):
+    """Materials the .glb cannot read as plain values but needs as pictures: the procedural skin (real_skin_mpfb: its
+    colour zones, lips, nails and blotches are baked into one texture of the body's UV map) and MPFB's procedural eyes
+    (iris, pupil and white baked into a small texture; the clear outer shell of each eye, which would hide them, gets a
+    cut-out material).  Returns [(slot, old material)] and [(mesh, polygon material indices)] to put back."""
+    import bpy, numpy as np
+    swaps, polys = [], []
+    size = int(E('GLB_SKIN_TEX', '2048'))
+    for o in objs:
+        if o.type != 'MESH' or not o.data.uv_layers: continue
+        for k, sl in enumerate(o.material_slots):
+            m = sl.material
+            if m is None or not m.node_tree: continue
+            if m.get('ry_bake'):
+                if m.name not in cache:
+                    t0 = time.time(); src = m.node_tree.nodes.get('ry_albedo')
+                    img = bpy.data.images.new('%s_skin' % pid, size, size, alpha=False)
+                    _bake(o, m, img, 'EMIT', emit_from=src.outputs[2] if src else None)
+                    cache[m.name] = _textured_material(m.name + '_glb', img, rough=0.55, spec=0.45)
+                    print('glb: skin colour baked %dx%d in %.1f s' % (size, size, time.time() - t0))
+                swaps.append((sl, m)); sl.material = cache[m.name]
+            elif any(n.type == 'GROUP' and n.node_tree and n.node_tree.name == 'EnhancedEye' for n in m.node_tree.nodes):
+                if m.name not in cache:
+                    t0 = time.time(); img = bpy.data.images.new('%s_eyes' % pid, 512, 512, alpha=False)
+                    _bake(o, m, img, 'DIFFUSE')
+                    cache[m.name] = _textured_material(m.name + '_glb', img, rough=0.12, spec=0.6)
+                    cache[m.name + '|cornea'] = _textured_material('eye_cornea_glb', None, alpha=0.0)
+                    print('glb: eye colour baked in %.1f s' % (time.time() - t0))
+                swaps.append((sl, m)); sl.material = cache[m.name]
+                # the outer clear shell of each eye: of the two shells of each eye, the one reaching further forward
+                me = o.data; idx = np.zeros(len(me.polygons), np.int64); me.polygons.foreach_get('material_index', idx)
+                polys.append((me, idx.copy()))
+                isl = _islands(me); co = np.array([v.co[:] for v in me.vertices])
+                for sgn in (1, -1):
+                    side = [I for I in isl if np.sign(co[I, 0].mean()) == sgn]
+                    if len(side) < 2: continue
+                    side.sort(key=lambda I: co[I, 1].min())                     # the face looks to -Y: outer shell first
+                    outer = set(side[0].tolist())
+                    if len(o.material_slots) < 2 or o.material_slots[-1].material is not cache[m.name + '|cornea']:
+                        o.data.materials.append(cache[m.name + '|cornea']); polys.append(('slot', o))
+                    ci = len(o.material_slots) - 1
+                    for pl in me.polygons:
+                        if pl.vertices[0] in outer: pl.material_index = ci
+    return swaps, polys
+
+def _islands(me):
+    """Connected vertex sets of a mesh (numpy index arrays)."""
+    import numpy as np
+    par = list(range(len(me.vertices)))
+    def f(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for e in me.edges:
+        a, b = f(e.vertices[0]), f(e.vertices[1])
+        if a != b: par[a] = b
+    roots = np.array([f(i) for i in range(len(par))])
+    return [np.nonzero(roots == r)[0] for r in np.unique(roots)]
 
 def _hair_proxies(body, rig, root):
     """Meshes that stand for the hair in the .glb (hair strands do not export): coarse tubes along every n-th strand of
@@ -241,10 +349,18 @@ def _hair_proxies(body, rig, root):
         pr = m.node_tree.nodes['Principled BSDF']; pr.inputs['Base Color'].default_value = (*col, 1.0); pr.inputs['Roughness'].default_value = 0.7
         px = bpy.data.objects.new(o.name + '_glb', me); bpy.context.scene.collection.objects.link(px); px.parent = root
         px.matrix_world = __import__('mathutils').Matrix.Identity(4); px.hide_render = True; out.append(px)
+    # eyelashes: a strip with drawn lashes along each upper lid (the particle lashes of the renders do not export)
+    if any(ps.name.startswith('lashes') for ps in body.particle_systems):
+        try:
+            lc = L.lash_card(body, rig, female=body.name == 'mb_female')
+            if lc is not None:
+                lc.parent = root; lc.matrix_world = __import__('mathutils').Matrix.Identity(4); lc.hide_render = True; out.append(lc)
+        except Exception as e: print('lash card failed:', e)
     # particle hair (short hair, hair under a turban, beards): a shell over the area it grows from
     for ps in body.particle_systems:
         vgn = ps.vertex_group_density
         if not vgn or vgn not in body.vertex_groups or ps.name.startswith('lashes'): continue
+        if ps.name.startswith('brow') and bpy.data.objects.get('brows') is not None: continue   # the brow cards go as they are
         st = ps.settings; m = body.material_slots[st.material - 1].material if 0 < st.material <= len(body.material_slots) else None
         col = _flat_colour(m) or (0.022, 0.015, 0.011)
         w = L.vg_weights(body, vgn)
@@ -586,7 +702,10 @@ def _animation_skeleton(body, rig):
 def export_glb(out, pid, body=None, rig=None):
     """The character as a .glb for the game: the skinned body in its rest pose with clothes, jewellery, props and a
     stand-in for the hair skinned to the same rig (so they stay on the body however the game poses it), and plain
-    base colours on every material (Blender's node colours do not export).
+    base colours on every material (Blender's node colours do not export), except the face: the procedural skin colour
+    and the eyes (iris, pupil, white) are baked into textures, the brows and (a strip standing in for the particle
+    lashes) the eyelashes are alpha-blended hair textures (_glb_textures, lib_scene.brow_cards / lash_card); the scene
+    extras say so ('rathayuga_face').
     With ANIM=1 (default) the .glb has the animation set of anim.py: the skin is bound to the game skeleton (about 60
     of the rig's DEF bones, no face rig but the jaw and eyes, plus skirt bones, prop sockets and the bow bones of an
     archer; anim.add_game_bones) and every clip is a named animation; the clip speeds and loop flags are in the scene
@@ -637,7 +756,10 @@ def export_glb(out, pid, body=None, rig=None):
     sel = [o for o in bpy.data.objects if o.type in ('MESH', 'ARMATURE') and (not o.hide_render or o in tmp) and not o.name.startswith('WGT-')
            and not (skel is not None and o is rig)]
     if skel is not None and skel not in sel: sel.append(skel)
-    cache = {}; swaps = []
+    cache = {}; swaps = []; polys = []
+    try: swaps, polys = _glb_textures([o for o in sel if o.type == 'MESH'], pid, cache)
+    except Exception as e:
+        import traceback; traceback.print_exc(); print('glb textures failed (plain colours instead):', e)
     for o in sel:
         if o.type != 'MESH': continue
         for sl in o.material_slots:
@@ -659,14 +781,21 @@ def export_glb(out, pid, body=None, rig=None):
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_image_format='JPEG',
                                   export_jpeg_quality=85, **anim_opts)
         print('glb export %.0f s' % (time.time() - t0))
+        face = {'skin_texture': any(m.get('ry_bake') for _, m in swaps), 'eye_texture': 'eye_cornea_glb' in [mt.name for mt in cache.values()],
+                'brows': 'cards' if any(o.name.split('.')[0] == 'brows' for o in sel) else 'none',
+                'lashes': 'cards' if any(o.name.startswith('lashes_glb') for o in sel) else 'none'}
         if anim_info:
             _glb_set_extras(path, {'rathayuga_clips': anim_info['clips'], 'rathayuga_anim': {k: v for k, v in anim_info.items() if k != 'clips'},
-                                   'rathayuga_sockets': anim_info['skeleton']['sockets']})
+                                   'rathayuga_sockets': anim_info['skeleton']['sockets'], 'rathayuga_face': face})
             json.dump(anim_info, open(os.path.join(out, pid + '_anims.json'), 'w'), indent=1)
+        else: _glb_set_extras(path, {'rathayuga_face': face})
     finally:
         if restore is not None: restore()
         for m in quiet: m.show_viewport = True
         for sl, m in swaps: sl.material = m
+        for me_, idx in reversed(polys):
+            if me_ == 'slot': idx.data.materials.pop(); continue
+            me_.polygons.foreach_set('material_index', idx); me_.update()
         for o, m, par in reversed(moved):
             if m is not None: m.object = rig
             elif par is not None:

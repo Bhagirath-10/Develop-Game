@@ -73,6 +73,19 @@ for s in S:
         if len(owners) > 1: multi.append(s['id'])
 check(not multi, 'every settlement item belongs to one tile only')
 check(not orphans, '%d settlement items, each on a tile%s' % (nitems, '' if not orphans else ': ' + '; '.join(orphans[:6])))
+# ---- set-piece ground (school of arms, the target tree of ch01): no house stands on it
+CLR = T.clear_spots(W); inside_clear = []
+def _hits(box, c):
+    nx = min(max(c[0], box[0]), box[2]); ny = min(max(c[1], box[1]), box[3])
+    return math.hypot(nx - c[0], ny - c[1]) < c[2]
+for s in S:
+    for it in T.settlement_plan(s, RV):
+        if it[0] == 'lot': box = it[1]
+        elif it[0] in ('hut', 'round_hut', 'tent'): a = T.anchor(it); box = (a[0] - 4, a[1] - 4, a[0] + 4, a[1] + 4)
+        else: continue
+        inside_clear += ['%s %s' % (s['id'], it[0]) for c in CLR if _hits(box, c)]
+check(any(r == 20.0 for *_, r in CLR), 'locations.json clear_radius_m reaches the world builder (target tree of the school of arms)')
+check(not inside_clear, '%d set-piece clear spots: no house, hut or tent stands on them%s' % (len(CLR), '' if not inside_clear else ': ' + ', '.join(inside_clear[:6])))
 again = T.settlement_plan(S[0], RV)
 check(again == T.settlement_plan(S[0], RV), 'settlement layout is the same every time (seeded by its id)')
 for req in ('all', 'settlement hastinapura', 'chapter 1', 'map heartland', 'region khandava + tiles t_09_09'):

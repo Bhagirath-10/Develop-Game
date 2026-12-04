@@ -233,7 +233,7 @@ def tune_skin_mpfb(body, color=(0.30, 0.125, 0.065), rough=0.5, k=0.6):
                 put('LipsRoughness', 0.38)
     print('tune_skin_mpfb: master colour nodes', n)
 
-def fix_eyes_mpfb(iris=(0.075, 0.032, 0.012), iris2=(0.028, 0.012, 0.005), white=(0.62, 0.58, 0.54)):
+def fix_eyes_mpfb(iris=(0.075, 0.032, 0.012), iris2=(0.028, 0.012, 0.005), white=(0.54, 0.49, 0.45)):
     """MPFB procedural eyes: brown / dark brown iris, slightly warm whites."""
     for m in bpy.data.materials:
         if not m.node_tree: continue
@@ -294,13 +294,17 @@ def _group_from(body, name, w):
     for i in np.nonzero(w > 0.02)[0]: vg.add([int(i)], float(w[i]), 'REPLACE')
     return vg
 
-def eyebrows(body, color=None, count=420, thin=1.0):
-    """Short dark particle eyebrows on the brow ridge (from DEF-brow.T.* weights), and upper eyelashes."""
+def eyebrows(body, color=None, count=420, thin=1.0, rig=None, female=False, grey=0.0, seed=11):
+    """Eyebrows on the brow ridge (from DEF-brow.T.* weights) and upper eyelashes.  With the rig (MPFB bodies) the brows
+    are brow_cards (single hairs drawn into a texture on two thin strips: they look like hair in renders and in the
+    .glb); without it, or with BROW_CARDS=0, short particle hairs."""
     import numpy as np, bmesh
     co = np.array([v.co[:] for v in body.data.vertices]); x, z = co[:, 0], co[:, 2]
     m = hair_mat('Brows', melanin=0.95, red=0.25, rough=0.4, color=color)
     out = []
-    for s, sx in (('L', 1), ('R', -1)):
+    cards = rig is not None and os.environ.get('BROW_CARDS', '1') == '1'
+    if cards: out.append(brow_cards(body, rig, color=color, female=female, grey=grey, seed=seed))
+    for s, sx in (() if cards else (('L', 1), ('R', -1))):
         wb = _wsum(body, (f'DEF-brow.T.{s}',))
         sel = wb > 0.25
         if not sel.any(): continue
@@ -1006,3 +1010,454 @@ def moustache_curves(body, rig, vg, style='full', length=0.016, density=1.0, gre
     mat = hair_mat_grey('Moustache', melanin=0.95, red=0.25, rough=0.35)
     return _curves_object(name, list(P), mat, rig, body, r_root=0.00015 if style != 'thin' else 0.00011, r_tip=0.00005,
                           grey=grey if grey > 0 else None, rng=rng)
+
+
+# ---------------------------------------------------------------- real skin, eyebrows and eyes for MPFB bodies
+# A face reads as a real person, not a doll, through many small irregularities: skin colour that changes over the face
+# (redder cheeks, nose, ears and lips; darker round the eyes and on the lids; a beard shadow on men), blotches, moles and
+# pores, shine that changes (oily forehead and nose, dry cheeks, wet lips), light scattering under the skin, fine lines
+# that deepen with age, and brows made of single hairs with soft edges.  All of it is procedural: zone weights per vertex
+# from the face rig's vertex groups (attributes 'ry_rest', 'ry_zone', 'ry_age'), noise and line patterns in the shader,
+# the brow hairs drawn into a small texture.  The .glb gets the skin colour baked into a texture (char_build.export_glb).
+
+def face_landmarks_mpfb(body):
+    """Rest-pose face landmarks of an MPFB body (left side, x > 0; face looks to -Y), from the Rigify face groups."""
+    import numpy as np
+    co = np.array([v.co[:] for v in body.data.vertices])
+    def cen(pref):
+        w = _wsum(body, pref); return (co * w[:, None]).sum(0) / max(w.sum(), 1e-9)
+    lid_t, lid_b = cen(('DEF-lid.T.L',)), cen(('DEF-lid.B.L',))
+    eye = (lid_t + lid_b) / 2
+    outer = (cen(('DEF-lid.T.L.003',)) + cen(('DEF-lid.B.L',))) / 2
+    inner = (cen(('DEF-lid.T.L',)) + cen(('DEF-lid.B.L.003',))) / 2
+    lip_c = (cen(('DEF-lip.T.L.001',)) + cen(('DEF-lip.B.L.001',))) / 2
+    return dict(co=co, eye=eye, outer=outer, inner=inner, brow=cen(('DEF-brow.T.L.002', 'DEF-brow.T.L.001')),
+                nose_tip=cen(('DEF-nose.002',)), ala=cen(('DEF-nose.L',)), mouth=lip_c, lip_mid=cen(('DEF-lip.T.L', 'DEF-lip.B.L')),
+                chin=cen(('DEF-chin',)), cheek=cen(('DEF-cheek.T.L.001', 'DEF-cheek.T.L')), ear=cen(('DEF-ear.L',)),
+                forehead=cen(('DEF-forehead.L', 'DEF-forehead.L.001')), jaw=cen(('DEF-jaw.L',)))
+
+def _g3(co, c, s):
+    """Gaussian blob of per-axis widths s (metres) round c, on the mirrored (|x|) points co."""
+    import numpy as np
+    d = (co - np.asarray(c)) / np.asarray(s, float)
+    return np.exp(-0.5 * (d * d).sum(1))
+
+def skin_zones_mpfb(body, female=False, years=30.0, beard='none'):
+    """Per-vertex zone weights of the face (rest pose), as point attributes the skin shader reads:
+       ry_rest  the rest position (the shader's noise and line patterns stick to the skin when it moves);
+       ry_zone  R flush (cheeks, nose, ears, chin), G darker round the eyes, B beard shadow (men), A oily T-zone;
+       ry_age   R forehead lines, G crow's feet, B nose-to-mouth folds, A lines under the eyes (scaled by age in the shader).
+    Returns the landmarks."""
+    import numpy as np
+    lm = face_landmarks_mpfb(body); co = lm['co'].copy(); n = len(co)
+    m = co.copy(); m[:, 0] = np.abs(m[:, 0])
+    head = np.clip(_wsum(body, ('DEF-spine.006', 'DEF-brow', 'DEF-lid', 'DEF-nose', 'DEF-cheek', 'DEF-lip', 'DEF-chin', 'DEF-jaw',
+                                'DEF-forehead', 'DEF-temple', 'DEF-ear', 'DEF-eye')), 0, 1)
+    neck = np.clip(_wsum(body, ('DEF-spine.005', 'DEF-spine.004')), 0, 1)
+    ears = np.clip(_wsum(body, ('DEF-ear',)), 0, 1)
+    E, O, B, N, M, C, K = lm['eye'], lm['outer'], lm['brow'], lm['nose_tip'], lm['mouth'], lm['chin'], lm['cheek']
+    front = _ss(lm['ear'][1] - 0.01, lm['ear'][1] - 0.035, m[:, 1])              # 1 in front of the ears
+    # R: flush - the apples of the cheeks, the nose tip and wings, the ears, a little on the chin and the forehead
+    cheek_c = (K[0] + 0.004, K[1] - 0.004, K[2] - 0.006)
+    flush = 0.9 * _g3(m, cheek_c, (0.014, 0.02, 0.013)) + 0.6 * _g3(m, (0.0, N[1], N[2] + 0.004), (0.012, 0.02, 0.012))
+    flush += 0.5 * _g3(m, lm['ala'], (0.008, 0.02, 0.008)) + 0.30 * _g3(m, (0.0, C[1], C[2] + 0.004), (0.014, 0.02, 0.010))
+    flush += 0.15 * _g3(m, (0.0, lm['forehead'][1], lm['forehead'][2]), (0.03, 0.03, 0.012)) + 0.75 * ears
+    flush *= head
+    # G: darker round the eyes (common in South Asian faces): under the eye, the inner corner, the socket under the brow
+    peri = 1.0 * _g3(m, (E[0] - 0.002, E[1], E[2] - 0.009), (0.013, 0.02, 0.0065)) + 0.8 * _g3(m, lm['inner'] + np.array([-0.003, 0, 0]), (0.005, 0.02, 0.007))
+    peri += 0.55 * _g3(m, (E[0], E[1], E[2] + 0.008), (0.014, 0.02, 0.005)) + 0.3 * _g3(m, (O[0] + 0.004, O[1], O[2]), (0.006, 0.02, 0.008))
+    peri *= head
+    # B: beard shadow (men): upper lip, cheeks under the cheekbone, jaw, chin and under the jaw; nothing above the line
+    # from the nose wing to the ear lobe
+    shadow = np.zeros(n)
+    if not female:
+        top = lm['ala'][2] - 0.006 + (lm['ear'][2] - 0.012 - (lm['ala'][2] - 0.006)) * _ss(lm['ala'][1], lm['ear'][1] - 0.02, m[:, 1])
+        top = np.where(m[:, 0] < lm['ala'][0] + 0.006, lm['ala'][2] - 0.010, top)                 # upper lip: below the nose
+        shadow = _ss(top + 0.004, top - 0.006, m[:, 2]) * _ss(C[2] - 0.065, C[2] - 0.03, m[:, 2]) * front
+        shadow *= np.clip(head + neck * _ss(C[2] - 0.065, C[2] - 0.035, m[:, 2]), 0, 1) * (1 - ears)
+        shadow *= {'none': 0.55, 'stubble': 1.0, 'moustache': 0.65}.get(beard, 0.8)
+    # A: oily T-zone - forehead centre, the nose ridge and tip, the chin
+    tz = 0.8 * _g3(m, (0.0, lm['forehead'][1], lm['forehead'][2]), (0.022, 0.04, 0.018)) + 1.0 * _g3(m, (0.0, N[1], (N[2] + B[2]) / 2), (0.008, 0.03, 0.025))
+    tz += 0.5 * _g3(m, (0.0, C[1], C[2]), (0.012, 0.02, 0.012))
+    tz *= head
+    # age lines: where each kind can appear (the pattern itself is drawn in the shader)
+    fh = _ss(B[2] + 0.006, B[2] + 0.014, m[:, 2]) * _ss(B[2] + 0.055, B[2] + 0.035, m[:, 2]) * _ss(0.058, 0.040, m[:, 0]) * head * front
+    cr = _g3(m, (O[0] + 0.012, O[1] + 0.006, O[2]), (0.008, 0.02, 0.010)) * head
+    nl = _g3(m, ((lm['ala'][0] + M[0]) / 2 + 0.006, (lm['ala'][1] + M[1]) / 2, (lm['ala'][2] + M[2]) / 2 - 0.004), (0.012, 0.02, 0.016)) * head
+    ue = _g3(m, (E[0] + 0.001, E[1], E[2] - 0.010), (0.010, 0.02, 0.005)) * head
+    me = body.data
+    for nm, typ in (('ry_rest', 'FLOAT_VECTOR'), ('ry_zone', 'FLOAT_COLOR'), ('ry_age', 'FLOAT_COLOR')):
+        if nm in me.attributes: me.attributes.remove(me.attributes[nm])
+        me.attributes.new(nm, typ, 'POINT')
+    me.attributes['ry_rest'].data.foreach_set('vector', co.astype(np.float32).ravel())
+    z = np.stack([np.clip(flush, 0, 1), np.clip(peri, 0, 1), np.clip(shadow, 0, 1), np.clip(tz, 0, 1)], 1)
+    a = np.stack([np.clip(fh, 0, 1), np.clip(cr, 0, 1), np.clip(nl, 0, 1), np.clip(ue, 0, 1)], 1)
+    me.attributes['ry_zone'].data.foreach_set('color', z.astype(np.float32).ravel())
+    me.attributes['ry_age'].data.foreach_set('color', a.astype(np.float32).ravel())
+    print('skin zones: flush %.0f, eyes %.0f, beard shadow %.0f, T-zone %.0f verts' % tuple((z > 0.3).sum(0)))
+    return lm
+
+class _Nodes:
+    """Small helper to write shader node graphs: n(type, inputs..., props) -> node; m(op, a, b) -> math socket."""
+    def __init__(self, nt): self.nt = nt; self.x = 0
+    def n(self, typ, ins=None, **props):
+        nd = self.nt.nodes.new(typ); nd.location = (self.x, 0); self.x += 30
+        for k, v in props.items(): setattr(nd, k, v)
+        for k, v in (ins or {}).items(): self.put(nd.inputs[k], v)
+        return nd
+    def put(self, sock, v):
+        if hasattr(v, 'is_output') or hasattr(v, 'links'):
+            self.nt.links.new(v, sock)
+        elif isinstance(v, (tuple, list)) and hasattr(sock, 'default_value') and len(sock.default_value) == 4 and len(v) == 3:
+            sock.default_value = (*v, 1.0)
+        else: sock.default_value = v
+    def m(self, op, a, b=0.0, c=None, clamp=False):
+        nd = self.n('ShaderNodeMath', operation=op, use_clamp=clamp)
+        self.put(nd.inputs[0], a); self.put(nd.inputs[1], b)
+        if c is not None: self.put(nd.inputs[2], c)
+        return nd.outputs[0]
+    def v(self, op, a, b=(0, 0, 0)):
+        nd = self.n('ShaderNodeVectorMath', operation=op); self.put(nd.inputs[0], a); self.put(nd.inputs[1], b)
+        return nd.outputs['Value' if op in ('DOT_PRODUCT', 'LENGTH', 'DISTANCE') else 'Vector']
+    def mix(self, a, b, f, blend='MIX'):
+        nd = self.n('ShaderNodeMix', data_type='RGBA', blend_type=blend)
+        self.put(nd.inputs[0], f); self.put(nd.inputs[6], a); self.put(nd.inputs[7], b)
+        return nd.outputs[2]
+    def ramp(self, x, a, b):                      # smoothstep(a, b, x) with a map range
+        nd = self.n('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); self.put(nd.inputs[0], x)
+        nd.inputs[1].default_value = a; nd.inputs[2].default_value = b; return nd.outputs[0]
+
+def _mpfb_mask(N, name, uv):
+    """Value (0..1) of one of MPFB's CC0 UV masks of the MakeHuman body (lips, eyelids, ears, nails, ...)."""
+    import sys
+    mod = sys.modules.get('bl_ext.user_default.mpfb')
+    if mod is None: return None
+    p = os.path.join(os.path.dirname(mod.__file__), 'data', 'textures', 'mpfb_%s.jpg' % name)
+    if not os.path.exists(p): return None
+    im = bpy.data.images.load(p, check_existing=True); im.colorspace_settings.name = 'Non-Color'
+    t = N.n('ShaderNodeTexImage', {'Vector': uv}, image=im, interpolation='Linear')
+    return t.outputs['Color']
+
+def real_skin_mpfb(body, color=(0.30, 0.125, 0.065), female=False, years=30.0, beard='none', seed=1, k=0.52):
+    """Replace MPFB's layered skin with one Principled skin that varies over the face (skin_zones_mpfb): colour zones,
+    blotches, moles and pores, oily and dry shine, subsurface scattering for brown skin, and fine lines with age.
+    `color` is the roster skin colour (linear RGB), scaled by k as tune_skin_mpfb did, so the tone stays the same."""
+    import numpy as np
+    lm = skin_zones_mpfb(body, female, years, beard)
+    rng = np.random.default_rng(seed)
+    age = float(np.clip((years - 28.0) / 45.0, 0.0, 1.0))                   # 0 young .. 1 old (73+)
+    c = np.array(color, float) * k
+    c = c * 0.85 + c.mean() * 0.15                                          # a little less orange than the raw value
+    old = body.material_slots[0].material if body.material_slots else None
+    m = bpy.data.materials.new('Human.body'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    if old is not None:
+        old.name = 'Human.body.mpfb'; m.name = 'Human.body'
+    N = _Nodes(nt)
+    out = N.n('ShaderNodeOutputMaterial'); pr = N.n('ShaderNodeBsdfPrincipled', subsurface_method='RANDOM_WALK_SKIN')
+    rest = N.n('ShaderNodeAttribute', attribute_name='ry_rest', attribute_type='GEOMETRY').outputs['Vector']
+    zone = N.n('ShaderNodeAttribute', attribute_name='ry_zone', attribute_type='GEOMETRY')
+    agea = N.n('ShaderNodeAttribute', attribute_name='ry_age', attribute_type='GEOMETRY')
+    zs = N.n('ShaderNodeSeparateColor', {'Color': zone.outputs['Color']}); za = zone.outputs['Alpha']
+    As = N.n('ShaderNodeSeparateColor', {'Color': agea.outputs['Color']}); aa = agea.outputs['Alpha']
+    flush, peri, shadow, tzone = zs.outputs[0], zs.outputs[1], zs.outputs[2], za
+    uv = N.n('ShaderNodeUVMap', uv_map=body.data.uv_layers[0].name if body.data.uv_layers else 'UVMap').outputs[0]
+    P = N.v('ADD', rest, tuple(rng.uniform(-50, 50, 3)))                     # seeded: every character's skin differs
+    def noise(scale, detail=3.0, rough=0.55, dist=0.0):
+        t = N.n('ShaderNodeTexNoise', {'Vector': P, 'Scale': scale, 'Detail': detail, 'Roughness': rough, 'Distortion': dist})
+        return t.outputs['Fac']
+    # ---- colour
+    m1, m2, m3, m4 = noise(5.0, 3.0), noise(38.0, 4.0), noise(13.0, 2.0), noise(260.0, 2.0, 0.5)
+    val = N.m('MULTIPLY_ADD', N.m('SUBTRACT', m1, 0.5), 0.55 + 0.45 * age, 1.0)   # (noise Fac stays mostly in 0.35..0.65)
+    val = N.m('MULTIPLY_ADD', N.m('SUBTRACT', m2, 0.5), 0.40 + 0.20 * age, val)
+    val = N.m('MULTIPLY_ADD', N.m('SUBTRACT', m4, 0.5), 0.30, val)             # fine speckle: no airbrushed look
+    base = N.n('ShaderNodeRGB'); base.outputs[0].default_value = (*c, 1.0)
+    col = N.mix(base.outputs[0], N.n('ShaderNodeCombineColor', {'Red': val, 'Green': val, 'Blue': val}).outputs[0], 1.0, 'MULTIPLY')
+    hue = N.m('SUBTRACT', m3, 0.5)                                           # slight shifts to red / to yellow
+    col = N.mix(col, N.n('ShaderNodeCombineColor', {'Red': N.m('MULTIPLY_ADD', hue, 0.16, 1.0), 'Green': 1.0,
+                                                     'Blue': N.m('MULTIPLY_ADD', hue, -0.20, 1.0)}).outputs[0], 1.0, 'MULTIPLY')
+    # moles, freckles and (old) age spots: rare small dark cells
+    vor = N.n('ShaderNodeTexVoronoi', {'Vector': P, 'Scale': 70.0, 'Randomness': 1.0})
+    rare = N.m('GREATER_THAN', N.n('ShaderNodeSeparateColor', {'Color': vor.outputs['Color']}).outputs[0], 0.965 - 0.03 * age)
+    spot = N.m('MULTIPLY', rare, N.ramp(vor.outputs['Distance'], 0.16 + 0.10 * age, 0.06))
+    col = N.mix(col, (0.55, 0.45, 0.40), N.m('MULTIPLY', spot, 0.55), 'MULTIPLY')
+    # pores: tiny darker pits, larger and stronger on the nose and cheeks
+    pv = N.n('ShaderNodeTexVoronoi', {'Vector': P, 'Scale': 1500.0, 'Randomness': 0.9})
+    pore = N.ramp(pv.outputs['Distance'], 0.32, 0.12)
+    pore_k = N.m('MULTIPLY_ADD', N.m('ADD', flush, tzone, clamp=True), 0.6, 0.4)
+    col = N.mix(col, (0.86, 0.82, 0.80), N.m('MULTIPLY', pore, pore_k), 'MULTIPLY')
+    # zones
+    col = N.mix(col, (1.10, 0.80, 0.76), N.m('MULTIPLY', flush, 0.75), 'MULTIPLY')          # flush: redder, a little darker
+    col = N.mix(col, (0.72, 0.67, 0.71), N.m('MULTIPLY', peri, 0.85 + 0.15 * age), 'MULTIPLY')   # round the eyes: darker, a little violet
+    col = N.mix(col, (0.80, 0.83, 0.88), N.m('MULTIPLY', shadow, 0.9), 'MULTIPLY')           # beard shadow: grey-blue
+    for nm, tint, f in (('eyelids', (0.80, 0.75, 0.77), 0.9), ('ears', (1.04, 0.86, 0.84), 0.6)):
+        mk = _mpfb_mask(N, nm, uv)
+        if mk is not None: col = N.mix(col, tint, N.m('MULTIPLY', N.n('ShaderNodeRGBToBW', {'Color': mk}).outputs[0], f), 'MULTIPLY')
+    lips = None; lm_ = _mpfb_mask(N, 'lips', uv)
+    if lm_ is not None:
+        lips = N.ramp(N.n('ShaderNodeRGBToBW', {'Color': lm_}).outputs[0], 0.15, 0.75)
+        lip_col = N.mix(col, (0.60, 0.40, 0.44) if female else (0.60, 0.43, 0.46), 1.0, 'MULTIPLY')
+        lip_col = N.mix(lip_col, N.n('ShaderNodeCombineColor', {'Red': N.m('MULTIPLY_ADD', m2, 0.25, 0.88), 'Green': N.m('MULTIPLY_ADD', m2, 0.25, 0.88),
+                                                                 'Blue': N.m('MULTIPLY_ADD', m2, 0.25, 0.88)}).outputs[0], 1.0, 'MULTIPLY')
+        col = N.mix(col, lip_col, lips)
+    nails = None
+    for nm in ('fingernails', 'toenails'):
+        mk = _mpfb_mask(N, nm, uv)
+        if mk is None: continue
+        mv = N.n('ShaderNodeRGBToBW', {'Color': mk}).outputs[0]; nails = mv if nails is None else N.m('MAXIMUM', nails, mv)
+    if nails is not None:
+        col = N.mix(col, (min(1, c[0] * 1.7 + 0.08), min(1, c[1] * 1.7 + 0.06), min(1, c[2] * 1.7 + 0.05)), N.ramp(nails, 0.2, 0.7))
+    for nm, f in (('aureolae', 0.6), ('genitals', 0.75)):
+        mk = _mpfb_mask(N, nm, uv)
+        if mk is not None: col = N.mix(col, (f, f * 0.9, f * 0.88), N.n('ShaderNodeRGBToBW', {'Color': mk}).outputs[0], 'MULTIPLY')
+    # ---- age lines: patterns on the rest position round the landmarks, only where ry_age allows, deeper with age
+    ax = N.m('ABSOLUTE', N.n('ShaderNodeSeparateXYZ', {'Vector': rest}).outputs[0])
+    zz = N.n('ShaderNodeSeparateXYZ', {'Vector': rest}).outputs[2]
+    a_line = 0.12 + 0.88 * age ** 1.4                                        # faint creases when young, deep lines when old
+    # (a Wave texture's period is 2 pi / (20 scale) in its input's units)
+    fw = N.n('ShaderNodeTexWave', {'Vector': P, 'Scale': 6.283 / (20 * 0.0105), 'Distortion': 3.0, 'Detail': 2.0, 'Detail Scale': 0.05},
+             wave_type='BANDS', bands_direction='Z', wave_profile='SIN')
+    forehead = N.m('MULTIPLY', N.m('POWER', N.m('SUBTRACT', 1.0, fw.outputs['Fac']), 3.5), As.outputs[0])
+    O = lm['outer']; E_ = lm['eye']
+    dx = N.m('SUBTRACT', ax, float(O[0])); dz = N.m('SUBTRACT', zz, float(O[2]))
+    ang = N.m('ARCTAN2', dz, dx); rad = N.m('SQRT', N.m('ADD', N.m('MULTIPLY', dx, dx), N.m('MULTIPLY', dz, dz)))
+    cw = N.n('ShaderNodeTexWave', {'Vector': N.n('ShaderNodeCombineXYZ', {'X': ang, 'Y': N.m('MULTIPLY', rad, 40.0), 'Z': 0.0}).outputs[0],
+                                   'Scale': 1.6, 'Distortion': 2.0, 'Detail': 1.0}, wave_type='BANDS', bands_direction='X', wave_profile='SIN')
+    crows = N.m('MULTIPLY', N.m('MULTIPLY', N.m('POWER', N.m('SUBTRACT', 1.0, cw.outputs['Fac']), 6.0), As.outputs[1]), N.ramp(rad, 0.004, 0.009))
+    Al, Mo = lm['ala'], lm['mouth']
+    t = N.m('SUBTRACT', float(Al[2]), zz)                                    # 0 at the nose wing, grows downwards
+    curve = N.m('ADD', float(Al[0] + 0.004), N.m('ADD', N.m('MULTIPLY', t, 0.30), N.m('MULTIPLY', N.m('MULTIPLY', t, t), 6.0)))
+    dd = N.m('DIVIDE', N.m('SUBTRACT', ax, curve), 0.0022)
+    fold = N.m('MULTIPLY', N.m('EXPONENT', N.m('MULTIPLY', N.m('MULTIPLY', dd, dd), -1.0)), As.outputs[2])
+    fold = N.m('MULTIPLY', fold, N.ramp(t, -0.002, 0.004))
+    uw = N.n('ShaderNodeTexWave', {'Vector': N.v('SUBTRACT', N.n('ShaderNodeCombineXYZ', {'X': ax, 'Y': 0.0, 'Z': zz}).outputs[0], (float(E_[0]), 0.0, float(E_[2]))),
+                                   'Scale': 6.283 / (20 * 0.0032), 'Distortion': 1.5, 'Detail': 1.0}, wave_type='RINGS', rings_direction='Y', wave_profile='SIN')
+    under = N.m('MULTIPLY', N.m('POWER', N.m('SUBTRACT', 1.0, uw.outputs['Fac']), 6.0), aa)
+    lines = N.m('ADD', N.m('ADD', N.m('MULTIPLY', forehead, 0.8), N.m('MULTIPLY', crows, 0.7)), N.m('ADD', N.m('MULTIPLY', fold, 1.2), N.m('MULTIPLY', under, 0.5 * age)))
+    broken = N.ramp(N.n('ShaderNodeTexNoise', {'Vector': P, 'Scale': 28.0, 'Detail': 2.0}).outputs['Fac'], 0.30, 0.68)
+    lines = N.m('MULTIPLY', N.m('MULTIPLY', lines, a_line), broken)          # lines fade in and out along their length
+    col = N.mix(col, (0.76, 0.70, 0.68), N.m('MULTIPLY', lines, 0.6 + 0.3 * age, clamp=True), 'MULTIPLY')
+    alb = N.n('ShaderNodeMix', data_type='RGBA', blend_type='MIX', label='ry_albedo', name='ry_albedo')
+    N.put(alb.inputs[0], 0.0); N.put(alb.inputs[6], col); N.put(alb.inputs[7], col)
+    albedo = alb.outputs[2]
+    # ---- roughness: oily T-zone, wet lips, drier with age, a little noise and the pores
+    r = N.m('MULTIPLY_ADD', N.m('SUBTRACT', m2, 0.5), 0.35, 0.50 + 0.06 * age)
+    r = N.m('MULTIPLY_ADD', tzone, -0.16, r)
+    r = N.m('MULTIPLY_ADD', pore, 0.08, r)
+    if lips is not None: r = N.m('MULTIPLY_ADD', N.m('SUBTRACT', 0.40, r), lips, r)       # moist lips
+    if nails is not None: r = N.m('MULTIPLY_ADD', N.ramp(nails, 0.2, 0.7), -0.3, r)
+    # ---- relief: pores and fine skin texture, then the lines
+    micro = N.n('ShaderNodeTexNoise', {'Vector': P, 'Scale': 700.0, 'Detail': 6.0, 'Roughness': 0.6}).outputs['Fac']
+    h1 = N.m('ADD', N.m('MULTIPLY', pore, N.m('MULTIPLY', pore_k, -1.0)), N.m('MULTIPLY', micro, 0.8))
+    b1 = N.n('ShaderNodeBump', {'Strength': 0.75, 'Distance': 0.0004, 'Height': h1})
+    b2 = N.n('ShaderNodeBump', {'Strength': 0.45 + 0.4 * age, 'Distance': 0.0007 + 0.0005 * age, 'Height': N.m('MULTIPLY', lines, -1.0), 'Normal': b1.outputs[0]})
+    big = N.n('ShaderNodeBump', {'Strength': 0.25, 'Distance': 0.003, 'Height': m2, 'Normal': b2.outputs[0]})
+    N.put(pr.inputs['Base Color'], albedo); N.put(pr.inputs['Roughness'], r); N.put(pr.inputs['Normal'], big.outputs[0])
+    for kk, vv in (('Subsurface Weight', 1.0), ('Subsurface Radius', (1.0, 0.32, 0.16)), ('Subsurface Scale', 0.0022),
+                   ('Subsurface IOR', 1.4), ('Subsurface Anisotropy', 0.8), ('IOR', 1.4), ('Specular IOR Level', 0.42),
+                   ('Sheen Weight', 0.06), ('Sheen Roughness', 0.45), ('Sheen Tint', (0.9, 0.82, 0.78)), ('Coat Weight', 0.0)):
+        pr.inputs[kk].default_value = vv if not (isinstance(vv, tuple) and len(pr.inputs[kk].default_value) == 4) else (*vv, 1.0)
+    N.put(out.inputs['Surface'], pr.outputs[0])
+    m['cm_color'] = tuple(float(v) for v in c); m['ry_bake'] = 1                # flat colour fallback; char_build bakes the albedo
+    if body.material_slots: body.material_slots[0].material = m
+    else: body.data.materials.append(m)
+    if old is not None and old.users == 0: bpy.data.materials.remove(old)
+    print('real skin: colour %s, age %.2f, beard %s' % (tuple(round(float(v), 3) for v in c), age, beard))
+    return m
+
+def _srgb(c):
+    import numpy as np
+    c = np.clip(c, 0, 1); return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+def brow_texture(name, seed=11, color=None, grey=0.0, female=False, length_mm=(55.0, 55.0), half_mm=7.0, W=1024, H=256):
+    """RGBA image of the two brows (bottom half of the image: left brow, top half: right brow), drawn hair by hair.
+    Strip space: u along the brow from the inner end (0) to the tail (1), v across from bottom (-1) to top (+1), the strip
+    `length_mm` long and 2 * `half_mm` high.  Hairs at the inner end stand up, along the body they lie outwards, the lower
+    ones rising and the upper ones falling a little (they meet in the middle, as real brows do), the tail is thin and sparse.
+    Thicker, longer and denser on men.  `grey` is the share of white hairs.  Colours are stored sRGB (glTF wants that)."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    base = np.array(color if color is not None else (0.016, 0.012, 0.010), float)
+    if max(base) > 0.08: base = np.array((0.02, 0.016, 0.013))            # grey hair colour of old people: the white comes per hair
+    img = np.zeros((2 * H, W, 4), np.float32)
+    th = (3.6, 4.0, 2.8, 1.0) if female else (4.6, 5.0, 3.6, 1.3)          # half thickness (mm) at u = 0, 0.12, 0.6, 1
+    for row in range(2):
+        Ls = float(length_mm[row]); su, sv = W / Ls, H / (2.0 * half_mm)
+        r = np.random.default_rng(seed * 7 + row * 13 + 1)
+        tU = lambda u: np.interp(u, [0, 0.12, 0.6, 1.0], th)
+        dens = lambda u: np.interp(u, [0, 0.1, 0.5, 0.85, 1.0], [0.55, 1.0, 1.0, 0.55, 0.25])
+        arch = lambda u: 0.9 * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) - 0.4       # the arch rises a little before the tail
+        n_h = int((640 if female else 760) * (0.92 + 0.16 * r.random()))
+        # roots: area-weighted along u, gathered to the middle across
+        u = r.random(n_h * 4); keep = r.random(n_h * 4) < dens(u) * tU(u) / th[1]; u = u[keep][:n_h]; n_h = len(u)
+        vn = np.clip(r.normal(0, 0.5, n_h), -1.1, 1.1)
+        vroot = arch(u) + vn * tU(u)
+        t_low = np.interp(u, [0, 0.15, 0.4, 0.8, 1], [85, 48, 26, 12, 2]); t_up = np.interp(u, [0, 0.15, 0.4, 0.8, 1], [75, 28, 6, -12, -20])
+        ang = np.radians(t_low + (t_up - t_low) * np.clip((vn + 1) / 2, 0, 1) + r.normal(0, 7, n_h))
+        Lh = np.interp(u, [0, 0.15, 0.6, 1], [5.5, 8.5, 8.0, 5.0] if not female else [4.5, 6.5, 6.0, 4.0]) * r.uniform(0.7, 1.2, n_h)
+        wid = (0.085 if not female else 0.07) * r.uniform(0.75, 1.2, n_h)
+        bend = -0.35 * ang * r.uniform(0.5, 1.3, n_h)                         # tips lie down along the brow
+        shade = r.uniform(0.55, 1.35, n_h); white = r.random(n_h) < grey
+        A = np.zeros((H, W)); C = np.zeros((H, W, 3)); Ws = np.zeros((H, W))
+        K = 8
+        for i in range(n_h):
+            s = np.linspace(0, 1, K)
+            a_ = ang[i] + bend[i] * s * s
+            du = np.cumsum(np.r_[0, np.cos(a_[:-1])]) * Lh[i] / (K - 1); dv = np.cumsum(np.r_[0, np.sin(a_[:-1])]) * Lh[i] / (K - 1)
+            pu = (u[i] * Ls + du) * su; pv = (vroot[i] + half_mm + dv) * sv
+            wpx = wid[i] * (1 - 0.75 * s) * (su + sv) / 2
+            x0, x1 = int(max(0, pu.min() - 3)), int(min(W, pu.max() + 4)); y0, y1 = int(max(0, pv.min() - 3)), int(min(H, pv.max() + 4))
+            if x1 <= x0 or y1 <= y0: continue
+            X, Y = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            P = np.stack([X.ravel(), Y.ravel()], 1)[:, None, :]
+            a0 = np.stack([pu[:-1], pv[:-1]], 1)[None]; b0 = np.stack([pu[1:], pv[1:]], 1)[None]; ab = b0 - a0
+            t = np.clip(((P - a0) * ab).sum(2) / np.maximum((ab * ab).sum(2), 1e-9), 0, 1)
+            d = np.linalg.norm(P - (a0 + ab * t[..., None]), axis=2)
+            w = wpx[:-1][None] + (wpx[1:] - wpx[:-1])[None] * t
+            sig = np.maximum(0.5, w * 0.5); op = np.minimum(1.0, w / (sig * 2.2)) * 0.95
+            a = (op * np.exp(-0.5 * (d / sig) ** 2)).max(1).reshape(Y.shape)
+            col = np.array((0.36, 0.34, 0.32)) * r.uniform(0.7, 1.1) if white[i] else base * shade[i]
+            C[y0:y1, x0:x1] += a[..., None] * col; Ws[y0:y1, x0:x1] += a
+            A[y0:y1, x0:x1] = 1 - (1 - A[y0:y1, x0:x1]) * (1 - a)
+        # a faint soft shadow of fine hairs under the brow, so the skin between the hairs reads a little darker
+        U, V = np.meshgrid((np.arange(W) + 0.5) / su / Ls, (np.arange(H) + 0.5) / sv - half_mm)
+        soft = np.exp(-0.5 * ((V - arch(U)) / (tU(U) * 0.9)) ** 2) * dens(U) * 0.16
+        hair = np.where(Ws[..., None] > 1e-6, C / np.maximum(Ws, 1e-6)[..., None], base)
+        At = 1 - (1 - A) * (1 - soft)
+        colr = (A[..., None] * hair + (soft * (1 - A))[..., None] * base * 1.4) / np.maximum(At, 1e-6)[..., None]
+        edge = _ss(0.0, 0.03, U) * _ss(1.0, 0.95, U) * _ss(half_mm, half_mm * 0.8, np.abs(V))
+        img[row * H:(row + 1) * H, :, :3] = _srgb(colr); img[row * H:(row + 1) * H, :, 3] = At * edge
+    im = bpy.data.images.get(name) or bpy.data.images.new(name, W, 2 * H, alpha=True)
+    if im.size[0] != W or im.size[1] != 2 * H: im.scale(W, 2 * H)
+    im.pixels.foreach_set(img.ravel()); im.update(); im.alpha_mode = 'STRAIGHT'
+    im.file_format = 'PNG'; im.pack()
+    return im
+
+def brow_cards(body, rig, color=None, female=False, grey=0.0, seed=11, half_mm=None, name='brows'):
+    """Eyebrows as two thin strips lying 0.45 mm over the brow ridge, with brow_texture's hairs (soft edges, single hairs)
+    in their alpha: real-looking in renders and the same in the .glb (where particle hair does not go).  The strips follow
+    the arc of the face rig's DEF-brow.T groups, built on the rest body and moved onto the posed body triangle by triangle;
+    parented to the head bone like the hair cap."""
+    import numpy as np, bmesh
+    from mathutils.bvhtree import BVHTree
+    V_ = mathutils.Vector
+    half_mm = half_mm or (6.0 if female else 7.0); hs = half_mm / 1000.0
+    me = body.data; me.calc_loop_triangles()
+    rest = np.array([v.co[:] for v in me.vertices]); tris = np.array([t.vertices[:] for t in me.loop_triangles])
+    bvh = BVHTree.FromPolygons([tuple(p) for p in rest], [tuple(t) for t in tris])
+    pco, _, _ = _posed_mesh(body)
+    lm = face_landmarks_mpfb(body)
+    ay = float(lm['ear'][1] + 0.02)                                            # vertical axis inside the head
+    wb = _wsum(body, ('DEF-brow.T.L',)); sel = (wb > 0.25) & (rest[:, 0] > 0)
+    P = rest[sel]; psi = np.arctan2(P[:, 0], -(P[:, 1] - ay))
+    cz = np.polyfit(psi, P[:, 2], 2, w=wb[sel])
+    pin = np.arctan2(0.011 if female else 0.0095, -(float(lm['inner'][1]) - ay)); pout = np.arctan2(float(lm['outer'][0]) + (0.016 if female else 0.019), -(float(lm['outer'][1]) - ay))
+    nu, nv = 40, 9
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); lens = []
+    for row, sx in ((0, 1.0), (1, -1.0)):
+        grid = []
+        for i in range(nu):
+            u = i / (nu - 1); ps_ = pin + (pout - pin) * u
+            zc = float(np.polyval(cz, ps_)) + 0.0015
+            line = []
+            for j in range(nv):
+                vv = -1 + 2 * j / (nv - 1); z = zc + vv * hs
+                d = V_((math.sin(ps_) * sx, -math.cos(ps_), 0.0))
+                o = V_((0.0, ay, z)) + d * 0.3
+                hit, nrm, ti, _ = bvh.ray_cast(o, -d, 0.35)
+                if hit is None: hit, nrm, ti, _ = bvh.find_nearest(V_((0.0, ay, z)) + d * 0.09)
+                A_, B_, C_ = (V_(rest[k]) for k in tris[ti])
+                bc = np.array(_bary(hit, A_, B_, C_))
+                Q = pco[tris[ti]]; pp = bc @ Q
+                nn = np.cross(Q[1] - Q[0], Q[2] - Q[0]); nn /= max(np.linalg.norm(nn), 1e-12)
+                if np.dot(nn, np.array(d)) < 0: nn = -nn                       # outwards
+                line.append((pp + nn * 0.00045, u, (vv + 1) / 2))
+            grid.append(line)
+        cl = np.array([g[nv // 2][0] for g in grid]); lens.append(float(np.linalg.norm(np.diff(cl, axis=0), axis=1).sum() * 1000))
+        verts = [[bm.verts.new(V_(p)) for p, _, _ in line] for line in grid]
+        for i in range(nu - 1):
+            for j in range(nv - 1):
+                q = [verts[i][j], verts[i + 1][j], verts[i + 1][j + 1], verts[i][j + 1]]
+                uvq = [grid[i][j][1:], grid[i + 1][j][1:], grid[i + 1][j + 1][1:], grid[i][j + 1][1:]]
+                f = bm.faces.new(q)
+                # face the outside: compare with the direction out of the head
+                fc = f.calc_center_median(); out_d = V_((fc.x, fc.y - ay, 0)).normalized()
+                if f.normal.dot(out_d) < 0: f.normal_flip()
+                for lp in f.loops:
+                    k = q.index(lp.vert); uu, vv_ = uvq[k]
+                    lp[uvl].uv = (uu, row * 0.5 + vv_ * 0.5)
+    mesh = bpy.data.meshes.new(name); bm.to_mesh(mesh); bm.free()
+    for pl in mesh.polygons: pl.use_smooth = True
+    ob = bpy.data.objects.new(name, mesh); bpy.context.scene.collection.objects.link(ob)
+    im = brow_texture(name + '_tex', seed=seed, color=color, grey=grey, female=female, length_mm=tuple(lens), half_mm=half_mm)
+    m = bpy.data.materials.new('BrowCard'); m.use_nodes = True; nt = m.node_tree; pr = nt.nodes['Principled BSDF']
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Linear'; tx.extension = 'CLIP'
+    nt.links.new(tx.outputs['Color'], pr.inputs['Base Color']); nt.links.new(tx.outputs['Alpha'], pr.inputs['Alpha'])
+    pr.inputs['Roughness'].default_value = 0.62; pr.inputs['Specular IOR Level'].default_value = 0.12
+    m.blend_method = 'HASHED'; m['ry_keep'] = 1                                # the .glb exporter keeps its texture (alpha blend)
+    mesh.materials.append(m)
+    if rig is not None:
+        ob.parent = rig; ob.parent_type = 'BONE'; ob.parent_bone = 'DEF-spine.006'
+        bpy.context.view_layer.update(); ob.matrix_world = mathutils.Matrix.Identity(4)
+    print('brow cards: %d verts, strip lengths %.0f / %.0f mm, grey share %.2f' % (len(mesh.vertices), lens[0], lens[1], grey))
+    return ob
+
+def _bary(p, a, b, c):
+    v0, v1, v2 = b - a, c - a, p - a
+    d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+    den = d00 * d11 - d01 * d01
+    if abs(den) < 1e-18: return (1.0, 0.0, 0.0)
+    v = (d11 * d20 - d01 * d21) / den; w = (d00 * d21 - d01 * d20) / den
+    return (1.0 - v - w, v, w)
+
+def lash_card(body, rig, female=False, seed=13, name='lashes_glb'):
+    """Upper eyelashes as a thin strip along each upper lid margin (the 'cm_lashes' group of eyebrows()), with drawn
+    lashes in its alpha: for the .glb, which cannot carry the particle lashes of the renders.  Built on the posed body."""
+    import numpy as np, bmesh
+    if 'cm_lashes' not in body.vertex_groups: return None
+    w = vg_weights(body, 'cm_lashes'); idx = np.nonzero(w > 0.99)[0]
+    if len(idx) < 6: return None
+    pco, _, _ = _posed_mesh(body); rest = np.array([v.co[:] for v in body.data.vertices])
+    pb = rig.pose.bones.get('DEF-spine.006'); R = np.eye(3)
+    if pb is not None:
+        R = np.array((rig.matrix_world @ pb.matrix).to_3x3() @ (rig.matrix_world @ pb.bone.matrix_local).to_3x3().inverted())
+    up_fwd = R @ np.array((0.0, -0.62, 0.78)); fwd = R @ np.array((0.0, -1.0, 0.0))
+    L = 0.0075 if female else 0.0062
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    for sgn in (1, -1):
+        s_ = idx[np.sign(rest[idx, 0]) == sgn]
+        if len(s_) < 3: continue
+        s_ = s_[np.argsort(np.abs(rest[s_, 0]))]
+        P = pco[s_] + fwd * 0.0004
+        t = np.linspace(0, 1, len(P)); lens = L * (0.55 + 0.45 * np.sin(np.pi * np.clip(t * 0.9 + 0.1, 0, 1)))
+        outw = R @ np.array((0.35 * sgn, 0.0, 0.0))                              # the outer lashes sweep out a little
+        T = P + up_fwd * lens[:, None] + outw * (t ** 2)[:, None] * L
+        vr = [bm.verts.new(p) for p in P]; vt = [bm.verts.new(p) for p in T]
+        for i in range(len(P) - 1):
+            f = bm.faces.new((vr[i], vr[i + 1], vt[i + 1], vt[i]))
+            if f.normal.dot(mathutils.Vector(fwd)) > 0: f.normal_flip()      # face the viewer (-Y)
+            for lp in f.loops:
+                k = (vr + vt).index(lp.vert); j = k % len(P)
+                lp[uvl].uv = (t[j], 0.0 if k < len(P) else 1.0)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    # the texture: lashes rising from the root (v = 0) and curling up, a little uneven
+    rng = np.random.default_rng(seed); W, H = 512, 64; A = np.zeros((H, W))
+    yy, xx = np.mgrid[0:H, 0:W] + 0.5
+    for _ in range(150 if female else 120):
+        u0 = rng.uniform(0.02, 0.98) * W; ln = rng.uniform(0.6, 1.0) * H * 0.95; lean = rng.normal(0.08, 0.06) * H
+        s = np.linspace(0, 1, 10); px = u0 + lean * s ** 1.5; py = ln * s
+        for a, b, c, d, wd in zip(px[:-1], py[:-1], px[1:], py[1:], np.linspace(1.6, 0.5, 9)):
+            x0, x1 = int(max(0, min(a, c) - 3)), int(min(W, max(a, c) + 4)); y0, y1 = int(max(0, b - 3)), int(min(H, d + 4))
+            X, Y = xx[y0:y1, x0:x1], yy[y0:y1, x0:x1]; ab = np.array((c - a, d - b))
+            tt = np.clip(((X - a) * ab[0] + (Y - b) * ab[1]) / max(ab @ ab, 1e-9), 0, 1)
+            dd = np.hypot(X - (a + ab[0] * tt), Y - (b + ab[1] * tt))
+            A[y0:y1, x0:x1] = 1 - (1 - A[y0:y1, x0:x1]) * (1 - 0.95 * np.exp(-0.5 * (dd / (wd * 0.5)) ** 2))
+    img = np.zeros((H, W, 4), np.float32); img[..., :3] = _srgb(np.array((0.010, 0.008, 0.007))); img[..., 3] = A
+    im = bpy.data.images.new(name + '_tex', W, H, alpha=True); im.pixels.foreach_set(img.ravel()); im.alpha_mode = 'STRAIGHT'; im.pack()
+    m = bpy.data.materials.new('LashCard'); m.use_nodes = True; nt = m.node_tree; pr = nt.nodes['Principled BSDF']
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; tx.extension = 'CLIP'
+    nt.links.new(tx.outputs['Color'], pr.inputs['Base Color']); nt.links.new(tx.outputs['Alpha'], pr.inputs['Alpha'])
+    pr.inputs['Roughness'].default_value = 0.6; m['ry_keep'] = 1; m.blend_method = 'HASHED'
+    me.materials.append(m)
+    print('lash card: %d verts' % len(me.vertices))
+    return ob

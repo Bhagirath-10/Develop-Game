@@ -6,7 +6,9 @@
    - cloth (dhoti / skirt, sashes): the longest edge stretch over every frame of walk, run, sprint, sit_cross and the bow
      clips stays under a limit (skinned here in numpy exactly as a game engine does: 4 weights per vertex);
    - looping clips close without a jump and the planted feet do not slide in walk and run;
-   - seated (sit_cross) nothing goes through the ground: not the bow on the back, not the long lower garment.
+   - seated (sit_cross) nothing goes through the ground: not the bow on the back, not the long lower garment;
+   - the face: eyes keep iris and pupil colour (baked texture, clear outer shell cut out), the skin has its colour
+     texture and the brows are a soft-edged hair texture (check_face).
 Needs numpy; skips when numpy is missing or no .glb is built.  CHAR_GLB=<file>[,<file>] picks files.
    python3 tests/test_char_export.py            (python3 tests/test_char_export.py --stretch <glb>: print the stretch table)"""
 import json, os, struct, sys
@@ -253,6 +255,53 @@ def check_glb(path):
         mx, mean, nn = foot_slide(pts, g.clips[name]['speed'], 1.0 / 30, np.array([0, 0, 1.0]), np.array([0, 1.0, 0]))
         check(nn >= 4 and mx < SLIDE_MAX and mean < SLIDE_MEAN, '%s.glb %s: planted feet slide max %.3f mean %.4f m/s (%d samples)' % (cid, name, mx, mean, nn))
 
+def glb_image(g, tex):
+    """Pixels (h, w, channels) of a glb texture, or None without Pillow."""
+    try:
+        import io
+        from PIL import Image
+    except ImportError:
+        return None
+    J = g.J; src = J['textures'][tex['index']]['source']; im = J['images'][src]; bv = J['bufferViews'][im['bufferView']]
+    b = open(g.path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; p = 20 + n + 8
+    raw = b[p + bv.get('byteOffset', 0):p + bv.get('byteOffset', 0) + bv['byteLength']]
+    return np.asarray(Image.open(io.BytesIO(raw))).astype(np.float64) / 255.0
+
+def check_face(path):
+    """The face in the game file: the eyes keep their iris and pupil (a baked colour texture with dark and light parts,
+    and their clear outer shell cut out, not white over them), the skin has its baked colour texture (lips, cheeks, lids),
+    and the brows are hair textures with soft (blended) edges, not dark patches."""
+    g = Glb(path); cid = os.path.basename(path)[:-4]
+    if 'rathayuga_face' not in g.extras:
+        print('skip  %s.glb: built before the face textures: rebuild it (python pipeline/char_build.py %s)' % (cid, cid)); return
+    mats = {m.get('name', ''): m for m in g.J.get('materials', [])}
+    eye = [m for n, m in mats.items() if n.startswith('Human.high-poly')]
+    if not eye: print('skip  %s.glb: no MPFB eyes' % cid); return
+    pbr = eye[0].get('pbrMetallicRoughness', {}); tex = pbr.get('baseColorTexture'); fac = pbr.get('baseColorFactor', [1, 1, 1, 1])
+    check(tex is not None or max(fac[:3]) < 0.9, '%s.glb: eyes have colour (%s)' % (cid, 'baked texture' if tex else 'factor %s' % fac[:3]))
+    if tex is not None:
+        px = glb_image(g, tex)
+        if px is not None:
+            lum = px[..., :3].mean(2); used = lum > 0.03                        # (the unused parts of the texture are black)
+            dark = float((used & (lum < 0.3)).sum() / max(used.sum(), 1)); light = float((lum > 0.6).sum() / max(used.sum(), 1))
+            check(0.02 < dark < 0.6 and light > 0.3, '%s.glb: eye texture has iris / pupil (%.0f %% dark) and whites (%.0f %% light)' % (cid, dark * 100, light * 100))
+    cor = mats.get('eye_cornea_glb')
+    check(cor is not None and cor.get('alphaMode') == 'MASK', '%s.glb: the clear outer eye shell is cut out (alpha mask)' % cid)
+    body = [m for n, m in mats.items() if n.startswith('Human.body')]
+    check(bool(body) and 'baseColorTexture' in body[0].get('pbrMetallicRoughness', {}), '%s.glb: skin colour texture on the body' % cid)
+    br = [m for n, m in mats.items() if n.startswith('BrowCard')]
+    ok = bool(br) and br[0].get('alphaMode') == 'BLEND' and 'baseColorTexture' in br[0].get('pbrMetallicRoughness', {})
+    check(ok, '%s.glb: brows are a hair texture with soft edges (alpha blend)' % cid)
+    if ok:
+        px = glb_image(g, br[0]['pbrMetallicRoughness']['baseColorTexture'])
+        if px is not None and px.shape[-1] == 4:
+            a = px[..., 3]; part = float(((a > 0.05) & (a < 0.6)).sum() / max((a > 0.05).sum(), 1))
+            check(part > 0.25, '%s.glb: brow texture is hairs with gaps, not a solid patch (%.0f %% of it half see-through)' % (cid, part * 100))
+
+    if g.extras['rathayuga_face'].get('lashes') == 'cards':
+        la = [m for n, m in mats.items() if n.startswith('LashCard')]
+        check(bool(la) and la[0].get('alphaMode') == 'BLEND', '%s.glb: eyelashes are a lash texture (alpha blend)' % cid)
+
 def glb_files():
     glbs = [x for x in (os.environ.get('CHAR_GLB') or '').split(',') if x]
     if glbs: return glbs
@@ -271,7 +320,7 @@ if __name__ == '__main__':
     files = glb_files()
     if not files: print('skip  character export checks: no built character (pipeline/out/chars/<id>/<id>.glb)')
     for f in files:
-        try: check_glb(f)
+        try: check_glb(f); check_face(f)
         except Exception as e:
             import traceback; traceback.print_exc(); check(False, '%s: export check failed: %s' % (f, e))
     print('\n%d checks failed' % len(fails) if fails else '\nall checks passed')

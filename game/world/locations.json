@@ -3979,6 +3979,7 @@
     "poi": "school_of_arms"
    },
    "offset_m": [-170, -20],
+   "clear_radius_m": 20,
    "kind": "field",
    "chapters": [1, 10],
    "note": "[EPIC] the bird on the tree test; place [DESIGN]"

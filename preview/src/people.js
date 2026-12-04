@@ -261,7 +261,8 @@ export function pose(rig, phase, amount, breath = 0) {
 
 // Name tag in the page (DOM), kept over the head each frame.
 export class Labels {
-  constructor(el) { this.el = el; this.items = []; this.visible = true; }
+  // filter(item): false hides a label (the mission hides the walker's names and places and shows its own objective label)
+  constructor(el) { this.el = el; this.items = []; this.visible = true; this.filter = null; }
   add(text, getPos, cls = '') {
     const d = document.createElement('div'); d.className = 'label ' + cls; d.textContent = text; this.el.appendChild(d);
     this.items.push({ d, getPos, cls }); return d;
@@ -273,7 +274,7 @@ export class Labels {
       const dist = v.distanceTo(camera.position);
       v.project(camera);
       const far = it.cls.includes('poi') ? (this.poiFar || 600) : 60;
-      const show = this.visible && (this.poi !== false || !it.cls.includes('poi')) && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dist < far;
+      const show = this.visible && (!this.filter || this.filter(it)) && (this.poi !== false || !it.cls.includes('poi')) && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dist < far;
       it.d.style.display = show ? 'block' : 'none';
       if (show) it.d.style.left = `${(v.x * 0.5 + 0.5) * w}px`, it.d.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
     }
