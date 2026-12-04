@@ -15,7 +15,12 @@ const P = new URLSearchParams(location.search);
 const NO_SHADOWS = P.get('shadows') === '0';
 const BASE = 'assets/';
 const errors = [];
-const api = (window.__preview = { ready: false, errors, frames: 0 });
+const api = (window.__preview = { ready: false, errors, frames: 0, drawn: 0 });
+// ?draw=demand: the world is drawn only when asked (api.draw(n): the next n frames; api.drawLeft counts them down),
+// for the screens test in software WebGL, where one frame takes seconds; the logic, menus and camera run on as usual.
+// api.drawOnDemand switches it at any time.
+api.drawOnDemand = P.get('draw') === 'demand'; api.drawLeft = 0;
+api.draw = (n = 2) => { api.drawLeft = Math.max(api.drawLeft, n); };
 window.addEventListener('error', (e) => errors.push(String(e.message || e)));
 window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason && e.reason.message || e.reason)));
 
@@ -589,12 +594,15 @@ function frame(now) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
   }
-  if (frozen && !ui.wantsRender()) return;          // behind the pause menu nothing changes: no new picture
+  if (frozen && !ui.wantsRender()) { api.drawLeft = 0; return; }   // behind the pause menu nothing changes: no new picture
   // depth of field in cutscenes: focus on the one the shot looks at
   const shot = game && game.cine && game.shot && game.shot();
   looks.focus = shot ? shot.look : null;
   // the mission autopilot of the tests (src/game/autopilot.js) draws only the frames it takes pictures of
-  if (!(game && game.autopilot && game.autopilot.skipRender())) looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y);
+  let skip = !!(game && game.autopilot && game.autopilot.skipRender());
+  // ?draw=demand (test_screens.mjs): only the frames the test asks for (api.draw), a save picture or a new window size
+  if (!skip && api.drawOnDemand && !ui.mustDraw()) { if (api.drawLeft > 0) api.drawLeft--; else skip = true; }
+  if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);

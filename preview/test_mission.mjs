@@ -35,7 +35,9 @@ try {
   page.setDefaultTimeout(180000);         // software WebGL: one frame can take seconds, more on a busy machine
   page.on('console', (m) => { if (m.type() === 'error') report.console.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => report.errors.push(String(e)));
-  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('fonts.g')) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  page.on('response', (r) => { if (r.status() >= 400) report.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  // nothing from the internet (the phone app is offline): a request to any other host is an error
+  page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') report.errors.push(`request outside the page: ${r.url()}`); });
 
   await page.goto(`http://127.0.0.1:${port}/?q=${QUALITY}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });

@@ -16,7 +16,7 @@ export const S = {
     kind_prep: 'preparations', kind_deed: 'deeds', kind_job: 'jobs', kind_activity: 'activities', kind_wanderer: 'wanderers', kind_random_event: 'chance meetings',
     side_pandava: 'Pandava side', side_kaurava: 'Kaurava side', free_world: 'Side work and the open world', no_chapter: 'Any chapter',
     // pause header
-    paused: 'Paused', free_roam: 'Free roam', mission: 'Mission', objective: 'Objective', time_of_day: 'Time of day',
+    paused: 'Paused', free_roam: 'Free roam', mission: 'Mission', objective: 'Objective', time_of_day: 'Time of day', purse: 'Purse', nishka: 'nishka', krishnala: 'krishnala',
     morning: 'Morning', noon: 'Midday', afternoon: 'Afternoon', evening: 'Evening', muhurta: 'muhurta',
     // map
     map_help: 'Drag to move · wheel or pinch to zoom · click to set a way mark', map_help_touch: 'Drag to move · pinch to zoom · tap to set a way mark',
@@ -55,7 +55,7 @@ export const S = {
     not_in_preview: 'अभी इस प्रीव्यू में नहीं', passed: 'पूरा', active: 'अभी', available: 'खुला',
     kind_prep: 'तैयारियाँ', kind_deed: 'कारनामे', kind_job: 'काम', kind_activity: 'गतिविधियाँ', kind_wanderer: 'राही', kind_random_event: 'संयोग की भेंटें',
     side_pandava: 'पाण्डव पक्ष', side_kaurava: 'कौरव पक्ष', free_world: 'अन्य काम और खुली दुनिया', no_chapter: 'कोई भी अध्याय',
-    paused: 'विराम', free_roam: 'खुला घूमना', mission: 'मिशन', objective: 'लक्ष्य', time_of_day: 'दिन का समय',
+    paused: 'विराम', free_roam: 'खुला घूमना', mission: 'मिशन', objective: 'लक्ष्य', time_of_day: 'दिन का समय', purse: 'थैली', nishka: 'निष्क', krishnala: 'कृष्णल',
     morning: 'सुबह', noon: 'दोपहर', afternoon: 'तीसरा पहर', evening: 'संध्या', muhurta: 'मुहूर्त',
     map_help: 'खींचकर सरकाएँ · पहिए से ज़ूम · क्लिक करके रास्ते का चिह्न लगाएँ', map_help_touch: 'खींचकर सरकाएँ · दो उँगलियों से ज़ूम · छूकर रास्ते का चिह्न लगाएँ',
     you: 'आप', giver: 'कथा-मिशन देने वाला', objective_blip: 'लक्ष्य', person: 'व्यक्ति', waypoint: 'रास्ते का चिह्न', tirtha: 'तीर्थ (स्नान-घाट)',

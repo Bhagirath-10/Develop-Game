@@ -66,10 +66,12 @@ jobs:
           npm run build
           cp site/app.js site/index.html ../res/site/
           rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
+          rm -rf ../res/site/fonts && cp -r site/fonts ../res/site/fonts
       - name: Put the page into the app's assets
         run: |
           set -e
           test -f res/site/index.html && test -f res/site/app.js && test -f res/site/assets/manifest.json
+          test -f res/site/fonts/noto-sans-devanagari.woff2   # the Hindi font is in the page (the app has no internet)
           A=android/app/src/main/assets/site
           rm -rf "$A" && mkdir -p "$A" && cp -r res/site/. "$A/"
           find "$A" -name '*.map' -delete

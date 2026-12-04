@@ -58,7 +58,7 @@ export class Hud {
     const nm = speaker === 'narrator' ? '' : this.name(speaker);
     this.subBox.innerHTML = (nm ? `<b style="color:${hero ? this.heroColour : '#9fd3ff'}">${esc(nm)}:</b> ` : '') +
       `<span class="${speaker === 'narrator' ? 'narr' : ''}">${esc(text)}</span>` +
-      (info && info.kind === 'cutscene' ? `<small>${esc(this.t('next_line'))}</small>` : '');
+      (info && info.kind === 'cutscene' ? `<small>${esc(this.t(matchMedia('(pointer: coarse)').matches ? 'next_line_touch' : 'next_line'))}</small>` : '');
     this.subBox.classList.add('on');
   }
   // a line waits while its speaker is too far away to be heard: no subtitle meanwhile
@@ -88,7 +88,9 @@ export class Hud {
 
   // ---- screens of the glue
   prompt(keyLabel, text) {
-    this.promptBox.innerHTML = text ? `<kbd>${esc(keyLabel)}</kbd> ${esc(text)}` : '';
+    // phones: the prompt itself is the button (game.js), so it shows a tap sign, not a keyboard key
+    const key = matchMedia('(pointer: coarse)').matches ? this.t('tap') : keyLabel;
+    this.promptBox.innerHTML = text ? `<kbd>${esc(key)}</kbd> ${esc(text)}` : '';
     this.promptBox.classList.toggle('on', !!text);
     this.lastPrompt = text || null;
   }
@@ -157,11 +159,9 @@ export class Hud {
 }
 
 let fontAsked = false;
-// Hindi text needs a Devanagari font; most computers and phones have one, else fetch Noto Sans Devanagari once.
-function loadDevanagari() {
-  if (fontAsked) return; fontAsked = true;
-  if (document.fonts && document.fonts.check && document.fonts.check('16px "Noto Sans Devanagari"')) return;
-  const l = document.createElement('link'); l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap';
-  document.head.appendChild(l);
+// Hindi text needs a Devanagari font: the page brings its own two (site/fonts, @font-face in index.html; nothing is
+// fetched from the internet, the phone app has none).  Asked for at once, so the first Hindi line is drawn in them.
+export function loadDevanagari() {
+  if (fontAsked || !document.fonts || !document.fonts.load) return; fontAsked = true;
+  for (const f of ['16px "Noto Sans Devanagari"', '600 16px "Noto Sans Devanagari"', '16px "Tiro Devanagari Hindi"']) document.fonts.load(f, 'हिन्दी').catch(() => {});
 }

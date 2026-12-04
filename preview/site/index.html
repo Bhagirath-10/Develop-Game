@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Rathayuga Preview</title>
 <style>
+  /* the Hindi text's fonts, from the page itself (copied by src/ui/copy_fonts.mjs, SIL OFL; nothing is fetched from the
+     internet, the phone app has none).  Devanagari letters only: Latin text keeps the system fonts. */
+  @font-face { font-family: "Noto Sans Devanagari"; src: url(fonts/noto-sans-devanagari.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap;
+               unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09; }
+  @font-face { font-family: "Tiro Devanagari Hindi"; src: url(fonts/tiro-devanagari-hindi.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap;
+               unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09; }
   :root { --ink: #f4ead6; --dim: #c9b896; --panel: rgba(28, 20, 12, 0.72); --gold: #d9a441; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c4c9; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
   canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
@@ -48,6 +54,7 @@
   .g-letterbox i:first-child { top: 0; } .g-letterbox i:last-child { bottom: 0; }
   .g-letterbox.on i { height: 9vh; }
   #game-ui.cine ~ #help, body:has(#game-ui.cine) #help, body:has(#game-ui.cine) #hud, body:has(#game-ui.cine) #minimap, body:has(#game-ui.cine) #banner { opacity: 0; }
+  body:has(#game-ui.cine) #run, #game-ui.cine .g-touch { visibility: hidden; }   /* no running or archery buttons in a cutscene (input is locked; they covered the subtitle) */
   .g-hint { position: fixed; top: 118px; left: 10px; max-width: 330px; padding: 10px 14px; background: rgba(12, 9, 6, 0.86); border-left: 3px solid var(--gold);
             font-size: 15px; line-height: 1.4; opacity: 0; transform: translateX(-12px); transition: opacity 0.3s, transform 0.3s; }
   .g-hint.on { opacity: 1; transform: none; }
@@ -138,7 +145,8 @@
   }
 
   /* ---- screens round the world (src/ui): title, opening, menus, pause, map, journal, settings, saves, credits, loading.
-     Our own look: lamp-black and burnt earth, a gold line, a chariot wheel; system fonts only (nothing fetched). */
+     Our own look: lamp-black and burnt earth, a gold line, a chariot wheel; system fonts, and the two Devanagari fonts
+     above for Hindi (nothing fetched from the internet). */
   :root { --hud: 1; --sub-size: 21px; --sub-bg: 0.6; --touch-op: 0.6; --touch-scale: 1;
           --disp: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, "Book Antiqua", Georgia, "DejaVu Serif", serif;
           --deva: "Noto Sans Devanagari", "Nirmala UI", Mangal, "Kohinoor Devanagari", "Devanagari Sangam MN", "Lohit Devanagari", FreeSans, sans-serif;
@@ -250,6 +258,10 @@
   .ui-layer.hi .ui-panel h3 { font-family: var(--deva); font-weight: 600; font-size: 23px; }
   .ui-panel h4 { margin: 18px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--u-gold); }
   .ui-layer.hi .ui-panel h4 { letter-spacing: 0.04em; font-size: 13px; }
+  /* wide letter-spacing breaks the joined Devanagari letters apart: none in Hindi */
+  .ui-layer.hi :is(.p-title, .ch-num, .ch-st, .jr-ch, .jr-log li em, .jr-list li small, .in-place small) { letter-spacing: 0; }
+  .ui-layer.hi .sv-card.auto .sv-pic::after { content: "स्वतः"; letter-spacing: 0; }
+  .ui-layer.hi .cr-roll h3 { font-family: var(--disp); font-weight: 400; }   /* the name in Latin letters, as in English */
 
   /* chapters */
   .p-body.ch { display: grid; grid-template-columns: minmax(220px, 330px) 1fr; gap: 0 32px; padding-bottom: 0; overflow: hidden; }

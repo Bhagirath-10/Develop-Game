@@ -70,8 +70,8 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         hideBars();
-        if (state != null) web.restoreState(state);
-        else {
+        // a saved page comes back after Android closed the app in the background; with nothing to bring back, start the game
+        if (state == null || web.restoreState(state) == null || web.getUrl() == null) {
             // test builds only: extra page settings from the launch (am start --es query "q=low&pr=0.5"), used by the
             // phone test on an emulator without a GPU
             String q = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? getIntent().getStringExtra("query") : null;

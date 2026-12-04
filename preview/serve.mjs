@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'site');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary',
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.bin': 'application/octet-stream', '.map': 'application/json', '.css': 'text/css' };
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.bin': 'application/octet-stream', '.map': 'application/json', '.css': 'text/css',
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 export function serve(port = 8765) {
   const server = http.createServer((req, res) => {

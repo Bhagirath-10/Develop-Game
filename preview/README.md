@@ -167,13 +167,22 @@ the stand-ins it needed (places not built get flat ground, people not built a bu
 `results-missions`.
 
 ```bash
-cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|phone for one of the two runs
+cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|phone for one run, SCREENS_SERIAL=1 one after the other
 ```
 
 The screens test walks title, the opening (skipped), main menu, chapters, settings (Hindi and the quality tier applied
 at once), credits, new game, pause (the world frozen), the pause map (zoom, a way mark), the journal, save, quit to
 title and Continue (position and mission put back), once in a 1280 x 720 window with keyboard and mouse and once as a
-Pixel 7 held sideways with touch. Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
+Pixel 7 held sideways with touch; then Continue a second time (no mission start card either time). The two runs go
+side by side in one browser, and the page runs with `?draw=demand`: the world is drawn only for the pictures (and a
+save picture or a menu opened over it), as software WebGL takes seconds a frame; about 3 minutes on a 4-core machine
+(19 before). Any request to a host other than the local server fails the test (the phone app has no internet).
+Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
+
+Hindi text uses two fonts that come with the page (no internet needed, also in the phone app): Noto Sans Devanagari
+(menus, HUD) and Tiro Devanagari Hindi (titles, map names), Devanagari letters only, from the npm packages
+`@fontsource-variable/noto-sans-devanagari` and `@fontsource/tiro-devanagari-hindi`. `npm run build`
+(`src/ui/copy_fonts.mjs`) copies them to `site/fonts/` with their SIL Open Font License files.
 
 ## Look and quality tiers
 
@@ -233,4 +242,5 @@ mapping and the colour grade are on in every tier, so low still has the same col
   settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
   cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),
   `settings.js`, `strings.js` (English and Hindi words, opening narration, tips), `make_data.mjs` (chapters, missions
-  and map data for the menus, `site/assets/game/ui_data.json`); `test_screens.mjs` — the screens test
+  and map data for the menus, `site/assets/game/ui_data.json`), `copy_fonts.mjs` (the Hindi fonts to `site/fonts/`);
+  `test_screens.mjs` — the screens test

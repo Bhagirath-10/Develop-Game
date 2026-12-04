@@ -119,6 +119,8 @@ export class Session {
     if (g && a && g.runner.missions[a.id]) {
       const r = g.runner; const def = r.missions[a.id];
       r.start(a.id);
+      // the save goes on with a mission that was started before: no start card (the runner's MissionStarted shows it)
+      g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;
       const cp = cpFromJson(a.checkpoint);
       if (cp && cp.stageId !== def.start_stage) {
         g.endCine(true);

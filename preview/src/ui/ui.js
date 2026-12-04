@@ -11,6 +11,7 @@ import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
 import { HI } from '../game/text.js';
+import { loadDevanagari } from '../game/hud.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -97,6 +98,8 @@ class Ui {
   }
   // while frozen the picture is drawn again only when needed (a save picture, a new window size)
   wantsRender() { return !this.frozen() || this.thumbWanted || this.needRender > 0; }
+  // a picture that has to be drawn now (a save picture, a new window size, the world behind a menu just opened)
+  mustDraw() { return !!this.thumbWanted || this.needRender > 0; }
   afterRender(canvas) {
     if (this.needRender > 0) this.needRender--;
     if (!this.thumbWanted) return;
@@ -135,6 +138,7 @@ class Ui {
   // ================================================================ rendering
   render() {
     this.closeMap(true);
+    if (this.lang === 'hi') loadDevanagari();
     this.layer.innerHTML = ''; this.layer.className = 'ui-layer ' + (this.lang === 'hi' ? 'hi ' : '') + 'm-' + this.mode;
     this.view = null; this.modal = null;
     if (this.mode === 'title') this.view = this.renderTitle();
@@ -198,8 +202,13 @@ class Ui {
   back() {
     if (this.modal) { this.modal.cancel(); return; }
     if (this.view && this.view.innerBack && this.view.innerBack()) return;
-    if (this.mode === 'menu') { if (this.stack.length > 1) { this.stack.pop(); this.render(); } else this.view && this.view.back && this.view.back(); return; }
-    if (this.mode === 'pause') { if (this.stack.length > 1) { this.stack.pop(); this.render(); } else this.resume(); }
+    if (this.mode === 'menu') { if (this.stack.length > 1) this.popPanel(); else this.view && this.view.back && this.view.back(); return; }
+    if (this.mode === 'pause') { if (this.stack.length > 1) this.popPanel(); else this.resume(); }
+  }
+  // back from a panel: the focus goes back to the menu entry that opened it (not to the top of the menu)
+  popPanel() {
+    const id = this.stack.pop(); this.render();
+    if (this.stack.length === 1 && this.device !== 'touch') this.refocus(this.mode === 'menu' && id === 'load' ? 'load_game' : id);
   }
 
   // a full panel: header (title or the pause tabs, Back), body
@@ -364,7 +373,11 @@ class Ui {
     return [ch ? `${this.t('chapter')} ${ch.n}` : '', m ? this.tx(m.title) : h.place_name ? this.lt(h.place_name) : this.t('free_roam')].filter(Boolean).join(' · ');
   }
   fmtWhen(iso) { try { return new Date(iso).toLocaleString(this.lang === 'hi' ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; } }
-  fmtPlay(s) { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : `${m} min ${s % 60} s`; }
+  fmtPlay(s) {
+    s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    const [uh, um, us] = this.lang === 'hi' ? ['घंटे', 'मिनट', 'सेकंड'] : ['h', 'min', 's'];
+    return h ? `${h} ${uh} ${m} ${um}` : `${m} ${um} ${s % 60} ${us}`;
+  }
   buildSaves(body, res, kind) {
     body.classList.add('sv');
     if (kind === 'save' && this.session.missionNow()) el('p', 'sv-note', body, esc(this.t('in_mission_save')));
@@ -423,7 +436,7 @@ class Ui {
       (g && g.hud.render.objective ? `<div class="pz-row obj"><span>${esc(this.t('objective'))}</span><b>${esc(g.hud.render.objective)}</b></div>` : '') +
       `<div class="pz-row"><span>${esc(this.t('time_of_day'))}</span><b>${esc(this.t(tname))}${g ? ` · ${esc(this.t('muhurta'))} ${Math.floor(((g.hour - 6 + 24) % 24) / 0.8) + 1}/30` : ''}</b></div>` +
       `<div class="pz-row"><span>${esc(this.t('play_time'))}</span><b>${esc(this.fmtPlay(this.playTime))}</b></div>` +
-      `<div class="pz-row"><span>nishka</span><b>${Math.floor(money)}${money % 1 ? ` · ${Math.round((money % 1) * 100)} krishnala` : ''}</b></div></aside>`;
+      `<div class="pz-row"><span>${esc(this.t('purse'))}</span><b>${Math.floor(money + 1e-9)} ${esc(this.t('nishka'))}${Math.round((money - Math.floor(money + 1e-9)) * 100) > 0 ? ` · ${Math.round((money - Math.floor(money + 1e-9)) * 100)} ${esc(this.t('krishnala'))}` : ''}</b></div></aside>`;
     const list = v.querySelector('.pz-list');
     const add = (id, label, fn) => { const b = el('button', 'mm-item', list, `<span>${esc(label)}</span>`); b.type = 'button'; b.dataset.f = 'main'; b.dataset.ui = id; b.addEventListener('click', fn); };
     add('resume', this.t('resume'), () => this.resume());

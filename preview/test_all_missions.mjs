@@ -63,7 +63,7 @@ async function playOne(id) {
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => res.errors.push('page: ' + String(e).slice(0, 400)));
   page.on('console', (m) => { if (m.type() === 'error') res.errors.push('console: ' + m.text().slice(0, 400)); });
-  page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('fonts.g')) res.errors.push(`HTTP ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); });
+  page.on('response', (r) => { if (r.status() >= 400) res.errors.push(`HTTP ${r.status()}: ${r.url().replace(/^https?:\/\/[^/]+/, '')}`); });
   page.on('crash', () => res.errors.push('page crashed'));
   const frames = async (n, timeout = 90000) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout }); };
   const status = () => page.evaluate(() => window.__preview.game.autopilot().status());
