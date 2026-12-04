@@ -306,6 +306,8 @@ jobs:
           python3 -c "import json;r=json.load(open('$WORK/project/Saved/RathayugaImport/report.json'));print('REQUIRE=' + '+'.join(k for k,v in (('tiles',bool(r.get('tiles'))),('hero',r.get('hero'))) if v))" >> "$GITHUB_ENV"
       - name: Automation tests (Rathayuga.*, headless)
         if: ${{ matrix.target == 'linux' }}
+        # the 19 tests take about 30 s; once the headless editor hung here for 3 hours, so a hang now fails in 20 minutes
+        timeout-minutes: 20
         run: |
           bash unreal/Scripts/ci_docker.sh "$UE_ROOT_LINUX/Engine/Binaries/Linux/UnrealEditor-Cmd /work/project/Rathayuga.uproject -ExecCmds='Automation RunTests Rathayuga;Quit' -TestExit='Automation Test Queue Empty' -ReportExportPath=/work/out/tests -RathayugaRequireAssets=$REQUIRE -unattended -nullrhi -nosplash -nosound -stdout -FullStdOutLogOutput" | grep -E 'Rathayuga|Test Completed|Error' | tail -200 || true
           python3 unreal/Scripts/check_test_report.py "$WORK/out/tests" --min-tests 19 --summary "$GITHUB_STEP_SUMMARY"
