@@ -49,6 +49,7 @@ try {
 
   const S = () => page.evaluate(() => window.__preview.game.state());
   const G = (fn, ...args) => page.evaluate(([fn, args]) => window.__preview.game[fn](...args), [fn, args]);
+  const A = () => page.evaluate(() => window.__preview.audio.state());
   const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 }); };
   // wait until the mission state matches (checked once a frame)
   const until = async (what, fn, timeout = 240000) => {
@@ -92,11 +93,16 @@ try {
   await key('KeyE');
   s = await until('stage intro', (x) => x.stage === 'intro');
   check('mission started at stage intro', s.mission === 'stage', s.stage);
+  let a = await A();
+  check('sound: the audio context runs after the first key press', a.context === 'running', a.context);
+  check('sound: the mission start stinger played', (a.counts.ui_start || 0) >= 1, a.counts);
   await shot('m03_start_card.png', 'mission start card over the intro cutscene');
   await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
   await key('Enter'); await key('Enter');
   s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 2);
   check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
+  a = await A();
+  check('sound: the music steps back under the cutscene', a.dialogue === true && a.music.on === true, { dialogue: a.dialogue, music: a.music });
   await shot('m04_cutscene.png', 'intro cutscene: letterbox, subtitle with the speaker name');
   await key('KeyH');
   await until('Hindi on', (x) => x.lang === 'hi');
@@ -108,10 +114,13 @@ try {
   s = await until('stage carry_bows', (x) => x.stage === 'carry_bows');
   check('the bow bundle is carried', s.items.item_bow_bundle === 1, s.items);
   check('objective line: take the bows to the range', /bows to the range/.test(s.objective || ''), s.objective);
+  const steps0 = (await A()).counts.step_hero || 0;
   await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
   await frames(6);
   const run = await page.evaluate(() => window.__preview.state());
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+  a = await A();
+  check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step });
   check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
   await shot('m05_carry.png', 'carrying the bundle, the master walks along and talks, objective and waypoint');
   step('G: drop the bows on purpose');
@@ -210,6 +219,7 @@ try {
   s = await until('archery round', (x) => x.arch && x.arch.left === 5);
   check('archery minigame with 5 reed arrows', s.items.item_reed_arrows_5 === 1, s.arch);
   await G('teleport', 'shooting_line', 0.3);
+  const bow0 = { ...(await A()).counts };
   for (let i = 1; i <= 5; i++) {
     step(`shot ${i}`);
     await G('aimAt', String(((i - 1) % 3) + 1));
@@ -224,6 +234,11 @@ try {
   }
   s = await until('stage report', (x) => x.stage === 'report');
   check('three or more hits: practice passed', (s.counters.hits || 0) >= 3, s.counters);
+  a = await A();
+  const bow = Object.fromEntries(['bow_draw', 'bow_release', 'arrow_whoosh', 'arrow_straw'].map((k) => [k, (a.counts[k] || 0) - (bow0[k] || 0)]));
+  report.audio_bow = bow;
+  check('sound: the bow creaks on each draw, twangs and whooshes on each shot', bow.bow_draw >= 5 && bow.bow_release >= 5 && bow.arrow_whoosh >= 5, bow);
+  check('sound: arrows thunk into the straw butts', bow.arrow_straw >= 3, bow);
 
   // ---- 9. report and the retainer's question
   step('report to the armoury master');
@@ -245,6 +260,10 @@ try {
   check('rewards given (1 nishka, 120 XP, dhanus +60, practice bow)', s.money === 1 && s.progress.xp === 120 && s.progress.skill.dhanus === 60 && s.items.item_practice_bow >= 1, { money: s.money, progress: s.progress, items: s.items });
   check('done flag set', s.flags['ch01_school_of_arms.done'] === true);
   check('medals', r && r.medals.length >= 2, r && r.medals);
+  a = await A();
+  report.audio_end = { counts: a.counts, music: a.music, cpu_ms_per_frame: a.cpu_ms_per_frame, make_ms: a.make_ms };
+  check('sound: the MISSION PASSED stinger played', (a.counts.ui_passed || 0) >= 1, a.counts);
+  check('sound: the failed stinger played on the two failures', (a.counts.ui_failed || 0) >= 2, a.counts);
   await page.click('.g-screen button[data-action="continue"]');
   await frames(2);
   s = await S();

@@ -300,6 +300,12 @@ export function setClip(rig, name) {
   return true;
 }
 export function clipNames(rig) { return rig && rig.anim ? Object.keys(rig.anim.by) : []; }
+// Where the feet are in the stride, for footsteps (src/audio): 0..2, a whole number at each heel strike.  With clips the
+// left heel strikes at phase 0 and the right at 0.5 (pipeline/anim.py); the fallback cycle below at sin(phase) = +-1.
+export function stepPhase(rig, phase) {
+  if (rig && rig.anim && rig.anim.loco.length) return rig.anim.phase * 2;
+  const v = phase / Math.PI - 0.5; return v - Math.floor(v / 2) * 2;
+}
 
 // Fallback walk cycle: phase in radians, amount 0 (standing) .. 1 (walking) .. 1.6 (running).
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);

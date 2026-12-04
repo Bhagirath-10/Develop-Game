@@ -12,6 +12,7 @@ import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
+import { audio } from '../audio/audio.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -39,6 +40,7 @@ class Ui {
   constructor(ctx) {
     this.c = ctx; this.P = ctx.params;
     this.settings = loadSettings(null);
+    audio.setVolumes(this.settings);
     this.lang = pickLanguage(this.settings, this.P);
     const force = this.P.get('title') === '1';
     this.direct = !force && (this.P.has('skipintro') || this.P.has('mission') || this.P.get('title') === '0' || navigator.webdriver === true);
@@ -53,6 +55,8 @@ class Ui {
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
     this.layer = el('div', 'ui-layer', this.root);
+    // a soft sound for every button pressed in the menus (Back sounds lower; the arrows of a setting tick in adjust)
+    this.layer.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.classList.contains('arr')) audio.ui(b.dataset.ui === 'back' ? 'back' : 'confirm'); }, true);
     this.fade = el('div', 'ui-fade', this.root);
     this.savingEl = el('div', 'ui-saving', this.root, `${wheelSvg('spin')}<span></span>`);
     this.pauseBtn = el('button', 'ui-pausebtn', document.body, '<i></i><i></i>'); this.pauseBtn.type = 'button'; this.pauseBtn.setAttribute('aria-label', 'Pause');
@@ -131,9 +135,10 @@ class Ui {
   pause(tab) {
     if (this.mode !== 'play') return;
     this.stack = tab ? ['pause', tab] : ['pause'];
+    audio.ui('pause');
     this.setMode('pause');
   }
-  resume() { this.stack = []; this.closeMap(); this.setMode('play'); }
+  resume() { audio.ui('resume'); this.stack = []; this.closeMap(); this.setMode('play'); }
 
   // ================================================================ rendering
   render() {
@@ -172,7 +177,7 @@ class Ui {
     v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
     return { el: v };
   }
-  toMenu() { this.stack = ['main']; this.setMode('menu'); }
+  toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
 
   // ---------------------------------------------------------------- main menu and its screens
   renderMenuStack() {
@@ -200,6 +205,7 @@ class Ui {
   }
   push(id) { this.stack.push(id); this.needRender = 1; this.render(); }
   back() {
+    audio.ui('back');
     if (this.modal) { this.modal.cancel(); return; }
     if (this.view && this.view.innerBack && this.view.innerBack()) return;
     if (this.mode === 'menu') { if (this.stack.length > 1) this.popPanel(); else this.view && this.view.back && this.view.back(); return; }
@@ -292,16 +298,18 @@ class Ui {
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
       ['touch_button_scale', 'slider', 75, 150, 5, '%'],
       ['group', 's_group_sound'],
-      ['master_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
-      ['music_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
-      ['sfx_volume', 'slider', 0, 100, 5, '%', 's_no_audio'],
+      ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
+      ['music', 'toggle'],
+      ['music_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
+      ['sfx_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
+      ['ambience_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['group', 's_group_game'],
       ['difficulty', 'choice', [['katha', 'd_katha'], ['yoddha', 'd_yoddha'], ['maharathi', 'd_maharathi']], 's_diff_note'],
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale',
-    master_volume: 's_master', music_volume: 's_music', sfx_volume: 's_sfx', difficulty: 's_difficulty' };
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty' };
   buildSettings(body, res) {
     body.classList.add('set');
     const list = el('div', 'set-list', body); const note = el('div', 'set-note', body);
@@ -318,7 +326,7 @@ class Ui {
         const opts = row[2]; const label = () => { const o = opts.find((x) => x[0] === s[key]) || opts[0]; return o[1] ? this.t(o[1]) : o[2]; };
         ctl.innerHTML = `<button type="button" class="arr" data-d="-1">‹</button><b></b><button type="button" class="arr" data-d="1">›</button>`;
         const show = () => { ctl.querySelector('b').textContent = label(); };
-        r.adjust = (d) => { const i = Math.max(0, opts.findIndex((x) => x[0] === s[key])); const n = opts[(i + d + opts.length) % opts.length][0]; this.setSetting(key, n); show(); };
+        r.adjust = (d) => { const i = Math.max(0, opts.findIndex((x) => x[0] === s[key])); const n = opts[(i + d + opts.length) % opts.length][0]; audio.ui('tick'); this.setSetting(key, n); show(); };
         ctl.querySelectorAll('.arr').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.adjust(Number(b.dataset.d)); }));
         r.activate = () => r.adjust(1);
         show();
@@ -327,14 +335,14 @@ class Ui {
         ctl.innerHTML = `<input type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}" tabindex="-1"><b></b>`;
         const inp = ctl.querySelector('input'), out = ctl.querySelector('b');
         const show = () => { inp.value = s[key]; out.textContent = s[key] + unit; inp.style.setProperty('--v', String((s[key] - min) / (max - min))); };
-        inp.addEventListener('input', () => { this.setSetting(key, Number(inp.value)); show(); });
+        inp.addEventListener('input', () => { audio.ui('tick'); this.setSetting(key, Number(inp.value)); show(); });
         inp.addEventListener('pointerdown', () => this.focusEl(r));
-        r.adjust = (d) => { this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
+        r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
       } else if (type === 'toggle') {
         ctl.innerHTML = '<i></i><b></b>';
         const show = () => { r.classList.toggle('yes', !!s[key]); ctl.querySelector('b').textContent = s[key] ? this.t('s_on') : this.t('s_off'); };
-        r.activate = () => { this.setSetting(key, !s[key]); show(); };
+        r.activate = () => { audio.ui('tick'); this.setSetting(key, !s[key]); show(); };
         r.adjust = () => r.activate();
         ctl.addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.activate(); });
         show();
@@ -353,6 +361,7 @@ class Ui {
       if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
@@ -842,6 +851,7 @@ class Ui {
       const top = cur.offsetTop; const cols = list.filter((x) => x.offsetTop === list[0].offsetTop).length || 1; step = d * cols; void top;
     }
     i = i < 0 ? 0 : Math.min(list.length - 1, Math.max(0, i + step));
+    if (list[i] !== cur) audio.ui('move');
     this.focusEl(list[i]);
   }
   side(d) {

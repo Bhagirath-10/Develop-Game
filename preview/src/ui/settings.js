@@ -7,7 +7,7 @@ export const BASE = {
   language: 'system', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
   touch_button_opacity: 60, touch_button_scale: 100,
-  master_volume: 80, music_volume: 70, sfx_volume: 80, difficulty: 'yoddha',
+  master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
 };
 
 export function defaults(fromUi) {

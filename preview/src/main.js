@@ -8,6 +8,7 @@ import { Look, TIMES } from './render/look.js';
 import { TIERS, pickTier, FpsGovernor } from './render/quality.js';
 import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
+import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
 // ?q=low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (low with software
@@ -102,6 +103,9 @@ const ui = createUi({
   },
 });
 api.ui = ui.testApi();
+// sound (src/audio): starts at the first key press, click or touch; the camera is the listener
+audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps });
+api.audio = audio.testApi();
 
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
@@ -590,6 +594,7 @@ function frame(now) {
     updatePeople(dt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
+  audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {

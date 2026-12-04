@@ -47,7 +47,8 @@ async function run(name, opts) {
   page.on('response', (r) => { if (r.status() >= 400) R.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
   // nothing may come from the internet (fonts included): the phone app serves the page from the APK and is offline
   const outside = [];
-  page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') outside.push(r.url()); });
+  const fontsLoaded = [];   // from the request log: the browser's own resource list stops at 250 entries (the page loads 400+)
+  page.on('request', (r) => { const u = new URL(r.url()); if (/\.woff2$/.test(u.pathname)) fontsLoaded.push(u.pathname); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') outside.push(r.url()); });
 
   const t0 = Date.now();
   let n = 0;
@@ -121,7 +122,7 @@ async function run(name, opts) {
   const deva = await page.waitForFunction(() => { const f = [...document.fonts].filter((x) => /Noto Sans Devanagari/.test(x.family));
     return f.some((x) => x.status === 'loaded') && document.fonts.check('16px "Noto Sans Devanagari"', 'हिन्दी') ? f.map((x) => x.status) : false; }, null, { timeout: 30000 })
     .then((h) => h.jsonValue()).catch(() => null);
-  const fontFile = await ui(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\.woff2$/.test(u)));
+  const fontFile = fontsLoaded.slice();
   check('Hindi uses the bundled Devanagari font (site/fonts)', !!deva && fontFile.some((u) => /\/fonts\/noto-sans-devanagari\.woff2$/.test(u)), { faces: deva, files: fontFile });
   await shot('settings_hindi', 'settings in Hindi');
   await page.click('[data-ui="set_language"] .arr[data-d="-1"]'); await sleep(200);
@@ -131,6 +132,20 @@ async function run(name, opts) {
   const sub = await ui(() => getComputedStyle(document.documentElement).getPropertyValue('--sub-size').trim());
   check('subtitle size applies', sub === '26px', sub);
   await page.click('[data-ui="set_subtitle_size"] .arr[data-d="-1"]'); await sleep(100);
+  // sound: master, music on/off, music, effects and ambience; a change is heard at once and kept with the settings
+  const soundRows = await ui(() => ['master_volume', 'music', 'music_volume', 'sfx_volume', 'ambience_volume'].filter((k) => !document.querySelector(`[data-ui="set_${k}"]`)));
+  check('sound settings: master, music on/off, music, effects and ambience', soundRows.length === 0, { missing: soundRows });
+  await page.locator('[data-ui="set_ambience_volume"] input').fill('40'); await sleep(100);
+  if (touch) await page.tap('[data-ui="set_music"] .set-ctl'); else await page.click('[data-ui="set_music"] .set-ctl');
+  await sleep(200);
+  const snd = await ui(() => { let kept = null; try { kept = JSON.parse(localStorage.getItem('rathayuga.settings.v1')); } catch { /* none */ }
+    const st = window.__preview.ui.settings(); return { set: { ambience_volume: st.ambience_volume, music: st.music }, kept: kept && { ambience_volume: kept.ambience_volume, music: kept.music }, audio: window.__preview.audio.state().volumes }; });
+  check('sound settings apply and are kept (ambience 40 %, music off)', snd.set.ambience_volume === 40 && snd.set.music === false && snd.kept && snd.kept.ambience_volume === 40 && snd.kept.music === false
+    && snd.audio.ambience === 40 && snd.audio.musicOn === false, snd);
+  await page.locator('[data-ui="set_ambience_volume"] input').fill('80');
+  if (touch) await page.tap('[data-ui="set_music"] .set-ctl'); else await page.click('[data-ui="set_music"] .set-ctl');
+  await sleep(200);
+  check('sound settings back (ambience 80 %, music on)', await ui(() => { const v = window.__preview.audio.state().volumes; return v.ambience === 80 && v.musicOn === true; }));
   if (!touch) { await page.keyboard.press('Escape'); await sleep(200); } else await press('back');
 
   await press('credits');
@@ -194,6 +209,8 @@ async function run(name, opts) {
   await sleep(1200);
   const p1 = await ui(() => window.__preview.state());
   check('world frozen while paused', Math.hypot(p0.x_km - p1.x_km, p0.y_km - p1.y_km) < 1e-6, { p0: [p0.x_km, p0.y_km], p1: [p1.x_km, p1.y_km] });
+  const aP = await ui(() => window.__preview.audio.state());
+  check('sound: the world is muffled under the pause menu', aP.context === 'running' && aP.muffled === true, { context: aP.context, muffled: aP.muffled });
   await shot('pause', 'pause menu over the frozen world');
 
   await press('map');
@@ -281,6 +298,8 @@ async function run(name, opts) {
   await shot('load', 'load screen with saves');
   await press('back'); await press('resume');
   await waitMode('play');
+  await frames(2);
+  check('sound: not muffled after resuming', (await ui(() => window.__preview.audio.state().muffled)) === false);
 
   // ---- credits from the title again
   if (touch) await page.tap('.ui-pausebtn'); else await page.keyboard.press('Escape');

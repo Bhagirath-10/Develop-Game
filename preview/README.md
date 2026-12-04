@@ -70,6 +70,7 @@ The page starts on the title screen (the world circling behind it), then the mai
 Hastinapura, hold to skip, then ch01), Continue (the newest save), Chapters, Load, Settings, Credits. `?skipintro=1`,
 `?mission=...`, `?title=0` or a browser driven by a test (`navigator.webdriver`) go straight into play as before;
 `?title=1` always shows the title. Settings and saves are kept in the browser (`localStorage`).
+Sound starts with the first key press, click or touch (browsers and the phone's WebView allow no sound before one).
 
 Page options: `?q=low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
@@ -130,7 +131,8 @@ cd preview && npm run build && node test_preview.mjs
 It starts a small web server, opens the page in headless Chromium (Playwright), waits for the world,
 takes screenshots (`out/aerial.png`, `overview.png`, `hero.png`, `npc.png`, `walking.png`, `walk_side.png`,
 `seam.png`), holds `W` for 3 s and checks that the hero moved and is still on the ground, that the people
-stand on the ground, that the two tiles meet at x = 9 km, and that there are no console errors.
+stand on the ground, that the two tiles meet at x = 9 km, that the sound runs and footsteps play while walking,
+that a market street has the town ambience, and that there are no console errors.
 Results: `out/report.json` (FPS, errors, positions). It exits with 1 when a check fails.
 The test runs the page at the high tier (`PREVIEW_Q=low|medium|high`, default `high`), so the screenshots show the
 full look; it also takes `morning.png` and `evening.png` (time of day), and its waits count rendered frames.
@@ -147,7 +149,9 @@ picking up the arrows, five shots in the archery lesson, the report and the choi
 places on the school's clear ground stand on their designed spots, that the people are their own built characters
 (a stand-in only where the `.glb` is missing), that the walker's labels are hidden, and that people walking at each
 other, at the hero and at a house stop or go round (`walkTest`). It fails unless the
-mission ends "passed" with the honest outcome, the rewards, two medals or more, and no page errors.
+mission ends "passed" with the honest outcome, the rewards, two medals or more, and no page errors. It also checks the
+sound: the context runs after the first key, the start, failed and passed stingers, footsteps, the music stepping back
+in the cutscene, and the bow's creak, twang and whoosh on every shot with thunks in the straw.
 To keep the run short with software WebGL it uses test hooks in `window.__preview.game`: `teleport`
 (walk distances), `aimAt` (the mouse aim at a target; drawing and letting go still use the mouse) and
 `tick` (fast-forward a timer). Screenshots `out/mission/m01_start_blip.png` … and `out/mission/report.json`.
@@ -172,7 +176,8 @@ cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|
 ```
 
 The screens test walks title, the opening (skipped), main menu, chapters, settings (Hindi and the quality tier applied
-at once), credits, new game, pause (the world frozen), the pause map (zoom, a way mark), the journal, save, quit to
+at once; the sound sliders and the music switch applied and kept), credits, new game, pause (the world frozen and its
+sound muffled), the pause map (zoom, a way mark), the journal, save, quit to
 title and Continue (position and mission put back), once in a 1280 x 720 window with keyboard and mouse and once as a
 Pixel 7 held sideways with touch; then Continue a second time (no mission start card either time). The two runs go
 side by side in one browser, and the page runs with `?draw=demand`: the world is drawn only for the pictures (and a
@@ -234,6 +239,39 @@ Without `?q=` the page starts at high (medium on phones, low with software WebGL
 a tier while the frame rate stays under 24 FPS (`window.__preview.quality()` shows the tier and why). Haze, tone
 mapping and the colour grade are on in every tier, so low still has the same colours.
 
+## Sound
+
+`src/audio/` makes every sound in code with the Web Audio API: no sound files, nothing from the internet, so it also
+works in the offline phone app. `synth.js` holds the recipes (filtered noise, additive tones with moving formants,
+plucked strings, struck modes) that fill small buffers; `audio.js` plays them; `ambience.js` and `music.js` decide
+what plays where and when.
+
+- **Ambience by place and hour**: loops of wind in the grass, leaves (near trees), a river (near water), a town far
+  off (talk, a smith's hammer, a cart, near a settlement), crickets (evening) and cicadas (noon heat), mixed by what
+  is round the camera twice a second and crossfaded slowly. Birds call from the tree crowns near you: koel, mynah,
+  crows, sparrows, a peacock now and then; an owl in the evening. Fewer birds in town, more in the morning.
+- **Animals and props** (positional, they move with their source): cows, calves and bullocks low, their bells ring
+  as they walk, goats bleat, dogs bark, hens cluck, a cock crows in the morning, horses snort; a well's rope and
+  pot, a grindstone, a mortar, a winnowing tray, a cart creaking; a hearth crackles and a stall has its talk.
+- **Footsteps** on the heel strikes of the walk and run clips (or the walk cycle made in code), by the ground under
+  the foot: grass, sand, dirt, packed earth, stone (a floor above the ground), water; louder when running, softer
+  for the people near you.
+- **Archery**: the bow creaks as it is drawn, twangs on release with the arrow's whoosh, and the arrow thunks into
+  straw, wood, the ground or a person; a short draw just lets the string back.
+- **Menus and missions**: move, change, choose, back, pause and resume; mission start, objective done, pick-up, the
+  MISSION PASSED and failed stingers. Under the pause menu the world is muffled (low-pass) and quieter.
+- **Music** in an Indian classical feel, made while it plays: a tanpura drone on Sa (C#), now and then a short
+  bansuri phrase in the raga of the hour (Bhairav in the morning, Brindavani Sarang at noon, Bhimpalasi in the
+  afternoon, Yaman in the evening) with slides and grace notes, and a soft keherwa on the tabla while you are in
+  action (archery, stealth, a timer, a fight or a race). It steps back under dialogue, cutscenes and stingers.
+- **Settings**: master, music on/off, music, effects and ambience volume (kept with the other settings). The sound
+  stops when the page is hidden or the phone app goes to the background, and comes back with it.
+- **Cost**: one shared reverb (a made impulse response), at most 22 voices at once (the least important one gives
+  way), pooled panner chains, no work per frame beyond setting a few gains. The long loops (about 1.4 s of work in
+  all) are made in small pieces between frames over the first seconds; the music starts once its drone is made.
+  `window.__preview.audio.state()` shows the context, voices, the ambience bed and levels, the music, the volumes,
+  what played (`counts`) and the cost per frame.
+
 ## Files
 
 - `build_assets.py` — collects tiles and characters from `pipeline/out/` into `site/assets/` + `manifest.json`
@@ -248,6 +286,8 @@ mapping and the colour grade are on in every tier, so low still has the same col
 - `src/people.js` — characters: colours, skin / cloth / metal shading, contact shadow, arm pose, rigid clothes hung on
   bones, clips and walk cycle, head turns, name tags
 - `src/materials.js` — town and ground materials (box-projected photo textures)
+- `src/audio/` — the sound: `audio.js` (context, buses, voices, footsteps, game calls), `synth.js` (every sound made
+  in code), `ambience.js` (beds, birds, animals, props by place and hour), `music.js` (tanpura, bansuri, tabla)
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
 - `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,
   archery, cutscene cameras, blips; `hud.js` — objective, subtitles, timers, start card, fail and pass screens;
