@@ -221,7 +221,11 @@ check('the 3D graphics are still running (WebGL context not lost)', lost === fal
 const end = await status();
 check('no errors while playing', end && !end.errors.length, end && end.errors);
 let crash = ''; try { crash = sh('adb logcat -d -b crash'); } catch { /* none */ }
-check('the app did not crash', !/FATAL EXCEPTION|com\.rathayuga\.preview/.test(crash), crash.slice(0, 400));
+// only the game's own crashes count (the emulator's system screens crash now and then on their own); those are listed
+const ours = crash.split(/(?=FATAL EXCEPTION|\*\*\* \*\*\* \*\*\*)/).filter((b) => b.includes('com.rathayuga.preview'));
+const others = [...new Set([...crash.matchAll(/Process: ([\w.:]+)/g)].map((m) => m[1]))].filter((p) => !p.startsWith('com.rathayuga.preview'));
+if (others.length) console.log(`  other apps crashed on the emulator (not counted): ${others.join(', ')}`);
+check('the app did not crash', ours.length === 0, ours.length ? ours.join('').slice(0, 400) : (others.length ? { other_apps: others } : ''));
 shot('04_end', 'the end of the test');
 try { if (ws) ws.close(); } catch { /* closed */ }
 finish({ screen: scr, quality: q, reconnects });
