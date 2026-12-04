@@ -229,7 +229,7 @@ jobs:
     needs: [plan, tiles, chars, props]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     permissions:
       contents: write
     steps:
@@ -306,12 +306,12 @@ jobs:
           npm run build
           npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
-      - name: Screenshot test (test_preview.mjs, the high quality tier so the pictures show the full look)
+      - name: Screenshot test (test_preview.mjs, the medium quality tier: the high tier is too slow for software WebGL on a runner)
         id: test
         working-directory: preview
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
-          PREVIEW_Q: high
+          PREVIEW_Q: medium
         run: |
           set +e
           node test_preview.mjs

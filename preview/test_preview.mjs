@@ -47,7 +47,7 @@ try {
   if (loadErr.length) throw new Error('load failed');
   await page.waitForFunction(() => window.__preview.frames > 5, null, { timeout: 60000 });
 
-  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), shot: name }); console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${name}`); };
+  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 420000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), shot: name }); console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${name}`); };
   const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 240000 }); };
   report.render = await page.evaluate(() => window.__preview.quality());
   check(`quality tier ${QUALITY} in use`, report.render.tier === QUALITY, report.render);
