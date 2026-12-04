@@ -47,7 +47,8 @@ async function run(name, opts) {
   page.on('response', (r) => { if (r.status() >= 400) R.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
   // nothing may come from the internet (fonts included): the phone app serves the page from the APK and is offline
   const outside = [];
-  page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') outside.push(r.url()); });
+  const fontsLoaded = [];   // from the request log: the browser's own resource list stops at 250 entries (the page loads 400+)
+  page.on('request', (r) => { const u = new URL(r.url()); if (/\.woff2$/.test(u.pathname)) fontsLoaded.push(u.pathname); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') outside.push(r.url()); });
 
   const t0 = Date.now();
   let n = 0;
@@ -121,7 +122,7 @@ async function run(name, opts) {
   const deva = await page.waitForFunction(() => { const f = [...document.fonts].filter((x) => /Noto Sans Devanagari/.test(x.family));
     return f.some((x) => x.status === 'loaded') && document.fonts.check('16px "Noto Sans Devanagari"', 'हिन्दी') ? f.map((x) => x.status) : false; }, null, { timeout: 30000 })
     .then((h) => h.jsonValue()).catch(() => null);
-  const fontFile = await ui(() => performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /\.woff2$/.test(u)));
+  const fontFile = fontsLoaded.slice();
   check('Hindi uses the bundled Devanagari font (site/fonts)', !!deva && fontFile.some((u) => /\/fonts\/noto-sans-devanagari\.woff2$/.test(u)), { faces: deva, files: fontFile });
   await shot('settings_hindi', 'settings in Hindi');
   await page.click('[data-ui="set_language"] .arr[data-d="-1"]'); await sleep(200);
