@@ -24,7 +24,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: fa
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
 // objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
-const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees, nearProps: TIERS[tierPick.tier].nearProps };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees, nearProps: TIERS[tierPick.tier].nearProps, nearAnimals: TIERS[tierPick.tier].nearAnimals };
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
@@ -549,6 +549,7 @@ function frame(now) {
   updatePeople(dt);
   if (!(game && game.cameraUpdate(dt))) updateCamera(dt);
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
+  world.tickLife(dt);
   if (ground) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
     if (!state.fast) ground.feet(dt, state.pos, state.speed);
@@ -591,7 +592,7 @@ Object.assign(api, {
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),
-      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, hero: hero && hero.c.id,
+      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, animals: world.animals ? world.animals.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, animalModels: manifest.life && manifest.life.animals ? manifest.life.animals.catalogue.length : 0, hero: hero && hero.c.id,
       npcs: npcs.map((n) => ({ id: n.c.id, name: n.c.short, x: n.obj.position.x, y: n.obj.position.y, z: n.obj.position.z, ground: world.heightAt(n.obj.position, true) })),
       renderer: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, blocked: state.blocked };
   },

@@ -587,99 +587,99 @@
    "cow": {
     "kind": "animal",
     "box": [
-     -0.3,
-     -1.17,
-     0.3,
-     1.17
+     -0.28,
+     -1.12,
+     0.28,
+     1.12
     ],
     "blocks": true,
     "lod_tris": [
-     5712,
-     1998
+     11600,
+     3954
     ]
    },
    "bullock": {
     "kind": "animal",
     "box": [
-     -0.33,
-     -1.29,
-     0.33,
-     1.29
+     -0.32,
+     -1.24,
+     0.32,
+     1.24
     ],
     "blocks": true,
     "lod_tris": [
-     6174,
-     2160
+     11600,
+     3954
     ]
    },
    "calf": {
     "kind": "animal",
     "box": [
-     -0.18,
-     -0.69,
-     0.18,
-     0.69
+     -0.17,
+     -0.71,
+     0.17,
+     0.71
     ],
     "blocks": true,
     "lod_tris": [
-     3872,
-     1354
+     7700,
+     2628
     ]
    },
    "goat": {
     "kind": "animal",
     "box": [
-     -0.17,
-     -0.55,
-     0.17,
-     0.55
+     -0.15,
+     -0.54,
+     0.15,
+     0.54
     ],
     "blocks": true,
     "lod_tris": [
-     4024,
-     1408
+     7700,
+     2618
     ]
    },
    "dog": {
     "kind": "animal",
     "box": [
-     -0.11,
-     -0.48,
-     0.11,
-     0.48
+     -0.1,
+     -0.5,
+     0.1,
+     0.5
     ],
     "blocks": true,
     "lod_tris": [
-     3872,
-     1354
+     7700,
+     2618
     ]
    },
    "chicken": {
     "kind": "animal",
     "box": [
-     -0.1,
+     -0.09,
      -0.2,
-     0.1,
+     0.09,
      0.2
     ],
     "blocks": true,
     "lod_tris": [
-     2248,
-     786
+     3850,
+     1392
     ]
    },
    "horse": {
     "kind": "animal",
     "box": [
-     -0.29,
+     -0.26,
      -1.2,
-     0.29,
+     0.26,
      1.2
     ],
     "blocks": true,
     "lod_tris": [
-     6840,
-     2394
+     11600,
+     4098
     ]
    }
   }
@@ -2516,7 +2516,7 @@
    }
   },
   "well_square": {
-   "where": "a well with its trough, tree platform and shrine: in the main street of a town (south of the market, one side then the other), in the middle of a village",
+   "where": "a well with its trough, tree platform and shrine: in the main street of a town (south of the market, one side then the other, facing along the street), in the middle of a village",
    "settlements": [
     "capital",
     "town",
@@ -2539,7 +2539,7 @@
    "length_m": 220.0,
    "first_m": 40.0,
    "step_m": 140.0,
-   "setback_m": 12.0,
+   "setback_m": 5.6,
    "fill": 1.0,
    "seed": 4,
    "sets": {
@@ -2547,7 +2547,7 @@
    }
   },
   "market_street": {
-   "where": "the main north-south street of a walled town, south of the palace: two rows of stalls facing each other on each side (a shoppers lane between), then a row of hawkers on mats, resting carts and stray cattle facing the road; the middle left open for the road",
+   "where": "the bazaar in the main north-south street of a walled town (28 m between the shop fronts), south of the palace: a row of stalls in front of the shops on each side facing the middle, hawkers on mats, resting carts and stray cattle a little further out, and stalls back to back down the middle where no road runs (the road keeps the middle clear)",
    "settlements": [
     "capital",
     "town",
@@ -2556,10 +2556,10 @@
    "length_m": 220.0,
    "spacing_m": 5.2,
    "fill": 0.85,
-   "setback_m": 4.6,
-   "inner_row_m": 13.6,
+   "setback_m": 3.7,
+   "centre_row_m": 1.5,
    "seed": 3,
-   "hawker_row_m": 22.0,
+   "hawker_row_m": 7.0,
    "hawker_spacing_m": 7.5,
    "hawker_sets": {
     "hawker_grain": 3,

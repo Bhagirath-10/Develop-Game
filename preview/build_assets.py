@@ -473,16 +473,16 @@ def main():
                 # clear_m: ground the world layout keeps free of houses round the POI (tile_build.clear_spots, doc 14 B4.2 P3)
                 clear = float(p.get('clear_radius_m', getattr(TB, 'CLEAR_M', {}).get(p.get('id'), 0)) or 0)
                 pois.append(dict(id=p.get('id'), name=p.get('name'), kind=p.get('kind'), pos_km=p['pos_km'], clear_m=clear))
-    # street life: village props from pipeline/out/props (pipeline/props.py) for the props the tiles' place.life names.
-    # Animals (pipeline/out/animals) join once their models are final.
+    # street life: village props from pipeline/out/props (pipeline/props.py) for the props the tiles' place.life names,
+    # and animals from pipeline/out/animals (pipeline/animals.py) with their clips.
     life = {}
-    for kind in ('props',):
+    for kind in ('props', 'animals'):
         src = os.path.join(OUT, kind); cat = os.path.join(src, 'catalogue.json')
         if not os.path.exists(cat): continue
         dst = os.path.join(ASSETS, kind); os.makedirs(dst, exist_ok=True)
         items = [p for p in json.load(open(cat, encoding='utf-8'))[kind] if os.path.exists(os.path.join(src, p['id'] + '.glb'))]
         for p in items: shutil.copy(os.path.join(src, p['id'] + '.glb'), dst)
-        life[kind] = dict(dir=kind + '/', catalogue=[dict(id=p['id'], kind=p.get('kind'), lod1_from_m=p.get('lod1_from_m')) for p in items])
+        life[kind] = dict(dir=kind + '/', catalogue=[dict(id=p['id'], kind=p.get('kind'), lod1_from_m=p.get('lod1_from_m'), clips=p.get('clips')) for p in items])
     M = dict(generated=time.strftime('%Y-%m-%d %H:%M:%S'), note='Review preview of pipeline outputs, not the game.',
              tile_km=TB.tile_km(W), origin_rule='floating origin: whole km under the player, shifts when more than 2000 m away (doc 14 B3)',
              start=start, hero=hero, trees=trees, tiles=tiles, pbr_textures=dict(dir='tiles/textures/', files=pbr_tex), characters=chars, pois=pois, life=life,

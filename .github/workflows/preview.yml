@@ -193,11 +193,11 @@ jobs:
           retention-days: 3
 
   props:
-    name: Village props (pipeline/props.py)
+    name: Village props and animals (pipeline/props.py, pipeline/animals.py)
     needs: plan
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -211,10 +211,17 @@ jobs:
           pip install -q -r requirements.txt
       - name: Build the street-life props (glb with LOD0/LOD1 and a catalogue)
         run: python pipeline/props.py 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -40; test -f pipeline/out/props/catalogue.json
+      - name: Build the village animals (skinned glb with LOD0/LOD1, clips and a catalogue)
+        run: python pipeline/animals.py 2>&1 | grep -v -E '^(Fra:|Saved:| Time:)' | tail -40; test -f pipeline/out/animals/catalogue.json
       - uses: actions/upload-artifact@v4
         with:
           name: preview-props
           path: pipeline/out/props/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-animals
+          path: pipeline/out/animals/
           retention-days: 3
 
   preview:
@@ -222,7 +229,7 @@ jobs:
     needs: [plan, tiles, chars, props]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     permissions:
       contents: write
     steps:
@@ -254,7 +261,7 @@ jobs:
       - uses: actions/download-artifact@v4
         if: ${{ inputs.from_run }}
         with:
-          pattern: preview-props
+          pattern: preview-{props,animals}
           path: dl
       - uses: actions/download-artifact@v4
         if: ${{ inputs.from_run && needs.plan.outputs.build_chars != '[]' }}
@@ -283,6 +290,7 @@ jobs:
             [ "$got" = 1 ] || echo "::warning::character $c was not built"
           done
           if [ -d dl/preview-props ]; then mkdir -p pipeline/out/props; cp -r dl/preview-props/. pipeline/out/props/; else echo "::warning::the village props were not built"; fi
+          if [ -d dl/preview-animals ]; then mkdir -p pipeline/out/animals; cp -r dl/preview-animals/. pipeline/out/animals/; else echo "::warning::the village animals were not built"; fi
           rm -f pipeline/out/chars/*/*.blend
           du -sh pipeline/out/world/* pipeline/out/chars/* || true
       - name: Collect the assets (build_assets.py, numpy + Pillow, no Blender)
@@ -298,12 +306,12 @@ jobs:
           npm run build
           npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install --with-deps chromium
-      - name: Screenshot test (test_preview.mjs, the high quality tier so the pictures show the full look)
+      - name: Screenshot test (test_preview.mjs, the medium quality tier: the high tier is too slow for software WebGL on a runner)
         id: test
         working-directory: preview
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
-          PREVIEW_Q: high
+          PREVIEW_Q: medium
         run: |
           set +e
           node test_preview.mjs

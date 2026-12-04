@@ -34,13 +34,16 @@ import numpy as np
 # ---------------------------------------------------------------- material looks (linear RGB; copied from city.materials() and tile_build)
 # name: (palette picked by the vertex 'tint' 0..1, roughness, metallic)
 LOOKS = {
-    'mud': ([(0.27, 0.18, 0.105), (0.35, 0.245, 0.14), (0.24, 0.185, 0.13), (0.40, 0.30, 0.19)], 0.85, 0.0),
+    'mud': ([(0.27, 0.18, 0.105), (0.36, 0.25, 0.14), (0.26, 0.20, 0.14), (0.40, 0.30, 0.19), (0.38, 0.26, 0.13), (0.31, 0.25, 0.17),
+             (0.235, 0.175, 0.115), (0.10, 0.08, 0.06)], 0.85, 0.0),                       # (walls: colours, then rain streak and soot: city.WALL_COLOURS)
     'ochre': ([(0.27, 0.065, 0.03), (0.33, 0.095, 0.045)], 0.85, 0.0),
     'goods': ([(0.45, 0.33, 0.07), (0.40, 0.07, 0.03), (0.10, 0.20, 0.04), (0.50, 0.44, 0.33), (0.30, 0.14, 0.05), (0.55, 0.25, 0.04)], 0.9, 0.0),
-    'thatch': ([(0.28, 0.21, 0.105), (0.23, 0.18, 0.095), (0.20, 0.17, 0.12), (0.32, 0.24, 0.115)], 0.95, 0.0),   # (lighter than city.py: x thatch texture)
+    'thatch': ([(0.10, 0.085, 0.06), (0.14, 0.12, 0.085), (0.19, 0.18, 0.13), (0.24, 0.20, 0.115), (0.30, 0.235, 0.115), (0.34, 0.26, 0.11)], 0.95, 0.0),
+              # old dark, grey weathered .. fresh golden straw (city.PALETTE['thatch']; city.py's own is x 0.78: x thatch texture)
     'timber': ([(0.085, 0.05, 0.03), (0.12, 0.075, 0.04), (0.07, 0.045, 0.03)], 0.7, 0.0),
-    'lime': ([(0.52, 0.48, 0.40), (0.60, 0.56, 0.48), (0.46, 0.41, 0.33)], 0.8, 0.0),
-    'brick': ([(0.17, 0.125, 0.09), (0.235, 0.18, 0.125)], 0.9, 0.0),
+    'lime': ([(0.60, 0.555, 0.47), (0.59, 0.53, 0.42), (0.52, 0.49, 0.43), (0.58, 0.48, 0.40), (0.57, 0.50, 0.34), (0.45, 0.41, 0.34),
+              (0.38, 0.355, 0.30), (0.16, 0.145, 0.12)], 0.8, 0.0),
+    'brick': ([(0.17, 0.125, 0.09), (0.235, 0.18, 0.125), (0.11, 0.09, 0.07), (0.05, 0.045, 0.04)], 0.9, 0.0),
     'earthwork': ([(0.20, 0.155, 0.10), (0.25, 0.195, 0.125)], 0.85, 0.0),
     'cloth': ([(0.45, 0.07, 0.03), (0.62, 0.30, 0.04), (0.60, 0.55, 0.42), (0.08, 0.10, 0.28), (0.50, 0.38, 0.08), (0.30, 0.03, 0.05)], 0.8, 0.0),
     'leaf': ([(0.018, 0.045, 0.010), (0.03, 0.07, 0.014), (0.05, 0.085, 0.018), (0.024, 0.055, 0.016)], 0.9, 0.0),
@@ -454,11 +457,11 @@ def write_plain(G, M, name):
 # of them (sunk a little on the uphill side, never floating).  It is shared only if every corner lands within
 # INSTANCE_TOL across and INSTANCE_VTOL up or down of where the builder put it (it set each corner on the ground); a
 # big piece on sloping ground stays in the merged mesh.
-INSTANCE_MIN = 12             # a shape used at least this often in a group and material is shared
+INSTANCE_MIN = 10             # a shape used at least this often in a group and material is shared
 INSTANCE_STEP = 1.25          # size classes per axis (factor)
 INSTANCE_TOL = 0.015          # metres, across
 INSTANCE_VTOL = 0.05          # metres, up and down: a whole piece stands level (the builder set each corner on the ground)
-TINT_LEVELS = 3
+TINT_LEVELS = 8                # (city.TINT_LEVELS: walls take a tint in the middle of a step, so their weathering patches match)
 NOT_SHARED = ('water', 'road', 'yard', 'street', 'crop', 'sand', 'moat', 'reed', 'ground')
 
 def shared_shapes(V, raw, faces, tints, sel_ix, calls):

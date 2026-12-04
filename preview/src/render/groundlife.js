@@ -115,7 +115,7 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
 // ---------------------------------------------------------------- per tile: where things may grow, and how high the ground is
 function tileMap(e) {
   if (e.groundLife) return e.groundLife;
-  const N = 1000, mask = new Uint8Array(N * N);         // 0 open, 1 thin (sand), 2 nothing grows
+  const N = 1000, mask = new Uint8Array(N * N);         // 0 open, 1 thin (sand), 2 nothing grows, 3 trodden town ground
   const g = e.group; g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4();
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
@@ -136,7 +136,7 @@ function tileMap(e) {
         const l2 = ((ys[2] - ys[0]) * (px - xs[2]) + (xs[0] - xs[2]) * (py - ys[2])) / d;
         inside = l1 >= -0.08 && l2 >= -0.08 && 1 - l1 - l2 >= -0.08;
       }
-      if (inside) { const o = y * N + x; if (mask[o] < val) mask[o] = val; }
+      if (inside) { const o = y * N + x; if (mask[o] < val || mask[o] === 3) mask[o] = val; }
     }
   };
   if (stat) stat.traverse((o) => {
@@ -152,6 +152,17 @@ function tileMap(e) {
       mark(null, val);
     }
   });
+  // streets between house blocks and the ground round huts is trodden earth: only a few weeds there
+  // (3 = trodden; houses and roads stay 2). Open commons inside a town keep their grass.
+  const trod = (x0, y0, x1, y1) => {
+    for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(N - 1, Math.ceil(y1)); y++)
+      for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(N - 1, Math.ceil(x1)); x++) { const o = y * N + x; if (mask[o] !== 2) mask[o] = 3; }
+  };
+  for (const bd of e.place.buildings || []) {
+    if (bd.box) trod(Math.min(bd.box[0], bd.box[2]) - 10, Math.min(bd.box[1], bd.box[3]) - 10, Math.max(bd.box[0], bd.box[2]) + 10, Math.max(bd.box[1], bd.box[3]) + 10);
+    else if (bd.pos && bd.kind !== 'gate' && bd.kind !== 'palace') trod(bd.pos[0] - 8, bd.pos[1] - 8, bd.pos[0] + 8, bd.pos[1] + 8);
+  }
+  for (const q of e.place.life || []) trod(q.pos[0] - 6, q.pos[1] - 6, q.pos[0] + 6, q.pos[1] + 6);   // round stalls, carts, pots and cattle
   // ground heights on the terrain grid
   const n = e.tile.grid_n, step = e.tile.grid_m, H = new Float32Array(n * n).fill(NaN);
   const gp = e.ground.geometry.attributes.position;
@@ -269,7 +280,7 @@ export class GroundLife {
       // under a tree crown: leaves; elsewhere mostly grass, some stones
       let underTree = false;
       for (const t of tm.trees) { if ((t.x - lx) ** 2 + (t.y - ly) ** 2 < t.r * t.r) { underTree = true; break; } }
-      const thin = mk === 1 ? 0.35 : 1;
+      const thin = mk === 1 ? 0.35 : mk === 3 ? 0.07 : 1;
       const r = h2;
       // grass grows in patches: thick in some places, bare in others, a few lone tufts everywhere
       const patch = noise(ax_, az_, 7, 9) * 0.75 + noise(ax_, az_, 2.3, 11) * 0.25;

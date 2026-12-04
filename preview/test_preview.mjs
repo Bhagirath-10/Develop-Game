@@ -47,7 +47,7 @@ try {
   if (loadErr.length) throw new Error('load failed');
   await page.waitForFunction(() => window.__preview.frames > 5, null, { timeout: 60000 });
 
-  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 180000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), shot: name }); console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${name}`); };
+  const shot = async (name, note) => { const f = path.join(OUT, name); await page.screenshot({ path: f, timeout: 420000 }); report.screenshots.push({ file: path.relative(HERE, f), note }); report.steps.push({ t: Math.round((Date.now() - t0) / 1000), shot: name }); console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${name}`); };
   const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 240000 }); };
   report.render = await page.evaluate(() => window.__preview.quality());
   check(`quality tier ${QUALITY} in use`, report.render.tier === QUALITY, report.render);
@@ -126,10 +126,11 @@ try {
   await page.evaluate(() => { window.__preview.teleportKm(8.981, 9.335); window.__preview.face(0); window.__preview.setView('follow'); });
   await frames(6);
   const s3 = await page.evaluate(() => window.__preview.state());
-  report.street = { props: s3.props, propModels: s3.propModels, x_km: s3.x_km, y_km: s3.y_km };
+  report.street = { props: s3.props, propModels: s3.propModels, animals: s3.animals, animalModels: s3.animalModels, x_km: s3.x_km, y_km: s3.y_km };
   if (s3.propModels) check('street life: village props drawn round the walker in a market street', s3.props > 20, report.street);
   else console.log('skip  street life (no props in the manifest: build pipeline/props.py, then build_assets.py)');
-  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts and sacks near the walker');
+  if (s3.animalModels) check('street life: village animals (cattle, goats, dogs, hens) near the walker, playing their clips', s3.animals > 0, report.street);
+  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts, sacks and animals near the walker');
 
   report.console_errors = report.console.filter((l) => l.startsWith('error'));
   check('no console errors', report.console_errors.length === 0 && report.errors.length === 0, [...report.console_errors, ...report.errors].slice(0, 10));

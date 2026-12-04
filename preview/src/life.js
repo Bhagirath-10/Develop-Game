@@ -1,9 +1,10 @@
 // Street life near the walker: village props (pipeline/props.py) placed by pipeline/life_plan.py into each tile's
 // placements (place.life). Only props within `far` metres are drawn, as instanced copies of each prop model:
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
-// (every 8 m of movement). Animals in place.life are left out here until their models are final.
+// (every 8 m of movement). Animals are NearAnimals below.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 const gltf = new GLTFLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
@@ -69,5 +70,73 @@ export class NearProps {
     this.blockers = [];               // the close props (full models) the follow camera keeps out of
     for (const md of this.models.values()) for (const { im } of md.lod[0]) if (im.count) this.blockers.push(im);
     this.shown = shown;
+  }
+}
+
+// Animals near the walker (pipeline/animals.py): the closest `max` animals in place.life within `far` metres are
+// skinned copies playing their clip (idle, graze, peck, sniff; a walker paces up and down a few metres). Copies are
+// reused as the walker moves; the rest are not drawn. tick(dt) runs every frame, update() with the near props.
+
+export class NearAnimals {
+  // manifest.life.animals = { dir, catalogue: [{ id, clips }] }; opts: { shadows, far, max }
+  constructor(manifest, base, opts = {}) {
+    this.group = new THREE.Group(); this.group.name = 'near_animals';
+    this.far = opts.far ?? 80; this.max = opts.max ?? 24; this.shadows = !!opts.shadows;
+    this.src = new Map(); this.live = new Map(); this.free = new Map(); this.ready = false; this.shown = 0;
+    const lib = manifest.life && manifest.life.animals;
+    if (!lib || !this.max) { this.loading = Promise.resolve(); return; }
+    this.loading = Promise.all(lib.catalogue.map((a) => loadGLB(base + lib.dir + a.id + '.glb').then((g) => {
+      g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
+      this.src.set(a.id, { g, clips: a.clips || {} });
+    }).catch(() => null))).then(() => { this.ready = true; });
+  }
+
+  take(id) {
+    const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
+    const s = this.src.get(id); const o = cloneSkinned(s.g.scene);
+    o.traverse((c) => { if (c.isMesh) { c.castShadow = this.shadows; c.receiveShadow = true; c.frustumCulled = false; } });
+    return { o, mixer: new THREE.AnimationMixer(o), id };
+  }
+
+  update(world, centre) {
+    if (!this.ready) return;
+    const near = [];
+    for (const e of world.tiles.values()) {
+      const life = e.place.life || []; const ox = e.group.position.x, oz = e.group.position.z;
+      for (let i = 0; i < life.length; i++) {
+        const t = life[i]; if (t.type !== 'animal' || !this.src.has(t.id)) continue;
+        const x = ox + t.pos[0], z = oz - t.pos[1], d2 = (x - centre.x) ** 2 + (z - centre.z) ** 2;
+        if (d2 < this.far * this.far) near.push({ key: e.tile.id + ':' + i, t, x, z, y: (t.z ?? 0) + e.group.position.y, d2 });
+      }
+    }
+    near.sort((a, b) => a.d2 - b.d2); const keep = new Map(near.slice(0, this.max).map((n) => [n.key, n]));
+    for (const [key, a] of this.live) if (!keep.has(key)) {                // gone out of range: back to the pool
+      this.group.remove(a.o); a.mixer.stopAllAction(); this.live.delete(key);
+      if (!this.free.has(a.id)) this.free.set(a.id, []); this.free.get(a.id).push(a);
+    }
+    for (const [key, n] of keep) {
+      if (this.live.has(key)) continue;
+      const a = this.take(n.t.id); const s = this.src.get(n.t.id);
+      const want = n.t.clip || 'idle'; const clip = THREE.AnimationClip.findByName(s.g.animations, want) || THREE.AnimationClip.findByName(s.g.animations, 'idle') || s.g.animations[0];
+      a.mixer.stopAllAction(); const act = a.mixer.clipAction(clip); act.time = ((n.x * 7.31 + n.z * 3.17) % 1 + 1) % 1 * clip.duration; act.play();
+      const sp = (s.clips[want] && s.clips[want].speed) || 0;
+      a.base = { x: n.x, y: n.y, z: n.z, rot: n.t.rot || 0 }; a.pace = sp > 0 && /walk|trot/.test(want) ? { speed: sp, len: 3 + (n.d2 % 3), s: 0, dir: 1 } : null;
+      a.o.position.set(n.x, n.y, n.z); a.o.rotation.set(0, a.base.rot, 0);
+      this.group.add(a.o); this.live.set(key, a);
+    }
+    this.shown = this.live.size;
+  }
+
+  // a walker's forward in three.js: the head points to glTF +Z (Blender -Y), so forward(rot) = (sin rot, 0, cos rot)
+  tick(dt, world) {
+    for (const a of this.live.values()) {
+      a.mixer.update(dt);
+      const p = a.pace; if (!p) continue;
+      p.s += p.dir * p.speed * dt; if (Math.abs(p.s) > p.len) { p.s = Math.sign(p.s) * p.len; p.dir = -p.dir; }
+      const r = a.base.rot + (p.dir > 0 ? 0 : Math.PI);
+      const fx = Math.sin(a.base.rot), fz = Math.cos(a.base.rot);
+      a.o.position.set(a.base.x + fx * p.s, a.base.y, a.base.z + fz * p.s); a.o.rotation.y = r;
+      if (world) { const h = world.heightAt(a.o.position, false); if (h !== null) a.o.position.y = h; }
+    }
   }
 }
