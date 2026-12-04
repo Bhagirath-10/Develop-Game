@@ -1,0 +1,120 @@
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bInstancedStereoNative = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: ---
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bMobileMultiViewCoreSupport = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bMobileMultiViewNative = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bMobileMultiViewFallback = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: ---
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bInstancedMultiViewportEnabled = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bInstancedStereoEnabled = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: bMobileMultiViewEnabled = 0
+[2026.12.04-20.17.29:055][  0]LogInit: FStereoShaderAspects: --- StereoAspects end ---
+[2026.12.04-20.17.29:058][  0]LogSlate: Using FreeType 2.10.0
+[2026.12.04-20.17.29:059][  0]LogSlate: SlateFontServices - WITH_FREETYPE: 1, WITH_HARFBUZZ: 1
+[2026.12.04-20.17.29:087][  0]LogShaderLibrary: Display: Using IoDispatcher for shader code library Rathayuga. Total 1702 unique shaders.
+[2026.12.04-20.17.29:087][  0]LogShaderLibrary: Display: Cooked Context: Using Shared Shader Library Rathayuga
+[2026.12.04-20.17.29:087][  0]LogShaderLibrary: Display: Logical shader library 'Rathayuga' has been created as a monolithic library
+[2026.12.04-20.17.29:087][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM6.stable.upipelinecache
+[2026.12.04-20.17.29:088][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM6.stable.upipelinecache
+[2026.12.04-20.17.29:088][  0]LogShaderLibrary: Display: Tried to open again shader library 'Rathayuga', but could not find new components for it (existing components: 1).
+[2026.12.04-20.17.29:088][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM6.stable.upipelinecache
+[2026.12.04-20.17.29:088][  0]LogInit: Using OS detected language (en-US-POSIX).
+[2026.12.04-20.17.29:088][  0]LogInit: Using OS detected locale (en-US-POSIX).
+[2026.12.04-20.17.29:088][  0]LogTextLocalizationManager: No localization for 'en-US-POSIX' exists, so 'en' will be used for the language.
+[2026.12.04-20.17.29:088][  0]LogTextLocalizationManager: No localization for 'en-US-POSIX' exists, so 'en' will be used for the locale.
+[2026.12.04-20.17.29:088][  0]LogSlate: FontCache flush requested. Reason: Culture for localization was changed
+[2026.12.04-20.17.29:088][  0]LogSlate: FontCache flush requested. Reason: Culture for localization was changed
+[2026.12.04-20.17.29:088][  0]LogAssetRegistry: FAssetRegistry took 0.0001 seconds to start up
+[2026.12.04-20.17.29:205][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.04-20.17.29:205][  0]LogFilePackageStore: Updated: NewPackages=869, OldPackages=0, TotalPackages=870
+[2026.12.04-20.17.29:209][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.12.04-20.17.29:209][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.12.04-20.17.29:210][  0]LogLinux: Selected Device Profile: [Linux]
+[2026.12.04-20.17.29:210][  0]LogDeviceProfileManager: Active device profile: [0x756898a36ba0][0x7567fea8a030 66] Linux
+[2026.12.04-20.17.29:210][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="Linux"
+[2026.12.04-20.17.29:220][  0]LogConfig: Branch 'EditorPerProjectUserSettings' had been unloaded. Reloading on-demand took 0.46ms
+[2026.12.04-20.17.29:263][  0]LogPackageLocalizationCache: Processed 53 localized package path(s) for 1 prioritized culture(s) in 0.000092 seconds
+[2026.12.04-20.17.29:269][  0]LogConfig: Branch 'GameplayTagsList' had been unloaded. Reloading on-demand took 0.44ms
+[2026.12.04-20.17.29:270][  0]LogConfig: Branch 'TranslationPickerSettings' had been unloaded. Reloading on-demand took 0.46ms
+[2026.12.04-20.17.29:275][  0]LogConfig: Branch 'Mass' had been unloaded. Reloading on-demand took 0.44ms
+[2026.12.04-20.17.29:285][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.04-20.17.29:285][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.04-20.17.29:291][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.04-20.17.29:292][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+[2026.12.04-20.17.29:296][  0]LogMoviePlayer: Initializing movie player
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: Requested PixelFormat 18 not supported by this swapchain! Falling back to supported swapchain format...
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: Queue Family 0: Supports Present
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: Queue Family 0: Supports Present
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: Found 4 Surface present modes:
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: - VK_PRESENT_MODE_IMMEDIATE_KHR (0)
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: - VK_PRESENT_MODE_MAILBOX_KHR (1)
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: - VK_PRESENT_MODE_FIFO_KHR (2)
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: - VK_PRESENT_MODE_FIFO_RELAXED_KHR (3)
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Display: Selected VkPresentModeKHR mode VK_PRESENT_MODE_MAILBOX_KHR
+[2026.12.04-20.17.29:299][  0]LogVulkanRHI: Creating new VK swapchain with VK_PRESENT_MODE_MAILBOX_KHR, VK_FORMAT_B8G8R8A8_UNORM, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR, num images 3
+[2026.12.04-20.17.29:328][  0]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.04-20.17.29:328][  0]LogSlate: Slate font cache was flushed
+[2026.12.04-20.17.29:329][  0]LogInit: XR: Instanced Stereo Rendering is Disabled
+[2026.12.04-20.17.29:329][  0]LogInit: XR: MultiViewport is Disabled
+[2026.12.04-20.17.29:329][  0]LogInit: XR: Mobile Multiview is Disabled
+[2026.12.04-20.17.29:334][  0]LogNiagaraDebuggerClient: Niagara Debugger Client Initialized | Session: D8B9240BBDE9464A8000000000004600 | Instance: 62F2CEB1EB2C4574B9AB34AE357ECAC3 (runnervm5g69j-2967).
+[2026.12.04-20.17.29:361][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
+[2026.12.04-20.17.29:362][  0]LogMetaSound: MetaSound Engine Initialized
+[2026.12.04-20.17.29:364][  0]LogAndroidPermission: UAndroidPermissionCallbackProxy::GetInstance
+[2026.12.04-20.17.29:373][  0]LogUObjectArray: 27520 objects as part of root set at end of initial load.
+[2026.12.04-20.17.29:373][  0]LogUObjectArray: 4 objects are not in the root set, but can never be destroyed because they are in the DisregardForGC set.
+[2026.12.04-20.17.29:373][  0]LogUObjectArray: CloseDisregardForGC: 27520/27520 objects in disregard for GC pool
+[2026.12.04-20.17.29:382][  0]LogStreaming: Display: AsyncLoading2 - NotifyRegistrationComplete: Registered 26819 public script object entries (699.99 KB)
+[2026.12.04-20.17.29:383][  0]LogStreaming: Display: AsyncLoading2 - Thread Started: true, IsInitialLoad: false
+[2026.12.04-20.17.29:383][  0]LogEngine: Initializing Engine...
+[2026.12.04-20.17.29:383][  0]LogStats: UGameplayTagsManager::InitializeManager -  0.000 s
+[2026.12.04-20.17.29:392][  0]LogNetVersion: Set ProjectVersion to 0.1.0. Version Checksum will be recalculated on next use.
+[2026.12.04-20.17.29:392][  0]LogInit: Texture streaming: Enabled
+[2026.12.04-20.17.29:392][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+[2026.12.04-20.17.29:394][  0]LogChaosDD: Creating Chaos Debug Draw Scene for world Untitled
+[2026.12.04-20.17.29:512][  0]LogRathayuga: Display: Game data loaded from ../../../Rathayuga/Content/GameData: 136 characters, 179 places, 341 locations, 186 missions, 304 tiles, origin (8, 8) km, 0.12 s
+[2026.12.04-20.17.29:512][  0]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.04-20.17.29:512][  0]LogInit: Display: Game Engine Initialized.
+[2026.12.04-20.17.29:512][  0]LogNNEDenoiser: Ray Tracing is not enabled, therefore NNEDenoiser is not registered!
+[2026.12.04-20.17.29:519][  0]LogInit: Display: Starting Game.
+[2026.12.04-20.17.29:519][  0]LogGlobalStatus: Browse Started Browse: "/Game/Rathayuga/Maps/L_Hastinapura?Name=Player"
+[2026.12.04-20.17.29:519][  0]LogNet: Browse: /Game/Rathayuga/Maps/L_Hastinapura?Name=Player
+[2026.12.04-20.17.29:519][  0]LogLoad: LoadMap: /Game/Rathayuga/Maps/L_Hastinapura?Name=Player
+[2026.12.04-20.17.29:519][  0]LogWorld: BeginTearingDown for /Temp/Untitled_0
+[2026.12.04-20.17.29:519][  0]LogWorld: UWorld::CleanupWorld for Untitled, bSessionEnded=true, bCleanupResources=true
+[2026.12.04-20.17.29:519][  0]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.04-20.17.29:551][  0]LogRHI: Display: Encountered a new compute PSO: 3318704486
+Signal 11 caught.
+Malloc Size=262146 LargeMemoryPoolOffset=262162 
+CommonUnixCrashHandler: Signal=11
+[2026.12.04-20.17.29:578][  0]LogCore: === Critical error: ===
+Unhandled Exception: SIGSEGV: invalid attempt to write memory at address 0x0000000000000040
+
+[2026.12.04-20.17.29:578][  0]LogCore: Fatal error!
+
+0x000075684e11dd29 libvulkan_lvp.so!UnknownFunction(0x11dd29)
+0x00000000094fd978 Rathayuga!FVulkanPipelineStateCacheManager::CreateComputePipelineFromShader(TVulkanBaseShader<FRHIComputeShader, (EShaderFrequency)5>*)()
+0x00000000094fd119 Rathayuga!FVulkanPipelineStateCacheManager::GetOrCreateComputePipeline(TVulkanBaseShader<FRHIComputeShader, (EShaderFrequency)5>*)()
+0x00000000094fd4c7 Rathayuga!FVulkanDynamicRHI::RHICreateComputePipelineState(FRHIComputeShader*)()
+0x0000000009624e2f Rathayuga!PipelineStateCache::GetAndOrCreateComputePipelineState(FRHIComputeCommandList&, FRHIComputeShader*, bool)()
+0x0000000009625552 Rathayuga!SetComputePipelineState(FRHIComputeCommandList&, FRHIComputeShader*)()
+0x0000000009584f40 Rathayuga!void ClearUAVShader_T<(EClearReplacementResourceType)0, (EClearReplacementValueType)1, 4u, false>(FRHIComputeCommandList&, FRHIUnorderedAccessView*, unsigned int, unsigned int, unsigned int, TClearReplacementTypeSelector<(EClearReplacementValueType)1>::Type const (&) [4u])()
+0x0000000009565888 Rathayuga!FVulkanUnorderedAccessView::Clear(TRHICommandList_RecursiveHazardous<FVulkanCommandListContext>&, void const*, bool)()
+0x0000000009565aa2 Rathayuga!FVulkanCommandListContext::RHIClearUAVUint(FRHIUnorderedAccessView*, UE::Math::TIntVector4<unsigned int> const&)()
+0x0000000008b10bd6 Rathayuga!FRHICommand<FRHICommandClearUAVUint, FRHICommandClearUAVUintString2139>::ExecuteAndDestruct(FRHICommandListBase&)()
+0x00000000096713bf Rathayuga!FRHICommandListBase::Execute()()
+0x0000000009673271 Rathayuga!FRHICommandListExecutor::FTranslateState::Translate(FRHICommandListBase*)()
+0x00000000096a40b2 Rathayuga!UE::Core::Private::Function::TFunctionRefCaller<FRHICommandListExecutor::FSubmitState::Dispatch(FRHICommandListBase*)::$_0, void>::Call(void*)()
+0x0000000009671f25 Rathayuga!FRHICommandListExecutor::FTaskPipe::Execute(FRHICommandListExecutor::FTaskPipe::FTask*, TRefCountPtr<FBaseGraphTask> const&) const()
+0x000000000534ccb2 Rathayuga!TGraphTask<TFunctionGraphTaskImpl<void (ENamedThreads::Type, TRefCountPtr<FBaseGraphTask> const&), (ESubsequentsMode::Type)0> >::ExecuteTask()()
+0x0000000004e3a1eb Rathayuga!UE::Tasks::Private::FTaskBase::TryExecuteTask()()
+0x0000000004e392fd Rathayuga!FNamedTaskThread::ProcessTasksNamedThread(int, bool)()
+0x0000000004e3850f Rathayuga!FNamedTaskThread::ProcessTasksUntilQuit(int)()
+0x000000000978ae45 Rathayuga!FRHIThread::Run()()
+0x0000000004fa9413 Rathayuga!FRunnableThreadPThread::Run()()
+0x0000000004f1d621 Rathayuga!FRunnableThreadPThread::_ThreadProc(void*)()
+0x00007568baaabdeb libc.so.6!UnknownFunction(0xabdea)
+0x00007568bab3f4dc libc.so.6!UnknownFunction(0x13f4db)
+
+[2026.12.04-20.17.29:579][  0]LogExit: Executing StaticShutdownAfterError
+Engine crash handling finished; re-raising signal 11 for the default handler. Good bye.
+Segmentation fault (core dumped)

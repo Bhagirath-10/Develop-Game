@@ -1,0 +1,28 @@
+{
+ "name": "basic_sm5",
+ "order": 2,
+ "display": "xvfb",
+ "minutes": 30,
+ "exit_code": 139,
+ "seconds": 11,
+ "console": [
+  "sg.ViewDistanceQuality 1",
+  "sg.AntiAliasingQuality 1",
+  "sg.ShadowQuality 1",
+  "sg.GlobalIlluminationQuality 1",
+  "sg.ReflectionQuality 1",
+  "sg.PostProcessQuality 1",
+  "sg.TextureQuality 1",
+  "sg.EffectsQuality 1",
+  "sg.FoliageQuality 1",
+  "sg.ShadingQuality 1",
+  "r.DynamicGlobalIlluminationMethod 0",
+  "r.ReflectionMethod 2",
+  "r.Shadow.Virtual.Enable 0",
+  "r.Nanite 0",
+  "r.ScreenPercentage 100"
+ ],
+ "args": [
+  "-sm5"
+ ]
+}

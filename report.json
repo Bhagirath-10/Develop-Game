@@ -1,0 +1,120 @@
+{
+ "download": "success",
+ "run": "https://github.com/Bhagirath-10/Develop-Game/actions/runs/47406339689",
+ "pictures": 0,
+ "best": null,
+ "attempts": [
+  {
+   "name": "lumen_medium",
+   "attempt": {
+    "name": "lumen_medium",
+    "order": 1,
+    "display": "xvfb",
+    "minutes": 45,
+    "exit_code": 139,
+    "seconds": 17,
+    "console": [
+     "sg.ViewDistanceQuality 1",
+     "sg.AntiAliasingQuality 1",
+     "sg.ShadowQuality 1",
+     "sg.GlobalIlluminationQuality 2",
+     "sg.ReflectionQuality 2",
+     "sg.PostProcessQuality 1",
+     "sg.TextureQuality 1",
+     "sg.EffectsQuality 1",
+     "sg.FoliageQuality 1",
+     "sg.ShadingQuality 1",
+     "r.ScreenPercentage 100"
+    ],
+    "args": []
+   },
+   "report": null,
+   "pictures": [],
+   "problems": [
+    "the game wrote no report.json, so it never reached the map with the screenshot mode running (it did not start, or stopped while starting)",
+    "the game exited with code 139",
+    "the log suggests: the Vulkan device was refused or failed to start",
+    "the log suggests: the game crashed",
+    "the log suggests: the engine stopped on an assertion or fatal error"
+   ]
+  },
+  {
+   "name": "basic_sm5",
+   "attempt": {
+    "name": "basic_sm5",
+    "order": 2,
+    "display": "xvfb",
+    "minutes": 30,
+    "exit_code": 139,
+    "seconds": 11,
+    "console": [
+     "sg.ViewDistanceQuality 1",
+     "sg.AntiAliasingQuality 1",
+     "sg.ShadowQuality 1",
+     "sg.GlobalIlluminationQuality 1",
+     "sg.ReflectionQuality 1",
+     "sg.PostProcessQuality 1",
+     "sg.TextureQuality 1",
+     "sg.EffectsQuality 1",
+     "sg.FoliageQuality 1",
+     "sg.ShadingQuality 1",
+     "r.DynamicGlobalIlluminationMethod 0",
+     "r.ReflectionMethod 2",
+     "r.Shadow.Virtual.Enable 0",
+     "r.Nanite 0",
+     "r.ScreenPercentage 100"
+    ],
+    "args": [
+     "-sm5"
+    ]
+   },
+   "report": null,
+   "pictures": [],
+   "problems": [
+    "the game wrote no report.json, so it never reached the map with the screenshot mode running (it did not start, or stopped while starting)",
+    "the game exited with code 139",
+    "the log suggests: the game crashed",
+    "the log suggests: the engine stopped on an assertion or fatal error"
+   ]
+  },
+  {
+   "name": "offscreen_sm5",
+   "attempt": {
+    "name": "offscreen_sm5",
+    "order": 3,
+    "display": "offscreen",
+    "minutes": 25,
+    "exit_code": 139,
+    "seconds": 13,
+    "console": [
+     "sg.ViewDistanceQuality 1",
+     "sg.AntiAliasingQuality 1",
+     "sg.ShadowQuality 1",
+     "sg.GlobalIlluminationQuality 1",
+     "sg.ReflectionQuality 1",
+     "sg.PostProcessQuality 1",
+     "sg.TextureQuality 1",
+     "sg.EffectsQuality 1",
+     "sg.FoliageQuality 1",
+     "sg.ShadingQuality 1",
+     "r.DynamicGlobalIlluminationMethod 0",
+     "r.ReflectionMethod 2",
+     "r.Shadow.Virtual.Enable 0",
+     "r.Nanite 0",
+     "r.ScreenPercentage 100"
+    ],
+    "args": [
+     "-sm5"
+    ]
+   },
+   "report": null,
+   "pictures": [],
+   "problems": [
+    "the game wrote no report.json, so it never reached the map with the screenshot mode running (it did not start, or stopped while starting)",
+    "the game exited with code 139",
+    "the log suggests: the game crashed",
+    "the log suggests: the engine stopped on an assertion or fatal error"
+   ]
+  }
+ ]
+}

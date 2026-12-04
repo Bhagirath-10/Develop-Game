@@ -1,0 +1,24 @@
+	bufferDeviceAddress                                = true
+	descriptorIndexing                                 = true
+	dynamicRendering                                   = true
+	geometryShader                          = true
+	maxSubgroupSize                                                               = 8
+	minSubgroupSize                                                               = 8
+	shaderBufferInt64Atomics                           = true
+	shaderFloat64                           = true
+	shaderImageInt64Atomics = true
+	shaderInt16                             = true
+	shaderInt64                             = true
+	shaderSharedInt64Atomics                           = true
+	subgroupSize                      = 8
+	tessellationShader                      = true
+	textureCompressionBC                    = true
+	timelineSemaphore                                  = true
+VK_EXT_shader_image_atomic_int64: yes
+VK_KHR_shader_atomic_int64: yes
+VK_EXT_mesh_shader: yes
+VK_KHR_ray_query: yes
+VK_KHR_acceleration_structure: yes
+VK_EXT_descriptor_indexing: yes
+VK_KHR_xcb_surface: yes
+VK_KHR_xlib_surface: yes

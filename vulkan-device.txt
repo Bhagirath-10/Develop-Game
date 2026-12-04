@@ -1,0 +1,5 @@
+	apiVersion         = 1.4.354
+	deviceName         = llvmpipe (LLVM 22.1.2, 256 bits)
+	deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+	driverInfo         = Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)
+	driverName         = llvmpipe

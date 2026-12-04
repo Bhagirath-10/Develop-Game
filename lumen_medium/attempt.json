@@ -1,0 +1,22 @@
+{
+ "name": "lumen_medium",
+ "order": 1,
+ "display": "xvfb",
+ "minutes": 45,
+ "exit_code": 139,
+ "seconds": 17,
+ "console": [
+  "sg.ViewDistanceQuality 1",
+  "sg.AntiAliasingQuality 1",
+  "sg.ShadowQuality 1",
+  "sg.GlobalIlluminationQuality 2",
+  "sg.ReflectionQuality 2",
+  "sg.PostProcessQuality 1",
+  "sg.TextureQuality 1",
+  "sg.EffectsQuality 1",
+  "sg.FoliageQuality 1",
+  "sg.ShadingQuality 1",
+  "r.ScreenPercentage 100"
+ ],
+ "args": []
+}

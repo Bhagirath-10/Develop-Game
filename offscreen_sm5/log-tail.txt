@@ -1,0 +1,120 @@
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobilePlatform = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobilePostprocessing = 1
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobileMultiView = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMultiViewportCapable = 1
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bInstancedStereoNative = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: ---
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobileMultiViewCoreSupport = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobileMultiViewNative = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobileMultiViewFallback = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: ---
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bInstancedMultiViewportEnabled = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bInstancedStereoEnabled = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: bMobileMultiViewEnabled = 0
+[2026.12.04-20.17.56:423][  0]LogInit: FStereoShaderAspects: --- StereoAspects end ---
+[2026.12.04-20.17.56:426][  0]LogSlate: Using FreeType 2.10.0
+[2026.12.04-20.17.56:427][  0]LogSlate: SlateFontServices - WITH_FREETYPE: 1, WITH_HARFBUZZ: 1
+[2026.12.04-20.17.56:454][  0]LogShaderLibrary: Display: Using IoDispatcher for shader code library Rathayuga. Total 1175 unique shaders.
+[2026.12.04-20.17.56:454][  0]LogShaderLibrary: Display: Cooked Context: Using Shared Shader Library Rathayuga
+[2026.12.04-20.17.56:454][  0]LogShaderLibrary: Display: Logical shader library 'Rathayuga' has been created as a monolithic library
+[2026.12.04-20.17.56:454][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM5.stable.upipelinecache
+[2026.12.04-20.17.56:454][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM5.stable.upipelinecache
+[2026.12.04-20.17.56:454][  0]LogShaderLibrary: Display: Tried to open again shader library 'Rathayuga', but could not find new components for it (existing components: 1).
+[2026.12.04-20.17.56:454][  0]LogRHI: Could not open FPipelineCacheFile: ../../../Rathayuga/Content/PipelineCaches/Linux/Rathayuga_SF_VULKAN_SM5.stable.upipelinecache
+[2026.12.04-20.17.56:454][  0]LogInit: Using OS detected language (en-US-POSIX).
+[2026.12.04-20.17.56:454][  0]LogInit: Using OS detected locale (en-US-POSIX).
+[2026.12.04-20.17.56:454][  0]LogTextLocalizationManager: No localization for 'en-US-POSIX' exists, so 'en' will be used for the language.
+[2026.12.04-20.17.56:454][  0]LogTextLocalizationManager: No localization for 'en-US-POSIX' exists, so 'en' will be used for the locale.
+[2026.12.04-20.17.56:454][  0]LogSlate: FontCache flush requested. Reason: Culture for localization was changed
+[2026.12.04-20.17.56:454][  0]LogSlate: FontCache flush requested. Reason: Culture for localization was changed
+[2026.12.04-20.17.56:455][  0]LogAssetRegistry: FAssetRegistry took 0.0001 seconds to start up
+[2026.12.04-20.17.56:571][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.04-20.17.56:571][  0]LogFilePackageStore: Updated: NewPackages=869, OldPackages=0, TotalPackages=870
+[2026.12.04-20.17.56:574][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.12.04-20.17.56:574][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.12.04-20.17.56:576][  0]LogLinux: Selected Device Profile: [Linux]
+[2026.12.04-20.17.56:576][  0]LogDeviceProfileManager: Active device profile: [0x7f4645036ba0][0x7f45ad922070 66] Linux
+[2026.12.04-20.17.56:576][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="Linux"
+[2026.12.04-20.17.56:581][  0]LogMaterial: Warning: Incomplete material WorldGridMaterial, missing (TShadowDepthVSVertexShadowDepth_OnePassPointLight, 0) from FGPUSpriteVertexFactory.
+[2026.12.04-20.17.56:581][  0]LogMaterial: Warning: Incomplete material WorldGridMaterial, missing (TShadowDepthVSVertexShadowDepth_OnePassPointLight, 0) from FGPUSpriteVertexFactory.
+Fatal error: [File:./Runtime/Engine/Private/Materials/MaterialShared.cpp] [Line: 2971] 
+Failed to find shader map for default material WorldGridMaterial(/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial)! Please make sure cooking was successful (Contains inline shaders, has GTSM)
+Signal 11 caught.
+Malloc Size=262146 LargeMemoryPoolOffset=262162 
+CommonUnixCrashHandler: Signal=11
+[2026.12.04-20.17.57:628][  0]LogCore: === Critical error: ===
+Unhandled Exception: SIGSEGV: invalid attempt to write memory at address 0x0000000000000003
+
+[2026.12.04-20.17.57:628][  0]LogCore: Fatal error: [File:./Runtime/Engine/Private/Materials/MaterialShared.cpp] [Line: 2971] 
+Failed to find shader map for default material WorldGridMaterial(/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial)! Please make sure cooking was successful (Contains inline shaders, has GTSM)
+0x000000000b540fc4 Rathayuga!FMaterial::CacheShaders(FMaterialShaderMapId const&, EShaderPlatform, EMaterialShaderPrecompileMode, ITargetPlatform const*)()
+0x000000000b540d25 Rathayuga!FMaterial::CacheShaders(EShaderPlatform, EMaterialShaderPrecompileMode, ITargetPlatform const*)()
+0x000000000b4c6453 Rathayuga!UMaterial::CacheResourceShadersForRendering(bool, EMaterialShaderPrecompileMode)()
+0x000000000b4c7986 Rathayuga!UMaterial::PostLoad()()
+0x00000000058ba133 Rathayuga!UObject::ConditionalPostLoad()()
+0x00000000056d53f6 Rathayuga!FAsyncPackage2::Event_PostLoadExportBundle(FAsyncLoadingThreadState2&, FAsyncPackage2*, int)()
+0x00000000056ca455 Rathayuga!FEventLoadNode2::Execute(FAsyncLoadingThreadState2&)()
+0x00000000056cb0af Rathayuga!FAsyncLoadEventQueue2::ExecuteSyncLoadEvents(FAsyncLoadingThreadState2&)()
+0x00000000056d6c9a Rathayuga!FAsyncLoadingThread2::ProcessAsyncLoadingFromGameThread(FAsyncLoadingThreadState2&, bool&)()
+0x00000000056dae7f Rathayuga!FAsyncLoadingThread2::TickAsyncLoadingFromGameThread(FAsyncLoadingThreadState2&, bool, bool, double, TArrayView<int const, int>, bool&)()
+0x00000000056e2845 Rathayuga!FAsyncLoadingThread2::FlushLoading(TArrayView<int const, int>)()
+0x00000000056e6c10 Rathayuga!FlushAsyncLoading(TArrayView<int const, int>)()
+0x00000000056e6919 Rathayuga!FlushAsyncLoading(int)()
+0x0000000005a03761 Rathayuga!LoadPackageInternal(UPackage*, FPackagePath const&, unsigned int, FLinkerLoad*, FArchive*, FLinkerInstancingContext const*, FPackagePath const*)()
+0x0000000005a0508f Rathayuga!LoadPackage(UPackage*, FPackagePath const&, unsigned int, FArchive*, FLinkerInstancingContext const*, FPackagePath const*)()
+0x0000000005a01e65 Rathayuga!LoadPackage(UPackage*, char16_t const*, unsigned int, FArchive*, FLinkerInstancingContext const*)()
+0x0000000005a001b8 Rathayuga!ResolveName2(UObject*&, TStringBuilderBase<char16_t>&, bool, bool, unsigned int, FLinkerInstancingContext const*)()
+0x0000000005a02320 Rathayuga!StaticLoadObjectInternal(UClass*, UObject*, char16_t const*, char16_t const*, unsigned int, UPackageMap*, bool, FLinkerInstancingContext const*)()
+0x00000000059dd80a Rathayuga!StaticLoadObject(UClass*, UObject*, char16_t const*, char16_t const*, unsigned int, UPackageMap*, bool, FLinkerInstancingContext const*)()
+0x000000000b4c21d2 Rathayuga!UMaterialInterface::InitDefaultMaterials()()
+0x000000000b4c28cc Rathayuga!UMaterialInterface::PostCDOContruct()()
+0x000000000573c5c5 Rathayuga!UClass::CreateDefaultObject()()
+0x000000000b4c2939 Rathayuga!UMaterialInterface::PostCDOContruct()()
+0x000000000573c5c5 Rathayuga!UClass::CreateDefaultObject()()
+0x00000000059eee95 Rathayuga!ProcessNewlyLoadedUObjects(FName, bool)()
+0x000000000c405b80 Rathayuga!FEngineLoop::PreInitPostStartupScreen(char16_t const*)()
+0x000000000c3f3978 Rathayuga!FEngineLoop::PreInit(char16_t const*)()
+0x000000000c3fb7f0 Rathayuga!GuardedMain(char16_t const*)()
+0x000000000c361335 Rathayuga!CommonUnixMain(int, char**, int (*)(char16_t const*), void (*)())()
+0x00007f466702a8c1 libc.so.6!UnknownFunction(0x2a8c0)
+0x00007f466702a9d8 libc.so.6!__libc_start_main(+0x87)
+0x0000000004df702a Rathayuga!_start(+0x29)
+
+
+
+0x000000000b540fc4 Rathayuga!FMaterial::CacheShaders(FMaterialShaderMapId const&, EShaderPlatform, EMaterialShaderPrecompileMode, ITargetPlatform const*)()
+0x000000000b540d25 Rathayuga!FMaterial::CacheShaders(EShaderPlatform, EMaterialShaderPrecompileMode, ITargetPlatform const*)()
+0x000000000b4c6453 Rathayuga!UMaterial::CacheResourceShadersForRendering(bool, EMaterialShaderPrecompileMode)()
+0x000000000b4c7986 Rathayuga!UMaterial::PostLoad()()
+0x00000000058ba133 Rathayuga!UObject::ConditionalPostLoad()()
+0x00000000056d53f6 Rathayuga!FAsyncPackage2::Event_PostLoadExportBundle(FAsyncLoadingThreadState2&, FAsyncPackage2*, int)()
+0x00000000056ca455 Rathayuga!FEventLoadNode2::Execute(FAsyncLoadingThreadState2&)()
+0x00000000056cb0af Rathayuga!FAsyncLoadEventQueue2::ExecuteSyncLoadEvents(FAsyncLoadingThreadState2&)()
+0x00000000056d6c9a Rathayuga!FAsyncLoadingThread2::ProcessAsyncLoadingFromGameThread(FAsyncLoadingThreadState2&, bool&)()
+0x00000000056dae7f Rathayuga!FAsyncLoadingThread2::TickAsyncLoadingFromGameThread(FAsyncLoadingThreadState2&, bool, bool, double, TArrayView<int const, int>, bool&)()
+0x00000000056e2845 Rathayuga!FAsyncLoadingThread2::FlushLoading(TArrayView<int const, int>)()
+0x00000000056e6c10 Rathayuga!FlushAsyncLoading(TArrayView<int const, int>)()
+0x00000000056e6919 Rathayuga!FlushAsyncLoading(int)()
+0x0000000005a03761 Rathayuga!LoadPackageInternal(UPackage*, FPackagePath const&, unsigned int, FLinkerLoad*, FArchive*, FLinkerInstancingContext const*, FPackagePath const*)()
+0x0000000005a0508f Rathayuga!LoadPackage(UPackage*, FPackagePath const&, unsigned int, FArchive*, FLinkerInstancingContext const*, FPackagePath const*)()
+0x0000000005a01e65 Rathayuga!LoadPackage(UPackage*, char16_t const*, unsigned int, FArchive*, FLinkerInstancingContext const*)()
+0x0000000005a001b8 Rathayuga!ResolveName2(UObject*&, TStringBuilderBase<char16_t>&, bool, bool, unsigned int, FLinkerInstancingContext const*)()
+0x0000000005a02320 Rathayuga!StaticLoadObjectInternal(UClass*, UObject*, char16_t const*, char16_t const*, unsigned int, UPackageMap*, bool, FLinkerInstancingContext const*)()
+0x00000000059dd80a Rathayuga!StaticLoadObject(UClass*, UObject*, char16_t const*, char16_t const*, unsigned int, UPackageMap*, bool, FLinkerInstancingContext const*)()
+0x000000000b4c21d2 Rathayuga!UMaterialInterface::InitDefaultMaterials()()
+0x000000000b4c28cc Rathayuga!UMaterialInterface::PostCDOContruct()()
+0x000000000573c5c5 Rathayuga!UClass::CreateDefaultObject()()
+0x000000000b4c2939 Rathayuga!UMaterialInterface::PostCDOContruct()()
+0x000000000573c5c5 Rathayuga!UClass::CreateDefaultObject()()
+0x00000000059eee95 Rathayuga!ProcessNewlyLoadedUObjects(FName, bool)()
+0x000000000c405b80 Rathayuga!FEngineLoop::PreInitPostStartupScreen(char16_t const*)()
+0x000000000c3f3978 Rathayuga!FEngineLoop::PreInit(char16_t const*)()
+0x000000000c3fb7f0 Rathayuga!GuardedMain(char16_t const*)()
+0x000000000c361335 Rathayuga!CommonUnixMain(int, char**, int (*)(char16_t const*), void (*)())()
+0x00007f466702a8c1 libc.so.6!UnknownFunction(0x2a8c0)
+0x00007f466702a9d8 libc.so.6!__libc_start_main(+0x87)
+0x0000000004df702a Rathayuga!_start(+0x29)
+
+[2026.12.04-20.17.57:639][  0]LogExit: Executing StaticShutdownAfterError
+Engine crash handling finished; re-raising signal 11 for the default handler. Good bye.
+Segmentation fault (core dumped)
