@@ -90,6 +90,19 @@ STATION_M = {'royal': 'king', 'prince': 'prince', 'guard': 'soldier', 'suta': 's
              'artisan': 'artisan', 'wrestler': 'wrestler', 'krishna': 'krishna', 'balarama': 'balarama', 'karna': 'karna',
              'bhishma_white': 'bhishma', 'gandharva': 'gandharva'}
 FIXED_COLOURS = ('widow', 'krishna', 'balarama', 'karna', 'bhishma', 'wrestler', 'naga')   # the style's own colours are the look
+# kings' crowns and head dress: the tall tiered mukuta, the lower kirita (an upright band with a pointed front crest and
+# a large jewel), a rounded cap-crown with ribs (the north-west: Gandhara, Bahlika, Madra; Magadha's cap of the east), a
+# turban with a front knot and a crest jewel (the kings of the Bharhut and Sanchi reliefs).  Each kingdom has its usual
+# shapes, the character's id picks one of them.  [OURS] which kingdom wears which.
+CROWN_KINDS = ('mukuta', 'kirita', 'cap', 'turban')
+CROWNS = {'kuru': ('mukuta', 'mukuta', 'kirita'), 'pandava': ('kirita', 'mukuta'), 'panchala': ('kirita', 'turban'),
+          'matsya': ('turban', 'kirita'), 'vrishni': ('mukuta', 'kirita'), 'magadha': ('cap', 'cap', 'mukuta'),
+          'gandhara': ('turban', 'cap'), 'madra': ('cap', 'kirita'), 'sindhu': ('turban', 'cap'), 'trigarta': ('cap', 'turban'),
+          'anga': ('kirita', 'mukuta'), 'chedi': ('mukuta', 'cap'), 'manipura': ('kirita', 'turban'), 'kosala': ('mukuta', 'kirita'),
+          'avanti': ('kirita', 'cap'), 'vidarbha': ('mukuta', 'kirita'), 'pragjyotisha': ('cap', 'mukuta'), 'bahlika': ('cap', 'turban'),
+          'kamboja': ('turban',), 'kalinga': ('kirita', 'cap'), 'gandharva': ('kirita',), 'naga': ('kirita',)}
+# a veil over the head (the end of the upper cloth drawn up, avagunthana) for married and elder women: chance by station
+VEIL = dict(elder_queen=0.65, widow=0.6, queen=0.35, village=0.45)
 
 def _rand(cid, what):
     return random.Random(int(hashlib.md5(('%s:%s' % (what, cid)).encode()).hexdigest()[:12], 16))
@@ -218,7 +231,7 @@ def outfit_plan(c):
             P['utt_style'] = _w(r, ('L', 4), ('R', 1.5), ('shawl', 2.5 if old else 0.5), (None, 1.5)); P['uttw'] = round(0.05 + 0.035 * r.random(), 3)
             P['hem'] = round(0.18 + 0.08 * r.random(), 3); P['silk'] = True
             if king:
-                J.update(crown='mukuta' if head == 'crown' else None, necklace=_w(r, ('heavy', 3), ('collar', 2), ('double', 1)),
+                J.update(crown=crown_kind(c) if head == 'crown' else None, necklace=_w(r, ('heavy', 3), ('collar', 2), ('double', 1)),
                          armlet=gold, armlet_style=_w(r, ('band', 1), ('double', 1), ('coil', 1)), bracer=_w(r, (gold, 2), (None, 2)),
                          earrings=_w(r, ('kundala', 1), ('ring', 2), ('drop', 1)), thread=r.random() < 0.4)
             else:
@@ -310,6 +323,15 @@ def outfit_plan(c):
         elif st == 'bhishma':
             J.update(armlet='silver', bracer='leather', necklace=None, earrings='ring', ear_metal='silver', thread=True)
         P.setdefault('utt_style', 'L' if st not in ('soldier', 'suta', 'artisan', 'nishada', 'forest_warrior', 'wrestler', 'naga') else None)
+    if J['crown'] == 'turban' and not c.get('turban_col'):         # a crowned king's turban: a rich or a white cloth
+        P['turban'] = _other(_rand(cid, 'crown_turban'), acc + ('white', 'ivory', 'saffron', 'crimson', 'gold'), P.get('dhoti'))
+    if fem:                                                       # a veil over the head for married and elder women
+        rv = _rand(cid, 'veil'); pv = VEIL.get(st, 0.0) * (1.0 if st not in ('queen', 'village') or age >= 38 else 0.0)
+        if rv.random() < pv:
+            P['veil'] = 'white' if st == 'widow' else (P.get('utt') if P.get('utt_style') in ('shawl', 'L', 'R') and P.get('utt') else
+                                                         rv.choice(('ivory', 'palegold', 'cream') if st != 'village' else EARTH_W))
+            P['veil_border'] = None if st == 'widow' else P.get('border')
+            if J['crown'] in ('diadem', 'circlet'): J['crown'] = None
     if st in FIXED_COLOURS:                                       # keep the roster style's colours: they are the character
         for k in ('dhoti', 'blouse', 'utt', 'sash', 'border', 'turban'): P.pop(k, None)
     if J['thread'] and P.get('utt_style') == 'L': P['utt_style'] = 'R'     # the sacred thread on the left shoulder stays in sight
@@ -318,18 +340,25 @@ def outfit_plan(c):
     for k, v in o.items():
         if k in J: J[k] = v
         else: P[k] = v
+    if P.get('veil') and 'veil_border' not in P: P['veil_border'] = None
     return P
+
+def crown_kind(c):
+    """Which crown a crowned king wears: one of his kingdom's usual shapes (CROWNS), picked by his id."""
+    opts = CROWNS.get(c.get('faction', ''), ('mukuta', 'kirita', 'cap'))
+    return _rand(c['id'], 'crown').choice(opts)
 
 def outfit_style(c, base):
     """A wardrobe style dict (for dress()) from a base style and the character's outfit plan."""
     P = outfit_plan(c); st = dict(base); fem = c.get('sex') == 'female'
-    for k in ('dhoti', 'sash', 'utt', 'blouse', 'turban', 'pattern_col'):
+    for k in ('dhoti', 'sash', 'utt', 'blouse', 'turban', 'pattern_col', 'veil'):
         if k in P: st[k] = col(P[k])
-    if 'border' in P:
-        b = P['border']
-        st['border'] = None if b is None else GOLD_B if b == 'gold' else SILVER_B if b == 'silver' else \
+    def border_of(b):
+        return None if b is None else GOLD_B if b == 'gold' else SILVER_B if b == 'silver' else \
             (tuple(col(x) for x in b) if isinstance(b, (list, tuple)) and len(b) == 2 and not isinstance(b[0], (int, float)) else
              (tuple(v * 0.45 for v in col(b)), col(b)))
+    if 'border' in P: st['border'] = border_of(P['border'])
+    if P.get('veil'): st['veil_border'] = border_of(P.get('veil_border'))
     for k in ('pattern', 'utt_style', 'uttw', 'blouse_cut', 'neck', 'blouse_trim', 'silk', 'station'):
         if k in P: st[k] = P[k]
     if P.get('hem') is not None: st['hem'] = P['hem']
@@ -346,7 +375,7 @@ def outfit_signature(c):
     P = outfit_plan(c); J = P['jewels']
     return (c.get('sex'), c.get('style'), P.get('dhoti'), P.get('blouse'), P.get('utt'), P.get('utt_style'), P.get('sash'), P.get('pattern'),
             P.get('blouse_cut'), str(P.get('border')), J['crown'], J['necklace'], J['armlet'], J['bracer'], J['earrings'], J['thread'],
-            J['bangles'], J['feather'], J['kavacha'])
+            J['bangles'], J['feather'], J['kavacha'], P.get('veil'))
 
 _ROSTER = None
 def roster_entry(cid):
@@ -486,38 +515,69 @@ def circlet(body, rig, mat, name='circlet', thin=False, gem=(0.35, 0.005, 0.01))
     j = _blob(fp, 0.010 if thin else 0.016, _gem('Ruby', gem), (0.8, 0.5, 1.4), name + '_jewel')
     return [band, j]
 
-def mukuta(body, rig, mat, name='mukuta', height=0.14, gem=(0.35, 0.005, 0.01)):
-    """A king's tall crown (mukuta / kirita): a jewelled band round the head that rises in a tapering gold cone with a
-    knob on top.  Built from the posed head: the band follows the head's own outline, the cone clears the skull."""
+def _crown_frame(body, rig, tilt=10):
+    """Head frame for crowns: the band's base point and plane (n up the head, tilted back), the head's outline there and
+    R_at(off): the head's (and hair's) radius off metres above the band, seen from the band's centre (None above the top)."""
     co = O.posed_co(body); hd = co[O.head_mask(body)]
     h, ax, Lh = _head_frame(rig)
     side = np.array([1.0, 0, 0]); side -= ax * (side @ ax); side /= np.linalg.norm(side)
     fr = np.cross(ax, side)                                   # fr: backwards
-    n = ax + fr * math.tan(math.radians(10)); n /= np.linalg.norm(n); e1 = side; e2 = np.cross(n, e1)
+    n = ax + fr * math.tan(math.radians(tilt)); n /= np.linalg.norm(n); e1 = side; e2 = np.cross(n, e1)
     base = h + ax * (0.78 * Lh); rel = hd - base; dn = rel @ n
     P0 = rel[np.abs(dn) < 0.012]
-    c2 = O._hull(np.c_[P0 @ e1, P0 @ e2]).mean(0); K = 72
-    def R_at(off):
+    c2 = O._hull(np.c_[P0 @ e1, P0 @ e2]).mean(0)
+    def R_at(off, K):
         P = rel[np.abs(dn - off) < 0.008]
         if len(P) < 6: return None
         return O._polar(O._hull(np.c_[P @ e1, P @ e2]), c2, K)[1]
-    R0 = R_at(0.0)
+    return dict(base=base, n=n, e1=e1, e2=e2, c2=c2, R_at=R_at, top=float(dn.max()))
+
+def _ring_pt(F, off, R, t):
+    return F['base'] + off * F['n'] + (F['c2'][0] + R * math.cos(t)) * F['e1'] + (F['c2'][1] + R * math.sin(t)) * F['e2']
+
+def _front_angle(th):
+    """Angle from the front (the character faces -Y; e2 points back, so the front is at -90 degrees)."""
+    return np.angle(np.exp(1j * (th + np.pi / 2)))
+
+# crown profiles: (height above the band's base, share of the head's radius, margin)
+MUKUTA_PROF = [(-0.010, 1.0, 0.012), (0.0, 1.0, 0.016), (0.016, 1.0, 0.018), (0.022, 0.99, 0.013), (0.045, 0.97, 0.012),
+               (0.049, 0.99, 0.017), (0.056, 0.96, 0.011), (0.080, 0.92, 0.009), (0.084, 0.94, 0.014), (0.090, 0.88, 0.008),
+               (0.110, 0.74, 0.005), (0.125, 0.50, 0.003), (0.135, 0.24, 0.001), (0.140, 0.04, 0.0)]
+CAP_PROF = [(-0.010, 1.0, 0.012), (0.0, 1.0, 0.016), (0.024, 1.0, 0.016), (0.028, 1.01, 0.021), (0.033, 1.0, 0.013),
+            (0.050, 0.98, 0.014), (0.066, 0.92, 0.013), (0.080, 0.80, 0.010), (0.090, 0.62, 0.006), (0.097, 0.38, 0.003),
+            (0.101, 0.12, 0.0)]
+
+def mukuta(body, rig, mat, name='mukuta', height=0.14, gem=(0.35, 0.005, 0.01), prof=None, lobes=0, knob=0.014, dome=None):
+    """A king's tall crown (mukuta): a jewelled band round the head that rises in tiers to a tapering gold cone with a
+    knob on top.  Built from the posed head: the band follows the head's own outline, the cone clears the skull.
+    With prof=CAP_PROF (and lobes: ribs round the dome) it is a low, rounded cap-crown; with dome (a cloth material) the
+    dome above the band is cloth held in a gold frame: the band, gold ribs over the dome and a finial."""
+    F = _crown_frame(body, rig); K = 72; prof = prof or MUKUTA_PROF; top_off = prof[-1][0]
+    R0 = F['R_at'](0.0, K)
     if R0 is None: print('mukuta: no head'); return []
     th = np.linspace(0, 2 * np.pi, K, endpoint=False); rings = []; vs = []
-    # a band, two raised tiers and a domed top: (height above the band's base, share of the head's radius, margin)
-    prof = [(-0.010, 1.0, 0.012), (0.0, 1.0, 0.016), (0.016, 1.0, 0.018), (0.022, 0.99, 0.013), (0.045, 0.97, 0.012),
-            (0.049, 0.99, 0.017), (0.056, 0.96, 0.011), (0.080, 0.92, 0.009), (0.084, 0.94, 0.014), (0.090, 0.88, 0.008),
-            (0.110, 0.74, 0.005), (0.125, 0.50, 0.003), (0.135, 0.24, 0.001), (0.140, 0.04, 0.0)]
     for off, k, mg in prof:
-        off = off * height / 0.14
-        Rh = R_at(off); R = R0 * k + mg
+        off = off * height / top_off
+        Rh = F['R_at'](off, K); R = R0 * k + mg
+        if lobes and off > 0.035 * height / top_off and k > 0.1:          # ribs of a melon dome
+            R = R * (1 + 0.035 * np.abs(np.cos(th * lobes / 2)) ** 0.6)
         if Rh is not None: R = np.maximum(R, Rh + 0.012)      # never inside the skull (or the hair under it)
-        rings.append([base + off * n + (c2[0] + R[i] * math.cos(th[i])) * e1 + (c2[1] + R[i] * math.sin(th[i])) * e2 for i in range(K)])
+        rings.append([_ring_pt(F, off, R[i], th[i]) for i in range(K)])
         vs.append((off + 0.012) / (height + 0.012))
-    cr = O._loft(rings, vs, name, mat, True, 0.002, 2)
-    out = [cr]
+    n = F['n']; base = F['base']
+    if dome is None: out = [O._loft(rings, vs, name, mat, True, 0.002, 2)]
+    else:
+        nb = next(i for i, (o_, _, _) in enumerate(prof) if o_ * height / top_off > 0.031)
+        out = [O._loft(rings[:nb + 1], vs[:nb + 1], name, mat, True, 0.002, 2),
+               O._loft(rings[nb - 1:], vs[nb - 1:], name + '_dome', dome, True, 0.002, 2)]
+        for i in range(0, K, K // max(lobes, 4)):                 # gold ribs from the band to the top
+            pts = []
+            for r_ in rings[nb:]:
+                p_ = np.array(r_[i]); c_ = np.mean(r_, axis=0); d_ = p_ - c_; L_ = np.linalg.norm(d_)
+                pts.append(p_ + (d_ / L_ * 0.0025 if L_ > 1e-4 else 0) + n * 0.001)
+            out.append(_tube(pts, 0.0028, mat, name + '_rib', closed=False))
     top = np.mean(rings[-1], axis=0)
-    out.append(_blob(top + n * 0.012, 0.014, mat, (1, 1, 1.3), name + '_knob'))
+    if knob: out.append(_blob(top + n * knob * 0.85, knob, mat, (1, 1, 1.3), name + '_knob'))
     # jewels: a large one in front, smaller ones round the band
     ring = np.array(rings[2])
     gm = _gem('Ruby', gem); gm2 = _gem('Emerald', (0.01, 0.20, 0.06))
@@ -526,35 +586,195 @@ def mukuta(body, rig, mat, name='mukuta', height=0.14, gem=(0.35, 0.005, 0.01)):
         out.append(_blob(p + d * 0.004, 0.006, gm2 if (i // 9) % 2 else gm, (1, 1, 1), name + '_gem'))
     fi = int(np.argmin(ring[:, 1])); p = ring[fi]
     out.append(_blob(p + np.array([0, -0.008, 0.012]), 0.016, gm, (0.8, 0.5, 1.4), name + '_jewel'))
-    print('mukuta: base radius %.3f..%.3f, height %.2f' % (R0.min(), R0.max(), height))
+    print('%s: base radius %.3f..%.3f, height %.2f' % (name, R0.min(), R0.max(), height))
     return out
 
-def feather(base, direction, length, width, name='feather', kind='peacock', facing=(0, -1, 0), colour=(0.30, 0.22, 0.12)):
-    """A feather standing from `base` along `direction`: a flat vane (a squashed sphere) on a thin quill; a peacock feather
-    has the eye at its tip (bronze, teal and deep blue layers, each a little in front of the last)."""
-    d = np.array(direction, float); d /= np.linalg.norm(d); f = np.array(facing, float); f -= d * (f @ d); f /= np.linalg.norm(f)
-    s = np.cross(d, f)
-    rot = mathutils.Matrix((tuple(s), tuple(-f), tuple(d))).transposed().to_euler()
-    out = []
-    quill = O.mat_leather('Quill', (0.55, 0.50, 0.40), 0.5)
-    out.append(O.cyl(V(tuple(base)), V(tuple(base + d * length * 0.98)), 0.0012, quill, name + '_quill', 6))
-    def vane(c, w, l, mat, t=0.0012, nm='vane'):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1.0, location=V(tuple(c))); o = bpy.context.object
-        o.name = name + '_' + nm; o.scale = (w, t, l); o.rotation_euler = rot; o.data.materials.append(mat); bpy.ops.object.shade_smooth()
-        return o
-    if kind == 'peacock':
-        g = O.mat_cloth('PeacockGreen', (0.03, 0.11, 0.025), weave=3000, rough=0.4, sheen=0.2, fold=0.2)
-        out.append(vane(base + d * length * 0.55, width * 0.55, length * 0.45, g, nm='vane'))
-        tip = base + d * length * 0.80
-        for k, (cl, sc) in enumerate((((0.30, 0.16, 0.02), 1.0), ((0.0, 0.20, 0.16), 0.72), ((0.45, 0.30, 0.03), 0.48), ((0.002, 0.01, 0.13), 0.32))):
-            m = O.mat_cloth('PeacockEye%d' % k, cl, weave=3000, rough=0.35, sheen=0.15, fold=0.1)
-            out.append(vane(tip + f * 0.0012 * (k + 1) - d * 0.004 * k, width * sc, width * 1.25 * sc, m, nm='eye%d' % k))
-    else:
-        m = O.mat_cloth('Feather', colour, weave=3000, rough=0.6, fold=0.4)
-        out.append(vane(base + d * length * 0.55, width * 0.5, length * 0.45, m, nm='vane'))
-        bars = O.mat_cloth('FeatherBar', (0.04, 0.03, 0.02), weave=3000, rough=0.6, fold=0.2)
-        out.append(vane(base + d * length * 0.80 + f * 0.0012, width * 0.46, length * 0.05, bars, nm='bar'))
+def _tube(pts, r, mat, name, closed=True):
+    """A round tube along a loop of points (a beaded rim, a wire)."""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 2; cu.resolution_u = 2
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1); sp.use_cyclic_u = closed
+    for k, p_ in enumerate(pts): sp.points[k].co = (*p_, 1.0)
+    ob = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(ob); cu.materials.append(mat)
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.convert(target='MESH'); ob = bpy.context.object; bpy.ops.object.shade_smooth()
+    return ob
+
+def kirita(body, rig, mat, name='kirita', gem=(0.35, 0.005, 0.01), crest=0.062, band=0.034, petals=11):
+    """A lower crown (kirita / diadem): an upright gold band round the head, its top edge cut into lotus petals, rising in
+    front into a pointed crest with a large central jewel and in two smaller peaks over the temples; the hair shows above."""
+    F = _crown_frame(body, rig, tilt=6); K = 120
+    R0 = F['R_at'](0.0, K)
+    if R0 is None: print('kirita: no head'); return []
+    th = np.linspace(0, 2 * np.pi, K, endpoint=False); ph = _front_angle(th); a = np.abs(ph)
+    top = band + 0.0045 * np.abs(np.cos(ph * petals / 2)) ** 1.5                     # a soft row of lotus petals
+    top = top + crest * np.cos(np.clip(a / 0.78, 0, 1) * np.pi / 2) ** 0.75            # a broad, round-topped front plaque
+    top = top + 0.016 * np.sqrt(np.clip(1 - (np.abs(a - 1.25) / 0.16) ** 2, 0, 1))      # small round buds over the temples
+    M = 9; rings = []; vs = []
+    for j in range(M + 1):
+        t = j / M; off = -0.008 + (top + 0.008) * t                     # each column rises to its own height
+        R = R0 + 0.015
+        lean = np.clip(off - band * 0.8, 0, None) * 0.22               # the crest leans a little forward / outward
+        R = R + lean
+        for lvl in (0.0, 0.02, 0.04):
+            Rh = F['R_at'](lvl, K)
+            if Rh is not None: R = np.where(off >= lvl - 0.005, np.maximum(R, Rh + 0.010), R)
+        rings.append([_ring_pt(F, off[i], R[i], th[i]) for i in range(K)]); vs.append(t)
+    out = [O._loft(rings, vs, name, mat, True, 0.0025, 2)]
+    for off, r in ((-0.004, 0.0028), (band * 0.62, 0.0022)):           # beaded rims along the band
+        Rr = R0 + 0.017 + 0.001
+        out.append(_tube([_ring_pt(F, off, Rr[i], th[i]) for i in range(K)], r, mat, name + '_rim'))
+    gm = _gem('Ruby', gem); gm2 = _gem('Emerald', (0.01, 0.20, 0.06)); pearl = _metal('pearl')
+    fi = int(np.argmin(a)); n = F['n']
+    def on(i, off, d=0.006):
+        p = _ring_pt(F, off, R0[i] + 0.015 + max(0.0, off - band * 0.8) * 0.22, th[i]); q = p - (F['base'] + off * n); q -= n * (q @ n)
+        return p + q / np.linalg.norm(q) * d
+    out.append(_blob(on(fi, band * 0.55 + crest * 0.42, 0.007), 0.017, gm, (0.85, 0.5, 1.25), name + '_jewel'))
+    out.append(_blob(on(fi, band * 0.55 + crest * 0.85, 0.005), 0.007, pearl, (1, 1, 1), name + '_gem'))
+    for i in range(K):
+        if abs(ph[i]) > 0.6 and i % 8 == 0:
+            out.append(_blob(on(i, band * 0.32), 0.0055, gm2 if (i // 8) % 2 else gm, (1, 0.7, 1), name + '_gem'))
+    for s_ in (-1, 1):
+        i = int(np.argmin(np.abs(ph - s_ * 1.25))); out.append(_blob(on(i, band + 0.007), 0.006, gm, (1, 0.7, 1.1), name + '_gem'))
+        i = int(np.argmin(np.abs(ph - s_ * 0.45))); out.append(_blob(on(i, band * 0.55 + crest * 0.25), 0.0075, gm2, (1, 0.6, 1.2), name + '_gem'))
+    print('kirita: band %.3f, crest %.3f' % (band, crest))
     return out
+
+def turban_crest(body, rig, mat, turban_obs, gem=(0.35, 0.005, 0.01), name='turban_crest'):
+    """A king's turban dress (the turbans of Bharhut and Sanchi): a large cloth knot at the front-top of the turban with a
+    gold crest jewel (a round plaque with a ruby in a ring of pearls) at its foot, over the forehead."""
+    tob = [o for o in turban_obs if o is not None and o.name.startswith('turban')]
+    if not tob: print('turban_crest: no turban'); return []
+    dg = bpy.context.evaluated_depsgraph_get(); P = []
+    for o in tob:
+        eo = o.evaluated_get(dg); me = eo.to_mesh(); M = np.array(o.matrix_world)
+        a = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get('co', a); eo.to_mesh_clear()
+        P.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
+    P = np.concatenate(P); tm = tob[0].active_material
+    zlo, zhi = np.percentile(P[:, 2], 5), P[:, 2].max(); cx = np.median(P[:, 0])
+    front = P[(np.abs(P[:, 0] - cx) < 0.03) & (P[:, 1] < np.median(P[:, 1]))]
+    hi = front[front[:, 2] > zlo + 0.78 * (zhi - zlo)]
+    ftop = hi[np.argmin(hi[:, 1])] if len(hi) else front[np.argmax(front[:, 2])]     # the front of the turban's top
+    zm = zlo + 0.38 * (zhi - zlo); mid = front[np.abs(front[:, 2] - zm) < 0.012]
+    fmid = mid[np.argmin(mid[:, 1])] if len(mid) else front[np.argmin(front[:, 1])]  # the most forward point lower down
+    out = []
+    knot = _blob(ftop + np.array([0, 0.004, 0.012]), 0.030, tm, (1.2, 0.9, 0.85), name + '_knot', sub=3)
+    out.append(knot)
+    c = fmid + np.array([0, -0.006, 0.0])
+    out.append(_blob(c, 0.021, mat, (1.0, 0.32, 1.15), name + '_plate', sub=3))
+    out.append(_blob(c + np.array([0, -0.007, 0.0]), 0.010, _gem('Ruby', gem), (1, 0.6, 1.15), name + '_jewel'))
+    pearl = _metal('pearl')
+    for k in range(10):
+        t = 2 * math.pi * k / 10
+        out.append(_blob(c + np.array([0.017 * math.cos(t), -0.006, 0.020 * math.sin(t)]), 0.0032, pearl, (1, 1, 1), name + '_gem', sub=1))
+    print('turban_crest: front %.3f, top %.3f' % (fmid[2], ftop[2]))
+    return out
+
+# ---------------------------------------------------------------- feathers: a shaft and a vane cut out of a card
+FEATHER_KINDS = {   # base colour, bar colour, tip colour, bars along the vane, asymmetry (flight feathers are)
+    'kite': ((0.20, 0.11, 0.045), (0.05, 0.03, 0.015), (0.04, 0.025, 0.012), 6, 0.75),
+    'heron': ((0.58, 0.58, 0.56), (0.30, 0.31, 0.33), (0.10, 0.10, 0.11), 0, 0.85),
+    'crow': ((0.025, 0.024, 0.03), (0.012, 0.012, 0.016), (0.02, 0.02, 0.025), 0, 0.8),
+    'junglefowl': ((0.38, 0.12, 0.02), (0.14, 0.04, 0.01), (0.02, 0.03, 0.03), 0, 0.9),
+    'hornbill': ((0.03, 0.03, 0.035), (0.62, 0.60, 0.55), (0.62, 0.60, 0.55), 1, 0.85),
+    'owl': ((0.36, 0.26, 0.15), (0.10, 0.07, 0.04), (0.30, 0.22, 0.13), 8, 0.9),
+}
+
+def _feather_alpha_mat(name, img, rough=0.6, sheen=0.0):
+    """Card material: picture colour, picture alpha cut at 0.5 (the glTF exporter writes alphaMode MASK)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; pr = nt.nodes['Principled BSDF']
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'; tx.extension = 'EXTEND'
+    nt.links.new(tx.outputs['Color'], pr.inputs['Base Color'])
+    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.5
+    nt.links.new(tx.outputs['Alpha'], gt.inputs[0]); nt.links.new(gt.outputs[0], pr.inputs['Alpha'])
+    pr.inputs['Roughness'].default_value = rough; pr.inputs['Specular IOR Level'].default_value = 0.3
+    try:
+        if sheen: pr.inputs['Sheen Weight'].default_value = sheen
+    except Exception: pass
+    m.blend_method = 'CLIP'; m.use_backface_culling = False; m['ry_keep'] = 1
+    return m
+
+def feather_image(name, kind='kite', seed=0, W=128, H=512):
+    """A feather as a picture (RGBA, u across, v from the quill to the tip): a pale shaft, a vane of barbs slanting to the
+    tip, widest past the middle, the tip soft and frayed, a few splits where barbs part, down at the foot; a peacock
+    feather is a bare shaft with sparse green filaments and the eye near its tip."""
+    rng = np.random.default_rng(seed)
+    x = (np.arange(W) + 0.5) / W * 2 - 1; y = (np.arange(H) + 0.5) / H
+    X, Y = np.meshgrid(x, y); ax_ = np.abs(X)
+    col = np.zeros((H, W, 3)); A = np.zeros((H, W))
+    shaft_w = 0.045 * (1 - 0.75 * Y)
+    if kind == 'peacock':
+        green = np.array((0.03, 0.16, 0.035)); bronze = np.array((0.34, 0.20, 0.03))
+        b = Y - ax_ * 0.30                                      # barb lines run up and out from the shaft
+        fil = (np.abs(np.sin(b * 2 * np.pi * 26 + 2 * np.sin(Y * 17))) > 0.72).astype(float)
+        env = 0.10 + 0.42 * np.clip((Y - 0.12) / 0.45, 0, 1) ** 1.5             # loose filaments, widening toward the eye
+        A = np.where((ax_ < env) & (Y > 0.10) & (Y < 0.62), fil * (rng.random((H, W)) > 0.3), 0.0)
+        col[:] = green * (1 - 0.35 * np.clip(Y / 0.6, 0, 1))[..., None] + bronze * 0.35 * np.clip(Y / 0.6, 0, 1)[..., None]
+        # the eye: an ellipse of rings centred at v = 0.84, framed by dense fringe
+        cy = 0.76; ex = X / 0.70; ey = (Y - cy) / 0.16; r = np.sqrt(ex * ex + ey * ey)
+        heart = np.sqrt((X / 0.27) ** 2 + ((Y - cy + 0.014) / 0.075) ** 2)
+        fringe = (r < 1.0 + 0.10 * np.sin(np.arctan2(ey, ex) * 40)) & (Y > 0.56)
+        A = np.where(fringe, 1.0, A)
+        ring_cols = ((1.0, (0.10, 0.20, 0.04)), (0.80, (0.42, 0.27, 0.04)), (0.62, (0.02, 0.24, 0.14)), (0.48, (0.30, 0.17, 0.03)))
+        for rr, c_ in ring_cols: col[(r < rr) & fringe] = c_
+        col[(heart < 1.0) & fringe] = (0.01, 0.06, 0.26); col[(heart < 0.55) & fringe] = (0.004, 0.015, 0.09)
+        shaft = (ax_ < shaft_w * 0.7) & (Y < 0.72)
+        col[shaft] = (0.45, 0.40, 0.28); A = np.where(shaft, 1.0, A)
+    else:
+        base_c, bar_c, tip_c, bars, asym = FEATHER_KINDS.get(kind, FEATHER_KINDS['kite'])
+        base_c, bar_c, tip_c = (O.dye(x) for x in (base_c, bar_c, tip_c))
+        t = np.clip((Y - 0.14) / 0.86, 0, 1)
+        half = 0.96 * t ** 0.38 * np.sqrt(np.clip(1 - t ** 3.2, 0, 1))      # widest past the middle, a rounded tip
+        half = np.where(X < 0, half * asym, half)
+        b = Y - ax_ * 0.42                                      # barb coordinate: barbs slant toward the tip
+        edge = half * (1 + 0.05 * np.sin(b * 2 * np.pi * 9 + rng.uniform(0, 6)) + 0.03 * np.sin(b * 2 * np.pi * 23))
+        A = (ax_ < edge).astype(float) * (Y > 0.14)
+        for _ in range(int(rng.integers(3, 6))):                # splits where the barbs have parted
+            b0 = rng.uniform(0.25, 0.85); depth = rng.uniform(0.25, 0.7); sd = rng.choice((-1, 1))
+            A[(np.abs(b - b0) < 0.006 + 0.004 * ax_) & (ax_ > edge * (1 - depth)) & (np.sign(X) == sd)] = 0
+        tipz = np.clip((Y - 0.90) / 0.10, 0, 1)                  # frayed soft tip
+        A *= (rng.random((H, W)) > tipz * 0.75)
+        wd = 0.05 + 0.36 * np.sin(np.pi * np.clip((Y - 0.03) / 0.17, 0, 1)) ** 0.7   # fluffy down at the foot, thinning outwards
+        down = (Y > 0.03) & (Y < 0.19) & (rng.random((H, W)) < 0.85 * np.clip(1 - ax_ / wd, 0, 1) ** 0.7)
+        A = np.where((Y > 0.03) & (Y < 0.19), np.maximum(A, down.astype(float)), A)
+        col[:] = base_c
+        if bars:
+            bb = np.sin((b + 0.03 * np.sin(X * 3)) * 2 * np.pi * bars) > 0.45
+            col[bb] = bar_c
+        col = col * (0.82 + 0.18 * np.abs(np.sin(b * 2 * np.pi * 70)))[..., None]       # the barbs themselves
+        tm = np.clip((b - 0.74) / 0.12, 0, 1)[..., None] * 0.6                # the tip's colour, along the barbs
+        col = col * (1 - tm) + np.array(tip_c) * tm
+        col[down] = np.array(base_c) * 0.6 + 0.25
+        shaft = (ax_ < shaft_w) & (Y < 0.985)
+        col[shaft] = (0.62, 0.58, 0.48) if kind not in ('crow', 'hornbill') else (0.05, 0.05, 0.05); A = np.where(shaft, 1.0, A)
+    rgba = np.ones((H, W, 4), np.float32); rgba[..., :3] = O._srgb(col); rgba[..., 3] = A
+    img = bpy.data.images.new(name + '_tex', W, H, alpha=True); img.pixels.foreach_set(rgba.ravel()); img.pack()
+    return img
+
+def feather(base, direction, length, width, name='feather', kind='kite', facing=(0, -1, 0), seed=0, bend=0.10, colour=None):
+    """A feather standing from `base` along `direction`: a card (shaft + vane cut out of a picture, feather_image) with a
+    gentle bend and a shallow V along the shaft, and the quill's foot as a thin tube."""
+    d = np.array(direction, float); d /= np.linalg.norm(d); f = np.array(facing, float); f -= d * (f @ d); f /= np.linalg.norm(f)
+    s = np.cross(d, f); base = np.array(base, float)
+    img = feather_image(name, kind, seed)
+    mat = _feather_alpha_mat(name + '_mat', img, rough=0.45 if kind == 'peacock' else 0.6)
+    nu, nv = 5, 16; verts = []; uvs = []
+    for j in range(nv + 1):
+        t = j / nv
+        for i in range(nu):
+            u = i / (nu - 1); xx = (u * 2 - 1)
+            p = base + d * (t * length) - f * (bend * length * t * t) + s * (xx * width / 2) - f * (0.12 * width * abs(xx))
+            verts.append(p); uvs.append((u, t))
+    faces = [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv) for i in range(nu - 1)]
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in verts], [], faces); me.update()
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        for li, vi in zip(p.loop_indices, p.vertices): uv.data[li].uv = uvs[vi]
+        p.use_smooth = True
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); me.materials.append(mat)
+    ob['ry_bone'] = 'DEF-spine.006'
+    quill = O.mat_leather('Quill', (0.55, 0.50, 0.40), 0.5)
+    q = O.cyl(V(tuple(base - d * 0.02)), V(tuple(base + d * length * 0.16)), 0.0016, quill, name + '_quill', 6); q['ry_bone'] = 'DEF-spine.006'
+    return [ob, q]
 
 def head_feathers(body, rig, kind='forest', n=1, seed=0, crown=None):
     """Krishna's peacock feather at the front of the crown, or one to three forest feathers in the hair at the back."""
@@ -564,16 +784,91 @@ def head_feathers(body, rig, kind='forest', n=1, seed=0, crown=None):
     if kind == 'peacock':
         tip = top + ax * (0.07 if crown == 'mukuta' else 0.0) + np.array([0.045, -0.045, 0.0])
         d = ax + np.array([0.55, 0.05, 0.0])
-        out += feather(tip - d / np.linalg.norm(d) * 0.05, d, 0.27, 0.05, 'peacock_feather', 'peacock')
+        out += feather(tip - d / np.linalg.norm(d) * 0.05, d, 0.26, 0.085, 'peacock_feather', 'peacock', seed=seed, bend=0.06)
     else:
-        cols = [(0.22, 0.12, 0.05), (0.60, 0.57, 0.50), (0.03, 0.028, 0.025), (0.35, 0.10, 0.03)]
+        kinds = ('kite', 'heron', 'crow', 'junglefowl', 'hornbill', 'owl')
         for i in range(n):
             a = (i - (n - 1) / 2) * 0.35 + rng.uniform(-0.1, 0.1)
             p = top + np.array([0.0, 0.045, -0.040]) + np.array([math.sin(a) * 0.04, 0, 0])
             d = ax + np.array([math.sin(a) * 0.9 + 0.25, 0.45, 0.0])
-            out += feather(p, d, 0.20 + 0.06 * rng.random(), 0.046, 'forest_feather', 'plain', facing=(0, -1, 0.2),
-                           colour=cols[int(rng.integers(len(cols)))])
+            out += feather(p, d, 0.20 + 0.06 * rng.random(), 0.060, 'forest_feather', kinds[int(rng.integers(len(kinds)))],
+                           facing=(0, -1, 0.2), seed=seed * 7 + i)
     return out
+
+# ---------------------------------------------------------------- the head veil
+def head_veil(body, rig, mat, name='shawl_veil', seed=6, open_face=1.15, back=0.24, side=0.09):
+    """A veil (the end of the upper cloth drawn over the head, avagunthana): from the crown of the head over the hair, open
+    round the face (open_face: half the opening's angle at the eyes, radians from the front), falling past the ears onto
+    the shoulders and down the back (back: how far below the shoulders at the back).  Built from horizontal slices of the
+    posed head, hair, ornaments and shoulders (the cloth hangs: it never draws in under the chin), so it fits any head,
+    hair style, crown-less ornaments and Gandhari's blindfold (which stays in sight in front)."""
+    co = O.posed_co(body)
+    low = O.group_sum(body, ('forearm', 'hand', 'f_', 'thumb', 'palm'))
+    pts = [co[low < 0.3]]
+    for o in bpy.data.objects:                                   # long hair, buns, flowers, ear rings, blindfold, cloth
+        if o.type == 'CURVES' and o.name.startswith('hair') and len(o.data.points):
+            a = np.zeros(len(o.data.points) * 3, np.float32); o.data.position_data.foreach_get('vector', a)
+            M = np.array(o.matrix_world); pts.append(a.reshape(-1, 3)[::3] @ M[:3, :3].T + M[:3, 3])
+        elif o.type == 'MESH' and o is not body and not o.name.startswith(('dhoti', 'shawl_veil')) and not o.hide_render and o.visible_get() \
+                and len(o.data.vertices) < 400000:
+            a = np.zeros(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', a); M = np.array(o.matrix_world)
+            pts.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
+    P = np.concatenate(pts)
+    h, ax, Lh = _head_frame(rig)
+    for o in bpy.data.objects:                                   # (what the veil rests on, for the log)
+        if o.type == 'MESH' and o is not body and not o.hide_render and o.visible_get() and len(o.data.vertices):
+            bb = np.array([o.matrix_world @ V(b_) for b_ in o.bound_box])
+            if bb[:, 2].max() > h[2] and np.abs(bb[:, :2] - h[:2]).max() > 0.2: print('head_veil: wide object near the head', o.name)
+    _, sh, _ = O.bone_world(rig, 'DEF-shoulder.L'); z_sh = float(sh.z)
+    _, nk, _ = O.bone_world(rig, 'DEF-spine.004')
+    hc = h + ax * (0.55 * Lh); c = np.array([hc[0], hc[1] + 0.01])
+    near = P[(np.abs(P[:, 0] - c[0]) < 0.35) & (np.abs(P[:, 1] - c[1]) < 0.35)]
+    head_pts = near[np.linalg.norm(near[:, :2] - c, axis=1) < 0.16]
+    z_top = float(head_pts[:, 2].max()) + 0.010
+    z_bot = z_sh - 0.05 - back
+    zs = np.linspace(z_top, z_bot, 70); Kp = 144; thp = np.linspace(0, 2 * np.pi, Kp, endpoint=False)
+    Rt = []; prev = None
+    for z in zs:
+        S = near[np.abs(near[:, 2] - z) < 0.010][:, :2]
+        if len(S) >= 3: R = O._polar(O._hull(S), c, Kp)[1]
+        else: R = np.full(Kp, 0.005) if prev is None else prev.copy()
+        if prev is not None: R = np.maximum(R, prev - 0.0045)    # cloth falls: never pulled in under the chin
+        prev = R.copy(); Rt.append(R)
+    Rt = np.array(Rt)
+    for _ in range(3): Rt = (np.roll(Rt, 1, 1) + 2 * Rt + np.roll(Rt, -1, 1)) / 4
+    z_eye = float(h[2] + ax[2] * 0.42 * Lh); z_chin = float(h[2] - 0.02)
+    def Rat(z, t):
+        i = np.clip((z_top - z) / (z_top - z_bot) * (len(zs) - 1), 0, len(zs) - 1.0001); i0 = int(i); fz = i - i0
+        k = (t % (2 * np.pi)) / (2 * np.pi) * Kp; k0 = int(k) % Kp; k1 = (k0 + 1) % Kp; g = k - int(k)
+        a_ = Rt[i0, k0] * (1 - g) + Rt[i0, k1] * g; b_ = Rt[i0 + 1, k0] * (1 - g) + Rt[i0 + 1, k1] * g
+        return a_ * (1 - fz) + b_ * fz
+    def opening(z):                                            # half-angle of the opening round the face
+        if z > z_eye: return 0.30 + (open_face - 0.30) * np.clip((z_top - z) / max(z_top - z_eye, 1e-3), 0, 1) ** 0.7
+        if z > z_chin: return open_face
+        return open_face - 0.40 * np.clip((z_chin - z) / 0.12, 0, 1)
+    rng = np.random.default_rng(seed); ph = rng.uniform(0, 6.28, 3)
+    Ku, Mv = 72, 44; rings = []; vs = []
+    for j in range(Mv + 1):
+        t = j / Mv; row = []
+        for i in range(Ku):
+            s = i / (Ku - 1)
+            def place(zh):
+                z = z_top - (z_top - zh) * t ** 1.1
+                al = opening(z); return z, al + (2 * np.pi - 2 * al) * s     # round the back from one side of the face to the other
+            z, phi = place(z_bot)
+            for _ in range(2):                                     # the hem: lowest at the back, at the shoulders at the sides
+                z, phi = place(z_sh - side - (back - side + 0.04) * ((1 - math.cos(phi)) / 2) ** 1.5)
+            tt = -np.pi / 2 + phi                                    # polar angle (front = -90 degrees)
+            f = np.clip((z_eye - z) / max(z_eye - z_bot, 1e-3), 0, 1)
+            R = Rat(z, tt) + 0.006 + 0.020 * f
+            R += (0.002 + 0.016 * f ** 1.3) * math.sin(phi * 9 + ph[0] + 3 * f) + 0.008 * f * math.sin(phi * 4 + ph[1])
+            row.append(np.array([c[0] + R * math.cos(tt), c[1] + R * math.sin(tt), z]))
+        rings.append(row); vs.append(1 - t)
+    R0 = np.array(rings)
+    for _ in range(2): R0[:, 1:-1] = (R0[:, :-2] + 2 * R0[:, 1:-1] + R0[:, 2:]) / 4
+    ob = O._loft([list(r) for r in R0], vs, name, mat, False, 0.0022, 2, 0.004, 0.05, ulen=Ku / (Ku - 1))
+    print('head_veil: top %.3f, hem %.3f..%.3f' % (z_top, z_sh - 0.04 - back, z_sh - side))
+    return ob
 
 def earrings(body, rig, kind, mat, name='earring'):
     """Ear ornaments at the lowest point of each ear: ring (small hoop), kundala (large hoop), drop (a bell below a stud),
@@ -1117,15 +1412,25 @@ def build(body, rig, spec, style=None, head_kind=None, beard=None, sim=True):
     J = stt.get('jewels')
     if J is not None:
         crown = J.get('crown')
-        if hk == 'crown': hk = 'short'                         # the crown is made below, as the plan says
+        if hk == 'crown': hk = 'turban' if crown == 'turban' else 'short'     # the crown is made below, as the plan says
     else:
         crown = 'circlet' if (spec.get('crown') or (stt.get('crown') and hk == 'short')) else None
         if hk == 'crown': crown = None                         # head() puts the circlet on
-    head(body, rig, hk, beard or spec['beard'], cid=spec.get('id', ''), years=spec.get('years', 30),
-         grey=spec.get('grey', 0.0), style=spec.get('style_name', ''), **kw)
+    hobs = head(body, rig, hk, beard or spec['beard'], cid=spec.get('id', ''), years=spec.get('years', 30),
+                grey=spec.get('grey', 0.0), style=spec.get('style_name', ''), **kw)
     if hk == 'own': clear_face_hair(body, rig)
     cm = _metal((J or {}).get('neck_metal') if (J or {}).get('neck_metal') in METALS else 'gold')
     if crown == 'mukuta': mukuta(body, rig, cm)
+    elif crown == 'cap':
+        mukuta(body, rig, cm, name='crown_cap', height=0.11, prof=CAP_PROF, lobes=8, knob=0.012,
+               dome=O.mat_cloth('CapCloth', stt.get('sash') or (0.16, 0.005, 0.012), rough=0.55, sheen=0.3, weave=2400, bump=0.1, fold=0.25))
+    elif crown == 'kirita': kirita(body, rig, cm)
+    elif crown == 'turban': turban_crest(body, rig, cm, hobs or [o for o in bpy.data.objects if o.name.startswith('turban')])
     elif crown in ('circlet', 'diadem'): circlet(body, rig, cm, thin=crown == 'diadem')
     if spec.get('blindfold'): blindfold(body, rig)
+    if stt.get('veil'):                                        # last: it drapes over the hair, ornaments and blindfold
+        vb = stt.get('veil_border'); silk = stt.get('silk', False)
+        vm = O.mat_cloth('Veil', stt['veil'], weave=1600, fold=0.35, bump=0.12, border=vb, pattern='border' if vb else None, edges=1.6,
+                         **(dict(rough=0.6, sheen=0.18) if silk else dict(rough=0.85, sheen=0.05)))
+        head_veil(body, rig, vm, seed=len(spec.get('id', '')))
     L.hide_helpers()
