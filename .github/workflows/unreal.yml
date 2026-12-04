@@ -400,7 +400,9 @@ jobs:
             echo "===== criteria"; grep -rn -B60 -A10 "meet all the criteria" $V | head -160
             echo "===== switches"; grep -rnE "FParse::Param\(FCommandLine::Get\(\), TEXT\(\"[A-Za-z]*(Vulkan|Profile|CPU|Software|Device)[A-Za-z]*\"" $V | head -40
             echo "===== cvars"; grep -rnE "TEXT\(\"r\.Vulkan\.[A-Za-z.]*(Profile|CPU|Device|Allow|Require|Skip)[A-Za-z.]*\"" $V | head -40
-            echo "===== cpu"; grep -rn "VK_PHYSICAL_DEVICE_TYPE_CPU" -A4 $V | head -40
+            echo "===== all r.Vulkan cvars"; grep -rhoE "TEXT\(\"r\.Vulkan\.[A-Za-z0-9.]+\"" $V | sort -u | head -150
+            echo "===== subgroup size"; grep -rnE "RequiredSubgroupSize|subgroupSizeControl|computeFullSubgroups|SupportsWaveOperations|MinWaveLaneCount|WaveSize" $V | head -60
+            echo "===== compute pipeline"; grep -n -A45 "CreateComputePipelineFromShader(" $V/Private/VulkanPipeline.cpp | head -120
           ' "$UE_ROOT_LINUX" 2>&1 | tee vulkan-source.txt
           { echo '```'; cat vulkan-source.txt | cut -c1-240; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
