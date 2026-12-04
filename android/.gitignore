@@ -1,0 +1,6 @@
+.gradle/
+build/
+app/build/
+local.properties
+# the page is copied in by .github/workflows/android.yml from the tested preview run
+app/src/main/assets/

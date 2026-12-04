@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+// versionCode comes from the workflow's run number (-PversionCode=N); 1 for a local build
+def vc = (project.findProperty('versionCode') ?: '1') as Integer
+
+android {
+    namespace 'com.rathayuga.preview'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rathayuga.preview'
+        minSdk 26
+        targetSdk 35
+        versionCode vc
+        versionName "0.1.${vc}"
+    }
+    buildTypes {
+        debug { debuggable true }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources {
+        // the page's files are read as streams; the models and textures inside are already compressed
+        noCompress += ['glb', 'ktx2', 'jpg', 'png', 'webp', 'ogg', 'mp3']
+    }
+}

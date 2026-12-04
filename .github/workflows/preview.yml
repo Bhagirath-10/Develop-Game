@@ -405,3 +405,11 @@ jobs:
         run: |
           echo "The mission test failed (see mission/report.json on the branch results-preview)."
           exit 1
+
+  android:
+    # the phone app (android.yml): only after the preview and mission tests passed
+    needs: [preview]
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    uses: ./.github/workflows/android.yml
+    permissions:
+      contents: write
