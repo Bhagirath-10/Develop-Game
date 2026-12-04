@@ -197,7 +197,7 @@ def summarize(shots, out, run_url='', download='success'):
         for f in sorted(os.listdir(d)):
             if f.lower().endswith('.png'):
                 pics.append(copy_picture(os.path.join(d, f), os.path.join(od, f)))
-        for f in ('report.json', 'attempt.json'):
+        for f in ('report.json', 'attempt.json', 'log-tail.txt'):
             if os.path.exists(os.path.join(d, f)):
                 shutil.copyfile(os.path.join(d, f), os.path.join(od, f))
         with open(os.path.join(od, 'log-excerpt.txt'), 'w', encoding='utf-8') as f:

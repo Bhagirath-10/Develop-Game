@@ -52,6 +52,10 @@ on:
         description: 'engine image to use instead of the default list (for example ghcr.io/epicgames/unreal-engine:dev-5.5.4)'
         required: false
         default: ''
+      pictures_from_run:
+        description: 'only take pictures: id of an earlier Unreal run whose rathayuga-linux.tar to use (skips import, compile and packaging)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -118,7 +122,7 @@ jobs:
           echo "Windows runner job: $WINDOWS; Android: $ANDROID" >> "$GITHUB_STEP_SUMMARY"
 
   assets:
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' || needs.check.outputs.windows == 'true') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' || needs.check.outputs.windows == 'true') && !inputs.pictures_from_run }}
     name: Pipeline assets for the import
     needs: [static, check]
     runs-on: ubuntu-latest
@@ -206,7 +210,7 @@ jobs:
           retention-days: 3
 
   linux:
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' && needs.assets.result == 'success') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (needs.check.outputs.has_token == 'true' && needs.assets.result == 'success') && !inputs.pictures_from_run }}
     name: Engine ${{ matrix.target }} (container)
     needs: [check, assets]
     runs-on: ${{ vars.UE_LINUX_RUNNER || 'ubuntu-latest' }}
@@ -372,13 +376,14 @@ jobs:
     # 1. medium settings with Lumen GI and reflections; 2. if 1 did not get every picture: no Lumen, no virtual shadows,
     # no Nanite, -sm5; 3. if neither got a picture: as 2 but -RenderOffscreen instead of the X screen. The README on the
     # branch "results-unreal" says which attempt each picture comes from and the settings the game reported.
-    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.linux.outputs.linux_package == 'true') }}
+    if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && (needs.linux.outputs.linux_package == 'true' || inputs.pictures_from_run != '')) }}
     name: Pictures of the Linux build (software Vulkan), to the branch "results-unreal"
     needs: [linux]
     runs-on: ubuntu-latest
     timeout-minutes: 170
     permissions:
       contents: write
+      actions: read      # pictures_from_run: the package of an earlier run
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -392,6 +397,8 @@ jobs:
         with:
           name: rathayuga-linux.tar
           path: ${{ runner.temp }}/dl
+          run-id: ${{ inputs.pictures_from_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Software Vulkan (Mesa lavapipe) and a virtual X screen
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
@@ -440,7 +447,7 @@ jobs:
             local out="$S/$name" code=0 t0
             mkdir -p "$out"; t0=$(date +%s); ORDER=$((ORDER + 1))
             local args=("-RathayugaShots=$out" "-RathayugaShotsLabel=$name" "-RathayugaShotsMaxMinutes=$mins" -RathayugaShotsWarmup=40 -RathayugaShotsFrames=24
-                        -vulkan -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
+                        -vulkan -SkipVulkanProfileCheck -ResX=1280 -ResY=720 -windowed "-ExecCmds=$cmds" -AllowSoftwareRendering -unattended -nosound -nosplash -stdout -FullStdOutLogOutput "$@")
             echo "::group::attempt $name ($display, up to $mins min)"
             if [ "$display" = xvfb ]; then
               timeout --kill-after=60 $((mins * 60 + 300)) xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" "$GAME" "${args[@]}" > "$out/game.log" 2>&1 || code=$?
@@ -449,6 +456,7 @@ jobs:
             fi
             python3 -c "import json,sys;a=sys.argv;json.dump(dict(name=a[2],order=int(a[3]),display=a[4],minutes=int(a[5]),exit_code=int(a[6]),seconds=int(a[7]),console=a[8].split(','),args=a[9:]),open(a[1],'w'),indent=1)" \
               "$out/attempt.json" "$name" "$ORDER" "$display" "$mins" "$code" "$(( $(date +%s) - t0 ))" "$cmds" "$@"
+            tail -n 120 "$out/game.log" > "$out/log-tail.txt" || true   # how it ended, on the branch results-unreal
             grep -E 'LogRathayuga|LogVulkanRHI|LogRHI|LogInit: Display: (RHI|Using)|Fatal|Error:|Assertion failed|Signal|Segmentation' "$out/game.log" | tail -n 100 || true
             echo "::endgroup::"
             echo "attempt $name: exit code $code, $(ls "$out"/*.png 2>/dev/null | wc -l) pictures, $(( $(date +%s) - t0 )) s"
