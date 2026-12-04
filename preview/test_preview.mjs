@@ -122,6 +122,15 @@ try {
   const s2 = await page.evaluate(() => window.__preview.state());
   report.seam = s2;
 
+  // 7. a market street of Hastinapura: village props (pipeline/props.py) placed by life_plan.py are drawn near the walker
+  await page.evaluate(() => { window.__preview.teleportKm(8.981, 9.335); window.__preview.face(0); window.__preview.setView('follow'); });
+  await frames(6);
+  const s3 = await page.evaluate(() => window.__preview.state());
+  report.street = { props: s3.props, propModels: s3.propModels, x_km: s3.x_km, y_km: s3.y_km };
+  if (s3.propModels) check('street life: village props drawn round the walker in a market street', s3.props > 20, report.street);
+  else console.log('skip  street life (no props in the manifest: build pipeline/props.py, then build_assets.py)');
+  await shot('street.png', 'a market street of Hastinapura: stalls, pots, carts and sacks near the walker');
+
   report.console_errors = report.console.filter((l) => l.startsWith('error'));
   check('no console errors', report.console_errors.length === 0 && report.errors.length === 0, [...report.console_errors, ...report.errors].slice(0, 10));
   report.renderer = s1.renderer;

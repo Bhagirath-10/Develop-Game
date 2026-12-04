@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
+import { NearProps } from './life.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -266,6 +267,7 @@ export class World {
   async load(ids, opts, progress) {
     let done = 0;
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps }); this.root.add(this.props.group); }
     await Promise.all(ids.map(async (id) => {
       const tile = this.m.tiles.find((t) => t.id === id);
       const e = await loadTile(tile, this.base, opts);
@@ -273,6 +275,7 @@ export class World {
       progress && progress(++done / ids.length);
     }));
     if (this.near.loading) await this.near.loading;
+    if (this.props.loading) await this.props.loading;
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).
@@ -281,6 +284,7 @@ export class World {
     if (this.nearAt && this.nearAt.distanceTo(centre) < 8) return;
     this.nearAt = centre.clone(); this.root.updateMatrixWorld(true);
     this.near.update(this, centre);
+    if (this.props) this.props.update(this, centre);
   }
 
   tileAt(xKm, yKm) {

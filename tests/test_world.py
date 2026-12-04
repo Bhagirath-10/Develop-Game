@@ -299,6 +299,21 @@ built = sorted(glob.glob(os.path.join(REPO, 'pipeline', 'out', 'world', '*', '*_
 big = ['%s %.1f MB' % (os.path.basename(f), os.path.getsize(f) / 1e6) for f in built if os.path.getsize(f) > STATIC_MAX_MB * 1e6]
 if built: check(not big, '%d built tiles: every _static.glb under %.0f MB (largest %.1f MB)' % (len(built), STATIC_MAX_MB, max(os.path.getsize(f) for f in built) / 1e6) + ('' if not big else ': ' + ', '.join(big)))
 else: print('skip  static glb size (no tiles built in pipeline/out/world)')
+# ---- street life in built tiles: every entry names a library prop or animal, with tile position, height and turn
+LIFE = json.load(open(os.path.join(REPO, 'game', 'world', 'life.json'), encoding='utf-8'))['library']
+known = {k: set(LIFE[k]) for k in ('props', 'animals')}
+lived = [f for f in sorted(glob.glob(os.path.join(REPO, 'pipeline', 'out', 'world', '*', '*_placements.json'))) if 'life' in json.load(open(f))]
+if lived:
+    bad_life, n_life = [], 0
+    for f in lived:
+        P = json.load(open(f)); size = float(P.get('size_m', 1000))
+        for q in P['life']:
+            n_life += 1; kind = 'animals' if q.get('type') == 'animal' else 'props'
+            if q.get('id') not in known[kind] or not (0 <= q['pos'][0] <= size and 0 <= q['pos'][1] <= size) or 'z' not in q or 'yaw_deg' not in q:
+                bad_life.append('%s %s' % (os.path.basename(f), q.get('id')))
+    check(n_life and not bad_life, '%d built tiles with street life: %d props and animals, each a library id inside its tile with height and turn' % (len(lived), n_life)
+          + ('' if not bad_life else ': ' + ', '.join(bad_life[:5])))
+else: print('skip  street life in built tiles (no tile built with place.life)')
 import nightly_plan as N
 try:
     cfg = N.read(); N.check(cfg); check(True, 'nightly.txt: parts %s, world %r, characters %r' % (','.join(cfg['parts']), cfg['world'], cfg['characters']))

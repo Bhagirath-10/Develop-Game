@@ -642,6 +642,16 @@ def build(tid):
             elif k == 'tree': p = loc(it[1]); mb.trees.append((p[0], p[1], it[2], 0.1, 0.5))
         p = loc((cx, cy))
         place['settlements'].append(dict(id=s.get('id'), name=s.get('name'), kind=s.get('kind'), pos=[round(p[0], 1), round(p[1], 1)], radius=round(rad), items_here=built))
+    # ---- street life: props and animals in sets (pipeline/life_plan.py + game/world/life.json); LIFE=0 skips
+    place['life'] = []
+    if os.environ.get('LIFE', '1') != '0':
+        import life_plan as LP
+        for s in all_settlements(W):
+            rad = settlement_radius_m(s) + 450; cx, cy = s['pos_km'][0] * 1000, s['pos_km'][1] * 1000
+            if cx + rad < OX or cx - rad > OX + S or cy + rad < OY or cy - rad > OY + S: continue
+            for q in LP.plan(s, RV=RVW, roads=roads(W), world=W):
+                if not inside((q['pos'][0] / 1000, q['pos'][1] / 1000), box): continue
+                p = loc(q['pos']); place['life'].append(dict(q, pos=[round(p[0], 2), round(p[1], 2)]))
     # ---- reeds: clumps along the water's edge where it is not dry sand, off settlements and roads
     mb.begin('reed', 'none')
     if RV:
@@ -743,6 +753,7 @@ def build(tid):
         p_ = b_.get('pos') or [(b_['box'][0] + b_['box'][2]) / 2, (b_['box'][1] + b_['box'][3]) / 2]; b_['z'] = round(hz(p_[0], p_[1]), 2)
         if 'rot' in b_: b_['yaw_deg'] = unity_yaw_deg(b_['rot'])
     for fl in place['fields']: fl['z'] = round(hz(fl['pos'][0], fl['pos'][1]), 2)
+    for q in place['life']: q['z'] = round(hz(q['pos'][0], q['pos'][1]), 2)
     for tr in place['trees']: tr['yaw_deg'] = unity_yaw_deg(tr['rot'])
     return dict(W=W, t=t, box=box, biome=biome_key_, S=S, ter=ter, place=place, hz=hz, edges=edges, grid_m=step, mb=mb, obs=obs, river_shore=river_shore,
                 grid=(v, n), ground_layers=ground_layers, origin=(OX, OY))

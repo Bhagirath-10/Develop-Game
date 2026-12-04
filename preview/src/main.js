@@ -24,7 +24,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: fa
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
 // objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
-const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees };
+const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees, nearProps: TIERS[tierPick.tier].nearProps };
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
@@ -412,7 +412,7 @@ function updateCamera(dt) {
   const pivot = camTarget.clone().addScaledVector(right, shoulder);
   // keep the camera out of walls: rays from the head to the shoulder and from there back; pull in at once, ease out
   let d = dist;
-  const objs = solidsNear(state.pos);
+  const objs = solidsNear(state.pos).concat(world.props ? world.props.blockers : []);   // walls, roofs and close props (stall awnings, carts)
   if (objs.length && !state.fast) {
     ray.set(camTarget, right); ray.far = shoulder + 0.25;
     const hs = ray.intersectObjects(objs, false)[0];
@@ -591,7 +591,7 @@ Object.assign(api, {
   state: () => {
     const km = world.toWorldKm(state.pos);
     return { x_km: km.x, y_km: km.y, y: state.pos.y, ground: world.heightAt(state.pos, false), floor: floorAt(state.pos, state.pos.y),
-      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], hero: hero && hero.c.id,
+      speed: state.speed, fps, tier: looks.tier, view: state.view, origin: world.origin, tiles: [...world.tiles.keys()], props: world.props ? world.props.shown : 0, propModels: manifest.life && manifest.life.props ? manifest.life.props.catalogue.length : 0, hero: hero && hero.c.id,
       npcs: npcs.map((n) => ({ id: n.c.id, name: n.c.short, x: n.obj.position.x, y: n.obj.position.y, z: n.obj.position.z, ground: world.heightAt(n.obj.position, true) })),
       renderer: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, blocked: state.blocked };
   },
