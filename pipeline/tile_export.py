@@ -37,7 +37,7 @@ LOOKS = {
     'mud': ([(0.27, 0.18, 0.105), (0.35, 0.245, 0.14), (0.24, 0.185, 0.13), (0.40, 0.30, 0.19)], 0.85, 0.0),
     'ochre': ([(0.27, 0.065, 0.03), (0.33, 0.095, 0.045)], 0.85, 0.0),
     'goods': ([(0.45, 0.33, 0.07), (0.40, 0.07, 0.03), (0.10, 0.20, 0.04), (0.50, 0.44, 0.33), (0.30, 0.14, 0.05), (0.55, 0.25, 0.04)], 0.9, 0.0),
-    'thatch': ([(0.21, 0.165, 0.085), (0.16, 0.13, 0.075), (0.13, 0.115, 0.085), (0.26, 0.205, 0.10)], 0.95, 0.0),
+    'thatch': ([(0.28, 0.21, 0.105), (0.23, 0.18, 0.095), (0.20, 0.17, 0.12), (0.32, 0.24, 0.115)], 0.95, 0.0),   # (lighter than city.py: x thatch texture)
     'timber': ([(0.085, 0.05, 0.03), (0.12, 0.075, 0.04), (0.07, 0.045, 0.03)], 0.7, 0.0),
     'lime': ([(0.52, 0.48, 0.40), (0.60, 0.56, 0.48), (0.46, 0.41, 0.33)], 0.8, 0.0),
     'brick': ([(0.17, 0.125, 0.09), (0.235, 0.18, 0.125)], 0.9, 0.0),
@@ -58,6 +58,8 @@ LOOKS = {
     'water': ([(0.030, 0.045, 0.036), (0.045, 0.056, 0.042), (0.085, 0.08, 0.055)], 0.08, 0.0),   # deep middle .. silty shore
     'moat': ([(0.03, 0.055, 0.03)], 0.1, 0.0),
     'gold': ([(0.83, 0.56, 0.18)], 0.3, 1.0),
+    'stone': ([(0.36, 0.28, 0.20), (0.42, 0.33, 0.245), (0.33, 0.27, 0.21)], 0.8, 0.0),                # palace plinth and steps
+    'tile': ([(0.30, 0.12, 0.06), (0.36, 0.15, 0.075)], 0.7, 0.0),                                   # clay roof tiles
 }
 RENAME = {'river': 'water'}                       # MB key in tile_build -> exported material name
 GROUP_OF = {'wall': 'buildings', 'gate': 'buildings', 'palace': 'buildings', 'house': 'buildings', 'tent': 'buildings', 'misc': 'buildings',
@@ -70,7 +72,10 @@ SMOOTH = ('water', 'pot', 'gold', 'goods')         # shared corners with smooth 
 CAP_M2 = 0.03                                     # flat-shaded: horizontal faces smaller than this (tops of thin posts) are left out
 
 def base_colour(name):
-    """baseColorFactor of a material: the brightest value of its palette per channel, so COLOR_0 = colour / base stays in 0..1."""
+    """What COLOR_0 is measured against: for a material with a PBR texture set (PBR) the texture's mean colour (its
+    baseColorFactor is then 1, and texture x COLOR_0 gives the palette colours on average); otherwise its
+    baseColorFactor, the brightest value of its palette per channel.  Either way COLOR_0 = colour / base stays in 0..1."""
+    if name in PBR: return np.array(pbr_sets()[PBR[name][0]]['mean'], dtype=np.float64)
     P = np.array(LOOKS.get(name, ([(0.3, 0.3, 0.3)], 0.9, 0.0))[0], dtype=np.float64)
     return P.max(axis=0)
 
@@ -86,11 +91,15 @@ def to_gltf(a):
     a = np.asarray(a, dtype=np.float64); return np.stack([a[:, 0], a[:, 2], -a[:, 1]], axis=1)
 
 # ---------------------------------------------------------------- mesh assembly
-def flat_mesh(V, faces, colour, smooth=False, water=False):
+def flat_mesh(V, faces, colour, smooth=False, water=False, name=None, rz=None, origin=(0.0, 0.0)):
     """V: N x 3 (Blender axes), faces: list of index tuples, colour: N x 3 linear.  Returns dict of numpy arrays in glTF
     axes: P, UV, C, I (triangles) and, for smooth meshes, N.  Flat meshes get their corners split per face and NO normals
     (glTF: a client must then compute flat normals, which is what these faceted buildings want, at a third less size).
-    Degenerate faces and the tiny tops of thin posts are dropped."""
+    Degenerate faces and the tiny tops of thin posts are dropped.
+    name: material name, picks the UVs (surface_uv: repeats of its PBR set, PBR[name]) and the corner shading (shade:
+    darker where it meets the ground, earth rising up walls, dark undersides); rz: height of every corner above the
+    ground it stands on (the builder's z), needed for that shading; origin: tile south-west corner in world metres, so
+    the textures run on across tile edges."""
     V = np.asarray(V, dtype=np.float64)
     if smooth:
         T = [(f[0], f[k], f[k + 1]) for f in faces for k in range(1, len(f) - 1)]
@@ -105,7 +114,13 @@ def flat_mesh(V, faces, colour, smooth=False, water=False):
             Nb = np.zeros_like(P)
             for k in range(3): np.add.at(Nb, T[:, k], fn)
             Nb /= np.maximum(np.linalg.norm(Nb, axis=1), 1e-12)[:, None]
-        return dict(P=to_gltf(P), N=to_gltf(Nb), UV=box_uv(P, Nb), C=colour[used], I=T.reshape(-1))
+        size = PBR_SIZE(name)
+        uv = box_uv(P + (origin[0], origin[1], 0.0), Nb) / size
+        uv -= np.floor(uv.min(axis=0)) if len(uv) else 0.0
+        col = colour[used] * (shade(name, rz[used], Nb) if rz is not None and name in SHADE else 1.0)
+        return dict(P=to_gltf(P), N=to_gltf(Nb), UV=uv, C=col, I=T.reshape(-1))
+    if rz is not None and name in BANDS:                                                     # walls: a corner row at the dirt line
+        V, rz, colour, faces = cut_bands(V, rz, colour, faces, BANDS[name])
     by_len = {}
     for f in faces:
         if len(f) >= 3: by_len.setdefault(len(f), []).append(f)
@@ -116,8 +131,11 @@ def flat_mesh(V, faces, colour, smooth=False, water=False):
         ok = (ln > 1e-9) & ~((np.abs(n[:, 2]) > 0.9 * ln) & (ln < 2 * CAP_M2))
         F, Q, n, ln = F[ok], Q[ok], n[ok], ln[ok]
         if not len(F): continue
-        m = len(F); P = Q.reshape(-1, 3)
-        Ps.append(P); UVs.append(box_uv(P, np.repeat(n / ln[:, None], L, axis=0))); Cs.append(colour[F.reshape(-1)])
+        m = len(F); P = Q.reshape(-1, 3); nh = n / ln[:, None]
+        Ps.append(P); UVs.append(surface_uv(Q, nh, name, origin).reshape(-1, 2))
+        c = colour[F.reshape(-1)]
+        if rz is not None and name in SHADE: c = c * shade(name, rz[F.reshape(-1)], np.repeat(nh, L, axis=0))
+        Cs.append(c)
         o = base + np.arange(m) * L
         Is.append(np.concatenate([np.stack([o, o + k, o + k + 1], axis=1) for k in range(1, L - 1)], axis=0).reshape(-1)); base += m * L
     if not Ps: return None
@@ -128,6 +146,90 @@ def box_uv(P, Nb):
     an = np.abs(Nb); up = (an[:, 2] >= an[:, 0]) & (an[:, 2] >= an[:, 1]); ex = ~up & (an[:, 0] >= an[:, 1])
     u = np.where(up, P[:, 0], np.where(ex, P[:, 1], P[:, 0])); v = np.where(up, P[:, 1], P[:, 2])
     return np.stack([u, -v], axis=1)
+
+# ---------------------------------------------------------------- PBR surfaces (pipeline/pbr_lib.py)
+# glb material name -> (PBR set, UV layout).  UV layouts, per face (corners are split per face, so each face may have its own):
+#   plane  the face's own plane: u along the level direction of the face, v up the slope (walls: up; roofs: up to the
+#          ridge, so thatch courses and straw run the right way); level faces use (east, north)
+#   grain  v along the face's longest edge (timber: the grain runs along posts, beams and planks)
+#   along  v along the face's first edge (fields: furrows run along the plot)
+#   road   as along, and u measured from the middle of the face, so the two cart ruts lie either side of the middle
+# Texture coordinates are world metres / the set's repeat (pbr_lib.SETS[set]['size_m']), less a whole number per face.
+PBR = {'lime': ('lime_plaster', 'plane'), 'ochre': ('lime_plaster', 'plane'), 'mud': ('mud_plaster', 'plane'),
+       'brick': ('mud_brick', 'plane'), 'stone': ('stone', 'plane'), 'earthwork': ('rampart_earth', 'plane'),
+       'timber': ('timber', 'grain'), 'thatch': ('thatch', 'plane'), 'tile': ('clay_tile', 'plane'), 'pot': ('terracotta', 'plane'),
+       'road': ('road', 'road'), 'street': ('road', 'road'), 'yard': ('ground_town', 'plane'), 'sand': ('ground_silt', 'plane'),
+       'crop': ('crop_field', 'along')}
+TEX_URI = '../textures/'               # where the shared texture files are, seen from a tile's folder (pipeline/out/world/<id>/)
+_SETS = None
+def pbr_sets():
+    global _SETS
+    if _SETS is None:
+        import pbr_lib; _SETS = pbr_lib.SETS
+    return _SETS
+def PBR_SIZE(name):
+    return pbr_sets()[PBR[name][0]]['size_m'] if name in PBR else 1.0
+
+def surface_uv(Q, nh, name, origin=(0.0, 0.0)):
+    """UVs (m x L x 2) of m faces with L corners Q (Blender axes) and unit normals nh, for material name (see PBR)."""
+    Q = Q + np.array([origin[0], origin[1], 0.0]); mode = PBR.get(name, (None, 'plane'))[1]; size = PBR_SIZE(name)
+    m = len(Q); z = np.array([0.0, 0.0, 1.0])
+    if mode in ('along', 'road'):
+        e = Q[:, 1] - Q[:, 0]; e[:, 2] = 0.0; e /= np.maximum(np.linalg.norm(e, axis=1), 1e-9)[:, None]
+        a = np.stack([-e[:, 1], e[:, 0], np.zeros(m)], 1)
+        u = np.einsum('mlk,mk->ml', Q, a); v = np.einsum('mlk,mk->ml', Q, e)
+        if mode == 'road': u = u - u.mean(axis=1, keepdims=True) + size / 2
+    elif mode == 'grain':
+        E = np.roll(Q, -1, axis=1) - Q; k = np.argmax(np.linalg.norm(E, axis=2), axis=1); g = E[np.arange(m), k]
+        g /= np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]; h = np.cross(nh, g)
+        u = np.einsum('mlk,mk->ml', Q, h); v = np.einsum('mlk,mk->ml', Q, g)
+    else:
+        t = np.cross(z, nh); tl = np.linalg.norm(t, axis=1); level = np.abs(nh[:, 2]) > 0.75
+        t = np.where(level[:, None], np.array([1.0, 0.0, 0.0]), t / np.maximum(tl, 1e-9)[:, None])
+        b = np.where(level[:, None], np.array([0.0, 1.0, 0.0]), np.cross(nh, t))
+        u = np.einsum('mlk,mk->ml', Q, t); v = -np.einsum('mlk,mk->ml', Q, b)            # image up = up the slope
+    uv = np.stack([u, v], axis=2) / size
+    return uv - np.floor(uv.min(axis=1, keepdims=True))                                       # small numbers, same look
+
+# corner shading baked into COLOR_0 (an AO and dirt channel: the game multiplies it in, as any glTF viewer does)
+CONTACT = {'mud': 0.42, 'lime': 0.45, 'ochre': 0.4, 'brick': 0.35, 'stone': 0.3, 'earthwork': 0.3, 'timber': 0.3, 'pot': 0.3,
+           'cow': 0.25, 'cloth': 0.2, 'goods': 0.25, 'gold': 0.2, 'thatch': 0.0, 'tile': 0.0}
+DIRT = {'mud': 0.55, 'lime': 0.75, 'ochre': 0.5, 'brick': 0.35, 'stone': 0.35}   # earth splashed up the wall (colour below)
+DIRT_COLOUR = np.array([0.72, 0.60, 0.47])
+BANDS = {'mud': 0.6, 'lime': 0.6, 'ochre': 0.6}       # wall faces from the ground up get a corner row this high (dirt line)
+SHADE = set(CONTACT)
+def shade(name, rz, nh):
+    """Per-corner colour factor: darker near the ground (contact AO, 0.4 m), earth splashed up walls, undersides of
+    roofs, eaves and balconies dark."""
+    rz = np.maximum(np.asarray(rz, dtype=np.float64), 0.0)
+    k = 1.0 - CONTACT.get(name, 0.0) * np.exp(-rz / 0.4)
+    f = np.repeat(k[:, None], 3, axis=1)
+    if name in DIRT: f *= 1.0 - DIRT[name] * np.exp(-rz / 0.35)[:, None] * (1.0 - DIRT_COLOUR)[None]
+    under = nh[:, 2] < -0.3; f[under] *= 0.5
+    return f
+
+def cut_bands(V, rz, colour, faces, level):
+    """Splits wall faces that stand on the ground (lowest corner < 5 cm, upright, taller than level + 0.15 m) by the
+    plane rz = level, so the dirt and contact shading fade out at that height instead of over the whole wall.
+    Returns (V, rz, colour, faces) with the new corners appended."""
+    V = list(map(tuple, V)); rz = list(rz); colour = [tuple(c) for c in colour]; out = []
+    for f in faces:
+        zs = [rz[i] for i in f]
+        if len(f) < 3 or min(zs) > 0.05 or max(zs) < level + 0.15: out.append(f); continue
+        P = np.array([V[i] for i in f]); n = np.cross(P, np.roll(P, -1, axis=0)).sum(axis=0); ln = np.linalg.norm(n)
+        if ln < 1e-9 or abs(n[2]) > 0.3 * ln: out.append(f); continue
+        lo, hi = [], []
+        for k in range(len(f)):
+            a, b = f[k], f[(k + 1) % len(f)]; za, zb = rz[a], rz[b]
+            (lo if za <= level else hi).append(a)
+            if (za - level) * (zb - level) < 0:
+                t = (level - za) / (zb - za); i = len(V)
+                V.append(tuple(V[a][j] + (V[b][j] - V[a][j]) * t for j in range(3))); rz.append(level)
+                colour.append(tuple(colour[a][j] + (colour[b][j] - colour[a][j]) * t for j in range(3)))
+                lo.append(i); hi.append(i)
+        for part in (lo, hi):
+            if len(part) >= 3: out.append(tuple(part))
+    return np.array(V), np.array(rz), np.array(colour), out
 
 def obb(P):
     """Oriented box around points (Blender axes): the smallest-area rectangle around the footprint (rotating calipers on
@@ -182,13 +284,32 @@ class GLB:
         if norm: a['normalized'] = True
         if minmax: a['min'] = [round(float(x), 4) for x in arr.min(axis=0)]; a['max'] = [round(float(x), 4) for x in arr.max(axis=0)]
         s.J['accessors'].append(a); return len(s.J['accessors']) - 1
-    def material(s, name, extras=None):
-        if name not in s.mat_ix:
-            pal, rough, metal = LOOKS.get(name, ([(0.3, 0.3, 0.3)], 0.9, 0.0)); bc = base_colour(name)
-            m = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[round(float(c), 4) for c in bc] + [1.0], metallicFactor=metal, roughnessFactor=rough), doubleSided=True)
-            if extras: m['extras'] = extras
-            s.J['materials'].append(m); s.mat_ix[name] = len(s.J['materials']) - 1
-        return s.mat_ix[name]
+    def texture(s, uri):
+        """Index of a texture whose picture is an outside file (shared by every tile), repeating, mipmapped."""
+        s.tex_ix = getattr(s, 'tex_ix', {})
+        if uri not in s.tex_ix:
+            if not s.J.get('samplers'): s.J['samplers'] = [dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)]
+            s.J.setdefault('images', []).append(dict(uri=uri)); s.J.setdefault('textures', []).append(dict(sampler=0, source=len(s.J['images']) - 1))
+            s.tex_ix[uri] = len(s.J['textures']) - 1
+        return s.tex_ix[uri]
+    def material(s, name, extras=None, pbr=None, blend=False, key=None):
+        """pbr: a pbr_lib set name (default PBR[name]): base colour, normal, ORM textures (TEX_URI); colour = texture x COLOR_0."""
+        key = key or name
+        if key not in s.mat_ix:
+            pal, rough, metal = LOOKS.get(name, ([(0.3, 0.3, 0.3)], 0.9, 0.0)); pbr = pbr or PBR.get(name, (None,))[0]
+            if pbr:
+                import pbr_lib; F = pbr_lib.files(pbr); S = pbr_sets()[pbr]; orm = s.texture(TEX_URI + F['orm'])
+                m = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[1.0, 1.0, 1.0, 1.0], baseColorTexture=dict(index=s.texture(TEX_URI + F['basecolor'])),
+                         metallicFactor=0.0, roughnessFactor=1.0, metallicRoughnessTexture=dict(index=orm)),
+                         normalTexture=dict(index=s.texture(TEX_URI + F['normal'])), occlusionTexture=dict(index=orm, strength=1.0), doubleSided=True,
+                         extras=dict(pbr=pbr, repeat_m=S['size_m'], texture_mean=list(S['mean'])))
+                if blend: m['alphaMode'] = 'BLEND'
+            else:
+                bc = base_colour(name)
+                m = dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[round(float(c), 4) for c in bc] + [1.0], metallicFactor=metal, roughnessFactor=rough), doubleSided=True)
+            if extras: m.setdefault('extras', {}).update(extras)
+            s.J['materials'].append(m); s.mat_ix[key] = len(s.J['materials']) - 1
+        return s.mat_ix[key]
     def view(s, arr, target, stride=None):
         arr = np.ascontiguousarray(arr); off = len(s.blob); s.blob.extend(arr.tobytes())
         while len(s.blob) % 4: s.blob.append(0)
@@ -265,7 +386,7 @@ def read_glb(path):
                 if I is not None: I = (I[None].astype(np.int64) + (np.arange(m) * nv)[:, None]).reshape(-1)
             if 'POSITION' in attrs:                                                      # quantized: node scale and translation
                 attrs['POSITION'] = attrs['POSITION'].astype(np.float64) * np.array(nd.get('scale', [1, 1, 1])) + np.array(nd.get('translation', [0, 0, 0]))
-            out.append(dict(node=nd.get('name'), mesh=me.get('name'), extras=nd.get('extras', {}), material=mat.get('name'),
+            out.append(dict(node=nd.get('name'), mesh=me.get('name'), extras=nd.get('extras', {}), material=mat.get('name'), material_extras=mat.get('extras', {}),
                             base_colour=mat.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1]),
                             attrs=attrs, indices=I))
     return J, out
@@ -375,37 +496,50 @@ def shared_shapes(V, raw, faces, tints, sel_ix, calls):
                 keep.append(((raw[n0, 0] + lo[0] * c - lo[1] * s_, raw[n0, 1] + lo[0] * s_ + lo[1] * c, lo[2] + z), a, Sc))
             else: rest += fis
         if len(keep) < INSTANCE_MIN: rest += [i for it in lst for i in it[0]]; continue   # (rest may then hold some twice)
-        out.append(dict(M=M, faces=list(key[0]), tint=(key[3] + 0.5) / TINT_LEVELS, inst=keep))
+        f0 = lst[0]; out.append(dict(M=M, faces=list(key[0]), tint=(key[3] + 0.5) / TINT_LEVELS, inst=keep, rz=M[:, 2] * f0[5][2] + f0[4][2]))
     return out, sorted(set(rest))
 
-def export_static(path, data, tags, parts, extras=None, shore=None, raw=None):
+RENAME_IN = {('palace', 'brick'): 'stone', ('palace', 'road'): 'yard'}   # (building part, MB key) -> exported material: palace plinth and steps
+#                                                                          are dressed stone, its courtyard trodden earth (no cart ruts)
+
+def export_static(path, data, tags, parts, extras=None, shore=None, raw=None, origin=(0.0, 0.0)):
     """data: {MB key: (V N x 3 final Blender coords, faces, tints)}; tags: {MB key: [(part, call)] per face};
     parts: {part: (kind, mode)}; shore: per-vertex 0..1 of the 'river' key (water colour deep .. shallow); raw: {MB key:
-    the corners before they were set on the ground} (turns on shared meshes, see shared_shapes).
+    the corners before they were set on the ground} (turns on shared meshes, see shared_shapes, and the corner shading:
+    the builder's z is the height above the ground); origin: the tile's south-west corner in world metres (texture
+    coordinates run on across tile edges).
+    Materials with a PBR set (PBR) reference the shared textures TEX_URI + pbr_lib.files(set); final colour = texture x
+    COLOR_0 (palette colour / texture mean, times the corner shading).
     Writes <id>_static.glb; returns a summary {node name: dict(vertices, triangles, primitives[, instances])} (for a
     shared mesh: triangles drawn, all instances together)."""
     G = GLB(extras); summary = {}
+    split = {}
+    for key in sorted(data):                                                             # palace brick -> stone (same corners)
+        V, faces, tints = data[key]; T = tags.get(key, [])
+        for i, (pt, _) in enumerate(T):
+            nm_ = RENAME_IN.get((parts[pt][0], key), RENAME.get(key, key)); split.setdefault((key, nm_), []).append(i)
     for grp in GROUPS:
-        for key in sorted(data):
+        for (key, name) in sorted(split):
             V, faces, tints = data[key]; T = tags.get(key, [])
-            sel = [i for i, (pt, _) in enumerate(T) if GROUP_OF.get(parts[pt][0], 'buildings') == grp]
+            sel = [i for i in split[(key, name)] if GROUP_OF.get(parts[T[i][0]][0], 'buildings') == grp]
             if not sel: continue
-            name = RENAME.get(key, key); smooth = name in SMOOTH; shapes = []
+            smooth = name in SMOOTH; shapes = []
             if key == 'river' and shore is not None and len(shore) == len(V):
                 col = palette_colours('water', np.clip(np.asarray(shore) * 0.75, 0, 1))
             else: col = palette_colours(name, tints)
+            rz = np.asarray(raw[key], dtype=np.float64)[:, 2] if raw is not None and key in raw and key != 'river' else None
             if raw is not None and key in raw and name not in NOT_SHARED:
                 shapes, sel = shared_shapes(np.asarray(V, dtype=np.float64), np.asarray(raw[key], dtype=np.float64), faces, tints, sel, [c for _, c in T])
             nm = grp + '_' + name
             ex = dict(group=grp, material=name, solid=SOLID[grp], shading='smooth' if smooth else 'flat')
-            M = flat_mesh(V, [faces[i] for i in sel], col, smooth=smooth, water=name == 'water') if sel else None
+            M = flat_mesh(V, [faces[i] for i in sel], col, smooth=smooth, water=name == 'water', name=name, rz=rz, origin=origin) if sel else None
             if M is not None:
                 prims, tr, sc = write_prims(G, M, name)
                 if name == 'water': ex.update(water=True, surface_y=round(float(M['P'][:, 1].max()), 3))
                 G.node(nm, prims, ex, translation=tr, scale=sc)
                 summary[nm] = dict(vertices=int(len(M['P'])), triangles=int(len(M['I']) // 3), primitives=len(prims))
             for j, sh in enumerate(shapes):
-                k = len(sh['M']); Ms = flat_mesh(sh['M'], sh['faces'], palette_colours(name, [sh['tint']] * k), smooth=smooth)
+                k = len(sh['M']); Ms = flat_mesh(sh['M'], sh['faces'], palette_colours(name, [sh['tint']] * k), smooth=smooth, name=name, rz=sh.get('rz'))
                 if Ms is None: continue
                 tr_ = to_gltf(np.array([i[0] for i in sh['inst']])).astype(np.float32); ang = np.array([i[1] for i in sh['inst']])
                 q = np.zeros((len(ang), 4)); q[:, 1] = np.sin(ang / 2); q[:, 3] = np.cos(ang / 2)  # about the vertical (glTF +y)
@@ -416,6 +550,40 @@ def export_static(path, data, tags, parts, extras=None, shore=None, raw=None):
                 G.node(nmj, write_plain(G, Ms, name), dict(ex, shared=True, instances=len(ang)), extensions=dict(EXT_mesh_gpu_instancing=inst))
                 summary[nmj] = dict(vertices=int(len(Ms['P'])), triangles=int(len(Ms['I']) // 3) * len(ang), primitives=1, instances=len(ang))
     G.write(path); return summary
+
+# ---------------------------------------------------------------- terrain (ground mesh with PBR layers)
+TERRAIN_LAYERS = ('ground_earth', 'ground_forest', 'ground_town', 'ground_grass', 'ground_silt', 'ground_mud')
+
+def export_terrain(path, P, n, layers, macro, origin=(0.0, 0.0), extras=None, min_alpha=0.004):
+    """<id>_terrain.glb: the n x n ground grid P (Blender axes, row j = north, column i = east, index j * n + i) as one
+    node 'terrain' with one primitive per ground layer, drawn in order: the first ('terrain_<set>', opaque) covers the
+    whole tile; each further one (alphaMode BLEND, only the triangles where it shows) is laid over it with COLOR_0 alpha
+    = how much of it shows there (0..1, splat weights as successive blends: colour = mix(below, layer, alpha)).
+    COLOR_0 rgb = macro colour (world noise; same in every layer).  All primitives share POSITION (float, the same
+    corners as before) and NORMAL; each has its own TEXCOORD_0 = world metres / the layer's repeat (less a whole number
+    per tile, so the textures run on across tile edges).
+    layers: [(pbr set, alpha per corner)] (the first one's alpha is ignored); macro: n*n x 3 in 0..1."""
+    P = np.asarray(P, dtype=np.float64); G = GLB(extras)
+    Hh = P[:, 2].reshape(n, n); step = float(P[1, 0] - P[0, 0])
+    gx = np.gradient(Hh, step, axis=1); gy = np.gradient(Hh, step, axis=0)
+    Nb = np.stack([-gx, -gy, np.ones_like(gx)], -1).reshape(-1, 3); Nb /= np.linalg.norm(Nb, axis=1)[:, None]
+    j, i = np.mgrid[0:n - 1, 0:n - 1]; a = (j * n + i).reshape(-1); b = a + 1; c = a + n + 1; d = a + n
+    T = np.stack([np.stack([a, b, c], 1), np.stack([a, c, d], 1)], 1).reshape(-1, 3)        # counter-clockwise seen from above
+    Pg = to_gltf(P).astype(np.float32); pos = G.acc(Pg, 34962, minmax=True); nrm = G.acc(to_gltf(Nb).astype(np.float32), 34962)
+    rgb = np.clip(np.round(np.asarray(macro) * 255), 0, 255).astype(np.uint8); prims = []; info = []
+    for k, (pbr, alpha) in enumerate(layers):
+        al = np.ones(len(P)) if k == 0 else np.clip(np.asarray(alpha, dtype=np.float64), 0, 1)
+        Tk = T if k == 0 else T[al[T].max(axis=1) > min_alpha]
+        if not len(Tk): continue
+        size = pbr_sets()[pbr]['size_m']; off = np.array([origin[0] % size, origin[1] % size])
+        uv = np.stack([(P[:, 0] + off[0]) / size, -(P[:, 1] + off[1]) / size], 1).astype(np.float32)
+        c8 = np.concatenate([rgb, np.clip(np.round(al * 255), 0, 255).astype(np.uint8)[:, None]], 1)
+        at = {'POSITION': pos, 'NORMAL': nrm, 'TEXCOORD_0': G.acc(uv, 34962), 'COLOR_0': G.acc(c8, 34962, norm=True)}
+        prims.append(dict(attrs=at, indices=G.indices(Tk.reshape(-1), len(P)), material=G.material('terrain_' + pbr, pbr=pbr, blend=k > 0, key='terrain_' + pbr,
+                      extras=dict(layer=k, blend='over' if k else 'base'))))
+        info.append(dict(layer=pbr, triangles=int(len(Tk))))
+    G.node('terrain', prims, dict(ground=True, layers=info))
+    G.write(path); return info
 
 def colliders(data, tags, parts, hull):
     """{collider kind: [(points, triangles)]}: convex hulls ('hull' parts: the whole part; 'pieces' parts: each added
