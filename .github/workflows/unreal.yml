@@ -482,7 +482,7 @@ jobs:
           # vkCreateGraphicsPipelines on a precache thread) and no Nanite mesh-shader path on the software driver;
           # then it crashed creating the first compute pipeline: no pipeline cache, single-threaded PSOs, no 16-bit ops,
           # no robust buffer access, no async compute (the engine's own r.Vulkan.* switches)
-          EARLY="r.PSOPrecaching=0,r.Vulkan.AllowPSOPrecaching=0,r.Nanite.MeshShaderRasterization=0,r.Vulkan.PipelineCacheLoad=0,r.Vulkan.SavePipelineCache=0,r.Vulkan.EnablePipelineLRUCache=0,r.Vulkan.UseChunkedPSOCache=0,r.Vulkan.ForcePSOSingleThreaded=1,r.Vulkan.Allow16bitOps=0,r.Vulkan.RobustBufferAccess=0,r.Vulkan.AllowAsyncCompute=0"
+          EARLY="r.PSOPrecaching=0,r.Vulkan.AllowPSOPrecaching=0,r.Nanite.MeshShaderRasterization=0,r.Vulkan.PipelineCacheLoad=0,r.Vulkan.EnablePipelineLRUCache=0,r.Vulkan.UseChunkedPSOCache=0,r.Vulkan.ForcePSOSingleThreaded=1,r.Vulkan.Allow16bitOps=0,r.Vulkan.RobustBufferAccess=0,r.Vulkan.AllowAsyncCompute=0"
           ORDER=0
           attempt() {   # attempt <name> <minutes> <xvfb|offscreen> <console commands> [more game arguments]
             local name=$1 mins=$2 display=$3 cmds=$4; shift 4
