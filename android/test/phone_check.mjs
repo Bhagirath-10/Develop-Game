@@ -16,10 +16,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the emulator can put its own "Pixel is starting" screen (shown while the home app is off) over the game: bring the
 // game back to the front whenever another window has the focus
 const front = () => {
-  let focus = '';
-  try { focus = sh(`adb shell dumpsys window | grep -m1 mCurrentFocus`); } catch { /* none */ }
-  if (focus && !focus.includes('com.rathayuga.preview')) {
-    console.log(`  another window is in front (${focus.trim()}): bringing the game back`);
+  // the activity that is really in front (the window focus can still name a home app that was switched off)
+  let top = '';
+  try { top = sh(`adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'`); } catch { /* none */ }
+  if (top && !top.includes('com.rathayuga.preview')) {
+    console.log(`  another app is in front (${top.trim()}): bringing the game back`);
     try { sh('adb shell am start -n com.rathayuga.preview/.MainActivity'); } catch { /* retried next time */ }
     return false;
   }
@@ -47,15 +48,26 @@ check('the app starts (process and WebView up)', pid && sock, { pid, sock });
 if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
 sh(`adb forward tcp:9222 localabstract:${sock}`);
 
-// the slow emulator can take a minute or more before the WebView has its page
-let pages = [];
-for (let i = 0; i < 90 && !pages.some((p) => p.url.includes('appassets.androidplatform.net')); i++) {
+// the slow emulator can take a minute or more before the WebView has its page; once in a while the WebView never
+// offers one: then the app is started afresh once (as a player would), and the wait begins again
+let pages = []; let lastErr = ''; let restarted = false;
+const findSock = () => { try { return sh(`adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1`); } catch { return ''; } };
+for (let i = 0; i < 135 && !pages.some((p) => p.url.includes('appassets.androidplatform.net')); i++) {
   if (i % 5 === 0) front();
-  try { pages = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); } catch { /* not yet */ }
+  try { pages = (await (await fetch('http://127.0.0.1:9222/json')).json()).filter((p) => p.type === 'page'); lastErr = ''; } catch (e) { lastErr = String(e && (e.cause || e.message || e)); }
+  if (i % 15 === 14) console.log(`  [${secs()} s] waiting for the page: ${pages.length} page(s) ${JSON.stringify(pages.map((p) => p.url))}${lastErr ? ' / ' + lastErr : ''}`);
+  if (i === 45 && !restarted && !pages.some((p) => p.url.includes('appassets.androidplatform.net'))) {
+    restarted = true;
+    console.log(`  [${secs()} s] no game page after 90 s: starting the app afresh`);
+    try { shot('00_before_restart', 'the screen when the page had not come after 90 s'); } catch { /* no screen */ }
+    try { sh('adb shell am force-stop com.rathayuga.preview'); await sleep(2000); sh('adb shell am start -W -n com.rathayuga.preview/.MainActivity --es query "q=low"'); } catch (e) { console.log('  restart failed: ' + e); }
+    let s2 = ''; for (let k = 0; k < 30 && !s2; k++) { s2 = findSock(); if (!s2) await sleep(2000); }
+    if (s2) { try { sh('adb forward --remove tcp:9222'); } catch { /* none */ } sh(`adb forward tcp:9222 localabstract:${s2}`); }
+  }
   await sleep(2000);
 }
 const pg = pages.find((p) => p.url.includes('appassets.androidplatform.net')) || pages[0];
-check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), { seconds: secs(), url: pg && pg.url });
+check('the game page is open in the app', pg && pg.url.includes('appassets.androidplatform.net'), { seconds: secs(), url: pg && pg.url, restarted, error: lastErr || undefined });
 if (!pg) { shot('00_no_page', 'the screen when the game page did not open'); finish(); }
 
 // The devtools connection to the page. On the slow emulator it can drop or point at a page the WebView has since
