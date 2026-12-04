@@ -2,20 +2,15 @@
 # installed and played on a phone today. The real game is the Unreal Engine project (unreal/, unreal.yml); this app
 # is a stopgap until the owner's Epic token lets unreal.yml package the Unreal APK.
 #
-# What it packs: the page the last "Review preview" run built and tested (branch results-preview, site/). preview.yml
-# calls this workflow only after its preview and mission tests passed. Output: the artifact
+# What it packs: the full page the calling "Review preview" run built and tested (its artifact preview-site; the
+# results-preview branch keeps only a trimmed copy). preview.yml calls this workflow only after its preview and
+# mission tests passed, so to build an APK on demand, start "Review preview" by hand. Output: the artifact
 # rathayuga-preview-android (an APK signed with the runner's debug key: install it by side-loading; uninstall the
 # old one first, as each run signs with a new key) and the rolling pre-release "android-preview" on this repository.
 name: Android preview app
 
 on:
   workflow_call:
-  push:
-    branches-ignore: ["results*", "wip-*"]
-    paths:
-      - android/**
-      - .github/workflows/android.yml
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,19 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-      - name: The tested page (branch results-preview)
-        uses: actions/checkout@v4
+      - name: The tested page (artifact preview-site of this run)
+        uses: actions/download-artifact@v4
         with:
-          ref: results-preview
-          path: res
+          name: preview-site
+          path: res/site
       - name: Put the page into the app's assets
         run: |
           set -e
           test -f res/site/index.html && test -f res/site/app.js && test -f res/site/assets/manifest.json
           A=android/app/src/main/assets/site
           rm -rf "$A" && mkdir -p "$A" && cp -r res/site/. "$A/"
-          # the page HTML (touch layout) comes from this commit, the bundle and models from the tested run
-          cp preview/site/index.html "$A/index.html"
           find "$A" -name '*.map' -delete
           echo "Page in the APK: $(du -sh "$A" | cut -f1), $(find "$A" -type f | wc -l) files" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
