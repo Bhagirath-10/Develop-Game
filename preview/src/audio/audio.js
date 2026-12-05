@@ -282,25 +282,25 @@ class Sound {
       }
     }
   }
-  // a step at each heel strike: stepPhase() is 0..2 over a stride, a whole number at each strike
+  // a step at each heel strike: stepPhase() is 0..2 over a stride, a whole number at each strike. When the walk cycle
+  // does not move on with the feet (a slow frame on a busy phone or runner, a clip that is not a walk), the steps are
+  // counted from the ground covered instead: one about every 0.75 m walking, 1 m running
   stepOf(key, rig, phase, speed, pos, isHero) {
-    const h = stepPhase(rig, phase), now = performance.now() / 1000;
+    const h = stepPhase(rig, phase);
     let s = this.walk.get(key);
-    if (!s) { this.walk.set(key, { u: h, last: h, t: now, acc: 0 }); return; }
-    const dt = now - s.t; s.t = now;
+    if (!s) { this.walk.set(key, { u: h, last: h, x: pos.x, z: pos.z, m: 0 }); return; }
     let d = h - s.last; if (d < 0) d += 2; s.last = h;
-    if (speed < 0.25) { s.acc = 0; return; }           // standing
-    // a slow frame (a busy phone, software graphics): the stride may have gone round more than once since the last
-    // frame, so the steps are counted from the time instead (about 1.8 a second walking, 2.6 running)
-    if (dt > 0.3) {
-      s.acc += Math.min(dt, 3) * (speed > 3 ? 2.6 : 1.8);
-      const n = Math.min(2, Math.floor(s.acc)); s.acc -= n;
-      for (let k = 0; k < n; k++) this.footstep(pos, speed, isHero, k * 0.22);
-      return;
+    const moved = Math.hypot(pos.x - s.x, pos.z - s.z); s.x = pos.x; s.z = pos.z;
+    if (speed < 0.25 || moved > 8) { s.m = 0; return; }            // standing, or a jump (teleport)
+    const walk = (this.c.speeds && this.c.speeds() && this.c.speeds().walk) || 1.4, stride = speed > walk * 1.5 ? 1 : 0.75;
+    let n;
+    if (d > 0.02 && d < 1.2 && moved < stride * 1.5) {             // the cycle moves on as the feet do: follow it
+      const before = Math.floor(s.u); s.u += d; if (s.u > 1e6) s.u -= 1e6;
+      n = Math.floor(s.u) - before; s.m = 0;
+    } else {
+      s.m += moved; n = Math.floor(s.m / stride); s.m -= n * stride;
     }
-    if (d > 1.9) return;                              // a jump (teleport, a new clip)
-    const before = Math.floor(s.u); s.u += d; if (s.u > 1e6) s.u -= 1e6;
-    const n = Math.min(2, Math.floor(s.u) - before);
+    n = Math.min(2, n);
     for (let k = 0; k < n; k++) this.footstep(pos, speed, isHero, k * 0.22);
   }
   footstep(pos, speed, isHero, delay) {
