@@ -40,9 +40,11 @@ try {
   page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') report.errors.push(`request outside the page: ${r.url()}`); });
 
   // SLOW_FRAME_MS=2000: every frame takes at least that long (a busy runner or phone), to test the game at under 1 fps
-  if (process.env.SLOW_FRAME_MS) await page.addInitScript((ms) => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const e = performance.now() + ms; while (performance.now() < e); cb(performance.now()); }); }, Number(process.env.SLOW_FRAME_MS));
+  //   (from when the page has loaded: the loading itself is not slowed)
+  if (process.env.SLOW_FRAME_MS) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const e = performance.now() + (window.__slowFrameMs || 0); while (performance.now() < e); cb(performance.now()); }); });
   await page.goto(`http://127.0.0.1:${port}/?q=${QUALITY}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+  if (process.env.SLOW_FRAME_MS) await page.evaluate((ms) => { window.__slowFrameMs = ms; }, Number(process.env.SLOW_FRAME_MS));
   const loadErr = await page.evaluate(() => window.__preview.errors.slice());
   check('page and mission loaded without errors', loadErr.length === 0, loadErr);
   if (loadErr.length) throw new Error('load failed');
