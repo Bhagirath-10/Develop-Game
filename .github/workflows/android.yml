@@ -4,7 +4,8 @@
 #
 # What it packs: the full page the calling "Review preview" run built and tested (its artifact preview-site; the
 # results-preview branch keeps only a trimmed copy). preview.yml calls this workflow only after its preview and
-# mission tests passed, so to build an APK on demand, start "Review preview" by hand. Output: the artifact
+# mission tests passed, so to build an APK on demand, start "Review preview" by hand. preview/mobile_pack.mjs then makes the
+# phone copy of that page (simplified characters, meshopt models, WebP textures: about 30 MB instead of 300). Output: the artifact
 # rathayuga-preview-android (an APK signed with the runner's debug key: install it by side-loading; uninstall the
 # old one first, as each run signs with a new key). The job "phone" then installs it on an Android emulator and plays
 # it with touch input (android/test/); only when that passes is it published as the rolling pre-release
@@ -52,7 +53,6 @@ jobs:
           run-id: ${{ inputs.preview_run }}
           github-token: ${{ github.token }}
       - uses: actions/setup-node@v4
-        if: ${{ inputs.preview_run }}
         with:
           node-version: "22"
           cache: npm
@@ -67,6 +67,16 @@ jobs:
           cp site/app.js site/index.html ../res/site/
           rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
           rm -rf ../res/site/fonts && cp -r site/fonts ../res/site/fonts
+      - name: Phone pack - the models and textures made smaller for the APK (the desktop page keeps the full ones)
+        # preview/mobile_pack.mjs: characters simplified to about 32k triangles, meshopt geometry, WebP textures, minified
+        # JSON; files the page never loads left out. Same page, about a tenth of the size (see preview/README.md).
+        working-directory: preview
+        run: |
+          set -e
+          test -d node_modules || npm ci
+          node mobile_pack.mjs ../res/site ../res/site_phone --report ../res/pack_report.json | tee ../res/pack.txt
+          rm -rf ../res/site && mv ../res/site_phone ../res/site
+          { echo '### Phone pack'; echo '```'; sed -n '/^phone pack/,$p' ../res/pack.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Put the page into the app's assets
         run: |
           set -e
