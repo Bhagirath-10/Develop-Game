@@ -5,7 +5,7 @@
 //   tile-local pos[0] east, pos[1] north in metres from the tile's south-west corner; rot = radians counter-clockwise
 //   here       three.js x = east, y = up, z = -north (the same as glTF), relative to the floating origin O (whole km)
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { staticMaterial, groundMaterial } from './materials.js';
@@ -17,7 +17,7 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-const gltf = new GLTFLoader();
+const gltf = gltfLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
 
 // ---------------------------------------------------------------- trees

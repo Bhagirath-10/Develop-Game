@@ -9,9 +9,9 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';
 
-const gltf = new GLTFLoader();
+const gltf = gltfLoader();
 
 // bones a rigid piece may hang on, from top to bottom
 const HANG_BONES = ['DEF-spine.006', 'DEF-spine.004', 'DEF-spine.003', 'DEF-spine.001', 'DEF-spine',

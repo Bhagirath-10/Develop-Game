@@ -3,10 +3,10 @@
 // the full model (<id>_LOD0) within `lod0` metres, the light one (<id>_LOD1) beyond. Rebuilt with the near trees
 // (every 8 m of movement). Animals are NearAnimals below.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
-const gltf = new GLTFLoader();
+const gltf = gltfLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
 const CAP = 400;                    // most copies of one prop model per LOD drawn at once
 

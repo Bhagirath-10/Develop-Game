@@ -190,6 +190,41 @@ Hindi text uses two fonts that come with the page (no internet needed, also in t
 `@fontsource-variable/noto-sans-devanagari` and `@fontsource/tiro-devanagari-hindi`. `npm run build`
 (`src/ui/copy_fonts.mjs`) copies them to `site/fonts/` with their SIL Open Font License files.
 
+## Phone pack (the Android app)
+
+The Android app (`android/`, `.github/workflows/android.yml`) carries the whole page inside its APK. The desktop page's
+models are about 415 MB (each character about 12 MB: some 200k triangles, float geometry, PNG textures), which made
+an APK of about 300 MB. `mobile_pack.mjs` makes a phone copy of a built page; the workflow packs that copy, the
+desktop page keeps the full models:
+
+```bash
+cd preview && npm ci && npm run build
+node mobile_pack.mjs site /tmp/site_phone --report /tmp/pack_report.json   # about 75 s on 4 cores
+SITE_DIR=/tmp/site_phone node serve.mjs                                    # the tests take SITE_DIR too
+SITE_DIR=/tmp/site_phone MISSION_Q=low node test_mission.mjs
+```
+
+- characters: simplified with meshoptimizer to about 32k triangles a person (31-44k: hair cards, lashes, brows and
+  eyes are kept as they are). The skin mesh (face, hands) has its own small error limit (0.8 mm); one error limit for
+  the clothes is found to fit the rest of the budget (at least 10k triangles; tight parts such as blouses, straps and
+  jewellery at half that error, so the skin does not poke through). Strand beards, moustaches and long hair (thin
+  tubes) keep their tubes: each strand loses the rings a straight piece follows within 2 mm, and past 12k triangles a
+  mesh keeps fewer, thicker strands. Animation keys that change nothing are dropped, textures are WebP at most
+  1024 px (hair cards and brows 512 px), and the extra vertex colour layers three.js never reads are dropped;
+- every `.glb`: `EXT_meshopt_compression` (UVs, colours, skin weights quantized; normals and animation keys packed by
+  meshopt's filters; the town's repeating UVs as 16 bit with `KHR_texture_transform`). Positions stay float32, and the
+  tiles' (ground, town) stay bit for bit: the game reads ground heights, colliders and the ground grid from them; the
+  tiles are not simplified;
+- animals and props: WebP textures at 512 px, meshopt; the tree models: meshopt;
+- every node, mesh, material, skin joint and animation name, the hierarchy and the extras are checked to be the same
+  after packing, for every file (people.js finds bones, sockets and parts by name);
+- JSON minified, JPEG / PNG re-compressed (same names and sizes), the sourcemap and the files the page never loads left
+  out (character portraits, tile review renders, `<id>_static.glb` where the tile has `<id>_static_pbr.glb`).
+
+The page's GLTFLoaders carry the meshopt decoder (`src/gltf.js`); WebP is native in Android's WebView and in desktop
+browsers, and the unpacked desktop models load as before. In the APK the `.glb` files are zipped (about a third
+smaller again); images and fonts are stored as they are (`android/app/build.gradle`).
+
 ## Look and quality tiers
 
 `src/render/` makes the picture (`look.js`, `groundlife.js`, `quality.js`):
@@ -289,6 +324,8 @@ what plays where and when.
 - `src/audio/` — the sound: `audio.js` (context, buses, voices, footsteps, game calls), `synth.js` (every sound made
   in code), `ambience.js` (beds, birds, animals, props by place and hour), `music.js` (tanpura, bansuri, tabla)
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
+- `mobile_pack.mjs` — the phone copy of the page for the Android app; `src/gltf.js` — the GLTFLoader with the meshopt
+  decoder
 - `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,
   archery, cutscene cameras, blips; `hud.js` — objective, subtitles, timers, start card, fail and pass screens;
   `archery.js` — bow, arrows, straw target, wooden bird; `text.js` — names and the Hindi text;
