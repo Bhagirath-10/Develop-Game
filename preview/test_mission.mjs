@@ -119,10 +119,12 @@ try {
   check('the bow bundle is carried', s.items.item_bow_bundle === 1, s.items);
   check('objective line: take the bows to the range', /bows to the range/.test(s.objective || ''), s.objective);
   const steps0 = (await A()).counts.step_hero || 0;
-  await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
+  // sideways (A): the armoury master walks along right in front of the hero, and on a slow runner walking forward
+  // only pushes against him
+  await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyA');
   await frames(6);
   const run = await page.evaluate(() => window.__preview.state());
-  await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+  await page.keyboard.up('KeyA'); await page.keyboard.up('ShiftLeft');
   a = await A();
   check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step, speed_mps: Math.round(run.speed * 100) / 100, voices: a.voices, last: a.last, made: a.made, toMake: a.toMake, hero: a.hero });
   check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
