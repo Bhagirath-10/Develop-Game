@@ -11,14 +11,13 @@
 //
 // One-shots borrow a gain + panner pair from a small pool (positional: PannerNode, equal power, inverse distance) and
 // a new AudioBufferSourceNode each; at most MAX_VOICES play at once, a low priority one gives way to a higher one.
-// The listener is the camera.  Footsteps follow the walk cycle of the hero and of near people (people.js stepPhase)
+// The listener is the camera.  Footsteps keep time with the ground covered by the hero and by near people
 // and the ground under the foot (groundlife.js groundKind).  window.__preview.audio.state() is the test hook.
 import * as THREE from 'three';
 import { RECIPES, SR, impulse, tanpuraJobs, withRate } from './synth.js';
 import { Ambience } from './ambience.js';
 import { Music } from './music.js';
 import { groundKind } from '../render/groundlife.js';
-import { stepPhase } from '../people.js';
 
 const MAX_VOICES = 22;
 const POOL = { pos: 26, flat: 12 };
@@ -282,25 +281,19 @@ class Sound {
       }
     }
   }
-  // a step at each heel strike: stepPhase() is 0..2 over a stride, a whole number at each strike. When the walk cycle
-  // does not move on with the feet (a slow frame on a busy phone or runner, a clip that is not a walk), the steps are
-  // counted from the ground covered instead: one about every 0.75 m walking, 1 m running
+  // a footstep for each stride of ground covered (about 0.75 m walking, 1 m running): it keeps time with the feet at
+  // any frame rate, also on a busy phone where the walk cycle and the frames drift apart. The first step comes after
+  // half a stride, as a foot leaves the ground.
   stepOf(key, rig, phase, speed, pos, isHero) {
-    const h = stepPhase(rig, phase);
     let s = this.walk.get(key);
-    if (!s) { this.walk.set(key, { u: h, last: h, x: pos.x, z: pos.z, m: 0 }); return; }
-    let d = h - s.last; if (d < 0) d += 2; s.last = h;
+    if (!s) { this.walk.set(key, { x: pos.x, z: pos.z, m: 0 }); return; }
     const moved = Math.hypot(pos.x - s.x, pos.z - s.z); s.x = pos.x; s.z = pos.z;
+    if (isHero) { this.heroTicks = (this.heroTicks || 0) + 1; if (moved <= 8) this.heroDist = (this.heroDist || 0) + moved; }
     if (speed < 0.25 || moved > 8) { s.m = 0; return; }            // standing, or a jump (teleport)
     const walk = (this.c.speeds && this.c.speeds() && this.c.speeds().walk) || 1.4, stride = speed > walk * 1.5 ? 1 : 0.75;
-    let n;
-    if (d > 0.02 && d < 1.2 && moved < stride * 1.5) {             // the cycle moves on as the feet do: follow it
-      const before = Math.floor(s.u); s.u += d; if (s.u > 1e6) s.u -= 1e6;
-      n = Math.floor(s.u) - before; s.m = 0;
-    } else {
-      s.m += moved; n = Math.floor(s.m / stride); s.m -= n * stride;
-    }
-    n = Math.min(2, n);
+    if (s.m === 0) s.m = stride / 2;
+    s.m += moved;
+    const n = Math.min(2, Math.floor(s.m / stride)); s.m -= n * stride;
     for (let k = 0; k < n; k++) this.footstep(pos, speed, isHero, k * 0.22);
   }
   footstep(pos, speed, isHero, delay) {
@@ -323,7 +316,7 @@ class Sound {
         bed: s.ambience ? s.ambience.bed : null, beds: s.ambience ? s.ambience.levels() : null, bedsMade: s.ambience ? Object.keys(s.ambience.beds) : [],
         music: s.music ? s.music.state() : { on: s.vol.musicOn }, muffled: !!s.muffled, dialogue: !!s.dialogue,
         volumes: { ...s.vol }, step: s.lastStep || null, counts: { ...s.counts }, last: s.last.slice(),
-        hero: (() => { const c = s.c || {}, h = c.hero && c.hero(), st = c.state || {}; return { rig: !!(h && h.rig), clips: h && h.rig && h.rig.anim ? h.rig.anim.loco.length : 0, mode: c.ui && c.ui.mode, speed: st.speed, fast: !!st.fast, tracked: s.walk ? s.walk.size : 0 }; })(),
+        hero: (() => { const c = s.c || {}, h = c.hero && c.hero(), st = c.state || {}; return { rig: !!(h && h.rig), clips: h && h.rig && h.rig.anim ? h.rig.anim.loco.length : 0, mode: c.ui && c.ui.mode, speed: st.speed, fast: !!st.fast, ticks: s.heroTicks || 0, walked_m: Math.round((s.heroDist || 0) * 10) / 10 }; })(),
         cpu_ms_per_frame: s.cpu.frames ? Math.round((s.cpu.ms / s.cpu.frames) * 1000) / 1000 : 0, make_ms: Math.round(s.genMs),
       }),
     };
