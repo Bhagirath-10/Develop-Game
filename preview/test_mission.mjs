@@ -121,8 +121,12 @@ try {
   const steps0 = (await A()).counts.step_hero || 0;
   // sideways (A): the armoury master walks along right in front of the hero, and on a slow runner walking forward
   // only pushes against him
+  // held until the hero has really walked 2 m (on a slow runner the first frames go to turning and starting off)
+  const p0 = await page.evaluate(() => window.__preview.state());
   await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyA');
   await frames(6);
+  const f0 = await page.evaluate(() => window.__preview.frames);
+  await page.waitForFunction(([x, y, f]) => { const q = window.__preview.state(); return Math.hypot((q.x_km - x) * 1000, (q.y_km - y) * 1000) > 2 || window.__preview.frames > f + 40; }, [p0.x_km, p0.y_km, f0], { timeout: 600000 }).catch(() => null);
   const run = await page.evaluate(() => window.__preview.state());
   await page.keyboard.up('KeyA'); await page.keyboard.up('ShiftLeft');
   a = await A();
