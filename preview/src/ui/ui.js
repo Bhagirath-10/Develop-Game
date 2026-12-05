@@ -13,6 +13,7 @@ import { textOf } from '../game/mission.js';
 import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
+import { installTaps } from './tap.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -64,6 +65,7 @@ class Ui {
     applyCss(this.settings); this.applyTune();
     this.setupLoading();
     this.setupInput();
+    installTaps();              // touch: every control answers the tap at once (src/ui/tap.js)
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && !this.direct) this.pause(); });
     addEventListener('resize', () => { this.needRender = 2; });
   }
@@ -290,7 +292,7 @@ class Ui {
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
-      ['quality', 'choice', [['auto', 's_auto'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
+      ['quality', 'choice', [['auto', 's_auto'], ['phone', 's_phone'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
       ['group', 's_group_controls'],

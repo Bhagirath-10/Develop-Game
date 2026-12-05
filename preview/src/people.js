@@ -9,7 +9,11 @@
 // Older .glb files have no clips: then, as before, the rigid clothes and props are hung on the bones they sit on and a
 // few bones are swung in code (the fallback walk cycle below).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
+import { RQ } from './render/quality.js';
+import { track, skip, crowd } from './render/crowd.js';
 
 const gltf = gltfLoader();
 
@@ -42,8 +46,18 @@ function skinShading(m) {
   m.customProgramCacheKey = () => 'skin-wrap';
 }
 
-// cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring
+// cloth: a soft sheen at grazing angles (cotton and silk), rough; physical material keeps name and colour for recolouring.
+// The phone tier (RQ.phone) keeps the plain standard material: the sheen is a second light model in every pixel.
 function toCloth(m, sheen) {
+  if (RQ.phone) {
+    const c = new THREE.MeshStandardMaterial({
+      name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
+      roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
+      transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest,
+    });
+    if (m.normalMap) c.normalScale.copy(m.normalScale);
+    return c;
+  }
   const c = new THREE.MeshPhysicalMaterial({
     name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
     roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
@@ -80,6 +94,115 @@ function paint(root, colours) {
     o.castShadow = true; o.receiveShadow = true;
     o.frustumCulled = false;      // skinned meshes have stale bounds once the bones move
   });
+}
+
+// The skinned parts of a character that share a material (and the skeleton, bind pose and place) are drawn as one
+// mesh: a character of 40 parts with 16 materials is 16 draws instead of 40 (each draw of a skinned mesh is dear,
+// more so on a phone).  The picture does not change.  Parts with morph targets or a list of materials stay as they are.
+function mergeSkinned(root) {
+  root.updateMatrixWorld(true);
+  const groups = new Map();
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || Array.isArray(o.material) || o.morphTargetInfluences || !o.geometry.index || !o.parent) return;
+    const g = o.geometry; if (Object.keys(g.morphAttributes).length) return;
+    const sig = Object.keys(g.attributes).sort().map((k) => { const a = g.attributes[k]; return `${k}:${a.itemSize}:${a.normalized ? 1 : 0}:${a.array.constructor.name}:${a.gpuType}`; }).join('|');
+    const key = [o.material.uuid, o.skeleton.uuid, sig, o.renderOrder, o.bindMatrix.elements.map((v) => v.toFixed(5)).join(','), o.matrixWorld.elements.map((v) => v.toFixed(5)).join(',')].join('#');
+    let list = groups.get(key); if (!list) groups.set(key, (list = []));
+    list.push(o);
+  });
+  let merged = 0;
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const geo = mergeGeometries(list.map((m) => m.geometry), false);
+    if (!geo) continue;
+    const a = list[0];
+    const m = new THREE.SkinnedMesh(geo, a.material);
+    m.name = a.name; m.userData = { ...a.userData, mergedFrom: list.map((x) => x.name) };
+    m.position.copy(a.position); m.quaternion.copy(a.quaternion); m.scale.copy(a.scale); m.renderOrder = a.renderOrder;
+    m.bindMode = a.bindMode; m.bind(a.skeleton, a.bindMatrix);
+    a.parent.add(m);
+    for (const x of list) { x.parent.remove(x); x.geometry.dispose(); }
+    merged += list.length - 1;
+  }
+  return merged;
+}
+
+// The phone tier's far version of a character (src/render/crowd.js shows it past about 11 m, where a person is some
+// 60 px tall or less): one skinned mesh, one draw, instead of the 10 to 20 draws of its parts.  Every part on the main
+// skeleton goes in with about a quarter of its triangles (meshoptimizer's simplifier only drops vertices, never moves
+// them, so the skin weights stay right) and the colour of its material and picture as a vertex colour; hair cards,
+// lashes, brows, eyes and other bits under 16 cm are left out (a pixel or two at that size).
+const _avg = new Map();
+function averageColour(m) {
+  const c = (m.color ? m.color.clone() : new THREE.Color(1, 1, 1));
+  const t = m.map; if (!t || !t.image) return c;
+  let a = _avg.get(t.uuid);
+  if (!a) {
+    a = new THREE.Color(1, 1, 1);
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(t.image, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data;
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      if (n) a.setRGB(r / n / 255, gg / n / 255, b / n / 255, t.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace);
+    } catch { /* a picture that cannot be read: the material's colour alone */ }
+    _avg.set(t.uuid, a);
+  }
+  return c.multiply(a);
+}
+async function farBody(root) {
+  try { await MeshoptSimplifier.ready; } catch { return null; }
+  root.updateMatrixWorld(true);
+  const skinned = []; root.traverse((o) => { if (o.isSkinnedMesh && o.geometry.index && !Array.isArray(o.material)) skinned.push(o); });
+  if (skinned.length < 2) return null;
+  const keyOf = (o) => o.skeleton.uuid + '#' + o.bindMatrix.elements.map((v) => v.toFixed(4)).join(',') + '#' + o.matrixWorld.elements.map((v) => v.toFixed(4)).join(',');
+  const tally = new Map(); for (const o of skinned) tally.set(keyOf(o), (tally.get(keyOf(o)) || 0) + 1);
+  const main = [...tally.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const size = new THREE.Vector3();
+  const parts = skinned.filter((o) => {
+    if (keyOf(o) !== main) return false;
+    const m = o.material, name = (m.name || '') + ' ' + o.name;
+    if (m.transparent || /card|lash|brow|cornea|eye/i.test(name)) return false;
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(size);
+    return Math.max(size.x, size.y, size.z) >= 0.16;
+  });
+  if (!parts.length) return null;
+  const P = [], N = [], SI = [], SW = [], C = [], I = [];
+  let base = 0;
+  for (const o of parts) {
+    const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (!nor || !si || !sw) continue;
+    const n = g.index.count;
+    let idx = new Uint32Array(g.index.array);
+    if (n / 3 > 400) {
+      const F = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
+      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(300, Math.floor((n * 0.25) / 3)) * 3, 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
+    }
+    const remap = new Map(); const col = averageColour(o.material);
+    for (const v of idx) {
+      if (!remap.has(v)) {
+        remap.set(v, base + remap.size);
+        P.push(pos.getX(v), pos.getY(v), pos.getZ(v)); N.push(nor.getX(v), nor.getY(v), nor.getZ(v));
+        SI.push(si.getX(v), si.getY(v), si.getZ(v), si.getW(v)); SW.push(sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v));
+        C.push(col.r, col.g, col.b);
+      }
+      I.push(remap.get(v));
+    }
+    base += remap.size;
+  }
+  if (!I.length) return null;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+  const a = parts[0];
+  const mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, name: 'far_body' }));
+  mesh.name = 'far_body'; mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true;
+  mesh.position.copy(a.position); mesh.quaternion.copy(a.quaternion); mesh.scale.copy(a.scale);
+  mesh.bind(a.skeleton, a.bindMatrix);
+  a.parent.add(mesh);
+  return { mesh, hide: skinned.filter((o) => keyOf(o) === main) };
 }
 
 // A soft dark patch under the feet: the contact shadow that keeps a person on the ground (also where the sun's
@@ -189,7 +312,9 @@ export async function loadCharacter(url, colours) {
   const root = g.scene;
   const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
+  mergeSkinned(root);
   paint(root, colours || {});
+  const far = RQ.phone ? await farBody(root) : null;
   const clips = (g.animations || []).filter((c) => c.tracks.length);
   if (clips.length) {
     hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
@@ -197,6 +322,7 @@ export async function loadCharacter(url, colours) {
     const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
     rig.anim = makeAnimator(root, clips, root.userData.rathayuga_clips || {});
     contactShadow(rig);
+    rig.far = far; track(rig);
     return rig;
   }
   poseArms(root, bones);         // 1. the arms where Blender posed them, so the armlets and bracers fit
@@ -208,6 +334,7 @@ export async function loadCharacter(url, colours) {
     if (bones[n]) rig.rest[n] = bones[n].quaternion.clone();
   }
   contactShadow(rig);
+  rig.far = far; track(rig);
   return rig;
 }
 
@@ -318,6 +445,7 @@ function turn(rig, name, axis, angle) {
 // the character moved; `amount`, the page's speed / walking speed, is only a first guess); without clips it is the
 // fallback walk cycle made in code.
 export function pose(rig, phase, amount, breath = 0) {
+  if (skip(rig)) return;                 // the phone tier: out of view or far, not this frame (src/render/crowd.js)
   if (rig.anim) { updateAnimator(rig, amount > 0 ? amount * (rig.anim.loco[0] ? rig.anim.loco[0].v : 1.4) : 0); return; }
   const s = Math.sin(phase), k = Math.min(1.6, amount);
   const legSwing = 0.38 * k, kneeBend = 0.55 * k, armSwing = 0.32 * k;
@@ -359,6 +487,7 @@ export class Labels {
 const _hq = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 export function turnHead(rig, yaw, pitch = 0) {
   if (!rig || !rig.anim) return;
+  if (crowd.on && rig.lod && rig.lod.frame === crowd.frame && rig.lod.skipped) return;    // not posed this frame: the turn is already in
   if (!rig.headBones) {
     const driven = new Set(); for (const c of Object.values(rig.anim.by)) for (const t of c.tracks) driven.add(t.name.split('.')[0]);
     rig.headBones = [['DEF-spine.004', 0.25], ['DEF-spine.005', 0.3], ['DEF-spine.006', 0.45]]

@@ -12,6 +12,7 @@ import { staticMaterial, groundMaterial } from './materials.js';
 import { NearProps, NearAnimals } from './life.js';
 import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
+import { RQ } from './render/quality.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -33,23 +34,25 @@ function rand(seed) {             // small fixed random numbers so every tree mo
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function treeGeometries(model, seed) {
+// low: the phone's far trees, about a ninth of the triangles (3 coarser clumps, a 5-sided trunk without caps), a bit
+// bigger clumps so the crown keeps its size
+function treeGeometries(model, seed, low = false) {
   const R = rand(seed);
   const { h, r } = model;
   const trunkH = h * 0.55;
-  const trunk = new THREE.CylinderGeometry(r * 0.045, r * 0.075, trunkH, 7, 1);
+  const trunk = new THREE.CylinderGeometry(r * 0.045, r * 0.075, trunkH, low ? 5 : 7, 1, low);
   trunk.translate(0, trunkH / 2, 0);
   const clumps = [];
-  const n = model.kind === 'bush' ? 4 : 7;
+  const n = low ? (model.kind === 'bush' ? 2 : 3) : model.kind === 'bush' ? 4 : 7;
   for (let i = 0; i < n; i++) {
-    const a = R() * Math.PI * 2, d = R() * r * 0.55;
-    const cr = r * (0.42 + R() * 0.25);
+    const a = R() * Math.PI * 2, d = R() * r * (low ? 0.4 : 0.55);
+    const cr = r * (0.42 + R() * 0.25) * (low ? 1.25 : 1);
     const sy = 0.62 + R() * 0.2;
     const y = model.kind === 'bush' ? h * 0.45 : h - cr * 0.8 - R() * h * 0.18;
     const c = new THREE.Vector3(Math.cos(a) * d, y, Math.sin(a) * d);
     // a lumpy ball: the corners jittered (shared corners move together, so there are no cracks); normals point out
     // from the middle of the clump, so it is lit softly like a mass of leaves, not like cut stone
-    const g = mergeVertices(new THREE.IcosahedronGeometry(cr, 1).deleteAttribute('normal').deleteAttribute('uv'));
+    const g = mergeVertices(new THREE.IcosahedronGeometry(cr, low ? 0 : 1).deleteAttribute('normal').deleteAttribute('uv'));
     const p = g.attributes.position, nrm = new Float32Array(p.count * 3), v = new THREE.Vector3();
     for (let k = 0; k < p.count; k++) {
       v.fromBufferAttribute(p, k); const n = v.clone().normalize();
@@ -61,10 +64,17 @@ function treeGeometries(model, seed) {
     clumps.push(g.toNonIndexed());
   }
   const leaves = mergeGeometries(clumps);
-  return { trunk, leaves };
+  if (!low) return { trunk, leaves };
+  // the phone: trunk and crown in one mesh (one draw a model, not two), the trunk's corners marked by `bark`
+  const tr = trunk.toNonIndexed(); tr.deleteAttribute('uv');
+  tr.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(tr.attributes.position.count).fill(1), 1));
+  leaves.setAttribute('bark', new THREE.BufferAttribute(new Float32Array(leaves.attributes.position.count), 1));
+  return { trunk: null, leaves: mergeGeometries([leaves, tr]) };
 }
 
 const TREE_GEOS = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31));
+let TREE_GEOS_LOW = null;
+const treeGeos = () => (RQ.phone ? (TREE_GEOS_LOW || (TREE_GEOS_LOW = TREE_MODELS.map((m, i) => treeGeometries(m, 77 + i * 31, true)))) : TREE_GEOS);
 const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 });
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 // the far leaf clumps get a pattern of lighter leaf sprays and dark gaps (a small picture laid on at a slant),
@@ -95,26 +105,34 @@ LEAF_MAT.onBeforeCompile = (sh) => {
       }`);
 };
 LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
+// the phone's one-draw trees: the leaf material, and the trunk's colour where `bark` is 1
+const TREE_MAT_PHONE = LEAF_MAT.clone();
+TREE_MAT_PHONE.onBeforeCompile = (sh) => {
+  LEAF_MAT.onBeforeCompile(sh);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.042, 0.023, 0.011), vBark);');
+};
+TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
 const LEAF_COLOURS = { neem: [0x3d5a1e, 0x4b6a24, 0x334f1a], fig: [0x2f4f1c, 0x3b5c22, 0x45642a], bush: [0x55602a, 0x4a5a25] };
 
-// Far trees of one tile: one instanced trunk + leaf-clump mesh per model.  Trees near the walker are hidden here
-// (scale 0) and drawn by NearTrees with the real models.
+// Far trees of one tile: one instanced trunk + leaf-clump mesh per model.  Trees near the walker are left out here
+// and drawn by NearTrees with the real models; on the phone tier so are the trees past its view distance (the
+// instances drawn are packed to the front, so the left-out ones cost nothing).
 function makeTrees(trees, castShadow) {
   const group = new THREE.Group(); group.name = 'trees';
   const byModel = TREE_MODELS.map(() => []);
   trees.forEach((t, i) => { t.index = i; byModel[Math.min(t.model ?? 0, TREE_MODELS.length - 1)].push(t); });
-  const col = new THREE.Color();
-  group.userData.parts = [];
+  group.userData.parts = []; group.userData.near = null; group.userData.cut = null;
+  const geos = treeGeos();
   byModel.forEach((list, mi) => {
     if (!list.length) return;
-    const g = TREE_GEOS[mi];
-    const trunk = new THREE.InstancedMesh(g.trunk, TRUNK_MAT, list.length);
-    const leaves = new THREE.InstancedMesh(g.leaves, LEAF_MAT, list.length);
-    const shades = LEAF_COLOURS[TREE_MODELS[mi].kind];
-    list.forEach((t, i) => { col.setHex(shades[i % shades.length]); col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); leaves.setColorAt(i, col); });
-    trunk.castShadow = leaves.castShadow = castShadow; trunk.receiveShadow = leaves.receiveShadow = true;
-    group.add(trunk, leaves);
-    group.userData.parts.push({ list, trunk, leaves });
+    const g = geos[mi];
+    const trunk = g.trunk ? new THREE.InstancedMesh(g.trunk, TRUNK_MAT, list.length) : null;
+    const leaves = new THREE.InstancedMesh(g.leaves, g.trunk ? LEAF_MAT : TREE_MAT_PHONE, list.length);
+    for (const m of trunk ? [trunk, leaves] : [leaves]) { m.castShadow = castShadow; m.receiveShadow = true; m.userData.cast0 = castShadow; group.add(m); }
+    group.userData.parts.push({ list, trunk, leaves, shades: LEAF_COLOURS[TREE_MODELS[mi].kind] });
   });
   setFarTrees(group, null);
   return group;
@@ -126,18 +144,36 @@ function treeMatrix(t, out) {
   _p.set(t.pos[0], t.z - 0.1, -t.pos[1]); _q.setFromAxisAngle(_up, t.rot || 0); _s.set(k, k, k);
   return out.compose(_p, _q, _s);
 }
-const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-// near: a Set of tree indices of this tile drawn as real models (hidden here), or null
-function setFarTrees(group, near) {
-  for (const { list, trunk, leaves } of group.userData.parts) {
-    list.forEach((t, i) => { const m = near && near.has(t.index) ? ZERO : treeMatrix(t, _m4); trunk.setMatrixAt(i, m); leaves.setMatrixAt(i, m); });
-    trunk.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
-    trunk.computeBoundingSphere(); leaves.computeBoundingSphere();
+// near: a Set of tree indices of this tile drawn as real models (left out here), or null (the last one given is kept);
+// cut: { x, z, r } a circle in the tile's own metres (three.js x, z) outside which no far tree is drawn, or null
+const _col = new THREE.Color();
+function setFarTrees(group, near, cut) {
+  const U = group.userData;
+  if (near !== undefined) U.near = near;
+  if (cut !== undefined) U.cut = cut;
+  const nr = U.near, c = U.cut, r2 = c ? c.r * c.r : 0;
+  for (const { list, trunk, leaves, shades } of U.parts) {
+    let n = 0;
+    list.forEach((t, i) => {
+      if (nr && nr.has(t.index)) return;
+      if (c && (t.pos[0] - c.x) ** 2 + (-t.pos[1] - c.z) ** 2 > r2) return;
+      const m = treeMatrix(t, _m4); if (trunk) trunk.setMatrixAt(n, m); leaves.setMatrixAt(n, m);
+      _col.setHex(shades[i % shades.length]); _col.multiplyScalar(0.85 + ((i * 37) % 10) / 30); leaves.setColorAt(n, _col);
+      n++;
+    });
+    for (const im of trunk ? [trunk, leaves] : [leaves]) {
+      im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true;
+      if (n) im.computeBoundingSphere();
+    }
+    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
   }
 }
 
 // Real tree models (pipeline/tree, exported by build_assets.py) for the trees near the walker.
 const NEAR_MAX = 120;               // most real trees of one model drawn at once
+const SHADOW_NEAR = 34;             // the phone tier: the near trees drawn into the sun shadow map (m)
+function shadowCountOn() { this.userData.drawCount = this.count; this.count = Math.min(this.count, this.userData.nShadow ?? this.count); }
+function shadowCountOff() { if (this.userData.drawCount !== undefined) this.count = this.userData.drawCount; }
 class NearTrees {
   constructor(manifest, base, castShadow, near = 110) {
     this.near = near;                 // metres around the walker drawn with the real models
@@ -161,6 +197,7 @@ class NearTrees {
           const src = parts[`tree${k}_${part}`]; if (!src) continue;
           const im = new THREE.InstancedMesh(src.geometry, mats[src.material.name] || mats.leaf_neem, NEAR_MAX);
           im.count = 0; im.castShadow = castShadow; im.receiveShadow = true; im.frustumCulled = false;
+          im.onBeforeShadow = shadowCountOn; im.onAfterShadow = shadowCountOff;
           this.group.add(im); row.push(im);
         }
         this.meshes.push(row);
@@ -169,26 +206,79 @@ class NearTrees {
     });
   }
   // world: the World; centre: walker position (three.js, relative to the origin)
+  // The trees nearest come first in each model's list: on the phone tier only those within SHADOW_NEAR metres are
+  // drawn into its small sun shadow map round the hero (the others' shadows would fall outside it).
   update(world, centre) {
     if (!this.ready) return;
-    const counts = this.meshes.map(() => 0); const tm = new THREE.Matrix4(), wm = new THREE.Matrix4(), col = new THREE.Color();
+    const tm = new THREE.Matrix4(), col = new THREE.Color();
+    const lists = this.meshes.map(() => []);
     for (const e of world.tiles.values()) {
       const near = new Set(); const ox = e.group.position.x, oz = e.group.position.z;
       const trees = e.place.trees || [];
       for (let i = 0; i < trees.length; i++) {
-        const t = trees[i]; const dx = ox + t.pos[0] - centre.x, dz = oz - t.pos[1] - centre.z;
-        if (dx * dx + dz * dz > this.near * this.near) continue;
-        const k = Math.min(t.model ?? 0, TREE_MODELS.length - 1); if (counts[k] >= NEAR_MAX) continue;
+        const t = trees[i]; const dx = ox + t.pos[0] - centre.x, dz = oz - t.pos[1] - centre.z, d2 = dx * dx + dz * dz;
+        if (d2 > this.near * this.near) continue;
+        const k = Math.min(t.model ?? 0, TREE_MODELS.length - 1); if (lists[k].length >= NEAR_MAX) continue;
         near.add(i);
-        wm.copy(e.group.matrixWorld).multiply(treeMatrix(t, tm));
-        col.setScalar(0.8 + ((i * 7) % 9) / 22);            // each tree a little lighter or darker
-        for (const im of this.meshes[k]) { im.setMatrixAt(counts[k], wm); im.setColorAt(counts[k], col); }
-        counts[k]++;
+        lists[k].push({ d2, m: e.group.matrixWorld.clone().multiply(treeMatrix(t, tm)), shade: 0.8 + ((i * 7) % 9) / 22 });   // each tree a little lighter or darker
       }
       setFarTrees(e.trees, near);
     }
-    this.meshes.forEach((row, k) => row.forEach((im) => { im.count = counts[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }));
+    lists.forEach((list, k) => {
+      list.sort((a, b) => a.d2 - b.d2);
+      let nShadow = 0;
+      list.forEach((it, n) => { if (it.d2 < SHADOW_NEAR * SHADOW_NEAR) nShadow = n + 1; for (const im of this.meshes[k]) { im.setMatrixAt(n, it.m); im.setColorAt(n, col.setScalar(it.shade)); } });
+      for (const im of this.meshes[k]) {
+        im.count = list.length; im.visible = list.length > 0; im.userData.nShadow = RQ.phone ? nShadow : list.length;
+        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      }
+    });
   }
+}
+
+// ---------------------------------------------------------------- the phone's pieces
+// A big mesh of a tile (the town's walls and roofs of one material) is one draw over the whole
+// square km: never out of view, never far.  For the phone tier it is drawn as square pieces of `cell` metres instead
+// (they share the mesh's vertex buffers, only the triangle list is their own), so the pieces behind the camera or past
+// the view distance are not drawn.  The whole mesh stays (hidden) for the walking rays, the colliders and the grass mask.
+const PIECE = 250, PIECE_SHORT = 100, PIECE_MIN = 30000;
+// materials of fine detail (the beams, posts and rails of the timber houses: about half the town's triangles; pots,
+// gold work, goods, cloth, the clay cows) drawn only this near on the phone tier; from farther the walls and roofs read
+// the same through the haze
+const SHORT = { timber: 160, pot: 160, gold: 160, goods: 140, cloth: 140, cow: 140 };
+function chunkMesh(mesh, group, cell = PIECE) {
+  const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+  const n = idx ? idx.count : pos.count; if (n < 3) return [];
+  group.updateMatrixWorld(true);
+  const toTile = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(mesh.matrixWorld);
+  const v = new THREE.Vector3(), buckets = new Map();
+  for (let t = 0; t < n; t += 3) {
+    let cx = 0, cz = 0;
+    for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(toTile); cx += v.x; cz += v.z; }
+    const key = Math.floor(cx / 3 / cell) + ',' + Math.floor(-cz / 3 / cell);
+    let b = buckets.get(key); if (!b) buckets.set(key, (b = []));
+    b.push(t);
+  }
+  if (buckets.size < 2) return [];
+  const out = [];
+  for (const list of buckets.values()) {
+    const Ix = pos.count > 65535 ? Uint32Array : Uint16Array, ia = new Ix(list.length * 3);
+    const box = new THREE.Box3(), tb = new THREE.Box3();
+    list.forEach((t, j) => { for (let k = 0; k < 3; k++) { const i = idx ? idx.getX(t + k) : t + k; ia[j * 3 + k] = i; box.expandByPoint(v.fromBufferAttribute(pos, i)); tb.expandByPoint(v.applyMatrix4(toTile)); } });
+    const cg = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(g.attributes)) cg.setAttribute(name, a);
+    cg.setIndex(new THREE.BufferAttribute(ia, 1));
+    cg.boundingBox = box; cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    const c = new THREE.Mesh(cg, mesh.material);
+    c.name = mesh.name + '_piece'; c.userData.chunk = true;
+    c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
+    c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
+    c.userData.cast0 = mesh.castShadow; c.userData.box = [tb.min.x, tb.max.x, tb.min.z, tb.max.z];      // in the tile's metres
+    c.userData.near = SHORT[mesh.material.name] || Infinity;
+    mesh.parent.add(c); out.push(c);
+  }
+  mesh.visible = false; mesh.userData.chunked = true;
+  return out;
 }
 
 // ---------------------------------------------------------------- one tile
@@ -212,7 +302,7 @@ export async function loadTile(tile, base, opts) {
       // detail over the photo layers: patches of colour, paths (src/render/terrain.js); the base photo, under most of
       // the ground, is also read a second time so its repeat does not show
       addGroundDetail(m.material, { layer: i === 0 ? 'base' : /grass/.test(m.material.name) ? 'grass' : 'over', retile: i === 0 });
-      for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = 8;
+      for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
     });
     terrain.geometry.computeBoundsTree();
@@ -251,7 +341,7 @@ function finishTile(group, ground, st, place, opts) {
     const name = o.material.name || 'mud';
     if (tile.static_pbr && !['river', 'water', 'moat'].includes(name)) {
       const m = o.material;
-      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
+      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (FLAT_PBR.has(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
     } else o.material = staticMaterial(name);
     if (!o.material.flatShading && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();   // water is smooth
@@ -282,8 +372,24 @@ function finishTile(group, ground, st, place, opts) {
 
   const trees = makeTrees(place.trees || [], opts.shadows);
   group.add(trees);
-  return { group, ground, collider, place, trees, dressed };
+  // the phone: the ground layers and the town's big meshes in pieces (see chunkMesh)
+  const pieces = [];
+  if (RQ.phone) {
+    const big = [];
+    group.traverse((o) => {
+      if (!o.isMesh || o === collider || o.userData.chunk) return;
+      // only the very big ones (the town's timber and thatch): a piece is a draw of its own, and the ground layers and
+      // the smaller materials cost less as one draw than as the pieces in view
+      const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      if (isStatic(o, st.scene) && (tris > PIECE_MIN || (tris > 500 && SHORT[o.material.name]))) big.push(o);
+      // a ground layer seen from above only: one pass (a two-sided see-through material is otherwise drawn twice)
+      if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene))) o.material.forceSinglePass = true;
+    });
+    for (const o of big) pieces.push(...chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE));
+  }
+  return { group, ground, collider, place, trees, dressed, pieces };
 }
+const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 
 // ---------------------------------------------------------------- the whole loaded world
 export class World {
@@ -303,7 +409,8 @@ export class World {
   placeTile(entry) {
     const t = entry.tile;
     entry.group.position.set((t.x - this.origin.x) * 1000, 0, -(t.y - this.origin.y) * 1000);
-    entry.group.updateMatrixWorld(true);
+    // a tile never moves but here (the floating origin): its thousands of parts are not walked every frame
+    entry.group.matrixWorldAutoUpdate = true; entry.group.updateMatrixWorld(true); entry.group.matrixWorldAutoUpdate = false;
     setGroundOrigin(this.origin.x, this.origin.y);
   }
 
@@ -311,12 +418,14 @@ export class World {
     let done = 0;
     await this.dress.ready; opts = { ...opts, dress: this.dress };
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
-    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps }); this.root.add(this.props.group); }
+    if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
     await Promise.all(ids.map(async (id) => {
       const tile = this.m.tiles.find((t) => t.id === id);
       const e = await loadTile(tile, this.base, opts);
       e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
+      if (this.phoneTier !== undefined) this.castersOf(e);
+      this.cullAt = null;
       progress && progress(++done / ids.length);
     }));
     if (this.near.loading) await this.near.loading;
@@ -332,6 +441,37 @@ export class World {
     this.near.update(this, centre);
     if (this.props) this.props.update(this, centre);
     if (this.animals) this.animals.update(this, centre);
+  }
+
+  // The tier's view: `viewDist` metres from the camera (Infinity: everything), and on the phone tier only the hero, the
+  // near trees, props and the dressed place throw sun shadows (the far trees and the town do not: their shadow would
+  // fall outside the phone's small shadow map round the hero anyway, or cost a draw of the whole town).
+  applyTier(T) {
+    this.viewDist = T.viewDist || Infinity; this.phoneTier = !!T.phone; this.cullAt = null;
+    for (const e of this.tiles.values()) this.castersOf(e);
+  }
+  castersOf(e) {
+    const st = e.group.getObjectByName('static');
+    const set = (o) => { if (o.isMesh && 'cast0' in o.userData) o.castShadow = o.userData.cast0 && !this.phoneTier; };
+    e.trees.traverse(set);
+    if (st) st.traverse((o) => { if (o.isMesh && !('cast0' in o.userData)) o.userData.cast0 = o.castShadow; set(o); });
+  }
+  // every frame (cheap: only when the camera moved 4 m): tiles, pieces and far trees past the view distance are hidden
+  cull(cam) {
+    const far = this.viewDist ?? Infinity;
+    if (this.cullAt && this.cullAt.distanceToSquared(cam) < 16) return;
+    this.cullAt = cam.clone();
+    const d2 = (x, z, b) => { const dx = Math.max(b[0] - x, 0, x - b[1]), dz = Math.max(b[2] - z, 0, z - b[3]); return dx * dx + dz * dz; };
+    const F2 = far * far;
+    for (const e of this.tiles.values()) {
+      const lx = cam.x - e.group.position.x, lz = cam.z - e.group.position.z;      // the camera in the tile's metres
+      e.group.visible = far === Infinity || d2(lx, lz, [0, 1000, -1000, 0]) < F2;
+      if (!e.group.visible) continue;
+      for (const c of e.pieces || []) { const f = far === Infinity ? far : Math.min(far, c.userData.near); c.visible = f === Infinity || d2(lx, lz, c.userData.box) < f * f; }
+      const U = e.trees.userData;
+      if (far === Infinity) { if (U.cut) setFarTrees(e.trees, undefined, null); }
+      else if (!U.cut || U.cut.r !== far || (U.cut.x - lx) ** 2 + (U.cut.z - lz) ** 2 > 40 * 40) setFarTrees(e.trees, undefined, { x: lx, z: lz, r: far });
+    }
   }
 
   // walls and roofs of the dressed places the follow camera keeps out of
@@ -366,7 +506,7 @@ export class World {
     const d = new THREE.Vector3(-(nx - this.origin.x) * 1000, 0, (ny - this.origin.y) * 1000);
     this.origin = { x: nx, y: ny };
     for (const e of this.tiles.values()) this.placeTile(e);
-    this.nearAt = null;          // the real trees are placed again on the next update
+    this.nearAt = null; this.cullAt = null;          // the real trees are placed again on the next update
     return d;
   }
 }

@@ -3,8 +3,8 @@
 // devtools socket (debug builds only) with plain CDP over Node's built-in WebSocket, and drives the game with real
 // touch input (adb shell input), the way a player's finger would.
 //
-// Checks: the app starts; the page loads with no errors; frames keep coming; a drag on the left half of the screen
-// walks the hero; the RUN button switches to running; the app did not crash. Pictures of the phone screen and
+// Checks: the app starts; the page loads with no errors; it picked the phone quality tier itself; frames keep coming;
+// a drag on the left half of the screen walks the hero; the RUN button switches to running; the app did not crash. Pictures of the phone screen and
 // report.json go to the folder given as the first argument.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -60,7 +60,7 @@ for (let i = 0; i < 135 && !pages.some((p) => p.url.includes('appassets.androidp
     restarted = true;
     console.log(`  [${secs()} s] no game page after 90 s: starting the app afresh`);
     try { shot('00_before_restart', 'the screen when the page had not come after 90 s'); } catch { /* no screen */ }
-    try { sh('adb shell am force-stop com.rathayuga.preview'); await sleep(2000); sh('adb shell am start -W -n com.rathayuga.preview/.MainActivity --es query "q=low"'); } catch (e) { console.log('  restart failed: ' + e); }
+    try { sh('adb shell am force-stop com.rathayuga.preview'); await sleep(2000); sh('adb shell am start -W -n com.rathayuga.preview/.MainActivity'); } catch (e) { console.log('  restart failed: ' + e); }
     let s2 = ''; for (let k = 0; k < 30 && !s2; k++) { s2 = findSock(); if (!s2) await sleep(2000); }
     if (s2) { try { sh('adb forward --remove tcp:9222'); } catch { /* none */ } sh(`adb forward tcp:9222 localabstract:${s2}`); }
   }
@@ -128,6 +128,9 @@ const q = await ev('window.__preview.quality()');
 const touch = await ev(`({ coarse: matchMedia('(pointer: coarse)').matches, maxTouchPoints: navigator.maxTouchPoints, help: getComputedStyle(document.getElementById('help')).display })`);
 check('the phone layout is on (touch buttons, no keyboard help)', touch && touch.help === 'none', touch);
 check('frames keep coming (not frozen)', s1.frames > f0 + 5, { frames_in_20s: s1.frames - f0, fps: q && q.fps, tier: q && q.tier, why: q && q.why });
+// what players get: the page chose the phone tier by itself (no ?q= in the app), drawn straight to the screen at about
+// 1100 px across, 30 frames a second at most
+check('the page picked the phone tier by itself', q && q.tier === 'phone' && q.auto === true && q.cap === 30, q && { tier: q.tier, auto: q.auto, why: q.why, cap: q.cap, buffer: q.buffer, pixelRatio: q.pixelRatio });
 shot('01_loaded', 'the app just after the game loaded');
 
 // screen size in the units adb input uses (the app is full screen and landscape)

@@ -8,6 +8,8 @@ import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
@@ -39,6 +41,7 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         // test builds: the phone test (android/test/) reads the page through the WebView's devtools socket
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        steadyDisplay();
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -47,6 +50,20 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // a game, not a page: no zoom (a WebView that may zoom waits on every tap to see whether a second one follows),
+        // nothing drawn ahead off screen, no scroll bars or overscroll glow on a drag
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setOffscreenPreRaster(false);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // drawn by the GPU as part of the window (the default): a hardware or software layer of its own would add a
+        // copy of every frame
+        web.setLayerType(View.LAYER_TYPE_NONE, null);
+        // the game's renderer process stays at the important priority while the game is in front
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         web.setBackgroundColor(0xFF1B140D);
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -76,6 +93,28 @@ public class MainActivity extends Activity {
             // phone test on an emulator without a GPU
             String q = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? getIntent().getStringExtra("query") : null;
             web.loadUrl("https://" + HOST + "/index.html" + (q != null && q.matches("[A-Za-z0-9=&._-]*") ? "?" + q : ""));
+        }
+    }
+
+    // The page draws at most 30 frames a second on a phone (preview/src/render/quality.js): ask for a 60 Hz screen on
+    // phones that run at 90 or 120 Hz (fewer wake-ups for the same picture, a steady every-other-refresh pace), and for
+    // the sustained performance mode where the phone has one (clocks it can hold without heating up and throttling).
+    private void steadyDisplay() {
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        Display d = getWindowManager().getDefaultDisplay();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && d != null) {
+            Display.Mode cur = d.getMode(), best = null;
+            for (Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                if (Math.abs(m.getRefreshRate() - 60f) < 1f) best = m;
+            }
+            if (best != null) lp.preferredDisplayModeId = best.getModeId();
+        }
+        lp.preferredRefreshRate = 60f;
+        getWindow().setAttributes(lp);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && pm.isSustainedPerformanceModeSupported()) getWindow().setSustainedPerformanceMode(true);
         }
     }
 

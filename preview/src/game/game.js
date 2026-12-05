@@ -1006,6 +1006,7 @@ class Game {
     if (!on) return;
     const mk = (label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tbtn ' + cls; b.textContent = label; box.appendChild(b); return b; };
     const aim = mk('AIM', 'aim'), draw = mk('DRAW', 'draw');
+    draw.dataset.down = '';            // acts on the press itself (src/ui/tap.js leaves it alone)
     aim.addEventListener('click', () => { this.aiming = !this.aiming; aim.classList.toggle('on', this.aiming); });
     draw.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!this.aiming) { this.aiming = true; aim.classList.add('on'); } if (this.arch) this.arch.drawing = true; });
     draw.addEventListener('pointerup', () => { if (this.arch && this.arch.drawing) this.shoot(); });

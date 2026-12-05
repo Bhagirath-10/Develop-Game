@@ -21,9 +21,9 @@ adb shell settings put global anr_show_background 0
 for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 "$l" >/dev/null 2>&1 || true; done
 adb install -r -g "$APK" 2>&1 | tail -2
 adb logcat -c
-# the low tier: software graphics on the emulator draw under 1 frame a second. (?pr=0.5 and ?shadows=0 left the 3D view
-# blank in this emulator's WebView, though not in desktop Chrome.) A real phone uses the page's own settings.
-adb shell am start -W -n com.rathayuga.preview/.MainActivity --es query "q=low"
+# no page settings: the app starts as a player's does, and the page picks its quality tier itself (the phone tier on
+# every phone, the emulator's software graphics included); phone_check.mjs checks that it did
+adb shell am start -W -n com.rathayuga.preview/.MainActivity
 node android/test/phone_check.mjs "$OUT"
 code=$?
 # the pictures must show a drawn world, not an empty page: the middle of each game picture must not be one flat colour

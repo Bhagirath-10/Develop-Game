@@ -7,6 +7,7 @@
 // terrain grid.  The tufts sit on a jittered grid in world coordinates, so they stay put as the walker moves and as
 // the floating origin shifts.
 import * as THREE from 'three';
+import { phoneUniforms } from './phone.js';
 
 const THIN = new Set(['sand', 'earthwork']);
 
@@ -156,7 +157,7 @@ function tileMap(e) {
     }
   };
   if (stat) stat.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.userData.chunk) return;          // the phone's pieces of the same meshes (world.js) are not read twice
     const name = ((o.material && o.material.name) || o.name || '').replace(/^static_/, '').replace(/\.\d+$/, '').toLowerCase();
     const val = THIN.has(name) ? 1 : 2;
     M.multiplyMatrices(inv, o.matrixWorld);
@@ -249,13 +250,16 @@ export class GroundLife {
     pg.setAttribute('life', new THREE.BufferAttribute(new Float32Array(P * 2), 2));
     this.puffMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { tex: { value: puffTexture() }, col: { value: new THREE.Color(0.75, 0.62, 0.46) }, px: { value: 1 } },
+      uniforms: { tex: { value: puffTexture() }, col: { value: new THREE.Color(0.75, 0.62, 0.46) }, px: { value: 1 }, ...phoneUniforms() },
       vertexShader: /* glsl */ `attribute vec2 life; varying float vA; uniform float px;
         void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
           float age = life.x; vA = life.y > 0.0 ? (1.0 - age) * (1.0 - age) * smoothstep(0.0, 0.08, age) : 0.0;
           gl_PointSize = px * (60.0 + 210.0 * age) * life.y / max(-mv.z, 0.3); }`,
       fragmentShader: /* glsl */ `uniform sampler2D tex; uniform vec3 col; varying float vA;
-        void main() { float a = texture2D(tex, gl_PointCoord).a * vA * 0.42; if (a < 0.004) discard; gl_FragColor = vec4(col, a); }`,
+        void main() { float a = texture2D(tex, gl_PointCoord).a * vA * 0.42; if (a < 0.004) discard; gl_FragColor = vec4(col, a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
     });
     this.puffPts = new THREE.Points(pg, this.puffMat); this.puffPts.frustumCulled = false; this.puffPts.name = 'foot_dust';
     this.puffPts.renderOrder = 5;
@@ -278,6 +282,14 @@ export class GroundLife {
       this.mats[k].userData.uniforms.uRadius.value = s.radius;
     }
     this.at = null;
+  }
+
+  // The masks of the tiles near centre, made now (during the loading screen) and not in the first frames of play.
+  prepare(world, centre) {
+    const km = world.toWorldKm(centre), r = (this.s.radius + 60) / 1000;
+    for (const e of world.tiles.values()) {
+      if (km.x > e.tile.x - r && km.x < e.tile.x + 1 + r && km.y > e.tile.y - r && km.y < e.tile.y + 1 + r) tileMap(e);
+    }
   }
 
   // world: the World; centre: walker position (three.js, relative to the floating origin)

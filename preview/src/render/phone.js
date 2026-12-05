@@ -1,0 +1,81 @@
+// Shader parts of the phone tier (src/render/quality.js), shared by every material: see PH below.
+import * as THREE from 'three';
+
+// The phone tier (quality.js) has no image chain: the haze is laid on in every material (before tone mapping, as the
+// image chain does), and the exposure, ACES tone mapping, colour grade and vignette are three.js's "custom" tone
+// mapping at the end of every material.  Their values are shared by every material: plain {x, y, z, w} objects, which
+// three.js does not copy when it makes a material's uniforms (a Vector4 it would), so setting them here changes them
+// everywhere at once.  The haze is on where the scene has fog (USE_FOG: only the phone tier sets scene.fog), the
+// grade where grade0.z is 1.
+export const PH = {
+  haze0: { x: 0.8, y: 0.78, z: 0.74, w: 0.0005 },     // haze colour, density (1/m at the ground)
+  haze1: { x: 0, y: 0, z: 0, w: 0 },                   // sun colour of the glow, glow strength
+  haze2: { x: 0, y: 1, z: 0, w: 0.4 },                 // sun direction (world), haze over the sky at the horizon
+  haze3: { x: 0, y: 1 / 70, z: 260, w: 520 },          // haze base height, fall-off with height, the far fade from .. to (m)
+  grade0: { x: 1, y: 1, z: 0, w: 0.28 },               // saturation, contrast, on (1), vignette
+  grade1: { x: 0, y: 0, z: 0, w: 1 },                  // warm highlights, 1 / drawing width
+  grade2: { x: 0, y: 0, z: 0, w: 1 },                  // cool shadows, 1 / drawing height
+  grade3: { x: 1, y: 1, z: 1, w: 0 },                  // gain
+};
+const PH_NAMES = Object.keys(PH).map((k) => 'ph' + k[0].toUpperCase() + k.slice(1));
+// the uniforms for a ShaderMaterial of ours (sky, clouds, dust)
+export function phoneUniforms() {
+  const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog);
+  Object.keys(PH).forEach((k, i) => { u[PH_NAMES[i]] = { value: PH[k] }; });
+  return u;
+}
+for (const lib of Object.values(THREE.ShaderLib)) {
+  if (lib && lib.uniforms) Object.keys(PH).forEach((k, i) => { lib.uniforms[PH_NAMES[i]] = { value: PH[k] }; });
+}
+const PH_DECL = PH_NAMES.filter((n) => /Haze/.test(n)).map((n) => `uniform vec4 ${n};`).join('\n');
+// haze over a lit surface: d is the world offset from the camera (the same height haze as the image chain's), and
+// past haze3.z .. haze3.w everything fades into the haze (the phone draws nothing beyond)
+const PH_HAZE = /* glsl */ `
+vec3 phScatter( vec3 rd ) {
+  float mu = max( dot( rd, phHaze2.xyz ), 0.0 );
+  return phHaze0.rgb + phHaze1.rgb * phHaze1.w * ( 0.75 * pow( mu, 10.0 ) + 0.18 * mu * mu );
+}
+vec3 phHazeApply( vec3 col, vec3 d ) {
+  float dist = max( length( d ), 1e-3 );
+  vec3 rd = d / dist;
+  float fall = phHaze3.y;
+  float k = rd.y * fall * dist;
+  float h = max( cameraPosition.y - phHaze3.x, 0.0 );
+  float integ = phHaze0.w * exp( - fall * h ) * ( abs( k ) > 1e-4 ? ( 1.0 - exp( - k ) ) / ( rd.y * fall ) : dist );
+  float amount = max( 1.0 - exp( - integ ), smoothstep( phHaze3.z, phHaze3.w, dist ) );
+  return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );
+}
+// the same haze over the sky (rd: the view direction)
+vec3 phSkyHaze( vec3 col, vec3 rd ) {
+  float amount = rd.y < 0.0 ? 1.0 : phHaze2.w * exp( - rd.y * 7.0 );
+  return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );
+}`;
+const C = THREE.ShaderChunk;
+C.fog_pars_vertex = '#ifdef USE_FOG\n  varying float vFogDepth;\n  varying vec3 vFogDir;\n#endif\n';
+// the world offset from the camera: the view position turned back by the view matrix's rotation (row vector times it)
+C.fog_vertex = '#ifdef USE_FOG\n  vFogDepth = - mvPosition.z;\n  vFogDir = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;\n#endif\n';
+C.fog_pars_fragment = `#ifdef USE_FOG\n  uniform vec3 fogColor;\n  varying float vFogDepth;\n  varying vec3 vFogDir;\n  #ifdef FOG_EXP2\n    uniform float fogDensity;\n  #else\n    uniform float fogNear;\n    uniform float fogFar;\n  #endif\n${PH_DECL}\n${PH_HAZE}\n#endif\n`;
+C.fog_fragment = '';       // the haze is laid on before tone mapping (opaque_fragment below)
+// Every lit material: no light above what a half-float buffer holds and no NaN (a mirror-smooth highlight of the sun
+// on water can reach 1e5; one such pixel would spread through the bloom and black out half the screen).
+C.opaque_fragment = C.opaque_fragment.replace(
+  'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+  'if ( any( isnan( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );\n#ifdef USE_FOG\noutgoingLight = phHazeApply( outgoingLight, vFogDir );\n#endif\ngl_FragColor = vec4( min( outgoingLight, vec3( 2000.0 ) ), diffuseColor.a );');
+// exposure (toneMappingExposure) and ACES as the image chain's, then its colour grade and vignette (GRADE below)
+C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `${PH_NAMES.filter((n) => /Grade/.test(n)).map((n) => `uniform vec4 ${n};`).join('\n')}
+vec3 CustomToneMapping( vec3 color ) {
+  vec3 c = ACESFilmicToneMapping( color );
+  if ( phGrade0.z < 0.5 ) return c;
+  c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  c = mix( vec3( l ), c, phGrade0.x );
+  c += phGrade2.xyz * ( 1.0 - smoothstep( 0.0, 0.5, l ) ) + phGrade1.xyz * smoothstep( 0.35, 1.0, l );
+  c = ( c - 0.5 ) * phGrade0.y + 0.5;
+  c *= phGrade3.xyz;
+  vec2 vd = gl_FragCoord.xy * vec2( phGrade1.w, phGrade2.w ) - 0.5;
+  c *= 1.0 - phGrade0.w * smoothstep( 0.1, 0.75, dot( vd, vd ) * 2.2 );
+  return pow( clamp( c, 0.0, 1.0 ), vec3( 2.2 ) );
+}`);
+// for our own ShaderMaterials (sky, clouds, dust): the declarations and the haze, then the tone mapping as above
+export const PH_SHADER = `#ifdef USE_FOG\n${PH_DECL}\n${PH_HAZE}\n#endif\n`;
+

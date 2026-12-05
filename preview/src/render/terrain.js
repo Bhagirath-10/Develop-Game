@@ -53,11 +53,11 @@ export function fbmTexture(N = 256, cells = [4, 4, 4, 4], octaves = 5, seed = 12
 // over 240 m: r ~60 m patches, g ~15 m, b ~10 m, a ~30 m (read again over 31 m for the small speckle)
 GROUND_U.uNoise = { value: fbmTexture(256, [4, 16, 24, 8], 4, 77) };
 
-// the full detail (photo layers read twice for colour and relief, two noise scales) above the low tier; low reads
+// the full detail (photo layers read twice for colour and relief, two noise scales) above the low tier; low (and phone) reads
 // each photo once and the noise once, on the base layer only (the layers blended over it get the painted place only)
 const GROUND_Q = { full: true }, MATS = new Set();
 export function setGroundTier(name) {
-  const full = name !== 'low';
+  const full = name !== 'low' && name !== 'phone';
   if (full === GROUND_Q.full) return;
   GROUND_Q.full = full;
   for (const m of MATS) m.needsUpdate = true;      // made again for the new tier

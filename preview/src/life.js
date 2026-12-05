@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { animalView, crowd } from './render/crowd.js';
 
 const gltf = gltfLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
@@ -33,7 +34,8 @@ export class NearProps {
         const m = o.material;
         for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4;
         const im = new THREE.InstancedMesh(o.geometry, m, CAP);
-        im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = this.shadows && n === 0;
+        // the bounds are made again with every update(), so a model whose copies are all behind the camera is not drawn
+        im.count = 0; im.frustumCulled = true; im.receiveShadow = true; im.castShadow = this.shadows && n === 0;
         im.name = `${id}_LOD${n}`; this.group.add(im); parts.push({ im, local: o.matrixWorld.clone() });
       });
       return parts;
@@ -65,7 +67,7 @@ export class NearProps {
     }
     for (const [id, md] of this.models) md.lod.forEach((parts, n) => {
       if (n === 1 && parts === md.lod[0]) return;              // no LOD1: LOD0 serves every distance
-      for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.instanceMatrix.needsUpdate = true; if (im.count) im.computeBoundingSphere(); }
+      for (const { im } of parts) { im.count = counts.get(id + n) || 0; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; if (im.count) im.computeBoundingSphere(); }
     });
     this.blockers = [];               // the close props (full models) the follow camera keeps out of
     for (const md of this.models.values()) for (const { im } of md.lod[0]) if (im.count) this.blockers.push(im);
@@ -127,12 +129,21 @@ export class NearAnimals {
     this.shown = this.live.size;
   }
 
-  // a walker's forward in three.js: the head points to glTF +Z (Blender -Y), so forward(rot) = (sin rot, 0, cos rot)
+  // a walker's forward in three.js: the head points to glTF +Z (Blender -Y), so forward(rot) = (sin rot, 0, cos rot).
+  // On the phone tier (src/render/crowd.js) an animal out of view is not drawn and steps now and then, a far one every
+  // other or fourth frame (the time it missed is made up in its next step).
   tick(dt, world) {
     for (const a of this.live.values()) {
-      a.mixer.update(dt);
+      a.acc = (a.acc || 0) + dt;
+      if (crowd.on) {
+        const v = animalView(a.o.position); a.o.visible = v.seen;
+        a.wait = ((a.wait ?? Math.floor(Math.random() * 4)) + 1) % v.k;
+        if (a.wait !== 0) continue;
+      } else a.o.visible = true;
+      const step = Math.min(a.acc, 0.3); a.acc = 0;
+      a.mixer.update(step);
       const p = a.pace; if (!p) continue;
-      p.s += p.dir * p.speed * dt; if (Math.abs(p.s) > p.len) { p.s = Math.sign(p.s) * p.len; p.dir = -p.dir; }
+      p.s += p.dir * p.speed * step; if (Math.abs(p.s) > p.len) { p.s = Math.sign(p.s) * p.len; p.dir = -p.dir; }
       const r = a.base.rot + (p.dir > 0 ? 0 : Math.PI);
       const fx = Math.sin(a.base.rot), fz = Math.cos(a.base.rot);
       a.o.position.set(a.base.x + fx * p.s, a.base.y, a.base.z + fz * p.s); a.o.rotation.y = r;

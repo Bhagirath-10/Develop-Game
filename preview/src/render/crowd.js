@@ -1,0 +1,98 @@
+// People and animals on the phone tier (src/render/quality.js): a skinned figure out of view is not drawn and its
+// animation runs only now and then; a far one is animated every other or every fourth frame; only the hero throws a
+// sun shadow (the others have their contact shadow under the feet).  Off the phone tier every figure is drawn and
+// animated every frame, as before.
+//
+// people.js registers every character (track), main.js calls update(camera) once a frame before the people are posed;
+// pose() asks skip(rig) whether this frame is one of its frames, and NearAnimals (life.js) asks animalView() for its animals.
+import * as THREE from 'three';
+
+const items = new Set();                 // WeakRefs of the rigs (a mission's people come and go)
+const _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _p = new THREE.Vector3();
+export const crowd = { on: false, frame: 0, cam: new THREE.Vector3(), frustum: _f, counts: { drawn: 0, hidden: 0, slow: 0 } };
+
+// The small parts of a character (brows, lashes, eyes, feathers, bracers: under 16 cm across) are not drawn past 11 m
+// on the phone tier: there they are a pixel or two, and each is a draw of its own; the skinned parts are drawn as one
+// simplified mesh there (rig.far, made by people.js).
+const DETAIL = /brow|lash|cornea|feather/i;
+export function track(rig) {
+  const detail = [];
+  rig.root.traverse((o) => {
+    if (!o.isMesh || o.name === 'contact_shadow' || o.name === 'far_body') return;
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const sz = g.boundingBox.getSize(_p); const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (Math.max(sz.x, sz.y, sz.z) < 0.16 || DETAIL.test((m && m.name) || '') || DETAIL.test(o.name)) detail.push(o);
+  });
+  rig.detail = detail;
+  items.add(new WeakRef(rig));
+}
+// near: the full character; far: the small parts hidden and the big ones as their simplified version (people.js)
+function setDetail(rig, on) {
+  if (rig.detailOn === on) return;
+  rig.detailOn = on;
+  for (const o of rig.detail || []) o.visible = on;
+  if (rig.far) { for (const o of rig.far.hide) o.visible = on; rig.far.mesh.visible = !on; }
+}
+
+function inScene(o) { for (let p = o; p; p = p.parent) { if (p.isScene) return true; if (!p.visible && p !== o) return false; } return false; }
+
+// how many frames a figure at distance d (m) waits between animation steps
+const every = (d, seen) => (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4);
+
+export function setCrowdPhone(on) {
+  crowd.on = on;
+  for (const w of items) {
+    const rig = w.deref(); if (!rig) { items.delete(w); continue; }
+    rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
+  }
+}
+function setCast(rig, cast) {
+  if (rig.cast === cast) return;
+  rig.cast = cast;
+  rig.root.traverse((o) => { if (o.isMesh && o.name !== 'contact_shadow' && o.name !== 'far_body') o.castShadow = cast && !(crowd.on && (rig.detail || []).includes(o)); });
+}
+
+export function updateCrowd(camera) {
+  crowd.frame++;
+  if (!crowd.on) return;
+  camera.updateMatrixWorld();
+  _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  camera.getWorldPosition(crowd.cam);
+  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0;
+  for (const w of items) {
+    const rig = w.deref(); if (!rig) { items.delete(w); continue; }
+    const root = rig.root;
+    if (!inScene(root)) continue;
+    root.matrixWorldAutoUpdate = true; root.getWorldPosition(_p);       // (left off below on its frames off)
+    const h = rig.height || 1.8;
+    _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
+    const seen = rig.isHero || _f.intersectsSphere(_s);
+    const d = _p.distanceTo(crowd.cam);
+    root.visible = seen;
+    const k = rig.isHero ? 1 : every(d, seen);
+    const L = rig.lod || (rig.lod = { k: 1, wait: Math.floor(Math.random() * 4) });
+    L.k = k; L.frame = crowd.frame;
+    L.wait = (L.wait + 1) % k; L.skipped = L.wait !== 0;
+    // its few hundred bones and parts are not walked on the frames it is not posed (nor while it is not drawn): it
+    // stands as it was posed, and one that walks moves on at its animation's pace
+    root.matrixWorldAutoUpdate = seen && !L.skipped;
+    setCast(rig, !!rig.isHero);
+    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? 10 : 11.5));
+    if (seen) c.drawn++; else c.hidden++;
+    if (k > 1) c.slow++;
+  }
+}
+
+// true: this frame the rig is not animated (pose() returns at once; the next step makes up the time, up to 0.25 s)
+export function skip(rig) {
+  return crowd.on && !!rig.lod && rig.lod.frame === crowd.frame && rig.lod.skipped;
+}
+
+// for an animal at scene point p (radius r): is it in view, and how many frames between its steps
+const _view = { seen: true, k: 1 };
+export function animalView(p, r = 1.6) {
+  if (!crowd.on) { _view.seen = true; _view.k = 1; return _view; }
+  _s.center.copy(p); _s.center.y += r * 0.5; _s.radius = r;
+  _view.seen = _f.intersectsSphere(_s); _view.k = every(p.distanceTo(crowd.cam), _view.seen);
+  return _view;
+}
