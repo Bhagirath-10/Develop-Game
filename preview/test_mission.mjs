@@ -124,7 +124,7 @@ try {
   const run = await page.evaluate(() => window.__preview.state());
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
   a = await A();
-  check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step, speed_mps: Math.round(run.speed * 100) / 100, voices: a.voices, last: a.last, made: a.made, toMake: a.toMake });
+  check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step, speed_mps: Math.round(run.speed * 100) / 100, voices: a.voices, last: a.last, made: a.made, toMake: a.toMake, hero: a.hero });
   check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
   await shot('m05_carry.png', 'carrying the bundle, the master walks along and talks, objective and waypoint');
   step('G: drop the bows on purpose');
