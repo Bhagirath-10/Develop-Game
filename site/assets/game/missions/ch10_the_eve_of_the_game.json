@@ -1,0 +1,563 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_the_eve_of_the_game",
+  "kind": "story",
+  "title": {"key": "m.ch10_the_eve_of_the_game.title", "en": "The Eve of the Game", "hi": "खेल से पहले की रात"},
+  "summary": {
+    "key": "m.ch10_the_eve_of_the_game.summary",
+    "en": "The Pandavas are guests in Hastinapura and Draupadi has been taken into the women's quarters. Sharada sends Vasanti to serve her; Vidura sends her somewhere else first. Slip into the new hall by night with a shuttered lamp, listen from the gallery as Shakuni and Duryodhana settle tomorrow's game, get out past Kanaka, and decide whether to carry a warning where Vidura did not send it.",
+    "hi": "पांडव हस्तिनापुर के अतिथि हैं और द्रौपदी को स्त्रियों के महल में ले जाया गया है। शारदा वसंती को उसकी सेवा में भेजती है; विदुर उसे पहले कहीं और भेजते हैं। रात में ढके दीपक के साथ नई सभा में घुसो, दीर्घा से सुनो कि शकुनि और दुर्योधन कल के खेल को कैसे तय करते हैं, कनक के पास से बचकर निकलो, और तय करो कि क्या वह चेतावनी वहाँ ले जाओगी जहाँ विदुर ने उसे नहीं भेजा।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": ["dice", "stealth", "spy", "night", "shakuni", "draupadi", "hastinapura", "vasanti"],
+  "giver": {"npc": "npc_o_sumukha", "office": "kshattri", "location": "loc_vidura_house", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch10_the_invitation.done", "equals": true}],
+    "hours": {"from": 18, "to": 22},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_vidura_house", "radius_m": 3, "ask_to_start": true},
+  "player": {"start_as": "p_vasanti", "outfit": "night", "loadout": ["item_shuttered_lamp", "item_comb_of_ivory"], "keep_loadout_after": false},
+  "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
+  "start_stage": "two_masters",
+  "stages": [
+    {
+      "id": "two_masters",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 19},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house"},
+        {"do": "spawn_npc", "id": "sumukha", "npc": "npc_o_sumukha", "model": "steward", "location": "loc_vidura_house"},
+        {"do": "play_cutscene", "conversation": "c_orders"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch10_the_eve_of_the_game.o.watch_orders", "en": "Hear Vidura.", "hi": "विदुर की बात सुनो।"},
+          "show_blip": false,
+          "params": {"conversation": "c_orders"}
+        }
+      ],
+      "next": "the_queen"
+    },
+    {
+      "id": "the_queen",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "sharada", "npc": "npc_o_sharada", "model": "head_attendant", "location": "loc_guest_women_quarters"},
+        {"do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_guest_women_quarters"},
+        {"do": "spawn_npc", "id": "gandhari", "npc": "npc_gandhari", "model": "queen_blindfold", "location": "loc_gandhari_quarters"},
+        {"do": "spawn_npc", "id": "attendants", "npc": "npc_s_attendant", "model": "attendant", "location": "loc_guest_women_quarters"}
+      ],
+      "objectives": [
+        {
+          "id": "to_sharada",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.to_sharada",
+            "en": "Report to Sharada in the guest rooms of the women's quarters.",
+            "hi": "स्त्रियों के महल के अतिथि-कक्षों में शारदा के पास जाओ।"
+          },
+          "target": "npc_o_sharada",
+          "location": "loc_guest_women_quarters",
+          "radius_m": 3
+        },
+        {
+          "id": "serve_queen",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.serve_queen",
+            "en": "Bring the queen of Indraprastha her evening water and lamp.",
+            "hi": "इंद्रप्रस्थ की रानी को संध्या का जल और दीपक दो।"
+          },
+          "target": "npc_draupadi",
+          "location": "loc_guest_women_quarters",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [{"do": "play_dialogue", "conversation": "c_queen"}],
+      "next": "into_the_hall"
+    },
+    {
+      "id": "into_the_hall",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 22},
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_sabha_hall_door"},
+        {"do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard_kuru", "location": "loc_sabha_hall_door"},
+        {"do": "set_npc_task", "id": "kanaka", "task": "walk_to"},
+        {"do": "set_npc_task", "id": "hall_guards", "task": "stand_guard"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch10_the_eve_of_the_game.lamp",
+            "en": "The shuttered lamp shows you the floor and nothing else. Open it and every guard in the court sees a star.",
+            "hi": "ढका दीपक तुम्हें केवल फ़र्श दिखाता है। उसे खोलो तो आँगन का हर पहरेदार एक तारा देखेगा।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_gallery",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.reach_gallery",
+            "en": "Get into the women's gallery of the new hall unseen.",
+            "hi": "बिना दिखे नई सभा की स्त्रियों की दीर्घा में पहुँचो।"
+          },
+          "location": "loc_sabha_women_gallery",
+          "radius_m": 3,
+          "params": {
+            "watchers": ["kanaka", "hall_guards"],
+            "cover": ["pillar", "curtain", "scaffold"],
+            "detect_meter_s": 1.5,
+            "seen_flag": "ch10.vasanti_seen",
+            "half_seen_flag": "ch10.vasanti_half_seen",
+            "lamp": "item_shuttered_lamp",
+            "route_hint": "loc_sabha_hall_side_door"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {"type": "flag", "flag": "ch10.vasanti_seen", "equals": true},
+          "reason": {
+            "key": "m.ch10_the_eve_of_the_game.f.seen",
+            "en": "The guards found a sairandhri in the king's new hall at night.",
+            "hi": "पहरेदारों ने रात को राजा की नई सभा में एक सैरंध्री को पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_sabha_hall"},
+        {"do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "dice_keeper", "location": "loc_dice_board_sabha"},
+        {"do": "play_dialogue", "conversation": "c_plot"}
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.hear",
+            "en": "Listen from the gallery. Do not move while they look up.",
+            "hi": "दीर्घा से सुनो। जब वे ऊपर देखें तो हिलना मत।"
+          },
+          "params": {"seconds": 60, "stay_in_radius_m": 2, "freeze_prompts": 2, "moved_flag": "ch10.vasanti_moved"}
+        }
+      ],
+      "next": "out"
+    },
+    {
+      "id": "out",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_npc_task", "id": "kanaka", "task": "walk_to"}, {"do": "play_dialogue", "conversation": "c_kanaka"}],
+      "objectives": [
+        {
+          "id": "see_board",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.see_board",
+            "en": "Lean out and see where the board is laid and the seats are set.",
+            "hi": "झुककर देखो कि बिसात कहाँ बिछी है और आसन कहाँ लगे हैं।"
+          },
+          "optional": true,
+          "location": "loc_sabha_women_gallery",
+          "radius_m": 1,
+          "params": {"look_at": "loc_dice_board_sabha", "risk": "high"}
+        },
+        {
+          "id": "get_out",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch10_the_eve_of_the_game.o.get_out",
+            "en": "Kanaka is coming up the gallery stairs. Get out and back to Vidura's house unseen.",
+            "hi": "कनक दीर्घा की सीढ़ियाँ चढ़ रहा है। बिना दिखे बाहर निकलो और विदुर के घर लौटो।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 4,
+          "params": {
+            "watchers": ["kanaka", "hall_guards"],
+            "cover": ["pillar", "curtain", "garden_hedge"],
+            "detect_meter_s": 1.2,
+            "seen_flag": "ch10.vasanti_seen_out"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_out",
+          "when": {"type": "flag", "flag": "ch10.vasanti_seen_out", "equals": true},
+          "reason": {
+            "key": "m.ch10_the_eve_of_the_game.f.caught_out",
+            "en": "Kanaka caught you on the gallery stairs.",
+            "hi": "कनक ने तुम्हें दीर्घा की सीढ़ियों पर पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "objectives": [
+        {
+          "id": "tell_vidura",
+          "type": "talk_to",
+          "hud": {"key": "m.ch10_the_eve_of_the_game.o.tell_vidura", "en": "Tell Vidura what you heard.", "hi": "विदुर को बताओ कि तुमने क्या सुना।"},
+          "target": "npc_vidura",
+          "location": "loc_vidura_house",
+          "radius_m": 3
+        },
+        {
+          "id": "warn_or_not",
+          "type": "choose",
+          "hud": {"key": "m.ch10_the_eve_of_the_game.o.warn_or_not", "en": "Vidura is silent for a long time.", "hi": "विदुर बहुत देर तक चुप रहते हैं।"},
+          "target": "npc_vidura",
+          "params": {"conversation": "c_report"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch10_the_eve_of_the_game.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_orders.1",
+            "en": "Sharada has asked for you to wait on Draupadi while the Pandavas are our guests. Go to her. Serve her well.",
+            "hi": "शारदा ने कहा है कि जब तक पांडव हमारे अतिथि हैं, तुम द्रौपदी की सेवा करो। उनके पास जाओ। अच्छे से सेवा करना।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_orders.2",
+            "en": "And when the queen sleeps, go to the new hall. Shakuni and the prince sit there late tonight. I want to know how tomorrow is arranged.",
+            "hi": "और जब रानी सो जाएँ, तो नई सभा में जाना। शकुनि और राजकुमार आज रात वहाँ देर तक बैठे हैं। मैं जानना चाहता हूँ कि कल का प्रबंध कैसे है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_orders.3",
+            "en": "And if I learn what you fear, lord? What then?",
+            "hi": "और अगर मुझे वही पता चले जिसका आपको डर है, स्वामी? तब क्या?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_orders.4",
+            "en": "Then I will have one more thing to say to my brother that he will not hear.",
+            "hi": "तब मेरे पास अपने भाई से कहने को एक और बात होगी जो वे नहीं सुनेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_orders.5",
+            "en": "The side door of the hall is on the garden. The carpenters left a scaffold there. Take the shuttered lamp.",
+            "hi": "सभा का बगल वाला द्वार बगीचे की ओर है। बढ़ई वहाँ एक मचान छोड़ गए हैं। ढका दीपक ले जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queen",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_queen.1",
+            "en": "You are Vidura's girl? Sharada says you have the lightest hands in Hastinapura.",
+            "hi": "तुम विदुर की सेविका हो? शारदा कहती है कि हस्तिनापुर में तुम्हारे हाथ सबसे हल्के हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_queen.2",
+            "en": "Sharada is kind, queen. The water is warm, and there is a second lamp if you cannot sleep.",
+            "hi": "शारदा दयालु हैं, रानी। जल गुनगुना है, और अगर नींद न आए तो दूसरा दीपक है।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_queen.3",
+            "en": "Sleep? No, girl. I will lie awake and listen to my husband tell himself it is only a game.",
+            "hi": "नींद? नहीं, लड़की। मैं जागती पड़ी रहूँगी और अपने पति को स्वयं से कहते सुनूँगी कि यह केवल खेल है।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_queen.4",
+            "en": "Queen Gandhari was gentle with me today. Tell her women I said so.",
+            "hi": "आज रानी गांधारी मेरे साथ कोमल रहीं। उनकी सेविकाओं से कहना कि मैंने ऐसा कहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_plot",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_plot.1",
+            "en": "He will want to play me himself. What if he refuses to play against you?",
+            "hi": "वह मुझसे स्वयं खेलना चाहेगा। अगर उसने तुम्हारे विरुद्ध खेलने से मना कर दिया तो?"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_plot.2",
+            "en": "He will object, and then he will play. You put up the stakes and I throw for you. A man may have another throw for him; there is no rule against it.",
+            "hi": "वह आपत्ति करेगा, और फिर खेलेगा। दाँव तुम लगाओ और पासे मैं फेंकूँगा। कोई और किसी के लिए फेंक सकता है; इसके विरुद्ध कोई नियम नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": {"key": "d.ch10_the_eve_of_the_game.c_plot.3", "en": "And when his gold runs out?", "hi": "और जब उसका सोना ख़त्म हो जाए?"}
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_plot.4",
+            "en": "A king has more than gold. Horses, elephants, servants, cities. A brave man stakes what he has, and Yudhishthira is very brave at dice.",
+            "hi": "राजा के पास सोने से ज़्यादा होता है। घोड़े, हाथी, सेवक, नगर। साहसी मनुष्य जो उसके पास है वह दाँव पर लगाता है, और युधिष्ठिर पासों में बहुत साहसी है।"
+          }
+        },
+        {
+          "speaker": "npc_o_krita",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_plot.5",
+            "en": "The board is laid, lords. The nuts are the best I have. May I go?",
+            "hi": "बिसात बिछ गई है, स्वामी। बहेड़े मेरे पास सबसे अच्छे हैं। क्या मैं जाऊँ?"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_plot.6",
+            "en": "Go, keeper. And remember you laid a fair board.",
+            "hi": "जाओ, रक्षक। और याद रखना कि तुमने सच्ची बिसात बिछाई थी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_kanaka.1",
+            "en": "I heard a board creak in the gallery. Bring a torch.",
+            "hi": "मैंने दीर्घा में एक तख़्ता चरमराते सुना। मशाल लाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.1",
+            "en": "Shakuni throws for the prince. The prince stakes. And they mean to go on until there is nothing left to stake.",
+            "hi": "शकुनि राजकुमार के लिए पासे फेंकेगा। राजकुमार दाँव लगाएगा। और उनका इरादा तब तक चलते रहने का है जब तक दाँव पर लगाने को कुछ न बचे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.2",
+            "en": "I will go to my brother before dawn. He will say it is only a game, and fate. Now go and sleep.",
+            "hi": "मैं भोर से पहले अपने भाई के पास जाऊँगा। वे कहेंगे कि यह केवल खेल है, और भाग्य। अब जाओ और सो जाओ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.3",
+            "en": "And the queen? She lies awake in the guest rooms.",
+            "hi": "और रानी? वे अतिथि-कक्षों में जागी पड़ी हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.4",
+            "en": "What a watcher hears belongs to the one who sent her. You know that.",
+            "hi": "गुप्तचर जो सुनती है, वह उसका होता है जिसने उसे भेजा। तुम यह जानती हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_silent",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.keep_silent",
+            "en": "Yes, lord. I heard nothing that is mine to give.",
+            "hi": "हाँ, स्वामी। मैंने ऐसा कुछ नहीं सुना जो देना मेरा अधिकार हो।"
+          },
+          "effects": [{"do": "add_standing", "org": "kuru", "amount": 1}, {"do": "set_flag", "flag": "ch10.vasanti_kept_counsel", "value": true}],
+          "then": "c_report_silent"
+        },
+        {
+          "id": "warn_queen",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report.warn_queen",
+            "en": "I will tell her women only to keep her ready. Nothing more.",
+            "hi": "मैं उनकी सेविकाओं से बस इतना कहूँगी कि उन्हें तैयार रखें। इससे ज़्यादा कुछ नहीं।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "ch10.vasanti_warned_draupadi", "value": true}],
+          "then": "c_report_warn"
+        }
+      ]
+    },
+    {
+      "id": "c_report_silent",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report_silent.1",
+            "en": "Good. Tomorrow stand with the queens' women behind the gallery screen. See everything. Say nothing. Remember all of it.",
+            "hi": "अच्छा। कल रानियों की सेविकाओं के साथ दीर्घा के परदे के पीछे खड़ी रहना। सब देखना। कुछ मत कहना। सब याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report_warn",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report_warn.1",
+            "en": "You disobey me kindly. I cannot be angry. She will not be able to do anything with it, child, but perhaps it is better to know.",
+            "hi": "तुम मेरी आज्ञा कोमलता से तोड़ती हो। मैं क्रोध नहीं कर सकता। वह इससे कुछ कर नहीं पाएगी, बेटी, पर शायद जानना ही अच्छा है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_the_eve_of_the_game.c_report_warn.2",
+            "en": "Tomorrow stand behind the gallery screen. See everything. Remember all of it.",
+            "hi": "कल दीर्घा के परदे के पीछे खड़ी रहना। सब देखना। सब याद रखना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "the_board",
+      "text": {
+        "key": "m.ch10_the_eve_of_the_game.medal.the_board",
+        "en": "See where the board is laid without being seen.",
+        "hi": "बिना दिखे देखो कि बिसात कहाँ बिछी है।"
+      },
+      "check": {"type": "objective_done", "objective": "see_board"}
+    },
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch10_the_eve_of_the_game.medal.ghost",
+        "en": "Never let a watcher's meter fill halfway.",
+        "hi": "किसी पहरेदार का मीटर कभी आधा भी न भरने दो।"
+      },
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch10.vasanti_half_seen", "equals": true}]}
+    }
+  ],
+  "rewards": {"nishka": 6, "xp": 300, "skill_xp": {"gudha": 65, "vak": 10}},
+  "outcomes": [
+    {
+      "id": "warned",
+      "when": {"type": "flag", "flag": "ch10.vasanti_warned_draupadi", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch10_the_eve_of_the_game.done", "value": true},
+        {"do": "set_flag", "flag": "npc.draupadi.trusts_vasanti", "value": true}
+      ]
+    },
+    {"id": "silent", "actions": [{"do": "set_flag", "flag": "ch10_the_eve_of_the_game.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Pandavas come to Hastinapura and are received as guests; Draupadi goes to the women's quarters and meets Gandhari and the Kuru women. At the game Yudhishthira objects that Shakuni plays for Duryodhana, and Duryodhana says he will provide the stakes and Shakuni will throw for him. Sabha Parva (Ganguli sections 58-60; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "The dice are vibhitaka (bahera) nuts, as in Rigveda 10.34 and the epic; no loaded bone dice. The famous story of dice made from Shakuni's father's bones is a later folk addition and is not used."
+    },
+    {
+      "kind": "design",
+      "note": "The night visit, the plotters' words, Krita at the board and Vasanti's choice are our design; they show what the epic makes plain the next day and change nothing in it. New places: loc_guest_women_quarters (guest rooms of the women's quarters of poi raja_nivesana, Hastinapura), loc_gandhari_quarters (Gandhari's rooms in the same quarters), loc_sabha_hall_door (main door of poi sabha_hall), loc_sabha_hall_side_door (garden door of poi sabha_hall), loc_sabha_women_gallery (screened gallery inside poi sabha_hall), loc_dice_board_sabha (the gaming board at the centre of poi sabha_hall). Reused: loc_vidura_house, loc_sabha_hall."
+    }
+  ]
+}

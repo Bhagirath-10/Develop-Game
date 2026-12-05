@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_gifts_for_the_hall",
+  "kind": "story",
+  "title": { "key": "m.ch07_gifts_for_the_hall.title", "en": "Gifts for the Hall", "hi": "सभा के लिए भेंट" },
+  "summary": {
+    "key": "m.ch07_gifts_for_the_hall.summary",
+    "en": "Duryodhana sends Bhanu to Indraprastha with the Kuru court's gifts for the new hall, and with a second order: look at everything and count it. Drive the fragile jars down the king's road, see the hall on the day it opens, and choose what to tell the prince when you come back.",
+    "hi": "दुर्योधन भानु को कुरु-दरबार की भेंट लेकर नई सभा के लिए इंद्रप्रस्थ भेजता है, और एक दूसरा आदेश भी: सब कुछ देखो और गिनो। नाज़ुक घड़ों को राजमार्ग पर ले चलो, खुलने के दिन सभा देखो, और लौटकर तय करो कि राजकुमार को क्या बताना है।"
+  },
+  "chapter": 7,
+  "kingdom": "kuru",
+  "tags": ["chariot", "delivery", "indraprastha", "maya_sabha", "duryodhana", "bhanu"],
+
+  "giver": {
+    "npc": "npc_duryodhana",
+    "location": "loc_raja_nivesana",
+    "blip": { "icon": "story", "letter": "U", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch07_timber_for_the_hall.done", "equals": true } ],
+    "hours": { "from": 5, "to": 10 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_raja_nivesana", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [ "item_goad" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        { "do": "play_cutscene", "conversation": "c_orders" }
+      ],
+      "objectives": [
+        { "id": "watch_orders", "type": "watch_cutscene", "hud": { "key": "m.ch07_gifts_for_the_hall.o.orders", "en": "Hear the prince.", "hi": "राजकुमार की बात सुनो।" }, "show_blip": false, "params": { "conversation": "c_orders" } }
+      ],
+      "next": "to_the_stables"
+    },
+    {
+      "id": "to_the_stables",
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gift_chariot", "model": "chariot_two_horse_cargo", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "ruru", "npc": "npc_o_w_singing_suta", "model": "bard", "location": "loc_royal_stables" }
+      ],
+      "objectives": [
+        { "id": "reach_stables", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.stables", "en": "Go to the royal stables and take the loaded chariot.", "hi": "शाही अस्तबल जाओ और लदा हुआ रथ लो।" }, "location": "loc_royal_stables", "radius_m": 6 }
+      ],
+      "next": "the_kings_road"
+    },
+    {
+      "id": "the_kings_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "start_timer", "timer": "road_fast", "seconds": 590 },
+        { "do": "play_dialogue", "conversation": "c_road" },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch07_gifts_for_the_hall.jars", "en": "The jars of ghee and honey are packed in straw. Ruts and sharp turns crack them: watch the jar meter.", "hi": "घी और मधु के घड़े पुआल में बँधे हैं। गड्ढे और तेज़ मोड़ उन्हें तोड़ते हैं: घड़ों का पैमाना देखते रहो।" }
+        }
+      ],
+      "objectives": [
+        { "id": "drive_ip", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.drive", "en": "Drive the gifts to Indraprastha by the king's road.", "hi": "भेंट को राजमार्ग से इंद्रप्रस्थ ले चलो।" }, "target": "obj_gift_chariot", "location": "loc_indraprastha", "radius_m": 40, "params": { "road": "road_hastina_indraprastha", "cargo": "fragile", "count_breaks_in": "broken_jars" } },
+        { "id": "help_carter", "type": "go_to", "optional": true, "hud": { "key": "m.ch07_gifts_for_the_hall.o.carter", "en": "A farmer's cart has lost a wheel near Varanavata. Stop and help (optional).", "hi": "वारणावत के पास एक किसान की गाड़ी का पहिया निकल गया है। रुककर मदद करो (ऐच्छिक)।" }, "location": "loc_varanavata", "radius_m": 20, "params": { "event": "cart_wheel_off", "costs_time_s": 40 } }
+      ],
+      "on_exit": [ { "do": "stop_timer", "timer": "road_fast" } ],
+      "next": "the_gate"
+    },
+    {
+      "id": "the_gate",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "doorkeeper", "npc": "npc_s_doorkeeper", "model": "guard", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "vishvaka", "npc": "npc_o_vishvaka", "model": "artisan", "location": "loc_maya_sabha" }
+      ],
+      "objectives": [
+        { "id": "hand_over", "type": "talk_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.hand_over", "en": "Hand the gifts to the doorkeeper of the hall.", "hi": "भेंट सभा के द्वारपाल को सौंपो।" }, "target": "npc_s_doorkeeper", "location": "loc_maya_sabha", "radius_m": 4 }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_gate" } ],
+      "next": "the_wonders"
+    },
+    {
+      "id": "the_wonders",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_npc", "id": "guests", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "hall_guards", "npc": "npc_s_palace_guard", "model": "guard", "location": "loc_maya_sabha" },
+        { "do": "show_hint", "text": { "key": "hint.ch07_gifts_for_the_hall.look", "en": "You are a guest's driver, not a guest. Keep to the edges and do not stare at the royal women's side, or the guards will put you out.", "hi": "तुम अतिथि के सारथी हो, अतिथि नहीं। किनारे-किनारे चलो और रानियों की ओर मत ताको, वरना पहरेदार बाहर कर देंगे।" } }
+      ],
+      "objectives": [
+        { "id": "see_floor", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.floor", "en": "Look at the crystal floor.", "hi": "स्फटिक का फ़र्श देखो।" }, "location": "loc_hall_crystal_floor", "radius_m": 3 },
+        { "id": "see_pool", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.pool", "en": "Look at the lotus pool that seems to be a floor.", "hi": "वह कमल-ताल देखो जो फ़र्श जैसा लगता है।" }, "location": "loc_hall_lotus_pool", "radius_m": 3 },
+        { "id": "see_door", "type": "go_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.door", "en": "Look at the door that is only painted on the wall.", "hi": "वह द्वार देखो जो दीवार पर केवल चित्रित है।" }, "location": "loc_hall_painted_door", "radius_m": 3 }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_wet_feet" } ],
+      "next": "the_sage"
+    },
+    {
+      "id": "the_sage",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_maya_sabha" },
+        { "do": "play_cutscene", "conversation": "c_sage" }
+      ],
+      "objectives": [
+        { "id": "watch_sage", "type": "watch_cutscene", "hud": { "key": "m.ch07_gifts_for_the_hall.o.sage", "en": "A sage comes to the hall.", "hi": "सभा में एक ऋषि आते हैं।" }, "show_blip": false, "params": { "conversation": "c_sage" } }
+      ],
+      "next": "home_road"
+    },
+    {
+      "id": "home_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 15 },
+        { "do": "play_dialogue", "conversation": "c_ruru_news" }
+      ],
+      "objectives": [
+        { "id": "drive_home", "type": "drive_chariot", "hud": { "key": "m.ch07_gifts_for_the_hall.o.home", "en": "Drive back to Hastinapura before the gates close.", "hi": "द्वार बंद होने से पहले हस्तिनापुर लौटो।" }, "target": "obj_gift_chariot", "location": "loc_hastinapura", "radius_m": 60 }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        { "do": "set_time", "hour": 19 },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" }
+      ],
+      "objectives": [
+        { "id": "go_report", "type": "talk_to", "hud": { "key": "m.ch07_gifts_for_the_hall.o.report", "en": "Report to Duryodhana.", "hi": "दुर्योधन को सूचना दो।" }, "target": "npc_duryodhana", "location": "loc_raja_nivesana", "radius_m": 4 },
+        { "id": "what_to_tell", "type": "choose", "hud": { "key": "m.ch07_gifts_for_the_hall.o.tell", "en": "Choose what to tell him.", "hi": "तय करो कि उसे क्या बताना है।" }, "target": "npc_duryodhana", "params": { "conversation": "c_report" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "chariot_wrecked", "when": { "type": "entity_destroyed", "entity": "obj_gift_chariot" }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.wrecked", "en": "You wrecked the prince's chariot.", "hi": "तुमने राजकुमार का रथ तोड़ दिया।" } },
+    { "id": "hurt_court", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" }, { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" }, { "type": "npc_hurt_by_player", "npc": "npc_o_w_singing_suta" } ] }, "reason": { "key": "m.ch07_gifts_for_the_hall.f.hurt", "en": "A suta who strikes at kings and bards is a suta no longer.", "hi": "जो सूत राजाओं और चारणों पर हाथ उठाए, वह सूत नहीं रहता।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_orders.1", "en": "Bhanu. You drive for Karna's house, and Karna says you have eyes like a hawk. My father sends gifts to his nephews for their new hall.", "hi": "भानु। तुम कर्ण के घर के लिए रथ हाँकते हो, और कर्ण कहता है तुम्हारी आँखें बाज़ जैसी हैं। मेरे पिता अपने भतीजों की नई सभा के लिए भेंट भेज रहे हैं।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_orders.2", "en": "Ghee, honey, cloth. I saw the stable men load it, prince.", "hi": "घी, मधु, वस्त्र। मैंने अस्तबल वालों को लादते देखा, राजकुमार।" } },
+        { "speaker": "npc_duryodhana", "mood": "stern", "text": { "key": "d.ch07_gifts_for_the_hall.c_orders.3", "en": "Then use those eyes in Indraprastha too. Count the pillars. Count the guests. Tell me what kind of man builds a hall like that in a burned forest.", "hi": "तो उन आँखों को इंद्रप्रस्थ में भी काम में लाओ। खंभे गिनो। अतिथि गिनो। मुझे बताओ कि जले हुए जंगल में ऐसी सभा कौन बनवाता है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_orders.4", "en": "A driver sees the road, prince. But I will see what the road shows me.", "hi": "सारथी रास्ता देखता है, राजकुमार। पर रास्ता जो दिखाएगा, वह मैं देखूँगा।" } },
+        { "speaker": "npc_duryodhana", "mood": "proud", "text": { "key": "d.ch07_gifts_for_the_hall.c_orders.5", "en": "Good. And break nothing. I will not have them say the Kurus send cracked jars.", "hi": "अच्छा। और कुछ मत तोड़ना। मैं नहीं चाहता कि वे कहें कुरु टूटे घड़े भेजते हैं।" } }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        { "speaker": "npc_o_w_singing_suta", "mood": "amused", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.1", "en": "Room for a bard, young suta? The whole land walks to Indraprastha today and my feet are older than the road.", "hi": "एक चारण के लिए जगह है, युवा सूत? आज सारा देश इंद्रप्रस्थ जा रहा है और मेरे पैर इस सड़क से भी पुराने हैं।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.2", "en": "Sit on the straw, Ruru, and do not sit on the honey.", "hi": "पुआल पर बैठो, रुरु, और मधु पर मत बैठना।" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.3", "en": "They say an asura built it. That he came out of the burning forest and the bowman spared him.", "hi": "कहते हैं इसे एक असुर ने बनाया है। कि वह जलते जंगल से निकला और धनुर्धर ने उसे छोड़ दिया।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.4", "en": "And now he builds them a hall. Gratitude is a good builder.", "hi": "और अब वह उनके लिए सभा बना रहा है। कृतज्ञता अच्छी शिल्पी है।" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "amused", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.5", "en": "So is envy. It builds slower, but it never stops.", "hi": "ईर्ष्या भी। वह धीरे बनाती है, पर कभी रुकती नहीं।" } },
+        { "speaker": "p_bhanu", "mood": "stern", "text": { "key": "d.ch07_gifts_for_the_hall.c_road.6", "en": "Careful, old man. These are the prince's horses you ride behind.", "hi": "सँभलकर, बूढ़े। तुम राजकुमार के घोड़ों के पीछे बैठे हो।" } }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_s_doorkeeper", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_gate.1", "en": "From the Kuru court? The king will be glad. Leave the chariot; drivers stand at the side wall.", "hi": "कुरु दरबार से? राजा प्रसन्न होंगे। रथ यहीं छोड़ो; सारथी बगल की दीवार के पास खड़े होते हैं।" } },
+        { "speaker": "npc_o_vishvaka", "mood": "amused", "text": { "key": "d.ch07_gifts_for_the_hall.c_gate.2", "en": "Mind where you put your feet in there, suta. The floor is not always a floor.", "hi": "भीतर पैर सँभालकर रखना, सूत। फ़र्श हमेशा फ़र्श नहीं होता।" } }
+      ]
+    },
+    {
+      "id": "c_wet_feet",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch07_gifts_for_the_hall.c_wet_feet.1", "en": "Water where there is stone, stone where there is water. A proud man would fall in here and never forgive the house.", "hi": "जहाँ पत्थर है वहाँ पानी, जहाँ पानी है वहाँ पत्थर। कोई घमंडी यहाँ गिरे तो इस घर को कभी माफ़ न करे।" } }
+      ]
+    },
+    {
+      "id": "c_sage",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_s_herald", "mood": "proud", "text": { "key": "d.ch07_gifts_for_the_hall.c_sage.1", "en": "The sage Narada comes to the hall of the son of Pandu!", "hi": "देवर्षि नारद पांडु-पुत्र की सभा में पधार रहे हैं!" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_sage.2", "en": "Water for the feet of the sage. A seat, and the guest-offering. Lord, this house is honoured.", "hi": "ऋषि के चरणों के लिए जल। आसन, और अर्घ्य। भगवन्, यह घर धन्य हुआ।" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_sage.3", "en": "Bow your head, boy. The king himself stands until the sage sits.", "hi": "सिर झुकाओ, लड़के। जब तक ऋषि नहीं बैठते, राजा स्वयं खड़े हैं।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_sage.4", "en": "What does he say? I cannot hear from the wall.", "hi": "वे क्या कह रहे हैं? दीवार से सुनाई नहीं देता।" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_sage.5", "en": "He speaks of the halls of the gods. Wait. The bards near the front will have it by evening, and so will I.", "hi": "वे देवताओं की सभाओं की बात कर रहे हैं। रुको। सामने वाले चारणों तक शाम तक बात पहुँच जाएगी, और मुझ तक भी।" } }
+      ]
+    },
+    {
+      "id": "c_ruru_news",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        { "speaker": "npc_o_w_singing_suta", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_ruru_news.1", "en": "I have it. The sage told the king that his father Pandu sent him a word from the world beyond.", "hi": "बात मिल गई। ऋषि ने राजा से कहा कि उनके पिता पांडु ने परलोक से संदेश भेजा है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_ruru_news.2", "en": "What word?", "hi": "कैसा संदेश?" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "calm", "text": { "key": "d.ch07_gifts_for_the_hall.c_ruru_news.3", "en": "Rajasuya. The great consecration. Every king of the land must come and own him first among them.", "hi": "राजसूय। महान अभिषेक। देश के हर राजा को आकर उन्हें अपना अग्रणी मानना होगा।" } },
+        { "speaker": "p_bhanu", "mood": "stern", "text": { "key": "d.ch07_gifts_for_the_hall.c_ruru_news.4", "en": "Every king. Hastinapura too?", "hi": "हर राजा। हस्तिनापुर भी?" } },
+        { "speaker": "npc_o_w_singing_suta", "mood": "sad", "text": { "key": "d.ch07_gifts_for_the_hall.c_ruru_news.5", "en": "Every king, suta. Now you know what you carry home. Drive gently; it is heavier than honey.", "hi": "हर राजा, सूत। अब तुम जानते हो कि घर क्या ले जा रहे हो। धीरे चलाना; यह मधु से भारी है।" } }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "stern", "text": { "key": "d.ch07_gifts_for_the_hall.c_report.1", "en": "Well? How many pillars? How many kings came to eat at my cousin's table?", "hi": "तो? कितने खंभे? कितने राजा मेरे भाई की थाली पर खाने आए?" } }
+      ],
+      "choices": [
+        {
+          "id": "tell_all",
+          "text": { "key": "d.ch07_gifts_for_the_hall.c_report.all", "en": "Everything, prince: the floors like water, the sage, and the rajasuya that is coming.", "hi": "सब कुछ, राजकुमार: पानी जैसे फ़र्श, ऋषि, और आने वाला राजसूय।" },
+          "effects": [ { "do": "add_standing", "org": "kuru", "amount": 2 }, { "do": "set_flag", "flag": "ch07.bhanu_told_all", "value": true } ],
+          "then": "c_report_all"
+        },
+        {
+          "id": "tell_little",
+          "text": { "key": "d.ch07_gifts_for_the_hall.c_report.little", "en": "A fine hall, prince. The gifts were well received. The rest is talk of bards.", "hi": "सुंदर सभा है, राजकुमार। भेंट आदर से ली गई। बाक़ी चारणों की बातें हैं।" },
+          "effects": [ { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch07.bhanu_told_little", "value": true } ],
+          "then": "c_report_little"
+        },
+        {
+          "id": "counsel",
+          "text": { "key": "d.ch07_gifts_for_the_hall.c_report.counsel", "en": "They will ask you to the rajasuya as kin, prince. Go as kin, and the hall is half yours.", "hi": "वे आपको राजसूय में अपना मानकर बुलाएँगे, राजकुमार। अपना बनकर जाइए, तो सभा आधी आपकी है।" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 25 },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "add_standing", "org": "kuru", "amount": 1 }, { "do": "set_flag", "flag": "ch07.bhanu_counselled", "value": true } ],
+          "then": "c_report_little"
+        }
+      ]
+    },
+    {
+      "id": "c_report_all",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "angry", "text": { "key": "d.ch07_gifts_for_the_hall.c_report_all.1", "en": "First among kings. In a hall built by a beggar from a burned forest. Go, suta. You did well. Leave me.", "hi": "राजाओं में अग्रणी। जले जंगल से निकले एक भिखारी की बनाई सभा में। जाओ, सूत। तुमने अच्छा किया। मुझे अकेला छोड़ दो।" } }
+      ]
+    },
+    {
+      "id": "c_report_little",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_duryodhana", "mood": "neutral", "text": { "key": "d.ch07_gifts_for_the_hall.c_report_little.1", "en": "Hm. Karna said you had a hawk's eyes. He did not say you had a priest's tongue. Go.", "hi": "हम्म। कर्ण ने कहा था तुम्हारी आँखें बाज़ जैसी हैं। यह नहीं कहा था कि ज़बान पुरोहित जैसी है। जाओ।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "fast_road", "text": { "key": "m.ch07_gifts_for_the_hall.medal.fast", "en": "Reach Indraprastha in under seven minutes.", "hi": "सात मिनट से कम में इंद्रप्रस्थ पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "road_fast" } ] } },
+    { "id": "whole_jars", "text": { "key": "m.ch07_gifts_for_the_hall.medal.jars", "en": "Deliver every jar unbroken.", "hi": "हर घड़ा साबुत पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "broken_jars", "value": 1 } ] } },
+    { "id": "good_turn", "text": { "key": "m.ch07_gifts_for_the_hall.medal.carter", "en": "Stop to help the farmer at Varanavata and still arrive in time.", "hi": "वारणावत में किसान की मदद करो और फिर भी समय पर पहुँचो।" }, "check": { "type": "objective_done", "objective": "help_carter" } }
+  ],
+
+  "rewards": {
+    "nishka": 5,
+    "xp": 200,
+    "skill_xp": { "ratha": 45, "vak": 15 },
+    "unlocks": [ "mission:ch07_the_road_to_girivraja" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "told_all",
+      "when": { "type": "flag", "flag": "ch07.bhanu_told_all", "equals": true },
+      "rewards": { "nishka": 3 },
+      "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true }, { "do": "set_flag", "flag": "npc.duryodhana.trusts_bhanu", "value": true } ]
+    },
+    {
+      "id": "kind_counsel",
+      "when": { "type": "flag", "flag": "ch07.bhanu_counselled", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true } ]
+    },
+    {
+      "id": "helped_carter",
+      "when": { "type": "objective_done", "objective": "help_carter" },
+      "rewards": { "dharma": 2 },
+      "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_gifts_for_the_hall.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "When the hall is finished Yudhishthira enters it with a great feast for brahmins; the sage Narada visits, describes the halls of the gods, and tells him that Pandu wishes him to perform the rajasuya. Sabha Parva (Ganguli sections 4-12; from memory, to be checked)." },
+    { "kind": "fact", "note": "The hall's illusions (floor like water, water like floor, a closed door that looks open) later fool Duryodhana, after the rajasuya (Sabha Parva). Here Bhanu only sees them." },
+    { "kind": "fact", "note": "Duryodhana's envy of the Pandavas' wealth grows from the rajasuya onward (Sabha Parva). His order to Bhanu to count and report is our invention." },
+    { "kind": "design", "note": "The Kuru court's gifts for the hall, Bhanu's drive, Ruru on the cart, the broken wheel at Varanavata, the guards and Bhanu's report are our own design. Narada is shown only through the herald and the king's welcome; he has no spoken lines out of respect." }
+  ]
+}

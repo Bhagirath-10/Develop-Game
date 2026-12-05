@@ -1,0 +1,504 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_golden_plough",
+  "kind": "story",
+  "title": { "key": "m.ch11_the_golden_plough.title", "en": "The Golden Plough", "hi": "सोने का हल" },
+  "summary": {
+    "key": "m.ch11_the_golden_plough.summary",
+    "en": "Karna has come home with the tribute of the earth, and Duryodhana will have a sacrifice as great as the rajasuya, its ground turned with a plough of gold. Vidura sends Vasanti to watch the gold weighed for the queens. Follow the gold that goes missing, stand at the furrow when the messenger brings Bhima's answer, and carry it word for word to Vidura.",
+    "hi": "कर्ण धरती की भेंट लेकर लौटे हैं, और दुर्योधन राजसूय जितना बड़ा यज्ञ करेगा, जिसकी भूमि सोने के हल से जोती जाएगी। विदुर वसंती को रानियों की ओर से सोने की तौल देखने भेजते हैं। गायब होते सोने का पीछा करो, कूँड़ के पास खड़ी रहो जब दूत भीम का उत्तर लाता है, और उसे शब्दशः विदुर तक पहुँचाओ।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": ["vasanti", "court", "follow", "market", "sacrifice", "hastinapura", "recite"],
+
+  "giver": { "npc": "npc_vidura", "location": "loc_vidura_house", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
+
+  "availability": { "requires": [ { "type": "flag", "flag": "ch11_karnas_conquest.done", "equals": true } ], "hours": { "from": 6, "to": 12 }, "repeatable": false, "max_kings_men": 0 },
+
+  "trigger": { "type": "enter_blip", "location": "loc_vidura_house", "radius_m": 4, "ask_to_start": true },
+
+  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory"], "keep_loadout_after": false },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "brief",
+
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 8 },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" },
+        { "do": "play_cutscene", "conversation": "c_brief" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch11_the_golden_plough.o.watch_brief", "en": "Hear Vidura in his house.", "hi": "अपने घर में विदुर की बात सुनो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_brief" }
+        }
+      ],
+      "next": "goldsmiths"
+    },
+    {
+      "id": "goldsmiths",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "smith", "npc": "npc_x_master_goldsmith", "model": "artisan", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "boy", "npc": "npc_x_goldsmith_boy", "model": "apprentice", "location": "loc_market_lane" },
+        { "do": "spawn_npc", "id": "smiths", "npc": "npc_s_goldsmith", "model": "artisan", "location": "loc_market_lane" },
+        { "do": "set_npc_task", "id": "smiths", "task": "work" },
+        { "do": "spawn_prop", "id": "obj_scales", "model": "goldsmith_scales", "location": "loc_market_lane" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch11_the_golden_plough.1",
+            "en": "A queen's attendant may stand and watch the gold of the queens. Nobody asks what she is counting.",
+            "hi": "रानी की सेविका रानियों का सोना खड़ी होकर देख सकती है। कोई नहीं पूछता कि वह क्या गिन रही है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_market",
+          "type": "go_to",
+          "hud": { "key": "m.ch11_the_golden_plough.o.to_market", "en": "Go to the goldsmiths' row in the market lane.", "hi": "बाज़ार की गली में सुनारों की पंक्ति तक जाओ।" },
+          "location": "loc_market_lane",
+          "radius_m": 10
+        },
+        {
+          "id": "greet_smith",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.greet_smith",
+            "en": "Greet the master goldsmith with the queens' compliments.",
+            "hi": "रानियों की ओर से प्रधान सुनार को प्रणाम कहो।"
+          },
+          "target": "npc_x_master_goldsmith",
+          "location": "loc_market_lane",
+          "radius_m": 3
+        }
+      ],
+      "next": "weighing"
+    },
+    {
+      "id": "weighing",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_weighing" } ],
+      "objectives": [
+        {
+          "id": "watch_scales",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.watch_scales",
+            "en": "Stand by the scales and watch the tribute gold weighed into the crucible.",
+            "hi": "तराज़ू के पास खड़ी होकर भेंट के सोने को घड़िया में तौला जाता देखो।"
+          },
+          "params": { "seconds": 40, "stay_in_radius_m": 5, "moved_flag": "ch11.gp_moved" }
+        }
+      ],
+      "next": "follow_boy"
+    },
+    {
+      "id": "follow_boy",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "boy", "task": "walk_to", "location": "loc_milk_sellers_yard" },
+        { "do": "spawn_npc", "id": "fence", "npc": "npc_x_gold_buyer", "model": "townsman_rough", "location": "loc_milk_sellers_yard" }
+      ],
+      "objectives": [
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.follow",
+            "en": "The apprentice slips out with something in his waistcloth. Follow him, not too close.",
+            "hi": "शागिर्द अपनी धोती में कुछ छिपाकर खिसकता है। उसके पीछे चलो, बहुत पास नहीं।"
+          },
+          "target": "npc_x_goldsmith_boy",
+          "location": "loc_milk_sellers_yard",
+          "radius_m": 10,
+          "params": { "max_distance_m": 60, "lost_after_s": 15, "lost_flag": "ch11.gp_lost_boy" }
+        },
+        {
+          "id": "the_boy",
+          "type": "choose",
+          "hud": { "key": "m.ch11_the_golden_plough.o.the_boy", "en": "Speak to the boy before the buyer comes.", "hi": "ख़रीदार के आने से पहले लड़के से बात करो।" },
+          "target": "npc_x_goldsmith_boy",
+          "params": { "conversation": "c_boy" }
+        }
+      ],
+      "next": "the_plough"
+    },
+    {
+      "id": "the_plough",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_kuru_pasture_barley" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_kuru_pasture_barley" },
+        { "do": "spawn_npc", "id": "duhshasana", "npc": "npc_duhshasana", "model": "prince", "location": "loc_kuru_pasture_barley" },
+        { "do": "spawn_npc", "id": "priests", "npc": "npc_a_priest", "model": "priest", "location": "loc_kuru_pasture_barley" },
+        { "do": "set_npc_task", "id": "priests", "task": "pray_at_fire" },
+        { "do": "spawn_npc", "id": "messenger", "npc": "npc_s_courier", "model": "courier", "location": "loc_kuru_pasture_barley" },
+        { "do": "spawn_prop", "id": "obj_golden_plough", "model": "plough_gold", "location": "loc_kuru_pasture_barley" }
+      ],
+      "objectives": [
+        {
+          "id": "to_field",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.to_field",
+            "en": "Go out to the barley field by the city, where the ground of the sacrifice is to be ploughed.",
+            "hi": "नगर के पास जौ के खेत पर जाओ, जहाँ यज्ञ की भूमि जोती जानी है।"
+          },
+          "location": "loc_kuru_pasture_barley",
+          "radius_m": 15
+        },
+        {
+          "id": "ploughing",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.ploughing",
+            "en": "Watch the prince plough the ground with the golden plough.",
+            "hi": "राजकुमार को सोने के हल से भूमि जोतते देखो।"
+          },
+          "show_blip": false,
+          "params": { "conversation": "c_plough" }
+        }
+      ],
+      "next": "to_vidura"
+    },
+    {
+      "id": "to_vidura",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 18 } ],
+      "objectives": [
+        {
+          "id": "go_vidura",
+          "type": "go_to",
+          "hud": { "key": "m.ch11_the_golden_plough.o.go_vidura", "en": "Take Bhima's answer to Vidura.", "hi": "भीम का उत्तर विदुर तक ले जाओ।" },
+          "location": "loc_vidura_house",
+          "radius_m": 5
+        },
+        {
+          "id": "say_it",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch11_the_golden_plough.o.say_it",
+            "en": "Tell Vidura, word for word, what the son of Pandu sent back.",
+            "hi": "विदुर को शब्दशः बताओ कि पाण्डु के पुत्र ने क्या उत्तर भेजा।"
+          },
+          "params": {
+            "minigame": "recite_message",
+            "words": ["When thirteen years", "are over", "in the sacrifice", "of battle", "Yudhishthira", "will pour", "the sons of Dhritarashtra", "into the fire"],
+            "mistakes_counter": "mistakes"
+          }
+        },
+        {
+          "id": "vidura_asks",
+          "type": "choose",
+          "hud": { "key": "m.ch11_the_golden_plough.o.vidura_asks", "en": "Vidura asks about the gold.", "hi": "विदुर सोने के बारे में पूछते हैं।" },
+          "target": "npc_vidura",
+          "params": { "conversation": "c_vidura" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_master_goldsmith" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_goldsmith_boy" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duhshasana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_priest" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_goldsmith" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_courier" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_golden_plough.f.hurt_people",
+        "en": "A queen's attendant who strikes people in the street is no longer a queen's attendant.",
+        "hi": "गली में लोगों पर हाथ उठाने वाली रानी की सेविका, रानी की सेविका नहीं रहती।"
+      }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch11_the_golden_plough.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_brief.1",
+            "en": "Karna has come home with the tribute of half the earth, and the prince wants a sacrifice as great as the rajasuya. The priests say the rajasuya is closed to him while his father and Yudhishthira live, so it will be the Vaishnava sacrifice instead.",
+            "hi": "कर्ण आधी धरती की भेंट लेकर लौटे हैं, और राजकुमार राजसूय जितना बड़ा यज्ञ चाहते हैं। पुरोहित कहते हैं कि उनके पिता और युधिष्ठिर के जीते-जी राजसूय उनके लिए बंद है, इसलिए उसके बदले वैष्णव यज्ञ होगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_brief.2",
+            "en": "And the plough, master? The whole palace is talking about a plough.",
+            "hi": "और हल, स्वामी? पूरा महल एक हल की बात कर रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_brief.3",
+            "en": "The ground of the sacrifice is to be turned with a plough of gold, beaten from the tribute. The goldsmiths are weighing it today. Go and watch the weighing for the queens. Gold that passes through many hands gets lighter.",
+            "hi": "यज्ञ की भूमि सोने के हल से जोती जाएगी, जो भेंट के सोने से गढ़ा जाएगा। सुनार आज उसे तौल रहे हैं। रानियों की ओर से तौल देखने जाओ। जो सोना कई हाथों से गुज़रता है, वह हल्का हो जाता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_weighing",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_x_master_goldsmith",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_weighing.1",
+            "en": "Gold of Kalinga, gold of the Kambojas, river gold from the north. A plough of it! My grandfather made ear-rings for the queens, and I make a plough.",
+            "hi": "कलिंग का सोना, काम्बोजों का सोना, उत्तर की नदियों का सोना। इसका हल! मेरे दादा ने रानियों के लिए कुंडल बनाए, और मैं हल बना रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_goldsmith_boy",
+          "mood": "neutral",
+          "text": { "key": "d.ch11_the_golden_plough.c_weighing.2", "en": "The scale is level, master.", "hi": "तराज़ू बराबर है, स्वामी।" }
+        },
+        { "speaker": "npc_x_master_goldsmith", "mood": "calm", "text": { "key": "d.ch11_the_golden_plough.c_weighing.3", "en": "Then pour.", "hi": "तो ढालो।" } }
+      ]
+    },
+    {
+      "id": "c_boy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_goldsmith_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_boy.1",
+            "en": "It is only the drops from the lip of the crucible, sister! Nobody weighs the drops. My mother has not eaten since the rains.",
+            "hi": "यह तो बस घड़िया के किनारे की बूँदें हैं, बहन! बूँदें कोई नहीं तौलता। मेरी माँ ने बरसात से कुछ नहीं खाया।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_boy.tell",
+            "en": "Then you will tell your master that, not the man in this yard.",
+            "hi": "तो यह बात तुम अपने स्वामी से कहोगे, इस आँगन के आदमी से नहीं।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch11.gp_boy", "value": "told" }, { "do": "add_dharma", "amount": 1 } ]
+        },
+        {
+          "id": "share",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_boy.share",
+            "en": "Half for you, half for me, and nobody weighs the drops.",
+            "hi": "आधा तुम्हारा, आधा मेरा, और बूँदें कोई नहीं तौलता।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch11.gp_boy", "value": "shared" }, { "do": "add_nishka", "amount": 6 }, { "do": "add_dharma", "amount": -8 }, {
+                    "do": "unlock_mission",
+                    "mission": "side_act_prayaschitta"
+                    }, {
+                    "do": "show_hint",
+                    "text": {
+                    "key": "hint.ch11_the_golden_plough.prayaschitta.c_boy.share",
+                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    }
+                    } ]
+        },
+        {
+          "id": "put_back",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_boy.put_back",
+            "en": "(Give him a nishka of your own.) Put the drops back in the crucible yourself, and no one will ever know.",
+            "hi": "(अपनी ओर से उसे एक निष्क दो।) बूँदें ख़ुद घड़िया में वापस डाल दो, और किसी को कभी पता नहीं चलेगा।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [
+            { "do": "set_flag", "flag": "ch11.gp_boy", "value": "put_back" },
+            { "do": "set_flag", "flag": "ch11.gp_kept_secret", "value": true },
+            { "do": "add_nishka", "amount": -1 },
+            { "do": "add_dharma", "amount": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_plough",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_a_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_plough.1",
+            "en": "The ground is marked. Let the lord of the sacrifice turn the first furrow.",
+            "hi": "भूमि चिह्नित है। यज्ञ के स्वामी पहली कूँड़ खींचें।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_plough.2",
+            "en": "A plough of gold, and the tribute of every king that bowed to Karna. Let Yudhishthira hear of this in his forest.",
+            "hi": "सोने का हल, और कर्ण के सामने झुके हर राजा की भेंट। युधिष्ठिर अपने वन में इसकी बात सुने।"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_plough.3",
+            "en": "Lord, I am back from the forest. Yudhishthira blesses your sacrifice, but he will not come: he is bound by his vow for thirteen years.",
+            "hi": "स्वामी, मैं वन से लौट आया हूँ। युधिष्ठिर आपके यज्ञ को आशीर्वाद देते हैं, पर आएँगे नहीं: वे तेरह वर्ष तक अपनी प्रतिज्ञा से बँधे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": { "key": "d.ch11_the_golden_plough.c_plough.4", "en": "And the big one? The cook?", "hi": "और वह बड़ा वाला? रसोइया?" }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_plough.5",
+            "en": "Bhima said: when the thirteen years are over, in the sacrifice of battle, Yudhishthira will pour the sons of Dhritarashtra into the fire. Then he will come.",
+            "hi": "भीम ने कहा: जब तेरह वर्ष पूरे होंगे, युद्ध के यज्ञ में, युधिष्ठिर धृतराष्ट्र के पुत्रों को अग्नि में होम करेंगे। तब वे आएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": { "key": "d.ch11_the_golden_plough.c_plough.6", "en": "Then let him come. Plough, friend.", "hi": "तो आने दो। जोतो, मित्र।" }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_vidura.1",
+            "en": "A plough of gold, and a furrow of fire at the end of it. And the weighing, child? Was the gold of the queens honest?",
+            "hi": "सोने का हल, और उसके अंत में आग की कूँड़। और तौल, बच्ची? क्या रानियों का सोना ईमानदार था?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "honest",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_vidura.honest",
+            "en": "The scale was level, master. The drops went where they should.",
+            "hi": "तराज़ू बराबर था, स्वामी। बूँदें वहीं गईं जहाँ उन्हें जाना था।"
+          },
+          "requires": { "type": "not", "of": [ { "type": "flag", "flag": "ch11.gp_boy", "equals": "shared" } ] },
+          "effects": [ { "do": "set_flag", "flag": "ch11.gp_vidura", "value": "honest" } ]
+        },
+        {
+          "id": "the_boy",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_vidura.the_boy",
+            "en": "A boy took the drops from the lip of the crucible. His mother is hungry, master.",
+            "hi": "एक लड़के ने घड़िया के किनारे की बूँदें लीं। उसकी माँ भूखी है, स्वामी।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch11.gp_vidura", "value": "told_boy" }, { "do": "add_dharma", "amount": 1 } ]
+        },
+        {
+          "id": "lie",
+          "text": {
+            "key": "d.ch11_the_golden_plough.c_vidura.lie",
+            "en": "Honest, master. As honest as the prince's sacrifice.",
+            "hi": "ईमानदार, स्वामी। उतना ही ईमानदार जितना राजकुमार का यज्ञ।"
+          },
+          "requires": { "type": "flag", "flag": "ch11.gp_boy", "equals": "shared" },
+          "effects": [ { "do": "set_flag", "flag": "ch11.gp_vidura", "value": "lied" }, { "do": "add_dharma", "amount": -2 } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "shadow",
+      "text": { "key": "m.ch11_the_golden_plough.medal.shadow", "en": "Follow the apprentice all the way without losing him.", "hi": "शागिर्द का पीछा अंत तक करो, उसे खोए बिना।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch11.gp_lost_boy", "equals": true } ] }
+    },
+    {
+      "id": "word_perfect",
+      "text": {
+        "key": "m.ch11_the_golden_plough.medal.word_perfect",
+        "en": "Tell Vidura Bhima's answer without a single mistake.",
+        "hi": "विदुर को बिना एक भी भूल के भीम का उत्तर बताओ।"
+      },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
+    },
+    {
+      "id": "drops_back",
+      "text": { "key": "m.ch11_the_golden_plough.medal.drops_back", "en": "Let the boy put the gold back himself.", "hi": "लड़के को सोना ख़ुद वापस रखने दो।" },
+      "check": { "type": "flag", "flag": "ch11.gp_kept_secret", "equals": true }
+    }
+  ],
+
+  "rewards": { "nishka": 5, "xp": 280, "skill_xp": { "gudha": 40, "vak": 30 }, "standing": { "kuru": 1 } },
+
+  "outcomes": [
+    {
+      "id": "shared",
+      "when": { "type": "flag", "flag": "ch11.gp_boy", "equals": "shared" },
+      "actions": [ { "do": "set_flag", "flag": "ch11_the_golden_plough.done", "value": true }, { "do": "set_flag", "flag": "npc.o_sharada.doubts_vasanti", "value": true } ]
+    },
+    { "id": "clean", "actions": [ { "do": "set_flag", "flag": "ch11_the_golden_plough.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After Karna's conquest Duryodhana cannot hold the rajasuya while Yudhishthira and Dhritarashtra live, so the priests propose the Vaishnava sacrifice; a plough of gold is made from the tribute and the ground of the sacrifice is ploughed with it. A messenger invites the Pandavas: Yudhishthira declines because of his vow, and Bhima answers that he will come when, after thirteen years, Yudhishthira pours the sons of Dhritarashtra into the fire of the sacrifice of battle. Vana Parva, Ghosha-yatra sections (Ganguli about 255-257; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti watching the weighing, the goldsmith's apprentice and her report to Vidura are our own design. Duhshasana's question and the exact place of the ploughing (the barley field by the city) are ours. Inserted after ch11_karnas_conquest and before ch11_the_sindhu_kings_raid (doc 16 item 5, hero balance)."
+    }
+  ]
+}

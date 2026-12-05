@@ -1,0 +1,481 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_old_kings_vow",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_old_kings_vow.title",
+    "en": "The Old King's Vow",
+    "hi": "बूढ़े राजा का व्रत"
+  },
+  "summary": {
+    "key": "m.ch18_the_old_kings_vow.summary",
+    "en": "Fifteen years after the war, Yudhishthira still honours the blind king like a father, yet Dhritarashtra now eats once a day and sleeps on kusha grass, and Gandhari does the same. Gandhari asks Vasanti, grey now, to bring kusha from the river and make up their beds without telling the king's servants why.",
+    "hi": "युद्ध के पंद्रह वर्ष बाद भी युधिष्ठिर अंधे राजा का पिता की तरह सम्मान करते हैं, फिर भी धृतराष्ट्र अब दिन में एक बार खाते हैं और कुश पर सोते हैं, और गांधारी भी। गांधारी वसंती से, जो अब सफ़ेद बालों वाली है, कहती हैं कि नदी से कुश लाए और उनके बिछौने बनाए, राजा के सेवकों को बताए बिना कि क्यों।"
+  },
+  "chapter": 18,
+  "kingdom": "kuru",
+  "tags": [
+    "palace",
+    "austerity",
+    "gandhari",
+    "dhritarashtra",
+    "old_age",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_gandhari",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_son_at_manipura.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_old_blindfold",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.watch_brief",
+            "en": "Hear Gandhari.",
+            "hi": "गांधारी की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "kusha"
+    },
+    {
+      "id": "kusha",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_kusha",
+          "model": "kusha_bundles",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "start_timer",
+          "timer": "unseen",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_river",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.to_river",
+            "en": "Go down to the river steps.",
+            "hi": "नदी की सीढ़ियों पर जाओ।"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 10
+        },
+        {
+          "id": "cut_kusha",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.cut_kusha",
+            "en": "Cut kusha grass on the bank.",
+            "hi": "किनारे पर कुश काटो।"
+          },
+          "target": "obj_kusha",
+          "count": 3,
+          "location": "loc_hastina_steps",
+          "radius_m": 8
+        },
+        {
+          "id": "bring_kusha",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.bring_kusha",
+            "en": "Bring it to the old king's rooms, unseen by the king's servants.",
+            "hi": "उसे बूढ़े राजा के कक्ष तक लाओ, राजा के सेवकों की नज़र से बचाकर।"
+          },
+          "target": "obj_kusha",
+          "location": "loc_raja_nivesana",
+          "radius_m": 5
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "unseen"
+        }
+      ],
+      "next": "beds"
+    },
+    {
+      "id": "beds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "king",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind_old",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "make_beds",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.make_beds",
+            "en": "Make up two beds of kusha.",
+            "hi": "कुश के दो बिछौने बनाओ।"
+          },
+          "location": "loc_raja_nivesana",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "arrange"
+          }
+        },
+        {
+          "id": "one_meal",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.one_meal",
+            "en": "Set out the one plain meal of the day.",
+            "hi": "दिन का एक सादा भोजन परोसो।"
+          },
+          "optional": true,
+          "location": "loc_raja_nivesana",
+          "radius_m": 5,
+          "params": {
+            "seconds": 10,
+            "activity": "serve_food"
+          }
+        },
+        {
+          "id": "answer_queen",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.answer_queen",
+            "en": "Answer Gandhari.",
+            "hi": "गांधारी को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_queen"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_old_kings_vow.o.watch_end",
+            "en": "Gandhari's word.",
+            "hi": "गांधारी की बात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_gandhari"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_old_kings_vow.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_brief.1",
+            "en": "Fifteen years Yudhishthira has honoured us like his own parents. And still the king eats once a day now, and sleeps on kusha grass, and so shall I.",
+            "hi": "पंद्रह वर्ष युधिष्ठिर ने हमारा अपने माता-पिता की तरह सम्मान किया। फिर भी राजा अब दिन में एक बार खाते हैं, और कुश पर सोते हैं, और मैं भी वैसा ही करूँगी।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_brief.2",
+            "en": "Bring kusha from the river and make up two beds of it in our rooms. Do not tell the king's servants why. They would tell Yudhishthira, and he would weep.",
+            "hi": "नदी से कुश लाओ और हमारे कक्ष में उसके दो बिछौने बनाओ। राजा के सेवकों को मत बताना क्यों। वे युधिष्ठिर से कहेंगे, और वह रोएगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_brief.3",
+            "en": "And the hard words Bhima says where the old king can hear them, queen? Shall I tell no one of those either?",
+            "hi": "और वे कठोर शब्द जो भीम वहाँ कहते हैं जहाँ बूढ़े राजा सुन सकें, रानी? क्या उनके बारे में भी किसी को न बताऊँ?"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_brief.4",
+            "en": "Least of all those.",
+            "hi": "उनके बारे में तो बिल्कुल नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queen",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_queen.1",
+            "en": "You are grey now, Vasanti, like me. Tell me what you think. Should two old blind people go to the forest?",
+            "hi": "तुम भी अब मेरी तरह सफ़ेद बालों वाली हो, वसंती। बताओ तुम क्या सोचती हो। क्या दो बूढ़े अंधे लोगों को वन जाना चाहिए?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "rite",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_queen.choice.rite",
+            "en": "It is the old way, queen. The forest is for the last of life.",
+            "hi": "यही पुरानी रीति है, रानी। जीवन का अंतिम भाग वन के लिए है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.ov_answer",
+              "value": "rite"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_queen.choice.stay",
+            "en": "Stay, queen. The king honours you, and the city needs its elders.",
+            "hi": "रुकिए, रानी। राजा आपका सम्मान करते हैं, और नगर को अपने बड़ों की ज़रूरत है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.ov_answer",
+              "value": "stay"
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_queen.choice.follow",
+            "en": "Wherever the queen goes, her sairandhri goes.",
+            "hi": "जहाँ रानी जाएँगी, उनकी सैरंध्री जाएगी।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.ov_answer",
+              "value": "follow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_old_kings_vow.c_end.1",
+            "en": "Then we shall see. Vidura will speak to Yudhishthira. First, the king wants to give gifts for our dead, and he has nothing of his own.",
+            "hi": "तो देखेंगे। विदुर युधिष्ठिर से बात करेंगे। पहले, राजा हमारे मृतकों के लिए दान देना चाहते हैं, और उनके पास अपना कुछ नहीं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch18_the_old_kings_vow.medal.unseen",
+        "en": "Bring the kusha in quickly and quietly.",
+        "hi": "कुश जल्दी और चुपचाप ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "unseen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meal",
+      "text": {
+        "key": "m.ch18_the_old_kings_vow.medal.meal",
+        "en": "Set out the one meal of the day as well.",
+        "hi": "दिन का एक भोजन भी परोसो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "one_meal"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 380,
+    "skill_xp": {
+      "gudha": 20,
+      "vak": 20
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_old_kings_vow.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "For fifteen years Yudhishthira honours Dhritarashtra and Gandhari; Bhima speaks harsh words to the old king in secret, which Yudhishthira does not know; Dhritarashtra and Gandhari take up austerities, eating little and sleeping on kusha grass, before asking leave to go to the forest (Ashramavasika Parva, Ganguli sections 1-3; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti's errand and Gandhari's question are our invention. Nobody tells Yudhishthira of Bhima's words, as in the epic. ch18_the_old_kings_gifts follows."
+    }
+  ]
+}

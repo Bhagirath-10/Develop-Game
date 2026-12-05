@@ -1,0 +1,883 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_the_arrow_carrier_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_the_arrow_carrier_k.title",
+    "en": "The Arrow Carrier (Kaurava side)",
+    "hi": "बाण-वाहक (कौरव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch16_the_arrow_carrier_k.summary",
+    "en": "Day 16, Karna commands. Your patti runs arrows to Bhanu's reserve chariot and Karna's division, and you see Karna spare Nakula when he could have killed him. At sunset carry Karna's demand to Duryodhana, and guard the tent while the proud king of Madra is asked to drive a suta's son.",
+    "hi": "सोलहवाँ दिन, कर्ण सेनापति। तुम्हारी पत्ति भानु के सुरक्षित रथ और कर्ण की टुकड़ी तक बाण पहुँचाती है, और तुम देखते हो कि कर्ण नकुल को मार सकते थे पर छोड़ देते हैं। सूर्यास्त पर कर्ण की माँग दुर्योधन तक ले जाओ, और तंबू पर पहरा दो जब मद्र के अभिमानी राजा से एक सूतपुत्र का सारथी बनने को कहा जाता है।"
+  },
+  "chapter": 16,
+  "kingdom": "kuru",
+  "tags": [
+    "karna_parva",
+    "day_16",
+    "battle",
+    "arrow_carrier",
+    "sainik",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_kaurava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch16_water_for_the_womens_tents.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 7
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhadra",
+          "npc": "npc_o_bhadra",
+          "model": "captain",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta",
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_arrow_cart",
+          "model": "ox_cart_arrows",
+          "location": "loc_field_arrow_carts_k"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_carts",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.to_carts",
+            "en": "Go to the arrow carts behind Karna's division.",
+            "hi": "कर्ण की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
+          },
+          "location": "loc_field_arrow_carts_k",
+          "radius_m": 15
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.hear",
+            "en": "Bhadra's orders.",
+            "hi": "भद्र के आदेश।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_skirmish",
+          "npc": "npc_s_archer",
+          "model": "pandava_archers_x10",
+          "location": "loc_field_pandava_front",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "load",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.load",
+            "en": "Take arrow bundles from the cart.",
+            "hi": "गाड़ी से बाणों के गट्ठर लो।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 2,
+          "location": "loc_field_arrow_carts_k"
+        },
+        {
+          "id": "runs",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.runs",
+            "en": "Run bundles to Bhanu's reserve chariot as it swings past (4 runs).",
+            "hi": "जब भानु का सुरक्षित रथ पास से निकले, गट्ठर उस तक पहुँचाओ (4 बार)।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 4,
+          "location": "loc_field_middle",
+          "radius_m": 6,
+          "params": {
+            "deliver_to": "bhanu",
+            "moving_target": true,
+            "reload_at": "loc_field_arrow_carts_k"
+          }
+        },
+        {
+          "id": "cover",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.cover",
+            "en": "Drive off the Pandava skirmishers who shoot at the carriers.",
+            "hi": "वाहकों पर बाण चलाते पांडव झड़पियों को भगाओ।"
+          },
+          "target": "npc_s_archer",
+          "count": 6,
+          "optional": true
+        }
+      ],
+      "next": "spare"
+    },
+    {
+      "id": "spare",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "last_run",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.last_run",
+            "en": "Karna is pressing Nakula. Get the last bundle to Karna's own chariot.",
+            "hi": "कर्ण नकुल पर दबाव डाल रहे हैं। अंतिम गट्ठर कर्ण के अपने रथ तक पहुँचाओ।"
+          },
+          "target": "item_arrow_bundles_6",
+          "location": "loc_field_middle",
+          "radius_m": 6
+        },
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.see",
+            "en": "Karna stands over Nakula.",
+            "hi": "कर्ण नकुल के ऊपर खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_spare"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "struck_nakula",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_k.f.struck_nakula",
+            "en": "You struck at a disarmed prince whom your own commander had spared.",
+            "hi": "तुमने उस निःशस्त्र राजकुमार पर प्रहार किया जिसे तुम्हारे अपने सेनापति ने छोड़ दिया था।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_spare"
+        }
+      ],
+      "next": "message"
+    },
+    {
+      "id": "message",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "warrior_prince",
+          "location": "loc_kaurava_council_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_word",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.take_word",
+            "en": "At sunset Karna gives you a message for the king.",
+            "hi": "सूर्यास्त पर कर्ण तुम्हें राजा के लिए एक संदेश देते हैं।"
+          },
+          "target": "npc_karna",
+          "location": "loc_karna_tent",
+          "radius_m": 5
+        },
+        {
+          "id": "say",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.say",
+            "en": "Say it to Duryodhana word for word: 'Give me Shalya to drive me, and the carts of arrows behind me, and tomorrow I kill Arjuna or die.'",
+            "hi": "दुर्योधन से शब्दशः कहो: 'मुझे सारथी के रूप में शल्य दीजिए, और मेरे पीछे बाणों की गाड़ियाँ, और कल मैं अर्जुन को मारूँगा या मरूँगा।'"
+          },
+          "minigame": "recite_message",
+          "params": {
+            "mistakes_counter": "ac_mistakes",
+            "words": [
+              "Shalya",
+              "carts of arrows",
+              "kill Arjuna or die"
+            ]
+          }
+        }
+      ],
+      "next": "tent"
+    },
+    {
+      "id": "tent",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "king_warrior",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna_tent",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "madra_guards",
+          "npc": "npc_x_madra_guard",
+          "model": "guard_night",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_tent"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gossip"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.guard",
+            "en": "Guard the door of the king's tent while he talks with Shalya.",
+            "hi": "जब राजा शल्य से बात करें, उनके तंबू के द्वार पर पहरा दो।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 8,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.hear",
+            "en": "Voices in the tent.",
+            "hi": "तंबू में आवाज़ें।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_tent"
+          }
+        },
+        {
+          "id": "madra",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_k.o.madra",
+            "en": "Shalya's guards push towards the door.",
+            "hi": "शल्य के रक्षक द्वार की ओर धक्का देते हैं।"
+          },
+          "params": {
+            "conversation": "c_gossip"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_shalya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_bhadra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_bhanu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch16_the_arrow_carrier_k.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch16_the_arrow_carrier_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.1",
+            "en": "Karna leads the army today, and his quivers are the hungriest on the field. Your patti carries for his division.",
+            "hi": "आज कर्ण सेना का नेतृत्व करते हैं, और उनके तरकश मैदान पर सबसे भूखे हैं। तुम्हारी पत्ति उनकी टुकड़ी के लिए ढोएगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.2",
+            "en": "Arrow carriers.",
+            "hi": "बाण-वाहक।"
+          }
+        },
+        {
+          "speaker": "npc_o_bhadra",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.3",
+            "en": "A warrior with an empty quiver is a man standing in a field. By the rules nobody shoots a weapon carrier. They will anyway. Keep your shield up.",
+            "hi": "खाली तरकश वाला योद्धा मैदान में खड़ा एक आदमी है। नियम से कोई शस्त्र-वाहक पर बाण नहीं चलाता। फिर भी चलाएँगे। ढाल ऊपर रखो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.4",
+            "en": "The suta's son, commander of eleven armies. In the arena they told him to go and hold a whip.",
+            "hi": "सूतपुत्र, ग्यारह सेनाओं के सेनापति। अखाड़े में उनसे कहा गया था जाकर चाबुक पकड़ो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.5",
+            "en": "(from the reserve chariot) And now he holds the army. Bring the bundles to my wheel, soldier. I will get them to him faster than you can run.",
+            "hi": "(सुरक्षित रथ से) और अब वे सेना पकड़े हैं। गट्ठर मेरे पहिए तक लाओ, सैनिक। मैं उन्हें तुम्हारे दौड़ने से तेज़ उन तक पहुँचा दूँगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_orders.6",
+            "en": "Bhanu. Still the fastest wheels in Hastinapura.",
+            "hi": "भानु। अब भी हस्तिनापुर के सबसे तेज़ पहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spare",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.1",
+            "en": "Son of Madri. Your bow is in pieces and your driver is gone.",
+            "hi": "माद्री के पुत्र। तुम्हारा धनुष टुकड़े-टुकड़े है और तुम्हारा सारथी चला गया।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.2",
+            "en": "Then finish it, suta's son.",
+            "hi": "तो समाप्त करो, सूतपुत्र।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.3",
+            "en": "(He touches Nakula's shoulder with the end of his bow.) Go back to your brothers. Fight with your equals.",
+            "hi": "(वे धनुष के सिरे से नकुल के कंधे को छूते हैं।) अपने भाइयों के पास लौट जाओ। अपने बराबर वालों से लड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.4",
+            "en": "He let him go! The prince will hear of it before sunset.",
+            "hi": "उन्होंने उन्हें जाने दिया! सूर्यास्त से पहले राजकुमार को यह पता चल जाएगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.5",
+            "en": "(low) He has his reasons. Do not ask them, and do not say this to anyone.",
+            "hi": "(धीरे से) उनके अपने कारण हैं। उनसे मत पूछना, और किसी से यह मत कहना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_spare.6",
+            "en": "I saw a commander spare a man with no bow. That is the rule of war, nothing more.",
+            "hi": "मैंने एक सेनापति को बिना धनुष वाले आदमी को छोड़ते देखा। यह युद्ध का नियम है, बस इतना ही।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_tent",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.1",
+            "en": "King of Madra, uncle of the Pandavas, and now our ally. Karna asks a thing of you that only you can give.",
+            "hi": "मद्र के राजा, पांडवों के मामा, और अब हमारे मित्र। कर्ण आपसे वह माँगते हैं जो केवल आप दे सकते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_shalya",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.2",
+            "en": "I know what he asks. A king of Madra, to hold the reins for a suta's son? Have you all forgotten what a king is?",
+            "hi": "मैं जानता हूँ वे क्या माँगते हैं। मद्र का राजा, सूतपुत्र की लगाम पकड़े? क्या तुम सब भूल गए कि राजा क्या होता है?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.3",
+            "en": "Krishna drives Arjuna. Krishna is a king's son. Arjuna has the best driver alive; Karna must have the only one who is his equal.",
+            "hi": "कृष्ण अर्जुन का रथ चलाते हैं। कृष्ण राजपुत्र हैं। अर्जुन के पास जीवित सर्वश्रेष्ठ सारथी है; कर्ण के पास वही होना चाहिए जो उनके बराबर हो।"
+          }
+        },
+        {
+          "speaker": "npc_shalya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.4",
+            "en": "(After a long silence:) Then I will drive. But I will say what I please on that chariot, and he will listen.",
+            "hi": "(लंबी चुप्पी के बाद:) तो मैं चलाऊँगा। पर उस रथ पर मैं जो चाहूँ कहूँगा, और वह सुनेगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.5",
+            "en": "Say what you please, king of Madra. I have heard worse from better men.",
+            "hi": "जो चाहें कहें, मद्र नरेश। मैंने अच्छे लोगों से इससे बुरा सुना है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_tent.6",
+            "en": "(outside, low) The Pandavas' own uncle, driving our commander. What could go wrong?",
+            "hi": "(बाहर, धीरे से) पांडवों के अपने मामा, हमारे सेनापति का रथ चलाते हुए। क्या गलत हो सकता है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gossip",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_madra_guard",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_gossip.1",
+            "en": "You Kuru dogs, my king does not drive for a stable boy! Let us in, we will take him back to our camp!",
+            "hi": "तुम कुरु कुत्तो, मेरे राजा किसी अस्तबल के लड़के के सारथी नहीं बनेंगे! हमें भीतर जाने दो, हम उन्हें अपने शिविर ले जाएँगे!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_gossip.choice.calm",
+            "en": "Your king chose it himself, in front of all of them. Ask him at dawn. Not tonight, and not with spears.",
+            "hi": "आपके राजा ने यह स्वयं चुना, सबके सामने। भोर में उनसे पूछना। आज रात नहीं, और भालों के साथ नहीं।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "kept"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "block",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_gossip.choice.block",
+            "en": "(Lock shields with your men across the door.)",
+            "hi": "(अपने आदमियों के साथ द्वार पर ढालें जोड़ दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "blocked"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "shakti",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "insult",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_k.c_gossip.choice.insult",
+            "en": "A stable boy who leads eleven armies. Your king should be proud.",
+            "hi": "एक अस्तबल का लड़का जो ग्यारह सेनाओं का नेतृत्व करता है। आपके राजा को गर्व होना चाहिए।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "told"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_loss",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_k.medal.no_loss",
+        "en": "Lose no arrow bundle.",
+        "hi": "एक भी गट्ठर मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "bundles_lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "discreet",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_k.medal.discreet",
+        "en": "Keep what you heard at the tent to yourself.",
+        "hi": "तंबू पर जो सुना उसे अपने तक रखो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch16.ac_gossip",
+        "equals": "kept"
+      }
+    },
+    {
+      "id": "exact",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_k.medal.exact",
+        "en": "Say Karna's message with no mistake.",
+        "hi": "कर्ण का संदेश बिना भूल के कहो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "ac_mistakes",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 700,
+    "skill_xp": {
+      "bala": 45,
+      "vak": 20,
+      "shakti": 10
+    },
+    "standing": {
+      "kuru": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "told",
+      "when": {
+        "type": "flag",
+        "flag": "ch16.ac_gossip",
+        "equals": "told"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_arrow_carrier_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.arrow_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.shalya.distrusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_arrow_carrier_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.arrow_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.spared_nakula_seen_by_sainik",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 16: Karna commands the Kaurava army. Karna defeats Nakula and spares him, touching him with the end of his bow and telling him to fight his equals (Karna had promised Kunti not to kill any of her sons but Arjuna). Karna Parva (Ganguli numbering 24, from memory, [CHECK] day).",
+      "url": "https://sacred-texts.com/hin/m08/m08024.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 54: D16-17, Karna commands, Shalya drives him on D17; player role: arrow carrier."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna asks Duryodhana for Shalya as his charioteer, comparing him to Krishna; Shalya is angered at being asked to drive a suta's son, then agrees on condition that he may say what he likes to Karna. Karna Parva 31-36 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Bhadra, Kshema, the Sainik's patti, the arrow runs, the Madra guards at the door and Bhanu's cameo are our invention (Bhanu is the second hero, see doc 03 Part 2). Places: loc_field_arrow_carts_k = the Kaurava arrow carts just behind the Kaurava front, before settlement kaurava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_pandava_front = the Pandava front before pandava_camp; loc_karna_tent and loc_kaurava_council_tent = tents in kaurava_camp; loc_kaurava_camp = settlement kaurava_camp. All region kurukshetra."
+    }
+  ]
+}

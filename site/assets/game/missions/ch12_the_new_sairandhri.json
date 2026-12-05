@@ -1,0 +1,1044 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_new_sairandhri",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_new_sairandhri.title",
+    "en": "The New Sairandhri",
+    "hi": "नई सैरंध्री"
+  },
+  "summary": {
+    "key": "m.ch12_the_new_sairandhri.summary",
+    "en": "The thirteenth year: the sons of Pandu must stay hidden for twelve months. Shakuni's spy Kanaka rides for Matsya, and Vidura sends his watcher after him. In Queen Sudeshna's house Vasanti meets the other sairandhri, Malini, and must turn Kanaka round without ever saying what she knows.",
+    "hi": "तेरहवाँ वर्ष: पांडु के पुत्रों को बारह महीने छिपे रहना है। शकुनि का जासूस कनक मत्स्य की ओर जाता है, और विदुर अपनी गुप्तचर को उसके पीछे भेजते हैं। रानी सुदेष्णा के घर में वासंती दूसरी सैरंध्री, मालिनी, से मिलती है, और उसे कनक को लौटाना है बिना यह कहे कि वह क्या जानती है।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "travel",
+    "disguise",
+    "talk",
+    "secret",
+    "viratanagara",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory",
+      "item_mirror_copper"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "vidura",
+  "stages": [
+    {
+      "id": "vidura",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.brief",
+            "en": "Vidura is waiting in the garden.",
+            "hi": "विदुर बगीचे में प्रतीक्षा कर रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vidura"
+          }
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_cloth_caravan",
+          "model": "ox_cart_column_x6",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "merchant_wife",
+          "npc": "npc_x_cloth_merchants_wife",
+          "model": "village_woman",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_caravan"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "caravan",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.caravan",
+            "en": "Travel south-west with the cloth merchants' carts to Viratanagara.",
+            "hi": "कपड़ा व्यापारियों की गाड़ियों के साथ दक्षिण-पश्चिम में विराटनगर की यात्रा करो।"
+          },
+          "target": "obj_cloth_caravan",
+          "location": "loc_viratanagara",
+          "radius_m": 60,
+          "params": {
+            "road": [
+              "road_hastina_indraprastha",
+              "road_indraprastha_virata"
+            ],
+            "fast_travel_after_km": 3,
+            "ride_on_cart": true
+          }
+        }
+      ],
+      "next": "rumours"
+    },
+    {
+      "id": "rumours",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "market_women",
+          "npc": "npc_a_townswoman",
+          "model": "village_woman",
+          "location": "loc_viratanagara"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rumours"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.ask",
+            "en": "Ask in the market what is new in the palace (3).",
+            "hi": "बाज़ार में पूछो महल में नया क्या है (3)।"
+          },
+          "target": "npc_a_townswoman",
+          "count": 3,
+          "location": "loc_viratanagara",
+          "radius_m": 200,
+          "params": {
+            "verb": "ask_news",
+            "rumours": [
+              "beautiful_sairandhri",
+              "wrestling_cook",
+              "dance_teacher"
+            ],
+            "count_in": "rumours_heard"
+          }
+        },
+        {
+          "id": "kanaka_seen",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.kanaka_seen",
+            "en": "Optional: look into the sura house by the horse market.",
+            "hi": "वैकल्पिक: घोड़ा-बाज़ार के पास वाले मदिरालय में झाँको।"
+          },
+          "location": "loc_virata_sura_house",
+          "radius_m": 8,
+          "optional": true
+        }
+      ],
+      "next": "the_queen"
+    },
+    {
+      "id": "the_queen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vrishabha",
+          "npc": "npc_o_matsya_chamberlain",
+          "model": "steward",
+          "location": "loc_sudeshna_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sudeshna",
+          "npc": "npc_sudeshna",
+          "model": "queen",
+          "location": "loc_sudeshna_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_sudeshna_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_palace",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.to_palace",
+            "en": "Go to the women's gate of the palace and ask for the chamberlain.",
+            "hi": "महल के रनिवास-द्वार पर जाकर कंचुकी को पूछो।"
+          },
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 6
+        },
+        {
+          "id": "hired",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.hired",
+            "en": "The queen of Matsya looks you over.",
+            "hi": "मत्स्य की रानी तुम्हें ऊपर से नीचे तक देखती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sudeshna"
+          }
+        },
+        {
+          "id": "malini",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.malini",
+            "en": "The other sairandhri comes in with the oils.",
+            "hi": "दूसरी सैरंध्री तेल लेकर आती है।"
+          },
+          "params": {
+            "conversation": "c_malini"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sudeshna"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_malini"
+        }
+      ],
+      "next": "kanaka"
+    },
+    {
+      "id": "kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "spy_merchant",
+          "location": "loc_virata_sura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "s_ashvapala",
+          "location": "loc_virata_sura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.find",
+            "en": "Kanaka is at the sura house, buying drinks for palace grooms. Go there.",
+            "hi": "कनक मदिरालय में महल के साईसों को मदिरा पिला रहा है। वहाँ जाओ।"
+          },
+          "location": "loc_virata_sura_house",
+          "radius_m": 6
+        },
+        {
+          "id": "mislead",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.mislead",
+            "en": "Sit down across from Kanaka.",
+            "hi": "कनक के सामने बैठ जाओ।"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        },
+        {
+          "id": "see_off",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.see_off",
+            "en": "Follow Kanaka at a distance and make sure he leaves by the east gate.",
+            "hi": "दूर से कनक के पीछे चलो और देखो कि वह पूर्वी द्वार से निकल जाए।"
+          },
+          "target": "npc_o_kanaka",
+          "location": "loc_virata_east_gate",
+          "radius_m": 15,
+          "params": {
+            "min_gap_m": 15,
+            "max_gap_m": 70,
+            "blend_with": "crowd",
+            "seen_flag": "ch12.v_kanaka_saw_tail"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tail_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.v_kanaka_saw_tail",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_new_sairandhri.f.tail_seen",
+            "en": "Kanaka saw you following and turned back into the city. Now he is curious.",
+            "hi": "कनक ने तुम्हें पीछा करते देख लिया और नगर में लौट गया। अब उसे जिज्ञासा है।"
+          }
+        }
+      ],
+      "next": "night"
+    },
+    {
+      "id": "night",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_sudeshna_quarters"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kichaka",
+          "npc": "npc_kichaka",
+          "model": "warrior_prince",
+          "location": "loc_sudeshna_quarters"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_night"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lamps",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_new_sairandhri.o.lamps",
+            "en": "Night in the women's quarters.",
+            "hi": "रनिवास में रात।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_night"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "violence",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kanaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sudeshna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_matsya_chamberlain"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_new_sairandhri.f.violence",
+        "en": "A sairandhri who strikes someone is thrown out of the palace on the same day.",
+        "hi": "जो सैरंध्री किसी पर हाथ उठाए, उसे उसी दिन महल से निकाल दिया जाता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_the_new_sairandhri.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.1",
+            "en": "The thirteenth year has begun, Vasanti. The sons of Pandu must not be seen by anyone who would tell, for one year.",
+            "hi": "तेरहवाँ वर्ष शुरू हो गया है, वासंती। पूरे एक वर्ष पांडु के पुत्रों को कोई ऐसा न देखे जो बता दे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.2",
+            "en": "Do you know where they are, my lord?",
+            "hi": "क्या आप जानते हैं वे कहाँ हैं, स्वामी?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.3",
+            "en": "No. And I do not want to know. What I know, a clever man can read on my face.",
+            "hi": "नहीं। और मैं जानना भी नहीं चाहता। जो मैं जानता हूँ, कोई चतुर आदमी मेरे चेहरे पर पढ़ सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.4",
+            "en": "But I know where Kanaka is. He left with Gandhara horse traders on the road to Matsya, asking every inn about five men and a woman.",
+            "hi": "पर मैं जानता हूँ कनक कहाँ है। वह गांधार के घोड़ा-व्यापारियों के साथ मत्स्य के रास्ते निकला है, हर सराय में पाँच पुरुषों और एक स्त्री के बारे में पूछता हुआ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.5",
+            "en": "Then I go to Matsya. A sairandhri can find work in any queen's house.",
+            "hi": "तो मैं मत्स्य जाती हूँ। सैरंध्री को किसी भी रानी के घर में काम मिल जाता है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_vidura.6",
+            "en": "I do not ask you to find them. I ask you to make sure he does not. And if you see something, Vasanti, you have not seen it.",
+            "hi": "मैं तुमसे उन्हें खोजने को नहीं कहता। मैं कहता हूँ कि वह न खोज पाए। और अगर तुम्हें कुछ दिखे, वासंती, तो तुमने कुछ नहीं देखा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_caravan",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_caravan.1",
+            "en": "A hairdresser going to Matsya? They say Queen Sudeshna is very particular. And her brother is the general. Be careful of him.",
+            "hi": "केश-सज्जिका मत्स्य जा रही है? कहते हैं रानी सुदेष्णा बहुत ख़ास हैं। और उनका भाई सेनापति है। उससे सावधान रहना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_caravan.2",
+            "en": "Careful how?",
+            "hi": "सावधान कैसे?"
+          }
+        },
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_caravan.3",
+            "en": "Kichaka. He is the real power in that city. The king is old and kind. Kichaka is neither. He looks at maids as if he had bought them.",
+            "hi": "कीचक। उस नगर में असली शक्ति वही है। राजा बूढ़े और दयालु हैं। कीचक दोनों नहीं। वह दासियों को ऐसे देखता है जैसे उन्हें ख़रीद लिया हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_caravan.4",
+            "en": "I am not a maid. I am a sairandhri. I work for my keep and I leave when I like.",
+            "hi": "मैं दासी नहीं हूँ। मैं सैरंध्री हूँ। अपनी जीविका के लिए काम करती हूँ और जब चाहूँ चली जाती हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_x_cloth_merchants_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_caravan.5",
+            "en": "Tell him that.",
+            "hi": "उससे कह देना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rumours",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_rumours.1",
+            "en": "Have you heard? The queen took in a sairandhri so lovely the queen herself is afraid of her. She says five gandharvas guard her.",
+            "hi": "सुना? रानी ने एक ऐसी सैरंध्री रखी है जो इतनी सुंदर है कि रानी ख़ुद उससे डरती हैं। वह कहती है पाँच गंधर्व उसकी रक्षा करते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_rumours.2",
+            "en": "And the new cook, Ballava. He eats like three men and lifts the soup pots like cups.",
+            "hi": "और नया रसोइया, बल्लव। तीन आदमियों जितना खाता है और रसोई के पतीले कटोरों की तरह उठाता है।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_rumours.3",
+            "en": "The princess has a new dance teacher too, Brihannala, in women's dress and braids. Best teacher this city ever had.",
+            "hi": "राजकुमारी का भी नया नृत्य-शिक्षक है, बृहन्नला, स्त्रियों के वस्त्र और चोटियों में। इस नगर का अब तक का सबसे अच्छा शिक्षक।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_rumours.4",
+            "en": "(A gandharva-guarded sairandhri, a cook who lifts pots like cups, a dance teacher with an archer's shoulders. Hear nothing, Vasanti.)",
+            "hi": "(गंधर्वों से रक्षित सैरंध्री, पतीले कटोरों की तरह उठाने वाला रसोइया, धनुर्धर जैसे कंधों वाला नृत्य-शिक्षक। कुछ मत सुनो, वासंती।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sudeshna",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_matsya_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_sudeshna.1",
+            "en": "A free sairandhri from Hastinapura, my queen. She dressed the hair of the Kuru ladies.",
+            "hi": "हस्तिनापुर की एक स्वतंत्र सैरंध्री, महारानी। उसने कुरु रानियों के केश सँवारे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_sudeshna.2",
+            "en": "Hastinapura. Then you know the new fashions. Show me your hands.",
+            "hi": "हस्तिनापुर। तब तो तुम नई सज्जाएँ जानती हो। अपने हाथ दिखाओ।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_sudeshna.3",
+            "en": "Good hands, plain face. You will do. I already have one sairandhri, Malini, and she is too beautiful. I lie awake wondering if the king looks at her.",
+            "hi": "अच्छे हाथ, साधारण चेहरा। चलेगी। मेरे पास पहले से एक सैरंध्री है, मालिनी, और वह बहुत सुंदर है। मैं जागती रहती हूँ कि राजा उसे देखते हैं या नहीं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_sudeshna.4",
+            "en": "A plain face is a gift in a palace, my queen. No one looks at it twice.",
+            "hi": "महल में साधारण चेहरा वरदान है, महारानी। कोई उसे दोबारा नहीं देखता।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_sudeshna.5",
+            "en": "Then we will get along. Malini! Bring the oils. Show the new one where things are.",
+            "hi": "तब हमारी पटेगी। मालिनी! तेल लाओ। नई को दिखाओ चीज़ें कहाँ रखी हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_malini",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_malini.1",
+            "en": "(She stops in the door with the oil jars. The dark face you last saw in the dice hall, under a plain cloth. Her eyes go to yours, and hold, and say: nothing.)",
+            "hi": "(वे तेल के घड़ों के साथ द्वार पर रुक जाती हैं। वही साँवला चेहरा जो तुमने आख़िरी बार द्यूत-सभा में देखा था, एक सादे कपड़े के नीचे। उनकी आँखें तुम्हारी आँखों में ठहरती हैं, और कहती हैं: कुछ नहीं।)"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_malini.2",
+            "en": "I am Malini. The oils are kept here, the combs here. The queen likes jasmine in the morning and nothing at night.",
+            "hi": "मैं मालिनी हूँ। तेल यहाँ रखे जाते हैं, कंघियाँ यहाँ। रानी को सुबह चमेली पसंद है और रात को कुछ नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "sister",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_malini.choice.sister",
+            "en": "Thank you, sister Malini. Show me the jasmine.",
+            "hi": "धन्यवाद, बहन मालिनी। चमेली दिखाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.v_malini",
+              "value": "sister"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.draupadi.trusts_vasanti",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "bow",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_malini.choice.bow",
+            "en": "Lower your eyes a moment too long, as a servant to a queen.",
+            "hi": "एक दासी की तरह जो रानी के सामने हो, एक पल ज़्यादा देर तक नज़रें झुकाए रखो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.v_malini",
+              "value": "bowed"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.sudeshna_curious",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.1",
+            "en": "Vidura's little comb! Here, of all places. Sit. Drink. Tell me why the chamberlain's hairdresser follows me across the world.",
+            "hi": "विदुर की छोटी कंघी! यहाँ, सब जगहों में से। बैठो। पियो। बताओ क्षत्ता की केश-सज्जिका दुनिया भर में मेरे पीछे क्यों घूम रही है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.2",
+            "en": "I do not follow you, Kanaka. I follow work. The queen of Matsya pays better than a blind king's house.",
+            "hi": "मैं तुम्हारे पीछे नहीं चल रही, कनक। मैं काम के पीछे चलती हूँ। मत्स्य की रानी अंधे राजा के घर से ज़्यादा देती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.3",
+            "en": "Five men and a woman, Vasanti. Big men. A dark woman with eyes like a burning field. Have you seen them in the queen's house?",
+            "hi": "पाँच पुरुष और एक स्त्री, वासंती। बड़े आदमी। जलते खेत जैसी आँखों वाली एक साँवली स्त्री। क्या रानी के घर में देखे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "east",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.choice.east",
+            "en": "Laugh, and say the carters on the road spoke of five brothers buying horses in Panchala.",
+            "hi": "हँसकर कहो कि रास्ते में गाड़ीवान पांचाल में घोड़े ख़रीदते पाँच भाइयों की बात कर रहे थे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.v_kanaka_misled",
+              "value": "panchala"
+            }
+          ]
+        },
+        {
+          "id": "dice",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.choice.dice",
+            "en": "Tell him Shakuni's men are laughing at him in Hastinapura for drinking with grooms in a cattle town.",
+            "hi": "उससे कहो कि हस्तिनापुर में शकुनि के आदमी उस पर हँस रहे हैं कि वह मवेशियों के नगर में साईसों के साथ पी रहा है।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 30
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.v_kanaka_misled",
+              "value": "pride"
+            }
+          ]
+        },
+        {
+          "id": "say_nothing",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_kanaka.choice.say_nothing",
+            "en": "Say only that the queen's maids are ugly and the king is old.",
+            "hi": "बस इतना कहो कि रानी की दासियाँ कुरूप हैं और राजा बूढ़े।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.v_kanaka_stays",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_night",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.1",
+            "en": "You did not have to come so far, Vasanti.",
+            "hi": "तुम्हें इतनी दूर आने की ज़रूरत नहीं थी, वासंती।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.2",
+            "en": "I came for work, Malini. And the man from Gandhara went back east this evening, a little drunk and very sure of himself.",
+            "hi": "मैं काम के लिए आई हूँ, मालिनी। और गांधार वाला आज शाम पूर्व की ओर लौट गया, थोड़ा नशे में और अपने आप पर बहुत भरोसे के साथ।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.3",
+            "en": "(She is quiet a long time, combing out her own hair.) Thank you.",
+            "hi": "(वे देर तक चुप रहती हैं, अपने बाल सुलझाती हुई।) धन्यवाद।"
+          }
+        },
+        {
+          "speaker": "npc_kichaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.4",
+            "en": "(In the corridor a big man stops, and looks in at the lamplight, at Malini, too long. Then he walks on, laughing to someone.)",
+            "hi": "(गलियारे में एक बड़ा आदमी रुकता है, और दीये की रोशनी में मालिनी को देखता है, बहुत देर तक। फिर किसी से हँसते हुए आगे बढ़ जाता है।)"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.5",
+            "en": "Who is that?",
+            "hi": "वह कौन है?"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.6",
+            "en": "The queen's brother. Kichaka. Do not walk alone in that corridor.",
+            "hi": "रानी का भाई। कीचक। उस गलियारे में अकेली मत जाना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_new_sairandhri.c_night.7",
+            "en": "Nor you, sister.",
+            "hi": "तुम भी नहीं, बहन।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "three_rumours",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.three_rumours",
+        "en": "Hear all three palace rumours in the market.",
+        "hi": "बाज़ार में महल की तीनों अफ़वाहें सुनो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "rumours_heard",
+        "value": 3
+      }
+    },
+    {
+      "id": "sharp_tongue",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.sharp_tongue",
+        "en": "Send Kanaka home with his pride hurt.",
+        "hi": "कनक का अभिमान चोट खाकर उसे घर भेजो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.v_kanaka_misled",
+        "equals": "pride"
+      }
+    },
+    {
+      "id": "sister",
+      "text": {
+        "key": "m.ch12_the_new_sairandhri.medal.sister",
+        "en": "Greet Malini as a sister and nothing more.",
+        "hi": "मालिनी का स्वागत बहन की तरह करो, इससे अधिक कुछ नहीं।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.v_malini",
+        "equals": "sister"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 360,
+    "skill_xp": {
+      "vak": 35,
+      "gudha": 30
+    },
+    "standing": {
+      "matsya": 1
+    },
+    "unlocks": [
+      "area:matsya",
+      "area:viratanagara",
+      "job:sairandhri_matsya"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "kanaka_far",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.v_kanaka_misled",
+        "equals": "panchala"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_new_sairandhri.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kanaka.searching_panchala",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kanaka_proud",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.v_kanaka_misled",
+        "equals": "pride"
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 10
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_new_sairandhri.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kanaka.searching_panchala",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_new_sairandhri.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In the thirteenth year the Pandavas live hidden in Matsya: Yudhishthira as Kanka, a brahmin dice companion of the king; Bhima as Ballava, the cook; Arjuna as Brihannala, dance teacher of princess Uttaraa, in women's dress; Nakula as Granthika, keeper of horses; Sahadeva as Tantipala, keeper of cattle; Draupadi as a sairandhri called Malini, in the service of Queen Sudeshna, who fears her beauty will draw the king; Draupadi says five gandharvas protect her. Virata Parva, Pandava-pravesha sub-parva (Ganguli; docs/research/story.txt event 19)."
+    },
+    {
+      "kind": "fact",
+      "note": "Duryodhana sends spies everywhere to find the Pandavas in the thirteenth year (Virata Parva, Go-harana sub-parva, start; [CHECK]). A sairandhri is a free woman who works for her keep (roster, p_vasanti)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, Kanaka, the cloth merchant's wife, the market rumours and the false trail are our invention. Brihannala is shown as the epic describes, with respect; the game does not joke about it (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_vidura_house (Hastinapura); loc_viratanagara = settlement viratanagara (region matsya); loc_virata_sura_house = sura house by the horse market of Viratanagara, near the east gate; loc_sudeshna_quarters = the queen's women's quarters in the palace of Viratanagara; loc_virata_east_gate = east gate of Viratanagara on road_indraprastha_virata."
+    }
+  ]
+}

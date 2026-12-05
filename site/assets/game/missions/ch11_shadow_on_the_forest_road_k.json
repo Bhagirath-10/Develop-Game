@@ -1,0 +1,1276 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_shadow_on_the_forest_road_k",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_shadow_on_the_forest_road_k.title",
+    "en": "Shadow on the Forest Road",
+    "hi": "वन मार्ग पर छाया"
+  },
+  "summary": {
+    "key": "m.ch11_shadow_on_the_forest_road_k.summary",
+    "en": "You stayed in the service of the Kuru throne. Bahu sends you to follow the exiles at a distance, count who goes with them and see where they settle. What you bring back will be used by men who want the forest to finish what the dice began.",
+    "hi": "तुम कुरु सिंहासन की सेवा में रहे। बाहु तुम्हें भेजता है कि निर्वासितों के पीछे दूर से चलो, गिनो कौन साथ है, और देखो वे कहाँ बसते हैं। तुम जो लाओगे, वह उन लोगों के काम आएगा जो चाहते हैं कि पासों का शुरू किया काम वन पूरा कर दे।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": [
+    "exile",
+    "stealth",
+    "follow",
+    "kamyaka",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_bahu",
+    "location": "loc_kuru_goshtha",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch10.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kuru_goshtha",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "farmer",
+    "loadout": [
+      "item_herding_staff",
+      "item_dagger",
+      "item_saktu"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bahu",
+          "npc": "npc_o_bahu",
+          "model": "captain",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.watch_orders",
+            "en": "Hear Bahu at the cattle pens.",
+            "hi": "गोशाला में बाहु की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "next": "shadow"
+    },
+    {
+      "id": "shadow",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_exile_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_follower_group",
+          "model": "pilgrim_group_x3",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rear_guard",
+          "npc": "npc_x_pandava_rear_guard",
+          "model": "soldier",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "prince_travel",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "priest",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "rear_guard",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "yudhishthira",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "draupadi",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "dhaumya",
+          "task": "walk_to",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shadow"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "keep_distance",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.keep_distance",
+            "en": "Follow the exiles' column from far behind. Stay out of sight of their rear guard.",
+            "hi": "निर्वासितों की टोली के पीछे दूर से चलो। उनके पिछले रक्षक की नज़र से बचे रहो।"
+          },
+          "target": "obj_exile_carts",
+          "location": "loc_pramana_banyan",
+          "radius_m": 60,
+          "params": {
+            "min_gap_m": 150,
+            "max_gap_m": 500,
+            "watchers": [
+              "rear_guard"
+            ],
+            "detect_meter_s": 3.0,
+            "seen_flag": "ch11.k_seen_on_road",
+            "half_seen_flag": "ch11.k_half_seen",
+            "lost_flag": "ch11.k_lost_column"
+          }
+        },
+        {
+          "id": "count_followers",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.count_followers",
+            "en": "Count the groups that walk with them (3).",
+            "hi": "उनके साथ चल रहे समूहों को गिनो (3)।"
+          },
+          "target": "obj_follower_group",
+          "count": 3,
+          "params": {
+            "by": "look_and_mark"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.k_seen_on_road",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.f.seen",
+            "en": "Their rear guard saw a Kuru spear behind them. Bahu wanted eyes, not a quarrel.",
+            "hi": "उनके पिछले रक्षक ने पीछे कुरु भाला देख लिया। बाहु को आँखें चाहिए थीं, झगड़ा नहीं।"
+          }
+        }
+      ],
+      "next": "banyan_listen"
+    },
+    {
+      "id": "banyan_listen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        }
+      ],
+      "objectives": [
+        {
+          "id": "creep_close",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.creep_close",
+            "en": "At night, creep through the reeds close enough to hear the fire.",
+            "hi": "रात में सरकंडों से होकर इतने पास सरको कि आग के पास की बातें सुन सको।"
+          },
+          "location": "loc_pramana_banyan",
+          "radius_m": 25,
+          "params": {
+            "watchers": [
+              "rear_guard"
+            ],
+            "detect_meter_s": 2.0,
+            "cover": "reeds"
+          }
+        },
+        {
+          "id": "overhear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.overhear",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_overhear"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_reeds",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.k_seen_on_road",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.f.seen_reeds",
+            "en": "A dog barked, a torch turned, and the guard found you in the reeds.",
+            "hi": "कुत्ता भौंका, मशाल घूमी, और रक्षक ने तुम्हें सरकंडों में पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "hungry_guest"
+    },
+    {
+      "id": "hungry_guest",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boy",
+          "npc": "npc_x_hungry_brahmin_boy",
+          "model": "brahmin",
+          "location": "loc_pramana_banyan"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_guest"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_guest",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.the_guest",
+            "en": "A brahmin boy from the column finds your little fire.",
+            "hi": "टोली का एक ब्राह्मण बालक तुम्हारी छोटी आग तक आ पहुँचा।"
+          },
+          "params": {
+            "conversation": "c_guest"
+          }
+        }
+      ],
+      "next": "forest_edge"
+    },
+    {
+      "id": "forest_edge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kirmira",
+          "npc": "npc_kirmira",
+          "model": "rakshasa_chief",
+          "location": "loc_kirmira_glade"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "clan",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "rakshasa_band_x8",
+          "location": "loc_kirmira_glade"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_tree",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.to_tree",
+            "en": "Three days later. Get ahead of the carts and climb the old sal tree above the Kamyaka road.",
+            "hi": "तीन दिन बाद। गाड़ियों से आगे निकलकर काम्यक मार्ग के ऊपर पुराने साल वृक्ष पर चढ़ जाओ।"
+          },
+          "location": "loc_kamyaka_watch_tree",
+          "radius_m": 4,
+          "params": {
+            "fast_travel_after_km": 3,
+            "climb": true
+          }
+        },
+        {
+          "id": "see_kirmira",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.see_kirmira",
+            "en": "From the branches, watch the road.",
+            "hi": "डालियों के बीच से रास्ता देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_seen_from_tree"
+          }
+        }
+      ],
+      "next": "the_runner"
+    },
+    {
+      "id": "the_runner",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "clansman",
+          "npc": "npc_x_fleeing_clansman",
+          "model": "rakshasa",
+          "location": "loc_kamyaka_watch_tree"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_clansman"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "get_down",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.get_down",
+            "en": "The clan scatters into the trees, one of them straight at your tree. Get down and away unseen.",
+            "hi": "वंश के लोग पेड़ों में बिखर रहे हैं, एक सीधा तुम्हारे पेड़ की ओर। नीचे उतरो और बिना दिखे निकल जाओ।"
+          },
+          "location": "loc_kamyaka_forest_road",
+          "radius_m": 30,
+          "params": {
+            "watchers": [
+              "clan"
+            ],
+            "detect_meter_s": 1.5
+          }
+        },
+        {
+          "id": "the_clansman",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.the_clansman",
+            "en": "A fleeing clansman runs into you in the dark.",
+            "hi": "अँधेरे में एक भागता वंश-योद्धा तुमसे टकरा जाता है।"
+          },
+          "params": {
+            "conversation": "c_clansman"
+          }
+        }
+      ],
+      "next": "ride_back"
+    },
+    {
+      "id": "ride_back",
+      "checkpoint": true,
+      "on_enter": [ { "do": "start_timer", "timer": "ride_fast", "seconds": 505 }, { "do": "give_item", "item": "item_water_skin" } ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.ride",
+            "en": "Ride hard for Hastinapura. Bahu waits with the prince's men.",
+            "hi": "हस्तिनापुर की ओर तेज़ घोड़ा दौड़ाओ। बाहु राजकुमार के आदमियों के साथ प्रतीक्षा कर रहा है।"
+          },
+          "location": "loc_kuru_goshtha",
+          "radius_m": 10,
+          "params": {
+            "mount": "horse_riding",
+            "fast_travel_after_km": 4
+          }
+        },
+        {
+          "id": "quick",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.quick",
+            "en": "Optional: arrive before the second watch of the night.",
+            "hi": "वैकल्पिक: रात के दूसरे पहर से पहले पहुँचो।"
+          },
+          "optional": true,
+          "params": {
+            "until_timer": "ride_fast"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 23
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duhshasana",
+          "npc": "npc_duhshasana",
+          "model": "warrior_prince",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_kuru_goshtha"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_report"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.tell",
+            "en": "Tell Bahu and Duhshasana what you saw.",
+            "hi": "बाहु और दुःशासन को बताओ कि तुमने क्या देखा।"
+          },
+          "params": {
+            "conversation": "c_report"
+          }
+        },
+        {
+          "id": "the_plan",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_shadow_on_the_forest_road_k.o.the_plan",
+            "en": "Duhshasana takes the news to his brother.",
+            "hi": "दुःशासन यह समाचार अपने भाई तक ले जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_plan"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_plan"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_shadow_on_the_forest_road_k.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.1",
+            "en": "You stayed with the throne. Good. A throne needs men who can count and keep their mouths shut.",
+            "hi": "तुम सिंहासन के साथ रहे। अच्छा। सिंहासन को ऐसे लोग चाहिए जो गिनना जानें और मुँह बंद रखें।"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.2",
+            "en": "The prince wants to know where the exiles go, who goes with them, and how much they eat. Shakuni's Gandhara man has the city. You have the road.",
+            "hi": "राजकुमार जानना चाहते हैं निर्वासित कहाँ जाते हैं, कौन साथ है, और कितना खाते हैं। नगर शकुनि के गांधार वाले के पास है। रास्ता तुम्हारे पास।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.3",
+            "en": "Count how much they eat. Is that a soldier's work now?",
+            "hi": "वे कितना खाते हैं, यह गिनो। क्या अब यही सैनिक का काम है?"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.4",
+            "en": "It is the work you are given. Stay far back. If they see you, you are a herdsman looking for a lost cow.",
+            "hi": "जो काम मिला है वही है। दूर पीछे रहना। अगर देख लें, तो तुम खोई गाय ढूँढता ग्वाला हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.5",
+            "en": "And if Bhima asks the herdsman which cow?",
+            "hi": "और अगर भीम ग्वाले से पूछें कौन सी गाय?"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.6",
+            "en": "Then describe a very fast cow, and run.",
+            "hi": "तो किसी बहुत तेज़ गाय का वर्णन करना, और भाग जाना।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_orders.7",
+            "en": "I am coming. Someone has to stop you from walking up to them and saying sorry.",
+            "hi": "मैं भी चलूँगा। किसी को तो तुम्हें उनके पास जाकर क्षमा माँगने से रोकना है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_shadow",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_shadow.1",
+            "en": "Look at the city walking after them. Even the washermen.",
+            "hi": "देखो, पूरा नगर उनके पीछे चल रहा है। धोबी तक।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_shadow.2",
+            "en": "The eldest keeps sending them home. They keep not going.",
+            "hi": "ज्येष्ठ बार-बार उन्हें घर भेज रहे हैं। वे बार-बार नहीं जा रहे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_shadow.3",
+            "en": "Will you write that down for the prince? Oh, no, we do not write. Then remember it.",
+            "hi": "राजकुमार के लिए यह लिखोगे? अरे नहीं, हम लिखते नहीं। तो याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_overhear",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.1",
+            "en": "So many have followed us, Dhaumya, and we have nothing. How do I send a brahmin away hungry?",
+            "hi": "धौम्य, इतने लोग हमारे पीछे आए हैं और हमारे पास कुछ नहीं। ब्राह्मण को भूखा कैसे लौटाऊँ?"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.2",
+            "en": "Pray to the Sun at dawn. All food is his.",
+            "hi": "भोर में सूर्य से प्रार्थना करो। सारा अन्न उसी का है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.3",
+            "en": "Or let me go back tonight and take what is ours.",
+            "hi": "या मुझे आज रात लौटने दो और जो हमारा है वह ले आऊँ।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.4",
+            "en": "We gave our word at the dice, Bhima. Twelve years and one. We will keep it.",
+            "hi": "भीम, पासों पर हमने वचन दिया था। बारह वर्ष और एक। हम उसे निभाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.5",
+            "en": "Then I will cook for all of them, with whatever the morning brings.",
+            "hi": "तो सुबह जो भी लाए, उसी से मैं सबके लिए पकाऊँगी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_overhear.6",
+            "en": "(whispering) Put that in your report. They keep their word, and we sit in the reeds.",
+            "hi": "(फुसफुसाकर) यह भी अपनी सूचना में डालना। वे अपना वचन निभाते हैं, और हम सरकंडों में बैठे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_guest",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_hungry_brahmin_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_guest.1",
+            "en": "Sir, I saw your fire. The big fire has too many people. Do you have something? Anything?",
+            "hi": "महाशय, मैंने आपकी आग देखी। बड़ी आग के पास बहुत लोग हैं। कुछ है आपके पास? कुछ भी?"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_guest.2",
+            "en": "(quietly) If he goes back and says two Kuru men are sitting in the reeds...",
+            "hi": "(धीरे से) अगर यह लौटकर कह दे कि दो कुरु आदमी सरकंडों में बैठे हैं..."
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_guest.choice.share",
+            "en": "Give him half your saktu, and ask him to forget your faces.",
+            "hi": "उसे अपना आधा सत्तू दो, और कहो कि तुम्हारे चेहरे भूल जाए।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "take_item",
+              "item": "item_saktu"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_fed_guest",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "share_tell",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_guest.choice.share_tell",
+            "en": "Feed him, and tell him who you are. A guest is a guest.",
+            "hi": "उसे खिलाओ, और बता दो कि तुम कौन हो। अतिथि तो अतिथि है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "take_item",
+              "item": "item_saktu"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_fed_guest",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_told_guest",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "chase",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_guest.choice.chase",
+            "en": "Send him off with a hard word.",
+            "hi": "कड़वा बोलकर उसे भगा दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_seen_from_tree",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kirmira",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.1",
+            "en": "This road is mine! Bhima, who killed my brother Baka, I have waited a long time.",
+            "hi": "यह रास्ता मेरा है! भीम, जिसने मेरे भाई बक को मारा, मैंने बहुत प्रतीक्षा की है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.2",
+            "en": "Who is that? He is taller than the cart.",
+            "hi": "वह कौन है? वह तो गाड़ी से भी ऊँचा है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.3",
+            "en": "A clan chief of Kamyaka. And now Bhima knows his name.",
+            "hi": "काम्यक का एक वंश-प्रमुख। और अब भीम उसका नाम जानते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.4",
+            "en": "Stand back, all of you. He came for me.",
+            "hi": "सब पीछे हटो। वह मेरे लिए आया है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.5",
+            "en": "(after a long time) ...they broke four trees. Four. And it is over.",
+            "hi": "(बहुत देर बाद) ...उन्होंने चार पेड़ तोड़ दिए। चार। और लड़ाई ख़त्म।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_seen_from_tree.6",
+            "en": "Now we tell the prince that the man he exiled kills clan chiefs with his hands. He will love that.",
+            "hi": "अब हम राजकुमार को बताएँगे कि जिसे उन्होंने वन भेजा, वह वंश-प्रमुखों को हाथों से मार देता है। उन्हें बहुत अच्छा लगेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_clansman",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_fleeing_clansman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_clansman.1",
+            "en": "(A clan warrior with a club, bleeding, gasping. He sees your Kuru spear.) You are not with them. Let me pass.",
+            "hi": "(गदा लिए, लहूलुहान, हाँफता एक योद्धा। वह तुम्हारा कुरु भाला देखता है।) तुम उनके साथ नहीं हो। मुझे जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_clansman.2",
+            "en": "Decide, before his friends come back for him.",
+            "hi": "जल्दी तय करो, इससे पहले कि उसके साथी लौटें।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_pass",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_clansman.choice.let_pass",
+            "en": "Lower the spear and let him go.",
+            "hi": "भाला नीचे करो और उसे जाने दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "take_him",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_clansman.choice.take_him",
+            "en": "Take him. The prince will want to hear about Bhima from a man who fought him.",
+            "hi": "उसे पकड़ लो। राजकुमार भीम के बारे में उससे सुनना चाहेंगे जो उनसे लड़ा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_took_clansman",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_report.1",
+            "en": "So. Tell me how the great Yudhishthira looks in bark cloth.",
+            "hi": "तो। बताओ महान युधिष्ठिर वल्कल में कैसे दिखते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_report.2",
+            "en": "Tell it the way you saw it, soldier.",
+            "hi": "जैसा देखा वैसा बताओ, सैनिक।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_report.choice.truth",
+            "en": "They keep their word, the city loves them, the brahmins follow them, and Bhima killed a clan chief with his hands.",
+            "hi": "वे अपना वचन निभाते हैं, नगर उनसे प्रेम करता है, ब्राह्मण उनके पीछे चलते हैं, और भीम ने एक वंश-प्रमुख को हाथों से मार डाला।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_report",
+              "value": "truth"
+            }
+          ]
+        },
+        {
+          "id": "please",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_report.choice.please",
+            "en": "They are hungry, cold and lost, my prince. The forest will do your work.",
+            "hi": "वे भूखे हैं, ठिठुरे हैं, भटके हैं, राजकुमार। वन आपका काम कर देगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "add_nishka",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_report",
+              "value": "flattery"
+            }
+          ]
+        },
+        {
+          "id": "facts",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_report.choice.facts",
+            "en": "Forty followers, four carts, one fight on the Kamyaka road. Nothing more.",
+            "hi": "चालीस अनुयायी, चार गाड़ियाँ, काम्यक मार्ग पर एक लड़ाई। इससे अधिक कुछ नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_report",
+              "value": "facts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_plan",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.1",
+            "en": "Weak or strong, they are five men in a forest with no army. My brother will like that.",
+            "hi": "कमज़ोर हों या बलवान, वे सेना के बिना वन में पाँच आदमी हैं। मेरे भाई को यह अच्छा लगेगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.2",
+            "en": "Five men who will not stay five men for thirteen years. If it must be done, it is better done before they find friends.",
+            "hi": "पाँच आदमी जो तेरह वर्ष तक पाँच नहीं रहेंगे। अगर यह करना ही है, तो उनके मित्र मिलने से पहले करना अच्छा।"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.3",
+            "en": "My lords, they left under an oath the king himself heard...",
+            "hi": "स्वामी, वे उस शपथ से गए हैं जो स्वयं महाराज ने सुनी है..."
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.4",
+            "en": "Count your cows, Bahu. The sons of the king will count the rest.",
+            "hi": "अपनी गायें गिनो, बाहु। बाक़ी गिनती राजा के पुत्र करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.5",
+            "en": "(outside, low) Did we just give them a reason?",
+            "hi": "(बाहर, धीमे) क्या हमने अभी उन्हें एक बहाना दे दिया?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_shadow_on_the_forest_road_k.c_plan.6",
+            "en": "They had one already. We gave them a road.",
+            "hi": "बहाना तो उनके पास पहले से था। हमने उन्हें रास्ता दे दिया।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch11_shadow_on_the_forest_road_k.medal.ghost",
+        "en": "Follow the exiles all the way without their rear guard turning his head.",
+        "hi": "निर्वासितों के पीछे पूरा रास्ता चलो, बिना उनके रक्षक के सिर घुमाए।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch11.k_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_horse",
+      "text": {
+        "key": "m.ch11_shadow_on_the_forest_road_k.medal.fast_horse",
+        "en": "Reach the cattle pens before the second watch.",
+        "hi": "दूसरे पहर से पहले गोशाला पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "ride_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "host",
+      "text": {
+        "key": "m.ch11_shadow_on_the_forest_road_k.medal.host",
+        "en": "Feed the hungry guest at your fire.",
+        "hi": "अपनी आग पर आए भूखे अतिथि को भोजन दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch11.k_fed_guest",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 340,
+    "skill_xp": {
+      "gudha": 40,
+      "ashva": 20,
+      "vak": 15,
+      "mriga": 10
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "items": [],
+    "unlocks": [
+      "area:kamyaka",
+      "job:kuru_road_watch"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "honest_eyes",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.k_report",
+        "equals": "truth"
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 10
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_shadow_on_the_forest_road_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_bahu.trusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "sweet_lies",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.k_report",
+        "equals": "flattery"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_shadow_on_the_forest_road_k.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.duhshasana.likes_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_shadow_on_the_forest_road_k.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The citizens follow the exiles and are sent back; brahmins follow; the night under the banyan on the Ganga and Dhaumya's advice to pray to the Sun (Vana Parva 1-3, Ganguli; from memory, [CHECK]). Kirmira blocks the road into Kamyaka and is killed by Bhima (Vana Parva 11)."
+    },
+    {
+      "kind": "fact",
+      "note": "After the exile Duryodhana, Karna, Shakuni and Duhshasana plan to attack the Pandavas in the forest; Vyasa stops them (Vana Parva, sections 7-8, Ganguli; [CHECK]). This mission leads into that plan; the stopping is played by Vasanti in ch11_the_kings_regret."
+    },
+    {
+      "kind": "design",
+      "note": "Bahu, Kshema, the Sainik, the spying, the hungry brahmin boy, the clansman and the report are our invention. No Kuru spy on the exiles' road is named in the epic."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kuru_goshtha = settlement kuru_goshtha (Hastinapura); loc_pramana_banyan = great banyan on the Ganga bank north of Hastinapura near hastina_ghat; loc_kamyaka_watch_tree = an old sal tree on a rise above the road, 300 m east of poi kirmira_glade (region kamyaka); loc_kamyaka_forest_road = where the road enters region kamyaka; loc_kirmira_glade = poi kirmira_glade."
+    }
+  ]
+}

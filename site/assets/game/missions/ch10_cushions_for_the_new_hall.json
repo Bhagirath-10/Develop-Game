@@ -1,0 +1,561 @@
+{
+  "schema_version": "1.0",
+  "id": "ch10_cushions_for_the_new_hall",
+  "kind": "story",
+  "title": {
+    "key": "m.ch10_cushions_for_the_new_hall.title",
+    "en": "Cushions for the New Hall",
+    "hi": "नई सभा की गद्दियाँ"
+  },
+  "summary": {
+    "key": "m.ch10_cushions_for_the_new_hall.summary",
+    "en": "Dhritarashtra has ordered a hall of a thousand pillars built for a friendly game of dice, and nobody has thought of the seats. Take the cart to the weavers in the market lane, settle with a weaver who has not been paid, and lay the carpets round the gaming board before the guests arrive.",
+    "hi": "धृतराष्ट्र ने मैत्री के पासों के खेल के लिए हज़ार खंभों वाली सभा बनवाने का आदेश दिया है, और आसनों के बारे में किसी ने नहीं सोचा। गाड़ी लेकर बाज़ार की गली के बुनकरों के पास जाओ, उस बुनकर से हिसाब करो जिसे दाम नहीं मिला, और मेहमानों के आने से पहले बिसात के चारों ओर दरियाँ बिछाओ।"
+  },
+  "chapter": 10,
+  "kingdom": "kuru",
+  "tags": [
+    "errand",
+    "cart",
+    "dice_hall",
+    "market",
+    "dyuman",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_dyuman",
+    "location": "loc_raja_nivesana",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch10_the_pale_prince.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_raja_nivesana",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dyuman",
+          "npc": "npc_o_dyuman",
+          "model": "suta_old",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_cart",
+          "model": "ox_cart_gifts",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.watch_brief",
+            "en": "Hear your father.",
+            "hi": "अपने पिता की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "weavers"
+    },
+    {
+      "id": "weavers",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "weaver",
+          "npc": "npc_x_weaver",
+          "model": "artisan",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_carpets",
+          "model": "carpet_rolls",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_lane",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.to_lane",
+            "en": "Drive the cart to the weavers in the market lane.",
+            "hi": "गाड़ी बाज़ार की गली के बुनकरों तक ले जाओ।"
+          },
+          "target": "obj_cart",
+          "location": "loc_market_lane",
+          "radius_m": 12
+        },
+        {
+          "id": "find_weaver",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.find_weaver",
+            "en": "Find the head weaver.",
+            "hi": "मुख्य बुनकर को ढूँढो।"
+          },
+          "target": "npc_x_weaver",
+          "location": "loc_market_lane",
+          "radius_m": 3
+        },
+        {
+          "id": "pay_weaver",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.pay_weaver",
+            "en": "Settle with the weaver.",
+            "hi": "बुनकर से हिसाब करो।"
+          },
+          "params": {
+            "conversation": "c_weaver"
+          }
+        },
+        {
+          "id": "load_carpets",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.load_carpets",
+            "en": "Load the carpets and cushions.",
+            "hi": "दरियाँ और गद्दियाँ लादो।"
+          },
+          "target": "obj_carpets",
+          "count": 4,
+          "location": "loc_market_lane",
+          "radius_m": 8
+        }
+      ],
+      "next": "hall"
+    },
+    {
+      "id": "hall",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_x_hall_steward",
+          "model": "steward",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hall"
+        },
+        {
+          "do": "start_timer",
+          "timer": "ready",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_hall",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.to_hall",
+            "en": "Drive to the main door of the new hall.",
+            "hi": "नई सभा के मुख्य द्वार तक गाड़ी ले जाओ।"
+          },
+          "target": "obj_cart",
+          "location": "loc_sabha_hall_door",
+          "radius_m": 12
+        },
+        {
+          "id": "lay_carpets",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.lay_carpets",
+            "en": "Carry the carpets in and lay them round the gaming board.",
+            "hi": "दरियाँ अंदर ले जाकर बिसात के चारों ओर बिछाओ।"
+          },
+          "target": "obj_carpets",
+          "location": "loc_dice_board_sabha",
+          "radius_m": 5
+        },
+        {
+          "id": "set_cushions",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.set_cushions",
+            "en": "Set out the cushions.",
+            "hi": "गद्दियाँ सजाओ।"
+          },
+          "location": "loc_dice_board_sabha",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "arrange"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch10_cushions_for_the_new_hall.o.watch_end",
+            "en": "The hall is ready.",
+            "hi": "सभा तैयार है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "ready"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_dyuman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_weaver"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_hall_steward"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch10_cushions_for_the_new_hall.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_brief.1",
+            "en": "The blind king has ordered a hall built for a game of dice. A thousand pillars, a hundred doors, and it must be finished before the guests come.",
+            "hi": "अंधे राजा ने पासों के खेल के लिए एक सभा बनवाने का आदेश दिया है। हज़ार खंभे, सौ द्वार, और मेहमानों के आने से पहले पूरा होना है।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_brief.2",
+            "en": "The builders have their stone. Nobody has thought of the seats. Take the cart to the weavers in the market lane and bring the carpets and cushions.",
+            "hi": "राजमिस्त्रियों के पास पत्थर है। आसनों के बारे में किसी ने नहीं सोचा। गाड़ी लेकर बाज़ार की गली के बुनकरों के पास जाओ और दरियाँ और गद्दियाँ लाओ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_brief.3",
+            "en": "The best driver in Hastinapura, carrying cushions.",
+            "hi": "हस्तिनापुर का सबसे अच्छा सारथी, गद्दियाँ ढोता हुआ।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_brief.4",
+            "en": "The best driver in Hastinapura does what his father tells him.",
+            "hi": "हस्तिनापुर का सबसे अच्छा सारथी वही करता है जो उसका पिता कहे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_weaver",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_weaver",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_weaver.1",
+            "en": "Three months of work, and the palace pays 'after the festival'. Which festival? My children eat now.",
+            "hi": "तीन महीने का काम, और महल 'उत्सव के बाद' देगा। कौन-सा उत्सव? मेरे बच्चे अभी खाते हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "own_coin",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_weaver.choice.own_coin",
+            "en": "Take this now, from me. The palace pays me back, or it does not.",
+            "hi": "यह अभी मुझसे लो। महल मुझे लौटाए, या न लौटाए।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch10.cn_weaver",
+              "value": "own_coin"
+            }
+          ]
+        },
+        {
+          "id": "steward",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_weaver.choice.steward",
+            "en": "Come with the cart. You will hear the steward promise it to your face.",
+            "hi": "गाड़ी के साथ चलो। कारिंदा तुम्हारे सामने वचन देगा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch10.cn_weaver",
+              "value": "steward"
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_weaver.choice.order",
+            "en": "It is the king's order. Load the cart.",
+            "hi": "यह राजा का आदेश है। गाड़ी लादो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch10.cn_weaver",
+              "value": "order"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_hall",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_hall.1",
+            "en": "Pillars like a forest of white trees. And in the middle, one small board.",
+            "hi": "सफ़ेद पेड़ों के जंगल जैसे खंभे। और बीच में, एक छोटी-सी बिसात।"
+          }
+        },
+        {
+          "speaker": "npc_x_hall_steward",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_hall.2",
+            "en": "Cushions round the board, carpets for the kings' side, and the gallery for the women. Hurry.",
+            "hi": "बिसात के चारों ओर गद्दियाँ, राजाओं की ओर दरियाँ, और स्त्रियों के लिए दीर्घा। जल्दी करो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_hall_steward",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_end.1",
+            "en": "Good. The guests will sit soft, whatever else happens to them in here.",
+            "hi": "अच्छा। मेहमान नरम बैठेंगे, यहाँ उनके साथ और जो भी हो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch10_cushions_for_the_new_hall.c_end.2",
+            "en": "It is only a game, they say.",
+            "hi": "कहते हैं, यह तो केवल एक खेल है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "in_time",
+      "text": {
+        "key": "m.ch10_cushions_for_the_new_hall.medal.in_time",
+        "en": "Have the hall ready in good time.",
+        "hi": "सभा समय रहते तैयार करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "ready"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fair_pay",
+      "text": {
+        "key": "m.ch10_cushions_for_the_new_hall.medal.fair_pay",
+        "en": "See that the weaver is paid.",
+        "hi": "देखो कि बुनकर को दाम मिले।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch10.cn_weaver",
+            "equals": "own_coin"
+          },
+          {
+            "type": "flag",
+            "flag": "ch10.cn_weaver",
+            "equals": "steward"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 180,
+    "skill_xp": {
+      "ratha": 20,
+      "vak": 15
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch10_cushions_for_the_new_hall.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Dhritarashtra has a great hall built quickly by many workmen for the game of dice, with a thousand pillars and a hundred doors (Sabha Parva, Dyuta Parva, Ganguli section 56; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The cushions, the weavers and the steward are our invention. Bhanu sees the hall before the game but plays no part in it."
+    }
+  ]
+}

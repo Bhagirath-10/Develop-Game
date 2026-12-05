@@ -1,0 +1,1069 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_the_elephant_screen_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_the_elephant_screen_p.title",
+    "en": "The Elephant of Pragjyotisha (Pandava side)",
+    "hi": "प्राग्ज्योतिष का हाथी (पांडव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch15_the_elephant_screen_p.summary",
+    "en": "Day 12. The Samshaptakas draw Arjuna away and Drona drives at the king. Hold the gap on the left of Yudhishthira's guard, then stand against Bhagadatta's great elephant Supratika when the line breaks: rally the runners, break the foot guards, and decide what to do with a boy who begs for his life.",
+    "hi": "बारहवाँ दिन। संशप्तक अर्जुन को दूर ले जाते हैं और द्रोण राजा पर धावा करते हैं। युधिष्ठिर के रक्षकों के बाईं ओर का रास्ता रोको, फिर जब पंक्ति टूटे तो भगदत्त के विशाल हाथी सुप्रतीक के सामने डटो: भागतों को एकत्र करो, पैर-रक्षकों को तोड़ो, और तय करो कि प्राणों की भीख माँगते एक लड़के का क्या हो।"
+  },
+  "chapter": 15,
+  "kingdom": "pandava",
+  "tags": [
+    "drona_parva",
+    "day_12",
+    "battle",
+    "elephant",
+    "sainik",
+    "pandava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch15_the_horse_lines_at_night.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 7
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "oath",
+  "stages": [
+    {
+      "id": "oath",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyajit",
+          "npc": "npc_satyajit",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_samshaptaka_fires",
+          "model": "oath_fire_group_6",
+          "location": "loc_field_south_flank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_line",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.to_line",
+            "en": "Take your patti to the left of Yudhishthira's guard.",
+            "hi": "अपनी पत्ति को युधिष्ठिर के रक्षकों के बाईं ओर ले चलो।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 25,
+          "params": {
+            "lead_unit": "patti"
+          }
+        },
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.orders",
+            "en": "Suketu gives the orders of the day.",
+            "hi": "सुकेतु दिन के आदेश देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "hold_gap"
+    },
+    {
+      "id": "hold_gap",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "drona_wave",
+          "npc": "npc_s_rathin",
+          "model": "kaurava_chariots_x6",
+          "location": "loc_field_middle",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru_armoured",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.hold",
+            "en": "Drona's chariots drive at the king. Hold the gap on the left for two minutes.",
+            "hi": "द्रोण के रथ राजा की ओर बढ़ते हैं। बाईं ओर का रास्ता दो मिनट तक रोके रखो।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 20,
+          "params": {
+            "seconds": 120,
+            "stay_in_radius_m": 20
+          }
+        },
+        {
+          "id": "drivers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.drivers",
+            "en": "Shoot the Kaurava archers on the chariots, not their drivers.",
+            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं।"
+          },
+          "target": "npc_s_rathin",
+          "count": 4
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_satyajit"
+        }
+      ],
+      "next": "elephant"
+    },
+    {
+      "id": "elephant",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "set_weather",
+          "value": "dust_heavy"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_rally"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "supratika",
+          "npc": "npc_elephant_supratika",
+          "model": "war_elephant_supratika",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhagadatta",
+          "npc": "npc_bhagadatta",
+          "model": "king_old_on_elephant",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "foot_guards",
+          "npc": "npc_s_elephant_crew",
+          "model": "pragjyotisha_foot_x12",
+          "location": "loc_field_pandava_front",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_fire_pots",
+          "model": "fire_pot_group_4",
+          "location": "loc_field_pandava_front"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rally",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.rally",
+            "en": "Rally the fleeing men: stop three groups and bring them back to the line.",
+            "hi": "भागते लोगों को एकत्र करो: तीन टोलियों को रोककर पंक्ति में वापस लाओ।"
+          },
+          "target": "npc_s_padati",
+          "count": 3,
+          "params": {
+            "social_verb": "calm",
+            "skill": "vak"
+          }
+        },
+        {
+          "id": "torches",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.torches",
+            "en": "Light torches from the fire pots behind the line.",
+            "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ।"
+          },
+          "target": "item_torch",
+          "count": 3
+        },
+        {
+          "id": "foot_guard",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.foot_guard",
+            "en": "Break the foot guards of the elephant so it cannot turn on the line.",
+            "hi": "हाथी के पैर-रक्षकों को तोड़ो ताकि वह पंक्ति पर मुड़ न सके।"
+          },
+          "target": "npc_s_elephant_crew",
+          "count": 8
+        },
+        {
+          "id": "survive_charge",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.survive_charge",
+            "en": "Stay alive while Supratika rages in the line.",
+            "hi": "जब सुप्रतीक पंक्ति में उत्पात मचाए, जीवित रहो।"
+          },
+          "params": {
+            "seconds": 90
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "trampled_kshema",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_o_kshema"
+          },
+          "reason": {
+            "key": "m.ch15_the_elephant_screen_p.f.trampled_kshema",
+            "en": "Kshema went down under the elephant while you were elsewhere.",
+            "hi": "जब तुम कहीं और थे, क्षेम हाथी के नीचे आ गया।"
+          }
+        }
+      ],
+      "next": "mercy"
+    },
+    {
+      "id": "mercy",
+      "checkpoint": false,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "water_boy",
+          "npc": "npc_x_pragjyotisha_boy",
+          "model": "water_carrier_young",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_mercy"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find_boy",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.find_boy",
+            "en": "Someone is crying out among the fallen foot guards.",
+            "hi": "गिरे हुए पैर-रक्षकों के बीच कोई पुकार रहा है।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 8
+        },
+        {
+          "id": "decide_boy",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.decide_boy",
+            "en": "Decide.",
+            "hi": "निर्णय करो।"
+          },
+          "params": {
+            "conversation": "c_mercy"
+          }
+        }
+      ],
+      "next": "arjuna"
+    },
+    {
+      "id": "arjuna",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arjuna"
+        },
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "stretchers",
+          "npc": "npc_s_stretcher",
+          "model": "stretcher_pair",
+          "location": "loc_field_pandava_front"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see_fall",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.see_fall",
+            "en": "Arjuna returns from the south.",
+            "hi": "अर्जुन दक्षिण से लौटते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arjuna"
+          }
+        },
+        {
+          "id": "carry_wounded",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.carry_wounded",
+            "en": "Carry your wounded to the healers' tents.",
+            "hi": "अपने घायलों को वैद्यों के तंबुओं तक ले चलो।"
+          },
+          "target": "npc_s_stretcher",
+          "location": "loc_pandava_healers",
+          "radius_m": 15,
+          "params": {
+            "carry": 2
+          }
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.report",
+            "en": "Report to Suketu at the camp.",
+            "hi": "शिविर में सुकेतु को सूचना दो।"
+          },
+          "target": "npc_o_suketu",
+          "location": "loc_pandava_camp",
+          "radius_m": 5
+        },
+        {
+          "id": "names",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_the_elephant_screen_p.o.names",
+            "en": "The evening count.",
+            "hi": "सांझ की गिनती।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dusk"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyajit"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_p.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "deserted",
+      "when": {
+        "type": "distance_greater",
+        "entity": "patti",
+        "meters": 400
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_p.f.deserted",
+        "en": "You left your patti on the field.",
+        "hi": "तुमने अपनी पत्ति को रणभूमि में छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.ch15_the_elephant_screen_p.f.deserted.warn",
+        "en": "Go back to your men.",
+        "hi": "अपने आदमियों के पास लौटो।"
+      },
+      "warn_seconds": 30
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_the_elephant_screen_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.1",
+            "en": "Look across the field. The Trigartas are pouring water for their own dead, and the dead are themselves.",
+            "hi": "मैदान के उस पार देखो। त्रिगर्त अपने ही मृतकों के लिए जल अर्पित कर रहे हैं, और वे मृतक वे स्वयं हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.2",
+            "en": "They swore to kill Arjuna or never come back. Men like that do not run.",
+            "hi": "उन्होंने शपथ ली है कि अर्जुन को मारेंगे या कभी नहीं लौटेंगे। ऐसे लोग भागते नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.3",
+            "en": "And Arjuna will go to them, because he must answer a challenge. That leaves the king with Satyajit of Panchala, and with us.",
+            "hi": "और अर्जुन उनके पास जाएँगे, क्योंकि उन्हें चुनौती का उत्तर देना है। तब राजा के पास पांचाल के सत्यजित रहेंगे, और हम।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.4",
+            "en": "Where do you want my patti?",
+            "hi": "मेरी पत्ति आप कहाँ चाहते हैं?"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.5",
+            "en": "The left of the king's guard. If the teacher breaks through there, he takes Yudhishthira alive, and the war is lost by noon.",
+            "hi": "राजा के रक्षकों के बाईं ओर। यदि आचार्य वहाँ से भेद गए, तो वे युधिष्ठिर को जीवित पकड़ लेंगे, और दोपहर तक युद्ध हार जाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_orders.6",
+            "en": "And watch the east. The old king of Pragjyotisha has not come out yet. When he does, you will feel it in your feet.",
+            "hi": "और पूर्व की ओर देखते रहना। प्राग्ज्योतिष के वृद्ध राजा अभी बाहर नहीं आए। जब आएँगे, तुम पैरों में महसूस करोगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_satyajit",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_satyajit.1",
+            "en": "O king, Satyajit of Panchala stood before Yudhishthira like a wall, and the teacher's arrows came down on him like rain on a roof.",
+            "hi": "हे राजन, पांचाल के सत्यजित युधिष्ठिर के सामने दीवार की तरह खड़े थे, और आचार्य के बाण उन पर ऐसे बरसे जैसे छत पर वर्षा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_satyajit.2",
+            "en": "He fell, and the Pandava king turned his chariot back to the line. Drona's hand closed on empty air.",
+            "hi": "वे गिर पड़े, और पांडव राजा ने अपना रथ पंक्ति की ओर मोड़ लिया। द्रोण का हाथ खाली हवा में बंद हुआ।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_satyajit.3",
+            "en": "The ground is shaking. Look east!",
+            "hi": "धरती काँप रही है। पूर्व की ओर देखो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_rally",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 50,
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_rally.1",
+            "en": "It is a mountain with a man on top! Run!",
+            "hi": "यह तो पर्वत है जिस पर एक आदमी बैठा है! भागो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_rally.2",
+            "en": "Running men die under its feet. Stand together, spears out, torches up!",
+            "hi": "भागते लोग इसके पैरों तले मरते हैं। साथ खड़े रहो, भाले आगे, मशालें ऊपर!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_rally.3",
+            "en": "Its foot guards first! Without them the beast cannot turn.",
+            "hi": "पहले इसके पैर-रक्षक! उनके बिना यह जानवर मुड़ नहीं सकता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_mercy",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_pragjyotisha_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_mercy.1",
+            "en": "Mercy! I only carry water for the elephant. I have no weapon!",
+            "hi": "दया! मैं तो केवल हाथी के लिए पानी ढोता हूँ। मेरे पास कोई शस्त्र नहीं!"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_mercy.2",
+            "en": "His people trampled half our line. Finish him.",
+            "hi": "इसके लोगों ने हमारी आधी पंक्ति रौंद दी। इसे समाप्त करो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_mercy.choice.spare",
+            "en": "(Lower your spear.) Go. Back to your own side, and do not come again.",
+            "hi": "(भाला नीचे करो।) जाओ। अपने पक्ष में लौट जाओ, और फिर मत आना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "spared"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_mercy.choice.bind",
+            "en": "(Bind him.) He is a prisoner. Take him to the camp.",
+            "hi": "(उसे बाँध दो।) वह बंदी है। उसे शिविर ले चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "bound"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "kill",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_mercy.choice.kill",
+            "en": "(Strike.)",
+            "hi": "(प्रहार करो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.es_boy",
+              "value": "killed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_the_elephant_screen_p.prayaschitta.c_mercy.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_arjuna",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_arjuna.1",
+            "en": "Then Arjuna came back from the south, O king, with the dust of the Trigartas still on his wheels.",
+            "hi": "तब अर्जुन दक्षिण से लौटे, हे राजन, त्रिगर्तों की धूल अभी भी उनके पहियों पर थी।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_arjuna.2",
+            "en": "Bhagadatta hurled at him a weapon no warrior could turn aside. Keshava rose in the chariot and took it on his own chest, and it lay there like a garland.",
+            "hi": "भगदत्त ने उन पर ऐसा अस्त्र फेंका जिसे कोई योद्धा नहीं मोड़ सकता था। केशव रथ में खड़े हुए और उसे अपनी छाती पर ले लिया, और वह वहाँ माला की तरह पड़ा रहा।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_arjuna.3",
+            "en": "The old king's eyelids were tied up with a band of cloth, so heavy were his years. Arjuna's arrow cut the band, and then the great elephant fell, and then its master.",
+            "hi": "वृद्ध राजा की पलकें कपड़े की पट्टी से बँधी थीं, इतनी भारी थी उनकी आयु। अर्जुन के बाण ने वह पट्टी काटी, फिर महान हाथी गिरा, फिर उसका स्वामी।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_arjuna.4",
+            "en": "It is over. It is really over. The ground is still.",
+            "hi": "खत्म हुआ। सच में खत्म हुआ। धरती शांत है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dusk",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_dusk.1",
+            "en": "Your patti held the left of the king's guard. Satyajit did not live to see it, but the king did.",
+            "hi": "तुम्हारी पत्ति ने राजा के रक्षकों का बायाँ भाग सँभाला। सत्यजित यह देखने को जीवित नहीं रहे, पर राजा रहे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_dusk.2",
+            "en": "We lost two men under the elephant. Their names were Bhava and Shura.",
+            "hi": "हमने हाथी के नीचे दो आदमी खोए। उनके नाम भव और शूर थे।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_dusk.3",
+            "en": "Say their names at the fire tonight. A captain who forgets names soon forgets men.",
+            "hi": "आज रात आग के पास उनके नाम कहना। जो नायक नाम भूलता है वह जल्द ही आदमियों को भूल जाता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_the_elephant_screen_p.c_dusk.4",
+            "en": "Tomorrow the teacher will try a new shape. They say he knows one no one can leave.",
+            "hi": "कल आचार्य कोई नया व्यूह बनाएँगे। कहते हैं वे एक ऐसा जानते हैं जिससे कोई बाहर नहीं निकल सकता।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_losses",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_p.medal.no_losses",
+        "en": "Lose no more than two men of your patti.",
+        "hi": "अपनी पत्ति के दो से अधिक आदमी मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "patti_lost",
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "mercy",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_p.medal.mercy",
+        "en": "Spare the one who asks for mercy.",
+        "hi": "दया माँगने वाले को छोड़ दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch15.es_boy",
+        "equals": "spared"
+      }
+    },
+    {
+      "id": "rally_fast",
+      "text": {
+        "key": "m.ch15_the_elephant_screen_p.medal.rally_fast",
+        "en": "Rally the runners before any of them is trampled.",
+        "hi": "भागते लोगों को एकत्र करो इससे पहले कि कोई रौंदा जाए।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "runners_trampled",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 650,
+    "skill_xp": {
+      "shakti": 40,
+      "dhanus": 20,
+      "vak": 15,
+      "bala": 20
+    },
+    "standing": {
+      "pandava": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "spared",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch15.es_boy",
+            "equals": "spared"
+          },
+          {
+            "type": "flag",
+            "flag": "ch15.es_boy",
+            "equals": "bound"
+          }
+        ]
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.trusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "killed",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.es_boy",
+        "equals": "killed"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_kshema.uneasy_with_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_the_elephant_screen_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.elephant_day.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 12: Susharma of Trigarta and his brothers swear to kill Arjuna or die (the Samshaptakas), perform rites for themselves as if already dead, and draw Arjuna to the south of the field. Drona attacks Yudhishthira; the Panchala prince Satyajit, left to guard the king, is killed by Drona. Bhagadatta of Pragjyotisha on his elephant Supratika routs the Pandava ranks and attacks Bhima. Arjuna returns; Bhagadatta hurls a weapon that Krishna receives on his chest; Arjuna kills the elephant and then Bhagadatta, whose aged eyelids were tied up with a cloth band. Drona Parva 17-29 (Ganguli, from memory, [CHECK] details).",
+      "url": "https://sacred-texts.com/hin/m07/m07029.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 50: D11-12, Drona commands; Samshaptakas draw Arjuna away; D12 Bhagadatta and his elephant fall; player role: elephant-screen spearman."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of fair war: do not strike one who is disarmed, fleeing or asking for mercy (Bhishma Parva 1); doc 02 B6."
+    },
+    {
+      "kind": "guess",
+      "note": "Foot guards around the legs of a war elephant (padarakshas) are known from later Indian warfare; using them here is a reasonable guess for the period (docs/research/society.txt notes that war elephants in this period are uncertain)."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Bhadra, Kshema, the Sainik's patti, the water boy of Pragjyotisha, the men Bhava and Shura and all the Sainik's tasks are our invention. Sanjaya's lines are his report to Dhritarashtra, used as narrator. Krishna's taking of the weapon is told only in Sanjaya's words, never shown as spectacle (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_pandava_camp = settlement pandava_camp; loc_pandava_healers = the healers' tents at the rear of pandava_camp; loc_field_pandava_front = the Pandava front line before pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_south_flank = the south of the field where the Samshaptakas fight (all region kurukshetra)."
+    }
+  ]
+}

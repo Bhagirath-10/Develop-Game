@@ -1,0 +1,875 @@
+{
+  "schema_version": "1.0",
+  "id": "ch14_the_kalinga_day",
+  "kind": "story",
+  "title": {
+    "key": "m.ch14_the_kalinga_day.title",
+    "en": "The Kalinga Day",
+    "hi": "कलिंग का दिन"
+  },
+  "summary": {
+    "key": "m.ch14_the_kalinga_day.summary",
+    "en": "Day 2. Karna will not fight while Bhishma lives, so he lends Bhanu to a Kalinga chariot-warrior whose driver broke his arm. Carry the prince's order down the line, drive in the right wing of the Garuda, and when Bhima walks into the Kalinga elephants with his mace, get your wounded warrior out alive. At night, tell Karna everything.",
+    "hi": "दूसरा दिन। भीष्म के जीवित रहते कर्ण नहीं लड़ेंगे, इसलिए वे भानु को एक कलिंग रथी को दे देते हैं जिसके सारथी का हाथ टूट गया। राजकुमार का आदेश पंक्ति में पहुँचाओ, गरुड़ के दाहिने पंख में रथ चलाओ, और जब भीम गदा लेकर कलिंग हाथियों में घुसें, अपने घायल योद्धा को जीवित बाहर निकालो। रात में कर्ण को सब बताओ।"
+  },
+  "chapter": 14,
+  "kingdom": "kuru",
+  "tags": [
+    "battle",
+    "day_2",
+    "chariot",
+    "driver",
+    "bhanu",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_karna_tent",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch14_linen_for_the_field.done", "equals": true }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 6
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_karna_tent",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_linchpin_kit",
+      "item_bandage",
+      "item_shield_hide"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "lent",
+  "stages": [
+    {
+      "id": "lent",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rathin",
+          "npc": "npc_x_kalinga_rathin",
+          "model": "king_armoured",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_lent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_lent",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.watch_lent",
+            "en": "Dawn at Karna's tent.",
+            "hi": "कर्ण के तंबू पर भोर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_lent"
+          }
+        },
+        {
+          "id": "harness",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.harness",
+            "en": "Harness your pair to the Kalinga chariot and fit the linchpins.",
+            "hi": "अपनी जोड़ी को कलिंग रथ में जोतो और कीलें लगाओ।"
+          },
+          "target": "item_linchpin_kit",
+          "location": "loc_karna_tent",
+          "radius_m": 6
+        }
+      ],
+      "next": "to_wing"
+    },
+    {
+      "id": "to_wing",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "shrutayu",
+          "npc": "npc_shrutayu_kalinga",
+          "model": "king_armoured",
+          "location": "loc_kalinga_king_chariot"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kalinga_host",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kalinga_elephants",
+          "npc": "npc_elephant_war",
+          "model": "war_elephant_group",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_s_courier",
+          "model": "s_courier",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_order"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_wing",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.drive_wing",
+            "en": "Drive your warrior to the Kalinga host in the right wing of the Garuda.",
+            "hi": "अपने योद्धा को गरुड़ के दाहिने पंख में कलिंग सेना तक ले चलो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_garuda_right_wing_k",
+          "radius_m": 20,
+          "params": {
+            "passenger": "rathin",
+            "formation": "garuda"
+          }
+        },
+        {
+          "id": "order",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.order",
+            "en": "A runner brings the prince's order for King Shrutayu. Carry it down the line before the conch.",
+            "hi": "एक धावक राजा श्रुतायु के लिए राजकुमार का आदेश लाता है। शंख से पहले उसे पंक्ति के साथ पहुँचाओ।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_kalinga_king_chariot",
+          "radius_m": 12
+        },
+        {
+          "id": "say",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.say",
+            "en": "Say the order to the king of Kalinga word for word.",
+            "hi": "कलिंग के राजा को आदेश शब्दशः कहो।"
+          },
+          "params": {
+            "words": [
+              "hold the wing",
+              "against Bhima",
+              "the grandsire",
+              "will come",
+              "by noon"
+            ],
+            "mistakes_counter": "mistakes"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "order_wrong",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.order_wrong",
+            "en": "You garbled the prince's order. The king of Kalinga will hold the wrong ground.",
+            "hi": "तुमने राजकुमार का आदेश गड़बड़ा दिया। कलिंग के राजा गलत भूमि थामेंगे।"
+          }
+        }
+      ],
+      "next": "clash"
+    },
+    {
+      "id": "clash",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "set_weather",
+          "value": "battle_dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "enemy_chariots",
+          "npc": "npc_s_rathin",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_clash"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch14_the_kalinga_day.hint.driver",
+            "en": "You are a driver: by the rules no one may strike you, and you strike no one. Your weapon is the reins.",
+            "hi": "तुम सारथी हो: नियमों के अनुसार कोई तुम पर वार नहीं कर सकता, और तुम किसी पर वार नहीं करते। तुम्हारा शस्त्र लगाम है।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_fight",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.drive_fight",
+            "en": "Drive for your warrior: keep his bow arm to the enemy, keep the wheels out of the dead.",
+            "hi": "अपने योद्धा के लिए रथ चलाओ: उसके धनुष वाले हाथ को शत्रु की ओर रखो, पहियों को शवों से बचाओ।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_garuda_right_wing_k",
+          "radius_m": 120,
+          "params": {
+            "mode": "combat_driving",
+            "seconds": 150,
+            "warrior_hits_counter": "rathin_hits",
+            "wheel_damage_counter": "wheel_damage"
+          }
+        },
+        {
+          "id": "hits",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.hits",
+            "en": "Optional: give your warrior 10 good shots.",
+            "hi": "वैकल्पिक: अपने योद्धा को 10 अच्छे निशाने दिलाओ।"
+          },
+          "target": "obj_chariot",
+          "count": 10,
+          "optional": true,
+          "params": {
+            "counter": "rathin_hits"
+          }
+        }
+      ],
+      "next": "bhima"
+    },
+    {
+      "id": "bhima",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stranded_driver",
+          "model": "suta_wounded",
+          "location": "loc_garuda_right_wing_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "healer",
+          "npc": "npc_a_physician",
+          "model": "healer",
+          "location": "loc_kaurava_healers"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_bhima"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.see",
+            "en": "Bhima comes into the Kalinga host on foot, with his mace.",
+            "hi": "भीम गदा लेकर पैदल कलिंग सेना में घुस आते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bhima"
+          }
+        },
+        {
+          "id": "elephants",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.elephants",
+            "en": "The Kalinga elephants are running wild. Get the chariot out of their path.",
+            "hi": "कलिंग हाथी पागल होकर भाग रहे हैं। रथ को उनके रास्ते से निकालो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_garuda_right_wing_rear_k",
+          "radius_m": 20,
+          "params": {
+            "hazard": "panicked_elephants"
+          }
+        },
+        {
+          "id": "wounded",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.wounded",
+            "en": "Your warrior is hit and down on the floor of the chariot. Drive him out to the healers behind the line.",
+            "hi": "तुम्हारा योद्धा घायल होकर रथ के फ़र्श पर गिर गया है। उसे पंक्ति के पीछे वैद्यों तक ले चलो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_kaurava_healers",
+          "radius_m": 15,
+          "params": {
+            "passenger": "rathin",
+            "gentle": true
+          }
+        },
+        {
+          "id": "driver",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.driver",
+            "en": "Optional: on the way, pick up a Kalinga driver whose horses are dead.",
+            "hi": "वैकल्पिक: रास्ते में उस कलिंग सारथी को उठा लो जिसके घोड़े मर गए हैं।"
+          },
+          "target": "obj_stranded_driver",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "rathin_died",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kalinga_rathin"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.rathin_died",
+            "en": "Your warrior bled out on the floor of the chariot.",
+            "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
+          }
+        }
+      ],
+      "next": "evening"
+    },
+    {
+      "id": "evening",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna2",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_report"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_karna",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.to_karna",
+            "en": "After the sunset conch, go to Karna's tent. He has waited all day.",
+            "hi": "सूर्यास्त के शंख के बाद कर्ण के तंबू पर जाओ। वे दिन भर प्रतीक्षा करते रहे हैं।"
+          },
+          "location": "loc_karna_tent",
+          "radius_m": 8
+        },
+        {
+          "id": "report",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_kalinga_day.o.report",
+            "en": "Karna wants to hear the whole day.",
+            "hi": "कर्ण पूरा दिन सुनना चाहते हैं।"
+          },
+          "params": {
+            "conversation": "c_report"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "left_chariot",
+      "when": {
+        "type": "distance_greater",
+        "entity": "obj_chariot",
+        "meters": 80
+      },
+      "reason": {
+        "key": "m.ch14_the_kalinga_day.f.left_chariot",
+        "en": "You left the chariot. A driver without his chariot is just a man in the dust.",
+        "hi": "तुमने रथ छोड़ दिया। रथ के बिना सारथी धूल में बस एक आदमी है।"
+      },
+      "warn_first": {
+        "key": "m.ch14_the_kalinga_day.f.left_chariot.warn",
+        "en": "Back to the chariot!",
+        "hi": "रथ पर लौटो!"
+      },
+      "warn_seconds": 20
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_kalinga_day.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_lent",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_lent.1",
+            "en": "My driver fell from the cart on the march and broke his arm. They say the son of Radha has the best driver in the camp, and no use for him.",
+            "hi": "कूच में मेरा सारथी गाड़ी से गिरकर हाथ तोड़ बैठा। कहते हैं राधा-पुत्र के पास शिविर का सबसे अच्छा सारथी है, और उनके किसी काम का नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_lent.2",
+            "en": "No use for ten days. Take him. Bring him back with all four wheels.",
+            "hi": "दस दिन किसी काम का नहीं। ले जाइए। चारों पहियों के साथ वापस लाइए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_lent.3",
+            "en": "Two wheels, my lord. It is a two-wheeled chariot.",
+            "hi": "दो पहिए, स्वामी। यह दो पहियों का रथ है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_lent.4",
+            "en": "Then bring back more wheels than you take. And Bhanu: watch the son of Kunti, the big one. Watch how he fights. Tell me everything tonight.",
+            "hi": "तो जितने पहिए ले जाओ, उससे ज़्यादा लाना। और भानु: कुंती के पुत्र को देखना, उस बड़े वाले को। देखना वह कैसे लड़ता है। आज रात मुझे सब बताना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_order",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_s_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_order.1",
+            "en": "From the prince to the king of Kalinga: hold the wing against Bhima, the grandsire will come by noon!",
+            "hi": "राजकुमार की ओर से कलिंग के राजा को: भीम के विरुद्ध पंख थामे रहें, पितामह दोपहर तक आएँगे!"
+          }
+        },
+        {
+          "speaker": "npc_shrutayu_kalinga",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_order.2",
+            "en": "Tell the prince the Kalingas do not need the grandsire to hold against one man with a club.",
+            "hi": "राजकुमार से कहो कलिंगों को एक लाठी वाले आदमी के विरुद्ध टिकने के लिए पितामह की ज़रूरत नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_clash",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_clash.1",
+            "en": "Left! Left, driver, give me the left!",
+            "hi": "बाएँ! बाएँ, सारथी, मुझे बायाँ दो!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_clash.2",
+            "en": "Hold the rail, my lord. Bodies ahead. Through the gap... now.",
+            "hi": "रेलिंग थामिए, स्वामी। आगे शव हैं। दरार से होकर... अब।"
+          }
+        },
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_clash.3",
+            "en": "Ha! They were right about you, Anga!",
+            "hi": "हा! वे तुम्हारे बारे में सही थे, अंग!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bhima",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_bhima.1",
+            "en": "(watching) He has left his chariot. He is going into the elephants on foot. On foot!",
+            "hi": "(देखते हुए) उन्होंने अपना रथ छोड़ दिया है। वे पैदल हाथियों में घुस रहे हैं। पैदल!"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_bhima.2",
+            "en": "Kalinga! You wanted the cook of Virata's kitchen? Here he is!",
+            "hi": "कलिंग! तुम्हें विराट की रसोई का रसोइया चाहिए था? यह रहा!"
+          }
+        },
+        {
+          "speaker": "npc_shrutayu_kalinga",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_bhima.3",
+            "en": "Archers, on him, all of you! Bring him down!",
+            "hi": "धनुर्धरों, उस पर, सब! उसे गिराओ!"
+          }
+        },
+        {
+          "speaker": "npc_x_kalinga_rathin",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_bhima.4",
+            "en": "The king... the king is down. Shrutayu is down. Bhanu, I am hit, I...",
+            "hi": "राजा... राजा गिर गए। श्रुतायु गिर गए। भानु, मुझे चोट लगी है, मैं..."
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_bhima.5",
+            "en": "Stay down, my lord. I have you. Ha! Ha!",
+            "hi": "नीचे रहिए, स्वामी। मैं संभाल रहा हूँ। हा! हा!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_report.1",
+            "en": "You are back. Your warrior? Good, he will live. Now tell me. Bhima. Arjuna. The grandsire. Everything.",
+            "hi": "तुम लौट आए। तुम्हारा योद्धा? अच्छा, वह जीवित रहेगा। अब बताओ। भीम। अर्जुन। पितामह। सब कुछ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_report.2",
+            "en": "Bhima went through the Kalingas like a flood through a field of barley. The king of Kalinga is dead, and his son, and the elephants are scattered to the river.",
+            "hi": "भीम कलिंगों में से ऐसे निकले जैसे जौ के खेत में बाढ़। कलिंग के राजा मर गए, और उनका पुत्र, और हाथी नदी तक बिखर गए।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_report.choice.all",
+            "en": "And Arjuna held the grandsire all afternoon. Neither could break the other. I have never seen arrows like that, my lord.",
+            "hi": "और अर्जुन पूरी दोपहर पितामह को रोके रहे। कोई किसी को तोड़ नहीं सका। मैंने ऐसे बाण कभी नहीं देखे, स्वामी।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.k2_report",
+              "value": "all"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.karna.proud_of_bhanu",
+              "value": true
+            }
+          ],
+          "then": "c_karna_end"
+        },
+        {
+          "id": "comfort",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_report.choice.comfort",
+            "en": "They fight well. But none of them is the son of Radha.",
+            "hi": "वे अच्छा लड़ते हैं। पर उनमें से कोई राधा-पुत्र नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.k2_report",
+              "value": "comfort"
+            }
+          ],
+          "then": "c_karna_end"
+        },
+        {
+          "id": "driver",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_report.choice.driver",
+            "en": "Bhima's driver Vishoka drove better than any of us today. That is what I watched.",
+            "hi": "आज भीम के सारथी विशोक ने हम सबसे अच्छा रथ चलाया। मैंने यही देखा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "ratha",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.k2_report",
+              "value": "driver"
+            }
+          ],
+          "then": "c_karna_end"
+        }
+      ]
+    },
+    {
+      "id": "c_karna_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_kalinga_day.c_karna_end.1",
+            "en": "Eight more days of this. Eight days of hearing it in a tent, like an old woman. Go and sleep, Bhanu. Tomorrow you drive again. I lent you for ten days.",
+            "hi": "ऐसे आठ दिन और। आठ दिन इसे तंबू में सुनना, एक बूढ़ी स्त्री की तरह। जाओ सो जाओ, भानु। कल फिर रथ चलाना। मैंने तुम्हें दस दिन के लिए दिया है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_driving",
+      "text": {
+        "key": "m.ch14_the_kalinga_day.medal.clean_driving",
+        "en": "Drive the whole day without a mistake.",
+        "hi": "पूरे दिन बिना भूल के रथ हाँको।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "whole_wheels",
+      "text": {
+        "key": "m.ch14_the_kalinga_day.medal.whole_wheels",
+        "en": "Keep the chariot wheels undamaged.",
+        "hi": "रथ के पहियों को क्षति से बचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "wheel_damage",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 600,
+    "skill_xp": {
+      "ratha": 60,
+      "vak": 15,
+      "bala": 10
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "saved_driver",
+      "when": {
+        "type": "objective_done",
+        "objective": "driver"
+      },
+      "rewards": {
+        "dharma": 3,
+        "xp": 50
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_kalinga_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.day",
+          "value": 2
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.bhanu_saved_kalinga_driver",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_kalinga_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.day",
+          "value": 2
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 2: Krauncha (Pandava) against Garuda (Kaurava) per our table; Bhima destroys the Kalinga army and kills King Shrutayu (Shrutayush) and his son; Bhima's driver is Vishoka; Arjuna and Bhishma fight to a standstill. Bhishma Parva 50-55 (Ganguli, from memory, [CHECK] names of the Kalinga princes and the arrays; story.txt line 49 and doc 08 C12.3).",
+      "url": "https://sacred-texts.com/hin/m06/m06054.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Karna does not fight on days 1-10 (docs/research/story.txt line 77). Drivers are protected by the rules of fair war (Bhishma Parva 1; doc 08 C12.4)."
+    },
+    {
+      "kind": "design",
+      "note": "The Kalinga chariot-warrior, his broken-armed driver, the order, the rescue and the report to Karna are our invention. Roster note: Karna's chapter list does not include 14, but he stays in camp during days 1-10 and visits Bhishma on the bed of arrows after day 10."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_karna_tent (see ch13_the_camp_ditches_k); loc_garuda_right_wing_k = the right wing of the Kaurava Garuda array, 900 m south-west of settlement kaurava_camp; loc_garuda_right_wing_rear_k = 300 m behind it; loc_kalinga_king_chariot = Shrutayu's chariot at the front of that wing; loc_kaurava_healers = the healers' tents behind the Kaurava line by poi samantapanchaka."
+    }
+  ]
+}

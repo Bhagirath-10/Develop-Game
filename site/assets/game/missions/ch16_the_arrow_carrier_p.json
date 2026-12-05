@@ -1,0 +1,917 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_the_arrow_carrier_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_the_arrow_carrier_p.title",
+    "en": "The Arrow Carrier (Pandava side)",
+    "hi": "बाण-वाहक (पांडव पक्ष)"
+  },
+  "summary": {
+    "key": "m.ch16_the_arrow_carrier_p.summary",
+    "en": "Day 16, Karna commands. Your patti runs arrows to the twins' division under the arrow-fall, and you see Karna spare Nakula when he could have killed him. On day 17 escort the wounded Yudhishthira back to the camp and stand at his tent while the brothers quarrel inside. Keep what you hear to yourself.",
+    "hi": "सोलहवाँ दिन, कर्ण सेनापति। तुम्हारी पत्ति बाणों की बौछार में जुड़वाँ भाइयों की टुकड़ी तक बाण पहुँचाती है, और तुम देखते हो कि कर्ण नकुल को मार सकते थे पर छोड़ देते हैं। सत्रहवें दिन घायल युधिष्ठिर को शिविर तक पहुँचाओ और उनके तंबू पर खड़े रहो जब भीतर भाई झगड़ते हैं। जो सुनो, अपने तक रखो।"
+  },
+  "chapter": 16,
+  "kingdom": "pandava",
+  "tags": [
+    "karna_parva",
+    "day_16",
+    "battle",
+    "arrow_carrier",
+    "sainik",
+    "pandava_side"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch16_water_for_the_womens_tents.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 7
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_field_arrow_carts_p"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_field_arrow_carts_p"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_field_arrow_carts_p"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_arrow_cart",
+          "model": "ox_cart_arrows",
+          "location": "loc_field_arrow_carts_p"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_carts",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.to_carts",
+            "en": "Go to the arrow carts behind the twins' division.",
+            "hi": "जुड़वाँ भाइयों की टुकड़ी के पीछे बाण-गाड़ियों तक जाओ।"
+          },
+          "location": "loc_field_arrow_carts_p",
+          "radius_m": 15
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.hear",
+            "en": "Suketu's orders.",
+            "hi": "सुकेतु के आदेश।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior_prince",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kaurava_archers",
+          "npc": "npc_s_archer",
+          "model": "kaurava_archers_x10",
+          "location": "loc_field_kaurava_front",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "load",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.load",
+            "en": "Take arrow bundles from the cart.",
+            "hi": "गाड़ी से बाणों के गट्ठर लो।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 2,
+          "location": "loc_field_arrow_carts_p"
+        },
+        {
+          "id": "runs",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.runs",
+            "en": "Run the bundles to Nakula's chariot under the arrow-fall (4 runs).",
+            "hi": "बाणों की बौछार में गट्ठर नकुल के रथ तक पहुँचाओ (4 बार)।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 4,
+          "location": "loc_field_middle",
+          "radius_m": 8,
+          "params": {
+            "deliver_to": "nakula",
+            "reload_at": "loc_field_arrow_carts_p",
+            "shield_up_bonus": true
+          }
+        },
+        {
+          "id": "patti_runs",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.patti_runs",
+            "en": "Keep your men moving with you; nobody stops in the open.",
+            "hi": "अपने आदमियों को अपने साथ चलाते रहो; खुले में कोई न रुके।"
+          },
+          "target": "npc_s_padati",
+          "location": "loc_field_middle",
+          "radius_m": 25,
+          "optional": true
+        }
+      ],
+      "next": "spare"
+    },
+    {
+      "id": "spare",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_field_middle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "last_run",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.last_run",
+            "en": "Nakula's driver is down. Get the last bundle to him.",
+            "hi": "नकुल का सारथी गिर गया है। अंतिम गट्ठर उन तक पहुँचाओ।"
+          },
+          "target": "item_arrow_bundles_6",
+          "location": "loc_field_middle",
+          "radius_m": 6
+        },
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.see",
+            "en": "Karna stands over Nakula.",
+            "hi": "कर्ण नकुल के ऊपर खड़े हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_spare"
+          }
+        },
+        {
+          "id": "rear",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.rear",
+            "en": "Bring Nakula to the rear on foot.",
+            "hi": "नकुल को पैदल पीछे ले चलो।"
+          },
+          "target": "npc_nakula",
+          "location": "loc_field_arrow_carts_p",
+          "radius_m": 15,
+          "params": {
+            "walk_only": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_spare"
+        }
+      ],
+      "next": "wounded_king"
+    },
+    {
+      "id": "wounded_king",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kaurava_riders",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_field_kaurava_front",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort_king",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.escort_king",
+            "en": "Day 17. Yudhishthira is wounded by Karna. Escort his chariot back to the camp.",
+            "hi": "सत्रहवाँ दिन। युधिष्ठिर कर्ण से घायल हुए हैं। उनके रथ को शिविर तक पहुँचाओ।"
+          },
+          "target": "npc_yudhishthira",
+          "location": "loc_pandava_camp",
+          "radius_m": 25,
+          "params": {
+            "by_chariot": false
+          }
+        },
+        {
+          "id": "riders",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.riders",
+            "en": "Turn back the Kaurava horsemen chasing the king's chariot.",
+            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ।"
+          },
+          "target": "npc_s_cavalry",
+          "count": 6
+        }
+      ],
+      "fail": [
+        {
+          "id": "king_caught",
+          "when": {
+            "type": "distance_less",
+            "entity": "kaurava_riders",
+            "meters": 3
+          },
+          "reason": {
+            "key": "m.ch16_the_arrow_carrier_p.f.king_caught",
+            "en": "The Kaurava riders reached the king's chariot.",
+            "hi": "कौरव घुड़सवार राजा के रथ तक पहुँच गए।"
+          },
+          "warn_first": { "key": "m.ch16_the_arrow_carrier_p.w.king_caught", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "tent"
+    },
+    {
+      "id": "tent",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 13
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "curious",
+          "npc": "npc_x_curious_soldier",
+          "model": "soldier",
+          "location": "loc_pandava_council_tent"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_tent"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gossip"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "guard",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.guard",
+            "en": "Stand guard at the king's tent. Keep everyone back.",
+            "hi": "राजा के तंबू पर पहरा दो। सबको पीछे रखो।"
+          },
+          "location": "loc_pandava_council_tent",
+          "radius_m": 8,
+          "params": {
+            "seconds": 40
+          }
+        },
+        {
+          "id": "turn_away",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.turn_away",
+            "en": "Send away the soldiers who gather to listen (3).",
+            "hi": "सुनने के लिए जुटे सैनिकों को भेज दो (3)।"
+          },
+          "target": "npc_s_padati",
+          "count": 3,
+          "params": {
+            "social_verb": "calm"
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.hear",
+            "en": "Voices in the tent.",
+            "hi": "तंबू में आवाज़ें।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_tent"
+          }
+        },
+        {
+          "id": "gossip",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_arrow_carrier_p.o.gossip",
+            "en": "A soldier asks what you heard.",
+            "hi": "एक सैनिक पूछता है कि तुमने क्या सुना।"
+          },
+          "params": {
+            "conversation": "c_gossip"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch16_the_arrow_carrier_p.f.hurt_lords",
+        "en": "You raised a hand against your own side.",
+        "hi": "तुमने अपने ही पक्ष पर हाथ उठाया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch16_the_arrow_carrier_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.1",
+            "en": "No more patti in the line for you today. The twins' division is shooting faster than the carts can follow. You and your men carry arrows.",
+            "hi": "आज तुम्हारे लिए पंक्ति में पत्ति नहीं। जुड़वाँ भाइयों की टुकड़ी गाड़ियों से तेज़ बाण चला रही है। तुम और तुम्हारे आदमी बाण ढोओगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.2",
+            "en": "Arrow carriers. I started this war as a bow-carrier for the princes, before there was a war.",
+            "hi": "बाण-वाहक। मैंने युद्ध से पहले राजकुमारों के धनुष-वाहक के रूप में शुरुआत की थी।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.3",
+            "en": "Then you know it matters. A warrior with an empty quiver is a man standing in a field. And by the rules of war, nobody shoots at a weapon carrier. They will anyway. Keep your shield up.",
+            "hi": "तो तुम जानते हो यह महत्वपूर्ण है। खाली तरकश वाला योद्धा मैदान में खड़ा एक आदमी है। और युद्ध के नियम से कोई शस्त्र-वाहक पर बाण नहीं चलाता। फिर भी चलाएँगे। ढाल ऊपर रखो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.4",
+            "en": "Karna leads them now. The man they would not let shoot at the arena.",
+            "hi": "अब कर्ण उनका नेतृत्व करते हैं। वही जिसे अखाड़े में बाण चलाने नहीं दिया गया था।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.5",
+            "en": "He is shooting now. Go.",
+            "hi": "अब वे चला रहे हैं। जाओ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_orders.6",
+            "en": "Patti! Two bundles each, and run low.",
+            "hi": "पत्ति! हर एक दो गट्ठर, और झुककर दौड़ो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_spare",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.1",
+            "en": "Son of Madri. Your bow is in pieces and your driver is gone.",
+            "hi": "माद्री के पुत्र। तुम्हारा धनुष टुकड़े-टुकड़े है और तुम्हारा सारथी चला गया।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.2",
+            "en": "Then finish it, suta's son.",
+            "hi": "तो समाप्त करो, सूतपुत्र।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.3",
+            "en": "(He touches Nakula's shoulder with the end of his bow, the way a teacher touches a pupil.) Go back to your brothers. Fight with your equals.",
+            "hi": "(वे धनुष के सिरे से नकुल के कंधे को छूते हैं, जैसे गुरु शिष्य को छूता है।) अपने भाइयों के पास लौट जाओ। अपने बराबर वालों से लड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.4",
+            "en": "He let him go. Why did he let him go? He had him.",
+            "hi": "उन्होंने उन्हें जाने दिया। क्यों जाने दिया? वे उनके हाथ में थे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.5",
+            "en": "I do not know. Get the prince to the rear. Now, while Karna looks away.",
+            "hi": "मैं नहीं जानता। राजकुमार को पीछे ले चलो। अभी, जब तक कर्ण दूसरी ओर देख रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_spare.6",
+            "en": "He laughed at me. He let me live and he laughed at me.",
+            "hi": "वे मुझ पर हँसे। उन्होंने मुझे जीने दिया और मुझ पर हँसे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_tent",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.1",
+            "en": "You come back to me and Karna is still alive? Then give your Gandiva to someone else, Arjuna, someone who can use it!",
+            "hi": "तुम मेरे पास लौटे हो और कर्ण अभी जीवित हैं? तो अपना गांडीव किसी और को दे दो, अर्जुन, किसी ऐसे को जो उसका प्रयोग कर सके!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.2",
+            "en": "I swore to kill any man who told me to give up the Gandiva.",
+            "hi": "मैंने शपथ ली थी कि जो मुझे गांडीव त्यागने को कहेगा उसे मार दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.3",
+            "en": "Then keep your vow the way the wise keep such vows. Speak harsh words to your elder brother; for an elder, that is death enough. Then touch his feet.",
+            "hi": "तो अपनी प्रतिज्ञा वैसे निभाओ जैसे ज्ञानी ऐसी प्रतिज्ञाएँ निभाते हैं। बड़े भाई से कठोर वचन कहो; बड़े के लिए वही मृत्यु के समान है। फिर उनके चरण छुओ।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.4",
+            "en": "(After a long silence:) I was wounded and ashamed, and I spoke from the wound. Go, brother. Go and finish it.",
+            "hi": "(लंबी चुप्पी के बाद:) मैं घायल और लज्जित था, और घाव से बोला। जाओ, भाई। जाओ और इसे समाप्त करो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.5",
+            "en": "(outside, low) Did you hear that? Brothers. With swords.",
+            "hi": "(बाहर, धीरे से) सुना तुमने? भाई। तलवारों के साथ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_tent.6",
+            "en": "I heard nothing, and neither did you.",
+            "hi": "मैंने कुछ नहीं सुना, और तुमने भी नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gossip",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_curious_soldier",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_gossip.1",
+            "en": "You were at the king's tent. They say Arjuna drew a sword on the king. Is it true?",
+            "hi": "तुम राजा के तंबू पर थे। कहते हैं अर्जुन ने राजा पर तलवार खींची। क्या यह सच है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "deny",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_gossip.choice.deny",
+            "en": "The king and his brother made a plan. That is all anyone saw.",
+            "hi": "राजा और उनके भाई ने योजना बनाई। बस यही किसी ने देखा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "kept"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_gossip.choice.silent",
+            "en": "(Walk past him.)",
+            "hi": "(उसके पास से निकल जाओ।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "silent"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch16_the_arrow_carrier_p.c_gossip.choice.tell",
+            "en": "True. I heard it all. Swords and shouting.",
+            "hi": "सच है। मैंने सब सुना। तलवारें और चिल्लाना।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ac_gossip",
+              "value": "told"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch16_the_arrow_carrier_p.prayaschitta.c_gossip.tell",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_loss",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_p.medal.no_loss",
+        "en": "Lose no arrow bundle.",
+        "hi": "एक भी गट्ठर मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "bundles_lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "discreet",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_p.medal.discreet",
+        "en": "Keep what you heard at the tent to yourself.",
+        "hi": "तंबू पर जो सुना उसे अपने तक रखो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch16.ac_gossip",
+        "equals": "kept"
+      }
+    },
+    {
+      "id": "carriers_safe",
+      "text": {
+        "key": "m.ch16_the_arrow_carrier_p.medal.carriers_safe",
+        "en": "Every man of your patti comes back from the arrow runs.",
+        "hi": "बाणों की दौड़ से तुम्हारी पत्ति का हर आदमी लौटे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "patti_lost",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 700,
+    "skill_xp": {
+      "bala": 45,
+      "vak": 20,
+      "shakti": 10
+    },
+    "standing": {
+      "pandava": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "told",
+      "when": {
+        "type": "flag",
+        "flag": "ch16.ac_gossip",
+        "equals": "told"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_arrow_carrier_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.arrow_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_suketu.distrusts_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_arrow_carrier_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch16.arrow_day.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.spared_nakula_seen_by_sainik",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 16: Karna commands the Kaurava army. Karna defeats Nakula and spares him, touching him with the end of his bow and telling him to fight his equals (Karna had promised Kunti not to kill any of her sons but Arjuna). Karna Parva (Ganguli numbering 24, from memory, [CHECK] day).",
+      "url": "https://sacred-texts.com/hin/m08/m08024.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "docs/research/story.txt line 54: D16-17, Karna commands, Shalya drives him on D17; player role: arrow carrier."
+    },
+    {
+      "kind": "fact",
+      "note": "Day 17: Yudhishthira, wounded by Karna, withdraws to the camp; Arjuna and Krishna come to see him; Yudhishthira, thinking Karna still lives, tells Arjuna to give his Gandiva to another; Arjuna draws his sword because of a vow; Krishna tells him that harsh words to an elder are like death to him; Arjuna speaks them, then begs pardon, and Yudhishthira blesses him. Karna Parva 66-71 (Ganguli, from memory, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Suketu, Kshema, the Sainik's patti, the arrow runs, the curious soldier and the guard at the tent are our invention. Places: loc_field_arrow_carts_p = the Pandava arrow carts just behind the Pandava front, before settlement pandava_camp; loc_field_middle = the middle of the field near poi kshetra_view; loc_field_kaurava_front = the Kaurava front before kaurava_camp; loc_pandava_council_tent = Yudhishthira's tent in pandava_camp; loc_pandava_camp = settlement pandava_camp. All region kurukshetra."
+    }
+  ]
+}

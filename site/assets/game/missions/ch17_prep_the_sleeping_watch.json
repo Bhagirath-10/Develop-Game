@@ -1,0 +1,857 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_prep_the_sleeping_watch",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch17_prep_the_sleeping_watch.title",
+    "en": "The Sleeping Watch",
+    "hi": "सोता पहरा"
+  },
+  "summary": {
+    "key": "m.ch17_prep_the_sleeping_watch.summary",
+    "en": "Deed preparation. The watch at the Pandava gate. On the Pandava side, find four men in a camp of sleepers who can still keep their eyes open, post them, and hang a conch at the gate. On the Kaurava side, Kritavarma wants the conch-blower at that gate silenced before midnight: kill him in his sleep, bind him and drag him into the reeds, or wake him and send him running into the night.",
+    "hi": "अभियान की तैयारी। पांडव फाटक का पहरा। पांडव पक्ष में, सोते शिविर में ऐसे चार आदमी खोजो जो अब भी आँखें खुली रख सकें, उन्हें तैनात करो, और फाटक पर शंख टाँगो। कौरव पक्ष में, कृतवर्मा चाहता है कि आधी रात से पहले उस फाटक का शंख-वादक चुप हो जाए: उसे नींद में मार दो, बाँधकर सरकंडों में घसीट लो, या जगाकर रात में भगा दो।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "prep",
+    "night_raid",
+    "sainik",
+    "branching",
+    "watch",
+    "choice"
+  ],
+  "giver": {
+    "npc": "npc_o_nila",
+    "office": "huntsman",
+    "location": "loc_pandava_gate_reeds",
+    "blip": {
+      "icon": "deed",
+      "color": "red",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_deed_night_raid_scout.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 20,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_gate_reeds",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "night",
+    "loadout": [
+      "item_spear",
+      "item_rope",
+      "item_dagger",
+      "item_water_skin"
+    ],
+    "keep_loadout_after": false
+  },
+  "replay": { "allowed": true},
+  "start_stage": "start",
+  "stages": [
+    {
+      "id": "start",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "nishada_tracker",
+          "location": "loc_pandava_gate_reeds",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.arrive",
+            "en": "Go to the reeds below the gate.",
+            "hi": "फाटक के नीचे सरकंडों तक जाओ।"
+          },
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 8
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          },
+          "goto": "p_find_men"
+        },
+        {
+          "goto": "k_conch"
+        }
+      ]
+    },
+    {
+      "id": "p_find_men",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sleepers",
+          "npc": "npc_s_padati",
+          "model": "sleeping_soldiers_x30",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "watchman",
+          "npc": "npc_x_gate_watchman",
+          "model": "panchala_veteran",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_conch",
+          "model": "conch_on_drum",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_men"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "men",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.men",
+            "en": "Find men who can still stay awake (4). Splash water, argue, shame or bribe them.",
+            "hi": "ऐसे आदमी खोजो जो अब भी जाग सकें (4)। पानी छिड़को, समझाओ, लज्जित करो या कुछ दो।"
+          },
+          "target": "npc_s_padati",
+          "count": 4,
+          "params": {
+            "skill": "vak",
+            "methods": [
+              "water",
+              "shame",
+              "promise",
+              "bribe"
+            ]
+          }
+        },
+        {
+          "id": "conch",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.conch",
+            "en": "Take a conch from the dead Panchala drummer's things.",
+            "hi": "मृत पांचाल ढोलवादक के सामान से शंख लो।"
+          },
+          "target": "obj_conch",
+          "count": 1,
+          "location": "loc_pandava_camp",
+          "radius_m": 40
+        },
+        {
+          "id": "post",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.post",
+            "en": "Post the four men and hang the conch at the gate.",
+            "hi": "चारों आदमियों को तैनात करो और फाटक पर शंख टाँगो।"
+          },
+          "target": "npc_x_gate_watchman",
+          "location": "loc_pandava_camp_gate",
+          "params": {
+            "item": "item_conch",
+            "escort_count": 4
+          }
+        }
+      ],
+      "next": "p_test"
+    },
+    {
+      "id": "p_test",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "test",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.test",
+            "en": "Walk away and come back unannounced. Are they awake?",
+            "hi": "दूर जाओ और बिना बताए लौटो। क्या वे जागे हैं?"
+          },
+          "params": {
+            "seconds": 60,
+            "surprise_check": true
+          }
+        },
+        {
+          "id": "talk_watch",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.talk_watch",
+            "en": "Talk to the old watchman.",
+            "hi": "बूढ़े पहरेदार से बात करो।"
+          },
+          "target": "npc_x_gate_watchman"
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_flag",
+          "flag": "ch17.watch_set",
+          "value": "conch"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_watchman"
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "k_conch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "conch_man",
+          "npc": "npc_x_conch_blower",
+          "model": "panchala_drummer_old",
+          "location": "loc_pandava_camp_gate",
+          "task": "sleep"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.find",
+            "en": "Find the conch-blower asleep by the gate post.",
+            "hi": "फाटक के खंभे के पास सोए शंख-वादक को खोजो।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 6,
+          "params": {
+            "crawl": true,
+            "noise_meter": true
+          }
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.decide",
+            "en": "He is asleep. Kritavarma said: silence him.",
+            "hi": "वह सो रहा है। कृतवर्मा ने कहा: उसे चुप करो।"
+          },
+          "params": {
+            "conversation": "c_k_conch"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "woke_alarm",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "sentry_woken",
+            "value": 1
+          },
+          "reason": {
+            "key": "m.ch17_prep_the_sleeping_watch.f.woke_alarm",
+            "en": "The camp heard you. The night was not yours to change.",
+            "hi": "शिविर ने तुम्हें सुन लिया। यह रात बदलना तुम्हारे हाथ में नहीं था।"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch17.watch_set",
+            "equals": "bound"
+          },
+          "goto": "k_drag"
+        },
+        {
+          "goto": "k_back"
+        }
+      ]
+    },
+    {
+      "id": "k_drag",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "drag",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.drag",
+            "en": "Drag the bound man down into the reeds where no one will look tonight.",
+            "hi": "बँधे आदमी को सरकंडों में घसीट लो जहाँ आज रात कोई नहीं देखेगा।"
+          },
+          "target": "npc_x_conch_blower",
+          "location": "loc_pandava_gate_reeds",
+          "radius_m": 10,
+          "params": {
+            "carry": true,
+            "slow": true
+          }
+        }
+      ],
+      "next": "k_back"
+    },
+    {
+      "id": "k_back",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_prep_the_sleeping_watch.o.back",
+            "en": "Go back to the banyan.",
+            "hi": "बरगद तक लौटो।"
+          },
+          "location": "loc_raiders_banyan",
+          "radius_m": 15
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyaki"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_bhanu"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_gate_watchman" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_prep_the_sleeping_watch.f.hurt_lords",
+        "en": "You struck one of the great, or your own companion. That is not your part in this night.",
+        "hi": "तुमने किसी महान व्यक्ति या अपने ही साथी पर प्रहार किया। इस रात में यह तुम्हारा भाग नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_prep_the_sleeping_watch.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_p_men",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_men.1",
+            "en": "Stand watch? Tonight? The war is won, brother. Even the princes have gone off to sleep by the river.",
+            "hi": "पहरा? आज रात? युद्ध जीत लिया, भाई। राजकुमार भी नदी किनारे सोने चले गए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_men.2",
+            "en": "Then who keeps the gate? The dead?",
+            "hi": "तो फाटक कौन संभाले? मृत?"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_men.3",
+            "en": "Eighteen days I have not shut my eyes. One night. Give me one night.",
+            "hi": "अठारह दिन मैंने आँखें बंद नहीं कीं। एक रात। मुझे एक रात दे दो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_men.4",
+            "en": "Half the night. Then I wake another man, and you sleep till noon. My word on it.",
+            "hi": "आधी रात। फिर मैं दूसरे को जगाता हूँ, और तुम दोपहर तक सोना। मेरा वचन है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_watchman",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_gate_watchman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.1",
+            "en": "Four of us, a conch and a fire. In my village that is enough for a tiger.",
+            "hi": "हम चार, एक शंख और एक आग। मेरे गाँव में बाघ के लिए इतना काफ़ी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.2",
+            "en": "If anything comes to the gate, blow before you look. Do not wait to see what it is.",
+            "hi": "अगर फाटक पर कुछ भी आए, देखने से पहले शंख बजाना। यह देखने का इंतज़ार मत करना कि वह क्या है।"
+          }
+        },
+        {
+          "speaker": "npc_x_gate_watchman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.3",
+            "en": "Before I look. You are a strange captain.",
+            "hi": "देखने से पहले। तुम अजीब नायक हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.4",
+            "en": "He is a careful one. That is rarer.",
+            "hi": "वह सावधान है। यह और भी दुर्लभ है।"
+          }
+        },
+        {
+          "speaker": "npc_x_gate_watchman",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.5",
+            "en": "Go and sleep, captain. We have the gate.",
+            "hi": "जाओ सो जाओ, नायक। फाटक हमारे पास है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_p_watchman.6",
+            "en": "(to himself) That is what Dhrishtadyumna said too.",
+            "hi": "(मन में) धृष्टद्युम्न ने भी यही कहा था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_brief.1",
+            "en": "At their gate there is an old man with a conch. If he blows it, the camp wakes with weapons in its hands.",
+            "hi": "उनके फाटक पर एक बूढ़ा शंख लिए है। यदि वह बजाए, तो शिविर हाथों में शस्त्र लेकर जागेगा।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_brief.2",
+            "en": "Before midnight he must not blow. How you do it is your business.",
+            "hi": "आधी रात से पहले वह न बजाए। कैसे करोगे यह तुम्हारा काम है।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_brief.3",
+            "en": "He means: kill him.",
+            "hi": "उसका मतलब है: उसे मार दो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_brief.4",
+            "en": "He said: how I do it is my business.",
+            "hi": "उसने कहा: कैसे करूँ यह मेरा काम है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_conch",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_conch.1",
+            "en": "The conch-blower is an old man. He sleeps with the conch in his arms like a child.",
+            "hi": "शंख-वादक एक बूढ़ा आदमी है। वह शंख को बच्चे की तरह गोद में लेकर सोता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "kill",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_conch.choice.kill",
+            "en": "Kill him in his sleep.",
+            "hi": "उसे नींद में मार दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.watch_set",
+              "value": "killed"
+            },
+            {
+              "do": "add_counter",
+              "counter": "fair_war_broken",
+              "amount": 1
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch17_prep_the_sleeping_watch.prayaschitta.c_k_conch.kill",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ],
+          "then": "c_k_killed"
+        },
+        {
+          "id": "bind",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_conch.choice.bind",
+            "en": "Gag him, bind him and drag him into the reeds. Take the conch.",
+            "hi": "उसका मुँह बाँधो, उसे बाँधो और सरकंडों में घसीट लो। शंख ले लो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.watch_set",
+              "value": "bound"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            }
+          ],
+          "then": "c_k_bound"
+        },
+        {
+          "id": "wake",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_conch.choice.wake",
+            "en": "Wake him with a hand on his mouth, and tell him to run, and not to the camp.",
+            "hi": "मुँह पर हाथ रखकर उसे जगाओ, और कहो भागो, शिविर की ओर नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch17.watch_set",
+              "value": "warned"
+            }
+          ],
+          "then": "c_k_warned"
+        }
+      ]
+    },
+    {
+      "id": "c_k_killed",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_killed.1",
+            "en": "It was quick, and it was quiet, and it was the first man the Sainik ever killed who never saw him.",
+            "hi": "वह जल्दी हुआ, और चुपचाप हुआ, और वह पहला आदमी था जिसे सैनिक ने मारा और जिसने उसे कभी देखा नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_killed.2",
+            "en": "...",
+            "hi": "..."
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_bound",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_conch_blower",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_bound.1",
+            "en": "(through the gag) Mmh! Mmh!",
+            "hi": "(मुँह बँधे हुए) म्ह! म्ह!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_bound.2",
+            "en": "Lie still, grandfather, and live. In the morning someone will find you.",
+            "hi": "चुपचाप लेटे रहो, बाबा, और जियो। सुबह कोई तुम्हें पा लेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_warned",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_conch_blower",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_warned.1",
+            "en": "Who... a Kuru? Here?",
+            "hi": "कौन... एक कुरु? यहाँ?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_warned.2",
+            "en": "Quiet. Something is coming tonight that you cannot stop. Go to the river, and keep going. Leave the conch.",
+            "hi": "चुप। आज रात कुछ आ रहा है जिसे तुम नहीं रोक सकते। नदी की ओर जाओ, और चलते रहो। शंख छोड़ दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_conch_blower",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_warned.3",
+            "en": "My sons are in the camp...",
+            "hi": "मेरे बेटे शिविर में हैं..."
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_prep_the_sleeping_watch.c_k_warned.4",
+            "en": "If you go in, you die with them. If you go to the river, someone is left to burn them. Go.",
+            "hi": "अगर भीतर गए, तो उनके साथ मरोगे। अगर नदी की ओर गए, तो उन्हें जलाने को कोई बचेगा। जाओ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "awake",
+      "text": {
+        "key": "m.ch17_prep_the_sleeping_watch.medal.awake",
+        "en": "All four watchmen are awake when you come back.",
+        "hi": "जब तुम लौटो तो चारों पहरेदार जागे हों।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "watch_asleep",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_noise",
+      "text": {
+        "key": "m.ch17_prep_the_sleeping_watch.medal.no_noise",
+        "en": "Do your work at the gate without the noise meter filling.",
+        "hi": "शोर-मापक भरे बिना फाटक पर अपना काम करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "noise_full",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 200,
+    "skill_xp": {
+      "vak": 20,
+      "gudha": 20,
+      "shakti": 5
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_prep_the_sleeping_watch.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "This whole preparation is our invention: the watchmen, the conch at the gate, the conch-blower and the three choices. In the epic no alarm saves the sleeping camp; the conch here can only wake some camp people in the deed, it never changes the fate of the princes the epic names."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of fair war (Bhishma Parva 1): do not strike one who sleeps, one who is unready, or a conch blower. Killing the sleeping conch-blower breaks them, and the game counts it (fair_war_broken) and takes Dharma."
+    },
+    {
+      "kind": "design",
+      "note": "Places, all in region kurukshetra: loc_kshetra_grama = settlement kshetra_grama (the emptied field village between the camps); loc_pandava_camp = settlement pandava_camp; loc_pandava_camp_gate = its main gate on the east side; loc_dhrishtadyumna_tent = Dhrishtadyumna's tent near the middle of pandava_camp; loc_draupadeya_tents = the tents of the five sons of Draupadi beside it; loc_pandava_horse_lines = horse lines on the north side of pandava_camp; loc_pandava_cook_lines = cook fires and thatch sheds on the south side; loc_pandava_healers = the healers' tents; loc_pandava_camp_ditch = the ditch dug in chapter 13; loc_ditch_drain = an old water drain under that ditch on the side facing poi hiranvati; loc_hiranvati = poi hiranvati; loc_pandava_gate_reeds = reed bed on the Hiranvati 150 m south of the gate; loc_oghavati_bank = the bank of the Oghavati stream about 1.5 km west of pandava_camp where the Pandavas spend the night; loc_raiders_banyan = a lone banyan about 1 km north-east of poi dvaipayana_lake; loc_kaurava_camp = settlement kaurava_camp."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

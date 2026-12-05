@@ -1,0 +1,1053 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_singing_suta",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_singing_suta.title",
+    "en": "The Song Needs Witnesses",
+    "hi": "गीत को साक्षी चाहिए"
+  },
+  "summary": {
+    "key": "m.side_w_singing_suta.summary",
+    "en": "Ruru the singing suta is making the song of the display of arms but was not there. Bhanu finds three witnesses, gets the old bard's lute out of pledge, drives him past robbers to the fair at the great banyan, and chooses how the song ends.",
+    "hi": "गायक सूत रुरु शस्त्र-प्रदर्शन का गीत बना रहा है पर वह वहाँ नहीं था। भानु तीन साक्षी खोजता है, बूढ़े गायक की वीणा गिरवी से छुड़ाता है, लुटेरों से बचाकर उसे बड़े बरगद के मेले तक ले जाता है, और चुनता है कि गीत कैसे ख़त्म हो।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "bard",
+    "suta",
+    "witnesses",
+    "driving",
+    "hastinapura",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_singing_suta",
+    "office": "wanderer",
+    "location": "loc_suta_quarter",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 3
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_w_singing_suta",
+    "location": "loc_suta_quarter",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 3,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "ruru",
+          "npc": "npc_o_w_singing_suta",
+          "model": "suta",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_ruru",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.hear_ruru",
+            "en": "Listen to the old bard.",
+            "hi": "बूढ़े सूत की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "witnesses"
+    },
+    {
+      "id": "witnesses",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "seller",
+          "npc": "npc_a_garland_seller",
+          "model": "townswoman",
+          "location": "loc_arena_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "doorkeeper",
+          "npc": "npc_s_doorkeeper",
+          "model": "guard",
+          "location": "loc_arena"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "driver",
+          "npc": "npc_s_sarathi",
+          "model": "suta",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ruru",
+          "task": "sit"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_w_singing_suta.witnesses",
+            "en": "Talk to the three witnesses in any order. A bard wants many eyes, not one mouth.",
+            "hi": "तीनों साक्षियों से किसी भी क्रम में बात करो। गायक को कई आँखें चाहिए, एक मुँह नहीं।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "seller",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.seller",
+            "en": "Find the garland seller who stood at the arena gate that day.",
+            "hi": "उस दिन रंगभूमि के द्वार पर खड़ी माला बेचने वाली को खोजो।"
+          },
+          "target": "npc_a_garland_seller",
+          "location": "loc_arena_gate",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_seller"
+          }
+        },
+        {
+          "id": "doorkeeper",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.doorkeeper",
+            "en": "Find the old doorkeeper of the arena.",
+            "hi": "रंगभूमि के बूढ़े द्वारपाल को खोजो।"
+          },
+          "target": "npc_s_doorkeeper",
+          "location": "loc_arena",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_doorkeeper"
+          }
+        },
+        {
+          "id": "driver",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.driver",
+            "en": "Find a charioteer at the royal stables who saw the old man come in.",
+            "hi": "शाही अस्तबल में वह सारथी खोजो जिसने बूढ़े पिता को आते देखा था।"
+          },
+          "target": "npc_s_sarathi",
+          "location": "loc_royal_stables",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_driver"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "hit_witness",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_a_garland_seller"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_s_doorkeeper"
+              },
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_s_sarathi"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.side_w_singing_suta.f.hit_witness",
+            "en": "You struck a witness. No one will speak to a bully, and Ruru will not sing for one.",
+            "hi": "तुमने एक साक्षी पर हाथ उठाया। धौंस जमाने वाले से कोई बात नहीं करेगा।"
+          }
+        }
+      ],
+      "next": "the_pledge"
+    },
+    {
+      "id": "the_pledge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_sura_keeper",
+          "model": "merchant",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ruru_lute",
+          "model": "lute_seven_string",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_hastinapura_sura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_sura_house",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.to_sura_house",
+            "en": "Ruru pledged his lute at the sura house for a debt. Go and get it back.",
+            "hi": "रुरु ने कर्ज़ के बदले अपनी वीणा सुरा-घर में गिरवी रखी है। जाकर वापस लाओ।"
+          },
+          "location": "loc_hastinapura_sura_house",
+          "radius_m": 5
+        },
+        {
+          "id": "redeem",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.redeem",
+            "en": "Talk to the keeper of the sura house.",
+            "hi": "सुरा-घर के मालिक से बात करो।"
+          },
+          "params": {
+            "conversation": "c_pledge"
+          }
+        },
+        {
+          "id": "take_lute",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.take_lute",
+            "en": "Take the lute.",
+            "hi": "वीणा उठाओ।"
+          },
+          "target": "obj_ruru_lute",
+          "count": 1
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pledge"
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_plain",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "ruru",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_1",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_banyan_road_cutting"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_2",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_banyan_road_cutting"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "robber_3",
+          "npc": "npc_a_bandit",
+          "model": "forest",
+          "location": "loc_banyan_road_cutting"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "robber_3",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.drive",
+            "en": "Drive Ruru to the fair at the great banyan before the evening crowd leaves.",
+            "hi": "शाम की भीड़ जाने से पहले रुरु को बड़े बरगद के मेले तक रथ से ले चलो।"
+          },
+          "location": "loc_great_banyan_kuru",
+          "radius_m": 25,
+          "params": {
+            "passenger": "ruru",
+            "vehicle": "obj_bhanu_chariot",
+            "jolt_counter": "lute_hits"
+          }
+        },
+        {
+          "id": "robbers",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.robbers",
+            "en": "Optional: drive off the robbers at the road cutting.",
+            "hi": "वैकल्पिक: सड़क के कटाव पर लुटेरों को भगाओ।"
+          },
+          "target": "npc_a_bandit",
+          "count": 3,
+          "optional": true,
+          "location": "loc_banyan_road_cutting"
+        }
+      ],
+      "fail": [
+        {
+          "id": "lute_broken",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "lute_hits",
+            "value": 4
+          },
+          "reason": {
+            "key": "m.side_w_singing_suta.f.lute_broken",
+            "en": "You drove so hard the lute split on the chariot rail.",
+            "hi": "तुमने रथ इतना तेज़ हाँका कि वीणा रेलिंग से टकराकर फट गई।"
+          }
+        }
+      ],
+      "next": "the_song"
+    },
+    {
+      "id": "the_song",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "fair_crowd",
+          "location": "loc_great_banyan_kuru"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_how"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "how",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.how",
+            "en": "Ruru asks how the song should end.",
+            "hi": "रुरु पूछता है कि गीत का अंत कैसा हो।"
+          },
+          "params": {
+            "conversation": "c_how"
+          }
+        },
+        {
+          "id": "listen",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.listen",
+            "en": "Stand with the crowd while Ruru sings.",
+            "hi": "जब रुरु गाए, भीड़ के साथ खड़े रहो।"
+          },
+          "time_limit_s": 40,
+          "show_blip": false
+        }
+      ],
+      "next": "paid"
+    },
+    {
+      "id": "paid",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_after"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "thank",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_singing_suta.o.thank",
+            "en": "Take your share from Ruru.",
+            "hi": "रुरु से अपना हिस्सा लो।"
+          },
+          "target": "npc_o_w_singing_suta",
+          "radius_m": 3,
+          "params": {
+            "conversation": "c_after"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "ruru_hurt",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_dead",
+            "npc": "npc_o_w_singing_suta"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_singing_suta"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_singing_suta.f.ruru_hurt",
+        "en": "Ruru is hurt. There will be no song tonight.",
+        "hi": "रुरु घायल है। आज रात कोई गीत नहीं होगा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.1",
+            "en": "A young suta with the dust of the arena road still on his feet. Sit, son of Adhiratha's house. Sit.",
+            "hi": "रंगभूमि-मार्ग की धूल अभी भी पैरों पर लिए एक युवा सूत। बैठो, अधिरथ के घर के बेटे। बैठो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.2",
+            "en": "You know me, grandfather? I do not know you.",
+            "hi": "आप मुझे जानते हैं, बाबा? मैं तो आपको नहीं जानता।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.3",
+            "en": "Ruru. I sing in the squares of six kingdoms. A bard must know every face that may one day be in a song.",
+            "hi": "रुरु। मैं छह राज्यों के चौकों में गाता हूँ। गायक को हर वह चेहरा जानना चाहिए जो कभी गीत में आ सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.4",
+            "en": "I am making the song of the display of arms. The prince who split the boar. The stranger in golden armour who stepped into the ring. The crown of Anga.",
+            "hi": "मैं शस्त्र-प्रदर्शन का गीत बना रहा हूँ। वह राजकुमार जिसने निशाना भेदा। सोने के कवच वाला अजनबी जो घेरे में उतरा। अंग का मुकुट।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.5",
+            "en": "And the old charioteer who came in with his cloth slipping, and the laughter after.",
+            "hi": "और वह बूढ़ा सारथी जो खिसकते वस्त्र के साथ आया, और उसके बाद की हँसी।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.6",
+            "en": "That too. That is why I need witnesses. I was not there; my knees would not climb the stands. Find me three who saw it, and I will pay you from what the crowd gives.",
+            "hi": "वह भी। इसीलिए मुझे साक्षी चाहिए। मैं वहाँ नहीं था; मेरे घुटने सीढ़ियाँ नहीं चढ़ पाए। मुझे तीन लोग लाओ जिन्होंने देखा, और भीड़ जो देगी उसमें से तुम्हें दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_meet.7",
+            "en": "One more thing. My lute is at the sura house. I owe the keeper. Do not ask.",
+            "hi": "एक बात और। मेरी वीणा सुरा-घर में है। मैं मालिक का कर्ज़दार हूँ। पूछना मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_seller",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_garland_seller",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_singing_suta.c_seller.1",
+            "en": "I sold every garland before noon! Then the golden one came in, and they forgot to throw them.",
+            "hi": "दोपहर से पहले मेरी सारी मालाएँ बिक गईं! फिर वह सुनहरा आया, और लोग मालाएँ फेंकना भूल गए।"
+          }
+        },
+        {
+          "speaker": "npc_a_garland_seller",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_singing_suta.c_seller.2",
+            "en": "He matched the prince shot for shot. Then the teacher Kripa asked him his father and his line, and he looked at the ground.",
+            "hi": "उसने राजकुमार की बराबरी हर बाण में की। फिर आचार्य कृप ने उसके पिता और कुल के बारे में पूछा, और उसने ज़मीन की ओर देखा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_doorkeeper",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_singing_suta.c_doorkeeper.1",
+            "en": "I was at the royal stand. Prince Duryodhana stood up and said: if a man must be a king to fight a prince, let him be a king.",
+            "hi": "मैं राजमंच पर था। राजकुमार दुर्योधन उठे और बोले: अगर राजकुमार से लड़ने के लिए राजा होना ज़रूरी है, तो यह राजा बने।"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_doorkeeper.2",
+            "en": "They brought rice and gold and water and made him lord of Anga there and then. I held back the crowd myself.",
+            "hi": "चावल, सोना और जल लाए गए और उसे वहीं अंग का स्वामी बना दिया गया। भीड़ को मैंने खुद रोका था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_driver",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_singing_suta.c_driver.1",
+            "en": "Old Adhiratha came in shaking, his upper cloth slipping, calling his son. The new king bent his head to the old man's feet, crown and all.",
+            "hi": "बूढ़े अधिरथ काँपते हुए आए, उनका उत्तरीय खिसक रहा था, बेटे को पुकार रहे थे। नया राजा मुकुट समेत उस बूढ़े के चरणों में झुक गया।"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_singing_suta.c_driver.2",
+            "en": "Then the big prince laughed and said a suta's son should take a whip, not a bow. We drivers heard it. We all heard it.",
+            "hi": "फिर बड़े राजकुमार ने हँसकर कहा कि सूत के बेटे को कोड़ा उठाना चाहिए, धनुष नहीं। हम सारथियों ने सुना। हम सबने सुना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_singing_suta.c_driver.3",
+            "en": "I was there too. Thank you, brother.",
+            "hi": "मैं भी वहाँ था। धन्यवाद, भाई।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pledge",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_sura_keeper",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_pledge.1",
+            "en": "Ruru's lute? He drank a whole festival on it. One nishka and it is yours.",
+            "hi": "रुरु की वीणा? उसने इसके दम पर पूरा उत्सव पी डाला। एक निष्क दो और ले जाओ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_pledge.2",
+            "en": "One nishka is the price of a cow's quarter. He drank a cup or two.",
+            "hi": "एक निष्क तो चौथाई गाय का दाम है। उसने एक-दो प्याले ही पिए होंगे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.side_w_singing_suta.c_pledge.pay",
+            "en": "Pay the nishka.",
+            "hi": "निष्क दे दो।"
+          },
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 1
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.paid_debt",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "bargain",
+          "text": {
+            "key": "d.side_w_singing_suta.c_pledge.bargain",
+            "en": "Remind him who sang at his own wedding for nothing.",
+            "hi": "उसे याद दिलाओ कि उसकी अपनी शादी में किसने मुफ़्त गाया था।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.talked_free",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "snatch",
+          "text": {
+            "key": "d.side_w_singing_suta.c_pledge.snatch",
+            "en": "Take it from the peg and walk out.",
+            "hi": "खूँटी से उठाओ और निकल जाओ।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_kings_men",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.stole_lute",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_singing_suta.c_road.1",
+            "en": "Do you know why kings feed us, boy? Because a king dies and his deeds die with him, unless a suta remembers them.",
+            "hi": "जानते हो राजा हमें क्यों खिलाते हैं, बेटा? क्योंकि राजा मरता है और उसके कर्म भी साथ मरते हैं, जब तक कोई सूत उन्हें याद न रखे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_road.2",
+            "en": "My father says sutas drive the chariot and sing the man in it. Both with care.",
+            "hi": "मेरे पिता कहते हैं कि सूत रथ भी हाँकता है और रथ में बैठे का गीत भी गाता है। दोनों सावधानी से।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_road.3",
+            "en": "Your father is a wise man. Mind that rut! The lute has seven strings and I have no money for an eighth.",
+            "hi": "तुम्हारे पिता बुद्धिमान हैं। उस गड्ढे से बचो! वीणा के सात तार हैं और आठवें के पैसे मेरे पास नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_singing_suta.c_road.4",
+            "en": "Men in the cutting ahead. Not pilgrims. Drive through, or drive at them, but do not stop.",
+            "hi": "आगे कटाव में लोग हैं। तीर्थयात्री नहीं। निकल चलो, या उन पर रथ चढ़ाओ, पर रुको मत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_how",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_singing_suta.c_how.1",
+            "en": "The crowd is thick. Listen, Bhanu. I can end the song two ways, and you were there. You choose.",
+            "hi": "भीड़ घनी है। सुनो, भानु। मैं गीत दो तरह से ख़त्म कर सकता हूँ, और तुम वहाँ थे। तुम चुनो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_singing_suta.c_how.2",
+            "en": "The crown, the cheering, the new lord of Anga. The lords like that ending. Or the old father in the dust, and the laugh, and the son who bowed anyway.",
+            "hi": "मुकुट, जयकार, अंग का नया स्वामी। स्वामियों को वह अंत पसंद है। या धूल में बूढ़ा पिता, वह हँसी, और वह बेटा जो फिर भी झुका।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "as_it_was",
+          "text": {
+            "key": "d.side_w_singing_suta.c_how.as_it_was",
+            "en": "Sing it as it was. The bow, the crown, the father and the laugh.",
+            "hi": "जैसा हुआ वैसा गाओ। धनुष, मुकुट, पिता और वह हँसी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.song",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "id": "crown_only",
+          "text": {
+            "key": "d.side_w_singing_suta.c_how.crown_only",
+            "en": "Leave the old man out. Sing the crown; the lords pay better.",
+            "hi": "बूढ़े को छोड़ दो। मुकुट गाओ; स्वामी अच्छा देते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "add_nishka",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.song",
+              "value": "flattery"
+            }
+          ]
+        },
+        {
+          "id": "sing_with",
+          "text": {
+            "key": "d.side_w_singing_suta.c_how.sing_with",
+            "en": "Let me sing the father's part myself.",
+            "hi": "पिता वाला भाग मैं खुद गाऊँगा।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 25
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.singing_suta.song",
+              "value": "sang_together"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_after",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_singing_suta.c_after.1",
+            "en": "Did you see them? The garland seller wept. The guards pretended not to.",
+            "hi": "देखा तुमने? माला वाली रो पड़ी। पहरेदारों ने न रोने का दिखावा किया।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_singing_suta.c_after.2",
+            "en": "Here is your share. And a promise: when you do something worth a song, I will find you.",
+            "hi": "यह तुम्हारा हिस्सा। और एक वचन: जब तुम कुछ गाने लायक करोगे, मैं तुम्हें ढूँढ लूँगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_after.3",
+            "en": "Then you may have a long wait, grandfather.",
+            "hi": "तब तो आपको लंबा इंतज़ार करना पड़ सकता है, बाबा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_singing_suta.c_after.4",
+            "en": "Bards are patient. Kings are not. That is why we outlive them.",
+            "hi": "गायक धैर्यवान होते हैं। राजा नहीं। इसीलिए हम उनसे ज़्यादा जीते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "lute_safe",
+      "text": {
+        "key": "m.side_w_singing_suta.medal.lute_safe",
+        "en": "Reach the fair without one knock to the lute.",
+        "hi": "वीणा को एक भी झटका लगे बिना मेले तक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "lute_hits",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_debt_paid",
+      "text": {
+        "key": "m.side_w_singing_suta.medal.no_debt_paid",
+        "en": "Get the lute back without paying and without stealing it.",
+        "hi": "बिना पैसे दिए और बिना चुराए वीणा वापस लाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.singing_suta.talked_free",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 120,
+    "skill_xp": {
+      "vak": 25,
+      "ratha": 20
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "stole",
+      "when": {
+        "type": "flag",
+        "flag": "wan.singing_suta.stole_lute",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": -1
+        },
+        "flags": {
+          "side_w_singing_suta.done": true,
+          "wan.singing_suta.part": 1,
+          "wan.singing_suta.trust": "low"
+        }
+      },
+      "actions": [
+        {
+          "do": "send_message",
+          "text": {
+            "key": "msg.side_w_singing_suta.stole",
+            "en": "A boy from the sura house: the keeper says Ruru may drink elsewhere from now on, and names you as the reason.",
+            "hi": "सुरा-घर से एक लड़का: मालिक कहता है कि अब रुरु कहीं और पिए, और इसकी वजह तुम्हें बताता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sang_together",
+      "when": {
+        "type": "flag",
+        "flag": "wan.singing_suta.song",
+        "equals": "sang_together"
+      },
+      "rewards": {
+        "nishka": 2,
+        "flags": {
+          "side_w_singing_suta.done": true,
+          "wan.singing_suta.part": 1,
+          "wan.singing_suta.trust": "high"
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "rewards": {
+        "flags": {
+          "side_w_singing_suta.done": true,
+          "wan.singing_suta.part": 1,
+          "wan.singing_suta.trust": "normal"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "ruru"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Display of arms (Adi Parva): Karna matches Arjuna; Kripa asks his lineage; Duryodhana has him made king of Anga on the spot; Adhiratha enters trembling and Karna bows to him; Bhima says a suta's son should take up the whip. Wording here is our paraphrase (docs/research/story.txt, event 3)."
+    },
+    {
+      "kind": "fact",
+      "note": "Sutas are bards and charioteers: Sanjaya is a suta; the epic itself is told by the suta Ugrashravas, son of Lomaharshana, in the Naimisha forest (Adi Parva frame story)."
+    },
+    {
+      "kind": "design",
+      "note": "Ruru (o_w_singing_suta), the three witnesses, the pledged lute, the robbers and the choice of ending are our invention (doc 02 B4.1). Flags wan.singing_suta.* are read by later parts of the chain (not written yet)."
+    },
+    {
+      "kind": "design",
+      "note": "New places: loc_hastinapura_sura_house = sura house in the market quarter of Hastinapura (settlement hastinapura, near poi arena); loc_banyan_road_cutting = road cutting about 400 m south of poi great_banyan_kuru on the road from the city."
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_runaway_bull",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_runaway_bull.title",
+    "en": "Runaway Bull",
+    "hi": "भागा हुआ साँड"
+  },
+  "summary": {
+    "key": "m.side_re_runaway_bull.summary",
+    "en": "A bull has broken its rope in the market lane and is charging down between the stalls, with a little girl in its path. Get her clear, catch the bull by the horns and lead it home.",
+    "hi": "बाज़ार की गली में एक साँड रस्सी तोड़कर दुकानों के बीच दौड़ रहा है, और रास्ते में एक छोटी बच्ची है। उसे हटाओ, साँड को सींगों से पकड़ो और घर ले चलो।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "blue",
+    "animal",
+    "market",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_a_milk_seller",
+    "location": "loc_market_lane",
+    "blip": {
+      "icon": "random",
+      "color": "blue",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 8,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_market_lane",
+    "radius_m": 60,
+    "spawn_chance": 0.2,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "charge",
+  "stages": [
+    {
+      "id": "charge",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bull",
+          "npc": "npc_bull",
+          "model": "bull_zebu",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "child",
+          "npc": "npc_a_child",
+          "model": "girl_small",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "owner",
+          "npc": "npc_a_milk_seller",
+          "model": "milk_seller",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_shout"
+        },
+        {
+          "do": "start_timer",
+          "timer": "stalls",
+          "seconds": 60
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pull_clear",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_runaway_bull.o.pull_clear",
+            "en": "Get the child out of the bull's path!",
+            "hi": "बच्ची को साँड के रास्ते से हटाओ!"
+          },
+          "target": "npc_a_child",
+          "radius_m": 2,
+          "optional": true,
+          "params": {
+            "verb": "pull_clear",
+            "done_flag": "re.bull.child_safe"
+          }
+        },
+        {
+          "id": "horns",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_re_runaway_bull.o.horns",
+            "en": "Catch the bull by the horns and bring its head down.",
+            "hi": "साँड को सींगों से पकड़ो और उसका सिर नीचे करो।"
+          },
+          "target": "npc_bull",
+          "minigame": "wrestling",
+          "params": {
+            "variant": "bull_horns",
+            "difficulty": 2,
+            "rounds": 1,
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "wrecked",
+          "when": {
+            "type": "timer_expired",
+            "timer": "stalls"
+          },
+          "reason": {
+            "key": "m.side_re_runaway_bull.f.wrecked",
+            "en": "The bull is through the potters' stalls and out of the gate. Half the market is broken pots.",
+            "hi": "साँड कुम्हारों की दुकानें तोड़कर फाटक से बाहर निकल गया। आधा बाज़ार टूटे घड़ों से भरा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "stalls"
+        }
+      ],
+      "next": "lead_home"
+    },
+    {
+      "id": "lead_home",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "owner",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_runaway_bull.o.lead",
+            "en": "Lead the bull by the nose rope back to the milk seller's yard.",
+            "hi": "साँड को नकेल की रस्सी से दूध वाले के बाड़े तक ले चलो।"
+          },
+          "target": "npc_bull",
+          "location": "loc_milk_sellers_yard",
+          "radius_m": 6,
+          "params": {
+            "leading_rope": true,
+            "calm_meter": true
+          }
+        },
+        {
+          "id": "reward",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_runaway_bull.o.reward",
+            "en": "The owner wants to thank you.",
+            "hi": "मालिक तुम्हें धन्यवाद देना चाहता है।"
+          },
+          "params": {
+            "conversation": "c_owner"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_child",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_child"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_milk_seller"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_runaway_bull.f.hurt_child",
+        "en": "You hurt someone in the crowd.",
+        "hi": "तुमने भीड़ में किसी को चोट पहुँचाई।"
+      }
+    },
+    {
+      "id": "killed_bull",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_bull"
+      },
+      "reason": {
+        "key": "m.side_re_runaway_bull.f.killed_bull",
+        "en": "You killed a man's bull in the middle of the market. Its owner wails for the king's men.",
+        "hi": "तुमने बाज़ार के बीच किसी का साँड मार डाला। मालिक राजा के सिपाहियों को पुकारता है।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_shout",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_shout.1",
+            "en": "My bull! He snapped the rope! Out of the way, out of the way!",
+            "hi": "मेरा साँड! रस्सी तोड़ दी! हटो, हटो!"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_shout.2",
+            "en": "The little one! Someone get the little one!",
+            "hi": "छोटी बच्ची! कोई बच्ची को पकड़ो!"
+          }
+        },
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_shout.3",
+            "en": "Grab his horns, not his tail! He kicks!",
+            "hi": "सींग पकड़ो, पूँछ नहीं! वह लात मारता है!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_owner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.1",
+            "en": "He is gentle, I swear it, gentle as a calf. A dog bit his heel and he went mad.",
+            "hi": "वह शांत है, क़सम से, बछड़े जैसा शांत। एक कुत्ते ने एड़ी पर काटा और वह पागल हो गया।"
+          }
+        },
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.2",
+            "en": "Here, take something. A pot of curd, or twenty krishnala. I will not have it said I was ungrateful.",
+            "hi": "यह लो, कुछ ले लो। दही का एक घड़ा, या बीस कृष्णल। मैं नहीं चाहता कोई कहे कि मैं कृतघ्न हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.3",
+            "en": "Bless you. That was my sister's girl.",
+            "hi": "भगवान भला करे। वह मेरी बहन की बेटी थी।"
+          }
+        },
+        {
+          "speaker": "npc_a_child",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.4",
+            "en": "The bull was running! Can I touch his nose?",
+            "hi": "साँड दौड़ रहा था! क्या मैं उसकी नाक छू सकती हूँ?"
+          }
+        },
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.5",
+            "en": "You will touch nothing. You will come home and not leave my side until the rains.",
+            "hi": "तुम कुछ नहीं छुओगी। तुम घर चलोगी और बरसात तक मेरे पास से नहीं हटोगी।"
+          }
+        },
+        {
+          "speaker": "npc_a_milk_seller",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.6",
+            "en": "Let her, sister. Look, he is gentle again. Gentle as a calf, I told you.",
+            "hi": "छूने दो, बहन। देखो, वह फिर शांत है। बछड़े जैसा शांत, मैंने कहा था।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "curd",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.curd",
+            "en": "I will take the curd.",
+            "hi": "दही ले लूँगा।"
+          },
+          "effects": [
+            {
+              "do": "give_item",
+              "item": "item_curd"
+            }
+          ]
+        },
+        {
+          "id": "money",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.money",
+            "en": "Twenty krishnala, then.",
+            "hi": "तो बीस कृष्णल।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 0.2
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "text": {
+            "key": "d.side_re_runaway_bull.c_owner.nothing",
+            "en": "Keep it. Mend his rope.",
+            "hi": "रहने दो। उसकी रस्सी ठीक करो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.bull.refused_reward",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "child_first",
+      "text": {
+        "key": "m.side_re_runaway_bull.medal.child_first",
+        "en": "Pull the child clear before you go for the bull.",
+        "hi": "साँड से पहले बच्ची को हटाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.bull.child_safe",
+        "equals": true
+      }
+    },
+    {
+      "id": "fast",
+      "text": {
+        "key": "m.side_re_runaway_bull.medal.fast",
+        "en": "Catch the bull within 30 seconds.",
+        "hi": "30 सेकंड में साँड को पकड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "stalls"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "dharma": 3,
+    "skill_xp": {
+      "malla": 15,
+      "bala": 10
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "rewards": {
+        "flags": {
+          "side_re_runaway_bull.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"Runaway bull in the market\"): blue marker, help raises Dharma. The game never lets the player harm a child (doc 02 B7)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_market_lane = market lane of Hastinapura; new loc_milk_sellers_yard = milk sellers' yard at the west end of the market lane (settlement hastinapura)."
+    }
+  ]
+}

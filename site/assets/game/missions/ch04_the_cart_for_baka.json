@@ -1,0 +1,985 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_the_cart_for_baka",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_the_cart_for_baka.title",
+    "en": "The Cart for Baka",
+    "hi": "बक की गाड़ी"
+  },
+  "summary": {
+    "key": "m.ch04_the_cart_for_baka.summary",
+    "en": "Vidura sends you to Ekachakra as a farmhand, to watch over the poor brahmin's guests. It is the brahmin's turn to send a cart of food and a man to Baka. Load the cart, push it to the forest with the big guest, and keep the secret of what you see.",
+    "hi": "विदुर तुम्हें खेतिहर बनाकर एकचक्रा भेजते हैं, निर्धन ब्राह्मण के अतिथियों पर नज़र रखने। बक को भोजन की गाड़ी और एक आदमी भेजने की बारी ब्राह्मण की है। गाड़ी लादो, भारी-भरकम अतिथि के साथ उसे जंगल तक धकेलो, और जो देखो उसका रहस्य रखो।"
+  },
+  "chapter": 4,
+  "kingdom": "forest",
+  "tags": [
+    "disguise",
+    "escort",
+    "wrestling",
+    "secret",
+    "ekachakra",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_ashes_of_varanavata.done",
+        "equals": true
+      }
+    ],
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "message_received",
+    "npc": "npc_o_sumukha",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "farmer",
+    "loadout": [
+      "item_farm_staff"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "the_word",
+  "stages": [
+    {
+      "id": "the_word",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_runner"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_ekachakra"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go_ekachakra",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.go_ekachakra",
+            "en": "Go to Ekachakra dressed as a farmer.",
+            "hi": "किसान के वेश में एकचक्रा जाओ।"
+          },
+          "location": "loc_ekachakra",
+          "radius_m": 40
+        }
+      ],
+      "next": "the_turn"
+    },
+    {
+      "id": "the_turn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brahmin",
+          "npc": "npc_ekachakra_brahmin",
+          "model": "brahmin_poor",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "farmer",
+          "npc": "npc_a_farmer",
+          "model": "farmer",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kunti",
+          "npc": "npc_kunti",
+          "model": "brahmin_woman",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "brahmin_disguise_big",
+          "location": "loc_ekachakra"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet_brahmin",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.meet_brahmin",
+            "en": "Go to the poor brahmin's house by the tank.",
+            "hi": "तालाब के पास निर्धन ब्राह्मण के घर जाओ।"
+          },
+          "target": "npc_ekachakra_brahmin",
+          "location": "loc_ekachakra",
+          "radius_m": 4
+        },
+        {
+          "id": "watch_turn",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.watch_turn",
+            "en": "The village is weeping.",
+            "hi": "गाँव रो रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_village"
+          }
+        }
+      ],
+      "next": "load"
+    },
+    {
+      "id": "load",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_baka_cart",
+          "model": "ox_cart_food",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_rice_pots",
+          "model": "pot_rice_x6",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_buffaloes",
+          "model": "buffalo_x2",
+          "location": "loc_ekachakra"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_load"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "load_rice",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.load_rice",
+            "en": "Load the pots of rice onto the cart (6).",
+            "hi": "चावल की हाँडियाँ गाड़ी पर लादो (6)।"
+          },
+          "target": "obj_rice_pots",
+          "count": 6,
+          "params": {
+            "carry_to": "obj_baka_cart"
+          }
+        },
+        {
+          "id": "yoke",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.yoke",
+            "en": "Yoke the two buffaloes.",
+            "hi": "दोनों भैंसों को जोतो।"
+          },
+          "target": "obj_buffaloes",
+          "count": 2
+        }
+      ],
+      "next": "push"
+    },
+    {
+      "id": "push",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "bhima",
+          "task": "walk_to"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_baka_lair"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_forest",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.to_forest",
+            "en": "Push the cart with the big guest to the edge of Baka's forest. Put your shoulder to it on the slopes.",
+            "hi": "भारी-भरकम अतिथि के साथ गाड़ी को बक के जंगल के किनारे तक धकेलो। चढ़ाई पर कंधा लगाओ।"
+          },
+          "target": "obj_baka_cart",
+          "location": "loc_baka_lair",
+          "radius_m": 40,
+          "params": {
+            "push_points": 2,
+            "max_gap_m": 15
+          }
+        }
+      ],
+      "next": "sent_back"
+    },
+    {
+      "id": "sent_back",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sent_back"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "lookout",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "forest_clan_warrior",
+          "location": "loc_baka_ridge"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_ridge",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.to_ridge",
+            "en": "Bhima sent you back. Creep up to the ridge instead, to see what happens.",
+            "hi": "भीम ने तुम्हें लौटा दिया। फिर भी चुपके से टीले पर चढ़ो, देखने को कि क्या होता है।"
+          },
+          "location": "loc_baka_ridge",
+          "radius_m": 6,
+          "params": {
+            "watchers": [
+              "lookout"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch04.lookout_saw_sainik"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch04.lookout_saw_sainik",
+            "equals": true
+          },
+          "goto": "lookout_fight"
+        },
+        {
+          "goto": "the_fight"
+        }
+      ]
+    },
+    {
+      "id": "lookout_fight",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "lookout",
+          "task": "fight_player"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_the_cart_for_baka.wrestle",
+            "en": "The clan's lookout grapples you. Pin him; do not draw a blade.",
+            "hi": "कबीले का पहरेदार तुमसे गुत्थमगुत्था है। उसे पटको; हथियार मत निकालो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pin",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.pin",
+            "en": "Wrestle the lookout down without killing him.",
+            "hi": "पहरेदार को बिना मारे पटक दो।"
+          },
+          "target": "obj_lookout",
+          "minigame": "wrestling",
+          "params": {
+            "non_lethal": true,
+            "difficulty": 2
+          }
+        }
+      ],
+      "next": "the_fight"
+    },
+    {
+      "id": "the_fight",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "baka",
+          "npc": "npc_baka",
+          "model": "forest_clan_chief",
+          "location": "loc_baka_lair"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "clan",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "forest_clan_warrior",
+          "location": "loc_baka_lair"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_baka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_fight",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.watch_fight",
+            "en": "Watch from the ridge.",
+            "hi": "टीले से देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_baka"
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_ekachakra"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "villagers",
+          "npc": "npc_a_townsman",
+          "model": "villager",
+          "location": "loc_ekachakra"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_village",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.back_village",
+            "en": "Get back to the village before dawn, by the field paths.",
+            "hi": "खेतों की पगडंडियों से भोर से पहले गाँव लौटो।"
+          },
+          "location": "loc_ekachakra",
+          "radius_m": 30
+        },
+        {
+          "id": "at_well",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_the_cart_for_baka.o.at_well",
+            "en": "At the well the villagers are asking questions.",
+            "hi": "कुएँ पर गाँव वाले सवाल पूछ रहे हैं।"
+          },
+          "params": {
+            "conversation": "c_secret"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_guests",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kunti"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ekachakra_brahmin"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_the_cart_for_baka.f.hurt_guests",
+        "en": "You struck the people you were sent to watch over."
+      }
+    },
+    {
+      "id": "child",
+      "when": {
+        "type": "flag",
+        "flag": "world.child_harmed",
+        "equals": true
+      },
+      "reason": {
+        "key": "m.ch04_the_cart_for_baka.f.child",
+        "en": "You harmed a child. The game does not allow it."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_the_cart_for_baka.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_runner",
+      "kind": "message",
+      "lines": [
+        {
+          "speaker": "npc_s_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_runner.1",
+            "en": "From the steward: a farmhand is wanted at Ekachakra, in the house of the poor brahmin by the tank. Go as a farmer. Ask nothing. Watch the brahmin's guests.",
+            "hi": "प्रबंधक का संदेश: एकचक्रा में, तालाब के पास वाले निर्धन ब्राह्मण के घर एक खेतिहर चाहिए। किसान बनकर जाओ। कुछ मत पूछो। ब्राह्मण के अतिथियों पर नज़र रखो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_runner.2",
+            "en": "Guests. A mother and five sons, perhaps?",
+            "hi": "अतिथि। शायद एक माँ और पाँच बेटे?"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_runner.3",
+            "en": "The steward said: ask nothing.",
+            "hi": "प्रबंधक ने कहा: कुछ मत पूछो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_village",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.1",
+            "en": "You came in a bad week, stranger. Tomorrow it is this house's turn to feed Baka.",
+            "hi": "बुरे सप्ताह में आए हो, परदेसी। कल इस घर की बारी है बक को भोजन देने की।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.2",
+            "en": "Who is Baka?",
+            "hi": "बक कौन है?"
+          }
+        },
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.3",
+            "en": "The strongman of the forest clan beyond the tank. Every week a cart of rice, two buffaloes, and a man to drive them. The man does not come back.",
+            "hi": "तालाब के पार वाले वन-कबीले का बलवान। हर सप्ताह एक गाड़ी चावल, दो भैंसे, और उन्हें हाँकने वाला एक आदमी। वह आदमी लौटता नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_ekachakra_brahmin",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.4",
+            "en": "I will go myself. My wife, my daughter, my little son: each of them offers to go. I will not let them.",
+            "hi": "मैं खुद जाऊँगा। मेरी पत्नी, मेरी बेटी, मेरा छोटा बेटा: हर कोई जाने को कहता है। मैं उन्हें नहीं जाने दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.5",
+            "en": "You gave us shelter, brahmin. You will not go, nor any of yours. I have five sons. One of them will take the cart.",
+            "hi": "आपने हमें आश्रय दिया, ब्राह्मण। आप नहीं जाएँगे, न आपका कोई। मेरे पाँच पुत्र हैं। उनमें से एक गाड़ी ले जाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_ekachakra_brahmin",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.6",
+            "en": "A guest die for his host? I cannot allow it.",
+            "hi": "अतिथि, अपने आश्रयदाता के लिए मरे? मैं यह नहीं होने दे सकता।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.7",
+            "en": "He will not die. He is strong, and he has done such things before.",
+            "hi": "वह नहीं मरेगा। वह बलवान है, और पहले भी ऐसा कर चुका है।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_village.8",
+            "en": "A whole cart of rice? Mother, you are kind to me.",
+            "hi": "पूरी गाड़ी भर चावल? माँ, आप मुझ पर कृपा करती हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_load",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_load.1",
+            "en": "Have you heard? Across the Ganga a forest chief called Hidimba is dead. A big brahmin killed him with his bare hands, they say.",
+            "hi": "सुना तुमने? गंगा पार हिडिंब नाम का एक वन-सरदार मारा गया। कहते हैं एक भारी-भरकम ब्राह्मण ने उसे खाली हाथों मार डाला।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_load.2",
+            "en": "A big brahmin.",
+            "hi": "एक भारी-भरकम ब्राह्मण।"
+          }
+        },
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_load.3",
+            "en": "Brahmins are not what they were.",
+            "hi": "ब्राह्मण अब पहले जैसे नहीं रहे।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_load.4",
+            "en": "Load faster, farmhand. The rice is getting cold.",
+            "hi": "जल्दी लादो, खेतिहर। चावल ठंडा हो रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sent_back",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_sent_back.1",
+            "en": "Go back now. No man of the village should be here when Baka comes.",
+            "hi": "अब लौट जाओ। जब बक आए तब गाँव का कोई आदमी यहाँ नहीं होना चाहिए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_sent_back.2",
+            "en": "And you?",
+            "hi": "और आप?"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_sent_back.3",
+            "en": "I will eat first. It is rude to fight hungry.",
+            "hi": "पहले खाऊँगा। भूखे लड़ना अशिष्टता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_baka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_baka",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.1",
+            "en": "Who eats my rice? Who sits in my cart and eats my rice?",
+            "hi": "मेरा चावल कौन खा रहा है? मेरी गाड़ी में बैठकर मेरा चावल कौन खा रहा है?"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.2",
+            "en": "A guest of Ekachakra. Wait. I am nearly finished.",
+            "hi": "एकचक्रा का एक अतिथि। रुको। बस खत्म होने वाला हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_baka",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.3",
+            "en": "Then finish in the ground!",
+            "hi": "तो धरती में खत्म करो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.4",
+            "en": "He tears up a young tree. And Bhima goes on eating, with his back turned.",
+            "hi": "उसने एक नया पेड़ उखाड़ लिया। और भीम पीठ फेरे खाते जा रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.5",
+            "en": "Now I am finished.",
+            "hi": "अब खत्म हुआ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.6",
+            "en": "They wrestle until the ground shakes. Then it is quiet.",
+            "hi": "वे तब तक लड़ते हैं जब तक धरती काँपती है। फिर सन्नाटा।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.7",
+            "en": "People of Baka's clan! Your chief is dead. Swear that you will never again take a man from the villages, and you will live.",
+            "hi": "बक के कबीले वालो! तुम्हारा सरदार मारा गया। शपथ लो कि अब कभी गाँवों से कोई आदमी नहीं लोगे, और तुम जीवित रहोगे।"
+          }
+        },
+        {
+          "speaker": "npc_a_rakshasa_clan",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_baka.8",
+            "en": "We swear it.",
+            "hi": "हम शपथ लेते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_secret",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.1",
+            "en": "Baka's body is lying at the village gate! Who did it? Who?",
+            "hi": "बक का शव गाँव के द्वार पर पड़ा है! किसने किया? किसने?"
+          }
+        },
+        {
+          "speaker": "npc_ekachakra_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.2",
+            "en": "A brahmin who knows great mantras took pity on us. He asked that his name not be told.",
+            "hi": "महान मंत्र जानने वाले एक ब्राह्मण ने हम पर दया की। उन्होंने कहा कि उनका नाम न बताया जाए।"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.3",
+            "en": "You, farmhand! You pushed the cart. What did you see?",
+            "hi": "तुम, खेतिहर! तुमने गाड़ी धकेली थी। क्या देखा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep_secret",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.choice.keep_secret",
+            "en": "Nothing. I ran home when the forest grew dark.",
+            "hi": "कुछ नहीं। जंगल में अँधेरा हुआ तो घर भाग आया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.kept_secret",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "boast",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.choice.boast",
+            "en": "I helped. Who do you think held the buffaloes?",
+            "hi": "मैंने मदद की। तुम्हें क्या लगता है भैंसे किसने थामे थे?"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.boasted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch04_the_cart_for_baka.c_secret.choice.tell",
+            "en": "It was the big guest in the brahmin's house. I saw him.",
+            "hi": "ब्राह्मण के घर का वह भारी-भरकम अतिथि था। मैंने उसे देखा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.betrayed_disguise",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "unseen_ridge",
+      "text": {
+        "key": "m.ch04_the_cart_for_baka.medal.ridge",
+        "en": "Reach the ridge without the lookout seeing you."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.lookout_saw_sainik",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_load",
+      "text": {
+        "key": "m.ch04_the_cart_for_baka.medal.load",
+        "en": "Load the cart with half the time to spare."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.load_slow",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 220,
+    "skill_xp": {
+      "malla": 30,
+      "bala": 40,
+      "gudha": 20
+    },
+    "standing": {
+      "forest": 1
+    },
+    "unlocks": [
+      "job:harvest_ekachakra"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "secret_kept",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.kept_secret",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_the_cart_for_baka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch04.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "disguise_risked",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.betrayed_disguise",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_the_cart_for_baka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch04.done",
+          "value": true
+        },
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch04_the_cart_for_baka.msg.risk",
+            "en": "A runner from the steward: my master hears that a farmhand of Ekachakra talks too much. He is not pleased."
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_the_cart_for_baka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch04.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Pandavas live disguised as brahmins in Ekachakra in a brahmin's house; Baka takes a cart of food, two buffaloes and the man who brings them, by turns; the brahmin, his wife, daughter and son each offer to go; Kunti offers Bhima instead; Bhima eats the food first, kills Baka in a fight, makes Baka's kin swear not to harm people, and leaves the body at the town gate; the brahmin keeps the secret. Adi Parva, Baka-vadha sub-parva (Ganguli). [CHECK] details."
+    },
+    {
+      "kind": "fact",
+      "note": "Hidimba is killed by Bhima in the forest after the escape; here the Sainik only hears it as a rumour (docs/research/story.txt, event 6)."
+    },
+    {
+      "kind": "fact",
+      "note": "Rakshasa clans are shown as a people of the forest, not as monsters (doc 03, Part 8). The site of Ekachakra is uncertain and placed by design (game/world/regions.json)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik as a farmhand sent by Vidura, the lookout, the ridge and the choice at the well are our own invention (roster note: the villager Sainik pushes the cart). The player never fights Baka: that is Bhima's deed in the epic."
+    }
+  ]
+}

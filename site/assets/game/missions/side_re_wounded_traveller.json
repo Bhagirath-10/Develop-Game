@@ -1,0 +1,607 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_wounded_traveller",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_wounded_traveller.title",
+    "en": "The Wounded Traveller",
+    "hi": "घायल यात्री"
+  },
+  "summary": {
+    "key": "m.side_re_wounded_traveller.summary",
+    "en": "A man lies by the Doab road with a robber's spear-cut in his side. He is a courier from Kampilya, and the message he carries is still in his head. Carry him to the road station, rob him, or ride on.",
+    "hi": "दोआब की सड़क किनारे एक आदमी पड़ा है, उसकी पसली में लुटेरे के भाले का घाव है। वह कांपिल्य का दूत है, और जो संदेश वह ले जा रहा है वह अब भी उसके दिमाग़ में है। उसे सड़क-पड़ाव तक ले जाओ, लूट लो, या आगे बढ़ जाओ।"
+  },
+  "kingdom": "city",
+  "tags": [
+    "random_event",
+    "blue",
+    "choice",
+    "courier",
+    "doab"
+  ],
+  "giver": {
+    "npc": "npc_x_wounded_courier",
+    "location": "loc_doab_road_bend",
+    "blip": {
+      "icon": "random",
+      "color": "blue",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 2
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_doab_road_bend",
+    "radius_m": 80,
+    "spawn_chance": 0.15,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 3
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "found",
+  "stages": [
+    {
+      "id": "found",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "courier",
+          "npc": "npc_x_wounded_courier",
+          "model": "courier_wounded",
+          "location": "loc_doab_road_bend"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_found"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "kneel",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.kneel",
+            "en": "A man is lying by the road.",
+            "hi": "सड़क किनारे एक आदमी पड़ा है।"
+          },
+          "params": {
+            "conversation": "c_found"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.traveller.robbed",
+            "equals": true
+          },
+          "goto": "flee"
+        },
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.traveller.left",
+            "equals": true
+          },
+          "goto": "pass"
+        },
+        {
+          "goto": "carry"
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "blood",
+          "seconds": 200
+        },
+        {
+          "do": "set_npc_task",
+          "id": "courier",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_station",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.to_station",
+            "en": "Get him to the road station before he bleeds out. Lift him onto your horse, or carry him.",
+            "hi": "उसका ख़ून बहकर ख़त्म होने से पहले उसे सड़क-पड़ाव तक पहुँचाओ। उसे अपने घोड़े पर चढ़ाओ, या उठाकर ले चलो।"
+          },
+          "target": "npc_x_wounded_courier",
+          "location": "loc_doab_waystation",
+          "radius_m": 10,
+          "time_limit_s": 200,
+          "params": {
+            "carry": true,
+            "mount_allowed": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bled",
+          "when": {
+            "type": "timer_expired",
+            "timer": "blood"
+          },
+          "reason": {
+            "key": "m.side_re_wounded_traveller.f.bled",
+            "en": "He stopped talking on the road. You were too slow.",
+            "hi": "रास्ते में उसकी बात बंद हो गई। तुम बहुत धीमे थे।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "blood"
+        }
+      ],
+      "next": "message"
+    },
+    {
+      "id": "message",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_station_keeper",
+          "model": "townsman",
+          "location": "loc_doab_waystation"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_message"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.hear",
+            "en": "At the station he grips your arm.",
+            "hi": "पड़ाव पर वह तुम्हारी बाँह पकड़ लेता है।"
+          },
+          "params": {
+            "conversation": "c_message"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.traveller.took_message",
+            "equals": true
+          },
+          "goto": "deliver"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_s_old_chamberlain",
+          "model": "minister",
+          "location": "loc_hastinapura_palace_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.ride",
+            "en": "Ride to the palace gate of Hastinapura.",
+            "hi": "हस्तिनापुर के राजद्वार तक घोड़ा दौड़ाओ।"
+          },
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 6
+        },
+        {
+          "id": "say",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.say",
+            "en": "Say the courier's message to the gate steward, word for word.",
+            "hi": "दूत का संदेश द्वार के प्रबंधक को शब्दशः सुनाओ।"
+          },
+          "target": "npc_s_old_chamberlain",
+          "minigame": "recite_message",
+          "params": {
+            "message_text": "drupada|sends|greeting|the|ganga|fords|at|kampilya|are|closed|by|flood|until|the|new|moon",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "forgot",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.side_re_wounded_traveller.f.forgot",
+            "en": "You lost the words on the road. The message dies with the day.",
+            "hi": "रास्ते में तुम शब्द भूल गए। संदेश दिन के साथ मर गया।"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "flee",
+      "on_enter": [
+        {
+          "do": "set_kings_men",
+          "amount": 2
+        }
+      ],
+      "objectives": [
+        {
+          "id": "away",
+          "type": "survive",
+          "hud": {
+            "key": "m.side_re_wounded_traveller.o.away",
+            "en": "A carter saw you. Get away before the road watch comes.",
+            "hi": "एक गाड़ीवान ने तुम्हें देख लिया। सड़क के पहरे के आने से पहले भाग निकलो।"
+          },
+          "time_limit_s": 60
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_found",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_found.1",
+            "en": "Water... They came out of the barley, three of them. Took my cloak and my food. One had a spear.",
+            "hi": "पानी... जौ के खेत से निकले, तीन थे। मेरा अंगवस्त्र और खाना ले गए। एक के पास भाला था।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_found.2",
+            "en": "I run for King Drupada's house. There is a gold ring sewn in my belt they did not find. Take it, only get me to the station.",
+            "hi": "मैं राजा द्रुपद के घर का दूत हूँ। मेरी कमरबंद में सोने की एक अँगूठी सिली है जो उन्हें नहीं मिली। ले लो, बस मुझे पड़ाव तक पहुँचा दो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_found.help",
+            "en": "Keep your ring. Put your arm over my shoulder.",
+            "hi": "अपनी अँगूठी रखो। अपनी बाँह मेरे कंधे पर डालो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.traveller.helped",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "rob",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_found.rob",
+            "en": "Cut the ring out of his belt and leave him.",
+            "hi": "उसकी कमरबंद से अँगूठी काटो और उसे छोड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "give_item",
+              "item": "item_gift_gold_ring"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.traveller.robbed",
+              "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.side_re_wounded_traveller.prayaschitta.c_found.rob",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_found.leave",
+            "en": "Someone else will come. Ride on.",
+            "hi": "कोई और आएगा। आगे बढ़ो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -2
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.traveller.left",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_message",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_station_keeper",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.1",
+            "en": "Lay him here. My wife knows the cloth and the paste. He will live, if the fever does not take him.",
+            "hi": "उसे यहाँ लिटाओ। मेरी पत्नी पट्टी और लेप जानती है। वह बचेगा, अगर बुख़ार ने न पकड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.2",
+            "en": "My message. It must reach the gate of Hastinapura today, and I cannot stand. Listen, and say it as I say it.",
+            "hi": "मेरा संदेश। आज ही हस्तिनापुर के द्वार पहुँचना चाहिए, और मैं खड़ा नहीं हो सकता। सुनो, और जैसा मैं कहूँ वैसा ही कहना।"
+          }
+        },
+        {
+          "speaker": "npc_x_station_keeper",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.3",
+            "en": "Lie still, man. Messages can wait; blood cannot.",
+            "hi": "शांत पड़े रहो, भाई। संदेश रुक सकते हैं; ख़ून नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.4",
+            "en": "This one cannot wait. If the Kuru herds are sent to the Kampilya fords this week, they will drown.",
+            "hi": "यह नहीं रुक सकता। अगर कुरुओं के झुंड इस हफ़्ते कांपिल्य के घाटों पर भेजे गए, तो डूब जाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.5",
+            "en": "Drupada sends greeting. The Ganga fords at Kampilya are closed by flood until the new moon.",
+            "hi": "द्रुपद प्रणाम भेजते हैं। कांपिल्य के गंगा घाट नए चाँद तक बाढ़ से बंद हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_courier",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.6",
+            "en": "Say it back to me once. Then the ring is yours, whatever you said before.",
+            "hi": "एक बार मुझे दोहराकर सुनाओ। फिर अँगूठी तुम्हारी, तुमने पहले जो भी कहा हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "take",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.take",
+            "en": "I will carry it.",
+            "hi": "मैं ले जाऊँगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.traveller.took_message",
+              "value": true
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "text": {
+            "key": "d.side_re_wounded_traveller.c_message.decline",
+            "en": "I cannot go to Hastinapura today. The keeper will find a rider.",
+            "hi": "मैं आज हस्तिनापुर नहीं जा सकता। पड़ाव वाला कोई सवार ढूँढ लेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "word_perfect",
+      "text": {
+        "key": "m.side_re_wounded_traveller.medal.word_perfect",
+        "en": "Deliver the message with no mistakes.",
+        "hi": "बिना किसी ग़लती के संदेश पहुँचाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.traveller.took_message",
+            "equals": true
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "mistakes",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "id": "stopped", "text": { "key": "m.side_re_wounded_traveller.medal.stopped", "en": "Stop for the wounded man and carry him yourself.", "hi": "घायल के लिए रुको और उसे स्वयं उठाकर ले जाओ।" }, "check": { "type": "flag", "flag": "re.traveller.helped", "equals": true } }
+  ],
+  "rewards": {
+    "xp": 50,
+    "skill_xp": {
+      "bala": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "robbed",
+      "when": {
+        "type": "flag",
+        "flag": "re.traveller.robbed",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "panchala": -1
+        },
+        "flags": {
+          "side_re_wounded_traveller.done": true,
+          "re.traveller.result": "robbed"
+        }
+      }
+    },
+    {
+      "id": "left",
+      "when": {
+        "type": "flag",
+        "flag": "re.traveller.left",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "side_re_wounded_traveller.done": true,
+          "re.traveller.result": "left"
+        }
+      }
+    },
+    {
+      "id": "delivered",
+      "when": {
+        "type": "flag",
+        "flag": "re.traveller.took_message",
+        "equals": true
+      },
+      "rewards": {
+        "nishka": 2,
+        "dharma": 3,
+        "items": [
+          "item_gift_gold_ring"
+        ],
+        "skill_xp": {
+          "vak": 25,
+          "ashva": 10
+        },
+        "standing": {
+          "panchala": 1,
+          "kuru": 1
+        },
+        "flags": {
+          "side_re_wounded_traveller.done": true,
+          "re.traveller.result": "delivered"
+        }
+      }
+    },
+    {
+      "id": "saved",
+      "rewards": {
+        "dharma": 3,
+        "items": [
+          "item_gift_gold_ring"
+        ],
+        "flags": {
+          "side_re_wounded_traveller.done": true,
+          "re.traveller.result": "saved"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Messages are carried by mouth; there is no writing (docs/research/story.txt part 4). Drupada of Panchala rules at Kampilya."
+    },
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"Wounded traveller on the road\": carry him to help, or rob him for a large Dharma loss). The courier, the ring and the flood message are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: new loc_doab_road_bend = bend of the Hastinapura-Ekachakra road beside the barley fields of settlement doab_grama_1 (Barley village); loc_doab_waystation = settlement doab_waystation (Road station)."
+    }
+  ]
+}

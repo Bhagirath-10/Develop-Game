@@ -1,0 +1,354 @@
+{
+  "schema_version": "1.0",
+  "id": "side_act_prayaschitta",
+  "kind": "activity",
+  "title": { "key": "m.side_act_prayaschitta.title", "en": "Prayaschitta", "hi": "प्रायश्चित्त" },
+  "summary": {
+    "key": "m.side_act_prayaschitta.summary",
+    "en": "An old priest sits on the river steps of Hastinapura for those who carry a wrong they cannot put down. Choose your atonement: bathe at the tirtha and give a gift without asking for thanks, or give a day of seva at the brahmins' cow pen. Neither undoes what was done, but both move your dharma back toward the light.",
+    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन लोगों के लिए बैठता है जो कोई ऐसा अन्याय ढो रहे हैं जिसे वे उतार नहीं पाते। अपना प्रायश्चित्त चुनो: तीर्थ पर स्नान करो और धन्यवाद माँगे बिना दान दो, या ब्राह्मणों की गोशाला में एक दिन की सेवा दो। कोई भी किए हुए को मिटाता नहीं, पर दोनों तुम्हारे धर्म को फिर प्रकाश की ओर ले जाते हैं।"
+  },
+  "kingdom": "city",
+  "tags": ["activity", "atonement", "prayaschitta", "tirtha", "seva", "dharma", "repeatable", "hastinapura"],
+
+  "giver": { "npc": "npc_a_priest", "location": "loc_hastina_steps", "blip": { "icon": "activity", "color": "white" } },
+
+  "availability": { "requires": [ { "type": "dharma_at_most", "value": -21 } ], "hours": { "from": 5, "to": 10 }, "repeatable": true, "max_kings_men": 0, "cooldown_hours": 24 },
+
+  "trigger": { "type": "enter_blip", "location": "loc_hastina_steps", "radius_m": 5, "ask_to_start": true },
+
+  "player": { "start_as": "hero", "outfit": "own" },
+  "approaches": [
+    {
+      "id": "tirtha",
+      "title": { "key": "m.side_act_prayaschitta.ap.tirtha", "en": "Tirtha: the bath and the gift", "hi": "तीर्थ: स्नान और दान" },
+      "description": {
+        "key": "m.side_act_prayaschitta.ap.tirtha.d",
+        "en": "Bathe in the river and give a gift on the steps. Short, but it costs nishka.",
+        "hi": "नदी में स्नान करो और सीढ़ियों पर दान दो। छोटा, पर निष्क लगते हैं।"
+      }
+    },
+    {
+      "id": "seva",
+      "title": { "key": "m.side_act_prayaschitta.ap.seva", "en": "Seva: a day at the cow pen", "hi": "सेवा: गोशाला में एक दिन" },
+      "description": {
+        "key": "m.side_act_prayaschitta.ap.seva.d",
+        "en": "Give a day of work to the brahmins' cows. Costs nothing but the day.",
+        "hi": "ब्राह्मणों की गायों को एक दिन का श्रम दो। दिन के सिवा कुछ नहीं लगता।"
+      }
+    }
+  ],
+
+  "kings_men": { "allowed": false },
+
+  "retry": { "from": "start", "skip_after_fails": 0, "on_death": "wake_at_healer" },
+
+  "replay": { "allowed": true},
+  "start_stage": "the_priest",
+
+  "stages": [
+    {
+      "id": "the_priest",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "priest", "npc": "npc_a_priest", "model": "priest_old", "location": "loc_hastina_steps" },
+        { "do": "play_cutscene", "conversation": "c_priest" }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.side_act_prayaschitta.o.hear", "en": "Sit with the old priest on the steps.", "hi": "बूढ़े पुरोहित के साथ सीढ़ियों पर बैठो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_priest" }
+        },
+        {
+          "id": "pick",
+          "type": "choose",
+          "hud": { "key": "m.side_act_prayaschitta.o.pick", "en": "Choose your atonement.", "hi": "अपना प्रायश्चित्त चुनो।" },
+          "params": { "from": "approaches" }
+        }
+      ],
+      "next": [ { "if": { "type": "approach_is", "approach": "tirtha" }, "goto": "bathe" }, { "goto": "to_goshtha" } ]
+    },
+    {
+      "id": "bathe",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "to_ghat",
+          "type": "go_to",
+          "hud": { "key": "m.side_act_prayaschitta.o.to_ghat", "en": "Go down to the bathing ghat.", "hi": "स्नान-घाट पर उतरो।" },
+          "location": "loc_hastina_ghat",
+          "radius_m": 6
+        }
+      ],
+      "next": "stand_in_water"
+    },
+    {
+      "id": "stand_in_water",
+      "objectives": [
+        {
+          "id": "stand",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_act_prayaschitta.o.stand",
+            "en": "Stand in the river to the waist and say the names of those you wronged.",
+            "hi": "कमर तक नदी में खड़े होकर उनके नाम लो जिनके साथ तुमने अन्याय किया।"
+          },
+          "params": { "seconds": 40, "stay_in_radius_m": 5, "moved_flag": "act.pr.moved" }
+        }
+      ],
+      "next": "the_gift"
+    },
+    {
+      "id": "the_gift",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "poor", "npc": "npc_a_mendicant", "model": "mendicant", "location": "loc_hastina_steps" },
+        { "do": "set_npc_task", "id": "poor", "task": "sit" }
+      ],
+      "objectives": [
+        {
+          "id": "give",
+          "type": "choose",
+          "hud": { "key": "m.side_act_prayaschitta.o.give", "en": "Go back up to the priest with your gift.", "hi": "अपना दान लेकर पुरोहित के पास ऊपर लौटो।" },
+          "target": "npc_a_priest",
+          "params": { "conversation": "c_gift" }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "to_goshtha",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gopa", "npc": "npc_s_gopa", "model": "herder_old", "location": "loc_kuru_goshtha" },
+        { "do": "spawn_prop", "id": "obj_fodder", "model": "fodder_bundle", "location": "loc_kuru_goshtha" },
+        { "do": "spawn_prop", "id": "obj_water_pot", "model": "water_pot", "location": "loc_kuru_goshtha" },
+        { "do": "play_dialogue", "conversation": "c_gopa" }
+      ],
+      "objectives": [
+        {
+          "id": "go_pen",
+          "type": "go_to",
+          "hud": { "key": "m.side_act_prayaschitta.o.go_pen", "en": "Go to the cow pen of the brahmins outside the city.", "hi": "नगर के बाहर ब्राह्मणों की गोशाला जाओ।" },
+          "location": "loc_kuru_goshtha",
+          "radius_m": 10
+        },
+        {
+          "id": "meet_keeper",
+          "type": "talk_to",
+          "hud": { "key": "m.side_act_prayaschitta.o.meet_keeper", "en": "Greet the old cowherd who keeps it.", "hi": "उसे सँभालने वाले बूढ़े ग्वाले को प्रणाम करो।" },
+          "target": "npc_s_gopa",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 3
+        }
+      ],
+      "next": "labour"
+    },
+    {
+      "id": "labour",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "fodder",
+          "type": "collect",
+          "hud": { "key": "m.side_act_prayaschitta.o.fodder", "en": "Cut and carry fodder to the stalls.", "hi": "चारा काटकर थानों तक ले जाओ।" },
+          "target": "obj_fodder",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 20,
+          "count": 4
+        },
+        {
+          "id": "water",
+          "type": "collect",
+          "hud": { "key": "m.side_act_prayaschitta.o.water", "en": "Fill the troughs from the well.", "hi": "कुएँ से नाँदें भरो।" },
+          "target": "obj_water_pot",
+          "location": "loc_kuru_goshtha",
+          "radius_m": 20,
+          "count": 3
+        }
+      ],
+      "next": "sweep"
+    },
+    {
+      "id": "sweep",
+      "objectives": [
+        {
+          "id": "clean",
+          "type": "wait",
+          "hud": { "key": "m.side_act_prayaschitta.o.clean", "en": "Sweep out the stalls and wash the old cow's sores.", "hi": "थान साफ़ करो और बूढ़ी गाय के घाव धोओ।" },
+          "params": { "seconds": 40, "stay_in_radius_m": 8, "moved_flag": "act.pr.moved" }
+        }
+      ],
+      "next": "evening"
+    },
+    {
+      "id": "evening",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 18 } ],
+      "objectives": [
+        {
+          "id": "rest",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.side_act_prayaschitta.o.rest", "en": "Sit with the cowherd at the end of the day.", "hi": "दिन के अंत में ग्वाले के साथ बैठो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_evening" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_a_priest" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_gopa" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_mendicant" }
+        ]
+      },
+      "reason": {
+        "key": "m.side_act_prayaschitta.f.hurt_people",
+        "en": "You struck someone in the middle of your own atonement.",
+        "hi": "तुमने अपने ही प्रायश्चित्त के बीच किसी पर हाथ उठाया।"
+      }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.side_act_prayaschitta.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_priest",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_a_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_priest.1",
+            "en": "You carry it on your face, child. Everyone on these steps can see it. The law gives two ways to put it down: the tirtha and the seva.",
+            "hi": "तुम इसे अपने चेहरे पर ढो रहे हो, बच्चे। इन सीढ़ियों पर सब देख सकते हैं। धर्म इसे उतारने के दो मार्ग देता है: तीर्थ और सेवा।"
+          }
+        },
+        {
+          "speaker": "npc_a_priest",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_priest.2",
+            "en": "The river washes, and a gift given without asking for thanks pays. Or the cows of the brahmins need hands for a day, and hands that work do not have time to do harm.",
+            "hi": "नदी धोती है, और धन्यवाद माँगे बिना दिया दान चुकाता है। या ब्राह्मणों की गायों को एक दिन के लिए हाथ चाहिए, और काम करने वाले हाथों के पास हानि करने का समय नहीं होता।"
+          }
+        },
+        {
+          "speaker": "npc_a_priest",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_priest.3",
+            "en": "Neither undoes what was done. Both change who does the next thing.",
+            "hi": "कोई भी किए हुए को मिटाता नहीं। दोनों बदलते हैं कि अगला काम कौन करेगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gift",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_gift.1",
+            "en": "The river has had you. Now the gift. Not to me: to whoever needs it on these steps.",
+            "hi": "नदी ने तुम्हें ले लिया। अब दान। मुझे नहीं: इन सीढ़ियों पर जिसे ज़रूरत हो उसे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "small",
+          "text": { "key": "d.side_act_prayaschitta.c_gift.small", "en": "(Give the mendicant two nishka.)", "hi": "(भिक्षु को दो निष्क दो।)" },
+          "effects": [ { "do": "add_nishka", "amount": -2 }, { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "act.pr.gift", "value": "small" } ]
+        },
+        {
+          "id": "large",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_gift.large",
+            "en": "(Give the mendicant six nishka, and do not wait to be thanked.)",
+            "hi": "(भिक्षु को छह निष्क दो, और धन्यवाद की प्रतीक्षा मत करो।)"
+          },
+          "requires": { "type": "nishka_at_least", "value": 6 },
+          "effects": [ { "do": "add_nishka", "amount": -6 }, { "do": "add_dharma", "amount": 6 }, { "do": "set_flag", "flag": "act.pr.gift", "value": "large" } ]
+        }
+      ]
+    },
+    {
+      "id": "c_gopa",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 12,
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_gopa.1",
+            "en": "The priest sent you? Then you know where the fork is. The fodder is by the well, and the old cow has sores that want washing.",
+            "hi": "पुरोहित ने भेजा? तो तुम्हें पता है काँटा कहाँ है। चारा कुएँ के पास है, और बूढ़ी गाय के घाव धोने हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_evening",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_act_prayaschitta.c_evening.1",
+            "en": "You worked like a man who has something to work off. Good. Come back when you need to. The cows do not ask what you did.",
+            "hi": "तुमने ऐसे आदमी की तरह काम किया जिसे कुछ उतारना हो। अच्छा है। जब ज़रूरत हो, लौट आना। गायें नहीं पूछतीं कि तुमने क्या किया।"
+          }
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "still",
+      "text": { "key": "m.side_act_prayaschitta.medal.still", "en": "Do the whole penance without stepping away once.", "hi": "एक बार भी हटे बिना पूरा प्रायश्चित्त करो।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "act.pr.moved", "equals": true } ] }
+    },
+    {
+      "id": "open_hand",
+      "text": { "key": "m.side_act_prayaschitta.medal.open_hand", "en": "Give the larger gift at the tirtha.", "hi": "तीर्थ पर बड़ा दान दो।" },
+      "check": { "type": "flag", "flag": "act.pr.gift", "equals": "large" }
+    }
+  ],
+
+  "rewards": { "xp": 60 },
+
+  "outcomes": [ { "id": "tirtha", "when": { "type": "approach_is", "approach": "tirtha" }, "rewards": { "dharma": 4 } }, { "id": "seva", "rewards": { "dharma": 8 } } ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Prayaschitta (expiation) is part of dharma in the epic and the dharma-shastras: pilgrimage to tirthas and bathing in them washes away sin (Vana Parva, Tirtha-yatra sections: Pulastya to Bhishma, Dhaumya to Yudhishthira), and gifts (dana) and service to brahmins and cows are named means of expiation (Anushasana Parva). From memory, to be checked."
+    },
+    {
+      "kind": "design",
+      "note": "Activity for doc 16 item 18 (Dharma with teeth): an atonement for a hero who has gone Cruel (dharma -21 or lower, per hero). Repeatable once a day. Unlocked (unlock_mission) by the cruel choices of story missions. Tirtha: about +7 to +10 dharma for 2 or 6 nishka; seva: +8 for a day of work. The priest, the mendicant and the cowherd are ours."
+    }
+  ]
+}

@@ -1,0 +1,847 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_ashes_of_varanavata",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_ashes_of_varanavata.title",
+    "en": "Ashes of Varanavata",
+    "hi": "वारणावत की राख"
+  },
+  "summary": {
+    "key": "m.ch04_ashes_of_varanavata.summary",
+    "en": "Morning over the ashes. The town finds six bodies and believes the sons of Pandu are dead. Keep Kanaka away while the miner fills the tunnel, shake off his rider on the road home, watch the court mourn, and report to Vidura.",
+    "hi": "राख पर सुबह। नगर को छह शव मिलते हैं और वह मान लेता है कि पांडु के पुत्र मर गए। खनिक के सुरंग भरने तक कनक को दूर रखो, घर लौटते हुए उसके घुड़सवार से पीछा छुड़ाओ, सभा का शोक देखो, और विदुर को सूचना दो।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "stealth",
+    "tail",
+    "court",
+    "mourning",
+    "vasanti",
+    "vidura"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_lac_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_escort_to_varanavata.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch04_deed_the_tunnel.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "mission_passed",
+    "mission": "ch04_deed_the_tunnel",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "dawn",
+  "stages": [
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "townswoman",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "townsman",
+          "npc": "npc_a_townsman",
+          "model": "townsman",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "elder",
+          "npc": "npc_a_elder",
+          "model": "townsman_old",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara_townsman",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "miner",
+          "npc": "npc_khanaka",
+          "model": "artisan",
+          "location": "loc_lac_house_inner"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_dawn",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.watch_dawn",
+            "en": "Morning over the ashes.",
+            "hi": "राख पर सुबह।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        }
+      ],
+      "next": "cover_miner"
+    },
+    {
+      "id": "cover_miner",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "miner",
+          "task": "work"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka",
+          "task": "walk_to"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "face_kanaka",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.face_kanaka",
+            "en": "Kanaka is walking toward the inner room. Stop him.",
+            "hi": "कनक भीतरी कक्ष की ओर जा रहा है। उसे रोको।"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        },
+        {
+          "id": "hold_kanaka",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.hold_kanaka",
+            "en": "Keep Kanaka away from the inner room while the miner fills the hole with ashes.",
+            "hi": "जब तक खनिक बिल को राख से भरे, कनक को भीतरी कक्ष से दूर रखो।"
+          },
+          "target": "npc_khanaka",
+          "time_limit_s": 90
+        }
+      ],
+      "fail": [
+        {
+          "id": "tunnel_found",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.kanaka_found_tunnel",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
+            "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live."
+          }
+        }
+      ],
+      "next": "road_home"
+    },
+    {
+      "id": "road_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_attendants_cart",
+          "model": "ox_cart_covered",
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka_rider",
+          "npc": "npc_s_spy",
+          "model": "gandhara_rider",
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka_rider",
+          "task": "follow_player"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_vidura",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.to_vidura",
+            "en": "Go home to Hastinapura and reach Vidura's house without Kanaka's rider seeing you go in.",
+            "hi": "हस्तिनापुर लौटो और कनक के घुड़सवार की नज़र से बचकर विदुर के घर में जाओ।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 5,
+          "params": {
+            "watchers": [
+              "kanaka_rider"
+            ],
+            "lose_tail": true,
+            "hide_spots": [
+              "market_crowd",
+              "washing_steps",
+              "garland_stalls"
+            ],
+            "seen_flag": "ch04.led_spy_to_vidura"
+          }
+        }
+      ],
+      "next": "the_court"
+    },
+    {
+      "id": "the_court",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "king_blind",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "elder_warrior",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "gandhara_prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka2",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara_townsman",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_mourning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_court",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.watch_court",
+            "en": "Stand with the attendants while the court mourns.",
+            "hi": "सभा के शोक के समय सेविकाओं के साथ खड़ी रहो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_mourning"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "to_vidura_room",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.to_vidura_room",
+            "en": "Report to Vidura in his own house.",
+            "hi": "विदुर को उनके अपने घर में सूचना दो।"
+          },
+          "target": "npc_vidura",
+          "location": "loc_vidura_house",
+          "radius_m": 3
+        },
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_ashes_of_varanavata.o.answer",
+            "en": "Vidura asks who helped you.",
+            "hi": "विदुर पूछते हैं किसने तुम्हारी मदद की।"
+          },
+          "params": {
+            "conversation": "c_report"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_court",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_khanaka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhritarashtra"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhishma"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_ashes_of_varanavata.f.hurt_court",
+        "en": "You raised your hand where you should have kept still."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_ashes_of_varanavata.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.1",
+            "en": "Six bodies by the inner wall. A mother and five sons. Kunti and the princes!",
+            "hi": "भीतरी दीवार के पास छह शव। एक माँ और पाँच बेटे। कुंती और राजकुमार!"
+          }
+        },
+        {
+          "speaker": "npc_a_townsman",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.2",
+            "en": "And Purochana burned at the door. They say he built it to burn. They say the order came from Hastinapura.",
+            "hi": "और पुरोचन द्वार पर जल गया। कहते हैं उसने इसे जलाने के लिए ही बनाया था। कहते हैं आदेश हस्तिनापुर से आया था।"
+          }
+        },
+        {
+          "speaker": "npc_a_elder",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.3",
+            "en": "Hush. Such words reach Hastinapura faster than a chariot.",
+            "hi": "चुप। ऐसे शब्द रथ से भी तेज़ हस्तिनापुर पहुँचते हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.4",
+            "en": "Six bodies. A mother and five sons. I saw them eat last night. I never learned their names.",
+            "hi": "छह शव। एक माँ और पाँच बेटे। कल रात मैंने उन्हें खाते देखा था। उनके नाम कभी नहीं जान पाई।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.5",
+            "en": "A strange fire. It burned everything but the floor of the inner room.",
+            "hi": "अजीब आग है। भीतरी कक्ष के फ़र्श को छोड़कर सब जल गया।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_dawn.6",
+            "en": "He is looking for the hole. The miner is still filling it.",
+            "hi": "वह बिल ढूँढ रहा है। खनिक अभी उसे भर रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.1",
+            "en": "The queen's sairandhri. Alive. Where were you when your mistress burned?",
+            "hi": "रानी की सैरंध्री। जीवित। जब तुम्हारी स्वामिनी जल रही थीं, तब तुम कहाँ थीं?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.2",
+            "en": "In the town, with the other women. The queen sent us away for the night.",
+            "hi": "नगर में, बाकी स्त्रियों के साथ। रानी ने हमें रात के लिए भेज दिया था।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.3",
+            "en": "How lucky.",
+            "hi": "कितना भाग्य।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "wail",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.choice.wail",
+            "en": "(Fall to your knees and mourn the queen aloud, until the whole street gathers round.)",
+            "hi": "(घुटनों पर गिरकर रानी के लिए ऊँचे स्वर में शोक करो, जब तक पूरी गली इकट्ठी न हो जाए।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.vasanti_wailed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "accuse",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.choice.accuse",
+            "en": "Lucky? Ask your master Purochana about luck. Oh. You cannot.",
+            "hi": "भाग्य? अपने स्वामी पुरोचन से भाग्य के बारे में पूछो। ओह। नहीं पूछ सकते।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 25
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "gandhara",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.vasanti_accused",
+              "value": true
+            },
+            {
+              "do": "set_npc_task",
+              "id": "kanaka",
+              "task": "flee"
+            }
+          ]
+        },
+        {
+          "id": "lead_away",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_kanaka.choice.lead_away",
+            "en": "Something shines in the ashes by the gate. Gold, perhaps. Come, I will show you.",
+            "hi": "द्वार के पास राख में कुछ चमक रहा है। शायद सोना। आओ, दिखाती हूँ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.vasanti_led_away",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_mourning",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.1",
+            "en": "My brother's sons. Burned. Bring water. I will give the offering for them with my own hands.",
+            "hi": "मेरे भाई के पुत्र। जल गए। जल लाओ। मैं अपने हाथों से उनके लिए तर्पण करूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.2",
+            "en": "Pandu's sons, and Kunti. I have lived too long.",
+            "hi": "पांडु के पुत्र, और कुंती। मैं बहुत जी लिया।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.3",
+            "en": "Let the rites be done, brother.",
+            "hi": "भैया, संस्कार हों।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.4",
+            "en": "Vidura weeps less than the rest. Only those who know why can see it.",
+            "hi": "विदुर बाकियों से कम रोते हैं। यह केवल वे देख सकते हैं जो कारण जानते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.5",
+            "en": "A terrible fire. A terrible night.",
+            "hi": "भयानक आग। भयानक रात।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.6",
+            "en": "All six bodies?",
+            "hi": "सभी छह शव?"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_mourning.7",
+            "en": "All six, master.",
+            "hi": "सभी छह, स्वामी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.1",
+            "en": "You were in Varanavata. Tell me only what you saw.",
+            "hi": "तुम वारणावत में थीं। बस वही बताओ जो तुमने देखा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.2",
+            "en": "The house burned. The miner filled the hole with ashes. Kanaka looked for it and did not find it.",
+            "hi": "घर जल गया। खनिक ने बिल को राख से भर दिया। कनक ने उसे ढूँढा और नहीं पाया।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.3",
+            "en": "And the six who were found?",
+            "hi": "और जो छह मिले?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.4",
+            "en": "A Nishada mother and her five sons. They came for the feast.",
+            "hi": "एक निषाद माँ और उसके पाँच बेटे। वे भोज में आए थे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.5",
+            "en": "Then their rites are done in Hastinapura under other names. Remember them, even if the city does not.",
+            "hi": "तो उनके संस्कार हस्तिनापुर में दूसरे नामों से हो रहे हैं। उन्हें याद रखना, भले नगर न रखे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.6",
+            "en": "Did anyone else help you?",
+            "hi": "क्या किसी और ने तुम्हारी मदद की?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "name_bhanu",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.choice.name_bhanu",
+            "en": "A suta of Karna's house warned me about the jars. Bhanu.",
+            "hi": "कर्ण के घर के एक सूत ने मुझे घड़ों के बारे में बताया था। भानु।"
+          },
+          "requires": {
+            "type": "flag",
+            "flag": "ch04.bhanu_told_vasanti",
+            "equals": true
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.vidura_knows_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "keep_bhanu",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.choice.keep_bhanu",
+            "en": "A friend. His name stays with me.",
+            "hi": "एक मित्र। उसका नाम मेरे पास ही रहेगा।"
+          },
+          "requires": {
+            "type": "flag",
+            "flag": "ch04.bhanu_told_vasanti",
+            "equals": true
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.vasanti_kept_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "no_one",
+          "text": {
+            "key": "d.ch04_ashes_of_varanavata.c_report.choice.no_one",
+            "en": "No one, master. Only the miner, the soldier and your steward.",
+            "hi": "कोई नहीं, स्वामी। बस खनिक, सैनिक और आपके प्रबंधक।"
+          },
+          "requires": {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch04.bhanu_told_vasanti",
+                "equals": true
+              }
+            ]
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.vasanti_alone",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "quiet",
+      "text": {
+        "key": "m.ch04_ashes_of_varanavata.medal.quiet",
+        "en": "Keep Kanaka away without making a scene."
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch04.vasanti_led_away",
+        "equals": true
+      }
+    },
+    {
+      "id": "lost_tail",
+      "text": {
+        "key": "m.ch04_ashes_of_varanavata.medal.tail",
+        "en": "Lose Kanaka's rider before the city gate."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.tail_at_gate",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 170,
+    "skill_xp": {
+      "gudha": 40,
+      "vak": 30
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch04_the_cart_for_baka"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "vidura_knows_bhanu",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.vidura_knows_bhanu",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_ashes_of_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.vidura.trusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_ashes_of_varanavata.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In the morning the citizens find the bodies of the Nishada woman and her five sons and of Purochana, think the Pandavas are dead and blame the plot on Hastinapura; the miner covers the tunnel's mouth while clearing the ashes; Dhritarashtra mourns and orders the funeral rites; Vidura grieves little because he knows the truth. Adi Parva, Jatugriha sub-parva (Ganguli). [CHECK] details.",
+      "url": "https://sacred-texts.com/hin/m01/m01150.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti's part, Kanaka, his rider and every spoken line are our own invention. Bhishma's words are our invention. Vidura's words about the Nishada family are our invention, written to honour them."
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_deed_captive_kings_scout",
+  "kind": "deed",
+  "title": { "key": "m.ch07_deed_captive_kings_scout.title", "en": "The Captive Kings: Eyes on Girivraja", "hi": "बंदी राजा: गिरिव्रज पर नज़र" },
+  "summary": {
+    "key": "m.ch07_deed_captive_kings_scout.summary",
+    "en": "Deed scouting. Climb Vaihara hill unseen and learn the city from above: the gate, the drums on Chaityaka, the wrestling pit and the prison. Walk the market past the gate, creep to the prison wall at dusk, then choose how the crew will get in when the three snatakas come.",
+    "hi": "कारनामे की टोह। बिना दिखे वैहार पहाड़ी पर चढ़ो और ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा और कारागार। बाज़ार से होते हुए द्वार के पास से गुज़रो, साँझ को कारागार की दीवार तक रेंगो, फिर तय करो कि जब तीन स्नातक आएँगे तो टोली भीतर कैसे जाएगी।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["deed", "scout", "stealth", "climb", "the_captive_kings", "girivraja"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_magadha_grama",
+    "blip": { "icon": "deed", "letter": "M", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch07_the_road_to_girivraja.done", "equals": true } ],
+    "hours": { "from": 4, "to": 8 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_magadha_grama", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "townsman",
+    "loadout": [ "item_dagger" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "brief",
+
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 4 },
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_magadha_grama" },
+        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "nishada_tracker", "location": "loc_magadha_grama" },
+        { "do": "play_cutscene", "conversation": "c_brief" }
+      ],
+      "objectives": [
+        { "id": "watch_brief", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.brief", "en": "Plan the morning.", "hi": "सुबह की योजना बनाओ।" }, "show_blip": false, "params": { "conversation": "c_brief" } }
+      ],
+      "next": "climb"
+    },
+    {
+      "id": "climb",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "hill_watch", "npc": "npc_s_archer", "model": "guard_hill", "location": "loc_vaihara_lookout" },
+        { "do": "set_npc_task", "id": "hill_watch", "task": "stand_guard" },
+        { "do": "play_dialogue", "conversation": "c_climb" }
+      ],
+      "objectives": [
+        { "id": "reach_lookout", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.lookout", "en": "Follow Nila up Vaihara hill to the rocks above the city. The hill watch must not see you.", "hi": "नील के पीछे वैहार पहाड़ी पर नगर के ऊपर की चट्टानों तक चढ़ो। पहाड़ी के पहरेदार तुम्हें न देखें।" }, "location": "loc_vaihara_lookout", "radius_m": 6, "params": { "watchers": ["hill_watch"], "cover": ["boulder", "thorn_scrub", "ridge_line"], "detect_meter_s": 2.0, "climb": true } }
+      ],
+      "fail": [
+        { "id": "seen_on_hill", "when": { "type": "flag", "flag": "ch07.scout_seen_hill", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.seen_hill", "en": "The hill watch saw strangers on Vaihara. The valley will be on guard for days.", "hi": "पहाड़ी के पहरेदारों ने वैहार पर अजनबियों को देख लिया। घाटी कई दिन चौकस रहेगी।" } }
+      ],
+      "next": "survey"
+    },
+    {
+      "id": "survey",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "show_hint", "text": { "key": "hint.ch07_deed_captive_kings_scout.focus", "en": "Hold your focus (dhyana) on a place to learn it. Each place you learn shows on the crew's plan.", "hi": "किसी जगह पर ध्यान टिकाकर उसे समझो। हर समझी हुई जगह टोली की योजना पर दिखेगी।" } }
+      ],
+      "objectives": [
+        { "id": "learn_places", "type": "collect", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.learn", "en": "Learn the city from above: the gate, the Chaityaka drums, the pit, the prison (4).", "hi": "ऊपर से नगर को समझो: द्वार, चैत्यक के नगाड़े, अखाड़ा, कारागार (4)।" }, "target": "obj_city_sights", "count": 4, "params": { "observe": ["loc_girivraja_gate", "loc_chaityaka_peak", "loc_wrestling_pit", "loc_captive_kings"], "hold_focus_s": 2, "uses_core": "dhyana" } },
+        { "id": "learn_paths", "type": "collect", "optional": true, "hud": { "key": "m.ch07_deed_captive_kings_scout.o.paths", "en": "Find the goat paths down the inner slope (optional, 2).", "hi": "भीतरी ढलान की बकरी वाली पगडंडियाँ खोजो (ऐच्छिक, 2)।" }, "target": "obj_goat_paths", "count": 2, "params": { "observe": ["loc_vaihara_goat_path", "loc_chaityaka_goat_path"], "hold_focus_s": 2 } }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_survey" } ],
+      "next": "market"
+    },
+    {
+      "id": "market",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_npc", "id": "gate_guards", "npc": "npc_s_palace_guard", "model": "guard_magadha", "location": "loc_girivraja_gate" },
+        { "do": "spawn_npc", "id": "market_crowd", "npc": "npc_a_townsman", "model": "crowd_magadha", "location": "loc_girivraja" },
+        { "do": "spawn_npc", "id": "garland_sellers", "npc": "npc_a_garland_seller", "model": "garland_seller", "location": "loc_girivraja" }
+      ],
+      "objectives": [
+        { "id": "follow_shona", "type": "follow", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.follow", "en": "Walk in behind Shona as his horse-boy. Stay close and keep your eyes down at the gate.", "hi": "शोण के घोड़े वाले लड़के बनकर उसके पीछे भीतर चलो। पास रहो और द्वार पर नज़रें नीची रखो।" }, "target": "npc_o_shona", "location": "loc_girivraja", "radius_m": 8, "params": { "max_distance_m": 10, "walk_only": true } },
+        { "id": "count_watch", "type": "wait", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.count", "en": "Buy a garland and wait by the stall. Count the gate watch when it changes.", "hi": "एक माला ख़रीदो और दुकान के पास रुको। पहरा बदले तो पहरेदार गिनो।" }, "location": "loc_girivraja_gate", "radius_m": 25, "params": { "seconds": 60, "counts_into": "gate_watch_known" } }
+      ],
+      "next": "prison_wall"
+    },
+    {
+      "id": "prison_wall",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 19 },
+        { "do": "spawn_npc", "id": "jailers", "npc": "npc_s_palace_guard", "model": "jailer", "location": "loc_captive_kings" },
+        { "do": "set_npc_task", "id": "jailers", "task": "stand_guard" },
+        { "do": "spawn_npc", "id": "captive_king", "npc": "npc_x_captive_king", "model": "captive_old_king", "location": "loc_captive_kings" }
+      ],
+      "objectives": [
+        { "id": "reach_grate", "type": "reach_unseen", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.grate", "en": "At dusk, creep along the pit wall to the prison's air grate.", "hi": "साँझ को अखाड़े की दीवार के सहारे रेंगते हुए कारागार के हवा-झरोखे तक पहुँचो।" }, "location": "loc_prison_grate", "radius_m": 2, "params": { "watchers": ["jailers"], "cover": ["wall_shadow", "water_jars", "woodpile"], "detect_meter_s": 1.5 } },
+        { "id": "listen", "type": "watch_cutscene", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.listen", "en": "Listen at the grate.", "hi": "झरोखे पर कान लगाओ।" }, "show_blip": false, "params": { "conversation": "c_grate" } }
+      ],
+      "fail": [
+        { "id": "seen_at_prison", "when": { "type": "flag", "flag": "ch07.scout_seen_prison", "equals": true }, "reason": { "key": "m.ch07_deed_captive_kings_scout.f.seen_prison", "en": "A jailer saw you at the prison wall.", "hi": "एक जेलर ने तुम्हें कारागार की दीवार पर देख लिया।" } }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_grate" } ],
+      "next": "choose_way"
+    },
+    {
+      "id": "choose_way",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 22 } ],
+      "objectives": [
+        { "id": "back_house", "type": "go_to", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.back", "en": "Get back to the house in the valley village.", "hi": "घाटी के गाँव वाले घर लौटो।" }, "location": "loc_magadha_grama", "radius_m": 6 },
+        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch07_deed_captive_kings_scout.o.plan", "en": "Choose how the crew gets in.", "hi": "तय करो कि टोली भीतर कैसे जाएगी।" }, "target": "npc_o_shona", "params": { "conversation": "c_plan" } }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "amused", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.1", "en": "You rode the road, Kuru soldier. I walked the forest and came a day sooner. The builder sent me; he says you need feet that know hills.", "hi": "तुम सड़क से घोड़े पर आए, कुरु सैनिक। मैं जंगल से पैदल आया और एक दिन पहले पहुँचा। शिल्पी ने मुझे भेजा है; कहता है तुम्हें पहाड़ जानने वाले पैर चाहिए।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.2", "en": "Nila. I have never been so glad to see a Nishada.", "hi": "नील। किसी निषाद को देखकर मैं कभी इतना ख़ुश नहीं हुआ।" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.3", "en": "Listen, both of you. The three will come in some days, dressed as snatakas, as if their studies are done and they are going home.", "hi": "सुनो, दोनों। तीनों कुछ दिनों में आएँगे, स्नातकों के वेश में, जैसे विद्या पूरी करके घर लौट रहे हों।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.4", "en": "What they do with the king is theirs. Ours is the prison. When it opens, the kings inside must live to walk out.", "hi": "राजा के साथ वे क्या करेंगे, वह उनका काम है। हमारा काम कारागार है। जब वह खुले, तो भीतर के राजा जीवित बाहर आएँ।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.5", "en": "Then today we only look.", "hi": "तो आज हम केवल देखेंगे।" } },
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings_scout.c_brief.6", "en": "Today we look, and nobody looks at us. Step where I step.", "hi": "आज हम देखेंगे, और हमें कोई नहीं देखेगा। जहाँ मैं पैर रखूँ, वहीं रखना।" } }
+      ]
+    },
+    {
+      "id": "c_climb",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 10,
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings_scout.c_climb.1", "en": "The watchman faces the road, not the rock. Men always guard the way they expect.", "hi": "पहरेदार का मुँह सड़क की ओर है, चट्टान की ओर नहीं। लोग हमेशा उसी राह की रखवाली करते हैं जिसकी उन्हें आशा हो।" } },
+        { "speaker": "npc_o_nila", "mood": "urgent", "text": { "key": "d.ch07_deed_captive_kings_scout.c_climb.2", "en": "Down! Wait until he turns. Now.", "hi": "नीचे! उसके मुड़ने तक रुको। अब।" } }
+      ]
+    },
+    {
+      "id": "c_survey",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_survey.1", "en": "One gate, well kept. The drums high on Chaityaka. The pit right under the palace. And the prison beside the pit.", "hi": "एक द्वार, अच्छी तरह रखवाला हुआ। चैत्यक पर ऊँचे नगाड़े। महल के ठीक नीचे अखाड़ा। और अखाड़े के बग़ल में कारागार।" } },
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_survey.2", "en": "The goats come down that slope every evening. Where a goat walks, a quiet man can walk.", "hi": "बकरियाँ हर शाम उस ढलान से उतरती हैं। जहाँ बकरी चले, वहाँ चुपचाप आदमी भी चल सकता है।" } }
+      ]
+    },
+    {
+      "id": "c_grate",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_captive_king", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.1", "en": "Is someone there? Water-carrier? You are early tonight.", "hi": "कोई है? पानी वाले? आज रात तुम जल्दी आए।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.2", "en": "Not the water-carrier. A friend of the water-carrier. How many are you?", "hi": "पानी वाला नहीं। पानी वाले का मित्र। तुम कितने हो?" } },
+        { "speaker": "npc_x_captive_king", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.3", "en": "We count each other at dawn. Eighty-six. Some cannot stand any more. Tell me, is it the season of rains outside?", "hi": "हम भोर में एक-दूसरे को गिनते हैं। छियासी। कुछ अब खड़े नहीं हो पाते। बताओ, क्या बाहर वर्षा की ऋतु है?" } },
+        { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.4", "en": "The rains are over, lord. The month of Kartika is coming.", "hi": "वर्षा बीत गई, महाराज। कार्तिक का महीना आने वाला है।" } },
+        { "speaker": "npc_x_captive_king", "mood": "calm", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.5", "en": "Kartika. I had a field of sugarcane once. Go, friend of the water-carrier. The jailers walk round at the second watch.", "hi": "कार्तिक। कभी मेरा गन्ने का एक खेत था। जाओ, पानी वाले के मित्र। जेलर दूसरे पहर में चक्कर लगाते हैं।" } },
+        { "speaker": "p_sainik", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings_scout.c_grate.6", "en": "Hold on a little longer. Count each other at dawn. Soon the count will be done outside.", "hi": "थोड़ा और धीरज रखो। भोर में एक-दूसरे को गिनते रहो। जल्द ही गिनती बाहर होगी।" } }
+      ]
+    },
+    {
+      "id": "c_plan",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_plan.1", "en": "Two ways in. As snatakas, by the gate, among the guests who come to see the king. We need the clothes, the garlands, and a gate servant who looks the other way.", "hi": "भीतर जाने के दो रास्ते। स्नातक बनकर, द्वार से, उन अतिथियों के बीच जो राजा से मिलने आते हैं। हमें वस्त्र चाहिए, मालाएँ, और एक द्वार-सेवक जो आँख फेर ले।" } },
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch07_deed_captive_kings_scout.c_plan.2", "en": "Or over the hills at night, by the goat paths. No clothes, no garlands. But I must map every stone first, and the leopards do not care whose crew we are.", "hi": "या रात में पहाड़ियों के ऊपर से, बकरियों की पगडंडी पकड़कर। न वस्त्र, न मालाएँ। पर पहले मुझे हर पत्थर नापना होगा, और तेंदुओं को परवाह नहीं कि हम किसकी टोली हैं।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_deed_captive_kings_scout.c_plan.3", "en": "Either way, the gate servant must give us the prison watch. Choose, soldier.", "hi": "कोई भी रास्ता हो, द्वार-सेवक से हमें कारागार का पहरा पता करना होगा। चुनो, सैनिक।" } }
+      ],
+      "choices": [
+        {
+          "id": "snataka",
+          "text": { "key": "d.ch07_deed_captive_kings_scout.c_plan.snataka", "en": "As snatakas. We walk in through the gate like honoured guests.", "hi": "स्नातक बनकर। हम सम्मानित अतिथियों की तरह द्वार से भीतर जाएँगे।" },
+          "effects": [ { "do": "set_flag", "flag": "ch07.kings_plan", "value": "snataka" } ]
+        },
+        {
+          "id": "hills",
+          "text": { "key": "d.ch07_deed_captive_kings_scout.c_plan.hills", "en": "Over the hills. No one checks a goat path for guests.", "hi": "पहाड़ियों के ऊपर से। बकरी की पगडंडी पर कोई अतिथि नहीं जाँचता।" },
+          "effects": [ { "do": "set_flag", "flag": "ch07.kings_plan", "value": "hills" } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "all_paths", "text": { "key": "m.ch07_deed_captive_kings_scout.medal.paths", "en": "Find both goat paths.", "hi": "दोनों बकरी वाली पगडंडियाँ खोजो।" }, "check": { "type": "objective_done", "objective": "learn_paths" } },
+    { "id": "ghost", "text": { "key": "m.ch07_deed_captive_kings_scout.medal.ghost", "en": "Reach the prison grate without any jailer turning his head.", "hi": "किसी जेलर का सिर घुमाए बिना कारागार के झरोखे तक पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch07.scout_half_seen", "equals": true } ] } }
+  ],
+
+  "rewards": {
+    "xp": 160,
+    "skill_xp": { "gudha": 40, "bala": 15, "mriga": 10 },
+    "standing": { "magadha": 1 },
+    "unlocks": [ "mission:ch07_prep_snataka_garb", "mission:ch07_prep_hill_paths", "mission:ch07_prep_gate_servant" ]
+  },
+
+  "outcomes": [
+    { "id": "planned", "actions": [ { "do": "set_flag", "flag": "ch07_deed_captive_kings_scout.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "shona", "nila" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "Krishna, Bhima and Arjuna enter Girivraja dressed as snataka brahmins; Jarasandha keeps eighty-six captive kings; the city lies among five hills with drums on the Chaityaka peak. Sabha Parva (Ganguli sections 14-21; from memory, to be checked); docs/design/02 B3 (deed The Captive Kings)." },
+    { "kind": "fact", "note": "The wrestling duel begins on the first day of the month Kartika (Sabha Parva, from memory). The captive king's question about the season prepares it." },
+    { "kind": "guess", "note": "The prison is placed beside the wrestling pit as in regions.json (captive_kings and wrestling_pit poi); the epic gives no plan of the city." },
+    { "kind": "design", "note": "Shona, Nila's part, the captive king at the grate, the goat paths, the gate watch and the two crew approaches are our invention (docs/design/02 B3 lists the approaches). The captive king is unnamed on purpose." }
+  ]
+}

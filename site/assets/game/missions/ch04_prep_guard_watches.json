@@ -1,0 +1,467 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_prep_guard_watches",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch04_prep_guard_watches.title",
+    "en": "The Tunnel: The Guards' Watches",
+    "hi": "सुरंग: पहरों का हिसाब"
+  },
+  "summary": {
+    "key": "m.ch04_prep_guard_watches.summary",
+    "en": "Prep for The Tunnel (both ways). Follow the captain of Purochana's guards through the night, listen at their fire when the watch changes, and bring the steward every word.",
+    "hi": "सुरंग की तैयारी (दोनों रास्ते)। रात भर पुरोचन के रक्षकों के नायक का पीछा करो, पहरा बदलते समय उनकी आग के पास सुनो, और प्रबंधक को एक-एक शब्द लाकर दो।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "prep",
+    "stealth",
+    "eavesdrop",
+    "recite",
+    "vasanti",
+    "the_tunnel"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_varanavata",
+    "blip": {
+      "icon": "deed",
+      "letter": "V",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_deed_tunnel_scout.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_sumukha",
+    "location": "loc_varanavata",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_flower_basket"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "townsman",
+          "location": "loc_varanavata"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_watches"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_prep_guard_watches.o.listen",
+            "en": "Hear the steward.",
+            "hi": "प्रबंधक की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_watches"
+          }
+        }
+      ],
+      "next": "follow_captain"
+    },
+    {
+      "id": "follow_captain",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_s_palace_guard",
+          "model": "guard_captain",
+          "location": "loc_purochana_post"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "captain",
+          "task": "walk_to"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tail",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch04_prep_guard_watches.o.tail",
+            "en": "Follow the guard captain on his round. Keep to the shadows and the crowds.",
+            "hi": "पहरे के नायक के चक्कर में उसका पीछा करो। छाया और भीड़ में रहो।"
+          },
+          "target": "npc_s_palace_guard",
+          "location": "loc_purochana_post",
+          "radius_m": 10,
+          "params": {
+            "min_gap_m": 10,
+            "max_gap_m": 50,
+            "detect_meter_s": 2.5,
+            "route": "round_of_the_house"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "spotted",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.vasanti_spotted",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_prep_guard_watches.f.spotted",
+            "en": "The captain turned and saw you following him."
+          }
+        }
+      ],
+      "next": "eavesdrop"
+    },
+    {
+      "id": "eavesdrop",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "guards_fire",
+          "npc": "npc_s_padati",
+          "model": "guard_night",
+          "location": "loc_purochana_post"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "guards_fire",
+          "task": "sit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_guards"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara_townsman",
+          "location": "loc_purochana_post"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka",
+          "task": "walk_to"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch04_prep_guard_watches.listen",
+            "en": "Stay inside the listening ring until the talk ends. Kanaka walks the yard: keep out of his sight.",
+            "hi": "बातचीत खत्म होने तक सुनने के घेरे में रहो। कनक आँगन में घूम रहा है: उसकी नज़र से बचो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen_fire",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch04_prep_guard_watches.o.listen_fire",
+            "en": "Listen at the guards' fire while the watch changes.",
+            "hi": "पहरा बदलते समय रक्षकों की आग के पास सुनो।"
+          },
+          "location": "loc_purochana_post",
+          "radius_m": 12,
+          "params": {
+            "seconds": 45,
+            "stay_in_radius": true,
+            "stay_hidden": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_by_kanaka",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.kanaka_saw_vasanti",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_prep_guard_watches.f.seen_by_kanaka",
+            "en": "Kanaka saw the queen's sairandhri at the guards' fire."
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_flag",
+          "flag": "ch04.watch_words",
+          "value": "first|watch|four|at|gate|second|watch|two|third|watch|sleeps|by|fire"
+        },
+        {
+          "do": "set_blip",
+          "id": "npc_o_sumukha"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "say_it",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch04_prep_guard_watches.o.say_it",
+            "en": "Tell Sumukha what the guards said, word for word.",
+            "hi": "सुमुख को शब्दशः बताओ कि रक्षकों ने क्या कहा।"
+          },
+          "target": "npc_o_sumukha",
+          "location": "loc_varanavata",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "ch04.watch_words",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_prep_guard_watches.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_watches",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.1",
+            "en": "Purochana's men change at the gate three times a night. We must know when, and how many.",
+            "hi": "पुरोचन के आदमी रात में तीन बार द्वार पर बदलते हैं। हमें जानना है कब, और कितने।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.2",
+            "en": "Men talk at the change of a watch. Tired men talk more.",
+            "hi": "पहरा बदलते समय आदमी बातें करते हैं। थके आदमी और ज़्यादा।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.3",
+            "en": "Then listen, and bring it back word for word. My master trusts words, not guesses.",
+            "hi": "तो सुनो, और शब्दशः लौटकर बताओ। मेरे स्वामी शब्दों पर भरोसा करते हैं, अनुमानों पर नहीं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.4",
+            "en": "And Kanaka?",
+            "hi": "और कनक?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.5",
+            "en": "Kanaka sleeps in Purochana's own rooms. Stay out of his sight.",
+            "hi": "कनक पुरोचन के अपने कक्षों में सोता है। उसकी नज़र से दूर रहना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_watches.6",
+            "en": "I am a sairandhri. Nobody looks at the woman with the basket.",
+            "hi": "मैं सैरंध्री हूँ। टोकरी वाली औरत को कोई नहीं देखता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_guards",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 14,
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_guards.1",
+            "en": "Four at the gate the first watch, two the second. The third watch sleeps by the fire, and the master says nothing.",
+            "hi": "पहले पहर द्वार पर चार, दूसरे में दो। तीसरा पहर आग के पास सोता है, और स्वामी कुछ नहीं कहते।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_guards.2",
+            "en": "Why does he care so little? A house full of princes.",
+            "hi": "उन्हें इतनी कम परवाह क्यों? राजकुमारों से भरा घर।"
+          }
+        },
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_guards.3",
+            "en": "He says the house guards itself. Then he laughs.",
+            "hi": "कहते हैं घर अपनी रक्षा खुद करता है। फिर हँसते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_prep_guard_watches.c_guards.4",
+            "en": "Rich men laugh at strange things.",
+            "hi": "अमीर लोग अजीब बातों पर हँसते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "perfect",
+      "text": {
+        "key": "m.ch04_prep_guard_watches.medal.perfect",
+        "en": "Report the watches with no mistakes."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch04_prep_guard_watches.medal.unseen",
+        "en": "Never let the captain's detect meter fill halfway."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.captain_half_seen",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 90,
+    "skill_xp": {
+      "gudha": 40,
+      "vak": 25
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_prep_guard_watches.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Purochana keeps watch at the door of the house; the Pandavas hide their knowledge and wait (Adi Parva, Jatugriha sub-parva, Ganguli)."
+    },
+    {
+      "kind": "design",
+      "note": "The guards' watches, the captain, the overheard words and Kanaka are our own invention (doc 02, B3: prep 'learn the guards' watches')."
+    }
+  ]
+}

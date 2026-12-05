@@ -1,0 +1,870 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_race_of_the_new_city",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_race_of_the_new_city.title",
+    "en": "The Race of the New City",
+    "hi": "नए नगर की दौड़"
+  },
+  "summary": {
+    "key": "m.ch06_race_of_the_new_city.summary",
+    "en": "Years have passed. Arjuna has come home with Subhadra of the Vrishnis, and Krishna and Balarama have brought the wedding gifts to Indraprastha. Vegavat runs a chariot race round the new walls. Karna sends word: win it for Anga, and count the gates while you drive.",
+    "hi": "बरस बीत गए। अर्जुन वृष्णियों की सुभद्रा के साथ घर लौट आए हैं, और कृष्ण और बलराम विवाह के उपहार इंद्रप्रस्थ लाए हैं। वेगवत नई दीवारों के चारों ओर रथ-दौड़ कराता है। कर्ण संदेश भेजते हैं: अंग के लिए जीतो, और रथ चलाते हुए द्वार गिनो।"
+  },
+  "chapter": 6,
+  "kingdom": "pandava",
+  "tags": [
+    "chariot_race",
+    "indraprastha",
+    "karna",
+    "ashu",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_arena_master",
+    "office": "arena_master",
+    "location": "loc_ip_race_line",
+    "blip": {
+      "icon": "story",
+      "letter": "R",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_colts_for_the_race.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_ip_race_line",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad",
+      "item_drivers_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "the_message",
+  "stages": [
+    {
+      "id": "the_message",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_s_courier",
+          "model": "guard",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_karna_word"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear_message",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.hear_message",
+            "en": "A runner has a message from Karna.",
+            "hi": "एक धावक कर्ण का संदेश लाया है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_karna_word"
+          }
+        }
+      ],
+      "next": "at_the_start"
+    },
+    {
+      "id": "at_the_start",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vegavat",
+          "npc": "npc_o_arena_master",
+          "model": "suta",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "balarama",
+          "npc": "npc_balarama",
+          "model": "balarama",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_start"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_start",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.watch_start",
+            "en": "The drivers gather at the line.",
+            "hi": "सारथी रेखा पर इकट्ठे होते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_start"
+          }
+        }
+      ],
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "objectives": [
+        {
+          "id": "check_wheels",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.check_wheels",
+            "en": "Check the wheels and pins before the start. Ashu's grooms were near your chariot.",
+            "hi": "दौड़ से पहले पहिये और कीलें जाँचो। आशु के साईस तुम्हारे रथ के पास थे।"
+          },
+          "target": "obj_bhanu_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "task": "find_loose_pin",
+            "found_flag": "ch06.found_loose_pin",
+            "time_s": 45
+          }
+        }
+      ],
+      "next": "the_race"
+    },
+    {
+      "id": "the_race",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_rival_chariots",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_ip_race_line"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_city_gates",
+          "model": "gate_markers_4",
+          "location": "loc_indraprastha"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_moat_mouth",
+          "model": "look_point",
+          "location": "loc_ip_moat"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_counting"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "win",
+          "type": "race",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.win",
+            "en": "Win the race: twice round the walls of Indraprastha.",
+            "hi": "दौड़ जीतो: इंद्रप्रस्थ की दीवारों के दो चक्कर।"
+          },
+          "target": "npc_o_ashu",
+          "location": "loc_ip_race_line",
+          "radius_m": 10,
+          "params": {
+            "laps": 2,
+            "vehicle": "obj_bhanu_chariot",
+            "turning_post": "loc_ip_ferry",
+            "rivals": [
+              "ashu",
+              "obj_rival_chariots"
+            ],
+            "lost_flag": "ch06.ashu_won",
+            "loose_wheel_unless_flag": "ch06.found_loose_pin",
+            "ram_flag": "ch06.rammed_ashu",
+            "clear_win_flag": "ch06.won_clear"
+          }
+        },
+        {
+          "id": "count_gates",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.count_gates",
+            "en": "Count the gates as you pass them (4).",
+            "hi": "गुज़रते हुए द्वार गिनो (4)।"
+          },
+          "target": "obj_city_gates",
+          "count": 4,
+          "params": {
+            "spot_by": "look_while_driving"
+          }
+        },
+        {
+          "id": "look_moat",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.look_moat",
+            "en": "Look well at the moat where it meets the river.",
+            "hi": "जहाँ खाई नदी से मिलती है, उसे ध्यान से देखो।"
+          },
+          "target": "obj_moat_mouth",
+          "count": 1,
+          "optional": true,
+          "params": {
+            "spot_by": "look_while_driving"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_race",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.ashu_won",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_race_of_the_new_city.f.lost_race",
+            "en": "Ashu crossed the line first.",
+            "hi": "आशु पहले रेखा पार कर गया।"
+          }
+        }
+      ],
+      "next": "the_prize"
+    },
+    {
+      "id": "the_prize",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_prize"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_prize",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.watch_prize",
+            "en": "Take the prize.",
+            "hi": "पुरस्कार लो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_prize"
+          }
+        }
+      ],
+      "next": "the_report"
+    },
+    {
+      "id": "the_report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_raja_nivesana"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.drive_home",
+            "en": "Drive back to Hastinapura.",
+            "hi": "हस्तिनापुर लौटो।"
+          },
+          "target": "obj_bhanu_chariot",
+          "location": "loc_raja_nivesana",
+          "radius_m": 12,
+          "params": {
+            "allow_skip_travel": true
+          }
+        },
+        {
+          "id": "tell_duryodhana",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_race_of_the_new_city.o.tell_duryodhana",
+            "en": "Tell Duryodhana what you saw.",
+            "hi": "दुर्योधन को बताओ कि तुमने क्या देखा।"
+          },
+          "params": {
+            "conversation": "c_report"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_report"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_hosts",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_balarama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_arena_master"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch06_race_of_the_new_city.f.hurt_hosts",
+        "en": "A guest who strikes his hosts is sent home in chains.",
+        "hi": "जो अतिथि अपने मेज़बानों पर हाथ उठाए, उसे बेड़ियों में घर भेजा जाता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch06_race_of_the_new_city.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_karna_word",
+      "kind": "message",
+      "lines": [
+        {
+          "speaker": "npc_s_courier",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_karna_word.1",
+            "en": "From Karna, king of Anga, to his suta Bhanu: I am held in Anga by the floods. Go to the festival at the city of the sons of Pandu.",
+            "hi": "अंगराज कर्ण की ओर से उनके सूत भानु को: मैं बाढ़ के कारण अंग में रुका हूँ। पांडु-पुत्रों के नगर के उत्सव में जाओ।"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_karna_word.2",
+            "en": "Win the race for the honour of Anga. And while you drive round their walls, count their gates, look at their moat, and tell Duryodhana what you saw, true and plain.",
+            "hi": "अंग के सम्मान के लिए दौड़ जीतो। और जब उनकी दीवारों के चारों ओर रथ चलाओ, तो उनके द्वार गिनो, उनकी खाई देखो, और जो देखा वह दुर्योधन को बताओ, सच्चा और सीधा।"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_karna_word.3",
+            "en": "That is all the message. He said you would ask if there is more. There is not.",
+            "hi": "संदेश इतना ही है। उन्होंने कहा था तुम पूछोगे कि और कुछ है। और कुछ नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_start",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.1",
+            "en": "People of Indraprastha! For the wedding of Arjuna and the Vrishni princess, a race of chariots round your new walls! Twice round, and the turning post at the Yamuna gate!",
+            "hi": "इंद्रप्रस्थ के लोगो! अर्जुन और वृष्णि राजकुमारी के विवाह के उपलक्ष्य में, तुम्हारी नई दीवारों के चारों ओर रथों की दौड़! दो चक्कर, और यमुना-द्वार पर मोड़ का स्तंभ!"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.2",
+            "en": "Anga! Still driving that cart? Gandhara's horses ate better this winter than your whole family.",
+            "hi": "अंग वाले! अब भी वही छकड़ा चला रहे हो? इस जाड़े गांधार के घोड़ों ने तुम्हारे पूरे परिवार से अच्छा खाया है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.3",
+            "en": "Then they will be slow and heavy, Ashu. Thank you for telling me.",
+            "hi": "तो वे धीमे और भारी होंगे, आशु। बताने के लिए धन्यवाद।"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.4",
+            "en": "Ha! I like the one from Anga. Vegavat, a cup for whoever wins, and another for whoever loses with a good joke!",
+            "hi": "हा! मुझे अंग वाला पसंद है। वेगवत, जो जीते उसके लिए एक प्याला, और जो अच्छे मज़ाक के साथ हारे उसके लिए दूसरा!"
+          }
+        },
+        {
+          "speaker": "npc_nakula",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.5",
+            "en": "Look at his near horse, the bay. Sound legs, good breath. Drive that one on the inside, suta, and he will not fail you.",
+            "hi": "उसके पास वाले घोड़े को देखो, कुम्मैत। मज़बूत टाँगें, अच्छी साँस। उसे भीतर की ओर चलाओ, सूत, वह तुम्हें धोखा नहीं देगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.6",
+            "en": "A prince who knows horses. Thank you, lord.",
+            "hi": "घोड़ों को जानने वाला राजकुमार। धन्यवाद, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_start.7",
+            "en": "Drivers to the line! Check your pins; Indraprastha's roads are new and its stones are sharp.",
+            "hi": "सारथी रेखा पर! अपनी कीलें जाँच लो; इंद्रप्रस्थ की सड़कें नई हैं और उसके पत्थर नुकीले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_counting",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_counting.1",
+            "en": "The north gate. Double doors of sal, two towers. One.",
+            "hi": "उत्तरी द्वार। साल के दोहरे कपाट, दो बुर्ज। एक।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_counting.2",
+            "en": "The moat. Wide, and full from the Yamuna. A horse would have to swim it.",
+            "hi": "खाई। चौड़ी, और यमुना के पानी से भरी। घोड़े को तैरकर पार करना पड़ेगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_counting.3",
+            "en": "And Ashu's wheel is on my hub again. Not today, Gandhara.",
+            "hi": "और आशु का पहिया फिर मेरी धुरी पर। आज नहीं, गांधार वाले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_prize",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_prize.1",
+            "en": "Bhanu of Anga, first round the walls of Indraprastha!",
+            "hi": "अंग का भानु, इंद्रप्रस्थ की दीवारों के चारों ओर प्रथम!"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_prize.2",
+            "en": "Here, suta. Drink, and drive home slowly.",
+            "hi": "लो, सूत। पियो, और घर धीरे जाना।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_prize.3",
+            "en": "Your lord of Anga would be proud of that last turn. Tell him the sons of Pandu keep a seat for him at their feasts.",
+            "hi": "तुम्हारे अंगराज उस अंतिम मोड़ पर गर्व करते। उनसे कहना, पांडु के पुत्र अपने भोजों में उनके लिए आसन रखते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_prize.4",
+            "en": "His pin should have come out. I... the gods favour fools.",
+            "hi": "उसकी कील निकल जानी चाहिए थी। मैं... देवता मूर्खों पर कृपा करते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_prize.5",
+            "en": "Next time, Ashu, send your grooms to someone else's wheels.",
+            "hi": "अगली बार, आशु, अपने साईसों को किसी और के पहियों पर भेजना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report.1",
+            "en": "Karna's suta. You drove round their walls. Tell me what the sons of Pandu have built in my father's forest.",
+            "hi": "कर्ण का सूत। तुमने उनकी दीवारों का चक्कर लगाया। बताओ पांडु के पुत्रों ने मेरे पिता के वन में क्या बनाया है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report.2",
+            "en": "Tell me it is mud. Tell me the moat is a ditch for frogs.",
+            "hi": "कहो कि वह मिट्टी है। कहो कि खाई मेंढकों का गड्ढा है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "plain_truth",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report.choice.plain_truth",
+            "en": "The walls are high, the moat is wide and full, there are four gates with towers, and people pour in every day. They built well.",
+            "hi": "दीवारें ऊँची हैं, खाई चौड़ी और भरी हुई, चार द्वार बुर्जों के साथ, और हर दिन लोग उमड़ कर आते हैं। उन्होंने अच्छा बनाया है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.report_true",
+              "value": true
+            }
+          ],
+          "then": "c_report_true"
+        },
+        {
+          "id": "flatter",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report.choice.flatter",
+            "en": "Mud, lord. A ditch for frogs, and gates a goat could push open.",
+            "hi": "मिट्टी, प्रभु। मेंढकों का गड्ढा, और ऐसे द्वार जिन्हें बकरी धकेल दे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -6
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.report_flattered",
+              "value": true
+            }
+          ],
+          "then": "c_report_flatter"
+        }
+      ]
+    },
+    {
+      "id": "c_report_true",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report_true.1",
+            "en": "Karna said you would say it true. I wish he had sent a liar.",
+            "hi": "कर्ण ने कहा था तुम सच कहोगे। काश उन्होंने कोई झूठा भेजा होता।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report_true.2",
+            "en": "Go. And say nothing of this to my father.",
+            "hi": "जाओ। और पिताजी से इसकी कोई बात मत कहना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report_flatter",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report_flatter.1",
+            "en": "Ha! A ditch for frogs. Here, suta, for the good news.",
+            "hi": "हा! मेंढकों का गड्ढा। लो, सूत, अच्छी ख़बर के लिए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_race_of_the_new_city.c_report_flatter.2",
+            "en": "Karna said true and plain. I will have to sing very well to forget this.",
+            "hi": "कर्ण ने कहा था सच्चा और सीधा। यह भूलने के लिए मुझे बहुत अच्छा गाना पड़ेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "found_pin",
+      "text": {
+        "key": "m.ch06_race_of_the_new_city.medal.found_pin",
+        "en": "Find the loosened pin before the start.",
+        "hi": "दौड़ से पहले ढीली की गई कील ढूँढ़ो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch06.found_loose_pin",
+        "equals": true
+      }
+    },
+    {
+      "id": "clean_race",
+      "text": {
+        "key": "m.ch06_race_of_the_new_city.medal.clean_race",
+        "en": "Win without touching Ashu's chariot.",
+        "hi": "आशु के रथ को छुए बिना जीतो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.rammed_ashu",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "by_a_length",
+      "text": {
+        "key": "m.ch06_race_of_the_new_city.medal.by_a_length",
+        "en": "Win by a clear length.",
+        "hi": "साफ़ अंतर से जीतो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch06.won_clear",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 230,
+    "skill_xp": {
+      "ratha": 60,
+      "ashva": 20,
+      "vak": 10
+    },
+    "unlocks": [
+      "mission:ch06_warn_the_naga_village",
+      "activity:chariot_race_indraprastha"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "told_true",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.report_true",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_race_of_the_new_city.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "flattered",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.report_flattered",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_race_of_the_new_city.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.duryodhana.believes_ip_weak",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_race_of_the_new_city.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_bhanu_chariot"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Arjuna, in his years away from Indraprastha, marries Subhadra, Krishna's sister, carrying her off with Krishna's consent; Balarama is angry and is calmed; Krishna and Balarama come to Indraprastha with great wedding gifts and there are festivities. Adi Parva, Subhadra-harana and Harana-harana sub-parvas (Ganguli about sections 219-223). [CHECK] sections."
+    },
+    {
+      "kind": "fact",
+      "note": "Nakula is the brother who knows horses (in Matsya he is Granthika, keeper of the horses, Virata Parva). Indraprastha has moats like the sea and strong gates with towers (Adi Parva)."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna is not in the chapter 6 cast (docs/design/03-character-roster.md, 3.1), so he speaks only through a runner, as messages are spoken (docs/research/story.txt)."
+    },
+    {
+      "kind": "design",
+      "note": "The race, Vegavat, Ashu and the loosened pin, the counting of the gates, Karna's message and Bhanu's report to Duryodhana are our own invention. The number of gates (four) is a game choice."
+    }
+  ]
+}

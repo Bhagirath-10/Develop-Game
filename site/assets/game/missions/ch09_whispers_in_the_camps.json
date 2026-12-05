@@ -1,0 +1,627 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_whispers_in_the_camps",
+  "kind": "story",
+  "title": {"key": "m.ch09_whispers_in_the_camps.title", "en": "Whispers in the Camps", "hi": "डेरों में फुसफुसाहट"},
+  "summary": {
+    "key": "m.ch09_whispers_in_the_camps.summary",
+    "en": "On the night before the consecration Vidura cannot sleep: too many kings, too much pride, and the king of Chedi has been heard laughing at the cowherd. He sends Vasanti into the camp of Chedi as a sairandhri for its noble ladies. Dress hair, listen, slip up to the king's council tent unseen, and get back to Vidura before Shakuni's man sees which way she goes.",
+    "hi": "अभिषेक से पहले की रात विदुर को नींद नहीं आती: बहुत सारे राजा, बहुत सारा अभिमान, और चेदि के राजा को उस ग्वाले पर हँसते सुना गया है। वह वसंती को चेदि के डेरे में उसकी कुलीन स्त्रियों की सैरंध्री बनाकर भेजते हैं। केश सँवारो, सुनो, बिना देखे राजा के मंत्रणा-तंबू तक पहुँचो, और शकुनि का आदमी देखे कि वह किधर जाती है, उससे पहले विदुर के पास लौट आओ।"
+  },
+  "chapter": 9,
+  "kingdom": "kuru",
+  "tags": ["rajasuya", "stealth", "spy", "night", "chedi", "indraprastha", "vasanti"],
+  "giver": {"npc": "npc_vidura", "office": "kshattri", "location": "loc_vidura_lodging_ip", "blip": {"icon": "story", "letter": "V", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch09_the_tribute_count.done", "equals": true}],
+    "hours": {"from": 19, "to": 23},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_vidura_lodging_ip", "radius_m": 3, "ask_to_start": true},
+  "player": {"start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory", "item_shuttered_lamp"], "keep_loadout_after": false},
+  "kings_men": {"allowed": false, "max_level": 0, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
+  "start_stage": "briefing",
+  "stages": [
+    {
+      "id": "briefing",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 20},
+        {"do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_lodging_ip"},
+        {"do": "play_cutscene", "conversation": "c_briefing"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_briefing",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.watch_briefing", "en": "Hear Vidura.", "hi": "विदुर की बात सुनो।"},
+          "show_blip": false,
+          "params": {"conversation": "c_briefing"}
+        }
+      ],
+      "next": "to_the_camp"
+    },
+    {
+      "id": "to_the_camp",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "camp_guards", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_camp"},
+        {"do": "spawn_npc", "id": "chedi_lady", "npc": "npc_x_chedi_lady", "model": "s_queen_attendants", "location": "loc_chedi_ladies_tent"},
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_kings_camps_ip"},
+        {"do": "set_npc_task", "id": "kanaka", "task": "walk_to"},
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch09_whispers_in_the_camps.cover",
+            "en": "A sairandhri with a comb box may walk where a spy may not. Walk openly on the lanes; keep out of sight only near the council tent.",
+            "hi": "कंघी की पेटी लिए सैरंध्री वहाँ जा सकती है जहाँ जासूस नहीं जा सकता। गलियों में खुलकर चलो; केवल मंत्रणा-तंबू के पास छिपकर रहो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "enter_camp",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.enter_camp",
+            "en": "Walk through the kings' camps to the camp of Chedi.",
+            "hi": "राजाओं के डेरों से होकर चेदि के डेरे तक चलो।"
+          },
+          "location": "loc_chedi_camp",
+          "radius_m": 20
+        },
+        {
+          "id": "pass_guard",
+          "type": "choose",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.pass_guard", "en": "The camp guard stops you.", "hi": "डेरे का पहरेदार तुम्हें रोकता है।"},
+          "target": "npc_s_palace_guard",
+          "params": {"conversation": "c_guard"}
+        }
+      ],
+      "next": "the_ladies"
+    },
+    {
+      "id": "the_ladies",
+      "checkpoint": true,
+      "on_enter": [{"do": "play_dialogue", "conversation": "c_ladies"}],
+      "objectives": [
+        {
+          "id": "dress_hair",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.dress_hair",
+            "en": "Dress the hair of the Chedi lady and let her talk.",
+            "hi": "चेदि की स्त्री के केश सँवारो और उसे बोलने दो।"
+          },
+          "target": "npc_x_chedi_lady",
+          "location": "loc_chedi_ladies_tent",
+          "radius_m": 3,
+          "params": {"service": "hair", "listen": true}
+        },
+        {
+          "id": "ask_more",
+          "type": "choose",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.ask_more", "en": "Ask about the king, carefully.", "hi": "राजा के बारे में सावधानी से पूछो।"},
+          "target": "npc_x_chedi_lady",
+          "params": {"conversation": "c_ask"}
+        }
+      ],
+      "next": "the_council"
+    },
+    {
+      "id": "the_council",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 22},
+        {"do": "spawn_npc", "id": "shishupala", "npc": "npc_shishupala", "model": "king_chedi", "location": "loc_chedi_council_tent"},
+        {"do": "spawn_npc", "id": "allies", "npc": "npc_s_vassal_king", "model": "king_minor", "location": "loc_chedi_council_tent"},
+        {"do": "spawn_npc", "id": "chedi_captain", "npc": "npc_x_chedi_captain", "model": "s_swordsman", "location": "loc_chedi_council_tent"},
+        {"do": "spawn_npc", "id": "watch", "npc": "npc_s_palace_guard", "model": "guard_chedi", "location": "loc_chedi_council_tent"},
+        {"do": "set_npc_task", "id": "watch", "task": "stand_guard"}
+      ],
+      "objectives": [
+        {
+          "id": "reach_wall",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.reach_wall",
+            "en": "Get to the back wall of the council tent unseen.",
+            "hi": "बिना दिखे मंत्रणा-तंबू की पिछली दीवार तक पहुँचो।"
+          },
+          "location": "loc_chedi_council_tent",
+          "radius_m": 3,
+          "params": {
+            "watchers": ["watch", "chedi_captain"],
+            "cover": ["tent_ropes", "fodder_stack", "cart"],
+            "detect_meter_s": 1.5,
+            "seen_flag": "ch09.vasanti_seen",
+            "half_seen_flag": "ch09.vasanti_half_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {"type": "flag", "flag": "ch09.vasanti_seen", "equals": true},
+          "reason": {
+            "key": "m.ch09_whispers_in_the_camps.f.seen",
+            "en": "The Chedi guards caught a sairandhri behind the king's tent.",
+            "hi": "चेदि के पहरेदारों ने राजा के तंबू के पीछे एक सैरंध्री को पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "the_listening"
+    },
+    {
+      "id": "the_listening",
+      "on_enter": [
+        {"do": "play_dialogue", "conversation": "c_council"}
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "wait",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.listen", "en": "Listen at the tent wall.", "hi": "तंबू की दीवार से कान लगाकर सुनो।"},
+          "params": {"seconds": 50, "stay_in_radius_m": 3}
+        }
+      ],
+      "next": "kanaka"
+    },
+    {
+      "id": "kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_npc", "id": "kanaka_lane", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_kings_camps_ip"},
+        {"do": "set_npc_task", "id": "kanaka_lane", "task": "walk_to"},
+        {"do": "play_dialogue", "conversation": "c_kanaka_near"}
+      ],
+      "objectives": [
+        {
+          "id": "lose_kanaka",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch09_whispers_in_the_camps.o.lose_kanaka",
+            "en": "Shakuni's man is on the lane. Get back to Vidura without him seeing where you go.",
+            "hi": "शकुनि का आदमी गली में है। उसके देखे बिना विदुर के पास लौटो।"
+          },
+          "location": "loc_vidura_lodging_ip",
+          "radius_m": 4,
+          "params": {
+            "watchers": ["kanaka_lane"],
+            "cover": ["crowd", "tent", "cook_fire_smoke"],
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch09.kanaka_followed",
+            "glance_flag": "ch09.kanaka_glanced",
+            "disguise_swap": "loc_cook_lines_ip"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "objectives": [
+        {
+          "id": "tell_vidura",
+          "type": "talk_to",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.tell_vidura", "en": "Tell Vidura what you heard.", "hi": "विदुर को बताओ कि तुमने क्या सुना।"},
+          "target": "npc_vidura",
+          "location": "loc_vidura_lodging_ip",
+          "radius_m": 3
+        },
+        {
+          "id": "what_to_tell",
+          "type": "choose",
+          "hud": {"key": "m.ch09_whispers_in_the_camps.o.what_to_tell", "en": "Choose what to tell him.", "hi": "तय करो कि उन्हें क्या बताना है।"},
+          "target": "npc_vidura",
+          "params": {"conversation": "c_report"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "violence",
+      "when": {
+        "type": "any",
+        "of": [
+          {"type": "npc_hurt_by_player", "npc": "npc_shishupala"},
+          {"type": "npc_hurt_by_player", "npc": "npc_x_chedi_lady"},
+          {"type": "npc_hurt_by_player", "npc": "npc_x_chedi_captain"},
+          {"type": "npc_hurt_by_player", "npc": "npc_s_palace_guard"},
+          {"type": "npc_hurt_by_player", "npc": "npc_o_kanaka"},
+          {"type": "npc_hurt_by_player", "npc": "npc_vidura"}
+        ]
+      },
+      "reason": {
+        "key": "m.ch09_whispers_in_the_camps.f.violence",
+        "en": "A secret watcher who strikes is no longer secret.",
+        "hi": "जो गुप्तचर वार करे, वह गुप्त नहीं रहता।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch09_whispers_in_the_camps.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_briefing",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_briefing.1",
+            "en": "Tomorrow the king is consecrated, and the first honour is given. Bhishma will name Krishna. I am sure of it.",
+            "hi": "कल राजा का अभिषेक होगा, और प्रथम सम्मान दिया जाएगा। भीष्म कृष्ण का नाम लेंगे। मुझे इसका पूरा विश्वास है।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {"key": "d.ch09_whispers_in_the_camps.c_briefing.2", "en": "And someone will not like it.", "hi": "और किसी को यह अच्छा नहीं लगेगा।"}
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_briefing.3",
+            "en": "Shishupala of Chedi has hated Krishna since the day Rukmini left with him. Tonight he laughs too loudly in his camp.",
+            "hi": "चेदि का शिशुपाल उस दिन से कृष्ण से घृणा करता है जिस दिन रुक्मिणी उनके साथ चली गईं। आज रात वह अपने डेरे में बहुत ऊँचा हँस रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_briefing.4",
+            "en": "His queens' women came without a hairdresser. Take your combs. Listen to the ladies, and if you can, listen to the king.",
+            "hi": "उसकी रानियों की दासियाँ बिना केश सँवारने वाली के आई हैं। अपनी कंघियाँ ले जाओ। स्त्रियों की सुनो, और हो सके तो राजा की भी।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {"key": "d.ch09_whispers_in_the_camps.c_briefing.5", "en": "And if I am seen?", "hi": "और अगर मुझे देख लिया गया?"}
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_briefing.6",
+            "en": "Then you were never sent. Shakuni's merchant walks these lanes at night too. Do not lead him to my door.",
+            "hi": "तो तुम्हें कभी भेजा ही नहीं गया था। शकुनि का व्यापारी भी रात को इन गलियों में घूमता है। उसे मेरे द्वार तक मत लाना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_guard",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_guard.1",
+            "en": "Stop. Whose woman are you, this late?",
+            "hi": "रुको। इतनी रात गए, तुम किसकी दासी हो?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "comb_box",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_guard.comb_box",
+            "en": "(Show the comb box.) The queens' women sent for a sairandhri. Shall I tell them you kept me waiting?",
+            "hi": "(कंघी की पेटी दिखाओ।) रानियों की दासियों ने सैरंध्री बुलवाई है। क्या उनसे कहूँ कि तुमने मुझे रोक रखा?"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch09.guard_passed_box", "value": true}],
+          "then": "c_guard_pass"
+        },
+        {
+          "id": "charm",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_guard.charm",
+            "en": "The lady with the silver pins. She says her braid is a disgrace before so many queens.",
+            "hi": "चाँदी की पिनों वाली स्त्री। वह कहती है कि इतनी रानियों के सामने उसकी चोटी लज्जा की बात है।"
+          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 20},
+          "effects": [{"do": "set_flag", "flag": "ch09.guard_charmed", "value": true}, {"do": "add_skill_xp", "skill": "vak", "amount": 15}],
+          "then": "c_guard_pass"
+        }
+      ]
+    },
+    {
+      "id": "c_guard_pass",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_palace_guard",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_guard_pass.1",
+            "en": "Go on, then. Quickly. And keep away from the king's tent; he is in no mood for women tonight.",
+            "hi": "तो जाओ। जल्दी। और राजा के तंबू से दूर रहना; आज रात उसका मन ठीक नहीं है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ladies",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 5,
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ladies.1",
+            "en": "At last. Two days on a cart and my hair looks like a crow's nest. Gently with the comb.",
+            "hi": "आख़िरकार। दो दिन गाड़ी पर और मेरे बाल कौए के घोंसले जैसे हो गए। कंघी धीरे से।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ladies.2",
+            "en": "You will be the finest in the hall tomorrow, lady. Will your king sit near the fire?",
+            "hi": "कल सभा में आप सबसे सुंदर लगेंगी, देवी। क्या आपके राजा अग्नि के पास बैठेंगे?"
+          }
+        },
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ladies.3",
+            "en": "Near the fire? He says the cowherd will be sitting there, and all the kings will bow to a man who milks cows.",
+            "hi": "अग्नि के पास? वे कहते हैं वहाँ ग्वाला बैठेगा, और सारे राजा गायें दुहने वाले के आगे झुकेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ask",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ask.1",
+            "en": "He has been shouting at his captains since the sun went down. Why do you ask, girl?",
+            "hi": "सूरज ढलने के बाद से वे अपने सेनापतियों पर चिल्ला रहे हैं। तुम क्यों पूछती हो, लड़की?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "gossip",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ask.gossip",
+            "en": "Only so I know when to finish. A shouting king calls his ladies early.",
+            "hi": "बस इसलिए कि जान लूँ कब ख़त्म करना है। चिल्लाता राजा अपनी स्त्रियों को जल्दी बुलाता है।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch09.lady_talked", "value": true}],
+          "then": "c_ask_more"
+        },
+        {
+          "id": "leave_it",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ask.leave_it",
+            "en": "No reason, lady. Turn your head a little to the light.",
+            "hi": "कोई कारण नहीं, देवी। अपना सिर थोड़ा रोशनी की ओर कीजिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ask_more",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_chedi_lady",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_ask_more.1",
+            "en": "Early? He will not sleep at all. He says that if Krishna takes the first water tomorrow, he will say aloud what every king thinks. I wish he would not.",
+            "hi": "जल्दी? वे तो सोएँगे ही नहीं। कहते हैं अगर कल कृष्ण पहला अर्घ्य लेंगे, तो वे ज़ोर से वह कहेंगे जो हर राजा सोचता है। काश वे ऐसा न करें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_shishupala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_council.1",
+            "en": "The old man will name him. Watch. A cowherd who is not even a king, and the son of Ganga will hold out the water to him.",
+            "hi": "वह बूढ़ा उसी का नाम लेगा। देखना। एक ग्वाला जो राजा भी नहीं, और गंगा-पुत्र उसे अर्घ्य बढ़ाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_s_vassal_king",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_council.2",
+            "en": "Then let him. We came to see a sacrifice, not to spoil one.",
+            "hi": "तो लेने दो। हम यज्ञ देखने आए हैं, बिगाड़ने नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_shishupala",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_council.3",
+            "en": "I came because Yudhishthira asked. I did not come to bow to the man who stole my bride.",
+            "hi": "मैं इसलिए आया क्योंकि युधिष्ठिर ने बुलाया। मैं उस आदमी के आगे झुकने नहीं आया जिसने मेरी होने वाली पत्नी को चुरा लिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_chedi_captain",
+          "mood": "stern",
+          "text": {"key": "d.ch09_whispers_in_the_camps.c_council.4", "en": "And if they will not hear you, lord?", "hi": "और अगर वे आपकी न सुनें, स्वामी?"}
+        },
+        {
+          "speaker": "npc_shishupala",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_council.5",
+            "en": "Then the kings who think as I do will walk out with me, and we shall see whose sacrifice is finished.",
+            "hi": "तो जो राजा मेरी तरह सोचते हैं वे मेरे साथ बाहर चलेंगे, और देखेंगे कि किसका यज्ञ पूरा होता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_near",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_kanaka_near.1",
+            "en": "A comb girl in the Chedi lines at this hour? Somebody pays well for clean hair.",
+            "hi": "इस समय चेदि की गलियों में कंघी वाली? कोई साफ़ बालों के लिए अच्छा दाम देता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_report.1",
+            "en": "You are back, and no one behind you. Tell me.",
+            "hi": "तुम लौट आईं, और पीछे कोई नहीं। बताओ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_report.2",
+            "en": "If Krishna is given the first water, Shishupala will speak against it before all the kings. And he hopes others will walk out with him.",
+            "hi": "अगर कृष्ण को पहला अर्घ्य दिया गया, तो शिशुपाल सब राजाओं के सामने उसका विरोध करेगा। और उसे आशा है कि दूसरे उसके साथ बाहर चलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_report.3",
+            "en": "Then tomorrow will be hard. I will tell the grandsire, and Yudhishthira. But a man who has decided to quarrel will find his quarrel.",
+            "hi": "तो कल कठिन होगा। मैं पितामह को बताऊँगा, और युधिष्ठिर को। पर जिसने झगड़ने की ठान ली है, उसे झगड़ा मिल ही जाता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_report.all",
+            "en": "And Shakuni's man was in the Chedi lines tonight, asking questions.",
+            "hi": "और आज रात शकुनि का आदमी चेदि की गलियों में था, सवाल पूछ रहा था।"
+          },
+          "effects": [{"do": "set_flag", "flag": "ch09.vasanti_told_of_kanaka", "value": true}, {"do": "add_skill_xp", "skill": "vak", "amount": 10}],
+          "then": "c_report_all"
+        },
+        {
+          "id": "enough",
+          "text": {"key": "d.ch09_whispers_in_the_camps.c_report.enough", "en": "That is all I heard.", "hi": "मैंने बस इतना ही सुना।"}
+        }
+      ]
+    },
+    {
+      "id": "c_report_all",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_whispers_in_the_camps.c_report_all.1",
+            "en": "Shakuni listens to every quarrel because he is waiting for one of his own. Go and sleep, Vasanti. Tomorrow you stand with the queens' women in the hall.",
+            "hi": "शकुनि हर झगड़े पर कान लगाता है क्योंकि वह अपने एक झगड़े की प्रतीक्षा में है। जाओ, सो जाओ, वसंती। कल तुम सभा में रानियों की दासियों के साथ खड़ी रहोगी।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch09_whispers_in_the_camps.medal.ghost",
+        "en": "Never let the Chedi watch's meter fill halfway.",
+        "hi": "चेदि पहरे का मीटर कभी आधा भी न भरने दो।"
+      },
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch09.vasanti_half_seen", "equals": true}]}
+    },
+    {
+      "id": "lost_him",
+      "text": {
+        "key": "m.ch09_whispers_in_the_camps.medal.lost_him",
+        "en": "Get back without Kanaka once looking your way.",
+        "hi": "कनक की एक भी नज़र पड़े बिना लौटो।"
+      },
+      "check": {"type": "not", "of": [{"type": "flag", "flag": "ch09.kanaka_glanced", "equals": true}]}
+    },
+    {
+      "id": "the_lady_talks",
+      "text": {
+        "key": "m.ch09_whispers_in_the_camps.medal.the_lady_talks",
+        "en": "Get the Chedi lady to tell you the king's plan.",
+        "hi": "चेदि की स्त्री से राजा की योजना सुन लो।"
+      },
+      "check": {"type": "flag", "flag": "ch09.lady_talked", "equals": true}
+    }
+  ],
+  "rewards": {"nishka": 6, "xp": 280, "skill_xp": {"gudha": 60, "vak": 25}, "standing": {"kuru": 1}},
+  "outcomes": [
+    {
+      "id": "followed",
+      "when": {"type": "flag", "flag": "ch09.kanaka_followed", "equals": true},
+      "actions": [
+        {"do": "set_flag", "flag": "ch09_whispers_in_the_camps.done", "value": true},
+        {"do": "set_flag", "flag": "npc.o_kanaka.watches_vasanti", "value": true}
+      ]
+    },
+    {"id": "clean", "actions": [{"do": "set_flag", "flag": "ch09_whispers_in_the_camps.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Shishupala of Chedi was to marry Rukmini, who went with Krishna instead (Harivamsha and Sabha Parva). At the rajasuya he objects to the first honour (arghya) given to Krishna and tries to rally kings to break up the sacrifice. Sabha Parva (Ganguli sections 37-44; from memory, to be checked)."
+    },
+    {"kind": "fact", "note": "Vidura is at the rajasuya and is in charge of the spending. Sabha Parva (Ganguli section 35)."},
+    {
+      "kind": "design",
+      "note": "Vidura's errand, the night in the Chedi camp, the lady, the overheard council and Kanaka are our own design; they foreshadow the epic events of the next mission and change none of them. Shishupala's words here are our invention in the spirit of his speech in the hall. New places: loc_vidura_lodging_ip (Vidura's lodging in the guest quarter at poi rajasuya_ground), loc_chedi_camp (camp of Chedi in loc_kings_camps_ip), loc_chedi_ladies_tent and loc_chedi_council_tent (tents inside loc_chedi_camp), loc_cook_lines_ip (cook fires of the sacrifice, between loc_kings_camps_ip and poi rajasuya_ground). Extras: npc_x_chedi_lady (s_queen_attendants), npc_x_chedi_captain (s_swordsman)."
+    }
+  ]
+}

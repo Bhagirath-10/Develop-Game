@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0",
+  "id": "ch07_prep_gate_servant",
+  "kind": "prep",
+  "title": { "key": "m.ch07_prep_gate_servant.title", "en": "The Captive Kings: A Friend at the Gate", "hi": "बंदी राजा: द्वार पर एक मित्र" },
+  "summary": {
+    "key": "m.ch07_prep_gate_servant.summary",
+    "en": "Preparation for both approaches. Shona hires Bhanu, a suta of Anga, to bring a string of horses into Girivraja. The gate servant who keeps the stable yard loves the wrestling pit more than his king: win him over, learn the prison watch, and carry it back to Shona word for word.",
+    "hi": "दोनों रास्तों की तैयारी। शोण अंग के सूत भानु को घोड़ों की एक क़तार गिरिव्रज ले जाने के लिए रखता है। अस्तबल का द्वार-सेवक अपने राजा से ज़्यादा अखाड़े का दीवाना है: उसे अपनी ओर करो, कारागार का पहरा जानो, और उसे शब्दशः शोण तक पहुँचाओ।"
+  },
+  "chapter": 7,
+  "kingdom": "magadha",
+  "tags": ["prep", "horses", "wrestling", "talk", "memory", "the_captive_kings", "girivraja", "bhanu"],
+
+  "giver": {
+    "npc": "npc_o_shona",
+    "location": "loc_east_arrival",
+    "blip": { "icon": "deed", "letter": "M", "color": "white" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch07_deed_captive_kings_scout.done", "equals": true } ],
+    "hours": { "from": 6, "to": 14 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_east_arrival", "radius_m": 6, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [ "item_goad" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "hired",
+
+  "stages": [
+    {
+      "id": "hired",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "shona", "npc": "npc_o_shona", "model": "traveller", "location": "loc_east_arrival" },
+        { "do": "spawn_prop", "id": "obj_horse_string", "model": "horse_string_x6", "location": "loc_east_arrival" },
+        { "do": "play_cutscene", "conversation": "c_hired" }
+      ],
+      "objectives": [
+        { "id": "watch_hired", "type": "watch_cutscene", "hud": { "key": "m.ch07_prep_gate_servant.o.hired", "en": "Hear the horse dealer's offer.", "hi": "घोड़ों के व्यापारी का प्रस्ताव सुनो।" }, "show_blip": false, "params": { "conversation": "c_hired" } }
+      ],
+      "next": "lead_horses"
+    },
+    {
+      "id": "lead_horses",
+      "checkpoint": true,
+      "objectives": [
+        { "id": "bring_string", "type": "deliver", "hud": { "key": "m.ch07_prep_gate_servant.o.string", "en": "Lead the string of six horses up the valley road to the royal stable yard. Do not let them bolt at the carts.", "hi": "छह घोड़ों की क़तार को घाटी की सड़क से शाही अस्तबल के आँगन तक ले चलो। गाड़ियों से भड़ककर भागने न देना।" }, "target": "obj_horse_string", "location": "loc_girivraja_stable_yard", "radius_m": 10, "params": { "road": "road_magadha", "mount": "horse_riding", "count_bolts_in": "bolted" } }
+      ],
+      "next": "the_pit"
+    },
+    {
+      "id": "the_pit",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_npc", "id": "gate_servant", "npc": "npc_x_gate_servant", "model": "servant_magadha", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "pit_crowd", "npc": "npc_a_townsman", "model": "crowd_magadha", "location": "loc_wrestling_pit" },
+        { "do": "spawn_npc", "id": "pit_wrestler", "npc": "npc_s_malla", "model": "wrestler", "location": "loc_wrestling_pit" }
+      ],
+      "objectives": [
+        { "id": "find_servant", "type": "talk_to", "hud": { "key": "m.ch07_prep_gate_servant.o.servant", "en": "The stable-yard servant is at the wrestling pit. Find him.", "hi": "अस्तबल का सेवक अखाड़े पर है। उसे खोजो।" }, "target": "npc_x_gate_servant", "location": "loc_wrestling_pit", "radius_m": 3 },
+        { "id": "win_him", "type": "choose", "hud": { "key": "m.ch07_prep_gate_servant.o.win", "en": "Win the servant over.", "hi": "सेवक को अपनी ओर करो।" }, "target": "npc_x_gate_servant", "params": { "conversation": "c_servant" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch07.servant_way", "equals": "bout" }, "goto": "bout" },
+        { "goto": "the_watch" }
+      ]
+    },
+    {
+      "id": "bout",
+      "checkpoint": true,
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_bout" } ],
+      "objectives": [
+        { "id": "wrestle", "type": "minigame", "hud": { "key": "m.ch07_prep_gate_servant.o.wrestle", "en": "Wrestle the pit's young malla. Stay in the ring for three falls.", "hi": "अखाड़े के युवा मल्ल से कुश्ती लड़ो। तीन पटखनियों तक घेरे में टिके रहो।" }, "target": "npc_s_malla", "minigame": "wrestling", "params": { "rounds": 3, "difficulty": 0.45, "win_needed": false, "count_falls_won_in": "falls_won" } }
+      ],
+      "fail": [
+        { "id": "ring_out", "when": { "type": "flag", "flag": "ch07.bhanu_left_ring", "equals": true }, "reason": { "key": "m.ch07_prep_gate_servant.f.ring_out", "en": "You ran out of the ring. The crowd laughs and the servant turns away.", "hi": "तुम घेरे से भाग निकले। भीड़ हँसती है और सेवक मुँह फेर लेता है।" } }
+      ],
+      "next": "the_watch"
+    },
+    {
+      "id": "the_watch",
+      "checkpoint": true,
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_watch" } ],
+      "objectives": [
+        { "id": "hear_watch", "type": "watch_cutscene", "hud": { "key": "m.ch07_prep_gate_servant.o.watch", "en": "Listen to the prison watch. Remember every word.", "hi": "कारागार के पहरे की बात सुनो। हर शब्द याद रखो।" }, "show_blip": false, "params": { "conversation": "c_watch" } }
+      ],
+      "next": "back_to_shona"
+    },
+    {
+      "id": "back_to_shona",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 16 } ],
+      "objectives": [
+        { "id": "ride_back", "type": "go_to", "hud": { "key": "m.ch07_prep_gate_servant.o.back", "en": "Ride back to Shona at the valley village.", "hi": "घाटी के गाँव में शोण के पास लौटो।" }, "location": "loc_magadha_grama", "radius_m": 6 },
+        { "id": "say_watch", "type": "recite", "hud": { "key": "m.ch07_prep_gate_servant.o.recite", "en": "Tell Shona the prison watch word for word.", "hi": "शोण को कारागार का पहरा शब्दशः बताओ।" }, "target": "npc_o_shona", "minigame": "recite_message", "params": { "words": ["three", "jailers", "first", "watch", "keys", "with", "the", "old", "one", "who", "sleeps", "after", "the", "drums"], "mistakes_counter": "watch_mistakes" } }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_paid" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_servant", "when": { "type": "npc_hurt_by_player", "npc": "npc_x_gate_servant" }, "reason": { "key": "m.ch07_prep_gate_servant.f.hurt", "en": "You hurt the man you came to befriend.", "hi": "जिससे दोस्ती करने आए थे, उसी को चोट पहुँचा दी।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_hired",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_hired.1", "en": "You are the suta from Anga? The horse fair said you can lead six horses through a market and lose none.", "hi": "तुम अंग के सूत हो? घोड़ों के मेले में सुना कि तुम छह घोड़े बाज़ार से निकाल लाओ और एक भी न खोए।" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch07_prep_gate_servant.c_hired.2", "en": "Seven, on a good day. What do you pay?", "hi": "अच्छे दिन सात। तुम क्या दोगे?" } },
+        { "speaker": "npc_o_shona", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_hired.3", "en": "Four nishka to bring these into the royal stable yard. And a little more if you can make a friend of the man who keeps its gate.", "hi": "इन्हें शाही अस्तबल तक पहुँचाने के चार निष्क। और थोड़ा ज़्यादा, अगर उसके द्वार-रक्षक से दोस्ती कर सको।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_hired.4", "en": "A friend at a king's gate. That is not a horse dealer's errand.", "hi": "राजा के द्वार पर एक मित्र। यह घोड़ों के व्यापारी का काम नहीं लगता।" } },
+        { "speaker": "npc_o_shona", "mood": "stern", "text": { "key": "d.ch07_prep_gate_servant.c_hired.5", "en": "It is a good errand. Nobody will be hurt by what you do. That is all I can say.", "hi": "यह अच्छा काम है। तुम्हारे किए से किसी को चोट नहीं पहुँचेगी। बस इतना ही कह सकती हूँ।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_prep_gate_servant.c_hired.6", "en": "My father says a suta drives where he is paid and does not ask the road why. Four nishka, and the rest after.", "hi": "मेरे पिता कहते हैं, सूत वहाँ हाँकता है जहाँ के पैसे मिलें और रास्ते से 'क्यों' नहीं पूछता। चार निष्क, और बाक़ी बाद में।" } }
+      ]
+    },
+    {
+      "id": "c_servant",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_gate_servant", "mood": "amused", "text": { "key": "d.ch07_prep_gate_servant.c_servant.1", "en": "The new horses? Good beasts. Anga, by the cut of your cloth. Anga! Your Karna once stood in this very pit against our king.", "hi": "नए घोड़े? बढ़िया जानवर। कपड़े के ढंग से अंग के लगते हो। अंग! तुम्हारा कर्ण कभी इसी अखाड़े में हमारे राजा के सामने खड़ा हुआ था।" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch07_prep_gate_servant.c_servant.2", "en": "And your king gave him a town for it. I grew up in his father's house.", "hi": "और इसके लिए तुम्हारे राजा ने उसे एक नगर दिया। मैं उसके पिता के घर में पला हूँ।" } },
+        { "speaker": "npc_x_gate_servant", "mood": "amused", "text": { "key": "d.ch07_prep_gate_servant.c_servant.3", "en": "Then you will have a strong back too. Every man of Anga talks big. Show me, or pay me; I do not care which.", "hi": "तो तुम्हारी पीठ भी मज़बूत होगी। अंग का हर आदमी बड़ी-बड़ी बातें करता है। दिखाओ, या पैसे दो; मुझे फ़र्क़ नहीं पड़ता।" } }
+      ],
+      "choices": [
+        {
+          "id": "bout",
+          "text": { "key": "d.ch07_prep_gate_servant.c_servant.bout", "en": "Put me in the ring with your young malla. If I stay three falls, you buy the sura.", "hi": "मुझे अपने युवा मल्ल के साथ घेरे में उतारो। अगर मैं तीन पटखनियों तक टिका, तो सुरा तुम पिलाओगे।" },
+          "effects": [ { "do": "set_flag", "flag": "ch07.servant_way", "value": "bout" } ]
+        },
+        {
+          "id": "bribe",
+          "text": { "key": "d.ch07_prep_gate_servant.c_servant.bribe", "en": "Two nishka now, and you get first ride on the grey mare.", "hi": "अभी दो निष्क, और धूसर घोड़ी की पहली सवारी तुम्हारी।" },
+          "effects": [ { "do": "add_nishka", "amount": -2 }, { "do": "add_dharma", "amount": -2 }, { "do": "set_flag", "flag": "ch07.servant_way", "value": "bribe" } ]
+        },
+        {
+          "id": "stories",
+          "text": { "key": "d.ch07_prep_gate_servant.c_servant.stories", "en": "Buy me a cup and I will tell you how Karna stood up to the Pandava bowman at the display of arms. I was there, holding his father's horses.", "hi": "एक प्याला पिलाओ, फिर बताऊँगा कि शस्त्र-प्रदर्शन में कर्ण पांडव धनुर्धर के सामने कैसे खड़ा हुआ। मैं वहीं था, उसके पिता के घोड़े थामे।" },
+          "requires": { "type": "skill_at_least", "skill": "vak", "value": 25 },
+          "effects": [ { "do": "set_flag", "flag": "ch07.servant_way", "value": "stories" } ]
+        }
+      ]
+    },
+    {
+      "id": "c_bout",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_x_gate_servant", "mood": "amused", "text": { "key": "d.ch07_prep_gate_servant.c_bout.1", "en": "Oil him up, boys! The suta wants to taste Magadha sand!", "hi": "तेल लगाओ इसे, लड़कों! सूत मगध की मिट्टी चखना चाहता है!" } },
+        { "speaker": "npc_s_malla", "mood": "proud", "text": { "key": "d.ch07_prep_gate_servant.c_bout.2", "en": "Hands on the shoulders, charioteer. Do not cry when you land.", "hi": "कंधों पर हाथ रखो, सारथी। गिरो तो रोना मत।" } }
+      ]
+    },
+    {
+      "id": "c_watch",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_gate_servant", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_watch.1", "en": "Why do you ask about the prison? No, do not tell me. A man who asks about the prison has a friend inside, and I have carried their water too.", "hi": "तुम कारागार के बारे में क्यों पूछते हो? नहीं, मत बताओ। जो कारागार के बारे में पूछे, उसका कोई अपना भीतर होता है, और मैंने भी उनका पानी ढोया है।" } },
+        { "speaker": "npc_x_gate_servant", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_watch.2", "en": "Three jailers on the first watch. The keys go with the old one, and the old one sleeps after the drums.", "hi": "पहले पहर में तीन जेलर। चाबियाँ बूढ़े के पास रहती हैं, और बूढ़ा नगाड़ों के बाद सो जाता है।" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch07_prep_gate_servant.c_watch.3", "en": "Three jailers, first watch, keys with the old one, who sleeps after the drums.", "hi": "तीन जेलर, पहला पहर, चाबियाँ बूढ़े के पास, जो नगाड़ों के बाद सोता है।" } },
+        { "speaker": "npc_x_gate_servant", "mood": "sad", "text": { "key": "d.ch07_prep_gate_servant.c_watch.4", "en": "And the stable yard door is never barred when I am on it. Now go back to your horses, Anga man. I said nothing.", "hi": "और जब मैं पहरे पर होता हूँ, अस्तबल का द्वार कभी बंद नहीं होता। अब अपने घोड़ों के पास जाओ, अंग वाले। मैंने कुछ नहीं कहा।" } }
+      ]
+    },
+    {
+      "id": "c_paid",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_shona", "mood": "proud", "text": { "key": "d.ch07_prep_gate_servant.c_paid.1", "en": "Word for word. Here: four nishka, and two more. You never asked me why.", "hi": "शब्दशः। लो: चार निष्क, और दो ज़्यादा। तुमने कभी नहीं पूछा क्यों।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch07_prep_gate_servant.c_paid.2", "en": "I am asking now. Who is in that prison?", "hi": "अब पूछता हूँ। उस कारागार में कौन है?" } },
+        { "speaker": "npc_o_shona", "mood": "calm", "text": { "key": "d.ch07_prep_gate_servant.c_paid.3", "en": "Kings, suta. Old men who ask what season it is. Stay near the valley a few days; I may need a driver who does not ask the road why.", "hi": "राजा, सूत। बूढ़े लोग जो पूछते हैं कि कौन-सी ऋतु है। कुछ दिन घाटी के पास रहना; मुझे ऐसे सारथी की ज़रूरत पड़ सकती है जो रास्ते से 'क्यों' न पूछे।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "all_horses", "text": { "key": "m.ch07_prep_gate_servant.medal.horses", "en": "Bring all six horses in without one bolting.", "hi": "एक भी घोड़ा भागे बिना छहों को पहुँचाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "bolted", "value": 1 } ] } },
+    { "id": "word_perfect", "text": { "key": "m.ch07_prep_gate_servant.medal.word", "en": "Say the prison watch without a mistake.", "hi": "बिना किसी भूल के कारागार का पहरा बताओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "watch_mistakes", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 6,
+    "xp": 140,
+    "skill_xp": { "ashva": 30, "vak": 30, "malla": 10 },
+    "standing": { "magadha": 1 }
+  },
+
+  "outcomes": [
+    {
+      "id": "won_in_ring",
+      "when": { "type": "flag", "flag": "ch07.servant_way", "equals": "bout" },
+      "rewards": { "skill_xp": { "malla": 30 }, "unlocks": [ "activity:wrestling_girivraja" ] },
+      "actions": [ { "do": "set_flag", "flag": "ch07_prep_gate_servant.done", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch07_prep_gate_servant.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "gate_servant" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "Karna once fought Jarasandha in single combat; pleased, Jarasandha gave him the town of Malini. Shanti Parva (section 5; from memory, to be checked). The gate servant's memory of it is our framing." },
+    { "kind": "fact", "note": "Girivraja is a seat of wrestling; Bhima's duel with Jarasandha is a wrestling bout (Sabha Parva). The town's pit is placed as in regions.json (wrestling_pit)." },
+    { "kind": "fact", "note": "Messages are spoken, not written (docs/research/story.txt, section 4); hence the recite minigame." },
+    { "kind": "design", "note": "Bhanu's hire as a horse driver, the gate servant, the bout, the prison watch and all pay are our invention. Bhanu does not know the whole plan; he serves Karna's house and is not yet on any side." }
+  ]
+}

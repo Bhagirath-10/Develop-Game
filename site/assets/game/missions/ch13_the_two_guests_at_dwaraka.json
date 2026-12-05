@@ -1,0 +1,1393 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_the_two_guests_at_dwaraka",
+  "kind": "story",
+  "title": {
+    "key": "m.ch13_the_two_guests_at_dwaraka.title",
+    "en": "The Two Guests at Dwaraka",
+    "hi": "द्वारका के दो अतिथि"
+  },
+  "summary": {
+    "key": "m.ch13_the_two_guests_at_dwaraka.summary",
+    "en": "Duryodhana hears that Arjuna has gone to ask Krishna for help, and Karna lends him his best driver. Race the prince down the long west road to Dwaraka so that he walks in first, wait at the door while Krishna wakes, and drive him home with an army and a smile that you do not share.",
+    "hi": "दुर्योधन सुनते हैं कि अर्जुन कृष्ण से सहायता माँगने गया है, और कर्ण अपना सबसे अच्छा सारथी उन्हें देते हैं। लंबे पश्चिमी मार्ग पर राजकुमार को द्वारका तक दौड़ाओ ताकि वे पहले भीतर जाएँ, कृष्ण के जागने तक द्वार पर प्रतीक्षा करो, और उन्हें एक सेना और एक ऐसी मुस्कान के साथ घर लाओ जो तुम्हारी नहीं।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": [
+    "udyoga",
+    "chariot",
+    "race",
+    "dwaraka",
+    "bhanu",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_duryodhana",
+    "location": "loc_royal_stables",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch13_the_wedding_at_upaplavya.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_royal_stables",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_linchpin_kit",
+      "item_horse_salve"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_travel",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_orders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.watch_orders",
+            "en": "Hear the prince at the royal stables.",
+            "hi": "शाही अस्तबल में राजकुमार की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_orders"
+          }
+        }
+      ],
+      "next": "drive_west"
+    },
+    {
+      "id": "drive_west",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.drive",
+            "en": "Drive the prince down the west road to the relay station past Matsya.",
+            "hi": "राजकुमार को पश्चिमी मार्ग से मत्स्य के आगे के घोड़ा-बदल पड़ाव तक ले चलो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_west_road_relay",
+          "radius_m": 12,
+          "params": {
+            "passenger": "duryodhana",
+            "fast_travel_after_km": 4,
+            "horse_stamina": true,
+            "road": [
+              "road_west_anarta"
+            ]
+          }
+        },
+        {
+          "id": "gentle",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.gentle",
+            "en": "Optional: keep the horses above half strength.",
+            "hi": "वैकल्पिक: घोड़ों की शक्ति आधी से ऊपर रखो।"
+          },
+          "optional": true,
+          "params": {
+            "horse_stamina_above": 0.5,
+            "sets_flag_on_fail": "ch13.dw_horses_spent"
+          }
+        }
+      ],
+      "next": "relay_night"
+    },
+    {
+      "id": "relay_night",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "give_item",
+          "item": "item_barley_measure"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_west_road_relay"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pandava_chariot",
+          "model": "chariot_two_horse_pair",
+          "location": "loc_west_road_relay"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandava_driver",
+          "npc": "npc_x_pandava_driver",
+          "model": "suta_driver",
+          "location": "loc_west_road_relay"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pandava_driver",
+          "task": "sleep"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_ashu"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tend",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.tend",
+            "en": "Feed and rub down the horses at the relay station.",
+            "hi": "पड़ाव पर घोड़ों को दाना दो और मालिश करो।"
+          },
+          "target": "item_barley_measure",
+          "location": "loc_west_road_relay",
+          "radius_m": 4
+        },
+        {
+          "id": "ashu",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.ashu",
+            "en": "Ashu has a plan for the other chariot in the yard.",
+            "hi": "आँगन में खड़े दूसरे रथ के लिए आशु के पास एक योजना है।"
+          },
+          "params": {
+            "conversation": "c_ashu"
+          }
+        }
+      ],
+      "next": "race"
+    },
+    {
+      "id": "race",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_race"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.hint.rival",
+            "en": "The Pandava chariot carries a monkey on its banner. Do not ram it: guests going to the same host do not fight on his road.",
+            "hi": "पांडव रथ की ध्वजा पर वानर है। उसे टक्कर मत मारो: एक ही मेज़बान के अतिथि उसके रास्ते पर नहीं लड़ते।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "race_gate",
+          "type": "race",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.race_gate",
+            "en": "Race to the gate of Dwaraka. The prince must walk in first.",
+            "hi": "द्वारका के द्वार तक दौड़ लगाओ। राजकुमार को पहले भीतर जाना है।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_dwaraka_west_arrival",
+          "radius_m": 15,
+          "params": {
+            "rival": "obj_pandava_chariot",
+            "need_place": 1,
+            "rival_speed": 0.97,
+            "rival_speed_if_flag": {
+              "ch13.dw_cut_traces": 0.85
+            },
+            "no_ramming": true,
+            "lose_flag": "ch13.dw_race_lost"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_race",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.dw_race_lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.f.lost_race",
+            "en": "The other chariot reached the gate first. The prince does not forgive a second place.",
+            "hi": "दूसरा रथ पहले द्वार पहुँच गया। राजकुमार दूसरा स्थान क्षमा नहीं करते।"
+          }
+        }
+      ],
+      "next": "the_door"
+    },
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "krishna",
+          "npc": "npc_krishna",
+          "model": "krishna",
+          "location": "loc_krishna_house_dwaraka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "prince_travel",
+          "location": "loc_krishna_house_door"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "krishna",
+          "task": "sleep"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_house",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.to_house",
+            "en": "Drive through the streets to Krishna's house.",
+            "hi": "गलियों से होते हुए कृष्ण के भवन तक रथ ले चलो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_krishna_house_dwaraka",
+          "radius_m": 10
+        },
+        {
+          "id": "watch_bed",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.watch_bed",
+            "en": "Wait at the door with the reins.",
+            "hi": "लगाम थामे द्वार पर प्रतीक्षा करो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_bedside"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_bedside"
+        }
+      ],
+      "next": "stables"
+    },
+    {
+      "id": "stables",
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_water_skin"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta",
+          "location": "loc_dwaraka_stables"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_daruka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "water",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.water",
+            "en": "Water the horses at the Yadava stables.",
+            "hi": "यादवों के अस्तबल में घोड़ों को पानी पिलाओ।"
+          },
+          "target": "item_water_skin",
+          "location": "loc_dwaraka_stables",
+          "radius_m": 4
+        },
+        {
+          "id": "daruka",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.daruka",
+            "en": "Greet Daruka, Krishna's charioteer.",
+            "hi": "कृष्ण के सारथी दारुक को नमस्कार करो।"
+          },
+          "target": "npc_daruka"
+        }
+      ],
+      "next": "balarama"
+    },
+    {
+      "id": "balarama",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "balarama",
+          "npc": "npc_balarama",
+          "model": "balarama",
+          "location": "loc_balarama_house_dwaraka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_bal",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.drive_bal",
+            "en": "Drive the prince to the house of Balarama.",
+            "hi": "राजकुमार को बलराम के भवन तक ले चलो।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_balarama_house_dwaraka",
+          "radius_m": 10
+        },
+        {
+          "id": "watch_bal",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.watch_bal",
+            "en": "Listen from the chariot.",
+            "hi": "रथ से सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_balarama"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_balarama"
+        }
+      ],
+      "next": "kritavarma"
+    },
+    {
+      "id": "kritavarma",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "warrior",
+          "location": "loc_dwaraka_assembly"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_kv",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.drive_kv",
+            "en": "Drive to the assembly of the Yadavas, where Kritavarma waits.",
+            "hi": "यादवों की सभा तक चलो, जहाँ कृतवर्मा प्रतीक्षा कर रहे हैं।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_dwaraka_assembly",
+          "radius_m": 12
+        },
+        {
+          "id": "watch_kv",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.watch_kv",
+            "en": "Kritavarma gives his answer.",
+            "hi": "कृतवर्मा अपना उत्तर देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kritavarma"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_kritavarma"
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_home_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.drive_home",
+            "en": "Bring the prince home to Hastinapura.",
+            "hi": "राजकुमार को हस्तिनापुर वापस लाओ।"
+          },
+          "target": "obj_chariot",
+          "location": "loc_royal_stables",
+          "radius_m": 12,
+          "params": {
+            "passenger": "duryodhana",
+            "fast_travel_after_km": 2
+          }
+        },
+        {
+          "id": "tell_karna",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_the_two_guests_at_dwaraka.o.tell_karna",
+            "en": "Karna wants to know what you saw at the bedside.",
+            "hi": "कर्ण जानना चाहते हैं कि तुमने शय्या के पास क्या देखा।"
+          },
+          "params": {
+            "conversation": "c_karna"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_guests",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_balarama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_daruka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_the_two_guests_at_dwaraka.f.hurt_guests",
+        "en": "You raised a hand in Dwaraka against a guest or a host. No one will speak of it; no one will forget it.",
+        "hi": "तुमने द्वारका में किसी अतिथि या मेज़बान पर हाथ उठाया। कोई इसकी बात नहीं करेगा; कोई इसे भूलेगा भी नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch13_the_two_guests_at_dwaraka.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.1",
+            "en": "The spies say Arjuna has taken the west road to Dwaraka. If he speaks to Krishna first, the Yadavas are his.",
+            "hi": "गुप्तचर कहते हैं अर्जुन द्वारका के पश्चिमी मार्ग पर निकल चुका है। अगर उसने कृष्ण से पहले बात कर ली, तो यादव उसके हो जाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.2",
+            "en": "Then you need the fastest pair in Hastinapura, and the driver who knows how to spare them. Bhanu.",
+            "hi": "तो आपको हस्तिनापुर की सबसे तेज़ जोड़ी चाहिए, और वह सारथी जो उन्हें बचाकर चलाना जानता है। भानु।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.3",
+            "en": "The west road is long, my prince. Horses that are pushed on the first day lie down on the fourth.",
+            "hi": "पश्चिमी मार्ग लंबा है, राजकुमार। पहले दिन दौड़ाए घोड़े चौथे दिन बैठ जाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.4",
+            "en": "Then do not push them on the first day. Push them on the last.",
+            "hi": "तो पहले दिन मत दौड़ाओ। अंतिम दिन दौड़ाना।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.5",
+            "en": "He will listen to the horses before he listens to you, friend. That is why I lend him.",
+            "hi": "मित्र, वह आपसे पहले घोड़ों की सुनेगा। इसीलिए तो उसे दे रहा हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.6",
+            "en": "Bring me to Dwaraka before the son of Kunti, suta, and Anga will hear your name sung.",
+            "hi": "सूत, मुझे कुंती-पुत्र से पहले द्वारका पहुँचा दो, और अंग में तुम्हारा नाम गाया जाएगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_orders.7",
+            "en": "Hold the rail, my prince. I will hold the rest.",
+            "hi": "रेलिंग पकड़िए, राजकुमार। बाकी मैं संभाल लूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_road.1",
+            "en": "Krishna is our kinsman as much as theirs. His sister is married to Arjuna; my daughter's husband is his son. Remember that when you speak at his gate.",
+            "hi": "कृष्ण जितने उनके संबंधी हैं, उतने ही हमारे। उनकी बहन अर्जुन की पत्नी है; मेरी पुत्री का पति उनका पुत्र है। उनके द्वार पर बोलो तो यह याद रखना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_road.2",
+            "en": "A suta does not speak at a king's gate, my prince. He waits with the horses.",
+            "hi": "सूत राजा के द्वार पर नहीं बोलता, राजकुमार। वह घोड़ों के साथ प्रतीक्षा करता है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_road.3",
+            "en": "Karna's people. Always so proud of being humble.",
+            "hi": "कर्ण के लोग। अपनी विनम्रता पर सदा इतने गर्वित।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_road.4",
+            "en": "Mind the rut on the left. The rains cut this road deep.",
+            "hi": "बाईं ओर की लीक से बचिए। बरसात ने यह रास्ता गहरा काट दिया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ashu",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.1",
+            "en": "Look whose chariot sleeps in our yard. The Pandava's pair, and their driver snoring by the wheel.",
+            "hi": "देखो किसका रथ हमारे आँगन में सो रहा है। पांडव की जोड़ी, और उनका सारथी पहिये के पास खर्राटे ले रहा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.2",
+            "en": "Leave it, Ashu. They have the same road as we do.",
+            "hi": "छोड़ो, आशु। उनका रास्ता भी वही है जो हमारा।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.3",
+            "en": "One cut on the traces, and the same road gets longer for them. Shakuni's house pays well for a short road for the prince.",
+            "hi": "रस्सियों पर एक कट, और वही रास्ता उनके लिए लंबा हो जाएगा। शकुनि का घर राजकुमार के छोटे रास्ते के लिए अच्छा देता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.choice.refuse",
+            "en": "No. A driver who cuts another driver's traces is no suta.",
+            "hi": "नहीं। जो सारथी दूसरे सारथी की रस्सियाँ काटे, वह सूत नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_choice",
+              "value": "refused"
+            }
+          ]
+        },
+        {
+          "id": "warn",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.choice.warn",
+            "en": "(Wake the Pandava driver and tell him to guard his traces.)",
+            "hi": "(पांडव सारथी को जगाओ और उससे कहो कि अपनी रस्सियों की रखवाली करे।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_choice",
+              "value": "warned"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.o_ashu.angry_with_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_ashu.choice.cut",
+            "en": "(Take Ashu's knife and cut the traces yourself.)",
+            "hi": "(आशु का चाकू लो और खुद रस्सियाँ काट दो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "add_nishka",
+              "amount": 4
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_cut_traces",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_choice",
+              "value": "cut"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.shakuni.owns_bhanu",
+              "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch13_the_two_guests_at_dwaraka.prayaschitta.c_ashu.cut",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_race",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_race.1",
+            "en": "There! The monkey banner, on the coast road. Now, Bhanu. Now is the last day.",
+            "hi": "वह रहा! वानर ध्वज, तट वाले मार्ग पर। अब, भानु। अब अंतिम दिन है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_race.2",
+            "en": "Hold on, my prince. Ha! Ha!",
+            "hi": "थामे रहिए, राजकुमार। हा! हा!"
+          }
+        },
+        {
+          "speaker": "npc_x_pandava_driver",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_race.3",
+            "en": "Anga's whip! Go on then, brother, the sea is not going anywhere!",
+            "hi": "अंग का चाबुक! चलो फिर, भाई, समुद्र कहीं नहीं भाग रहा!"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_race.4",
+            "en": "Faster! Let them eat our dust all the way to the gate!",
+            "hi": "और तेज़! द्वार तक उन्हें हमारी धूल खाने दो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_bedside",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.1",
+            "en": "(at the door, low) He sleeps. The prince goes in first and takes the fine seat at the head of the bed. Arjuna comes after him and stands at the foot, his hands joined.",
+            "hi": "(द्वार पर, धीमे) वे सो रहे हैं। राजकुमार पहले जाकर शय्या के सिरहाने सुंदर आसन पर बैठते हैं। अर्जुन उनके बाद आकर हाथ जोड़े पैरों की ओर खड़े हो जाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.2",
+            "en": "Welcome, both of you. What brings the sons of the Kuru house to Dwaraka on the same morning?",
+            "hi": "आप दोनों का स्वागत है। कुरु वंश के पुत्र एक ही सुबह द्वारका कैसे आए?"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.3",
+            "en": "War is coming, Keshava, and I ask your help. I came first. The custom is that the first to come is served first.",
+            "hi": "युद्ध आ रहा है, केशव, और मैं आपकी सहायता माँगता हूँ। मैं पहले आया। रीति है कि जो पहले आए, उसकी बात पहले सुनी जाए।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.4",
+            "en": "You came first, but my eyes fell first on Arjuna. So I will help you both. On one side, my army of the Narayanas, as many as there are. On the other side, I alone, and I will not take up arms in this war.",
+            "hi": "आप पहले आए, पर मेरी दृष्टि पहले अर्जुन पर पड़ी। इसलिए मैं दोनों की सहायता करूँगा। एक ओर मेरी नारायणी सेना, जितनी भी है। दूसरी ओर मैं अकेला, और मैं इस युद्ध में शस्त्र नहीं उठाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.5",
+            "en": "The younger chooses first. Choose, Partha.",
+            "hi": "छोटा पहले चुनता है। चुनो, पार्थ।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.6",
+            "en": "I choose you, Keshava. Unarmed.",
+            "hi": "मैं आपको चुनता हूँ, केशव। बिना शस्त्र के।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.7",
+            "en": "Then the army is mine. Thousands of warriors for one man who will not fight. I thank you, Krishna.",
+            "hi": "तो सेना मेरी है। एक ऐसे व्यक्ति के बदले हज़ारों योद्धा, जो लड़ेगा भी नहीं। धन्यवाद, कृष्ण।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_bedside.8",
+            "en": "(to himself, at the door) He is smiling. Both of them are smiling.",
+            "hi": "(द्वार पर, स्वयं से) वे मुस्कुरा रहे हैं। दोनों मुस्कुरा रहे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_daruka",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_daruka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_daruka.1",
+            "en": "You drove the Kuru prince from Hastinapura in that time? Your horses have Sindhu blood, or you have no mercy.",
+            "hi": "तुम उस समय में कुरु राजकुमार को हस्तिनापुर से ले आए? या तो तुम्हारे घोड़ों में सिंधु का रक्त है, या तुममें दया नहीं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_daruka.2",
+            "en": "Sindhu blood, and a driver who walked beside them up the hills.",
+            "hi": "सिंधु का रक्त, और एक सारथी जो चढ़ाइयों पर उनके साथ पैदल चला।"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_daruka.3",
+            "en": "Then you are a suta, not a whip. Tell your master something from me: the army he won today is great. But I have driven my master through battles. Count the man, not the men.",
+            "hi": "तो तुम सूत हो, चाबुक नहीं। अपने स्वामी से मेरी ओर से एक बात कहना: आज जो सेना उन्हें मिली वह बड़ी है। पर मैंने अपने स्वामी को युद्धों में से होकर चलाया है। लोगों को नहीं, उस एक व्यक्ति को गिनो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_daruka.4",
+            "en": "My master is Karna of Anga, not the prince. And Karna counts nobody but Arjuna.",
+            "hi": "मेरे स्वामी अंग के कर्ण हैं, राजकुमार नहीं। और कर्ण अर्जुन के सिवा किसी को नहीं गिनते।"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_daruka.5",
+            "en": "Then he counts well. Water them slowly; the sea wind fools them into drinking too fast.",
+            "hi": "तो वे ठीक गिनते हैं। इन्हें धीरे पानी पिलाना; समुद्र की हवा इन्हें बहुत जल्दी पीने को बहका देती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_balarama",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_balarama.1",
+            "en": "Teacher, you taught me the mace. Stand with your pupil now.",
+            "hi": "गुरुदेव, आपने मुझे गदा सिखाई। अब अपने शिष्य के साथ खड़े होइए।"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_balarama.2",
+            "en": "I told Krishna in the assembly at Upaplavya that both sides are our kin. He did not listen. I will not fight for Arjuna, and I will not fight for you.",
+            "hi": "मैंने उपप्लव्य की सभा में कृष्ण से कहा था कि दोनों पक्ष हमारे संबंधी हैं। उन्होंने नहीं सुना। मैं न अर्जुन के लिए लड़ूँगा, न तुम्हारे लिए।"
+          }
+        },
+        {
+          "speaker": "npc_balarama",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_balarama.3",
+            "en": "Go, son of the Bharata line. Fight as a kshatriya should. That is all the help I give.",
+            "hi": "जाओ, भरत वंश के पुत्र। क्षत्रिय की तरह लड़ना। बस यही सहायता मैं देता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_balarama.4",
+            "en": "Then I take your blessing, teacher, and leave you your peace.",
+            "hi": "तो मैं आपका आशीर्वाद लेता हूँ, गुरुदेव, और आपको आपकी शांति देता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kritavarma",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_kritavarma.1",
+            "en": "Krishna has given himself to one side and his army to the other. The Bhojas are free to choose. I give you an akshauhini, son of Dhritarashtra.",
+            "hi": "कृष्ण ने स्वयं को एक पक्ष को और अपनी सेना दूसरे को दे दी। भोज चुनने को स्वतंत्र हैं। धृतराष्ट्र-पुत्र, मैं तुम्हें एक अक्षौहिणी देता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_kritavarma.2",
+            "en": "Bhanu! Did you hear? An army in the morning, an army at noon. Arjuna rides home with one unarmed cowherd.",
+            "hi": "भानु! सुना? सुबह एक सेना, दोपहर एक सेना। अर्जुन एक निहत्थे ग्वाले के साथ घर लौट रहा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_kritavarma.3",
+            "en": "I heard, my prince.",
+            "hi": "सुना, राजकुमार।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_kritavarma.4",
+            "en": "Do not call him that in Dwaraka, prince. Not in the streets, and not near me.",
+            "hi": "द्वारका में उन्हें ऐसा मत कहो, राजकुमार। न गलियों में, न मेरे पास।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_home_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_home_road.1",
+            "en": "You are quiet, suta. You think I chose badly.",
+            "hi": "तुम चुप हो, सूत। तुम सोचते हो मैंने गलत चुना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_home_road.2",
+            "en": "I think the horses are tired, my prince.",
+            "hi": "मैं सोचता हूँ घोड़े थक गए हैं, राजकुमार।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_home_road.3",
+            "en": "Wars are won by numbers. Even your Karna will say so.",
+            "hi": "युद्ध संख्या से जीते जाते हैं। तुम्हारे कर्ण भी यही कहेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_karna",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna.1",
+            "en": "The prince is singing in the hall. He says he won all of Dwaraka. What did you see, Bhanu?",
+            "hi": "राजकुमार सभा में गा रहे हैं। कहते हैं उन्होंने पूरी द्वारका जीत ली। तुमने क्या देखा, भानु?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna.2",
+            "en": "I saw two men leave the same room smiling.",
+            "hi": "मैंने दो लोगों को एक ही कमरे से मुस्कुराते हुए निकलते देखा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna.choice.truth",
+            "en": "Arjuna chose Krishna alone, unarmed, over the whole army. And he did not look like a man who lost.",
+            "hi": "अर्जुन ने पूरी सेना के बदले अकेले, निहत्थे कृष्ण को चुना। और वे हारे हुए आदमी जैसे नहीं लगे।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_told_karna",
+              "value": "truth"
+            },
+            {
+              "do": "set_flag",
+              "flag": "npc.karna.proud_of_bhanu",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "comfort",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna.choice.comfort",
+            "en": "The prince won an army and a Bhoja king. Arjuna took a man who swore not to fight.",
+            "hi": "राजकुमार ने एक सेना और एक भोज राजा जीता। अर्जुन ने एक ऐसा आदमी लिया जिसने न लड़ने की शपथ ली।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_told_karna",
+              "value": "comfort"
+            }
+          ]
+        },
+        {
+          "id": "daruka",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna.choice.daruka",
+            "en": "Krishna's driver told me to count the man, not the men.",
+            "hi": "कृष्ण के सारथी ने कहा: लोगों को नहीं, उस एक व्यक्ति को गिनो।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch13.dw_told_karna",
+              "value": "daruka"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_karna_answer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_the_two_guests_at_dwaraka.c_karna_answer.1",
+            "en": "Then Arjuna chose well, and the prince is happy. Both can be true, Bhanu. Feed the horses double tonight.",
+            "hi": "तो अर्जुन ने अच्छा चुना, और राजकुमार प्रसन्न हैं। दोनों सच हो सकते हैं, भानु। आज रात घोड़ों को दोगुना दाना देना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_race",
+      "text": {
+        "key": "m.ch13_the_two_guests_at_dwaraka.medal.clean_race",
+        "en": "Win the race without cutting the rival's traces.",
+        "hi": "प्रतिद्वंद्वी के जोत काटे बिना दौड़ जीतो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch13.dw_cut_traces",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fair_warning",
+      "text": {
+        "key": "m.ch13_the_two_guests_at_dwaraka.medal.fair_warning",
+        "en": "Warn the Pandava driver about the traces.",
+        "hi": "पांडव सारथी को जोतों के बारे में चेताओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch13.dw_choice",
+        "equals": "warned"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 420,
+    "skill_xp": {
+      "ratha": 60,
+      "ashva": 20,
+      "vak": 10
+    },
+    "standing": {
+      "kuru": 1,
+      "vrishni": 1
+    },
+    "unlocks": [
+      "area:anarta",
+      "activity:chariot_race_dwaraka"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "cut_traces",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.dw_cut_traces",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "gandhara": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_two_guests_at_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_karna_answer"
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.daruka.distrusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "warned_rival",
+      "when": {
+        "type": "flag",
+        "flag": "ch13.dw_choice",
+        "equals": "warned"
+      },
+      "rewards": {
+        "dharma": 2
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_two_guests_at_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_karna_answer"
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.arjuna.knows_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch13_the_two_guests_at_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_karna_answer"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Duryodhana and Arjuna go to Dwaraka; Krishna is asleep; Duryodhana sits at the head of the bed, Arjuna at the foot; Krishna sees Arjuna first; he offers his Narayana army to one side and himself, not fighting, to the other; the younger chooses first and Arjuna chooses Krishna; Duryodhana is glad of the army. Balarama refuses to fight for either; Kritavarma gives Duryodhana an akshauhini. Udyoga Parva 7 (Ganguli), and docs/research/story.txt line 46. [CHECK] wording of the speeches; lines here are paraphrases.",
+      "url": "https://sacred-texts.com/hin/m05/m05007.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Kin ties named by Duryodhana: Subhadra (Krishna's sister) is Arjuna's wife; Duryodhana's daughter Lakshmana married Krishna's son Samba (Anushasana/Sabha tradition). [CHECK] the marriage is told in some versions only."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu as Duryodhana's driver, Karna lending him, the race on the coast road, Ashu's offer to cut the traces, the Pandava driver, Daruka's talk at the stables and Bhanu's report to Karna are our invention. The epic only says the two arrived on the same day and Duryodhana went in first."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_royal_stables = Hastinapura royal stables (existing). loc_west_road_relay = courier relay station on the west road 2 km west of poi west_gate (region matsya). loc_dwaraka_west_arrival = poi west_arrival (region anarta). loc_krishna_house_dwaraka and loc_krishna_house_door = Krishna's house and its door in settlement dwaraka. loc_dwaraka_stables = the Yadava chariot yard by the sea gate (poi sea_gate). loc_balarama_house_dwaraka = Balarama's house in settlement dwaraka. loc_dwaraka_assembly = the Yadava assembly hall (Sudharma) in settlement dwaraka."
+    },
+    {
+      "kind": "design",
+      "note": "Krishna is shown asleep, then speaking calmly; the camera stays at the door with Bhanu. No one in the scene is mocked; Kritavarma rebukes the prince's slur."
+    }
+  ]
+}

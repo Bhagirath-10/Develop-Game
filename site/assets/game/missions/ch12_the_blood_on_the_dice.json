@@ -1,0 +1,1247 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_the_blood_on_the_dice",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_the_blood_on_the_dice.title",
+    "en": "Blood on the Dice",
+    "hi": "पासे पर रक्त"
+  },
+  "summary": {
+    "key": "m.ch12_the_blood_on_the_dice.summary",
+    "en": "Matsya celebrates the prince who beat the Kurus alone. At the king's dice board, Kanka says one sentence too many, and Vasanti must run to the door. Then two days of keeping Kanaka from the court, and on the third morning, five men in royal white on the thrones of kings.",
+    "hi": "मत्स्य उस राजकुमार का उत्सव मनाता है जिसने अकेले कुरुओं को हराया। राजा की चौसर पर कंक एक वाक्य अधिक कह देते हैं, और वासंती को द्वार की ओर दौड़ना पड़ता है। फिर दो दिन कनक को सभा से दूर रखना, और तीसरी सुबह, राजाओं के आसनों पर राजसी श्वेत में पाँच पुरुष।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "court",
+    "reveal",
+    "stealth",
+    "follow",
+    "viratanagara",
+    "vasanti",
+    "chapter_end"
+  ],
+  "giver": {
+    "npc": "npc_sudeshna",
+    "location": "loc_sudeshna_quarters",
+    "blip": {
+      "icon": "story",
+      "letter": "M",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_northern_raid.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 14,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_sudeshna_quarters",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "garlands",
+  "stages": [
+    {
+      "id": "garlands",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "give_item",
+          "item": "item_gift_garland"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_garland_post",
+          "model": "garland_post_x6",
+          "location": "loc_viratanagara"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "crowd",
+          "npc": "npc_a_townsman",
+          "model": "festive_crowd_x30",
+          "location": "loc_viratanagara"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_streets"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "garlands",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.garlands",
+            "en": "The king is home and the prince has won. Hang victory garlands along the king's road (6).",
+            "hi": "राजा घर आ गए और राजकुमार जीत गए। राजमार्ग पर विजय-मालाएँ टाँगो (6)।"
+          },
+          "target": "obj_garland_post",
+          "count": 6,
+          "location": "loc_viratanagara",
+          "radius_m": 200,
+          "params": {
+            "before_event": "king_chariot_passes",
+            "late_flag": "ch12.garlands_late"
+          }
+        },
+        {
+          "id": "flowers",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.flowers",
+            "en": "Bring the queen's flower-basket to the court for the king's game of dice.",
+            "hi": "राजा के पासों के खेल के लिए रानी की फूलों की टोकरी सभा में ले जाओ।"
+          },
+          "target": "npc_sudeshna",
+          "location": "loc_virata_sabha",
+          "radius_m": 6,
+          "params": {
+            "item": "item_gift_garland"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "take_item",
+          "item": "item_gift_garland"
+        }
+      ],
+      "next": "the_dice"
+    },
+    {
+      "id": "the_dice",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king_home",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanka",
+          "npc": "npc_yudhishthira",
+          "model": "kanka",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sudeshna",
+          "npc": "npc_sudeshna",
+          "model": "queen",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "sairandhri",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_dice_board",
+          "model": "dice_board_gold",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dice"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "game",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.game",
+            "en": "Virata sits down to dice with Kanka.",
+            "hi": "विराट कंक के साथ पासे खेलने बैठते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dice"
+          }
+        }
+      ],
+      "next": "the_door"
+    },
+    {
+      "id": "the_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "uttara",
+          "npc": "npc_uttara",
+          "model": "prince_victor",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brihannala",
+          "npc": "npc_arjuna",
+          "model": "brihannala",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "doorkeeper",
+          "npc": "npc_s_doorkeeper",
+          "model": "doorkeeper",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_door"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.run",
+            "en": "Get to the outer door before the prince and his charioteer come in.",
+            "hi": "राजकुमार और उनके सारथी के भीतर आने से पहले बाहरी द्वार तक पहुँचो।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 5,
+          "params": {
+            "late_after_s": 15,
+            "late_flag": "ch12.door_late"
+          }
+        },
+        {
+          "id": "stop",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.stop",
+            "en": "Brihannala is at the door with Uttara.",
+            "hi": "ब्रिहन्नला उत्तर के साथ द्वार पर है।"
+          },
+          "params": {
+            "conversation": "c_door"
+          }
+        }
+      ],
+      "next": "kanaka"
+    },
+    {
+      "id": "kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "merchant_spy",
+          "location": "loc_virata_sura_house"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kanaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.find",
+            "en": "Kanaka the Kaurava spy is in the city. Vidura's word: keep him from the court until the third day.",
+            "hi": "कौरव भेदिया कनक नगर में है। विदुर का संदेश: तीसरे दिन तक उसे सभा से दूर रखो।"
+          },
+          "location": "loc_virata_sura_house",
+          "radius_m": 10
+        },
+        {
+          "id": "mislead",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.mislead",
+            "en": "Kanaka is drinking alone.",
+            "hi": "कनक अकेला पी रहा है।"
+          },
+          "params": {
+            "conversation": "c_kanaka"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch12.kanaka_way",
+            "equals": "lead_out"
+          },
+          "goto": "lead_out"
+        },
+        {
+          "goto": "watch_him"
+        }
+      ]
+    },
+    {
+      "id": "lead_out",
+      "objectives": [
+        {
+          "id": "east_road",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.east_road",
+            "en": "He believes you. Make sure he takes the east road out of the city.",
+            "hi": "उसने तुम पर विश्वास किया। सुनिश्चित करो कि वह नगर से पूर्वी मार्ग से निकले।"
+          },
+          "target": "npc_o_kanaka",
+          "location": "loc_virata_east_gate",
+          "radius_m": 15,
+          "params": {
+            "min_gap_m": 30,
+            "max_gap_m": 120,
+            "seen_flag": "ch12.kanaka_saw_tail"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tail_seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.kanaka_saw_tail",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_the_blood_on_the_dice.f.tail_seen",
+            "en": "Kanaka sees the sairandhri's girl behind him, and turns back to the palace.",
+            "hi": "कनक अपने पीछे सैरंध्री की लड़की को देख लेता है, और महल की ओर लौट पड़ता है।"
+          }
+        }
+      ],
+      "next": "third_day"
+    },
+    {
+      "id": "watch_him",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "washers",
+          "npc": "npc_a_washer",
+          "model": "washerwomen_x3",
+          "location": "loc_viratanagara"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "two_days",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.two_days",
+            "en": "Two days. Keep Kanaka away from the palace gate (he must not get within 50 paces).",
+            "hi": "दो दिन। कनक को महल के द्वार से दूर रखो (वह 50 कदम के भीतर न आए)।"
+          },
+          "location": "loc_viratanagara",
+          "radius_m": 400,
+          "time_limit_s": 240,
+          "params": {
+            "time_scale": "two_days",
+            "keep_npc_from": {
+              "npc": "npc_o_kanaka",
+              "location": "loc_virata_palace_gate",
+              "radius_m": 50
+            },
+            "breach_flag": "ch12.kanaka_at_gate",
+            "distractions": [
+              "washers",
+              "fruit_cart",
+              "gate_rumour"
+            ]
+          }
+        }
+      ],
+      "next": "third_day"
+    },
+    {
+      "id": "third_day",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "draupadi_royal",
+          "location": "loc_sudeshna_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hair",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.hair",
+            "en": "The third morning. Go to the sairandhri in the queen's quarters.",
+            "hi": "तीसरी सुबह। रानी के कक्षों में सैरंध्री के पास जाओ।"
+          },
+          "target": "npc_draupadi",
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 4
+        },
+        {
+          "id": "not_yet",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.not_yet",
+            "en": "She is sitting with her hair loose.",
+            "hi": "वह खुले बालों के साथ बैठी हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hair"
+          }
+        }
+      ],
+      "next": "thrones"
+    },
+    {
+      "id": "thrones",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 10
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pandavas",
+          "npc": "npc_yudhishthira",
+          "model": "royal_white",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "royal_white",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "royal_white",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "royal_white",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "royal_white",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "virata",
+          "npc": "npc_virata",
+          "model": "king_home",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttara",
+          "npc": "npc_uttara",
+          "model": "prince_victor",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttaraa",
+          "npc": "npc_uttaraa",
+          "model": "princess",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "draupadi_royal",
+          "location": "loc_virata_sabha"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_reveal"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_sabha",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.to_sabha",
+            "en": "Go to the court. Something is happening.",
+            "hi": "सभा में जाओ। कुछ हो रहा है।"
+          },
+          "location": "loc_virata_sabha",
+          "radius_m": 10
+        },
+        {
+          "id": "reveal",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.reveal",
+            "en": "Five men in royal white are sitting on the thrones of the kings.",
+            "hi": "राजसी श्वेत वस्त्रों में पाँच पुरुष राजाओं के आसनों पर बैठे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_reveal"
+          }
+        },
+        {
+          "id": "stay_or_go",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_the_blood_on_the_dice.o.stay_or_go",
+            "en": "Draupadi sends for you.",
+            "hi": "द्रौपदी तुम्हें बुलाती हैं।"
+          },
+          "params": {
+            "conversation": "c_choice"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_choice"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_virata"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sudeshna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_uttara"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_doorkeeper"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townsman"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kanaka" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_the_blood_on_the_dice.f.hurt_people",
+        "en": "A sairandhri does not strike anyone in the king's house.",
+        "hi": "सैरंध्री राजा के घर में किसी पर हाथ नहीं उठाती।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_the_blood_on_the_dice.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_streets",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_streets.1",
+            "en": "The prince beat all the Kurus alone! Bhishma, Drona, Karna, all of them! The boy who was afraid of the dark!",
+            "hi": "राजकुमार ने अकेले सारे कुरुओं को हरा दिया! भीष्म, द्रोण, कर्ण, सबको! वह लड़का जो अँधेरे से डरता था!"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_streets.2",
+            "en": "(Alone. With a dancing-master driving. You hang the garlands and say nothing.)",
+            "hi": "(अकेले। एक नृत्य-शिक्षक को सारथी बनाकर। तुम मालाएँ टाँगती हो और कुछ नहीं कहतीं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dice",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_virata",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.1",
+            "en": "My son! My son has beaten the Kurus! Did you hear, Kanka? Bhishma, Drona, Karna, all driven off by Uttara!",
+            "hi": "मेरा बेटा! मेरे बेटे ने कुरुओं को हरा दिया! सुना, कंक? भीष्म, द्रोण, कर्ण, सब उत्तर ने भगा दिए!"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.2",
+            "en": "With Brihannala as his charioteer, how could he not win, king?",
+            "hi": "ब्रिहन्नला उनकी सारथी थीं, राजन, तो वे कैसे न जीतते?"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.3",
+            "en": "Brihannala! I speak of my son, and you talk of the dancing-teacher!",
+            "hi": "ब्रिहन्नला! मैं अपने बेटे की बात करता हूँ, और तुम नृत्य-शिक्षिका की बात करते हो!"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.4",
+            "en": "With Brihannala as his charioteer, he would have beaten the gods.",
+            "hi": "ब्रिहन्नला सारथी हों, तो वे देवताओं को भी हरा देते।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.5",
+            "en": "(The king throws the die into Kanka's face. Blood runs from his nose. Kanka does not move. He cups his hand under it so it does not fall.)",
+            "hi": "(राजा पासा कंक के मुँह पर मारते हैं। उनकी नाक से रक्त बहता है। कंक नहीं हिलते। वे हाथ नीचे लगाते हैं ताकि वह गिरे नहीं।)"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.6",
+            "en": "(She is there at once, with a golden bowl of water, and catches every drop. She does not look at the king.)",
+            "hi": "(वे तुरंत वहाँ होती हैं, पानी का सोने का कटोरा लिए, और हर बूँद थाम लेती हैं। वे राजा की ओर नहीं देखतीं।)"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.7",
+            "en": "Why do you do that, sairandhri?",
+            "hi": "तुम ऐसा क्यों करती हो, सैरंध्री?"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.8",
+            "en": "If the blood of this man falls on the ground of your kingdom, king, the rain will not fall on it for as many years as the drops. I am saving your kingdom.",
+            "hi": "अगर इस पुरुष का रक्त आपके राज्य की धरती पर गिरे, राजन, तो जितनी बूँदें उतने वर्ष वहाँ वर्षा नहीं होगी। मैं आपका राज्य बचा रही हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_dice.9",
+            "en": "(Very low, to Vasanti, while the king is turned away:) Girl. Run to the door. Let the prince in alone. Do not let Brihannala in until this is gone. She has sworn to kill anyone who sheds my blood outside of battle.",
+            "hi": "(बहुत धीरे, वासंती से, जब राजा मुँह फेरे हैं:) लड़की। द्वार तक दौड़ो। राजकुमार को अकेले आने दो। जब तक यह न मिटे ब्रिहन्नला को भीतर मत आने दो। उसने शपथ ली है कि युद्ध के बाहर जो मेरा रक्त बहाए उसे मार डालेगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_door",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_uttara",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_door.1",
+            "en": "Let me in! My father is waiting! Come, Brihannala!",
+            "hi": "मुझे भीतर जाने दो! मेरे पिता प्रतीक्षा कर रहे हैं! आओ, ब्रिहन्नला!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_door.2",
+            "en": "(Brihannala looks at you, then at your hands, which are shaking.) What is it?",
+            "hi": "(ब्रिहन्नला तुम्हें देखती हैं, फिर तुम्हारे हाथों को, जो काँप रहे हैं।) क्या बात है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "queen",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_door.choice.queen",
+            "en": "\"The queen's women are waiting for you with the princess. She wants to hear about the battle first.\"",
+            "hi": "\"रानी की दासियाँ राजकुमारी के साथ आपकी प्रतीक्षा कर रही हैं। वे पहले युद्ध की बात सुनना चाहती हैं।\""
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.door_way",
+              "value": "princess"
+            }
+          ]
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_door.choice.truth",
+            "en": "\"Kanka asks you to wait outside. He says you will know why.\"",
+            "hi": "\"कंक कहते हैं आप बाहर प्रतीक्षा करें। वे कहते हैं आप समझ जाएँगी क्यों।\""
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.door_way",
+              "value": "truth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_kanaka.1",
+            "en": "The little maid from Hastinapura. I hear the dice-man of Matsya had a nosebleed today. Clumsy of him.",
+            "hi": "हस्तिनापुर की छोटी दासी। सुना है आज मत्स्य के पासे वाले की नाक से ख़ून बहा। उनकी लापरवाही।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_kanaka.2",
+            "en": "You hear a great deal.",
+            "hi": "आप बहुत कुछ सुनते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_kanaka.3",
+            "en": "I hear that the Kurus went home without their upper cloths. I hear Duryodhana says the thirteenth year was not over. I would like very much to see this Kanka's face, close up, before the third day.",
+            "hi": "सुना है कुरु अपने उत्तरीय के बिना घर गए। सुना है दुर्योधन कहते हैं तेरहवाँ वर्ष पूरा नहीं हुआ था। मैं तीसरे दिन से पहले इस कंक का चेहरा पास से देखना चाहूँगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "lead_out",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_kanaka.choice.lead_out",
+            "en": "Tell him Kanka was sent away to the eastern villages in disgrace, and the road is that way.",
+            "hi": "उससे कहो कंक को अपमानित करके पूर्वी गाँवों में भेज दिया गया, और रास्ता उधर है।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.kanaka_way",
+              "value": "lead_out"
+            }
+          ]
+        },
+        {
+          "id": "watch",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_kanaka.choice.watch",
+            "en": "Laugh and leave. Then keep an eye on him for two days.",
+            "hi": "हँसकर चली जाओ। फिर दो दिन उस पर नज़र रखो।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.kanaka_way",
+              "value": "watch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_hair",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_hair.1",
+            "en": "The year is over. Let me braid your hair, my lady. For the court.",
+            "hi": "वर्ष पूरा हो गया। मुझे आपके बाल गूँथने दीजिए, देवी। सभा के लिए।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_hair.2",
+            "en": "(She puts her hand over yours, gently.) Not yet.",
+            "hi": "(वे धीरे से अपना हाथ तुम्हारे हाथ पर रखती हैं।) अभी नहीं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_hair.3",
+            "en": "My lady?",
+            "hi": "देवी?"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_hair.4",
+            "en": "I was dragged by this hair into the hall of the Kurus. I will tie it up again when that is answered for. Not before.",
+            "hi": "इन्हीं बालों से मुझे कुरुओं की सभा में घसीटा गया था। जब उसका उत्तर मिलेगा तब मैं इन्हें फिर बाँधूँगी। उससे पहले नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_hair.5",
+            "en": "But you may put this in it. (She gives you a single white flower.) Today I am a queen again. A queen may wear one flower.",
+            "hi": "पर तुम इसमें यह लगा सकती हो। (वे तुम्हें एक सफ़ेद फूल देती हैं।) आज मैं फिर रानी हूँ। रानी एक फूल पहन सकती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_reveal",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_virata",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.1",
+            "en": "Kanka! The dice-man, on the seat of kings? Who gave you leave?",
+            "hi": "कंक! पासे वाला, राजाओं के आसन पर? तुम्हें किसने अनुमति दी?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.2",
+            "en": "King, this man is fit to sit on the throne of Indra himself. He is Yudhishthira, son of Kunti, Dharma's son. The year is over.",
+            "hi": "राजन, यह पुरुष स्वयं इंद्र के आसन के योग्य हैं। ये युधिष्ठिर हैं, कुंती के पुत्र, धर्म के पुत्र। वर्ष पूरा हो गया।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.3",
+            "en": "Your cook is Bhima. Your horse-keeper is Nakula, your cattle-keeper Sahadeva. Your queen's sairandhri is Draupadi. And I am Arjuna.",
+            "hi": "आपका रसोइया भीम हैं। आपके अश्वपाल नकुल, पशुपाल सहदेव। आपकी रानी की सैरंध्री द्रौपदी हैं। और मैं अर्जुन हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_uttara",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.4",
+            "en": "Father, it was he who beat the Kurus, not I. I only drove.",
+            "hi": "पिताजी, कुरुओं को उन्होंने हराया, मैंने नहीं। मैंने बस रथ चलाया।"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.5",
+            "en": "(He looks at Yudhishthira's face, at the mark of the die, and his eyes fill.) I struck you. In my own court I struck you, and you caught the blood so it would not hurt my land.",
+            "hi": "(वे युधिष्ठिर के चेहरे को, पासे के निशान को देखते हैं, और उनकी आँखें भर आती हैं।) मैंने आपको मारा। अपनी ही सभा में मैंने आपको मारा, और आपने रक्त थामा ताकि मेरी धरती को हानि न हो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.6",
+            "en": "You sheltered us for a year, king. That is all I will remember.",
+            "hi": "आपने एक वर्ष हमें शरण दी, राजन। मुझे बस यही याद रहेगा।"
+          }
+        },
+        {
+          "speaker": "npc_virata",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.7",
+            "en": "Then let Matsya be bound to you. Arjuna, take my daughter Uttaraa as your wife.",
+            "hi": "तो मत्स्य आपसे बँध जाए। अर्जुन, मेरी बेटी उत्तरा को पत्नी के रूप में स्वीकार करो।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.8",
+            "en": "King, for a year I taught her to dance, and she trusted me as a daughter trusts her father. I will take her as my daughter: as the wife of my son Abhimanyu, Subhadra's son.",
+            "hi": "राजन, एक वर्ष मैंने उसे नृत्य सिखाया, और उसने मुझ पर वैसे विश्वास किया जैसे बेटी पिता पर करती है। मैं उसे बेटी के रूप में स्वीकार करूँगा: अपने पुत्र अभिमन्यु, सुभद्रा के पुत्र, की पत्नी के रूप में।"
+          }
+        },
+        {
+          "speaker": "npc_uttaraa",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_reveal.9",
+            "en": "(She hides her smile behind her sleeve and runs to tell her dolls about it, still wearing the Kurus' cloths.)",
+            "hi": "(वह आस्तीन के पीछे मुस्कान छिपाती है और अपनी गुड़ियों को बताने दौड़ जाती है, जो अब भी कुरुओं के वस्त्र पहने हैं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_choice.1",
+            "en": "Vasanti. We go to Upaplavya, and then there will be messengers, and perhaps a war. You came here for Vidura. You may go back to him with all of this, or you may stay with me.",
+            "hi": "वासंती। हम उपप्लव्य जा रहे हैं, फिर दूत आएँगे, और शायद युद्ध। तुम विदुर के लिए यहाँ आई थीं। तुम यह सब लेकर उनके पास लौट सकती हो, या मेरे साथ रह सकती हो।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_choice.2",
+            "en": "(Hastinapura, Vidura's house, the court where she was dragged. Or the road with her.)",
+            "hi": "(हस्तिनापुर, विदुर का घर, वह सभा जहाँ उन्हें घसीटा गया। या उनके साथ का रास्ता।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_choice.choice.stay",
+            "en": "Stay with Draupadi, and go to Upaplavya.",
+            "hi": "द्रौपदी के साथ रहो, और उपप्लव्य जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.vasanti_path",
+              "value": "upaplavya"
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "text": {
+            "key": "d.ch12_the_blood_on_the_dice.c_choice.choice.return",
+            "en": "Go back to Vidura with everything you saw.",
+            "hi": "जो कुछ देखा वह लेकर विदुर के पास लौटो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.vasanti_path",
+              "value": "hastinapura"
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "at_the_door",
+      "text": {
+        "key": "m.ch12_the_blood_on_the_dice.medal.at_the_door",
+        "en": "Reach the door within 15 seconds.",
+        "hi": "15 सेकंड के भीतर द्वार पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.door_late",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sent_away",
+      "text": {
+        "key": "m.ch12_the_blood_on_the_dice.medal.sent_away",
+        "en": "Send Kanaka down the east road.",
+        "hi": "कनक को पूर्वी मार्ग पर भेजो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.kanaka_way",
+        "equals": "lead_out"
+      }
+    },
+    {
+      "id": "all_garlands",
+      "text": {
+        "key": "m.ch12_the_blood_on_the_dice.medal.all_garlands",
+        "en": "Hang the garlands before the king's chariot passes.",
+        "hi": "राजा का रथ गुज़रने से पहले मालाएँ टाँगो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.garlands_late",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 15,
+    "xp": 500,
+    "skill_xp": {
+      "vak": 30,
+      "gudha": 25
+    },
+    "standing": {
+      "matsya": 1,
+      "pandava": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "stays",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.vasanti_path",
+        "equals": "upaplavya"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_blood_on_the_dice.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "returns",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.vasanti_path",
+        "equals": "hastinapura"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_blood_on_the_dice.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_the_blood_on_the_dice.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Back in the city Virata praises Uttara; Yudhishthira (Kanka) says that with Brihannala as charioteer Uttara must win; Virata strikes him in the face with a die and his nose bleeds; Draupadi catches the blood in a golden vessel of water; Yudhishthira has the door-keeper admit Uttara alone, because Arjuna had vowed to kill anyone who drew his blood outside of battle. On the third day the Pandavas sit on the thrones in royal dress; Arjuna names them; Virata offers Uttaraa to Arjuna, who accepts her for his son Abhimanyu, as he had been her teacher. Virata Parva, Vaivahika sub-parva, sections 68-72 (Ganguli; [CHECK] section numbers)."
+    },
+    {
+      "kind": "fact",
+      "note": "Uttaraa asks for the Kurus' fine cloths for her dolls before the battle; Uttara brings them (Virata Parva, sections 36 and 66; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Draupadi refusing to tie her hair \"until it is answered for\" follows the later tellings (for example Bhatta Narayana's Venisamhara) more than the critical text; [CHECK] later tellings. Shown with dignity, without detail of the dice hall."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti at the door, Kanaka the spy, the garlands, the flower and the final choice are our invention. The wedding itself is left to chapter 13."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_viratanagara = settlement viratanagara; loc_virata_sabha = Virata's assembly hall; loc_virata_palace_gate = main palace gate; loc_virata_sura_house = drinking house of Viratanagara; loc_virata_east_gate = east gate of Viratanagara; loc_sudeshna_quarters = queen Sudeshna's quarters (all from earlier ch12 missions)."
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "schema_version": "1.0",
+  "id": "ch02_sons_of_the_reins",
+  "kind": "story",
+  "title": { "key": "m.ch02_sons_of_the_reins.title", "en": "Sons of the Reins", "hi": "रास के बेटे" },
+  "summary": {
+    "key": "m.ch02_sons_of_the_reins.summary",
+    "en": "Meet Bhanu, a young suta of Adhiratha's household. Harness a pair of Sindhu horses from the king's stable, try them on the arena road, race Shakuni's driver Ashu back to the stables, then fetch Karna from his morning prayer at the river.",
+    "hi": "भानु से मिलो, अधिरथ के घराने का एक युवा सूत। राजा के अस्तबल से आई सिंधु घोड़ों की जोड़ी जोतो, उन्हें रंगभूमि वाले मार्ग पर आज़माओ, शकुनि के सारथी आशु से अस्तबल तक दौड़ लगाओ, फिर नदी पर प्रातः की प्रार्थना से कर्ण को ले आओ।"
+  },
+  "chapter": 2,
+  "kingdom": "kuru",
+  "tags": ["bhanu_intro", "chariot", "race", "horses", "karna", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_adhiratha",
+    "office": "suta",
+    "location": "loc_royal_stables",
+    "blip": { "icon": "story", "letter": "C", "color": "green" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch01.done", "equals": true } ],
+    "hours": { "from": 4, "to": 9 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_royal_stables", "radius_m": 4, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": ["item_drivers_goad"],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 5 },
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "dyuman", "npc": "npc_o_dyuman", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_npc", "id": "pair", "npc": "npc_horse_chariot", "model": "horse_chariot_pair_sindhu", "location": "loc_royal_stables" },
+        { "do": "spawn_prop", "id": "obj_bhanu_chariot", "model": "chariot_two_horse_light", "location": "loc_royal_stables" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch02r.o.intro", "en": "Wake up, Bhanu.", "hi": "उठो, भानु।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
+      ],
+      "next": "harness"
+    },
+    {
+      "id": "harness",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_harness_parts", "model": "harness_parts_4", "location": "loc_royal_stables" },
+        { "do": "show_hint", "text": { "key": "hint.ch02r.harness", "en": "Bhanu drives. Hold the reins in both hands; tap to loosen, hold to shorten. The goad is shown to the horses far more often than it touches them.", "hi": "भानु सारथी है। रास दोनों हाथों में थामो; ढीली करने को हल्का दबाओ, छोटी करने को दबाए रखो। अंकुश घोड़ों को दिखाया ज़्यादा जाता है, छुआया कम।" } }
+      ],
+      "objectives": [
+        {
+          "id": "get_parts", "type": "collect",
+          "hud": { "key": "m.ch02r.o.parts", "en": "Fetch the yoke, the reins, the breast straps and the axle pin (4).", "hi": "जुआ, रास, छाती के पट्टे और धुरी की कील लाओ (4)।" },
+          "target": "obj_harness_parts", "count": 4
+        },
+        {
+          "id": "calm_pair", "type": "talk_to",
+          "hud": { "key": "m.ch02r.o.calm", "en": "Calm the new horses and put them under the yoke.", "hi": "नए घोड़ों को शांत करो और उन्हें जुए में जोतो।" },
+          "target": "npc_horse_chariot", "location": "loc_royal_stables", "radius_m": 3,
+          "params": { "hold_seconds": 4, "skill": "ashva" }
+        }
+      ],
+      "next": "practice_lap"
+    },
+    {
+      "id": "practice_lap",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "dyuman", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_lesson" }
+      ],
+      "objectives": [
+        {
+          "id": "drive_post", "type": "drive_chariot",
+          "hud": { "key": "m.ch02r.o.lap", "en": "Drive up the arena road, round the turning post and back to the start.", "hi": "रंगभूमि मार्ग पर चलो, मोड़ के खंभे का चक्कर लगाओ और शुरुआत पर लौटो।" },
+          "target": "obj_bhanu_chariot", "location": "loc_arena_road", "radius_m": 10,
+          "params": { "gates": 6, "turning_post": "loc_arena_road_post", "bump_counter": "lap_bumps" }
+        }
+      ],
+      "next": "ashu"
+    },
+    {
+      "id": "ashu",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ashu", "npc": "npc_o_ashu", "model": "suta", "location": "loc_arena_road" },
+        { "do": "spawn_prop", "id": "obj_ashu_chariot", "model": "chariot_two_horse_gandhara", "location": "loc_arena_road" },
+        { "do": "set_npc_task", "id": "dyuman", "task": "idle" },
+        { "do": "play_cutscene", "conversation": "c_ashu" }
+      ],
+      "objectives": [
+        {
+          "id": "race_ashu", "type": "race",
+          "hud": { "key": "m.ch02r.o.race", "en": "Race Ashu back to the royal stables.", "hi": "आशु से शाही अस्तबल तक दौड़ लगाओ।" },
+          "target": "npc_o_ashu", "location": "loc_royal_stables", "radius_m": 12,
+          "params": { "rivals": ["npc_o_ashu"], "vehicle": "obj_bhanu_chariot", "place_flag": "ch02_reins.place", "ramming": true }
+        }
+      ],
+      "next": "to_river"
+    },
+    {
+      "id": "to_river",
+      "on_enter": [ { "do": "play_dialogue", "conversation": "c_after_race" } ],
+      "objectives": [
+        {
+          "id": "drive_river", "type": "drive_chariot",
+          "hud": { "key": "m.ch02r.o.river", "en": "Drive to the river steps to fetch Karna.", "hi": "कर्ण को लाने के लिए घाट तक रथ ले चलो।" },
+          "target": "obj_bhanu_chariot", "location": "loc_hastina_steps", "radius_m": 25
+        }
+      ],
+      "next": "karna_prayer"
+    },
+    {
+      "id": "karna_prayer",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_karna_prayer_place" },
+        { "do": "set_npc_task", "id": "karna", "task": "pray_at_fire" },
+        { "do": "show_hint", "text": { "key": "hint.ch02r.prayer", "en": "Karna stands in the river facing the rising sun. Wait at a respectful distance until he is done.", "hi": "कर्ण उगते सूरज की ओर मुँह करके नदी में खड़े हैं। उनकी प्रार्थना पूरी होने तक आदर से दूर रहकर प्रतीक्षा करो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "wait_prayer", "type": "wait",
+          "hud": { "key": "m.ch02r.o.wait", "en": "Wait with the horses until Karna finishes his prayer.", "hi": "जब तक कर्ण प्रार्थना पूरी न करें, घोड़ों के साथ प्रतीक्षा करो।" },
+          "location": "loc_hastina_steps", "radius_m": 30, "time_limit_s": 25
+        }
+      ],
+      "fail": [
+        {
+          "id": "disturbed",
+          "when": { "type": "distance_less", "location": "loc_karna_prayer_place", "meters": 8 },
+          "reason": { "key": "m.ch02r.f.prayer", "en": "You drove into the water while Karna was at prayer.", "hi": "कर्ण प्रार्थना कर रहे थे और तुम रथ पानी में ले गए।" },
+          "warn_first": { "key": "m.ch02r.w.prayer", "en": "Too close. Draw back.", "hi": "बहुत पास। पीछे हटो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_karna" } ],
+      "next": "drive_karna"
+    },
+    {
+      "id": "drive_karna",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "karna", "task": "follow_player" },
+        { "do": "play_dialogue", "conversation": "c_ride" }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home", "type": "drive_chariot",
+          "hud": { "key": "m.ch02r.o.home", "en": "Drive Karna home to the sutas' quarter. Gently.", "hi": "कर्ण को सूतों की बस्ती तक घर ले चलो। धीरे-धीरे।" },
+          "target": "obj_bhanu_chariot", "location": "loc_suta_quarter", "radius_m": 12,
+          "params": { "passenger": "npc_karna", "bump_counter": "bumps", "max_speed": "trot" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_horses",
+      "when": { "type": "any", "of": [
+                    {
+                    "type": "npc_hurt_by_player",
+                    "npc": "npc_horse_chariot"
+                    },
+                    {
+                    "type": "npc_hurt_by_player",
+                    "npc": "npc_karna"
+                    },
+                    {
+                    "type": "npc_hurt_by_player",
+                    "npc": "npc_adhiratha"
+                    },
+                    {
+                    "type": "npc_hurt_by_player",
+                    "npc": "npc_o_dyuman"
+                    }
+                    ] },
+      "reason": { "key": "m.ch02r.f.horses", "en": "A suta who beats his horses is no suta.", "hi": "जो सूत अपने घोड़ों को पीटे, वह सूत नहीं।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.1", "en": "Up, Bhanu. Horses do not wait for a singer to finish his dream.", "hi": "उठो, भानु। घोड़े किसी गायक का सपना पूरा होने की प्रतीक्षा नहीं करते।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.intro.2", "en": "It was a good dream, father. I was winning a race, and the whole city was shouting my name. Wrongly, but loudly.", "hi": "अच्छा सपना था, पिताजी। मैं दौड़ जीत रहा था, और पूरा नगर मेरा नाम पुकार रहा था। ग़लत, पर ज़ोर से।" } },
+        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.intro.3", "en": "A pair has come from the king's stable for the showing. Sindhu horses. They have never felt our hands.", "hi": "प्रदर्शन के लिए राजा के अस्तबल से एक जोड़ी आई है। सिंधु के घोड़े। उन्होंने कभी हमारे हाथ नहीं जाने।" } },
+        { "speaker": "npc_adhiratha", "mood": "stern", "text": { "key": "d.ch02r.intro.4", "en": "Harness them. Take them up the arena road, round the post and back. If they shy at the crowd tomorrow, it is my head.", "hi": "इन्हें जोतो। रंगभूमि वाले मार्ग पर ले जाओ, खंभे का चक्कर लगाकर लौटो। कल अगर ये भीड़ से बिदके, तो मेरा सिर जाएगा।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.intro.5", "en": "And Karna? Does he drive tomorrow?", "hi": "और कर्ण? क्या कल वे रथ चलाएँगे?" } },
+        { "speaker": "npc_adhiratha", "mood": "sad", "text": { "key": "d.ch02r.intro.6", "en": "Karna does not want the reins. He wants the bow. Bring him from the river when you are done. He prays to the sun there every morning.", "hi": "कर्ण को रास नहीं चाहिए। उसे धनुष चाहिए। काम हो जाए तो उसे नदी से ले आना। वह हर सुबह वहाँ सूर्य की उपासना करता है।" } },
+        { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.intro.7", "en": "Go. And sing to the horses, not to the girls at the well.", "hi": "जाओ। और गाना घोड़ों को सुनाना, कुएँ वाली लड़कियों को नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_lesson",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 12,
+      "lines": [
+        { "speaker": "npc_o_dyuman", "mood": "calm", "text": { "key": "d.ch02r.lesson.1", "en": "Loose reins on the straight. Let them run; they want to.", "hi": "सीधे रास्ते पर रास ढीली। दौड़ने दो; वे दौड़ना चाहते हैं।" } },
+        { "speaker": "npc_o_dyuman", "mood": "calm", "text": { "key": "d.ch02r.lesson.2", "en": "At the post, short rein on the inside horse. Show the goad. Do not use it.", "hi": "खंभे पर भीतर वाले घोड़े की रास छोटी। अंकुश दिखाओ। चलाओ मत।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.lesson.3", "en": "You say that every morning, father.", "hi": "आप यह हर सुबह कहते हैं, पिताजी।" } },
+        { "speaker": "npc_o_dyuman", "mood": "neutral", "text": { "key": "d.ch02r.lesson.4", "en": "And every morning you forget it at the post. The archer gets the songs. The driver gets him home.", "hi": "और हर सुबह तुम खंभे पर भूल जाते हो। धनुर्धर को गीत मिलते हैं। सारथी उसे घर पहुँचाता है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.lesson.5", "en": "And who sings about the driver?", "hi": "और सारथी के गीत कौन गाता है?" } },
+        { "speaker": "npc_o_dyuman", "mood": "amused", "text": { "key": "d.ch02r.lesson.6", "en": "The driver. That is why a suta learns songs as well as reins.", "hi": "सारथी ख़ुद। इसीलिए सूत रास के साथ गीत भी सीखता है।" } }
+      ]
+    },
+    {
+      "id": "c_ashu",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_ashu", "mood": "amused", "text": { "key": "d.ch02r.ashu.1", "en": "The old men of Anga sent their boy out with the king's horses? Good. My Gandhara pair needs someone to beat.", "hi": "अंग के बूढ़ों ने अपने लड़के को राजा के घोड़ों के साथ भेज दिया? अच्छा है। मेरी गांधार जोड़ी को हराने के लिए कोई चाहिए।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.ashu.2", "en": "Ashu. Does Shakuni's stable let you out without a rope now?", "hi": "आशु। क्या शकुनि का अस्तबल अब तुम्हें बिना रस्सी के बाहर छोड़ने लगा?" } },
+        { "speaker": "npc_o_ashu", "mood": "proud", "text": { "key": "d.ch02r.ashu.3", "en": "Back to the royal stables. First one through the gate. Unless the son of a song-singer is afraid.", "hi": "शाही अस्तबल तक। जो पहले द्वार से निकले। अगर गवैये का बेटा डरता न हो तो।" } },
+        { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch02r.ashu.4", "en": "Afraid of a man who oils his moustache more often than his axle? Go.", "hi": "उस आदमी से डरूँ जो धुरी से ज़्यादा अपनी मूँछों में तेल लगाता है? चलो।" } }
+      ]
+    },
+    {
+      "id": "c_after_race",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_adhiratha", "mood": "neutral", "text": { "key": "d.ch02r.after.1", "en": "Racing the king's horses on the morning before the showing. If my legs were young I would beat you with this goad. Go and fetch Karna.", "hi": "प्रदर्शन से पहले की सुबह राजा के घोड़ों से दौड़! मेरे पैर जवान होते तो इसी अंकुश से पीटता। जाओ, कर्ण को लाओ।" } }
+      ]
+    },
+    {
+      "id": "c_karna",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.1", "en": "Bhanu. You stood back until the prayer was done. Your father taught you well.", "hi": "भानु। तुम प्रार्थना पूरी होने तक पीछे खड़े रहे। तुम्हारे पिता ने तुम्हें अच्छा सिखाया है।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.karna.2", "en": "He taught me to stand back from two things: a horse's hooves and a great man at prayer.", "hi": "उन्होंने मुझे दो चीज़ों से दूर रहना सिखाया: घोड़े के खुरों से, और प्रार्थना करते बड़े आदमी से।" } },
+        { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.karna.3", "en": "I am no great man. A suta's son, the city says.", "hi": "मैं कोई बड़ा आदमी नहीं। सूत का बेटा, नगर कहता है।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.4", "en": "The city says many things. It also says the Gandhara horses are the fastest on the arena road.", "hi": "नगर बहुत कुछ कहता है। यह भी कहता है कि रंगभूमि मार्ग पर गांधार के घोड़े सबसे तेज़ हैं।" } },
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.5", "en": "Tomorrow the princes will shoot before the king, and the teacher will smile at Arjuna.", "hi": "कल राजकुमार राजा के सामने बाण चलाएँगे, और गुरु अर्जुन को देखकर मुस्कुराएँगे।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch02r.karna.6", "en": "And you?", "hi": "और आप?" } },
+        { "speaker": "npc_karna", "mood": "proud", "text": { "key": "d.ch02r.karna.7", "en": "I will be there. Not with the reins. With the bow.", "hi": "मैं वहाँ रहूँगा। रास लेकर नहीं। धनुष लेकर।" } },
+        { "speaker": "p_bhanu", "mood": "afraid", "text": { "key": "d.ch02r.karna.8", "en": "Father Adhiratha will not like it.", "hi": "पिता अधिरथ को यह अच्छा नहीं लगेगा।" } },
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.karna.9", "en": "He will like it least of all, and he will come anyway. That is a father. Drive, Bhanu. Gently. I want to keep my hair dry today.", "hi": "उन्हें सबसे कम अच्छा लगेगा, और फिर भी वे आएँगे। पिता ऐसे ही होते हैं। चलो, भानु। धीरे। आज मैं अपने बाल सूखे रखना चाहता हूँ।" } }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch02r.ride.1", "en": "Sing something, Bhanu. Not about me.", "hi": "कुछ गाओ, भानु। मेरे बारे में नहीं।" } },
+        { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.ride.2", "en": "Then I will sing about the horse who carried a king and was never thanked. It has many verses.", "hi": "तो मैं उस घोड़े का गीत गाऊँगा जिसने राजा को ढोया और जिसे कभी धन्यवाद नहीं मिला। इसके बहुत से पद हैं।" } },
+        { "speaker": "npc_karna", "mood": "amused", "text": { "key": "d.ch02r.ride.3", "en": "Sing the short version.", "hi": "छोटा वाला सुनाओ।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "beat_ashu",
+      "text": { "key": "m.ch02r.medal.ashu", "en": "Beat Ashu to the stables.", "hi": "अस्तबल तक आशु को हराओ।" },
+      "check": { "type": "flag", "flag": "ch02_reins.place", "equals": 1 }
+    },
+    {
+      "id": "smooth_ride",
+      "text": { "key": "m.ch02r.medal.smooth", "en": "Drive Karna home without a single bump.", "hi": "कर्ण को बिना एक भी झटके के घर पहुँचाओ।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "bumps", "value": 1 } ] }
+    },
+    {
+      "id": "clean_lap",
+      "text": { "key": "m.ch02r.medal.lap", "en": "Round the turning post without touching it.", "hi": "मोड़ के खंभे को छुए बिना चक्कर लगाओ।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "lap_bumps", "value": 1 } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 2,
+    "xp": 150,
+    "skill_xp": { "ratha": 60, "ashva": 30, "vak": 5 },
+    "standing": { "city": 1 },
+    "unlocks": ["activity:chariot_race_arena_road", "area:arena_road"],
+    "flags": { "ch02_sons_of_the_reins.done": true, "hero.p_bhanu.unlocked": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "beat_ashu",
+      "when": { "type": "flag", "flag": "ch02_reins.place", "equals": 1 },
+      "rewards": { "nishka": 1 },
+      "actions": [
+        { "do": "set_flag", "flag": "ch02_sons_of_the_reins.done", "value": true },
+        { "do": "set_flag", "flag": "npc.ashu.grudge", "value": true }
+      ]
+    },
+    {
+      "id": "done",
+      "actions": [ { "do": "set_flag", "flag": "ch02_sons_of_the_reins.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_bhanu_chariot"] },
+
+  "sources": [
+    { "kind": "fact", "note": "Adhiratha is the suta (charioteer) who raised Karna; Karna is called a suta's son (Adi Parva). Karna's daily worship of the sun at the river, facing east, is told in the Vana and Udyoga Parvas; we show it here as his habit." },
+    { "kind": "fact", "note": "Horses from Sindhu and the north-west are the prized horses of the epic (docs/research; doc 02 B8 'a horse from the north-west')." },
+    { "kind": "design", "note": "Bhanu, his father Dyuman, Ashu of Shakuni's stable, the borrowed pair, the practice lap and the race to the stables are our invention (doc 03, Part 2: Bhanu is first playable in chapter 2). Karna's words to Bhanu are ours; they foreshadow the display of arms without claiming any epic speech." }
+  ]
+}

@@ -1,0 +1,952 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_warn_the_naga_village",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_warn_the_naga_village.title",
+    "en": "Warn the Naga Village",
+    "hi": "नाग गाँव को चेतावनी"
+  },
+  "summary": {
+    "key": "m.ch06_warn_the_naga_village.summary",
+    "en": "Nila runs into the builders' camp: a brahmin who shines like fire has asked Krishna and Arjuna for the forest of Khandava, and their chariots are taking the two sides of it. Run with her to the Naga village before the ring closes, and bring the families out by the river before the fire comes.",
+    "hi": "नीला दौड़ती हुई शिल्पियों के डेरे में आती है: अग्नि-सा दमकता एक ब्राह्मण कृष्ण और अर्जुन से खांडव वन माँग चुका है, और उनके रथ उसके दोनों ओर जा रहे हैं। घेरा बंद होने से पहले उसके साथ नाग गाँव तक दौड़ो, और आग आने से पहले परिवारों को नदी के रास्ते बाहर निकालो।"
+  },
+  "chapter": 6,
+  "kingdom": "forest",
+  "tags": [
+    "khandava",
+    "rescue",
+    "escort",
+    "forest_peoples",
+    "nila",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_nila",
+    "office": "huntsman",
+    "location": "loc_settlers_grama",
+    "blip": {
+      "icon": "story",
+      "letter": "N",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_race_of_the_new_city.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 12,
+      "to": 16
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_settlers_grama",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_spear",
+      "item_reed_arrows_20"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "nila_comes",
+  "stages": [
+    {
+      "id": "nila_comes",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_woman",
+          "location": "loc_settlers_grama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "porter",
+          "location": "loc_settlers_grama"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_nila_runs"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_nila",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.watch_nila",
+            "en": "Nila runs into the builders' camp.",
+            "hi": "नीला दौड़ती हुई शिल्पियों के डेरे में आती है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_nila_runs"
+          }
+        }
+      ],
+      "next": "overlook"
+    },
+    {
+      "id": "overlook",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "walk_to",
+          "location": "loc_khandava_overlook"
+        },
+        {
+          "do": "give_item",
+          "item": "item_bow_bamboo"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "run_overlook",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.run_overlook",
+            "en": "Run with Nila to the overlook on the Yamuna.",
+            "hi": "नीला के साथ यमुना के ऊँचे स्थान तक दौड़ो।"
+          },
+          "target": "npc_o_nila",
+          "location": "loc_khandava_overlook",
+          "radius_m": 10,
+          "time_limit_s": 150
+        },
+        {
+          "id": "watch_river",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.watch_river",
+            "en": "Look down at the river.",
+            "hi": "नीचे नदी की ओर देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_overlook"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_overlook"
+        }
+      ],
+      "next": "into_the_forest"
+    },
+    {
+      "id": "into_the_forest",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "ring",
+          "seconds": 720
+        },
+        {
+          "do": "start_timer",
+          "timer": "ring_fast",
+          "seconds": 675
+        },
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "walk_to",
+          "location": "loc_naga_village"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_village",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.to_village",
+            "en": "Follow Nila down the forest paths to the Naga village.",
+            "hi": "वन के रास्तों से नीला के पीछे नाग गाँव तक चलो।"
+          },
+          "target": "npc_o_nila",
+          "location": "loc_naga_village",
+          "radius_m": 20,
+          "params": {
+            "terrain": "dense_forest",
+            "animals_fleeing": true
+          }
+        }
+      ],
+      "next": "the_headman"
+    },
+    {
+      "id": "the_headman",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "elder",
+          "npc": "npc_a_naga",
+          "model": "naga_chief",
+          "location": "loc_naga_village"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "villagers",
+          "npc": "npc_a_naga",
+          "model": "naga_chief",
+          "location": "loc_naga_village"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "speak_elder",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.speak_elder",
+            "en": "Speak to the village elder.",
+            "hi": "गाँव के बुज़ुर्ग से बात करो।"
+          },
+          "target": "npc_a_naga",
+          "location": "loc_naga_village",
+          "radius_m": 4
+        },
+        {
+          "id": "persuade",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.persuade",
+            "en": "Make him listen.",
+            "hi": "उसे सुनने को मनाओ।"
+          },
+          "params": {
+            "conversation": "c_headman"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_headman"
+        }
+      ],
+      "next": "gather"
+    },
+    {
+      "id": "gather",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_naga_families",
+          "model": "naga_family_groups_4",
+          "location": "loc_naga_village"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_goat_pens",
+          "model": "goat_pen_pair",
+          "location": "loc_naga_village"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "families",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.families",
+            "en": "Gather the families at the fish traps and the honey trees (4).",
+            "hi": "मछली के फंदों और शहद के पेड़ों पर गए परिवारों को इकट्ठा करो (4)।"
+          },
+          "target": "obj_naga_families",
+          "count": 4,
+          "location": "loc_naga_village",
+          "time_limit_s": 300,
+          "params": {
+            "guide": "nila"
+          }
+        },
+        {
+          "id": "free_goats",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.free_goats",
+            "en": "Open the goat pens so the animals can run (2).",
+            "hi": "बकरियों के बाड़े खोल दो ताकि जानवर भाग सकें (2)।"
+          },
+          "target": "obj_goat_pens",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "next": "to_the_river"
+    },
+    {
+      "id": "to_the_river",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "smoke"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_fire_front",
+          "model": "fire_front_west",
+          "location": "loc_fire_start"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_pool_boats",
+          "model": "dugout_boats_3",
+          "location": "loc_serpent_pool"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_river"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_out",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.lead_out",
+            "en": "Lead the villagers to the boats at the pool of the Nagas.",
+            "hi": "गाँव वालों को नागों के ताल पर नावों तक ले चलो।"
+          },
+          "target": "obj_naga_families",
+          "location": "loc_serpent_pool",
+          "radius_m": 15,
+          "params": {
+            "lost_flag": "ch06.family_lost",
+            "fire_front": "west"
+          }
+        },
+        {
+          "id": "ferry",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.ferry",
+            "en": "Hold the bank while the boats cross, three at a time.",
+            "hi": "जब तक नावें एक बार में तीन पार करें, किनारा संभाले रहो।"
+          },
+          "params": {
+            "seconds": 45,
+            "falling_branches": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_family",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.family_lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_warn_the_naga_village.f.lost_family",
+            "en": "A family was cut off by the fire.",
+            "hi": "एक परिवार आग से घिर गया।"
+          }
+        }
+      ],
+      "next": "nila_asks"
+    },
+    {
+      "id": "nila_asks",
+      "on_enter": [
+        {
+          "do": "stop_timer",
+          "timer": "ring"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_secret"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer_nila",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_warn_the_naga_village.o.answer_nila",
+            "en": "Nila asks you to keep a secret.",
+            "hi": "नीला तुमसे एक रहस्य रखने को कहती है।"
+          },
+          "params": {
+            "conversation": "c_secret"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "ring_closed",
+      "when": {
+        "type": "timer_expired",
+        "timer": "ring"
+      },
+      "reason": {
+        "key": "m.ch06_warn_the_naga_village.f.ring_closed",
+        "en": "The ring of fire closed before the village was out.",
+        "hi": "गाँव के निकलने से पहले आग का घेरा बंद हो गया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch06_warn_the_naga_village.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_nila_runs",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.1",
+            "en": "Soldier! Up! Leave the bricks!",
+            "hi": "सैनिक! उठो! ईंटें छोड़ो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.2",
+            "en": "Nila? What is it? You look as if you ran from the Yamuna.",
+            "hi": "नीला? क्या हुआ? लगता है यमुना से दौड़ती आई हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.3",
+            "en": "I did. Your princes are at the river with the dark chief of the Vrishnis. A brahmin came to them, tall, shining, with hair like flame. He asked them for food.",
+            "hi": "हाँ। तुम्हारे राजकुमार वृष्णियों के साँवले प्रमुख के साथ नदी पर हैं। उनके पास एक ब्राह्मण आया, लंबा, दमकता, ज्वाला जैसे केशों वाला। उसने उनसे भोजन माँगा।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.4",
+            "en": "And the food he asked for is Khandava. The whole forest. They gave their word.",
+            "hi": "और जो भोजन उसने माँगा, वह खांडव है। पूरा वन। उन्होंने वचन दे दिया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.5",
+            "en": "A forest cannot be eaten.",
+            "hi": "वन कोई खा नहीं सकता।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.6",
+            "en": "Fire can eat it. Their chariots are going to the two sides of the forest. When the ring is closed, nothing walks out. The Naga village is in the middle.",
+            "hi": "आग खा सकती है। उनके रथ वन के दोनों ओर जा रहे हैं। घेरा बंद हुआ, तो कुछ भी बाहर नहीं निकलेगा। नाग गाँव बीच में है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_nila_runs.7",
+            "en": "Go. I will tell Vishvaka you went for firewood.",
+            "hi": "जाओ। मैं विश्वक से कह दूँगा कि तुम लकड़ी लेने गए हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_overlook",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.1",
+            "en": "There, by the river. Two chariots. One has an ape on its banner.",
+            "hi": "वहाँ, नदी के पास। दो रथ। एक के ध्वज पर वानर है।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.2",
+            "en": "The brahmin gave them a bow, I saw it. A great bow, and quivers. And to the dark chief, a discus.",
+            "hi": "ब्राह्मण ने उन्हें एक धनुष दिया, मैंने देखा। एक विशाल धनुष, और तरकश। और साँवले प्रमुख को एक चक्र।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.3",
+            "en": "Arjuna. I carried his bows when we were boys.",
+            "hi": "अर्जुन। बचपन में मैं उनके धनुष ढोता था।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.4",
+            "en": "Then you know he does not miss. Run.",
+            "hi": "तो तुम जानते हो वह चूकता नहीं। दौड़ो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.5",
+            "en": "Takshaka's people will not listen to a Kuru soldier.",
+            "hi": "तक्षक के लोग कुरु सैनिक की बात नहीं सुनेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_overlook.6",
+            "en": "Takshaka has gone to Kurukshetra. His people will listen to me. And to you, if you speak quickly.",
+            "hi": "तक्षक कुरुक्षेत्र गया है। उसके लोग मेरी सुनेंगे। और तुम्हारी भी, अगर जल्दी बोलो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_headman",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_naga",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman.1",
+            "en": "A soldier of the city, in our village? The city that eats our trees every day?",
+            "hi": "नगर का सैनिक, हमारे गाँव में? वह नगर जो रोज़ हमारे पेड़ खाता है?"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman.2",
+            "en": "Listen to him, grandfather. I brought him. On my mother's name.",
+            "hi": "उसकी सुनो, दादा। मैं उसे लाई हूँ। मेरी माँ की सौगंध।"
+          }
+        },
+        {
+          "speaker": "npc_a_naga",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman.3",
+            "en": "Takshaka is away and Ashvasena is a boy. Who are you to tell us to leave our houses?",
+            "hi": "तक्षक बाहर है और अश्वसेन बालक है। तुम कौन होते हो हमें घर छोड़ने को कहने वाले?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "whole_truth",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman.choice.whole_truth",
+            "en": "The truth: the princes of my city and the chief of the Vrishnis have promised this forest to the fire. They are closing the ring now.",
+            "hi": "सच यह है: मेरे नगर के राजकुमारों और वृष्णियों के प्रमुख ने यह वन अग्नि को दे दिया है। वे अभी घेरा बंद कर रहे हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.nagas_know_who",
+              "value": true
+            }
+          ],
+          "then": "c_headman_truth"
+        },
+        {
+          "id": "only_run",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman.choice.only_run",
+            "en": "There is no time for who and why. Fire is coming from both sides. Take the children and run.",
+            "hi": "कौन और क्यों का समय नहीं। दोनों ओर से आग आ रही है। बच्चों को लो और भागो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch06.nagas_told_run",
+              "value": true
+            }
+          ],
+          "then": "c_headman_run"
+        }
+      ]
+    },
+    {
+      "id": "c_headman_truth",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_naga",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman_truth.1",
+            "en": "The princes of the city. So. We will go, soldier. And we will remember the names.",
+            "hi": "नगर के राजकुमार। तो यह बात है। हम जाएँगे, सैनिक। और नाम याद रखेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_headman_run",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_naga",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_headman_run.1",
+            "en": "Children first! Get the old ones to the river! Go!",
+            "hi": "पहले बच्चे! बूढ़ों को नदी की ओर ले चलो! जाओ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_river",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_river.1",
+            "en": "Smoke from the west. They have lit it. Faster!",
+            "hi": "पश्चिम से धुआँ। उन्होंने आग लगा दी। तेज़!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_river.2",
+            "en": "Children in the middle, old ones on the carts. Nobody goes back for pots!",
+            "hi": "बच्चे बीच में, बूढ़े गाड़ियों पर। बर्तनों के लिए कोई वापस नहीं जाएगा!"
+          }
+        },
+        {
+          "speaker": "npc_a_naga",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_river.3",
+            "en": "Boats at the pool! Three at a time!",
+            "hi": "ताल पर नावें! एक बार में तीन!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_secret",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret.1",
+            "en": "They are across. Most of them.",
+            "hi": "वे पार हो गए। अधिकांश।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret.2",
+            "en": "Now listen. Tomorrow they will put pickets round the burning. If the captains learn of this gap by the pool, it will be closed, and the next ones will not get out. Say nothing.",
+            "hi": "अब सुनो। कल वे जलते वन के चारों ओर पहरे बिठाएँगे। अगर सरदारों को ताल वाले इस रास्ते का पता चला, तो वह बंद कर दिया जाएगा, और अगले लोग नहीं निकल पाएँगे। कुछ मत कहना।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret.choice.keep",
+            "en": "I saw no gap. I was gathering firewood.",
+            "hi": "मैंने कोई रास्ता नहीं देखा। मैं लकड़ी बीन रहा था।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.kept_river_gap",
+              "value": true
+            }
+          ],
+          "then": "c_secret_kept"
+        },
+        {
+          "id": "report",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret.choice.report",
+            "en": "I am a soldier of the city, Nila. I will have to tell the captain.",
+            "hi": "मैं नगर का सैनिक हूँ, नीला। मुझे सरदार को बताना पड़ेगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "forest",
+              "amount": -2
+            },
+            {
+              "do": "add_standing",
+              "org": "pandava",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.reported_river_gap",
+              "value": true
+            }
+          ],
+          "then": "c_secret_reported"
+        }
+      ]
+    },
+    {
+      "id": "c_secret_kept",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret_kept.1",
+            "en": "Firewood. Good. Then we are friends, soldier.",
+            "hi": "लकड़ी। ठीक। तो हम मित्र हैं, सैनिक।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_secret_reported",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_warn_the_naga_village.c_secret_reported.1",
+            "en": "Then tell him. But do not ask me for the forest paths again.",
+            "hi": "तो बता दो। पर फिर कभी मुझसे वन के रास्ते मत माँगना।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "ahead_of_fire",
+      "text": {
+        "key": "m.ch06_warn_the_naga_village.medal.ahead_of_fire",
+        "en": "Bring everyone out with time to spare.",
+        "hi": "समय रहते सबको बाहर निकालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "ring_fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_goats",
+      "text": {
+        "key": "m.ch06_warn_the_naga_village.medal.the_goats",
+        "en": "Open the goat pens.",
+        "hi": "बकरियों के बाड़े खोलो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "free_goats"
+      }
+    },
+    {
+      "id": "no_one_left",
+      "text": {
+        "key": "m.ch06_warn_the_naga_village.medal.no_one_left",
+        "en": "Leave no family behind.",
+        "hi": "कोई परिवार पीछे न छूटे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.family_lost",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 260,
+    "skill_xp": {
+      "bala": 40,
+      "mriga": 30,
+      "vak": 20
+    },
+    "standing": {
+      "forest": 2
+    },
+    "unlocks": [
+      "mission:ch06_picket_at_the_fire"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "gap_kept",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.kept_river_gap",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_warn_the_naga_village.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "gap_reported",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.reported_river_gap",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_warn_the_naga_village.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_nila.trust",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_warn_the_naga_village.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Agni, in the form of a tall shining brahmin, comes to Krishna and Arjuna on the bank of the Yamuna and asks for food: the forest of Khandava, which Indra protects for his friend the Naga Takshaka. Agni gives Arjuna the bow Gandiva, two inexhaustible quivers and a chariot with the ape banner, and Krishna a discus; they take places on two sides of the forest. Takshaka is away at Kurukshetra; his son Ashvasena is in the forest. Adi Parva, Khandava-daha sub-parva (Ganguli about sections 223-228). [CHECK] sections."
+    },
+    {
+      "kind": "fact",
+      "note": "In the epic almost no creature escapes the burning (Maya, Ashvasena and four Sharngaka birds are named survivors)."
+    },
+    {
+      "kind": "design",
+      "note": "The warned village, Nila, the elder, the evacuation by the pool and the secret of the river gap are our own invention: the epic does not tell of a village that left before the ring closed. It gives the Naga refugee wanderer (doc 02, B4.1) his past. Myth is kept in Nila's words (the shining brahmin, the gifts), not in what the player sees (doc 03, Part 8)."
+    }
+  ]
+}

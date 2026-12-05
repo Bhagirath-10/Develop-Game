@@ -1,0 +1,1509 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_gandharva_grove",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_the_gandharva_grove.title",
+    "en": "The Gandharva Grove",
+    "hi": "गंधर्वों का कुंज"
+  },
+  "summary": {
+    "key": "m.ch11_the_gandharva_grove.summary",
+    "en": "The hill people of Chitrasena hold the Kuru prince at Dvaita lake. If you followed the sons of Pandu, run with Arjuna to free the cousins who came to mock you. If you serve the throne, you wake tied to a cart wheel, save the herds, and watch your prince saved by his enemies.",
+    "hi": "चित्रसेन के पहाड़ी लोगों ने द्वैत सरोवर पर कुरु राजकुमार को पकड़ रखा है। अगर तुम पांडु के पुत्रों के साथ हो, तो अर्जुन के साथ दौड़ो और उन भाइयों को छुड़ाओ जो तुम पर हँसने आए थे। अगर तुम सिंहासन की सेवा में हो, तो गाड़ी के पहिए से बँधे जागते हो, झुंड बचाते हो, और अपने राजकुमार को उसके शत्रुओं के हाथों बचते देखते हो।"
+  },
+  "chapter": 11,
+  "kingdom": "forest",
+  "tags": [
+    "branching",
+    "battle",
+    "stealth",
+    "herding",
+    "dvaita",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_x_lake_runner",
+    "location": "loc_dvaita_lake",
+    "blip": {
+      "icon": "story",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11_the_cattle_expedition.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 14,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "mission_passed",
+    "mission": "ch11_the_cattle_expedition",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_arrow_reed",
+      "item_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "which_shore",
+  "stages": [
+    {
+      "id": "which_shore",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_smoke"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "smoke",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.smoke",
+            "en": "Smoke over Dvaita lake.",
+            "hi": "द्वैत सरोवर पर धुआँ।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_smoke"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_camp"
+        },
+        {
+          "goto": "p_call"
+        }
+      ]
+    },
+    {
+      "id": "p_call",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vishvaka",
+          "npc": "npc_o_vishvaka",
+          "model": "artisan",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_arjuna_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_dvaita_ashrama"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_call"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.p_orders",
+            "en": "Arjuna chooses who goes with him.",
+            "hi": "अर्जुन चुनते हैं कि उनके साथ कौन जाएगा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_call"
+          }
+        }
+      ],
+      "next": "p_march"
+    },
+    {
+      "id": "p_march",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "give_item",
+          "item": "item_bow_light"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_run"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_arjuna",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.follow_arjuna",
+            "en": "Run behind Arjuna's chariot round the lake to the grove.",
+            "hi": "झील के किनारे-किनारे अर्जुन के रथ के पीछे कुंज तक दौड़ो।"
+          },
+          "target": "obj_arjuna_chariot",
+          "location": "loc_gandharva_grove",
+          "radius_m": 40,
+          "params": {
+            "max_gap_m": 80,
+            "sprint_stamina": true
+          }
+        }
+      ],
+      "next": "p_parley"
+    },
+    {
+      "id": "p_parley",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "gandharvas",
+          "npc": "npc_a_gandharva",
+          "model": "gandharva_band_x12",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_x_gandharva_captain",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_parley"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_ask",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.p_ask",
+            "en": "Arjuna asks first.",
+            "hi": "अर्जुन पहले कहकर देखते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_parley"
+          }
+        }
+      ],
+      "next": "p_fight"
+    },
+    {
+      "id": "p_fight",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "gandharvas",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_fight"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold_flank",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.hold_flank",
+            "en": "The hill men will not listen. Hold Arjuna's left flank: knock down or drive off their bowmen (8).",
+            "hi": "पहाड़ी लोग नहीं मानते। अर्जुन के बाएँ पक्ष को सँभालो: उनके धनुर्धरों को गिराओ या भगाओ (8)।"
+          },
+          "target": "npc_a_gandharva",
+          "count": 8,
+          "params": {
+            "nonlethal_ok": true,
+            "kill_counter": "gandharvas_killed",
+            "cover": "trees"
+          }
+        },
+        {
+          "id": "protect_bhima",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.protect_bhima",
+            "en": "Optional: keep the archers off Bhima's back while he breaks their line.",
+            "hi": "वैकल्पिक: जब भीम उनकी पंक्ति तोड़ रहे हों, धनुर्धरों को उनकी पीठ से दूर रखो।"
+          },
+          "target": "npc_bhima",
+          "time_limit_s": 60,
+          "optional": true
+        }
+      ],
+      "next": "p_chitrasena"
+    },
+    {
+      "id": "p_chitrasena",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chitrasena",
+          "npc": "npc_chitrasena",
+          "model": "gandharva",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gandharvas",
+          "task": "idle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_chitrasena"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_friends",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.p_friends",
+            "en": "A tall man in a white cloth walks out of the trees with his hands open.",
+            "hi": "सफ़ेद वस्त्र में एक लंबा आदमी खुले हाथों के साथ पेड़ों से बाहर आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_chitrasena"
+          }
+        }
+      ],
+      "next": "p_free"
+    },
+    {
+      "id": "p_free",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_prisoner_bonds",
+          "model": "rope_bonds_x6",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ladies_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kauravas",
+          "npc": "npc_c_kaurava_brother",
+          "model": "prince",
+          "location": "loc_gandharva_grove"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "cut_bonds",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.cut_bonds",
+            "en": "Cut the ropes of the Kuru prisoners (6).",
+            "hi": "कुरु बंदियों की रस्सियाँ काटो (6)।"
+          },
+          "target": "obj_prisoner_bonds",
+          "count": 6,
+          "location": "loc_gandharva_grove",
+          "radius_m": 60
+        },
+        {
+          "id": "ladies",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.ladies",
+            "en": "Walk the carts of the royal ladies back to the cattle camp. Eyes on the road, not on them.",
+            "hi": "राजकीय स्त्रियों की गाड़ियाँ गो-शिविर तक वापस ले चलो। नज़र रास्ते पर रखो, उन पर नहीं।"
+          },
+          "target": "obj_ladies_carts",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 30,
+          "params": {
+            "max_gap_m": 30,
+            "respect_rule": "keep_distance_from_women",
+            "rude_counter": "rude"
+          }
+        }
+      ],
+      "next": "p_end"
+    },
+    {
+      "id": "p_end",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_release"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "p_release",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.p_release",
+            "en": "The eldest son of Pandu meets his cousin.",
+            "hi": "पांडु के ज्येष्ठ पुत्र अपने भाई से मिलते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_release"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "k_camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bahu",
+          "npc": "npc_o_bahu",
+          "model": "captain",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandharvas",
+          "npc": "npc_a_gandharva",
+          "model": "gandharva_band_x12",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_attack"
+        },
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "fade_in"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_attack",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.k_attack",
+            "en": "The hill men come down on the camp.",
+            "hi": "पहाड़ी लोग शिविर पर टूट पड़ते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_attack"
+          }
+        }
+      ],
+      "next": "k_bound"
+    },
+    {
+      "id": "k_bound",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_prisoner_bonds",
+          "model": "rope_bonds_x4",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_bound"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wriggle",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.wriggle",
+            "en": "Your hands are tied to a cart wheel. Work the knot loose against the iron rim.",
+            "hi": "तुम्हारे हाथ गाड़ी के पहिए से बँधे हैं। लोहे की हाल पर रगड़कर गाँठ ढीली करो।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "variant": "rope_on_rim",
+            "difficulty": 2
+          }
+        },
+        {
+          "id": "free_others",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.free_others",
+            "en": "Creep along the cart line and cut Kshema and the herdsmen free (4).",
+            "hi": "गाड़ियों की कतार के साथ सरककर क्षेम और ग्वालों को छुड़ाओ (4)।"
+          },
+          "target": "obj_prisoner_bonds",
+          "count": 4,
+          "params": {
+            "unseen": true,
+            "watchers": [
+              "gandharvas"
+            ],
+            "detect_meter_s": 2.0,
+            "seen_flag": "ch11.k_seen_freeing"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "caught_again",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.k_seen_freeing",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_the_gandharva_grove.f.caught_again",
+            "en": "A hill man sees the cut ropes. This time they tie you to the wheel by the neck.",
+            "hi": "एक पहाड़ी कटी रस्सियाँ देख लेता है। इस बार वे तुम्हें गर्दन से पहिए में बाँध देते हैं।"
+          }
+        }
+      ],
+      "next": "k_herd"
+    },
+    {
+      "id": "k_herd",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_herd",
+          "model": "cattle_herd_x3",
+          "location": "loc_dvaita_pastures"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_stuck_calf",
+          "model": "calf_in_mud_x3",
+          "location": "loc_dvaita_lake"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kshema",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_herd"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "turn_herds",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.turn_herds",
+            "en": "The herds have broken in the noise and run for the marsh. Turn them back to dry ground with the herdsmen (3).",
+            "hi": "शोर में झुंड बिखरकर दलदल की ओर भाग रहे हैं। ग्वालों के साथ उन्हें सूखी ज़मीन की ओर मोड़ो (3)।"
+          },
+          "target": "obj_herd",
+          "count": 3,
+          "location": "loc_dvaita_pastures",
+          "radius_m": 500,
+          "params": {
+            "turn_herd": true,
+            "loss_counter": "cattle_lost"
+          }
+        },
+        {
+          "id": "calf",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.calf",
+            "en": "Optional: pull the calves out of the mud (3).",
+            "hi": "वैकल्पिक: बछड़ों को कीचड़ से निकालो (3)।"
+          },
+          "target": "obj_stuck_calf",
+          "count": 3,
+          "optional": true
+        }
+      ],
+      "next": "k_rescue"
+    },
+    {
+      "id": "k_rescue",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_gandharva_grove"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_rescue"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.k_watch",
+            "en": "From the ridge, watch who comes for the prince.",
+            "hi": "टीले से देखो कि राजकुमार को छुड़ाने कौन आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_rescue"
+          }
+        }
+      ],
+      "next": "k_fast"
+    },
+    {
+      "id": "k_fast",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_bahu"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_roadside_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_vow",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.k_vow",
+            "en": "Bahu comes out of the prince's tent grey in the face.",
+            "hi": "बाहु राजकुमार के डेरे से निकलते हैं, चेहरा पीला पड़ा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_bahu"
+          }
+        },
+        {
+          "id": "find_karna",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.find_karna",
+            "en": "Ride up the road to Hastinapura and find Karna's camp.",
+            "hi": "हस्तिनापुर के रास्ते पर घोड़ा दौड़ाओ और कर्ण का डेरा ढूँढो।"
+          },
+          "location": "loc_karna_roadside_camp",
+          "radius_m": 15,
+          "params": {
+            "mount": "horse_riding"
+          }
+        },
+        {
+          "id": "bring_karna",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.bring_karna",
+            "en": "Bring Karna back to the prince's tent.",
+            "hi": "कर्ण को राजकुमार के डेरे तक वापस लाओ।"
+          },
+          "target": "npc_karna",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 10
+        },
+        {
+          "id": "k_persuade",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_gandharva_grove.o.k_persuade",
+            "en": "Wait outside the tent.",
+            "hi": "डेरे के बाहर प्रतीक्षा करो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_fast"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_fast"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_royals",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_chitrasena"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_gandharva_grove.f.hurt_royals",
+        "en": "You struck the wrong man in the confusion. Both camps will remember it.",
+        "hi": "उलझन में तुमने ग़लत आदमी पर वार कर दिया। दोनों शिविर इसे याद रखेंगे।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_the_gandharva_grove.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_smoke",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_smoke.1",
+            "en": "(Smoke over the Kuru camp on the north shore. Horns, then no horns. A great many men running.)",
+            "hi": "(उत्तरी किनारे के कुरु शिविर पर धुआँ। शंख, फिर सन्नाटा। बहुत से लोग भाग रहे हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_x_lake_runner",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_smoke.2",
+            "en": "The hill people have taken the camp! They have the prince!",
+            "hi": "पहाड़ी लोगों ने शिविर ले लिया! राजकुमार उनके हाथ में हैं!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_call",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.1",
+            "en": "The eldest says we go. Bhima, the twins stay with him. I want a few men on foot who can shoot and keep their heads.",
+            "hi": "ज्येष्ठ कहते हैं हम जाएँ। भीम, जुड़वाँ उनके साथ रहेंगे। मुझे कुछ पैदल लोग चाहिए जो तीर चला सकें और होश बनाए रखें।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.2",
+            "en": "We are going to save Duryodhana. Say it again, slowly, so I can believe it.",
+            "hi": "हम दुर्योधन को बचाने जा रहे हैं। फिर से कहो, धीरे, ताकि मुझे विश्वास हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.3",
+            "en": "Take the soldier. He shoots straight and he does not talk in fights.",
+            "hi": "सैनिक को ले जाइए। सीधा तीर चलाता है और लड़ाई में बोलता नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.4",
+            "en": "Good. Listen: we ask first. Those are Chitrasena's people. You do not loose an arrow until I loose one.",
+            "hi": "अच्छा। सुनो: पहले हम कहेंगे। वे चित्रसेन के लोग हैं। जब तक मैं तीर न छोड़ूँ, तुम एक भी तीर नहीं छोड़ोगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.5",
+            "en": "And if they shoot first?",
+            "hi": "और अगर वे पहले चलाएँ?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_call.6",
+            "en": "Then I will have loosed one already.",
+            "hi": "तो मैं पहले ही चला चुका होऊँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_run",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_run.1",
+            "en": "Run, soldier! A chariot does not wait for feet!",
+            "hi": "दौड़ो, सैनिक! रथ पैरों का इंतज़ार नहीं करता!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_run.2",
+            "en": "(breathing hard) Then it should carry them.",
+            "hi": "(हाँफते हुए) तो उन्हें भी बिठा ले।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_parley",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_parley.1",
+            "en": "People of Chitrasena! The men you hold are sons of Dhritarashtra, our cousins. My brother the king asks you to let them go.",
+            "hi": "चित्रसेन के लोगो! तुम जिन्हें पकड़े हो, वे धृतराष्ट्र के पुत्र हैं, हमारे भाई। मेरे भाई राजा कहते हैं इन्हें छोड़ दो।"
+          }
+        },
+        {
+          "speaker": "npc_x_gandharva_captain",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_parley.2",
+            "en": "Your cousins came to laugh at you in your bark cloth, and you come to save them? Go back to your huts, forest man.",
+            "hi": "तुम्हारे भाई तुम्हारे वल्कल पर हँसने आए थे, और तुम उन्हें बचाने आए हो? अपनी झोंपड़ी में लौट जाओ, वनवासी।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_parley.3",
+            "en": "I asked once. I will not ask twice.",
+            "hi": "मैंने एक बार कहा। दोबारा नहीं कहूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_parley.4",
+            "en": "He means it. He is very bad at asking twice.",
+            "hi": "वे सच कह रहे हैं। उन्हें दोबारा कहना बिल्कुल नहीं आता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_fight",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_fight.1",
+            "en": "Shoot at their bows, not their bodies, where you can.",
+            "hi": "जहाँ हो सके, उनके धनुषों पर तीर मारो, शरीर पर नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_fight.2",
+            "en": "Left side, soldier! They are trying to get behind me!",
+            "hi": "बायाँ भाग, सैनिक! वे मेरे पीछे आने की कोशिश कर रहे हैं!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_fight.3",
+            "en": "They are falling back. Hold.",
+            "hi": "वे पीछे हट रहे हैं। रुको।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_chitrasena",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena.1",
+            "en": "Arjuna. My pupil in the hall of drums, and now you shoot at my people.",
+            "hi": "अर्जुन। ढोलों के सभागार में मेरा शिष्य, और अब तुम मेरे लोगों पर तीर चलाते हो।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena.2",
+            "en": "Chitrasena! Then this is easily ended. Why have you taken my cousins?",
+            "hi": "चित्रसेन! तब तो यह आसानी से ख़त्म होगा। तुमने मेरे भाइयों को क्यों पकड़ा?"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena.3",
+            "en": "Because they came here to shame you and your wife in your exile. I was told to stop it, and I stopped it.",
+            "hi": "क्योंकि वे यहाँ वनवास में तुम्हें और तुम्हारी पत्नी को लज्जित करने आए थे। मुझसे इसे रोकने को कहा गया, और मैंने रोक दिया।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena.4",
+            "en": "My brother the king will judge his own cousins. Bring them to him.",
+            "hi": "मेरे भाई राजा अपने भाइयों का न्याय स्वयं करेंगे। उन्हें उनके पास ले चलो।"
+          }
+        },
+        {
+          "speaker": "npc_chitrasena",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_chitrasena.5",
+            "en": "For you, and for him, I will. Cut them loose, soldier. Gently. They have had a hard day.",
+            "hi": "तुम्हारे लिए, और उनके लिए, मैं ऐसा करूँगा। उन्हें खोल दो, सैनिक। धीरे से। उनका दिन कठिन रहा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_release",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.1",
+            "en": "Cousin. You are free. Go home to Hastinapura, and do not do such a thing again.",
+            "hi": "भाई। तुम मुक्त हो। हस्तिनापुर लौट जाओ, और फिर ऐसा काम मत करना।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.2",
+            "en": "(He does not answer. He does not look up. His brothers lead him to his chariot.)",
+            "hi": "(वे उत्तर नहीं देते। ऊपर नहीं देखते। उनके भाई उन्हें रथ तक ले जाते हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.3",
+            "en": "He would rather the hill men had kept him.",
+            "hi": "उन्हें अच्छा लगता अगर पहाड़ी लोग उन्हें रख लेते।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.4",
+            "en": "Bhima. A man who is shamed does not forget who saw it. Do not add to it.",
+            "hi": "भीम। जिसकी लाज गई हो, वह कभी नहीं भूलता कि किसने देखा। इसे और मत बढ़ाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_vishvaka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.5",
+            "en": "He is right. That man will hate us more for this than for the dice.",
+            "hi": "वे ठीक कहते हैं। वह आदमी इसके लिए हमसे पासों से भी ज़्यादा घृणा करेगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_p_release.6",
+            "en": "Then let him hate. We did what was right.",
+            "hi": "तो करने दो घृणा। हमने वही किया जो उचित था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_attack",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_attack.1",
+            "en": "Form on the carts! Spears to the front!",
+            "hi": "गाड़ियों पर पंक्ति बनाओ! भाले आगे!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_attack.2",
+            "en": "Where is everyone? Where is the army?",
+            "hi": "सब कहाँ हैं? सेना कहाँ है?"
+          }
+        },
+        {
+          "speaker": "npc_x_gandharva_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_attack.3",
+            "en": "Down, herdsman! Spears down, and you live!",
+            "hi": "नीचे, ग्वाले! भाले नीचे करो, तो जीवित रहोगे!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_attack.4",
+            "en": "(Too many. Bows behind every cart. Something hits you behind the ear, and the sky goes white.)",
+            "hi": "(बहुत ज़्यादा। हर गाड़ी के पीछे धनुष। कान के पीछे कुछ लगता है, और आकाश सफ़ेद हो जाता है।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_bound",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_bound.1",
+            "en": "(whispering) You are awake. They took the prince and the ladies up to the grove. They left us tied like goats.",
+            "hi": "(फुसफुसाकर) तुम जाग गए। वे राजकुमार और रानियों को कुंज की ओर ले गए। हमें बकरियों की तरह बाँध गए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_bound.2",
+            "en": "Goats get untied. Keep still and keep watching the one with the lute.",
+            "hi": "बकरियाँ भी खुल जाती हैं। हिलो मत और वीणा वाले पर नज़र रखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_herd",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_herd.1",
+            "en": "The black herd is going for the marsh! If they go in, they do not come out!",
+            "hi": "काला झुंड दलदल की ओर जा रहा है! अगर घुस गया तो निकलेगा नहीं!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_herd.2",
+            "en": "I take the left horn, you take the right. Shout like your mother.",
+            "hi": "मैं बायाँ सिरा लेता हूँ, तुम दायाँ। अपनी माँ की तरह चिल्लाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_rescue",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.1",
+            "en": "Look. A chariot from the south shore. Bark cloth. A monkey on the banner.",
+            "hi": "देखो। दक्षिणी किनारे से एक रथ। वल्कल। ध्वज पर वानर।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.2",
+            "en": "Arjuna. And the big one on foot is Bhima.",
+            "hi": "अर्जुन। और पैदल वाला बड़ा आदमी भीम है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.3",
+            "en": "They are fighting for the prince? For him?",
+            "hi": "वे राजकुमार के लिए लड़ रहे हैं? उनके लिए?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.4",
+            "en": "(The hill men fall back. A tall man in white comes out and embraces Arjuna. The prisoners walk out of the trees with their heads down.)",
+            "hi": "(पहाड़ी लोग पीछे हटते हैं। सफ़ेद वस्त्र में एक लंबा आदमी निकलकर अर्जुन को गले लगाता है। बंदी सिर झुकाए पेड़ों से बाहर आते हैं।)"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.5",
+            "en": "We serve the throne, and the throne was saved by the men we spied on. What do we call that?",
+            "hi": "हम सिंहासन की सेवा करते हैं, और सिंहासन को उन्होंने बचाया जिनकी हमने जासूसी की। इसे क्या कहें?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_rescue.6",
+            "en": "Tomorrow. Today we call it a long night and three herds saved.",
+            "hi": "कल सोचेंगे। आज इसे लंबी रात और तीन बचाए झुंड कहेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_bahu",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_bahu.1",
+            "en": "The prince will not eat. He has spread kusha grass and says he will sit on it until he dies. He says he cannot go home saved by them.",
+            "hi": "राजकुमार भोजन नहीं करेंगे। उन्होंने कुश बिछा ली है और कहते हैं मरने तक उस पर बैठेंगे। कहते हैं उनके बचाए हुए घर नहीं जा सकते।"
+          }
+        },
+        {
+          "speaker": "npc_o_bahu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_bahu.2",
+            "en": "Karna went ahead on the road. He is the only one the prince listens to. Bring him. Ride.",
+            "hi": "कर्ण आगे रास्ते पर चले गए। राजकुमार बस उन्हीं की सुनते हैं। उन्हें लाओ। घोड़ा दौड़ाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_fast",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.1",
+            "en": "You sit on grass to die because your enemies were kind to you? Then they have beaten you twice.",
+            "hi": "तुम मरने के लिए घास पर बैठे हो क्योंकि शत्रुओं ने तुम पर दया की? तब तो उन्होंने तुम्हें दो बार हरा दिया।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.2",
+            "en": "Everyone saw, Karna. The army, the ladies, the herdsmen. Arjuna cut my ropes.",
+            "hi": "सबने देखा, कर्ण। सेना, रानियाँ, ग्वाले। अर्जुन ने मेरी रस्सियाँ काटीं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.3",
+            "en": "Then let them see this too. I swear that I will kill Arjuna in battle. Until then I will not let my feet be washed.",
+            "hi": "तो यह भी देख लें। मैं प्रण करता हूँ कि युद्ध में अर्जुन को मारूँगा। तब तक अपने पैर नहीं धुलवाऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.4",
+            "en": "...Get up, then. Help me up.",
+            "hi": "...तो उठो। मुझे भी उठाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.5",
+            "en": "(outside, very low) He just swore an oath. In front of a camp full of herdsmen.",
+            "hi": "(बाहर, बहुत धीमे) उन्होंने अभी शपथ ली है। ग्वालों से भरे शिविर के सामने।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_gandharva_grove.c_k_fast.6",
+            "en": "Then one day there will be a field. And we will be on it.",
+            "hi": "तो एक दिन कोई मैदान होगा। और हम उस पर होंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.ch11_the_gandharva_grove.medal.no_blood",
+        "en": "Pandava side: drive off the hill men without killing any.",
+        "hi": "पांडव पक्ष: किसी को मारे बिना पहाड़ी लोगों को भगाओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "gandharvas_killed",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_herds",
+      "text": {
+        "key": "m.ch11_the_gandharva_grove.medal.all_herds",
+        "en": "Kaurava side: turn the herds with fewer than 50 head lost.",
+        "hi": "कौरव पक्ष: 50 से कम पशु खोकर झुंडों को मोड़ो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "counter_at_least",
+                "counter": "cattle_lost",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "calves",
+      "text": {
+        "key": "m.ch11_the_gandharva_grove.medal.calves",
+        "en": "Kaurava side: pull every calf out of the mud.",
+        "hi": "कौरव पक्ष: हर बछड़े को कीचड़ से निकालो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "calf"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 400,
+    "skill_xp": {
+      "dhanus": 30,
+      "gudha": 20,
+      "bala": 25,
+      "mriga": 10
+    },
+    "unlocks": [
+      "area:dvaita"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "pandava_side",
+      "when": {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1,
+          "forest": 1
+        },
+        "skill_xp": {
+          "dhanus": 20
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_gandharva_grove.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.arjuna.knows_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kaurava_side",
+      "when": {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "cattle": 1,
+        "skill_xp": {
+          "gudha": 20
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_gandharva_grove.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch11.k_heard_karnas_vow",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_gandharva_grove.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The gandharvas of Chitrasena capture Duryodhana, his brothers and the royal women at Dvaita lake; at Yudhishthira's word Arjuna and Bhima go to free them; Arjuna first asks, then fights; Chitrasena, his friend from Indra's heaven, says he took them because they came to shame the Pandavas, and brings them to Yudhishthira, who frees Duryodhana and tells him not to act so again. Vana Parva, Ghosha-yatra sub-parva (sections 243-247, Ganguli; [CHECK])."
+    },
+    {
+      "kind": "fact",
+      "note": "Ashamed, Duryodhana resolves to fast to death (prayopavesha); he is talked out of it (the text adds a council of Danavas; we keep only Karna). Karna vows to kill Arjuna and not to have his feet washed until then. Vana Parva, sections 248-257 (Ganguli; [CHECK] where the foot-washing vow is placed)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik on either side, the archers on Arjuna's flank, the herds in the marsh, the tied prisoners, Bahu, Kshema and Karna's roadside camp are our invention. Chitrasena's people are a hill people (doc 03 Part 8). The royal women are shown only as covered carts led away with respect."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_dvaita_ashrama = Pandava hermitage on the south-west shore of Dvaita lake (near poi dvaita_view); loc_gandharva_grove = poi gandharva_grove; loc_kaurava_cattle_camp = settlement kaurava_cattle_camp; loc_dvaita_pastures = pastures 600 m north of the camp; loc_dvaita_lake = poi dvaita_lake; loc_karna_roadside_camp = a roadside camp on road_indraprastha_kurukshetra 3 km north of the cattle camp (region dvaita)."
+    }
+  ]
+}

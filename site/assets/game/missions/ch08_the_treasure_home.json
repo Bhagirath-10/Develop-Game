@@ -1,0 +1,459 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_treasure_home",
+  "kind": "story",
+  "title": { "key": "m.ch08_the_treasure_home.title", "en": "All Roads Home", "hi": "सब राहें घर की ओर" },
+  "summary": {
+    "key": "m.ch08_the_treasure_home.summary",
+    "en": "The four brothers come home on the same day, and the tribute of the four quarters rolls into Indraprastha. Take the carts through the cheering crowd, mend a broken wheel before the crowd reaches the gold, and switch to Bhanu, sent by Duryodhana to count what his cousins have won, with Shakuni's man Kanaka at his elbow. Then recite the tally to Draupadi, hear Yudhishthira name the great consecration, and carry your share home to your mother.",
+    "hi": "चारों भाई एक ही दिन घर लौटते हैं, और चारों दिशाओं का कर इंद्रप्रस्थ में आता है। जयकार करती भीड़ के बीच से गाड़ियाँ ले चलो, भीड़ के सोने तक पहुँचने से पहले टूटा पहिया ठीक करो, और भानु पर जाओ, जिसे दुर्योधन ने यह गिनने भेजा है कि उसके भाइयों ने क्या जीता, और शकुनि का आदमी कनक उसके साथ है। फिर द्रौपदी को सूची सुनाओ, युधिष्ठिर को महान अभिषेक की घोषणा करते सुनो, और अपना हिस्सा माँ के पास घर ले जाओ।"
+  },
+  "chapter": 8,
+  "kingdom": "pandava",
+  "tags": ["digvijaya", "procession", "convoy", "crowd", "switch", "memory", "spy", "home", "indraprastha", "gauri", "bhanu"],
+
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_ip_moat",
+    "blip": { "icon": "story", "letter": "S", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch08_the_nishada_king.done", "equals": true } ],
+    "hours": { "from": 6, "to": 11 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_ip_moat", "radius_m": 25, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [ "npc_p_bhanu" ],
+    "outfit": "warrior",
+    "loadout": [ "item_levy_spear", "item_hide_shield", "item_linchpin_kit" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "four_roads",
+
+  "stages": [
+    {
+      "id": "four_roads",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "arjuna", "npc": "npc_arjuna", "model": "warrior_prince", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "bhima", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_ip_moat" },
+        { "do": "spawn_npc", "id": "crowd_men", "npc": "npc_a_townsman", "model": "townsman_crowd", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "crowd_women", "npc": "npc_a_townswoman", "model": "townswoman_crowd", "location": "loc_ip_royal_road" },
+        { "do": "spawn_npc", "id": "drummers", "npc": "npc_s_drummer", "model": "drummer", "location": "loc_ip_moat" },
+        { "do": "spawn_prop", "id": "obj_treasure_carts", "model": "ox_cart_column_x6_garlanded", "location": "loc_ip_moat" },
+        { "do": "play_cutscene", "conversation": "c_four_roads" }
+      ],
+      "objectives": [
+        { "id": "watch_roads", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_treasure_home.o.roads", "en": "Four columns at the moat.", "hi": "खाई पर चार काफ़िले।" }, "show_blip": false, "params": { "conversation": "c_four_roads" } }
+      ],
+      "next": "the_procession"
+    },
+    {
+      "id": "the_procession",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "running_boy", "npc": "npc_a_child", "model": "child_town", "location": "loc_ip_royal_road" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.crowd", "en": "Walk beside the lead cart and push the crowd back with the shaft of your spear, never the point. These people are cheering you.", "hi": "आगे वाली गाड़ी के साथ चलो और भीड़ को भाले के डंडे से पीछे धकेलो, नोक से कभी नहीं। ये लोग तुम्हारी जयकार कर रहे हैं।" } },
+        { "do": "play_dialogue", "conversation": "c_crowd" }
+      ],
+      "objectives": [
+        { "id": "escort_road", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.escort", "en": "Take the tribute carts along the royal road through the crowd.", "hi": "कर की गाड़ियों को भीड़ के बीच राजमार्ग पर ले चलो।" }, "target": "obj_treasure_carts", "location": "loc_ip_royal_road", "radius_m": 20, "params": { "crowd_density": "high", "shove_with": "spear_shaft", "count_hurt_in": "crowd_hurt" } },
+        { "id": "pull_boy", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.boy", "en": "A boy has darted under the oxen for a fallen garland. Pull him clear!", "hi": "एक लड़का गिरी माला के लिए बैलों के नीचे घुस गया है। उसे बाहर खींचो!" }, "target": "npc_a_child", "location": "loc_ip_royal_road", "radius_m": 2 }
+      ],
+      "fail": [
+        { "id": "crowd_struck", "when": { "type": "counter_at_least", "counter": "crowd_hurt", "value": 3 }, "reason": { "key": "m.ch08_the_treasure_home.f.crowd", "en": "You hurt the people who came to cheer the king's brothers.", "hi": "तुमने उन्हीं लोगों को चोट पहुँचाई जो राजा के भाइयों की जयकार करने आए थे।" }, "warn_first": { "key": "m.ch08_the_treasure_home.w.crowd", "en": "Gently! Use the shaft.", "hi": "धीरे! डंडे से।" }, "warn_seconds": 3 }
+      ],
+      "next": "broken_wheel"
+    },
+    {
+      "id": "broken_wheel",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_broken_cart", "model": "ox_cart_wheel_off", "location": "loc_ip_royal_road" },
+        { "do": "play_dialogue", "conversation": "c_wheel" }
+      ],
+      "objectives": [
+        { "id": "fit_wheel", "type": "minigame", "minigame": "wheel_fitting", "hud": { "key": "m.ch08_the_treasure_home.o.wheel", "en": "The linchpin of the gold cart has snapped. Fit a new pin before the crowd gets to the chests.", "hi": "सोने वाली गाड़ी की कील टूट गई है। भीड़ के पेटियों तक पहुँचने से पहले नई कील लगाओ।" }, "target": "obj_broken_cart", "params": { "needs_item": "item_linchpin_kit", "kshema_holds_crowd": true } },
+        { "id": "to_storehouse", "type": "escort", "hud": { "key": "m.ch08_the_treasure_home.o.store", "en": "Bring the carts into the royal storehouse yard beside the Hall of Maya.", "hi": "गाड़ियों को माया-सभा के पास राजकीय भंडार के आँगन में लाओ।" }, "target": "obj_treasure_carts", "location": "loc_ip_treasury", "radius_m": 15 }
+      ],
+      "next": "switch_to_bhanu"
+    },
+    {
+      "id": "switch_to_bhanu",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "bhanu", "npc": "npc_p_bhanu", "model": "suta_driver", "location": "loc_ip_rooftop" },
+        { "do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_ip_rooftop" },
+        { "do": "spawn_npc", "id": "gift_horses", "npc": "npc_horse_chariot", "model": "chariot_horse_pair_white", "location": "loc_ip_rooftop" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.switch", "en": "Switch to Bhanu. Duryodhana has sent him to Indraprastha with a pair of horses as a cousin's greeting, and with orders to count.", "hi": "भानु पर जाओ। दुर्योधन ने उसे भाई के अभिवादन के रूप में घोड़ों की एक जोड़ी के साथ इंद्रप्रस्थ भेजा है, और गिनने का आदेश देकर।" } }
+      ],
+      "objectives": [
+        { "id": "switch", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.switch", "en": "Switch to Bhanu.", "hi": "भानु पर जाओ।" }, "params": { "switch_to": "p_bhanu" } }
+      ],
+      "next": "bhanu_watches"
+    },
+    {
+      "id": "bhanu_watches",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "play_cutscene", "conversation": "c_kanaka" }
+      ],
+      "objectives": [
+        { "id": "watch_kanaka", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_treasure_home.o.kanaka", "en": "A face you know from the east road.", "hi": "पूर्वी सड़क से पहचाना हुआ एक चेहरा।" }, "show_blip": false, "params": { "conversation": "c_kanaka" } },
+        { "id": "bhanu_choice", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.choice", "en": "Kanaka wants your help to get into the storehouse yard.", "hi": "कनक भंडार के आँगन में घुसने के लिए तुम्हारी मदद चाहता है।" }, "target": "npc_o_kanaka", "params": { "conversation": "c_kanaka_ask" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch08.bhanu_kanaka", "equals": "helped" }, "goto": "bhanu_helps" },
+        { "if": { "type": "flag", "flag": "ch08.bhanu_kanaka", "equals": "warned" }, "goto": "bhanu_warns" },
+        { "goto": "bhanu_counts" }
+      ]
+    },
+    {
+      "id": "bhanu_helps",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_merchant_cart", "model": "cart_merchant_covered", "location": "loc_ip_rooftop" },
+        { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
+      ],
+      "objectives": [
+        { "id": "drive_in", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.drive_in", "en": "Drive Kanaka's covered cart in behind the last tribute cart, as if it belonged to the column.", "hi": "कनक की ढकी गाड़ी को आख़िरी कर-गाड़ी के ठीक पीछे भीतर ले जाओ, मानो वह काफ़िले की हो।" }, "target": "obj_merchant_cart", "location": "loc_ip_treasury", "radius_m": 10, "params": { "drive_cart": true, "tail_target": "obj_treasure_carts", "max_gap_m": 8 } }
+      ],
+      "next": "switch_back"
+    },
+    {
+      "id": "bhanu_counts",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "kanaka", "task": "walk_to" }
+      ],
+      "objectives": [
+        { "id": "count_carts", "type": "collect", "hud": { "key": "m.ch08_the_treasure_home.o.count", "en": "Count the tribute from the roof as Duryodhana asked: carts, chests and beasts (12).", "hi": "दुर्योधन के कहे अनुसार छत से कर गिनो: गाड़ियाँ, पेटियाँ और पशु (12)।" }, "target": "obj_treasure_carts", "count": 12, "params": { "look_and_mark": true, "from": "loc_ip_rooftop" } }
+      ],
+      "next": "switch_back"
+    },
+    {
+      "id": "bhanu_warns",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "yard_guard", "npc": "npc_s_palace_guard", "model": "guard_indraprastha", "location": "loc_ip_treasury" }
+      ],
+      "objectives": [
+        { "id": "tell_guard", "type": "talk_to", "hud": { "key": "m.ch08_the_treasure_home.o.guard", "en": "Walk down to the storehouse gate and say a quiet word to the guard, without Kanaka seeing.", "hi": "भंडार के द्वार तक उतरो और कनक के देखे बिना पहरेदार से धीरे से एक बात कहो।" }, "target": "npc_s_palace_guard", "location": "loc_ip_treasury", "radius_m": 3, "params": { "unseen_by": "npc_o_kanaka" } }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_guard_word" } ],
+      "next": "switch_back"
+    },
+    {
+      "id": "switch_back",
+      "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_treasure_home.back", "en": "Switch back to the Sainik in the storehouse.", "hi": "भंडार में सैनिक पर लौटो।" } }
+      ],
+      "objectives": [
+        { "id": "switch_sainik", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.back", "en": "Switch to the Sainik.", "hi": "सैनिक पर जाओ।" }, "params": { "switch_to": "p_sainik" } }
+      ],
+      "next": "the_count"
+    },
+    {
+      "id": "the_count",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 12 },
+        { "do": "spawn_npc", "id": "draupadi", "npc": "npc_draupadi", "model": "queen", "location": "loc_ip_treasury" },
+        { "do": "spawn_npc", "id": "store_keeper", "npc": "npc_s_attendant", "model": "store_keeper", "location": "loc_ip_treasury" },
+        { "do": "play_cutscene", "conversation": "c_count" }
+      ],
+      "objectives": [
+        { "id": "recite_tally", "type": "recite", "hud": { "key": "m.ch08_the_treasure_home.o.recite", "en": "Recite to the queen what the column brought home.", "hi": "रानी को सुनाओ कि काफ़िला क्या लेकर लौटा।" }, "target": "npc_draupadi", "params": { "minigame": "recite_message", "lines": ["five chests of Pragjyotisha, sealed with the old king's sign", "ten jars of ghee from the Abhiras of the Sarasvati, given, not taken", "eight hill ponies from Prasthala", "one covered cart of pearls from the Pandya country"], "count_mistakes_in": "tally_mistakes" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch08.bhanu_kanaka", "equals": "helped" }, "goto": "the_stranger" },
+        { "goto": "the_announcement" }
+      ]
+    },
+    {
+      "id": "the_stranger",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "kanaka_yard", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_ip_treasury" },
+        { "do": "set_npc_task", "id": "kanaka_yard", "task": "flee" },
+        { "do": "start_timer", "timer": "chase", "seconds": 60 },
+        { "do": "play_dialogue", "conversation": "c_stranger" }
+      ],
+      "objectives": [
+        { "id": "catch_kanaka", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.catch", "en": "A merchant with no business in the yard is counting the chests. Catch him!", "hi": "आँगन में बिना काम का एक व्यापारी पेटियाँ गिन रहा है। उसे पकड़ो!" }, "target": "npc_o_kanaka", "location": "loc_ip_royal_road", "radius_m": 2, "params": { "chase": true } },
+        { "id": "lost_him", "type": "wait", "hud": { "key": "m.ch08_the_treasure_home.o.lost", "en": "Do not lose him in the crowd.", "hi": "उसे भीड़ में खोने मत दो।" }, "show_blip": false, "done_when": { "type": "timer_expired", "timer": "chase" } }
+      ],
+      "complete_when": "any",
+      "on_exit": [ { "do": "stop_timer", "timer": "chase" } ],
+      "next": [
+        { "if": { "type": "objective_done", "objective": "catch_kanaka" }, "goto": "caught_kanaka" },
+        { "goto": "the_announcement" }
+      ]
+    },
+    {
+      "id": "caught_kanaka",
+      "on_enter": [ { "do": "play_cutscene", "conversation": "c_caught" } ],
+      "objectives": [
+        { "id": "watch_caught", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_treasure_home.o.caught", "en": "A merchant with an answer for everything.", "hi": "हर बात का उत्तर रखने वाला एक व्यापारी।" }, "show_blip": false, "params": { "conversation": "c_caught" } }
+      ],
+      "next": "the_announcement"
+    },
+    {
+      "id": "the_announcement",
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "draupadi_hall", "npc": "npc_draupadi", "model": "queen", "location": "loc_maya_sabha" },
+        { "do": "spawn_npc", "id": "brothers_hall", "npc": "npc_bhima", "model": "warrior_prince", "location": "loc_maya_sabha" },
+        { "do": "play_cutscene", "conversation": "c_announcement" }
+      ],
+      "objectives": [
+        { "id": "watch_announcement", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_treasure_home.o.announce", "en": "The king speaks in the Hall of Maya.", "hi": "राजा माया-सभा में बोलते हैं।" }, "show_blip": false, "params": { "conversation": "c_announcement" } }
+      ],
+      "on_exit": [ { "do": "give_item", "item": "item_orn_armlet_copper" } ],
+      "next": "home_to_gauri"
+    },
+    {
+      "id": "home_to_gauri",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 18 },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "village_woman", "location": "loc_potter_house" },
+        { "do": "set_npc_task", "id": "gauri", "task": "work" }
+      ],
+      "objectives": [
+        { "id": "ride_home", "type": "go_to", "hud": { "key": "m.ch08_the_treasure_home.o.home", "en": "Ride home to your mother's house in the potters' village of Hastinapura.", "hi": "हस्तिनापुर के कुम्हारों के गाँव में अपनी माँ के घर जाओ।" }, "location": "loc_potter_house", "radius_m": 8 },
+        { "id": "talk_mother", "type": "choose", "hud": { "key": "m.ch08_the_treasure_home.o.mother", "en": "Your mother is at her wheel.", "hi": "तुम्हारी माँ अपने चाक पर है।" }, "target": "npc_o_gauri", "params": { "conversation": "c_gauri" } }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_gauri_end" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "hurt_court", "when": { "type": "any", "of": [ { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" }, { "type": "npc_hurt_by_player", "npc": "npc_draupadi" }, { "type": "npc_hurt_by_player", "npc": "npc_o_bhadra" }, { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" }, { "type": "npc_hurt_by_player", "npc": "npc_o_gauri" }, {
+                    "type": "npc_hurt_by_player",
+                    "npc": "npc_a_child"
+                    } ] }, "reason": { "key": "m.ch08_the_treasure_home.f.court", "en": "You struck someone you should have protected.", "hi": "तुमने उस पर वार किया जिसकी तुम्हें रक्षा करनी थी।" } },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_four_roads",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.1", "en": "Look at that. North, east, south, west, and all four on the same morning. Did they send each other runners?", "hi": "वह देखो। उत्तर, पूर्व, दक्षिण, पश्चिम, और चारों एक ही सुबह। क्या उन्होंने एक-दूसरे को हरकारे भेजे थे?" } },
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.2", "en": "They did, every day. That is how brothers make war: one plan, four roads.", "hi": "भेजे थे, हर दिन। भाई ऐसे ही युद्ध करते हैं: एक योजना, चार सड़कें।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.3", "en": "Arjuna! You look thin. Did the mountain kings not feed you?", "hi": "अर्जुन! तुम दुबले दिख रहे हो। क्या पहाड़ी राजाओं ने तुम्हें खिलाया नहीं?" } },
+        { "speaker": "npc_arjuna", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.4", "en": "They fed me, brother. You ate the east, I hear, and Magadha with it.", "hi": "खिलाया, भैया। सुना है तुमने पूर्व खा लिया, और मगध भी साथ में।" } },
+        { "speaker": "npc_sahadeva", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.5", "en": "The tribute goes to the storehouse first. Captain Bhadra's column takes it through the city; the people want to see it.", "hi": "कर पहले भंडार जाएगा। नायक भद्र का काफ़िला उसे नगर से होकर ले जाएगा; लोग इसे देखना चाहते हैं।" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.6", "en": "And the bay mare goes to my stable, soldier. You may visit her.", "hi": "और कुमैत घोड़ी मेरे अस्तबल में जाएगी, सैनिक। तुम उससे मिलने आ सकते हो।" } },
+        { "speaker": "npc_o_bhadra", "mood": "stern", "text": { "key": "d.ch08_the_treasure_home.c_four_roads.7", "en": "Half the city is on that road. Keep the carts moving and the people whole.", "hi": "आधा नगर उस सड़क पर है। गाड़ियाँ चलती रहें और लोग सही-सलामत।" } }
+      ]
+    },
+    {
+      "id": "c_crowd",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_a_townswoman", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_crowd.1", "en": "Victory to King Yudhishthira! Victory to the sons of Pandu!", "hi": "राजा युधिष्ठिर की जय! पांडु-पुत्रों की जय!" } },
+        { "speaker": "npc_a_townsman", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_crowd.2", "en": "Is it true there is a cart of pearls? Show us, soldier, just one!", "hi": "क्या सच है कि मोतियों की एक गाड़ी है? दिखाओ, सैनिक, बस एक!" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_crowd.3", "en": "Back, uncle, back! The pearls are counted, and so are you!", "hi": "पीछे, चाचा, पीछे! मोती गिने हुए हैं, और तुम भी!" } }
+      ]
+    },
+    {
+      "id": "c_wheel",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_s_cart_driver", "mood": "afraid", "text": { "key": "d.ch08_the_treasure_home.c_wheel.1", "en": "The pin! The wheel is coming off, the chests are sliding!", "hi": "कील! पहिया निकल रहा है, पेटियाँ खिसक रही हैं!" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch08_the_treasure_home.c_wheel.2", "en": "I hold them back, you fix it. Quickly, brother, they are only friendly while the gold stays in the cart!", "hi": "मैं इन्हें रोकता हूँ, तुम ठीक करो। जल्दी, भाई, ये तभी तक दोस्त हैं जब तक सोना गाड़ी में है!" } }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.1", "en": "Six carts. Garlands on the oxen. The prince will not like the garlands.", "hi": "छह गाड़ियाँ। बैलों पर मालाएँ। राजकुमार को मालाएँ पसंद नहीं आएँगी।" } },
+        { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.2", "en": "No race today, suta? You still owe me one from the east road.", "hi": "आज कोई होड़ नहीं, सूत? पूर्वी सड़क की एक होड़ अब भी तुम पर उधार है।" } },
+        { "speaker": "p_bhanu", "mood": "stern", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.3", "en": "Kanaka. Does the prince of Gandhara send you to count too, or only to watch me count?", "hi": "कनक। क्या गांधार के राजकुमार ने तुम्हें भी गिनने भेजा है, या केवल मुझे गिनते देखने?" } },
+        { "speaker": "npc_o_kanaka", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.4", "en": "Counting from a roof is for boys. Shakuni wants to know what is inside the chests, not how many chests there are.", "hi": "छत से गिनना लड़कों का काम है। शकुनि जानना चाहते हैं कि पेटियों के भीतर क्या है, यह नहीं कि पेटियाँ कितनी हैं।" } },
+        { "speaker": "npc_o_kanaka", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.5", "en": "My cart could follow the last of theirs into the storehouse yard. A suta at the reins, a Kuru face, the guards will wave it through.", "hi": "मेरी गाड़ी उनकी आख़िरी गाड़ी के पीछे-पीछे भंडार के आँगन में जा सकती है। लगाम पर एक सूत, एक कुरु चेहरा, पहरेदार उसे जाने देंगे।" } },
+        { "speaker": "p_bhanu", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_kanaka.6", "en": "My orders are to count and to give the horses. Nothing about yards.", "hi": "मेरा आदेश गिनने और घोड़े देने का है। आँगनों के बारे में कुछ नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_kanaka_ask",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_o_kanaka", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_kanaka_ask.1", "en": "Orders change, suta. Duryodhana will be glad of what I learn, and he will know who drove me in.", "hi": "आदेश बदलते हैं, सूत। मैं जो जानूँगा उससे दुर्योधन प्रसन्न होंगे, और वे जानेंगे कि मुझे भीतर कौन ले गया।" } }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": { "key": "d.ch08_the_treasure_home.c_kanaka_ask.help", "en": "Get in the cart. If the guards ask, you are my uncle.", "hi": "गाड़ी में बैठो। पहरेदार पूछें तो तुम मेरे चाचा हो।" },
+          "effects": [ { "do": "add_dharma", "amount": -5 }, { "do": "set_flag", "flag": "ch08.bhanu_kanaka", "value": "helped" }, { "do": "set_flag", "flag": "npc.kanaka.owes_bhanu", "value": true } ]
+        },
+        {
+          "id": "count",
+          "text": { "key": "d.ch08_the_treasure_home.c_kanaka_ask.count", "en": "I came as a guest with a gift. A guest does not creep into his host's storehouse. I count from here.", "hi": "मैं भेंट लेकर अतिथि की तरह आया हूँ। अतिथि अपने आतिथेय के भंडार में चोरी-छिपे नहीं घुसता। मैं यहीं से गिनूँगा।" },
+          "effects": [ { "do": "add_dharma", "amount": 1 }, { "do": "set_flag", "flag": "ch08.bhanu_kanaka", "value": "counted" } ]
+        },
+        {
+          "id": "warn",
+          "text": { "key": "d.ch08_the_treasure_home.c_kanaka_ask.warn", "en": "Do as you like. (Then go down and tell the yard guard to watch for a covered merchant's cart.)", "hi": "जो चाहो करो। (फिर नीचे जाकर आँगन के पहरेदार से कहो कि एक ढकी व्यापारी-गाड़ी पर नज़र रखे।)" },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch08.bhanu_kanaka", "value": "warned" }, { "do": "set_flag", "flag": "npc.kanaka.suspects_bhanu", "value": true } ]
+        }
+      ]
+    },
+    {
+      "id": "c_guard_word",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_s_palace_guard", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_guard_word.1", "en": "A merchant's cart behind the tribute? We will turn it back. Who are you, to care?", "hi": "कर के पीछे व्यापारी की गाड़ी? हम उसे लौटा देंगे। तुम कौन हो, जो इसकी चिंता करते हो?" } },
+        { "speaker": "p_bhanu", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_guard_word.2", "en": "A suta who brought two horses as a gift. Gifts should not come with thieves behind them.", "hi": "एक सूत जो भेंट में दो घोड़े लाया है। भेंट के पीछे चोर नहीं आने चाहिए।" } }
+      ]
+    },
+    {
+      "id": "c_count",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_count.1", "en": "You are the soldier who learned my tally of stores before you left. Now give me the other half: what came back.", "hi": "तुम वही सैनिक हो जिसने जाने से पहले मेरी भंडार-सूची याद की थी। अब दूसरा आधा दो: क्या लौटकर आया।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_count.2", "en": "Every word as it was given, queen. Some of it was given with words attached.", "hi": "हर शब्द जैसे दिया गया, रानी। कुछ के साथ कुछ शब्द भी दिए गए थे।" } },
+        { "speaker": "npc_draupadi", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_count.3", "en": "Then I want the words too. A jar of ghee given gladly and a jar taken by force weigh the same, but they do not cost the same.", "hi": "तो मुझे शब्द भी चाहिए। प्रसन्नता से दिया घी का घड़ा और बलपूर्वक लिया घड़ा तौल में बराबर होते हैं, पर उनका मोल बराबर नहीं होता।" } },
+        { "speaker": "npc_s_attendant", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_count.4", "en": "The queen keeps the accounts of the whole household in her head. Do not try to round anything off.", "hi": "रानी पूरे घर का हिसाब अपने मन में रखती हैं। कुछ भी गोल करने की कोशिश मत करना।" } },
+        { "speaker": "npc_draupadi", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_count.5", "en": "My husband will hold a great consecration with this, and the whole earth will eat at his gate. I will not be the queen who ran short of rice.", "hi": "मेरे पति इससे महान अभिषेक करेंगे, और सारी पृथ्वी उनके द्वार पर भोजन करेगी। मैं वह रानी नहीं बनूँगी जिसके यहाँ चावल कम पड़ गया।" } },
+        { "speaker": "npc_draupadi", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_count.6", "en": "Begin.", "hi": "आरंभ करो।" } }
+      ]
+    },
+    {
+      "id": "c_stranger",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_s_attendant", "mood": "urgent", "text": { "key": "d.ch08_the_treasure_home.c_stranger.1", "en": "That cart is not ours! The man by the chests, he was lifting the lids!", "hi": "वह गाड़ी हमारी नहीं! पेटियों के पास वाला आदमी, वह ढक्कन उठा रहा था!" } }
+      ]
+    },
+    {
+      "id": "c_caught",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_caught.1", "en": "Gently, soldier, gently. I am a merchant of Gandhara, a guest of the prince of Hastinapura. I took nothing.", "hi": "धीरे, सैनिक, धीरे। मैं गांधार का व्यापारी हूँ, हस्तिनापुर के राजकुमार का अतिथि। मैंने कुछ नहीं लिया।" } },
+        { "speaker": "p_sainik", "mood": "angry", "text": { "key": "d.ch08_the_treasure_home.c_caught.2", "en": "You were in the king's storehouse with your hands in his chests.", "hi": "तुम राजा के भंडार में उनकी पेटियों में हाथ डाले थे।" } },
+        { "speaker": "npc_o_kanaka", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_caught.3", "en": "Looking is not taking. Search me. And then ask yourself whether King Yudhishthira wants a guest of his cousin beaten in the street the week he names his consecration.", "hi": "देखना लेना नहीं है। मेरी तलाशी लो। और फिर स्वयं से पूछो कि क्या राजा युधिष्ठिर चाहेंगे कि जिस सप्ताह वे अपने अभिषेक की घोषणा करें, उसी में उनके भाई का अतिथि सड़क पर पीटा जाए।" } },
+        { "speaker": "npc_o_kshema", "mood": "stern", "text": { "key": "d.ch08_the_treasure_home.c_caught.4", "en": "He is clean. Not a bead on him. Let him go; I know the kind. He carried it out in his head.", "hi": "इसके पास कुछ नहीं। एक मनका भी नहीं। जाने दो; मैं ऐसों को जानता हूँ। यह सब कुछ सिर में भरकर ले गया।" } },
+        { "speaker": "npc_o_kanaka", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_caught.5", "en": "Your friend is wiser than you. I will remember your face, soldier. I remember every face.", "hi": "तुम्हारा मित्र तुमसे समझदार है। मैं तुम्हारा चेहरा याद रखूँगा, सैनिक। मैं हर चेहरा याद रखता हूँ।" } },
+        { "speaker": "p_sainik", "mood": "stern", "text": { "key": "d.ch08_the_treasure_home.c_caught.6", "en": "So do I.", "hi": "मैं भी।" } }
+      ]
+    },
+    {
+      "id": "c_announcement",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_announcement.1", "en": "My brothers have gone to the four quarters and come back whole, and the kings of the earth have given gladly or been made glad. I thank them, and I thank the men who walked behind them.", "hi": "मेरे भाई चारों दिशाओं में गए और सकुशल लौटे, और पृथ्वी के राजाओं ने प्रसन्नता से दिया या प्रसन्न किए गए। मैं उनका धन्यवाद करता हूँ, और उन लोगों का भी जो उनके पीछे चले।" } },
+        { "speaker": "npc_yudhishthira", "mood": "neutral", "text": { "key": "d.ch08_the_treasure_home.c_announcement.2", "en": "Now hear me. In this hall I will perform the royal consecration, the rajasuya, as my father wished. Send runners to every king who has given tribute; they are our guests.", "hi": "अब सुनो। इसी सभा में मैं राजसूय यज्ञ करूँगा, जैसा मेरे पिता चाहते थे। जिन-जिन राजाओं ने कर दिया है, उन सबके पास हरकारे भेजो; वे हमारे अतिथि हैं।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_announcement.3", "en": "And send to Dwaraka first. Without Krishna's counsel I will not light the fire.", "hi": "और सबसे पहले द्वारका संदेश भेजो। कृष्ण की सलाह के बिना मैं अग्नि नहीं जलाऊँगा।" } },
+        { "speaker": "npc_bhima", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_announcement.4", "en": "And send to the cooks second. The whole earth is coming to eat, and I have seen the whole earth eat.", "hi": "और दूसरे नंबर पर रसोइयों को भेजो। सारी पृथ्वी खाने आ रही है, और मैंने सारी पृथ्वी को खाते देखा है।" } },
+        { "speaker": "npc_draupadi", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_announcement.5", "en": "The cooks are already told, Bhima. The storehouse has been counted today, to the last jar.", "hi": "रसोइयों को पहले ही बता दिया गया है, भीम। आज भंडार अंतिम घड़े तक गिना जा चुका है।" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_announcement.6", "en": "Captain Bhadra's soldier. Come. Wear this on your arm, and do not sell it in the first sura house you pass.", "hi": "नायक भद्र के सैनिक। आओ। इसे अपनी बाँह पर पहनो, और पहली ही सुरा की दुकान पर बेच मत देना।" } },
+        { "speaker": "p_sainik", "mood": "proud", "text": { "key": "d.ch08_the_treasure_home.c_announcement.7", "en": "Never, king. My mother would hear of it before I reached the door.", "hi": "कभी नहीं, राजन्। मेरे दरवाज़े तक पहुँचने से पहले माँ को ख़बर लग जाएगी।" } }
+      ]
+    },
+    {
+      "id": "c_gauri",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_gauri.1", "en": "Look who remembers the way home. A copper band on your arm and dust up to your ears. Sit. Eat. Then tell me everything, slowly.", "hi": "देखो कौन घर का रास्ता याद रखे है। बाँह पर ताँबे का कड़ा और कानों तक धूल। बैठो। खाओ। फिर सब कुछ बताओ, धीरे-धीरे।" } },
+        { "speaker": "npc_o_gauri", "mood": "sad", "text": { "key": "d.ch08_the_treasure_home.c_gauri.2", "en": "At the well they say the Pandavas have the whole world now, and that the prince here does not sleep for thinking of it. I do not like that kind of talk, son.", "hi": "कुएँ पर कहते हैं कि अब सारा संसार पांडवों का है, और यहाँ के राजकुमार इसी सोच में सोते नहीं। मुझे ऐसी बातें अच्छी नहीं लगतीं, बेटा।" } }
+      ],
+      "choices": [
+        {
+          "id": "give_half",
+          "text": { "key": "d.ch08_the_treasure_home.c_gauri.half", "en": "Here, mother. Half my pay. A new wheel, and a roof that does not leak in the rains.", "hi": "लो, माँ। मेरी आधी कमाई। एक नया चाक, और ऐसी छत जो बारिश में न टपके।" },
+          "requires": { "type": "nishka_at_least", "value": 5 },
+          "effects": [ { "do": "add_nishka", "amount": -5 }, { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch08.gauri_gift", "value": "half" } ]
+        },
+        {
+          "id": "give_little",
+          "text": { "key": "d.ch08_the_treasure_home.c_gauri.little", "en": "It is not much, mother, but it is honest. Take this for the house.", "hi": "ज़्यादा नहीं है, माँ, पर ईमानदारी का है। घर के लिए यह रख लो।" },
+          "effects": [ { "do": "add_nishka", "amount": -1 }, { "do": "add_dharma", "amount": 1 }, { "do": "set_flag", "flag": "ch08.gauri_gift", "value": "little" } ]
+        },
+        {
+          "id": "keep",
+          "text": { "key": "d.ch08_the_treasure_home.c_gauri.keep", "en": "I am saving for a horse of my own, mother. Next time.", "hi": "मैं अपने घोड़े के लिए बचा रहा हूँ, माँ। अगली बार।" },
+          "effects": [ { "do": "set_flag", "flag": "ch08.gauri_gift", "value": "none" } ]
+        }
+      ]
+    },
+    {
+      "id": "c_gauri_end",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_gauri", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_gauri_end.1", "en": "Kings will hold their great fires, and somebody must carry the wood. Just come home after, that is all I ask.", "hi": "राजा अपने बड़े यज्ञ करेंगे, और किसी को तो लकड़ी ढोनी पड़ेगी। बस उसके बाद घर लौट आना, इतना ही माँगती हूँ।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_treasure_home.c_gauri_end.2", "en": "I always come home, mother.", "hi": "मैं हमेशा घर लौटता हूँ, माँ।" } },
+        { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch08_the_treasure_home.c_gauri_end.3", "en": "Then wash first. You smell of four quarters at once.", "hi": "तो पहले नहा लो। तुमसे एक साथ चारों दिशाओं की गंध आ रही है।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "gentle_hands", "text": { "key": "m.ch08_the_treasure_home.medal.gentle", "en": "Get the carts through the crowd without hurting anyone.", "hi": "किसी को चोट पहुँचाए बिना गाड़ियाँ भीड़ से निकालो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "crowd_hurt", "value": 1 } ] } },
+    { "id": "word_perfect", "text": { "key": "m.ch08_the_treasure_home.medal.word", "en": "Recite the tally to Draupadi without a mistake.", "hi": "द्रौपदी को बिना भूल के सूची सुनाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "tally_mistakes", "value": 1 } ] } },
+    { "id": "good_son", "text": { "key": "m.ch08_the_treasure_home.medal.son", "en": "Give your mother half of your pay.", "hi": "अपनी आधी कमाई माँ को दो।" }, "check": { "type": "flag", "flag": "ch08.gauri_gift", "equals": "half" } }
+  ],
+
+  "rewards": {
+    "nishka": 14,
+    "xp": 420,
+    "skill_xp": { "vak": 35, "ratha": 20, "bala": 15, "gudha": 10 },
+    "standing": { "pandava": 1 },
+    "unlocks": [ "job:tribute_escort_indraprastha", "activity:storehouse_tally" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "caught_the_watcher",
+      "when": { "type": "objective_done", "objective": "catch_kanaka" },
+      "rewards": { "standing": { "pandava": 1, "gandhara": -1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_treasure_home.done", "value": true }, { "do": "set_flag", "flag": "ch08.done", "value": true }, { "do": "set_flag", "flag": "npc.kanaka.knows_sainik", "value": true } ]
+    },
+    {
+      "id": "warned_the_yard",
+      "when": { "type": "flag", "flag": "ch08.bhanu_kanaka", "equals": "warned" },
+      "rewards": { "standing": { "pandava": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_treasure_home.done", "value": true }, { "do": "set_flag", "flag": "ch08.done", "value": true } ]
+    },
+    {
+      "id": "plain",
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_treasure_home.done", "value": true }, { "do": "set_flag", "flag": "ch08.done", "value": true } ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "fact", "note": "After the four brothers return from the digvijaya with great wealth, Yudhishthira resolves to perform the rajasuya and first sends for Krishna's counsel and presence; Krishna comes from Dwaraka with wealth of his own. Sabha Parva (Ganguli sections 32-33; from memory, to be checked). The words are our paraphrase." },
+    { "kind": "fact", "note": "Draupadi says that she alone knew the income and expenditure of the Pandava household (Vana Parva, her talk with Satyabhama; from memory, to be checked), so she takes the tally here as in ch08_the_tribute_column. Messages and tallies are spoken, not written (docs/research/story.txt, section 4)." },
+    { "kind": "fact", "note": "Duryodhana's envy of the wealth of Indraprastha leads to the dice game (Sabha Parva). Here it is only foreshadowed through his errand to Bhanu and Shakuni's watcher." },
+    { "kind": "design", "note": "The procession, the broken linchpin, the boy under the oxen, Bhanu's horses and errand, Kanaka's plan, the chase, the copper armlet and the visit to Gauri are our invention. Bhanu stays on the Kaurava side in every choice: even when he warns the yard guard he acts as a guest with a gift, not as a Pandava man. New places: loc_ip_royal_road = the main road of Indraprastha from the moat gate to the Hall of Maya; loc_ip_treasury = the royal storehouse yard beside the poi maya_sabha; loc_ip_rooftop = a flat roof over the royal road near the storehouse (Indraprastha settlement). loc_potter_house = Gauri's house in the potters' village kumbha_grama (Hastinapura), as in earlier chapters." }
+  ]
+}

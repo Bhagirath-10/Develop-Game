@@ -1,0 +1,404 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_nishada_king",
+  "kind": "story",
+  "title": { "key": "m.ch08_the_nishada_king.title", "en": "The Nishada King", "hi": "निषादों का राजा" },
+  "summary": {
+    "key": "m.ch08_the_nishada_king.summary",
+    "en": "Sahadeva comes back up the south road with the tribute of the south. Meet his column at the Charmanvati ford, take the carts across past the crocodile sandbank, and fight off the ravine robbers at dusk. When they drive off the cart of pearls, track it into the gullies, and find that someone else is hunting the robbers too: Ekalavya, the Nishada archer who once gave away his thumb.",
+    "hi": "सहदेव दक्षिण का कर लेकर दक्षिणी सड़क से लौटते हैं। चर्मण्वती के घाट पर उनके काफ़िले से मिलो, गाड़ियों को घड़ियालों के रेतीले टापू के पास से पार कराओ, और साँझ को बीहड़ के लुटेरों से लड़ो। जब वे मोतियों की गाड़ी भगा ले जाएँ, तो उसके निशान का पीछा करते हुए खड्डों में जाओ, और पाओ कि कोई और भी लुटेरों का शिकार कर रहा है: एकलव्य, वह निषाद धनुर्धर जिसने कभी अपना अँगूठा दे दिया था।"
+  },
+  "chapter": 8,
+  "kingdom": "pandava",
+  "tags": ["digvijaya", "south", "convoy", "river", "tracking", "assault", "archery", "ravines", "ekalavya", "sahadeva"],
+
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_charmanvati_ford",
+    "blip": { "icon": "story", "letter": "S", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch08_the_western_march.done", "equals": true } ],
+    "hours": { "from": 12, "to": 17 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_charmanvati_ford", "radius_m": 20, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [ "item_levy_spear", "item_bow_bamboo", "item_reed_arrows_20", "item_hide_shield", "item_rope" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "meet_sahadeva",
+
+  "stages": [
+    {
+      "id": "meet_sahadeva",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 15 },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "nila", "npc": "npc_o_nila", "model": "forest_woman", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "sahadeva", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_npc", "id": "drivers", "npc": "npc_s_cart_driver", "model": "carter", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_prop", "id": "obj_south_carts", "model": "ox_cart_column_x6", "location": "loc_charmanvati_ford" },
+        { "do": "spawn_prop", "id": "obj_pearl_cart", "model": "ox_cart_chests_covered", "location": "loc_charmanvati_ford" },
+        { "do": "play_cutscene", "conversation": "c_sahadeva" }
+      ],
+      "objectives": [
+        { "id": "watch_meet", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_nishada_king.o.meet", "en": "Sahadeva's column comes up the south road.", "hi": "सहदेव का काफ़िला दक्षिणी सड़क से आता है।" }, "show_blip": false, "params": { "conversation": "c_sahadeva" } }
+      ],
+      "next": "the_crossing"
+    },
+    {
+      "id": "the_crossing",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gharials", "npc": "npc_gharial", "model": "gharial_group", "location": "loc_gharial_bank" },
+        { "do": "spawn_prop", "id": "obj_ford_stakes", "model": "ford_stake_line", "location": "loc_charmanvati_ford" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.ford", "en": "Walk at the lead ox's head and keep it between the stakes. Downstream is the sandbank where the gharials lie; they will not trouble a cart that keeps moving.", "hi": "आगे वाले बैल के सिर के पास चलो और उसे खूँटों के बीच रखो। नीचे की ओर वह रेतीला टापू है जहाँ घड़ियाल पड़े रहते हैं; चलती गाड़ी को वे परेशान नहीं करेंगे।" } }
+      ],
+      "objectives": [
+        { "id": "lead_across", "type": "escort", "hud": { "key": "m.ch08_the_nishada_king.o.ford", "en": "Lead the six carts and the covered cart of pearls across the Charmanvati ford.", "hi": "छह गाड़ियों और मोतियों की ढकी गाड़ी को चर्मण्वती के घाट से पार ले चलो।" }, "target": "obj_pearl_cart", "location": "loc_ravine_ruts", "radius_m": 25, "params": { "lead_animal": "npc_ox_draught", "stay_in": "obj_ford_stakes", "count_off_line_in": "off_line" } }
+      ],
+      "next": "dusk_raid"
+    },
+    {
+      "id": "dusk_raid",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_npc", "id": "robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_ravine_ruts" },
+        { "do": "set_npc_task", "id": "robbers", "task": "fight_player" },
+        { "do": "play_dialogue", "conversation": "c_raid" }
+      ],
+      "objectives": [
+        { "id": "defend_carts", "type": "defend", "hud": { "key": "m.ch08_the_nishada_king.o.defend", "en": "Robbers out of the gullies! Defend the carts.", "hi": "खड्डों से लुटेरे! गाड़ियों की रक्षा करो।" }, "target": "obj_south_carts", "time_limit_s": 90, "params": { "enemy_waves": 2, "scripted_loss": "obj_pearl_cart" } }
+      ],
+      "on_exit": [ { "do": "despawn", "id": "obj_pearl_cart" }, { "do": "play_dialogue", "conversation": "c_gone" } ],
+      "next": "the_ruts"
+    },
+    {
+      "id": "the_ruts",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 19 },
+        { "do": "set_npc_task", "id": "nila", "task": "follow_player" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_nishada_king.track", "en": "A loaded cart cuts deep ruts and its oxen drop dung. Where the ruts go shallow, the robbers have unloaded something.", "hi": "भरी गाड़ी गहरी लीकें छोड़ती है और उसके बैल गोबर गिराते हैं। जहाँ लीकें उथली हों, वहाँ लुटेरों ने कुछ उतारा है।" } }
+      ],
+      "objectives": [
+        { "id": "track_cart", "type": "minigame", "minigame": "tracking", "hud": { "key": "m.ch08_the_nishada_king.o.track", "en": "Follow the ruts of the stolen cart into the ravines with Nila.", "hi": "नीला के साथ चुराई गई गाड़ी की लीकों के पीछे बीहड़ में जाओ।" }, "location": "loc_robber_fort", "radius_m": 120, "params": { "signs": ["deep_ruts", "ox_dung", "dropped_cloth", "shallow_ruts"], "light": "torch", "count_wrong_turns_in": "wrong_turns" } }
+      ],
+      "next": "the_hunters"
+    },
+    {
+      "id": "the_hunters",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "robber_rearguard", "npc": "npc_a_bandit", "model": "ravine_robber", "location": "loc_robber_fort" },
+        { "do": "spawn_npc", "id": "hunters", "npc": "npc_a_nishada", "model": "nishada_hunter_group", "location": "loc_nishada_fire" },
+        { "do": "spawn_npc", "id": "ekalavya", "npc": "npc_ekalavya", "model": "nishada_king", "location": "loc_nishada_fire" },
+        { "do": "spawn_npc", "id": "ekalavya_dog", "npc": "npc_dog_hunting", "model": "hunting_dog", "location": "loc_nishada_fire" },
+        { "do": "play_cutscene", "conversation": "c_ekalavya" }
+      ],
+      "objectives": [
+        { "id": "watch_hunters", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_nishada_king.o.hunters", "en": "Arrows from the dark.", "hi": "अँधेरे से बाण।" }, "show_blip": false, "params": { "conversation": "c_ekalavya" } },
+        { "id": "choose_plan", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.plan", "en": "Ekalavya asks how you want to go in.", "hi": "एकलव्य पूछते हैं कि तुम भीतर कैसे जाना चाहते हो।" }, "target": "npc_ekalavya", "params": { "conversation": "c_plan" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch08.south_plan", "equals": "quiet" }, "goto": "quiet_way" },
+        { "goto": "loud_way" }
+      ]
+    },
+    {
+      "id": "loud_way",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
+        { "do": "set_npc_task", "id": "fort_robbers", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "bound_drivers", "npc": "npc_s_cart_driver", "model": "carter_bound", "location": "loc_robber_fort_pens" },
+        { "do": "play_dialogue", "conversation": "c_loud" }
+      ],
+      "objectives": [
+        { "id": "storm_gully", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.storm", "en": "Go in through the gully mouth while the Nishada archers shoot from the rim (8).", "hi": "जब निषाद धनुर्धर ऊपर किनारे से बाण चलाएँ, खड्ड के मुहाने से भीतर घुसो (8)।" }, "target": "npc_a_bandit", "location": "loc_robber_fort", "count": 8, "params": { "ally_archers_on_rim": "hunters" } },
+        { "id": "reach_pens", "type": "go_to", "hud": { "key": "m.ch08_the_nishada_king.o.pens", "en": "Get to the captured drivers before the robbers turn on them.", "hi": "लुटेरे पकड़े गए गाड़ीवानों पर टूटें उससे पहले उन तक पहुँचो।" }, "location": "loc_robber_fort_pens", "radius_m": 5 }
+      ],
+      "next": "robber_chief"
+    },
+    {
+      "id": "quiet_way",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "fort_robbers", "npc": "npc_a_bandit", "model": "ravine_robber_group", "location": "loc_robber_fort" },
+        { "do": "set_npc_task", "id": "fort_robbers", "task": "sit" },
+        { "do": "spawn_prop", "id": "obj_bound_drivers", "model": "carter_bound_x3", "location": "loc_robber_fort_pens" },
+        { "do": "play_dialogue", "conversation": "c_quiet" }
+      ],
+      "objectives": [
+        { "id": "creep_in", "type": "reach_unseen", "hud": { "key": "m.ch08_the_nishada_king.o.creep", "en": "Ekalavya's dog will bark on the far side. Creep down to the pens behind the robbers' fire.", "hi": "एकलव्य का कुत्ता दूसरी ओर भौंकेगा। लुटेरों की आग के पीछे बाड़ों तक दबे पाँव उतरो।" }, "location": "loc_robber_fort_pens", "radius_m": 5, "params": { "distraction": "ekalavya_dog", "count_spotted_in": "spotted" } },
+        { "id": "cut_ropes", "type": "collect", "hud": { "key": "m.ch08_the_nishada_king.o.ropes", "en": "Cut the drivers loose and send them up the rope to the rim (3).", "hi": "गाड़ीवानों के बंधन काटो और उन्हें रस्सी से ऊपर किनारे पर भेजो (3)।" }, "target": "obj_bound_drivers", "count": 3, "params": { "exit_to": "loc_nishada_fire" } },
+        { "id": "take_chief", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.chief", "en": "Take the robber chief alive while his men stare at the dog.", "hi": "जब उसके आदमी कुत्ते को देख रहे हों, लुटेरों के सरदार को ज़िंदा पकड़ो।" }, "target": "npc_x_robber_chief", "count": 1, "params": { "non_lethal": true } }
+      ],
+      "fail": [
+        { "id": "seen", "when": { "type": "counter_at_least", "counter": "spotted", "value": 2 }, "reason": { "key": "m.ch08_the_nishada_king.f.seen", "en": "The robbers saw you and put their knives to the drivers' throats.", "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।" }, "warn_first": { "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.", "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।" }, "warn_seconds": 4 }
+      ],
+      "next": "robber_chief"
+    },
+    {
+      "id": "robber_chief",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "chief", "npc": "npc_x_robber_chief", "model": "ravine_robber_chief", "location": "loc_robber_fort" },
+        { "do": "spawn_prop", "id": "obj_pearl_cart_found", "model": "ox_cart_chests_covered", "location": "loc_robber_fort" }
+      ],
+      "objectives": [
+        { "id": "judge_chief", "type": "choose", "hud": { "key": "m.ch08_the_nishada_king.o.judge", "en": "The robber chief kneels in the dust. Whose justice will he get?", "hi": "लुटेरों का सरदार धूल में घुटनों पर है। उसे किसका न्याय मिलेगा?" }, "target": "npc_x_robber_chief", "params": { "conversation": "c_chief" } }
+      ],
+      "next": "the_contest"
+    },
+    {
+      "id": "the_contest",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 22 },
+        { "do": "spawn_prop", "id": "obj_fire_targets", "model": "gourd_targets_x5", "location": "loc_nishada_fire" },
+        { "do": "play_cutscene", "conversation": "c_fire" }
+      ],
+      "objectives": [
+        { "id": "shoot", "type": "minigame", "minigame": "archery", "hud": { "key": "m.ch08_the_nishada_king.o.shoot", "en": "Shoot at the gourds in the firelight with Ekalavya (5 arrows).", "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।" }, "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3, "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" } },
+        { "id": "after_contest", "type": "talk_to", "hud": { "key": "m.ch08_the_nishada_king.o.talk", "en": "Sit by the fire with Ekalavya.", "hi": "एकलव्य के साथ आग के पास बैठो।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "radius_m": 3 }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],
+      "next": "return_cart"
+    },
+    {
+      "id": "return_cart",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 6 },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "sahadeva_dawn", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" }
+      ],
+      "objectives": [
+        { "id": "bring_cart", "type": "deliver", "hud": { "key": "m.ch08_the_nishada_king.o.bring", "en": "Lead the cart of pearls out of the ravines to Sahadeva's camp at the ford.", "hi": "मोतियों की गाड़ी को बीहड़ से निकालकर घाट पर सहदेव के डेरे तक ले चलो।" }, "target": "obj_pearl_cart_found", "location": "loc_charmanvati_ford", "radius_m": 15, "params": { "lead_animal": "npc_ox_draught" } },
+        { "id": "report_sahadeva", "type": "talk_to", "hud": { "key": "m.ch08_the_nishada_king.o.report", "en": "Report to Sahadeva.", "hi": "सहदेव को सूचना दो।" }, "target": "npc_sahadeva", "location": "loc_charmanvati_ford", "radius_m": 4 }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "left_column", "when": { "type": "distance_greater", "location": "loc_charmanvati_ford", "meters": 6000 }, "reason": { "key": "m.ch08_the_nishada_king.f.left", "en": "You left Sahadeva's tribute in the ravines.", "hi": "तुम सहदेव का कर बीहड़ में छोड़ गए।" }, "warn_first": { "key": "m.ch08_the_nishada_king.w.left", "en": "Go back to the column.", "hi": "काफ़िले में लौटो।" }, "warn_seconds": 20 },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_sahadeva",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_sahadeva", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.1", "en": "Captain Bhadra. You are a welcome sight; my oxen have walked from the edge of the southern sea.", "hi": "नायक भद्र। तुम्हें देखकर अच्छा लगा; मेरे बैल दक्षिणी समुद्र के किनारे से चलकर आए हैं।" } },
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.2", "en": "Was it hard, prince, the south?", "hi": "क्या कठिन था, राजकुमार, दक्षिण?" } },
+        { "speaker": "npc_sahadeva", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.3", "en": "The two princes of Avanti fought me hard. Others gave gladly. And at Mahishmati the fire itself stood up for its king. I did not fight the fire. I sat down before it and prayed, and it let us pass.", "hi": "अवंती के दोनों राजकुमार मुझसे जमकर लड़े। दूसरों ने प्रसन्नता से दिया। और माहिष्मती में स्वयं अग्नि अपने राजा के लिए खड़े हो गए। मैं अग्नि से नहीं लड़ा। मैं उनके सामने बैठकर प्रार्थना करने लगा, और उन्होंने हमें जाने दिया।" } },
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.4", "en": "(whispering) He says it as if he were talking about rain.", "hi": "(फुसफुसाते हुए) वे ऐसे कहते हैं मानो बारिश की बात कर रहे हों।" } },
+        { "speaker": "npc_sahadeva", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.5", "en": "Sandalwood, cloth, and one covered cart: pearls from the Pandya country. That cart does not leave your sight until it stands in my brother's storehouse.", "hi": "चंदन, वस्त्र, और एक ढकी गाड़ी: पांड्य देश के मोती। वह गाड़ी तब तक तुम्हारी आँखों से ओझल न हो जब तक मेरे भ्राता के भंडार में न खड़ी हो जाए।" } },
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.6", "en": "Then cross before dark, prince. The far bank is all gullies, and in the gullies there are men who also like pearls.", "hi": "तो अँधेरे से पहले पार कीजिए, राजकुमार। उस पार सब खड्ड हैं, और खड्डों में ऐसे लोग हैं जिन्हें मोती भी पसंद हैं।" } },
+        { "speaker": "npc_o_bhadra", "mood": "stern", "text": { "key": "d.ch08_the_nishada_king.c_sahadeva.7", "en": "You heard her. Lead ox, stakes, no stopping. Move.", "hi": "सुन लिया। आगे वाला बैल, खूँटे, रुकना नहीं। चलो।" } }
+      ]
+    },
+    {
+      "id": "c_raid",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "urgent", "text": { "key": "d.ch08_the_nishada_king.c_raid.1", "en": "In the gully! Torches, many, coming down!", "hi": "खड्ड में! मशालें, बहुत सारी, नीचे आ रही हैं!" } },
+        { "speaker": "npc_o_bhadra", "mood": "urgent", "text": { "key": "d.ch08_the_nishada_king.c_raid.2", "en": "Ring the carts! Shields out! Nobody chases them into the dark!", "hi": "गाड़ियों का घेरा बनाओ! ढालें बाहर! अँधेरे में कोई उनके पीछे नहीं जाएगा!" } }
+      ]
+    },
+    {
+      "id": "c_gone",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch08_the_nishada_king.c_gone.1", "en": "The covered cart! They cut the drivers off and took it up the gully while we held the rest!", "hi": "ढकी गाड़ी! हम बाक़ी को थामे थे और उन्होंने गाड़ीवानों को काटकर उसे खड्ड में ऊपर ले गए!" } },
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_gone.2", "en": "A cart cannot fly. Bring a torch. We follow the ruts.", "hi": "गाड़ी उड़ नहीं सकती। मशाल लाओ। हम लीकों के पीछे चलेंगे।" } }
+      ]
+    },
+    {
+      "id": "c_ekalavya",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_a_bandit", "mood": "afraid", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.1", "en": "Who is shooting? I cannot see them! I cannot see —", "hi": "कौन चला रहा है बाण? मुझे दिख नहीं रहे! मुझे दिख नहीं —" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.2", "en": "Lower your spear, soldier. My arrows found their rear guard, not you.", "hi": "भाला नीचे करो, सैनिक। मेरे बाण उनके पिछले पहरे पर लगे, तुम पर नहीं।" } },
+        { "speaker": "npc_o_nila", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.3", "en": "Look at his hand. He holds the arrow between two fingers. There is no thumb.", "hi": "उनका हाथ देखो। वे बाण दो उँगलियों के बीच पकड़ते हैं। अँगूठा नहीं है।" } },
+        { "speaker": "npc_ekalavya", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.4", "en": "I am Ekalavya, son of Hiranyadhanus, king of these Nishadas. The robbers of this gully take our honey gatherers and sell them on the south road. Tonight we came to end it.", "hi": "मैं एकलव्य हूँ, हिरण्यधनु का पुत्र, इन निषादों का राजा। इस खड्ड के लुटेरे हमारे मधु-संग्राहकों को पकड़कर दक्षिणी सड़क पर बेच देते हैं। आज रात हम इसे समाप्त करने आए हैं।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.5", "en": "And we came for a cart of pearls that belongs to King Yudhishthira.", "hi": "और हम राजा युधिष्ठिर की मोतियों की एक गाड़ी के लिए आए हैं।" } },
+        { "speaker": "npc_ekalavya", "mood": "amused", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.6", "en": "Then we hunt the same animal. It is in their fort at the end of the gully, with three of your drivers tied beside it.", "hi": "तो हम एक ही शिकार के पीछे हैं। वह खड्ड के सिरे पर उनके किले में है, और उसके पास तुम्हारे तीन गाड़ीवान बँधे हैं।" } },
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_ekalavya.7", "en": "(quietly) Shooting like that, without a thumb. What would he have been with one?", "hi": "(धीरे से) बिना अँगूठे के ऐसा निशाना। अँगूठे के साथ ये क्या होते?" } }
+      ]
+    },
+    {
+      "id": "c_plan",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_plan.1", "en": "My archers can hold the rim. How do you go in, soldier: through the front, or the way a leopard goes?", "hi": "मेरे धनुर्धर किनारा थाम सकते हैं। तुम भीतर कैसे जाओगे, सैनिक: सामने से, या उस राह से जिससे तेंदुआ जाता है?" } }
+      ],
+      "choices": [
+        {
+          "id": "loud",
+          "text": { "key": "d.ch08_the_nishada_king.c_plan.loud", "en": "Straight up the gully, fast, while your arrows keep their heads down.", "hi": "सीधे खड्ड में ऊपर, तेज़ी से, जब तक तुम्हारे बाण उनके सिर नीचे रखें।" },
+          "effects": [ { "do": "set_flag", "flag": "ch08.south_plan", "value": "loud" } ]
+        },
+        {
+          "id": "quiet",
+          "text": { "key": "d.ch08_the_nishada_king.c_plan.quiet", "en": "Quietly, from behind. The drivers first; then the chief.", "hi": "चुपचाप, पीछे से। पहले गाड़ीवान; फिर सरदार।" },
+          "effects": [ { "do": "set_flag", "flag": "ch08.south_plan", "value": "quiet" } ]
+        },
+        {
+          "id": "remember",
+          "text": { "key": "d.ch08_the_nishada_king.c_plan.remember", "en": "You told a boy of the armoury once to remember the Nishadas. I remembered. Your way, king. Quietly.", "hi": "आपने एक बार शस्त्रागार के एक लड़के से कहा था कि निषादों को याद रखना। मैंने याद रखा। आपकी राह, राजन्। चुपचाप।" },
+          "requires": { "type": "flag", "flag": "npc.ekalavya.remembers_sainik", "equals": true },
+          "effects": [ { "do": "set_flag", "flag": "ch08.south_plan", "value": "quiet" }, { "do": "set_flag", "flag": "ch08.ekalavya_knew_sainik", "value": true }, { "do": "add_dharma", "amount": 1 } ]
+        }
+      ]
+    },
+    {
+      "id": "c_loud",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_ekalavya", "mood": "stern", "text": { "key": "d.ch08_the_nishada_king.c_loud.1", "en": "Go! We shoot over your head; do not stop running.", "hi": "जाओ! हम तुम्हारे सिर के ऊपर से बाण चलाएँगे; दौड़ना मत रोकना।" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch08_the_nishada_king.c_loud.2", "en": "Over our heads, he says. I hope his fingers know that!", "hi": "सिर के ऊपर से, कहते हैं। आशा है उनकी उँगलियाँ यह जानती हैं!" } }
+      ]
+    },
+    {
+      "id": "c_quiet",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 12,
+      "lines": [
+        { "speaker": "npc_o_nila", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_quiet.1", "en": "The dog barks, they look left. You go right. Do not look at the fire; it blinds you.", "hi": "कुत्ता भौंकेगा, वे बाईं ओर देखेंगे। तुम दाईं ओर जाना। आग की ओर मत देखना; वह आँखें चौंधिया देती है।" } }
+      ]
+    },
+    {
+      "id": "c_chief",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_robber_chief", "mood": "afraid", "text": { "key": "d.ch08_the_nishada_king.c_chief.1", "en": "Not to the forest people, soldier, I beg you. Take me to your prince. A king's justice is quick at least.", "hi": "जंगल वालों को नहीं, सैनिक, तुमसे विनती करता हूँ। मुझे अपने राजकुमार के पास ले चलो। राजा का न्याय कम से कम जल्दी तो होता है।" } },
+        { "speaker": "npc_ekalavya", "mood": "stern", "text": { "key": "d.ch08_the_nishada_king.c_chief.2", "en": "Two of our honey gatherers did not come home this spring. By our law he works for their families until the rains come back twice. Your prince's law will decide otherwise. You found the cart, soldier. You choose.", "hi": "इस वसंत हमारे दो मधु-संग्राहक घर नहीं लौटे। हमारे नियम से वह उनके परिवारों के लिए तब तक काम करेगा जब तक दो बार वर्षा न लौट आए। तुम्हारे राजकुमार का नियम कुछ और तय करेगा। गाड़ी तुमने ढूँढी, सैनिक। तुम चुनो।" } }
+      ],
+      "choices": [
+        {
+          "id": "forest_law",
+          "text": { "key": "d.ch08_the_nishada_king.c_chief.forest", "en": "He wronged the Nishadas first. He goes with Ekalavya, and works off his debt to the families.", "hi": "उसने पहले निषादों का अपराध किया। वह एकलव्य के साथ जाएगा, और परिवारों का ऋण काम करके चुकाएगा।" },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch08.robber_chief", "value": "forest" } ]
+        },
+        {
+          "id": "sahadeva_law",
+          "text": { "key": "d.ch08_the_nishada_king.c_chief.sahadeva", "en": "He robbed the king's column. Prince Sahadeva will judge him, and the Nishadas may speak at the judging.", "hi": "उसने राजा का काफ़िला लूटा। राजकुमार सहदेव उसका न्याय करेंगे, और निषाद न्याय के समय अपनी बात कह सकते हैं।" },
+          "effects": [ { "do": "add_dharma", "amount": 1 }, { "do": "set_flag", "flag": "ch08.robber_chief", "value": "sahadeva" } ]
+        },
+        {
+          "id": "kill",
+          "text": { "key": "d.ch08_the_nishada_king.c_chief.kill", "en": "(Kill him where he kneels. Nobody needs to argue about a dead man.)", "hi": "(जहाँ घुटनों पर है वहीं मार दो। मरे हुए पर कोई बहस नहीं करता।)" },
+          "effects": [ { "do": "add_dharma", "amount": -10 }, { "do": "set_flag", "flag": "ch08.robber_chief", "value": "killed" }, {
+                    "do": "unlock_mission",
+                    "mission": "side_act_prayaschitta"
+                    }, {
+                    "do": "show_hint",
+                    "text": {
+                    "key": "hint.ch08_the_nishada_king.prayaschitta.c_chief.kill",
+                    "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                    "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+                    }
+                    } ]
+        }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_a_nishada", "mood": "amused", "text": { "key": "d.ch08_the_nishada_king.c_fire.1", "en": "The Kuru soldier carries a bow. Let him shoot with our king, and we will see what the cities teach.", "hi": "कुरु सैनिक धनुष लिए है। उसे हमारे राजा के साथ चलाने दो, और देखें कि नगर क्या सिखाते हैं।" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_fire.2", "en": "Five gourds each, in firelight. Do not be ashamed if you miss. The fire moves the shadows.", "hi": "हर एक की पाँच लौकियाँ, आग की रोशनी में। चूको तो लज्जित मत होना। आग परछाइयों को हिलाती है।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_fire.3", "en": "And if I hit?", "hi": "और अगर लगा दूँ?" } },
+        { "speaker": "npc_ekalavya", "mood": "amused", "text": { "key": "d.ch08_the_nishada_king.c_fire.4", "en": "Then my people will say the Kurus have one archer who is not a prince.", "hi": "तो मेरे लोग कहेंगे कि कुरुओं के पास एक धनुर्धर है जो राजकुमार नहीं।" } }
+      ]
+    },
+    {
+      "id": "c_night",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_night.1", "en": "May I ask about the hand, king?", "hi": "क्या मैं हाथ के बारे में पूछ सकता हूँ, राजन्?" } },
+        { "speaker": "npc_ekalavya", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_night.2", "en": "You may. I gave the thumb to my teacher as his fee. Then I had to learn the bow a second time, with what was left. It took eleven years.", "hi": "पूछ सकते हो। मैंने अँगूठा अपने गुरु को दक्षिणा में दिया। फिर जो बचा था उससे मुझे धनुष दूसरी बार सीखना पड़ा। ग्यारह वर्ष लगे।" } },
+        { "speaker": "p_sainik", "mood": "sad", "text": { "key": "d.ch08_the_nishada_king.c_night.3", "en": "It was not just.", "hi": "वह न्याय नहीं था।" } },
+        { "speaker": "npc_ekalavya", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_night.4", "en": "No. But it was given, and a gift taken back is no gift. I do not carry it as a wound. I carry it as the day I became my own teacher twice.", "hi": "नहीं। पर वह दिया गया था, और लौटाया गया दान दान नहीं। मैं उसे घाव की तरह नहीं ढोता। मैं उसे उस दिन की तरह ढोता हूँ जब मैं दो बार अपना गुरु बना।" } },
+        { "speaker": "npc_ekalavya", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_night.5", "en": "Your king will hold his great consecration. Tell his brother that the Nishadas will come to it with their own gift, standing, not driven.", "hi": "तुम्हारे राजा अपना महान अभिषेक करेंगे। उनके भाई से कहना कि निषाद अपनी भेंट लेकर उसमें आएँगे, खड़े होकर, हाँके हुए नहीं।" } },
+        { "speaker": "npc_o_nila", "mood": "amused", "text": { "key": "d.ch08_the_nishada_king.c_night.6", "en": "(to the Sainik) Close your mouth. You look like a calf in a storm again.", "hi": "(सैनिक से) मुँह बंद करो। फिर से आँधी में बछड़े जैसे दिख रहे हो।" } }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_sahadeva", "mood": "calm", "text": { "key": "d.ch08_the_nishada_king.c_report.1", "en": "The pearls, and my drivers alive. You have done well by my brother.", "hi": "मोती, और मेरे गाड़ीवान जीवित। तुमने मेरे भ्राता का भला किया है।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_report.2", "en": "The Nishadas did as much as I did, prince. Their king says they will come to the consecration with their own gift.", "hi": "निषादों ने उतना ही किया जितना मैंने, राजकुमार। उनके राजा कहते हैं कि वे अपनी भेंट लेकर अभिषेक में आएँगे।" } },
+        { "speaker": "npc_sahadeva", "mood": "neutral", "text": { "key": "d.ch08_the_nishada_king.c_report.3", "en": "Then they will be guests, and a guest is honoured. I will tell the king so myself. Now: home. All four roads end at Indraprastha.", "hi": "तो वे अतिथि होंगे, और अतिथि का सम्मान होता है। मैं राजा से स्वयं कहूँगा। अब: घर। चारों सड़कें इंद्रप्रस्थ पर समाप्त होती हैं।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "on_the_line", "text": { "key": "m.ch08_the_nishada_king.medal.line", "en": "Take every cart across without leaving the stakes.", "hi": "खूँटों से हटे बिना हर गाड़ी पार कराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "off_line", "value": 1 } ] } },
+    { "id": "true_tracker", "text": { "key": "m.ch08_the_nishada_king.medal.track", "en": "Follow the ruts without a wrong turn.", "hi": "बिना ग़लत मोड़ लिए लीकों का पीछा करो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "wrong_turns", "value": 1 } ] } },
+    { "id": "five_gourds", "text": { "key": "m.ch08_the_nishada_king.medal.gourds", "en": "Hit all five gourds in the firelight.", "hi": "आग की रोशनी में पाँचों लौकियों पर निशाना लगाओ।" }, "check": { "type": "counter_at_least", "counter": "fire_hits", "value": 5 } }
+  ],
+
+  "rewards": {
+    "nishka": 10,
+    "xp": 320,
+    "skill_xp": { "dhanus": 40, "mriga": 30, "gudha": 15, "shakti": 15 },
+    "standing": { "pandava": 1, "forest": 1 },
+    "unlocks": [ "area:charmanvati_ravines", "area:surasena", "activity:archery_nishada_fire" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "forest_justice",
+      "when": { "type": "flag", "flag": "ch08.robber_chief", "equals": "forest" },
+      "rewards": { "standing": { "forest": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_nishada_king.done", "value": true }, { "do": "set_flag", "flag": "npc.ekalavya.trusts_sainik", "value": true } ]
+    },
+    {
+      "id": "kings_justice",
+      "when": { "type": "flag", "flag": "ch08.robber_chief", "equals": "sahadeva" },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_nishada_king.done", "value": true } ]
+    },
+    {
+      "id": "blood_in_the_gully",
+      "when": { "type": "flag", "flag": "ch08.robber_chief", "equals": "killed" },
+      "rewards": { "standing": { "forest": -1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_nishada_king.done", "value": true }, { "do": "set_flag", "flag": "world.ravine_robbers_feud", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch08_the_nishada_king.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "obj_south_carts" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "In the digvijaya Sahadeva conquers the south. Among his campaigns: a hard fight with Vinda and Anuvinda of Avanti, and at Mahishmati, where the fire god Agni protects King Nila, Sahadeva worships the fire and Agni lets the army pass. Sabha Parva (Ganguli section 31; from memory, to be checked). The words are our paraphrase; Agni is not shown, only spoken of." },
+    { "kind": "fact", "note": "Ekalavya, son of Hiranyadhanus, king of the Nishadas, gives his right thumb to Drona as the teacher's fee (Adi Parva; ch01_ekalavya.json). The Pandya country is famous for pearls (general knowledge of ancient South India; the exact items of Sahadeva's tribute are not checked)." },
+    { "kind": "guess", "note": "Ekalavya as a grown king shooting with two fingers follows the roster ([OURS] note). Whether he meets Sahadeva's column, or brings a gift to the rajasuya, is not checked against the text: treat his promise to come as our design ([CHECK] before release). The Charmanvati ravines as robber country follows regions.json." },
+    { "kind": "design", "note": "The ford, the dusk raid, the stolen cart of pearls, the tracking, the robbers' gully fort, the robber chief, the Nishada honey gatherers, the forest law of work for the families, and the archery at the fire are our invention. The forest people are shown with their own law and dignity (docs/design/03 Part 8, rule 6). New places: loc_ravine_ruts = the cart track on the far (south) bank of the Charmanvati ford where the gullies begin (charmanvati_ravines); loc_robber_fort_pens = animal pens behind the poi robber_fort; loc_nishada_fire = Nishada hunters' camp fire on the ravine rim above robber_fort." }
+  ]
+}

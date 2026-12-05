@@ -1,0 +1,768 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_horse_trader",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_horse_trader.title",
+    "en": "Horses from the North",
+    "hi": "उत्तर के घोड़े"
+  },
+  "summary": {
+    "key": "m.side_w_horse_trader.summary",
+    "en": "Paktha the Gandhara horse trader has lost his groom to fever. Bhanu strings six north-western horses behind his chariot, fights off wolves on the Kurujangala road, and must decide what to do when a Panchala charioteer swears the grey mare was stolen from him.",
+    "hi": "गांधार के घोड़ा-व्यापारी पक्थ का साईस बुख़ार में पड़ा है। भानु छह उत्तर-पश्चिमी घोड़ों को अपने रथ के पीछे बाँधता है, कुरुजांगल की सड़क पर भेड़ियों से लड़ता है, और उसे तय करना है कि क्या करे जब एक पांचाल सारथी क़सम खाता है कि सलेटी घोड़ी उससे चुराई गई थी।"
+  },
+  "kingdom": "gandhara",
+  "tags": [
+    "wanderer",
+    "horses",
+    "driving",
+    "escort",
+    "kurujangala",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_horse_trader",
+    "office": "wanderer",
+    "location": "loc_cattle_fair",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 4
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 14
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_w_horse_trader",
+    "location": "loc_cattle_fair",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_rope"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "paktha",
+          "npc": "npc_o_w_horse_trader",
+          "model": "gandhara_trader",
+          "location": "loc_cattle_fair"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_horse_string",
+          "model": "horse_riding_x6_halters",
+          "location": "loc_cattle_fair"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_plain",
+          "location": "loc_cattle_fair"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.hear",
+            "en": "Hear the horse trader out.",
+            "hi": "घोड़ों के व्यापारी की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "string"
+    },
+    {
+      "id": "string",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_w_horse_trader.string",
+            "en": "A string of horses follows the chariot. Turn wide, and slow down at fords, or the string tangles.",
+            "hi": "घोड़ों की कतार रथ के पीछे चलती है। मोड़ चौड़ा लो, और घाटों पर धीमे चलो, वरना कतार उलझ जाएगी।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tie",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.tie",
+            "en": "Tie the six horses into a string behind the chariot. Calm ones in front, the grey mare last.",
+            "hi": "छह घोड़ों को रथ के पीछे एक कतार में बाँधो। शांत वाले आगे, सलेटी घोड़ी सबसे पीछे।"
+          },
+          "target": "obj_horse_string",
+          "count": 6,
+          "params": {
+            "action": "tie_halter",
+            "skill": "ashva"
+          }
+        },
+        {
+          "id": "look",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.look",
+            "en": "Optional: look the grey mare over. Something about her is odd.",
+            "hi": "वैकल्पिक: सलेटी घोड़ी को ध्यान से देखो। उसमें कुछ अजीब है।"
+          },
+          "target": "npc_horse_riding",
+          "optional": true,
+          "params": {
+            "verb": "inspect",
+            "found_flag": "wan.horse_trader.saw_brand"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_brand_seen"
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "paktha",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "wolf_pack",
+          "npc": "npc_wolf",
+          "model": "wolf_x4",
+          "location": "loc_kj_road_tamarisk"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.drive",
+            "en": "Drive the string towards the courier relay station.",
+            "hi": "कतार को दूत-पड़ाव की ओर ले चलो।"
+          },
+          "location": "loc_relay_station_kj",
+          "radius_m": 20,
+          "params": {
+            "vehicle": "obj_bhanu_chariot",
+            "towing": "obj_horse_string",
+            "lost_counter": "horses_lost",
+            "tangle_counter": "tangles"
+          }
+        },
+        {
+          "id": "wolves",
+          "type": "defend",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.wolves",
+            "en": "Wolves come out of the tamarisk at dusk. Keep them off the horses.",
+            "hi": "शाम को झाऊ के झुरमुट से भेड़िए निकलते हैं। उन्हें घोड़ों से दूर रखो।"
+          },
+          "target": "obj_horse_string",
+          "location": "loc_kj_road_tamarisk",
+          "time_limit_s": 45,
+          "params": {
+            "attackers": "npc_wolf",
+            "count": 4
+          }
+        }
+      ],
+      "next": "the_brand"
+    },
+    {
+      "id": "the_brand",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "owner",
+          "npc": "npc_x_panchala_charioteer",
+          "model": "suta",
+          "location": "loc_relay_station_kj"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_owner"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "settle",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.settle",
+            "en": "A Panchala charioteer at the relay station says the grey mare is his.",
+            "hi": "दूत-पड़ाव पर एक पांचाल सारथी कहता है कि सलेटी घोड़ी उसकी है।"
+          },
+          "params": {
+            "conversation": "c_owner"
+          }
+        }
+      ],
+      "next": "deliver"
+    },
+    {
+      "id": "deliver",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "stablemaster",
+          "npc": "npc_s_ashvapala",
+          "model": "groom",
+          "location": "loc_royal_stables"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stables",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.stables",
+            "en": "Bring the string to the royal stables of Hastinapura.",
+            "hi": "कतार को हस्तिनापुर के शाही अस्तबल तक ले चलो।"
+          },
+          "location": "loc_royal_stables",
+          "radius_m": 15,
+          "params": {
+            "vehicle": "obj_bhanu_chariot",
+            "towing": "obj_horse_string",
+            "lost_counter": "horses_lost"
+          }
+        },
+        {
+          "id": "count",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_horse_trader.o.count",
+            "en": "Let the stable master count them in.",
+            "hi": "अस्तबल के मुखिया को गिनती करने दो।"
+          },
+          "target": "npc_s_ashvapala",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_paid"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_paid"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_horse_trader"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_panchala_charioteer"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_horse_trader.f.hurt_people",
+        "en": "You struck a man over a horse. The relay riders hold you for the king's men.",
+        "hi": "तुमने एक घोड़े के लिए आदमी को मारा। दूत-सवार तुम्हें राजा के सिपाहियों के लिए रोक लेते हैं।"
+      }
+    },
+    {
+      "id": "chariot_wrecked",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_bhanu_chariot"
+      },
+      "reason": {
+        "key": "m.side_w_horse_trader.f.chariot_wrecked",
+        "en": "Your chariot is wrecked. The horses scatter.",
+        "hi": "तुम्हारा रथ टूट गया। घोड़े बिखर गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.1",
+            "en": "Look at them, suta! Bred where the snow-water runs. They have legs like a deer and lungs like a bellows.",
+            "hi": "इन्हें देखो, सूत! वहाँ पले जहाँ बर्फ़ का पानी बहता है। हिरण जैसी टाँगें और धौंकनी जैसे फेफड़े।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.2",
+            "en": "And no groom. Where is he?",
+            "hi": "और कोई साईस नहीं। वह कहाँ है?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.3",
+            "en": "Fever. Lying in the herders' camp shaking like a leaf. The king's stable master waits for six horses by tomorrow.",
+            "hi": "बुख़ार। चरवाहों के डेरे में पत्ते की तरह काँप रहा है। राजा का अस्तबल-मुखिया कल तक छह घोड़ों की राह देख रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.4",
+            "en": "You are of the house of Adhiratha, they say. Bring them in whole and I pay you as I pay my own people. Two nishka and a good word in every stable on the north road.",
+            "hi": "कहते हैं तुम अधिरथ के घर के हो। इन्हें सही-सलामत पहुँचाओ और मैं तुम्हें अपने लोगों की तरह दूँगा। दो निष्क और उत्तरी मार्ग के हर अस्तबल में अच्छी बात।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.5",
+            "en": "And a bad word if I lose one?",
+            "hi": "और एक खो दूँ तो बुरी बात?"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_horse_trader.c_meet.6",
+            "en": "In every stable on the north road.",
+            "hi": "उत्तरी मार्ग के हर अस्तबल में।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_brand_seen",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_horse_trader.c_brand_seen.1",
+            "en": "This grey mare has a mark burned under the mane. Someone tried to rub it out.",
+            "hi": "इस सलेटी घोड़ी की अयाल के नीचे दाग़ा हुआ निशान है। किसी ने उसे मिटाने की कोशिश की है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_horse_trader.c_brand_seen.2",
+            "en": "Horses come to me from many hands, suta. I do not ask every hand its name.",
+            "hi": "घोड़े मेरे पास कई हाथों से आते हैं, सूत। मैं हर हाथ से उसका नाम नहीं पूछता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_horse_trader.c_road.1",
+            "en": "In my country we say a horse remembers every road it walks and every man who beat it on the way.",
+            "hi": "मेरे देश में कहते हैं कि घोड़ा हर रास्ता याद रखता है, और हर उस आदमी को जिसने रास्ते में उसे मारा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_horse_trader.c_road.2",
+            "en": "In mine we say a horse is only as good as the hand on the reins.",
+            "hi": "मेरे यहाँ कहते हैं कि घोड़ा उतना ही अच्छा है जितना लगाम पकड़ने वाला हाथ।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_horse_trader.c_road.3",
+            "en": "Then let your hand be good now, suta. Do you hear that? Wolves, in the tamarisk.",
+            "hi": "तो अब अपना हाथ अच्छा रखो, सूत। सुना? भेड़िए, झाऊ में।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_owner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_panchala_charioteer",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.1",
+            "en": "That is Megha! My grey! Taken from my yard at Ahichchhatra two moons ago. Look under her mane: the Panchala mark.",
+            "hi": "यह मेघा है! मेरी सलेटी! दो महीने पहले अहिच्छत्र में मेरे आँगन से चुराई गई। अयाल के नीचे देखो: पांचाल का निशान।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.2",
+            "en": "I paid good gold for her at the Kamboja camp. I did not steal her.",
+            "hi": "मैंने कम्बोज के डेरे में उसके लिए अच्छा सोना दिया। मैंने उसे चुराया नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_charioteer",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.3",
+            "en": "I drive for a lord of Panchala. Without her my team is one horse. Without a team, I am a man who used to drive.",
+            "hi": "मैं पांचाल के एक सरदार का सारथी हूँ। उसके बिना मेरी जोड़ी एक घोड़ा है। जोड़ी के बिना मैं वह आदमी हूँ जो कभी सारथी था।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.4",
+            "en": "Suta, you are paid to drive horses, not to judge them. Say nothing and there is a nishka more for you.",
+            "hi": "सूत, तुम्हें घोड़े हाँकने के पैसे मिलते हैं, उनका फ़ैसला करने के नहीं। चुप रहो और तुम्हारे लिए एक निष्क और।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.return",
+            "en": "The mark is real. Give him back his mare.",
+            "hi": "निशान असली है। उसे उसकी घोड़ी लौटा दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.horse_trader.mare",
+              "value": "returned"
+            }
+          ]
+        },
+        {
+          "id": "keep_quiet",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.keep_quiet",
+            "en": "Take the nishka. Horses change hands; that is the trade.",
+            "hi": "निष्क ले लो। घोड़े हाथ बदलते हैं; यही व्यापार है।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 1
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.horse_trader.mare",
+              "value": "kept"
+            }
+          ]
+        },
+        {
+          "id": "sell_back",
+          "text": {
+            "key": "d.side_w_horse_trader.c_owner.sell_back",
+            "en": "Paktha, sell her back at what you paid. A horse thief's mare in the king's stable will cost you more than gold.",
+            "hi": "पक्थ, जितने में ख़रीदी उतने में लौटा दो। राजा के अस्तबल में चोरी की घोड़ी तुम्हें सोने से ज़्यादा महँगी पड़ेगी।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.horse_trader.mare",
+              "value": "sold_back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_paid",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_ashvapala",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_horse_trader.c_paid.1",
+            "en": "Let me see. Good legs, clean eyes. The king's stable takes them.",
+            "hi": "देखूँ ज़रा। अच्छी टाँगें, साफ़ आँखें। राजा का अस्तबल इन्हें लेता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_horse_trader",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_horse_trader.c_paid.2",
+            "en": "Your pay, suta. You drive like a man twice your age.",
+            "hi": "तुम्हारी मज़दूरी, सूत। तुम अपनी उम्र से दुगने आदमी जैसा रथ हाँकते हो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_horse_trader.c_paid.3",
+            "en": "My father would say: like a man half his age, with twice his luck.",
+            "hi": "मेरे पिता कहते: अपनी आधी उम्र के आदमी जैसा, दुगनी क़िस्मत के साथ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_six",
+      "text": {
+        "key": "m.side_w_horse_trader.medal.all_six",
+        "en": "Bring every horse in without a scratch.",
+        "hi": "हर घोड़े को बिना खरोंच के पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horses_lost",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_tangle",
+      "text": {
+        "key": "m.side_w_horse_trader.medal.no_tangle",
+        "en": "Never tangle the string.",
+        "hi": "कतार को कभी उलझने मत दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "tangles",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "eye",
+      "text": {
+        "key": "m.side_w_horse_trader.medal.eye",
+        "en": "Spot the brand on the grey mare before you leave the fair.",
+        "hi": "मेले से निकलने से पहले सलेटी घोड़ी का निशान देख लो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.horse_trader.saw_brand",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 120,
+    "skill_xp": {
+      "ratha": 30,
+      "ashva": 25
+    }
+  },
+  "outcomes": [
+    {
+      "id": "returned",
+      "when": {
+        "type": "flag",
+        "flag": "wan.horse_trader.mare",
+        "equals": "returned"
+      },
+      "rewards": {
+        "standing": {
+          "panchala": 1,
+          "gandhara": -1
+        },
+        "flags": {
+          "side_w_horse_trader.done": true,
+          "wan.horse_trader.part": 1,
+          "wan.horse_trader.panchala_friend": true
+        }
+      }
+    },
+    {
+      "id": "sold_back",
+      "when": {
+        "type": "flag",
+        "flag": "wan.horse_trader.mare",
+        "equals": "sold_back"
+      },
+      "rewards": {
+        "standing": {
+          "panchala": 1,
+          "gandhara": 1
+        },
+        "flags": {
+          "side_w_horse_trader.done": true,
+          "wan.horse_trader.part": 1,
+          "wan.horse_trader.panchala_friend": true,
+          "wan.horse_trader.trusts_bhanu": true
+        }
+      }
+    },
+    {
+      "id": "kept",
+      "rewards": {
+        "standing": {
+          "gandhara": 1
+        },
+        "flags": {
+          "side_w_horse_trader.done": true,
+          "wan.horse_trader.part": 1,
+          "wan.horse_trader.stolen_mare_in_stables": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "paktha"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Horses from the north-west (Kamboja, Gandhara) are prized; the Sabha Parva lists horses among the tribute brought from the north-west for the rajasuya [CHECK exact verses]."
+    },
+    {
+      "kind": "fact",
+      "note": "No saddles or stirrups in the period (docs/research/story.txt part 4): horses are led on halter ropes behind the chariot."
+    },
+    {
+      "kind": "design",
+      "note": "Paktha (o_w_horse_trader), the grey mare Megha, her Panchala owner and the wolves are our invention (doc 02 B4.1: \"sells north-western horses, some stolen\")."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_cattle_fair = poi cattle_fair (Kurujangala); loc_relay_station_kj = poi relay_station_kj; new loc_kj_road_tamarisk = tamarisk scrub on the road about 1.5 km south-east of poi relay_station_kj towards Hastinapura; loc_royal_stables = royal stables of Hastinapura."
+    }
+  ]
+}

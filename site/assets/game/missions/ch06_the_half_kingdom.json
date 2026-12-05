@@ -1,0 +1,952 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_the_half_kingdom",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_the_half_kingdom.title",
+    "en": "The Half Kingdom",
+    "hi": "आधा राज्य"
+  },
+  "summary": {
+    "key": "m.ch06_the_half_kingdom.summary",
+    "en": "Duryodhana and Karna press the blind king to act before the sons of Pandu grow strong; Bhishma, Drona and Vidura say give them half the kingdom. Carry the water in the council and hear who says what. Then stop the rider Kanaka sends to Panchala with Shakuni's gold.",
+    "hi": "दुर्योधन और कर्ण अंधे राजा पर ज़ोर डालते हैं कि पांडु-पुत्रों के बलवान होने से पहले कुछ करें; भीष्म, द्रोण और विदुर कहते हैं उन्हें आधा राज्य दो। मंत्रणा में जल लेकर जाओ और सुनो कि कौन क्या कहता है। फिर उस सवार को रोको जिसे कनक शकुनि का सोना लेकर पांचाल भेजता है।"
+  },
+  "chapter": 6,
+  "kingdom": "kuru",
+  "tags": [
+    "council",
+    "stealth",
+    "hastinapura",
+    "vasanti",
+    "gudhapurusha"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch05.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "message_received",
+    "npc": "npc_o_sumukha",
+    "location": "loc_raja_nivesana",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_dagger",
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "the_jar",
+  "stages": [
+    {
+      "id": "the_jar",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sharada",
+          "npc": "npc_o_sharada",
+          "model": "elder_queen",
+          "location": "loc_raja_nivesana"
+        },
+        {
+          "do": "give_item",
+          "item": "item_water_jar"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_sharada_orders"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "carry_jar",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.carry_jar",
+            "en": "Take the water jar to the king's council in the assembly hall.",
+            "hi": "जलपात्र सभा-भवन में राजा की मंत्रणा तक ले जाओ।"
+          },
+          "target": "item_water_jar",
+          "location": "loc_sabha_hall",
+          "radius_m": 5
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhritarashtra",
+          "npc": "npc_dhritarashtra",
+          "model": "royal",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma",
+          "npc": "npc_bhishma",
+          "model": "bhishma_white",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_attendant_pillar",
+          "model": "hall_pillar",
+          "location": "loc_sabha_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pillar",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.pillar",
+            "en": "Stand behind the pillar where the attendants wait. Do not draw a prince's eye.",
+            "hi": "उस खंभे के पीछे खड़ी हो जहाँ दासियाँ प्रतीक्षा करती हैं। किसी राजकुमार की नज़र मत खींचो।"
+          },
+          "target": "obj_attendant_pillar",
+          "location": "loc_sabha_hall",
+          "radius_m": 2,
+          "params": {
+            "watchers": [
+              "duryodhana",
+              "karna"
+            ],
+            "detect_meter_s": 2.0,
+            "detect_flag": "ch06.noticed_in_council"
+          }
+        },
+        {
+          "id": "hear_first",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.hear_first",
+            "en": "Listen to the princes.",
+            "hi": "राजकुमारों को सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council_1"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "noticed",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.noticed_in_council",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_the_half_kingdom.f.noticed",
+            "en": "Duryodhana noticed the attendant who listened too well, and sent you out.",
+            "hi": "दुर्योधन ने उस दासी को देख लिया जो बहुत ध्यान से सुन रही थी, और तुम्हें बाहर भेज दिया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_council_1"
+        }
+      ],
+      "next": "pour"
+    },
+    {
+      "id": "pour",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_council_2"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pour_elders",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.pour_elders",
+            "en": "Pour water for the grandsire and the teacher while the elders speak. Do not spill.",
+            "hi": "जब बड़े बोलें, पितामह और आचार्य को जल दो। छलकाना मत।"
+          },
+          "target": "item_water_jar",
+          "location": "loc_sabha_hall",
+          "radius_m": 2,
+          "params": {
+            "serve": [
+              "bhishma",
+              "drona"
+            ],
+            "spill_counter": "spills"
+          }
+        }
+      ],
+      "next": "follow_kanaka"
+    },
+    {
+      "id": "follow_kanaka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_water_jar"
+        },
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara",
+          "location": "loc_sabha_hall"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kanaka",
+          "task": "walk_to",
+          "location": "loc_gandhara_stable"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rider",
+          "npc": "npc_s_cavalry",
+          "model": "gandhara",
+          "location": "loc_gandhara_stable"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tail",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.tail",
+            "en": "Kanaka slips out after the council. Follow him to the Gandhara stables.",
+            "hi": "मंत्रणा के बाद कनक चुपके से निकलता है। गांधार के अस्तबल तक उसका पीछा करो।"
+          },
+          "target": "npc_o_kanaka",
+          "location": "loc_gandhara_stable",
+          "radius_m": 20,
+          "params": {
+            "unseen": true,
+            "detect_flag": "ch06.kanaka_saw_vasanti",
+            "keep_distance_m": [
+              12,
+              50
+            ]
+          }
+        },
+        {
+          "id": "hear_rider",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.hear_rider",
+            "en": "Listen from behind the hay.",
+            "hi": "भूसे के पीछे से सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_kanaka_rider"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "kanaka_saw",
+          "when": {
+            "type": "flag",
+            "flag": "ch06.kanaka_saw_vasanti",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch06_the_half_kingdom.f.kanaka_saw",
+            "en": "Kanaka saw you, and the stable went quiet.",
+            "hi": "कनक ने तुम्हें देख लिया, और अस्तबल में सन्नाटा छा गया।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_kanaka_rider"
+        }
+      ],
+      "next": "the_horse"
+    },
+    {
+      "id": "the_horse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_rider_horse",
+          "model": "horse_gandhara_saddled",
+          "location": "loc_gandhara_stable"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "suta",
+          "location": "loc_gandhara_stable"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "loose_horse",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.loose_horse",
+            "en": "Slip into the stable while the rider eats, and cut his horse loose.",
+            "hi": "जब सवार खाना खा रहा हो, अस्तबल में घुसकर उसके घोड़े की रस्सी काट दो।"
+          },
+          "target": "obj_rider_horse",
+          "location": "loc_gandhara_stable",
+          "radius_m": 2,
+          "params": {
+            "watchers": [
+              "rider",
+              "kanaka",
+              "grooms"
+            ],
+            "cover": [
+              "hay",
+              "stall_wall",
+              "water_trough"
+            ],
+            "detect_flag": "ch06.seen_in_stable",
+            "half_seen_flag": "ch06.half_seen_in_stable"
+          }
+        },
+        {
+          "id": "the_bag",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.the_bag",
+            "en": "The bag on its back hangs open.",
+            "hi": "पीठ का थैला खुला लटका है।"
+          },
+          "params": {
+            "conversation": "c_gold"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gold"
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tell_vidura",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_the_half_kingdom.o.tell_vidura",
+            "en": "Go to Vidura's house and tell him everything.",
+            "hi": "विदुर के घर जाओ और उन्हें सब बताओ।"
+          },
+          "target": "npc_vidura",
+          "location": "loc_vidura_house",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_vidura_road"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch06_the_half_kingdom.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_sharada_orders",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_sharada_orders.1",
+            "en": "The king sits in council with the grandsire, the teacher and Vidura, and the princes. They want water and they want no one. You are no one. Go.",
+            "hi": "राजा पितामह, आचार्य, विदुर और राजकुमारों के साथ मंत्रणा कर रहे हैं। उन्हें पानी चाहिए और कोई नहीं चाहिए। तुम कोई नहीं हो। जाओ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_sharada_orders.2",
+            "en": "Eyes down, jar steady, ears shut.",
+            "hi": "आँखें नीची, घड़ा स्थिर, कान बंद।"
+          }
+        },
+        {
+          "speaker": "npc_o_sharada",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_sharada_orders.3",
+            "en": "Eyes down and jar steady, yes. The ears I leave to you.",
+            "hi": "आँखें नीची और घड़ा स्थिर, हाँ। कानों का मैं तुम पर छोड़ती हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council_1",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.1",
+            "en": "Father, the sons of Pandu live, and Drupada has made them his own. Every day we wait, they grow stronger.",
+            "hi": "पिताजी, पांडु के पुत्र जीवित हैं, और द्रुपद ने उन्हें अपना लिया है। हम जितना रुकेंगे, वे उतने बलवान होंगे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.2",
+            "en": "Let us set them against each other: the sons of Madri against the sons of Kunti. Or let us buy Drupada's ministers with gold.",
+            "hi": "उन्हें आपस में लड़ा दें: माद्री के पुत्रों को कुंती के पुत्रों के विरुद्ध। या द्रुपद के मंत्रियों को सोने से ख़रीद लें।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.3",
+            "en": "Those tricks will not work, Duryodhana. You tried tricks at Varanavata, and they walked out of the fire.",
+            "hi": "ये चालें नहीं चलेंगी, दुर्योधन। तुमने वारणावत में चालें चलीं, और वे आग से बाहर निकल आए।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.4",
+            "en": "They are of one heart, and Drupada is no man to be bought. One way is left: strike now, with all our strength, before they grow roots.",
+            "hi": "वे एक हृदय हैं, और द्रुपद ख़रीदे जाने वाले व्यक्ति नहीं। एक ही रास्ता बचा है: अभी प्रहार करो, पूरी शक्ति से, इससे पहले कि उनकी जड़ें जम जाएँ।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.5",
+            "en": "Brave words, son of Radha. But I will not decide without Bhishma, Drona and Vidura.",
+            "hi": "वीर वचन, राधेय। पर मैं भीष्म, द्रोण और विदुर के बिना निर्णय नहीं करूँगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_1.6",
+            "en": "Karna speaks against tricks. Remember that, Vasanti. Few in this hall do.",
+            "hi": "कर्ण छल के विरुद्ध बोलते हैं। यह याद रखना, वसंती। इस सभा में कम ही लोग ऐसा करते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council_2",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.1",
+            "en": "I will never agree to war with the sons of Pandu. As Dhritarashtra is to me, so was Pandu. Give them half the kingdom.",
+            "hi": "मैं पांडु के पुत्रों से युद्ध के लिए कभी सहमत नहीं होऊँगा। जैसे धृतराष्ट्र मेरे हैं, वैसे ही पांडु थे। उन्हें आधा राज्य दो।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.2",
+            "en": "Bhishma speaks rightly. Send gifts to Drupada by a man they like, and bring the sons of Pandu home with honour.",
+            "hi": "भीष्म ठीक कहते हैं। किसी प्रिय व्यक्ति के हाथ द्रुपद को उपहार भेजो, और पांडु के पुत्रों को सम्मान से घर लाओ।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.3",
+            "en": "The teacher eats the king's bread and gives the advice of the king's enemies!",
+            "hi": "आचार्य राजा का अन्न खाते हैं और राजा के शत्रुओं की सलाह देते हैं!"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.4",
+            "en": "Wicked counsel, Karna! If what Bhishma and I say is not done, the Kurus will soon be destroyed.",
+            "hi": "दुष्ट सलाह, कर्ण! यदि भीष्म और मेरी बात न मानी गई, तो कुरुओं का शीघ्र नाश होगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.5",
+            "en": "Great king, your friends speak for your good. The sons of Pandu are your sons too, and Krishna, the Vrishnis and Drupada stand with them now. Take them back and give them their share.",
+            "hi": "महाराज, आपके हितैषी आपके भले के लिए बोलते हैं। पांडु के पुत्र भी आपके पुत्र हैं, और कृष्ण, वृष्णि और द्रुपद अब उनके साथ हैं। उन्हें वापस लाइए और उनका भाग दीजिए।"
+          }
+        },
+        {
+          "speaker": "npc_dhritarashtra",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_council_2.6",
+            "en": "So be it. Vidura, go to Panchala. Take gifts for Drupada and for the bride, and bring Kunti and her sons home.",
+            "hi": "ऐसा ही हो। विदुर, पांचाल जाओ। द्रुपद और वधू के लिए उपहार ले जाओ, और कुंती और उसके पुत्रों को घर ले आओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka_rider",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_kanaka_rider.1",
+            "en": "The old men won. Vidura rides for Panchala in two days with carts of gifts.",
+            "hi": "बूढ़े जीत गए। दो दिन में विदुर उपहारों की गाड़ियाँ लेकर पांचाल जा रहे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_kanaka_rider.2",
+            "en": "You ride tonight. This gold is for Drupada's ministers, and these words for their ears: the old king's gifts are bait; the sons of Pandu are safer in Panchala.",
+            "hi": "तुम आज रात निकलो। यह सोना द्रुपद के मंत्रियों के लिए है, और ये शब्द उनके कानों के लिए: बूढ़े राजा के उपहार चारा हैं; पांडु के पुत्र पांचाल में अधिक सुरक्षित हैं।"
+          }
+        },
+        {
+          "speaker": "npc_s_cavalry",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_kanaka_rider.3",
+            "en": "By the Ekachakra road, and across the Ganga at Kampilya by the third night.",
+            "hi": "एकचक्रा के मार्ग से, और तीसरी रात तक कांपिल्य पर गंगा पार।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_kanaka_rider.4",
+            "en": "My lord Shakuni says: if the sons of Pandu do not come home, the half kingdom stays at home too.",
+            "hi": "मेरे स्वामी शकुनि कहते हैं: यदि पांडु के पुत्र घर नहीं आएँगे, तो आधा राज्य भी घर पर ही रहेगा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_kanaka_rider.5",
+            "en": "Clever. Drupada keeps the sons, Duryodhana keeps the land. Not if the horse is gone.",
+            "hi": "चालाक। द्रुपद पुत्रों को रखें, दुर्योधन भूमि रखे। पर घोड़ा ही न रहे तो नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gold",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_gold.1",
+            "en": "The bag on the horse's back. Gold, by weight. A great deal of it.",
+            "hi": "घोड़े की पीठ का थैला। तौल में सोना। काफ़ी सारा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "to_vidura",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_gold.choice.to_vidura",
+            "en": "Take it to Vidura. Let him weigh it in front of the king.",
+            "hi": "विदुर के पास ले चलो। वे इसे राजा के सामने तौलें।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "give_item",
+              "item": "item_kanaka_gold"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.gold_to_vidura",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "skim",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_gold.choice.skim",
+            "en": "Three nishka for my trouble. The rest to Vidura.",
+            "hi": "तीन निष्क मेरी मेहनत के। बाकी विदुर को।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 3
+            },
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "give_item",
+              "item": "item_kanaka_gold"
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.gold_skimmed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "leave",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_gold.choice.leave",
+            "en": "Leave it. A lost horse is bad luck. Lost gold is a hunt.",
+            "hi": "छोड़ दो। खोया घोड़ा बदकिस्मती है। खोया सोना शिकार बन जाता है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.gold_left",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_vidura_road",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_vidura_road.1",
+            "en": "A horse loose in the night, and Shakuni's rider walking to Panchala. He will be a month on the road.",
+            "hi": "रात में एक घोड़ा छूटा, और शकुनि का सवार पैदल पांचाल जा रहा है। उसे रास्ते में महीना लगेगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_vidura_road.2",
+            "en": "I leave for Kampilya with the king's gifts. When I come back, five brothers, their mother and a queen will come with me.",
+            "hi": "मैं राजा के उपहार लेकर कांपिल्य जा रहा हूँ। लौटूँगा तो मेरे साथ पाँच भाई, उनकी माँ और एक रानी होंगी।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_vidura_road.3",
+            "en": "And the half kingdom? Which half?",
+            "hi": "और आधा राज्य? कौन-सा आधा?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_vidura_road.4",
+            "en": "That the king will decide. I fear he will give them the half with the most trees and the fewest people.",
+            "hi": "वह राजा तय करेंगे। मुझे डर है वे उन्हें वह आधा देंगे जिसमें पेड़ सबसे ज़्यादा और लोग सबसे कम हों।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_the_half_kingdom.c_vidura_road.5",
+            "en": "Stay at the palace. Keep your ears near the queens and your eyes on Kanaka. He will not forget tonight.",
+            "hi": "महल में रहो। कान रानियों के पास और आँखें कनक पर रखो। वह आज की रात नहीं भूलेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_spill",
+      "text": {
+        "key": "m.ch06_the_half_kingdom.medal.no_spill",
+        "en": "Serve the elders without spilling a drop.",
+        "hi": "बिना एक बूँद छलकाए बड़ों को जल दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "spills",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen_stable",
+      "text": {
+        "key": "m.ch06_the_half_kingdom.medal.unseen_stable",
+        "en": "Loose the horse without any groom turning his head.",
+        "hi": "किसी साईस के सिर घुमाए बिना घोड़ा छोड़ दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.half_seen_in_stable",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "honest_gold",
+      "text": {
+        "key": "m.ch06_the_half_kingdom.medal.honest_gold",
+        "en": "Bring every grain of the gold to Vidura.",
+        "hi": "सोने का हर कण विदुर तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch06.gold_to_vidura",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 220,
+    "skill_xp": {
+      "gudha": 40,
+      "vak": 15
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch06_measuring_the_city"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "gold_weighed",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.gold_to_vidura",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_the_half_kingdom.done",
+          "value": true
+        },
+        {
+          "do": "take_item",
+          "item": "item_kanaka_gold"
+        }
+      ]
+    },
+    {
+      "id": "gold_skimmed",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.gold_skimmed",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_the_half_kingdom.done",
+          "value": true
+        },
+        {
+          "do": "take_item",
+          "item": "item_kanaka_gold"
+        },
+        {
+          "do": "send_message",
+          "text": {
+            "key": "m.ch06_the_half_kingdom.msg.skim",
+            "en": "A runner from the steward: Vidura weighed Shakuni's gold. He says the scales are three nishka light, and he knows the weight of a sairandhri's conscience.",
+            "hi": "कारिंदे का एक धावक: विदुर ने शकुनि का सोना तौला। वे कहते हैं तराज़ू तीन निष्क हल्का है, और वे एक सैरंध्री के विवेक का भार जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_left",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_the_half_kingdom.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the marriage, Duryodhana proposes to set the sons of Madri against the sons of Kunti or to bribe Drupada and his ministers; Karna says such tricks have already failed and that only force is left; Dhritarashtra will not decide without Bhishma, Drona and Vidura; Bhishma advises giving them half the kingdom, Drona agrees and is insulted by Karna, Vidura supports them; Dhritarashtra sends Vidura to Panchala with gifts to bring them home. Adi Parva, Viduragamana sub-parva (Ganguli about sections 203-207). [CHECK] sections; dialogue is our paraphrase."
+    },
+    {
+      "kind": "design",
+      "note": "In our story Shakuni tries the bribe anyway and sends a rider; the epic does not tell this. Kanaka, the rider, the stable, the gold and Vasanti's part are our own invention."
+    }
+  ]
+}

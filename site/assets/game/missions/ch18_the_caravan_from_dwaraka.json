@@ -1,0 +1,1519 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_caravan_from_dwaraka",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_caravan_from_dwaraka.title",
+    "en": "The Caravan from Dwaraka",
+    "hi": "द्वारका से काफ़िला"
+  },
+  "summary": {
+    "key": "m.ch18_the_caravan_from_dwaraka.summary",
+    "en": "The thirty-sixth year. Daruka rides into Hastinapura alone: the Vrishnis have killed each other at Prabhasa, Balarama is gone, and Krishna asks for Arjuna. Ride west with Arjuna, now old men both. In an emptied Dwaraka, gather the women, children and old people; as Vasanti, bring the last of them out of the houses before the sea comes in; as Bhanu, drive the lead cart along the shore road ahead of the water. On the road home the Abhira herdsmen attack, and Arjuna's great bow fails him. Save what you can. Then watch the sons of Pandu walk out of the city for the last time.",
+    "hi": "छत्तीसवाँ वर्ष। दारुक अकेले हस्तिनापुर आते हैं: प्रभास में वृष्णियों ने एक-दूसरे को मार डाला, बलराम चले गए, और कृष्ण अर्जुन को बुलाते हैं। अर्जुन के साथ पश्चिम जाओ, अब दोनों वृद्ध। खाली द्वारका में स्त्रियों, बच्चों और वृद्धों को इकट्ठा करो; वसंती के रूप में सागर के आने से पहले अंतिम लोगों को घरों से निकालो; भानु के रूप में पानी से आगे तट-मार्ग पर अगली गाड़ी चलाओ। घर के रास्ते में आभीर चरवाहे आक्रमण करते हैं, और अर्जुन का महान धनुष उनका साथ छोड़ देता है। जो बचा सको बचाओ। फिर पांडुपुत्रों को अंतिम बार नगर से बाहर जाते देखो।"
+  },
+  "chapter": 18,
+  "kingdom": "vrishni",
+  "tags": [
+    "mausala_parva",
+    "mahaprasthanika_parva",
+    "sainik",
+    "bhanu",
+    "vasanti",
+    "switching",
+    "caravan",
+    "finale",
+    "ending"
+  ],
+  "giver": {
+    "npc": "npc_daruka",
+    "office": "suta",
+    "location": "loc_hastinapura_west_gate",
+    "blip": {
+      "icon": "story",
+      "letter": "H",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_forest_fire.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "message_received",
+    "npc": "npc_daruka",
+    "location": "loc_hastinapura_west_gate",
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "switch_to": [
+      "npc_p_vasanti",
+      "npc_p_bhanu"
+    ],
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_water_skin"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "the_news",
+  "stages": [
+    {
+      "id": "the_news",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "daruka",
+          "npc": "npc_daruka",
+          "model": "suta_vrishni_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu",
+          "npc": "npc_p_bhanu",
+          "model": "suta_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasanti",
+          "npc": "npc_p_vasanti",
+          "model": "sairandhri_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_daruka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.hear",
+            "en": "Daruka at the gate.",
+            "hi": "फाटक पर दारुक।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_daruka"
+          }
+        },
+        {
+          "id": "ride",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.ride",
+            "en": "Ride the west road to Dwaraka with Arjuna.",
+            "hi": "अर्जुन के साथ पश्चिमी मार्ग से द्वारका जाओ।"
+          },
+          "location": "loc_dwaraka_west_arrival",
+          "radius_m": 30,
+          "params": {
+            "on_horse": true,
+            "time_skips": 2
+          }
+        }
+      ],
+      "next": "dwaraka"
+    },
+    {
+      "id": "dwaraka",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "set_weather",
+          "value": "sea_wind"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasudeva",
+          "npc": "npc_vasudeva_elder",
+          "model": "old_patriarch",
+          "location": "loc_krishna_house_dwaraka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rukmini",
+          "npc": "npc_rukmini",
+          "model": "queen_widow_old",
+          "location": "loc_krishna_house_dwaraka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widows",
+          "npc": "npc_a_widow",
+          "model": "yadava_widows_x30",
+          "location": "loc_dwaraka_assembly"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "children",
+          "npc": "npc_a_child",
+          "model": "children_x12",
+          "location": "loc_dwaraka_assembly"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vasudeva"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "city",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.city",
+            "en": "Ride into the silent city to the house of Krishna's father.",
+            "hi": "शांत नगर में कृष्ण के पिता के घर तक चलो।"
+          },
+          "location": "loc_krishna_house_dwaraka",
+          "radius_m": 15
+        },
+        {
+          "id": "elder",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.elder",
+            "en": "Vasudeva, the old father.",
+            "hi": "वसुदेव, वृद्ध पिता।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vasudeva"
+          }
+        },
+        {
+          "id": "gather",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.gather",
+            "en": "Go through the assembly and tell the families to load their carts. We leave in seven days (6).",
+            "hi": "सभा में जाओ और परिवारों से गाड़ियाँ लादने को कहो। हम सात दिन में निकलेंगे (6)।"
+          },
+          "target": "npc_a_widow",
+          "count": 6,
+          "location": "loc_dwaraka_assembly",
+          "radius_m": 40,
+          "params": {
+            "skill": "vak"
+          }
+        }
+      ],
+      "next": "the_sea"
+    },
+    {
+      "id": "the_sea",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "storm_far"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_carts",
+          "model": "caravan_carts_x40",
+          "location": "loc_dwaraka_assembly"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_leaving"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "rear",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.rear",
+            "en": "Hold the rear of the column at the sea gate while the carts go out.",
+            "hi": "जब गाड़ियाँ निकलें, सागर-द्वार पर पंक्ति का पिछला भाग थामो।"
+          },
+          "location": "loc_dwaraka_sea_gate",
+          "radius_m": 30,
+          "params": {
+            "seconds": 60,
+            "convoy": 40
+          }
+        },
+        {
+          "id": "vasanti_houses",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.vasanti_houses",
+            "en": "As Vasanti: bring the last women and children out of the low houses before the water (8).",
+            "hi": "वसंती के रूप में: पानी से पहले निचले घरों से अंतिम स्त्रियों और बच्चों को निकालो (8)।"
+          },
+          "target": "npc_a_child",
+          "count": 8,
+          "location": "loc_dwaraka_causeway",
+          "radius_m": 30,
+          "params": {
+            "play_as": "npc_p_vasanti",
+            "rising_water": true,
+            "counter": "saved"
+          }
+        },
+        {
+          "id": "bhanu_cart",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.bhanu_cart",
+            "en": "As Bhanu: drive the lead cart along the shore road ahead of the water.",
+            "hi": "भानु के रूप में: पानी से आगे तट-मार्ग पर अगली गाड़ी चलाओ।"
+          },
+          "location": "loc_dwaraka_west_arrival",
+          "radius_m": 30,
+          "params": {
+            "play_as": "npc_p_bhanu",
+            "vehicle": "cart",
+            "rising_water": true
+          }
+        },
+        {
+          "id": "look_back",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.look_back",
+            "en": "Behind them, the sea.",
+            "hi": "उनके पीछे, सागर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sea"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sea"
+        }
+      ],
+      "next": "abhiras"
+    },
+    {
+      "id": "abhiras",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "abhiras",
+          "npc": "npc_a_abhira",
+          "model": "abhira_herdsmen_x40",
+          "location": "loc_west_road_five_rivers",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_abhira"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "camp",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.camp",
+            "en": "Weeks later. Make camp in the land of the five rivers.",
+            "hi": "सप्ताहों बाद। पाँच नदियों की भूमि में पड़ाव डालो।"
+          },
+          "location": "loc_west_road_five_rivers",
+          "radius_m": 40,
+          "params": {
+            "time_skips": 2
+          }
+        },
+        {
+          "id": "the_attack",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.the_attack",
+            "en": "Herdsmen with sticks come down on the carts.",
+            "hi": "लाठियों वाले चरवाहे गाड़ियों पर टूट पड़ते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_abhira"
+          }
+        },
+        {
+          "id": "defend",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.defend",
+            "en": "Defend the carts. Arjuna's arrows are running out.",
+            "hi": "गाड़ियों की रक्षा करो। अर्जुन के बाण समाप्त हो रहे हैं।"
+          },
+          "location": "loc_west_road_five_rivers",
+          "radius_m": 60,
+          "params": {
+            "seconds": 150,
+            "cart_counter": "carts_saved",
+            "arrows_supply": "limited"
+          }
+        },
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.decide",
+            "en": "A cart is being driven off with women in it.",
+            "hi": "स्त्रियों से भरी एक गाड़ी हाँकी जा रही है।"
+          },
+          "params": {
+            "conversation": "c_chase"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "arjuna_hurt",
+          "when": {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          "reason": {
+            "key": "m.ch18_the_caravan_from_dwaraka.f.arjuna_hurt",
+            "en": "You struck Arjuna in the confusion.",
+            "hi": "भ्रम में तुमने अर्जुन पर प्रहार किया।"
+          }
+        }
+      ],
+      "next": "indraprastha"
+    },
+    {
+      "id": "indraprastha",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.arrive",
+            "en": "Bring what is left of the column to Indraprastha.",
+            "hi": "पंक्ति में जो बचा है उसे इंद्रप्रस्थ तक लाओ।"
+          },
+          "target": "obj_carts",
+          "location": "loc_indraprastha",
+          "radius_m": 60,
+          "params": {
+            "time_skips": 1
+          }
+        },
+        {
+          "id": "vajra",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.vajra",
+            "en": "Arjuna gives the city to Krishna's great-grandson.",
+            "hi": "अर्जुन नगर कृष्ण के प्रपौत्र को देते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_vajra"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vajra"
+        }
+      ],
+      "next": "the_departure"
+    },
+    {
+      "id": "the_departure",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna2",
+          "npc": "npc_arjuna",
+          "model": "ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen_ascetic_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dog",
+          "npc": "npc_dog_dharma",
+          "model": "dog_lean",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "parikshit",
+          "npc": "npc_parikshit",
+          "model": "young_king",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "subhadra",
+          "npc": "npc_subhadra",
+          "model": "queen_mother_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "uttaraa",
+          "npc": "npc_uttaraa",
+          "model": "queen_mother",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kripa",
+          "npc": "npc_kripa",
+          "model": "acharya_very_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gauri",
+          "npc": "npc_o_gauri",
+          "model": "potter_very_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanu2",
+          "npc": "npc_p_bhanu",
+          "model": "suta_old",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasanti2",
+          "npc": "npc_p_vasanti",
+          "model": "sairandhri_old",
+          "location": "loc_hastinapura_west_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.gate",
+            "en": "Hastinapura. Stand at the gate.",
+            "hi": "हस्तिनापुर। फाटक पर खड़े हो।"
+          },
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "leave",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.leave",
+            "en": "The sons of Pandu leave the city.",
+            "hi": "पांडुपुत्र नगर छोड़ते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_departure"
+          }
+        },
+        {
+          "id": "last_words",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_caravan_from_dwaraka.o.last_words",
+            "en": "Bhanu and Vasanti stand with you.",
+            "hi": "भानु और वसंती तुम्हारे साथ खड़े हैं।"
+          },
+          "params": {
+            "conversation": "c_three"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_daruka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vasudeva_elder"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_rukmini"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_parikshit"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_bhanu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_vasanti"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_child" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_widow" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_caravan_from_dwaraka.f.hurt_lords",
+        "en": "You struck one of your own.",
+        "hi": "तुमने अपने ही किसी पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_caravan_from_dwaraka.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_daruka",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_daruka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.1",
+            "en": "Arjuna. The Vrishnis are dead. At Prabhasa, drunk, they quarrelled over the old war, and Satyaki killed Kritavarma, and then they killed each other with the reeds of the shore. The reeds turned to iron in their hands.",
+            "hi": "अर्जुन। वृष्णि मर गए। प्रभास में, मद में, वे पुराने युद्ध पर झगड़े, और सात्यकि ने कृतवर्मा को मारा, और फिर उन्होंने तट के सरकंडों से एक-दूसरे को मार डाला। सरकंडे उनके हाथों में लोहा बन गए।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.2",
+            "en": "And Krishna? And Balarama?",
+            "hi": "और कृष्ण? और बलराम?"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.3",
+            "en": "Balarama sat by the sea and went out of his body into it. Krishna sent me to you. He said: bring Arjuna; let him take the women and children out of Dwaraka, because the sea is coming for the city.",
+            "hi": "बलराम सागर किनारे बैठे और अपने शरीर से उसमें चले गए। कृष्ण ने मुझे आपके पास भेजा। उन्होंने कहा: अर्जुन को लाओ; वे द्वारका से स्त्रियों और बच्चों को ले जाएँ, क्योंकि सागर नगर के लिए आ रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_daruka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.4",
+            "en": "When I looked back from the road, he was sitting alone under a tree in the forest, deep in thought.",
+            "hi": "जब मैंने रास्ते से पीछे देखा, वे वन में एक वृक्ष के नीचे अकेले बैठे थे, गहरे ध्यान में।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.5",
+            "en": "(to the Sainik) Old friend. You have kept gates for us for forty years. Keep one more road.",
+            "hi": "(सैनिक से) पुराने मित्र। तुमने चालीस वर्ष हमारे लिए फाटक संभाले। एक और मार्ग संभालो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_daruka.6",
+            "en": "Bhanu drives better than any man alive, and Vasanti can empty a house faster than a fire. We will all come.",
+            "hi": "भानु किसी भी जीवित व्यक्ति से अच्छा रथ चलाता है, और वसंती आग से तेज़ घर खाली कर सकती है। हम सब चलेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vasudeva",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vasudeva_elder",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vasudeva.1",
+            "en": "Arjuna. My sons are dead. My grandsons are dead. Krishna... a hunter in the forest took him for a deer, and shot him in the foot. Daruka did not know. I know.",
+            "hi": "अर्जुन। मेरे पुत्र मर गए। मेरे पौत्र मर गए। कृष्ण... वन में एक शिकारी ने उन्हें हिरण समझा, और उनके पैर में बाण मारा। दारुक नहीं जानता था। मैं जानता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vasudeva.2",
+            "en": "Then the world has no Krishna in it.",
+            "hi": "तो संसार में कोई कृष्ण नहीं रहा।"
+          }
+        },
+        {
+          "speaker": "npc_rukmini",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vasudeva.3",
+            "en": "He told us you would come. He told us to go with you.",
+            "hi": "उन्होंने हमसे कहा था कि आप आएँगे। उन्होंने हमसे आपके साथ जाने को कहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vasudeva.4",
+            "en": "Vasudeva died the next morning. Arjuna burned him, and then went into the forest to find the bodies of Krishna and Balarama, and burned them too, and came back with his face like ash.",
+            "hi": "अगली सुबह वसुदेव चल बसे। अर्जुन ने उनका दाह किया, और फिर कृष्ण और बलराम के शरीर खोजने वन में गए, और उनका भी दाह किया, और राख जैसे चेहरे के साथ लौटे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_leaving",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_leaving.1",
+            "en": "There are still people in the houses by the water! They will not leave their things!",
+            "hi": "पानी के पास के घरों में अब भी लोग हैं! वे अपना सामान नहीं छोड़ेंगे!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_leaving.2",
+            "en": "The road along the shore is the only road out. If the water reaches it before the lead cart, the whole column stops.",
+            "hi": "तट के साथ की सड़क ही बाहर का एकमात्र मार्ग है। अगर पानी अगली गाड़ी से पहले वहाँ पहुँचा, पूरी पंक्ति रुक जाएगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_leaving.3",
+            "en": "Then you drive, and you empty the houses, and I hold the gate. Like always.",
+            "hi": "तो तुम चलाओ, तुम घर खाली करो, और मैं फाटक थामूँ। सदा की तरह।"
+          }
+        }
+      ],
+      "interrupt": "next_line",
+      "max_distance_m": 60
+    },
+    {
+      "id": "c_sea",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_sea.1",
+            "en": "As the last cart left the shore road, the sea came over the walls of Dwaraka. The tellers say it took the city house by house, as gently as a tide, and did not stop until only the tops of the towers stood out of the water.",
+            "hi": "जैसे ही अंतिम गाड़ी तट-मार्ग से निकली, सागर द्वारका की दीवारों पर चढ़ आया। कथाकार कहते हैं कि उसने नगर को घर-घर करके, ज्वार की तरह धीरे से लिया, और तब तक नहीं रुका जब तक केवल मीनारों के शिखर पानी से बाहर न रह गए।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_sea.2",
+            "en": "I combed the hair of a queen of that city once, for a wedding.",
+            "hi": "मैंने एक बार उस नगर की एक रानी के बाल सँवारे थे, एक विवाह के लिए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_sea.3",
+            "en": "I raced a Vrishni prince on that shore road. He won.",
+            "hi": "मैंने उस तट-मार्ग पर एक वृष्णि राजकुमार से दौड़ लगाई थी। वह जीता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_abhira",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_abhira_chief",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_abhira.1",
+            "en": "One old archer and a thousand women with gold on them. Take the carts!",
+            "hi": "एक बूढ़ा धनुर्धर और सोना पहने हज़ार स्त्रियाँ। गाड़ियाँ ले लो!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_abhira.2",
+            "en": "Turn back, or I will... the bow. I cannot string the bow.",
+            "hi": "लौट जाओ, वरना मैं... धनुष। मैं धनुष पर डोरी नहीं चढ़ा पा रहा।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_abhira.3",
+            "en": "The tellers say that Arjuna strung Gandiva at last, with great effort, and that the weapons the gods had given him would not come to his mind, and his arrows were soon gone. Time had turned against the sons of Pandu.",
+            "hi": "कथाकार कहते हैं कि अर्जुन ने बड़े प्रयास से अंततः गांडीव पर डोरी चढ़ाई, और देवताओं के दिए अस्त्र उनके मन में नहीं आए, और उनके बाण शीघ्र समाप्त हो गए। समय पांडुपुत्रों के विरुद्ध हो गया था।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_abhira.4",
+            "en": "Then we do it the old way. Spears around the carts! Drivers, close the circle!",
+            "hi": "तो पुराने ढंग से करते हैं। गाड़ियों के चारों ओर भाले! चालक, घेरा बंद करो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_chase",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_chase.1",
+            "en": "They are taking a cart! There are women in it!",
+            "hi": "वे एक गाड़ी ले जा रहे हैं! उसमें स्त्रियाँ हैं!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_chase.2",
+            "en": "If you go after it, the circle has a hole in it.",
+            "hi": "अगर तुम उसके पीछे गए, तो घेरे में छेद हो जाएगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "chase",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_chase.choice.chase",
+            "en": "Take a horse and go after the cart.",
+            "hi": "एक घोड़ा लो और गाड़ी के पीछे जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.abhira_choice",
+              "value": "chased"
+            },
+            {
+              "do": "add_counter",
+              "counter": "saved",
+              "amount": 6
+            },
+            {
+              "do": "add_counter",
+              "counter": "carts_lost",
+              "amount": 2
+            }
+          ],
+          "then": "c_chased"
+        },
+        {
+          "id": "hold",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_chase.choice.hold",
+            "en": "Hold the circle. Save the many.",
+            "hi": "घेरा थामो। बहुतों को बचाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.abhira_choice",
+              "value": "held"
+            },
+            {
+              "do": "add_counter",
+              "counter": "carts_saved",
+              "amount": 2
+            }
+          ],
+          "then": "c_held"
+        }
+      ]
+    },
+    {
+      "id": "c_chased",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_chased.1",
+            "en": "The old soldier rode the Abhiras down at the ford and brought the cart back. Behind him, two others were gone into the dust.",
+            "hi": "बूढ़ा सैनिक घाट पर आभीरों तक पहुँचा और गाड़ी वापस ले आया। उसके पीछे, दो और धूल में खो गईं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_held",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_held.1",
+            "en": "The circle held, and most of the column with it. The one cart went over the hill, and he watched it go.",
+            "hi": "घेरा टिका रहा, और उसके साथ पंक्ति का अधिकतर भाग। वह एक गाड़ी पहाड़ी के पार चली गई, और वह उसे जाते देखता रहा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vajra",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vajra.1",
+            "en": "Vajra, great-grandson of Krishna, this city is yours. Rule the Vrishnis who are left.",
+            "hi": "वज्र, कृष्ण के प्रपौत्र, यह नगर तुम्हारा है। जो वृष्णि बचे हैं उन पर राज करो।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vajra.2",
+            "en": "(to the Sainik) I could not string my bow. The bow that burned Khandava. I went to Vyasa, and he said: it is time. Strength comes, and goes, with time.",
+            "hi": "(सैनिक से) मैं अपने धनुष पर डोरी नहीं चढ़ा सका। वह धनुष जिसने खांडव जलाया। मैं व्यास के पास गया, और उन्होंने कहा: समय आ गया है। बल समय के साथ आता है, और जाता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_vajra.3",
+            "en": "I could not lift a spear above my head this morning, lord. We are the same.",
+            "hi": "आज सुबह मैं भाला सिर के ऊपर नहीं उठा सका, प्रभु। हम एक जैसे हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_departure",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_departure.1",
+            "en": "Parikshit, the kingdom is yours. Kripa will teach you, as he taught us. Be kinder than we were.",
+            "hi": "परीक्षित, राज्य तुम्हारा है। कृप तुम्हें सिखाएँगे, जैसे उन्होंने हमें सिखाया। हमसे अधिक दयालु रहना।"
+          }
+        },
+        {
+          "speaker": "npc_parikshit",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_departure.2",
+            "en": "Grandfather, where will you go?",
+            "hi": "दादाजी, आप कहाँ जाएँगे?"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_departure.3",
+            "en": "North. Toward the mountains. Until we cannot walk any more.",
+            "hi": "उत्तर। पर्वतों की ओर। जब तक हम चल न सकें।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_departure.4",
+            "en": "So the five sons of Pandu and Draupadi walked out of Hastinapura in bark clothes, one behind the other, and a dog walked after them, and the whole city followed them as far as the river and then stood still.",
+            "hi": "तो पाँचों पांडुपुत्र और द्रौपदी वल्कल वस्त्रों में, एक के पीछे एक, हस्तिनापुर से बाहर चले, और एक कुत्ता उनके पीछे चला, और पूरा नगर नदी तक उनके पीछे गया और फिर ठहर गया।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_departure.5",
+            "en": "(passing the Sainik) Eat well, old man. My mother would want that.",
+            "hi": "(सैनिक के पास से गुज़रते हुए) अच्छे से खाना, बूढ़े। मेरी माँ यही चाहतीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_three",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.1",
+            "en": "That is the last of them, then. The war, the kings, all of it.",
+            "hi": "तो यह उनमें से अंतिम है। युद्ध, राजा, सब कुछ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.2",
+            "en": "Not the last. We are still here. And somebody has to tell it.",
+            "hi": "अंतिम नहीं। हम अभी यहाँ हैं। और किसी को यह बताना होगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.3",
+            "en": "Then tell it true.",
+            "hi": "तो सच बताना।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "school",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.choice.school",
+            "en": "Walk to the old school of arms.",
+            "hi": "पुराने शस्त्र-विद्यालय की ओर चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ending.walk",
+              "value": "school"
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.choice.home",
+            "en": "Walk home to your mother's wheel in the potters' village.",
+            "hi": "कुम्हारों के गाँव में अपनी माँ के चाक की ओर घर चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ending.walk",
+              "value": "home"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_three.choice.road",
+            "en": "Walk out of the gate, after them, a little way.",
+            "hi": "फाटक से बाहर, उनके पीछे, थोड़ी दूर चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ending.walk",
+              "value": "road"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end_dharma",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_end_dharma.1",
+            "en": "The Sainik became master of arms at the school where he had once carried arrows, and Parikshit made him a maharathi. He taught the boys that the rules of war are kept hardest when nobody is watching. He had learned that at a gate, on a night without a moon.",
+            "hi": "सैनिक उसी विद्यालय में शस्त्र-आचार्य बना जहाँ वह कभी बाण ढोता था, और परीक्षित ने उसे महारथी बनाया। उसने बालकों को सिखाया कि युद्ध के नियम सबसे कठिनाई से तब निभते हैं जब कोई देख न रहा हो। यह उसने एक फाटक पर, बिना चाँद की रात में सीखा था।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_kuru",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_end_kuru.1",
+            "en": "The last Kuru spear stood at the door of the old hall for the boy king, the last of both lines. When the young men asked him which side had been right, he said: ask me which side was kind, and when. That is a shorter answer.",
+            "hi": "अंतिम कुरु भाला बालक राजा के लिए, दोनों वंशों के अंतिम के लिए, पुरानी सभा के द्वार पर खड़ा रहा। जब युवक उससे पूछते कि कौन-सा पक्ष सही था, वह कहता: मुझसे पूछो कि कौन-सा पक्ष दयालु था, और कब। वह उत्तर छोटा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_soldier",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_end_soldier.1",
+            "en": "The old soldier went home to the potters' village and sat at his mother's wheel, and his pots were crooked, and the children came every evening to hear about the war. He never told it the same way twice, but he never told it wrong.",
+            "hi": "बूढ़ा सैनिक कुम्हारों के गाँव घर गया और अपनी माँ के चाक पर बैठा, और उसके घड़े टेढ़े बनते थे, और बच्चे हर संध्या युद्ध के बारे में सुनने आते। उसने इसे कभी दो बार एक जैसा नहीं सुनाया, पर कभी ग़लत नहीं सुनाया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end_shadow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_singing_suta",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_caravan_from_dwaraka.c_end_shadow.1",
+            "en": "The Sainik did not stay in the city. Some said he went north after the sons of Pandu; some said he walked the field at Kurukshetra at night, looking for a gate. Like another man of that night, he found no one who would speak to him for long.",
+            "hi": "सैनिक नगर में नहीं रुका। कुछ ने कहा वह पांडुपुत्रों के पीछे उत्तर गया; कुछ ने कहा वह रात में कुरुक्षेत्र के मैदान पर एक फाटक खोजता घूमता था। उस रात के एक और मनुष्य की तरह, उसे कोई ऐसा न मिला जो उससे देर तक बात करे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "everyone",
+      "text": {
+        "key": "m.ch18_the_caravan_from_dwaraka.medal.everyone",
+        "en": "Bring every last person out of the low houses before the water.",
+        "hi": "पानी से पहले निचले घरों से हर अंतिम व्यक्ति को निकालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "lost_to_sea",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "circle",
+      "text": {
+        "key": "m.ch18_the_caravan_from_dwaraka.medal.circle",
+        "en": "Lose no more than one cart to the Abhiras.",
+        "hi": "आभीरों के हाथ एक से अधिक गाड़ी मत खोओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "carts_lost",
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "text": {
+        "key": "m.ch18_the_caravan_from_dwaraka.medal.dry",
+        "en": "Bhanu reaches the end of the shore road with dry axles.",
+        "hi": "भानु सूखी धुरियों के साथ तट-मार्ग के अंत तक पहुँचे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "axles_wet",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 40,
+    "xp": 1500,
+    "skill_xp": {
+      "shakti": 30,
+      "ratha": 30,
+      "gudha": 20,
+      "vak": 20,
+      "ashva": 20
+    },
+    "standing": {
+      "vrishni": 2,
+      "pandava": 1,
+      "kuru": 1
+    },
+    "unlocks": [
+      "area:free_roam",
+      "outfit:old_soldier"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "ending_shadow",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.night_choice",
+            "equals": "blood"
+          },
+          {
+            "type": "dharma_at_most",
+            "value": -21
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end_shadow"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_caravan_from_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ending",
+          "value": "shadow"
+        },
+        {
+          "do": "set_flag",
+          "flag": "game.complete",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ending_dharma",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "dharma_at_least",
+            "value": 21
+          },
+          {
+            "type": "flag",
+            "flag": "ch17.night_choice",
+            "equals": "mercy"
+          }
+        ]
+      },
+      "rewards": {
+        "unlocks": [
+          "outfit:master_of_arms"
+        ]
+      },
+      "actions": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end_dharma"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_caravan_from_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ending",
+          "value": "dharma"
+        },
+        {
+          "do": "set_flag",
+          "flag": "grade.maharathi_title",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "game.complete",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ending_kuru",
+      "when": {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "kaurava"
+      },
+      "actions": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end_kuru"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_caravan_from_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ending",
+          "value": "kuru"
+        },
+        {
+          "do": "set_flag",
+          "flag": "game.complete",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "ending_soldier",
+      "actions": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_end_soldier"
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_caravan_from_dwaraka.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch18.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ending",
+          "value": "soldier"
+        },
+        {
+          "do": "set_flag",
+          "flag": "game.complete",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Mausala Parva (Ganguli): in the thirty-sixth year after the war the Vrishnis and Andhakas, drunk at Prabhasa, quarrel; Satyaki kills Kritavarma; they kill each other with eraka reeds that become like iron; Balarama leaves his body by the sea; Krishna sends Daruka to bring Arjuna, and is shot in the foot by the hunter Jara, who takes him for a deer; Arjuna comes, Vasudeva dies, Arjuna burns the dead and leads the women, children and old people out; the sea floods Dwaraka behind them; in the land of the five rivers the Abhiras attack; Arjuna strings Gandiva only with difficulty, cannot recall his celestial weapons, his arrows run out, and many women are carried off; he settles Vajra at Indraprastha and goes to Vyasa, who tells him it is time. Mahaprasthanika Parva: Parikshit is crowned; the Pandavas and Draupadi leave in bark clothes, followed by a dog. docs/research/story.txt lines 59-60.",
+      "url": "https://sacred-texts.com/hin/m16/index.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Doc 02 B7: the ch10 side, the ch17 night choice and the Dharma band choose one of four endings in chapter 18. Here: shadow (the night choice was blood, or Dharma Crooked or worse), dharma (Upright or better and mercy at the night raid), kuru (served the Kuru throne), soldier (all others)."
+    },
+    {
+      "kind": "design",
+      "note": "The three heroes in the caravan, the switching (GTA V finale style), the houses and the shore road, the chase choice, the last words at the gate and the four ending texts are our invention. Krishna's death is told only through Daruka and Vasudeva; Krishna is never shown dying (doc 03 Part 8). Kripa teaching Parikshit is from the epic (Kripa is Parikshit's teacher). Vajra is named but not spawned."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_west_gate (settlement hastinapura); loc_dwaraka_west_arrival = poi west_arrival (region anarta); loc_krishna_house_dwaraka and loc_dwaraka_assembly = in settlement dwaraka; loc_dwaraka_sea_gate = poi sea_gate; loc_dwaraka_causeway = the low quarter and causeway between the sea gate and the shore road; loc_west_road_five_rivers = a camp on road_west at the edge of region sarasvati_banks, standing in for the land of the five rivers (Panchanada); loc_indraprastha = settlement Indraprastha."
+    },
+    {
+      "kind": "design",
+      "note": "Narration lines are spoken by Ruru the singing suta (roster o_w_singing_suta), the bard who collects stories, as the sutas tell the story in the epic itself. He is a voice over the scene, not present in it."
+    }
+  ]
+}

@@ -1,0 +1,7393 @@
+{
+ "schema_version": 1,
+ "about": "World map plan for RATHAYUGA - Rise of a Maharathi. See docs/design/04-world-map.md. Units: km. x east, y north.",
+ "map": {
+  "size_km": [
+   22,
+   16
+  ],
+  "tile_km": 1,
+  "origin": {
+   "corner": "south-west of the heartland",
+   "x_km": 0,
+   "y_km": 0,
+   "axes": "x east, y north",
+   "unity": "1 unit = 1 m; unity_x = (x_km - 8) * 1000, unity_z = (y_km - 8) * 1000, y up; floating origin re-centres every 2 km",
+   "geo_anchor": {
+    "place": "hastinapura",
+    "pos_km": [
+     9.0,
+     9.4
+    ],
+    "lat": 29.16,
+    "lon": 78.01,
+    "note": "Not a projection: the map is compressed by hand, about 1:23 between cities."
+   }
+  },
+  "maps": [
+   {
+    "id": "heartland",
+    "bbox_km": [
+     0,
+     0,
+     16,
+     16
+    ],
+    "note": "One continuous map, about 1:23 of the real land."
+   },
+   {
+    "id": "far_magadha",
+    "bbox_km": [
+     18,
+     12,
+     22,
+     16
+    ],
+    "note": "Separate island in the same coordinates; reached by the east road journey."
+   },
+   {
+    "id": "far_anarta",
+    "bbox_km": [
+     18,
+     6,
+     22,
+     10
+    ],
+    "note": "Reached by the west road journey."
+   },
+   {
+    "id": "far_gandhara",
+    "bbox_km": [
+     18,
+     0,
+     22,
+     4
+    ],
+    "note": "Reached by the north road journey."
+   }
+  ],
+  "heightmap": {
+   "samples_per_tile": 1025,
+   "metres_per_sample": 0.977,
+   "phone_samples_per_tile": 513
+  },
+  "activity_keys": [
+   "job_givers",
+   "random_event_spots",
+   "wanderer_spots",
+   "contests",
+   "hunting_grounds",
+   "fishing_spots",
+   "hideouts",
+   "viewpoints",
+   "interiors_handmade",
+   "interiors_modular",
+   "verses",
+   "arrowheads",
+   "peacock_feathers",
+   "grey_bowls"
+  ],
+  "totals": {
+   "job_givers": 101,
+   "random_event_spots": 96,
+   "wanderer_spots": 19,
+   "contests": 24,
+   "hunting_grounds": 35,
+   "fishing_spots": 37,
+   "hideouts": 28,
+   "viewpoints": 56,
+   "interiors_handmade": 74,
+   "interiors_modular": 1546,
+   "verses": 50,
+   "arrowheads": 60,
+   "peacock_feathers": 40,
+   "grey_bowls": 30
+  }
+ },
+ "regions": [
+  {
+   "id": "hastinapura",
+   "name": "Hastinapura and the near fields",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    8.0,
+    8.0,
+    10.0,
+    10.6
+   ],
+   "unlock_chapter": 1,
+   "biome": "riverine_farmland",
+   "about": "Capital of the Kurus on the west bank of the Ganga. Start of the game.",
+   "settlements": [
+    {
+     "id": "hastinapura",
+     "name": "Hastinapura",
+     "kind": "capital",
+     "pos_km": [
+      9.0,
+      9.4
+     ],
+     "size": 1.2,
+     "basis": "EPIC"
+    },
+    {
+     "id": "kuru_goshtha",
+     "name": "Cattle pens of the Kurus",
+     "kind": "herders_camp",
+     "pos_km": [
+      8.4,
+      8.6
+     ],
+     "size": 0.3,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "hastina_ghat",
+     "name": "Ferry hamlet at the river steps",
+     "kind": "ghat_village",
+     "pos_km": [
+      9.75,
+      9.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "kumbha_grama",
+     "name": "Potters' village",
+     "kind": "village",
+     "pos_km": [
+      8.5,
+      10.3
+     ],
+     "size": 0.25,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "raja_nivesana",
+     "name": "Royal palace",
+     "kind": "landmark",
+     "pos_km": [
+      9.0,
+      9.6
+     ],
+     "basis": "LATER",
+     "note": "Palace north of centre follows the Arthashastra."
+    },
+    {
+     "id": "sabha_hall",
+     "name": "Assembly hall (dice hall of chapter 10)",
+     "kind": "story_place",
+     "pos_km": [
+      9.0,
+      9.5
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "school_of_arms",
+     "name": "School of arms of Drona",
+     "kind": "activity",
+     "pos_km": [
+      8.7,
+      9.3
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "arena",
+     "name": "Arena of the display of arms",
+     "kind": "activity",
+     "pos_km": [
+      9.35,
+      9.15
+     ],
+     "basis": "EPIC",
+     "unlock_chapter": 2
+    },
+    {
+     "id": "arena_road",
+     "name": "Arena road (chariot races)",
+     "kind": "activity",
+     "pos_km": [
+      9.5,
+      8.6
+     ],
+     "basis": "DESIGN",
+     "unlock_chapter": 2
+    },
+    {
+     "id": "hastina_steps",
+     "name": "River steps on the Ganga",
+     "kind": "tirtha",
+     "pos_km": [
+      9.75,
+      9.3
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "hastina_ferry",
+     "name": "Ganga ferry",
+     "kind": "ferry",
+     "pos_km": [
+      9.85,
+      9.2
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "hastina_shmashana",
+     "name": "Cremation ground",
+     "kind": "landmark",
+     "pos_km": [
+      9.6,
+      8.8
+     ],
+     "basis": "LATER"
+    },
+    {
+     "id": "indra_pole_ground",
+     "name": "Indra pole festival ground",
+     "kind": "activity",
+     "pos_km": [
+      8.6,
+      9.8
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "great_banyan_kuru",
+     "name": "Great banyan at the crossroads",
+     "kind": "viewpoint",
+     "pos_km": [
+      8.3,
+      9.9
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 14,
+    "random_event_spots": 10,
+    "wanderer_spots": 3,
+    "contests": 4,
+    "hunting_grounds": 0,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 3,
+    "interiors_handmade": 14,
+    "interiors_modular": 220,
+    "verses": 6,
+    "arrowheads": 2,
+    "peacock_feathers": 1,
+    "grey_bowls": 5
+   }
+  },
+  {
+   "id": "kuru_hunting_forest",
+   "name": "Hunting forest of the Kurus",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    7.8,
+    10.6,
+    10.0,
+    13.6
+   ],
+   "unlock_chapter": 2,
+   "biome": "dry_deciduous_forest",
+   "about": "The near forest north of the city. The royal hunts and the Ekalavya story.",
+   "settlements": [
+    {
+     "id": "vyadha_camp",
+     "name": "Huntsmen's camp",
+     "kind": "camp",
+     "pos_km": [
+      8.6,
+      11.9
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "angara_hamlet",
+     "name": "Charcoal burners' hamlet",
+     "kind": "forest_village",
+     "pos_km": [
+      9.4,
+      13.0
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "ekalavya_ground",
+     "name": "Ekalavya's practice clearing",
+     "kind": "story_place",
+     "pos_km": [
+      8.9,
+      12.4
+     ],
+     "basis": "EPIC",
+     "note": "Exact place unknown; placed by design."
+    },
+    {
+     "id": "deer_meadow",
+     "name": "Deer meadow",
+     "kind": "hunting",
+     "pos_km": [
+      8.3,
+      11.3
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "boar_thicket",
+     "name": "Boar thicket",
+     "kind": "hunting",
+     "pos_km": [
+      9.6,
+      12.2
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "kuru_lookout",
+     "name": "Lookout rock",
+     "kind": "viewpoint",
+     "pos_km": [
+      8.2,
+      13.2
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 3,
+    "wanderer_spots": 1,
+    "contests": 0,
+    "hunting_grounds": 3,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 0,
+    "interiors_modular": 4,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 3,
+    "grey_bowls": 0
+   },
+   "mission_access": [
+    1
+   ]
+  },
+  {
+   "id": "nishada_forest",
+   "name": "Forest of the Nishadas",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    10.0,
+    10.6,
+    12.4,
+    13.6
+   ],
+   "unlock_chapter": 2,
+   "biome": "sal_forest",
+   "about": "Forest east of the Ganga, home of hunting peoples. Hidden paths and night skills.",
+   "settlements": [
+    {
+     "id": "nishada_village",
+     "name": "Nishada village",
+     "kind": "forest_village",
+     "pos_km": [
+      11.2,
+      12.2
+     ],
+     "size": 0.3,
+     "basis": "EPIC"
+    },
+    {
+     "id": "madhu_camp",
+     "name": "Honey gatherers' camp",
+     "kind": "camp",
+     "pos_km": [
+      10.6,
+      13.1
+     ],
+     "size": 0.1,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "nishada_hall",
+     "name": "Hall of the Nishada chief",
+     "kind": "interior",
+     "pos_km": [
+      11.25,
+      12.25
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "sacred_grove_n",
+     "name": "Sacred grove",
+     "kind": "landmark",
+     "pos_km": [
+      11.8,
+      11.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "elephant_trail",
+     "name": "Wild elephant trail",
+     "kind": "hunting",
+     "pos_km": [
+      12.0,
+      12.8
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "tiger_ravine",
+     "name": "Tiger ravine (danger)",
+     "kind": "danger",
+     "pos_km": [
+      10.6,
+      11.2
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "tall_sal",
+     "name": "Tall sal lookout",
+     "kind": "viewpoint",
+     "pos_km": [
+      11.6,
+      13.3
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 2,
+    "random_event_spots": 3,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 3,
+    "fishing_spots": 2,
+    "hideouts": 0,
+    "viewpoints": 2,
+    "interiors_handmade": 1,
+    "interiors_modular": 12,
+    "verses": 1,
+    "arrowheads": 2,
+    "peacock_feathers": 3,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "hidimba_forest",
+   "name": "Hidimba's forest",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    10.0,
+    6.4,
+    12.4,
+    10.6
+   ],
+   "unlock_chapter": 4,
+   "biome": "sal_forest",
+   "about": "Thick forest across the Ganga. The Pandavas flee here after the house of lac.",
+   "settlements": [
+    {
+     "id": "vana_hamlet",
+     "name": "Forest-edge hamlet",
+     "kind": "forest_village",
+     "pos_km": [
+      11.0,
+      7.0
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "escape_landing",
+     "name": "Landing of the escape boat",
+     "kind": "story_place",
+     "pos_km": [
+      10.3,
+      9.6
+     ],
+     "basis": "EPIC",
+     "note": "Boat detail unverified (story.txt)."
+    },
+    {
+     "id": "hidimba_tree",
+     "name": "The rakshasa's tree",
+     "kind": "story_place",
+     "pos_km": [
+      11.4,
+      8.2
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ganga_sandbar",
+     "name": "Great sandbar of the Ganga",
+     "kind": "viewpoint",
+     "pos_km": [
+      10.3,
+      7.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "bandit_den_h",
+     "name": "Robbers' den",
+     "kind": "hideout",
+     "pos_km": [
+      11.9,
+      9.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 1,
+    "hideouts": 2,
+    "viewpoints": 1,
+    "interiors_handmade": 1,
+    "interiors_modular": 4,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "varanavata",
+   "name": "Varanavata and the Hindon land",
+   "kind": "town_land",
+   "map": "heartland",
+   "bbox_km": [
+    6.6,
+    8.0,
+    8.0,
+    10.6
+   ],
+   "unlock_chapter": 4,
+   "biome": "riverine_farmland",
+   "about": "Market town between the Yamuna and the Ganga. The house of lac.",
+   "settlements": [
+    {
+     "id": "varanavata",
+     "name": "Varanavata",
+     "kind": "town",
+     "pos_km": [
+      7.3,
+      9.6
+     ],
+     "size": 0.5,
+     "basis": "EPIC"
+    },
+    {
+     "id": "hindon_grama",
+     "name": "Hindon ford village",
+     "kind": "village",
+     "pos_km": [
+      7.1,
+      8.4
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "lac_house",
+     "name": "The house of lac (\"Shiva\")",
+     "kind": "story_place",
+     "pos_km": [
+      7.5,
+      9.4
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "tunnel_mouth",
+     "name": "Mouth of the miner's tunnel",
+     "kind": "story_place",
+     "pos_km": [
+      7.75,
+      9.15
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "pashupati_festival",
+     "name": "Festival ground",
+     "kind": "activity",
+     "pos_km": [
+      7.1,
+      9.9
+     ],
+     "basis": "EPIC",
+     "note": "Pretext of the journey: a festival (mem)."
+    },
+    {
+     "id": "hindon_ford",
+     "name": "Hindon ford",
+     "kind": "ferry",
+     "pos_km": [
+      7.25,
+      9.0
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 4,
+    "random_event_spots": 3,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 0,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 1,
+    "interiors_handmade": 3,
+    "interiors_modular": 60,
+    "verses": 2,
+    "arrowheads": 2,
+    "peacock_feathers": 0,
+    "grey_bowls": 3
+   }
+  },
+  {
+   "id": "khandava",
+   "name": "Khandava forest",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    4.6,
+    8.0,
+    6.6,
+    10.6
+   ],
+   "unlock_chapter": 6,
+   "biome": "dry_deciduous_forest",
+   "about": "Wild forest on the Yamuna. Burned in chapter 6; after that the tiles switch to burned land, then regrowth.",
+   "settlements": [
+    {
+     "id": "naga_village",
+     "name": "Naga village",
+     "kind": "forest_village",
+     "pos_km": [
+      5.4,
+      9.6
+     ],
+     "size": 0.25,
+     "basis": "EPIC"
+    }
+   ],
+   "poi": [
+    {
+     "id": "fire_start",
+     "name": "Where the great fire starts",
+     "kind": "story_place",
+     "pos_km": [
+      5.2,
+      8.6
+     ],
+     "basis": "EPIC",
+     "note": "Exact place: design."
+    },
+    {
+     "id": "maya_escape",
+     "name": "Where Maya escapes the fire",
+     "kind": "story_place",
+     "pos_km": [
+      6.2,
+      10.2
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "khandava_overlook",
+     "name": "Overlook on the Yamuna",
+     "kind": "viewpoint",
+     "pos_km": [
+      6.3,
+      9.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "serpent_pool",
+     "name": "Pool of the Nagas",
+     "kind": "landmark",
+     "pos_km": [
+      5.0,
+      10.1
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 2,
+    "wanderer_spots": 1,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 1,
+    "hideouts": 0,
+    "viewpoints": 2,
+    "interiors_handmade": 1,
+    "interiors_modular": 10,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 3,
+    "grey_bowls": 0
+   },
+   "chapter_states": [
+    {
+     "from": 6,
+     "to": 6,
+     "state": "forest_then_fire"
+    },
+    {
+     "from": 7,
+     "to": 10,
+     "state": "burned"
+    },
+    {
+     "from": 11,
+     "to": 18,
+     "state": "regrowth"
+    }
+   ]
+  },
+  {
+   "id": "indraprastha",
+   "name": "Indraprastha",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    4.6,
+    4.0,
+    6.8,
+    8.0
+   ],
+   "unlock_chapter": 6,
+   "biome": "riverine_farmland",
+   "about": "The Pandava capital built on Khandavaprastha, west bank of the Yamuna, with a rocky ridge on the west.",
+   "settlements": [
+    {
+     "id": "indraprastha",
+     "name": "Indraprastha",
+     "kind": "capital",
+     "pos_km": [
+      5.5,
+      6.9
+     ],
+     "size": 1.1,
+     "basis": "EPIC"
+    },
+    {
+     "id": "settlers_grama",
+     "name": "Settlers' village",
+     "kind": "village",
+     "pos_km": [
+      5.6,
+      5.0
+     ],
+     "size": 0.25,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ridge_quarry_camp",
+     "name": "Quarry camp on the ridge",
+     "kind": "camp",
+     "pos_km": [
+      4.85,
+      6.0
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "maya_sabha",
+     "name": "Hall of Maya",
+     "kind": "landmark",
+     "pos_km": [
+      5.5,
+      7.1
+     ],
+     "basis": "EPIC",
+     "unlock_chapter": 7
+    },
+    {
+     "id": "rajasuya_ground",
+     "name": "Ground of the Rajasuya",
+     "kind": "story_place",
+     "pos_km": [
+      5.9,
+      6.3
+     ],
+     "basis": "EPIC",
+     "unlock_chapter": 9
+    },
+    {
+     "id": "ip_ghat",
+     "name": "Yamuna steps of Indraprastha",
+     "kind": "tirtha",
+     "pos_km": [
+      6.1,
+      6.9
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ip_ferry",
+     "name": "Yamuna ferry",
+     "kind": "ferry",
+     "pos_km": [
+      6.2,
+      7.3
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ip_moat",
+     "name": "The moat \"wide as the sea\"",
+     "kind": "landmark",
+     "pos_km": [
+      5.0,
+      6.9
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "ridge_view",
+     "name": "Ridge lookout",
+     "kind": "viewpoint",
+     "pos_km": [
+      4.75,
+      7.2
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 12,
+    "random_event_spots": 8,
+    "wanderer_spots": 2,
+    "contests": 3,
+    "hunting_grounds": 0,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 3,
+    "interiors_handmade": 10,
+    "interiors_modular": 200,
+    "verses": 5,
+    "arrowheads": 2,
+    "peacock_feathers": 1,
+    "grey_bowls": 4
+   },
+   "chapter_states": [
+    {
+     "from": 6,
+     "to": 6,
+     "state": "building_site"
+    },
+    {
+     "from": 7,
+     "to": 10,
+     "state": "pandava_capital"
+    },
+    {
+     "from": 11,
+     "to": 17,
+     "state": "kaurava_held"
+    },
+    {
+     "from": 18,
+     "to": 18,
+     "state": "pandava_capital"
+    }
+   ]
+  },
+  {
+   "id": "kurujangala",
+   "name": "Kurujangala pastures",
+   "kind": "pasture",
+   "map": "heartland",
+   "bbox_km": [
+    5.4,
+    10.6,
+    7.8,
+    13.6
+   ],
+   "unlock_chapter": 4,
+   "biome": "dry_grassland",
+   "about": "Open dry grassland of the upper Yamuna with big herds. Cattle raids and horse riding.",
+   "settlements": [
+    {
+     "id": "ghosha_1",
+     "name": "Herders' camp of the Yamuna",
+     "kind": "herders_camp",
+     "pos_km": [
+      6.4,
+      12.2
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ghosha_2",
+     "name": "Herders' camp of the wells",
+     "kind": "herders_camp",
+     "pos_km": [
+      5.8,
+      11.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "jangala_grama",
+     "name": "Well village",
+     "kind": "village",
+     "pos_km": [
+      7.3,
+      12.9
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "relay_station_kj",
+     "name": "Courier relay station",
+     "kind": "fast_travel",
+     "pos_km": [
+      7.0,
+      11.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "yamuna_upper_ford",
+     "name": "Upper Yamuna ford",
+     "kind": "ferry",
+     "pos_km": [
+      6.6,
+      12.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "wolf_hillock",
+     "name": "Wolf hillock",
+     "kind": "hunting",
+     "pos_km": [
+      5.7,
+      13.1
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "cattle_fair",
+     "name": "Cattle fair ground",
+     "kind": "activity",
+     "pos_km": [
+      6.9,
+      11.8
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 3,
+    "random_event_spots": 4,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 1,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 1,
+    "interiors_handmade": 0,
+    "interiors_modular": 30,
+    "verses": 2,
+    "arrowheads": 3,
+    "peacock_feathers": 2,
+    "grey_bowls": 2
+   }
+  },
+  {
+   "id": "himavat_foothills",
+   "name": "Foothills of Himavat",
+   "kind": "wild_hills",
+   "map": "heartland",
+   "bbox_km": [
+    3.4,
+    13.6,
+    9.0,
+    16.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "siwalik_foothills",
+   "about": "First ridges of the Himalaya. Sources of the Sarasvati and the Yamuna. Snow peaks beyond are sky, not land.",
+   "settlements": [
+    {
+     "id": "hill_grama",
+     "name": "Hill village",
+     "kind": "village",
+     "pos_km": [
+      7.6,
+      14.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "timber_camp",
+     "name": "Timber camp",
+     "kind": "camp",
+     "pos_km": [
+      8.4,
+      14.3
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "foothill_ashrama",
+     "name": "Hermitage in the foothills",
+     "kind": "ashrama",
+     "pos_km": [
+      5.6,
+      14.6
+     ],
+     "size": 0.1,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "plaksha_source",
+     "name": "Source of the Sarasvati (Plakshaprasravana)",
+     "kind": "tirtha",
+     "pos_km": [
+      4.4,
+      15.6
+     ],
+     "basis": "EPIC",
+     "note": "Name from the epic (mem)."
+    },
+    {
+     "id": "yamuna_gorge",
+     "name": "Yamuna gorge",
+     "kind": "landmark",
+     "pos_km": [
+      6.6,
+      15.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "pine_ridge_view",
+     "name": "Pine ridge lookout",
+     "kind": "viewpoint",
+     "pos_km": [
+      5.0,
+      15.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "leopard_cliffs",
+     "name": "Leopard cliffs",
+     "kind": "hunting",
+     "pos_km": [
+      8.0,
+      15.4
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 2,
+    "random_event_spots": 3,
+    "wanderer_spots": 1,
+    "contests": 0,
+    "hunting_grounds": 3,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 4,
+    "interiors_handmade": 1,
+    "interiors_modular": 15,
+    "verses": 2,
+    "arrowheads": 2,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   },
+   "mission_access": [
+    7
+   ]
+  },
+  {
+   "id": "gangadvara",
+   "name": "Gangadvara, gate of the Ganga",
+   "kind": "wild_hills",
+   "map": "heartland",
+   "bbox_km": [
+    9.0,
+    13.6,
+    12.4,
+    16.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "siwalik_foothills",
+   "about": "Where the Ganga leaves the hills. A great bathing place and the end of the pilgrim road.",
+   "settlements": [
+    {
+     "id": "gangadvara_ashrama",
+     "name": "Hermitage by the gate of the Ganga",
+     "kind": "ashrama",
+     "pos_km": [
+      11.0,
+      14.6
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "raft_camp",
+     "name": "Rafters' camp",
+     "kind": "camp",
+     "pos_km": [
+      10.0,
+      14.0
+     ],
+     "size": 0.1,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "gangadvara_tirtha",
+     "name": "Gangadvara bathing place",
+     "kind": "tirtha",
+     "pos_km": [
+      10.3,
+      15.3
+     ],
+     "basis": "EPIC",
+     "note": "Named in the tour of tirthas (mem)."
+    },
+    {
+     "id": "ganga_gorge",
+     "name": "Ganga gorge",
+     "kind": "landmark",
+     "pos_km": [
+      10.4,
+      15.8
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "rapids",
+     "name": "Rapids (raft run)",
+     "kind": "activity",
+     "pos_km": [
+      10.2,
+      14.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "elephant_ford",
+     "name": "Elephant ford",
+     "kind": "hunting",
+     "pos_km": [
+      11.8,
+      14.2
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 2,
+    "random_event_spots": 2,
+    "wanderer_spots": 1,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 2,
+    "hideouts": 0,
+    "viewpoints": 3,
+    "interiors_handmade": 1,
+    "interiors_modular": 12,
+    "verses": 2,
+    "arrowheads": 1,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   },
+   "mission_access": [
+    7
+   ]
+  },
+  {
+   "id": "panchala_terai",
+   "name": "Terai of Panchala",
+   "kind": "wild_wetland",
+   "map": "heartland",
+   "bbox_km": [
+    12.4,
+    13.6,
+    16.0,
+    16.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "terai_grassland",
+   "about": "Tall grass, swamps and sal under the hills. Wild elephants are caught here.",
+   "settlements": [
+    {
+     "id": "kheda_camp",
+     "name": "Elephant catchers' camp",
+     "kind": "camp",
+     "pos_km": [
+      13.6,
+      14.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "terai_grama",
+     "name": "Terai village",
+     "kind": "village",
+     "pos_km": [
+      15.0,
+      14.2
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "kheda_stockade",
+     "name": "Elephant stockade",
+     "kind": "activity",
+     "pos_km": [
+      13.9,
+      14.9
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "swamp_lake",
+     "name": "Swamp lake",
+     "kind": "fishing",
+     "pos_km": [
+      14.8,
+      15.2
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "rhino_grass",
+     "name": "Rhino grass",
+     "kind": "hunting",
+     "pos_km": [
+      12.9,
+      15.5
+     ],
+     "basis": "GUESS",
+     "note": "Rhinos lived in the Ganga plain in early times (to check)."
+    },
+    {
+     "id": "ramganga_hills_view",
+     "name": "Ramganga hill lookout",
+     "kind": "viewpoint",
+     "pos_km": [
+      15.4,
+      15.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 2,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 3,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 0,
+    "interiors_modular": 12,
+    "verses": 1,
+    "arrowheads": 2,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "north_panchala",
+   "name": "North Panchala",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    12.4,
+    6.4,
+    16.0,
+    13.6
+   ],
+   "unlock_chapter": 3,
+   "biome": "riverine_farmland",
+   "about": "Land between the Ganga and the Ramganga. Taken from Drupada by Drona in chapter 3.",
+   "settlements": [
+    {
+     "id": "ahichchhatra",
+     "name": "Ahichchhatra",
+     "kind": "capital",
+     "pos_km": [
+      13.8,
+      8.8
+     ],
+     "size": 0.8,
+     "basis": "EPIC"
+    },
+    {
+     "id": "ramganga_grama",
+     "name": "Ramganga ferry village",
+     "kind": "ghat_village",
+     "pos_km": [
+      14.6,
+      10.2
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "rice_grama",
+     "name": "Rice village",
+     "kind": "village",
+     "pos_km": [
+      13.2,
+      11.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "north_ghosha",
+     "name": "Herders' camp",
+     "kind": "herders_camp",
+     "pos_km": [
+      15.4,
+      12.8
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "ahi_rampart",
+     "name": "Brick rampart of Ahichchhatra",
+     "kind": "landmark",
+     "pos_km": [
+      13.4,
+      8.8
+     ],
+     "basis": "ARCH",
+     "note": "Rampart date uncertain."
+    },
+    {
+     "id": "drona_house",
+     "name": "House of Drona (after chapter 3)",
+     "kind": "story_place",
+     "pos_km": [
+      13.85,
+      8.95
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "ramganga_ford",
+     "name": "Ramganga ford",
+     "kind": "ferry",
+     "pos_km": [
+      14.7,
+      9.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "np_lake",
+     "name": "Lotus lake",
+     "kind": "fishing",
+     "pos_km": [
+      12.9,
+      7.2
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 6,
+    "random_event_spots": 5,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 1,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 4,
+    "interiors_modular": 110,
+    "verses": 3,
+    "arrowheads": 3,
+    "peacock_feathers": 2,
+    "grey_bowls": 3
+   }
+  },
+  {
+   "id": "panchala_south",
+   "name": "South Panchala",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    10.0,
+    1.4,
+    16.0,
+    6.4
+   ],
+   "unlock_chapter": 3,
+   "biome": "riverine_farmland",
+   "about": "Drupada's kingdom on the lower Ganga. The road opens in chapter 3, the city in chapter 5.",
+   "settlements": [
+    {
+     "id": "kampilya",
+     "name": "Kampilya",
+     "kind": "capital",
+     "pos_km": [
+      13.0,
+      3.0
+     ],
+     "size": 1.0,
+     "basis": "EPIC",
+     "unlock_chapter": 5
+    },
+    {
+     "id": "levy_camp",
+     "name": "Levy camp of chapter 3",
+     "kind": "camp",
+     "pos_km": [
+      11.6,
+      4.6
+     ],
+     "size": 0.3,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "kiln_grama",
+     "name": "Kiln village",
+     "kind": "village",
+     "pos_km": [
+      12.0,
+      2.2
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ganga_grama_s",
+     "name": "Ferry village",
+     "kind": "ghat_village",
+     "pos_km": [
+      14.0,
+      4.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "east_grama",
+     "name": "East road village",
+     "kind": "village",
+     "pos_km": [
+      15.2,
+      2.4
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "svayamvara_field",
+     "name": "Field of the svayamvara",
+     "kind": "story_place",
+     "pos_km": [
+      13.5,
+      2.6
+     ],
+     "basis": "EPIC",
+     "unlock_chapter": 5
+    },
+    {
+     "id": "potter_house",
+     "name": "The potter's house where the brothers lodge",
+     "kind": "story_place",
+     "pos_km": [
+      12.6,
+      3.25
+     ],
+     "basis": "EPIC",
+     "note": "(mem)"
+    },
+    {
+     "id": "kampilya_steps",
+     "name": "Ganga steps of Kampilya",
+     "kind": "tirtha",
+     "pos_km": [
+      13.6,
+      3.5
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "kampilya_ferry",
+     "name": "Ganga ferry of Kampilya",
+     "kind": "ferry",
+     "pos_km": [
+      13.65,
+      3.65
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "archery_range_p",
+     "name": "Panchala archery range",
+     "kind": "activity",
+     "pos_km": [
+      12.5,
+      2.7
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 9,
+    "random_event_spots": 6,
+    "wanderer_spots": 1,
+    "contests": 2,
+    "hunting_grounds": 1,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 7,
+    "interiors_modular": 160,
+    "verses": 4,
+    "arrowheads": 4,
+    "peacock_feathers": 2,
+    "grey_bowls": 4
+   }
+  },
+  {
+   "id": "charmanvati_ravines",
+   "name": "Ravines of the Charmanvati",
+   "kind": "badlands",
+   "map": "heartland",
+   "bbox_km": [
+    10.0,
+    0.0,
+    16.0,
+    1.4
+   ],
+   "unlock_chapter": 8,
+   "biome": "ravines",
+   "about": "A maze of eroded gullies on the southern edge of Panchala. Robbers, and the south road to Chedi.",
+   "settlements": [
+    {
+     "id": "ravine_hamlet",
+     "name": "Ravine hamlet",
+     "kind": "village",
+     "pos_km": [
+      14.6,
+      0.6
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "south_gate",
+     "name": "South road to Chedi and Avanti",
+     "kind": "map_gate",
+     "pos_km": [
+      12.0,
+      0.05
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "charmanvati_ford",
+     "name": "Charmanvati ford",
+     "kind": "ferry",
+     "pos_km": [
+      11.4,
+      0.7
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "robber_fort",
+     "name": "Robbers' gully fort",
+     "kind": "hideout",
+     "pos_km": [
+      13.2,
+      0.9
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "gharial_bank",
+     "name": "Crocodile sandbank",
+     "kind": "danger",
+     "pos_km": [
+      10.4,
+      0.5
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 1,
+    "fishing_spots": 1,
+    "hideouts": 4,
+    "viewpoints": 2,
+    "interiors_handmade": 0,
+    "interiors_modular": 6,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "doab_villages",
+   "name": "Villages of the Doab",
+   "kind": "farmland",
+   "map": "heartland",
+   "bbox_km": [
+    6.8,
+    4.0,
+    10.0,
+    8.0
+   ],
+   "unlock_chapter": 3,
+   "biome": "riverine_farmland",
+   "about": "Dense farm country between the two rivers on the road to Kampilya. Ekachakra is here.",
+   "settlements": [
+    {
+     "id": "ekachakra",
+     "name": "Ekachakra",
+     "kind": "village",
+     "pos_km": [
+      9.2,
+      5.6
+     ],
+     "size": 0.3,
+     "basis": "EPIC",
+     "unlock_chapter": 4
+    },
+    {
+     "id": "doab_grama_1",
+     "name": "Barley village",
+     "kind": "village",
+     "pos_km": [
+      7.6,
+      7.2
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "doab_grama_2",
+     "name": "Well-tank village",
+     "kind": "village",
+     "pos_km": [
+      8.6,
+      6.8
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "doab_grama_3",
+     "name": "Smiths' village",
+     "kind": "village",
+     "pos_km": [
+      7.4,
+      5.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "doab_grama_4",
+     "name": "Weavers' village",
+     "kind": "village",
+     "pos_km": [
+      9.6,
+      7.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "doab_waystation",
+     "name": "Road station",
+     "kind": "camp",
+     "pos_km": [
+      9.4,
+      6.6
+     ],
+     "size": 0.1,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "baka_lair",
+     "name": "Baka's forest lair",
+     "kind": "story_place",
+     "pos_km": [
+      9.8,
+      4.4
+     ],
+     "basis": "EPIC",
+     "note": "Ekachakra site uncertain; placed by design."
+    },
+    {
+     "id": "doab_relay",
+     "name": "Courier relay station",
+     "kind": "fast_travel",
+     "pos_km": [
+      8.2,
+      6.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "threshing_ground",
+     "name": "Threshing ground (harvest jobs)",
+     "kind": "activity",
+     "pos_km": [
+      8.0,
+      6.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "doab_tank",
+     "name": "Village tank",
+     "kind": "fishing",
+     "pos_km": [
+      8.7,
+      5.0
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 5,
+    "random_event_spots": 5,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 1,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 1,
+    "interiors_handmade": 1,
+    "interiors_modular": 90,
+    "verses": 2,
+    "arrowheads": 2,
+    "peacock_feathers": 1,
+    "grey_bowls": 3
+   }
+  },
+  {
+   "id": "surasena",
+   "name": "Surasena and Mathura",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    4.6,
+    0.0,
+    10.0,
+    4.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "riverine_farmland",
+   "about": "The Yadava city on the Yamuna and the herding land around it. South road from chapter 8.",
+   "settlements": [
+    {
+     "id": "mathura",
+     "name": "Mathura",
+     "kind": "capital",
+     "pos_km": [
+      7.0,
+      2.2
+     ],
+     "size": 0.7,
+     "basis": "EPIC"
+    },
+    {
+     "id": "vraja_1",
+     "name": "Cowherds' village",
+     "kind": "herders_camp",
+     "pos_km": [
+      5.6,
+      2.8
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "vraja_2",
+     "name": "Cowherds' village by the hill",
+     "kind": "herders_camp",
+     "pos_km": [
+      6.2,
+      1.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "yamuna_grama_s",
+     "name": "Lower Yamuna village",
+     "kind": "ghat_village",
+     "pos_km": [
+      8.4,
+      3.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "govardhana",
+     "name": "Govardhana hill",
+     "kind": "landmark",
+     "pos_km": [
+      5.8,
+      1.4
+     ],
+     "basis": "LATER",
+     "note": "The hill is real; its Krishna stories are in later texts."
+    },
+    {
+     "id": "mathura_steps",
+     "name": "Yamuna steps of Mathura",
+     "kind": "tirtha",
+     "pos_km": [
+      7.5,
+      2.3
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "mathura_ferry",
+     "name": "Yamuna ferry of Mathura",
+     "kind": "ferry",
+     "pos_km": [
+      7.6,
+      2.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "wrestling_ring_m",
+     "name": "Wrestling ring of Mathura",
+     "kind": "activity",
+     "pos_km": [
+      6.9,
+      2.3
+     ],
+     "basis": "LATER"
+    }
+   ],
+   "activities": {
+    "job_givers": 6,
+    "random_event_spots": 4,
+    "wanderer_spots": 1,
+    "contests": 2,
+    "hunting_grounds": 1,
+    "fishing_spots": 2,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 3,
+    "interiors_modular": 100,
+    "verses": 3,
+    "arrowheads": 2,
+    "peacock_feathers": 3,
+    "grey_bowls": 2
+   }
+  },
+  {
+   "id": "matsya",
+   "name": "Matsya",
+   "kind": "kingdom_core",
+   "map": "heartland",
+   "bbox_km": [
+    0.0,
+    0.0,
+    4.6,
+    4.0
+   ],
+   "unlock_chapter": 12,
+   "biome": "aravalli_scrub",
+   "about": "Cattle kingdom among low rocky hills. The hidden year and the two cattle raids.",
+   "settlements": [
+    {
+     "id": "viratanagara",
+     "name": "Viratanagara",
+     "kind": "capital",
+     "pos_km": [
+      1.8,
+      2.0
+     ],
+     "size": 0.8,
+     "basis": "EPIC"
+    },
+    {
+     "id": "upaplavya",
+     "name": "Upaplavya",
+     "kind": "town",
+     "pos_km": [
+      3.6,
+      3.2
+     ],
+     "size": 0.4,
+     "basis": "EPIC",
+     "unlock_chapter": 13
+    },
+    {
+     "id": "matsya_ghosha_1",
+     "name": "Royal cattle station",
+     "kind": "herders_camp",
+     "pos_km": [
+      3.0,
+      1.0
+     ],
+     "size": 0.3,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "matsya_ghosha_2",
+     "name": "Southern cattle station",
+     "kind": "herders_camp",
+     "pos_km": [
+      1.0,
+      0.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "dance_hall",
+     "name": "Dancing hall (Kichaka)",
+     "kind": "story_place",
+     "pos_km": [
+      1.85,
+      2.1
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "shami_tree",
+     "name": "Shami tree with the hidden weapons",
+     "kind": "story_place",
+     "pos_km": [
+      2.6,
+      2.6
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "virata_arena",
+     "name": "Festival wrestling ring",
+     "kind": "activity",
+     "pos_km": [
+      1.6,
+      1.8
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "west_gate",
+     "name": "West road to Anarta and Dwaraka",
+     "kind": "map_gate",
+     "pos_km": [
+      0.05,
+      0.8
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "banganga_ford",
+     "name": "Banganga ford",
+     "kind": "ferry",
+     "pos_km": [
+      2.4,
+      2.1
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 8,
+    "random_event_spots": 5,
+    "wanderer_spots": 1,
+    "contests": 2,
+    "hunting_grounds": 0,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 6,
+    "interiors_modular": 140,
+    "verses": 3,
+    "arrowheads": 4,
+    "peacock_feathers": 1,
+    "grey_bowls": 3
+   }
+  },
+  {
+   "id": "matsya_hills",
+   "name": "Hills of Matsya",
+   "kind": "wild_hills",
+   "map": "heartland",
+   "bbox_km": [
+    0.0,
+    4.0,
+    4.6,
+    7.2
+   ],
+   "unlock_chapter": 12,
+   "biome": "aravalli_scrub",
+   "about": "Rocky ridges between Matsya and the Kuru land. Leopards, hill forts and raiders' paths.",
+   "settlements": [
+    {
+     "id": "hill_hamlet_m1",
+     "name": "Hill herders' hamlet",
+     "kind": "village",
+     "pos_km": [
+      1.6,
+      5.4
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    },
+    {
+     "id": "hill_fort_m",
+     "name": "Border watch fort",
+     "kind": "fort",
+     "pos_km": [
+      3.6,
+      6.4
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "raiders_pass",
+     "name": "Raiders' pass",
+     "kind": "landmark",
+     "pos_km": [
+      0.8,
+      6.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "leopard_rocks",
+     "name": "Leopard rocks",
+     "kind": "hunting",
+     "pos_km": [
+      2.4,
+      4.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "bandit_camp_m",
+     "name": "Dasyu camp",
+     "kind": "hideout",
+     "pos_km": [
+      0.6,
+      4.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "ridge_top_m",
+     "name": "Highest ridge",
+     "kind": "viewpoint",
+     "pos_km": [
+      2.2,
+      6.0
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 0,
+    "hideouts": 3,
+    "viewpoints": 3,
+    "interiors_handmade": 0,
+    "interiors_modular": 8,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "kamyaka",
+   "name": "Kamyaka forest",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    0.0,
+    7.2,
+    2.6,
+    10.6
+   ],
+   "unlock_chapter": 11,
+   "biome": "dry_deciduous_forest",
+   "about": "Exile forest on the edge of the desert, south of the dying Sarasvati.",
+   "settlements": [
+    {
+     "id": "exile_ashrama",
+     "name": "Exile hermitage of the Pandavas",
+     "kind": "ashrama",
+     "pos_km": [
+      1.4,
+      9.6
+     ],
+     "size": 0.15,
+     "basis": "EPIC"
+    }
+   ],
+   "poi": [
+    {
+     "id": "kirmira_glade",
+     "name": "Glade where Kirmira is slain",
+     "kind": "story_place",
+     "pos_km": [
+      1.8,
+      8.2
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "kamyaka_pool",
+     "name": "Forest pool",
+     "kind": "fishing",
+     "pos_km": [
+      0.8,
+      9.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "nilgai_plain",
+     "name": "Blue-bull plain",
+     "kind": "hunting",
+     "pos_km": [
+      0.6,
+      7.8
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 1,
+    "interiors_handmade": 1,
+    "interiors_modular": 6,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "dvaita",
+   "name": "Dvaita forest and lake",
+   "kind": "forest",
+   "map": "heartland",
+   "bbox_km": [
+    2.6,
+    7.2,
+    4.6,
+    10.6
+   ],
+   "unlock_chapter": 11,
+   "biome": "dry_deciduous_forest",
+   "about": "Forest round a lake. The Kaurava cattle camp, the gandharvas, and the Yaksha's pool.",
+   "settlements": [
+    {
+     "id": "kaurava_cattle_camp",
+     "name": "Kaurava cattle camp (ghosha-yatra)",
+     "kind": "camp",
+     "pos_km": [
+      4.0,
+      7.8
+     ],
+     "size": 0.3,
+     "basis": "EPIC"
+    }
+   ],
+   "poi": [
+    {
+     "id": "dvaita_lake",
+     "name": "Dvaita lake",
+     "kind": "landmark",
+     "pos_km": [
+      3.6,
+      8.8
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "yaksha_pool",
+     "name": "The Yaksha's pool",
+     "kind": "story_place",
+     "pos_km": [
+      3.2,
+      9.9
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "gandharva_grove",
+     "name": "Gandharva grove",
+     "kind": "story_place",
+     "pos_km": [
+      3.0,
+      8.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "dvaita_view",
+     "name": "Lake hill",
+     "kind": "viewpoint",
+     "pos_km": [
+      4.2,
+      9.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 2,
+    "wanderer_spots": 1,
+    "contests": 0,
+    "hunting_grounds": 2,
+    "fishing_spots": 2,
+    "hideouts": 0,
+    "viewpoints": 2,
+    "interiors_handmade": 1,
+    "interiors_modular": 6,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 2,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "sarasvati_banks",
+   "name": "Sarasvati banks and Vinashana",
+   "kind": "desert_edge",
+   "map": "heartland",
+   "bbox_km": [
+    0.0,
+    10.6,
+    1.6,
+    13.6
+   ],
+   "unlock_chapter": 8,
+   "biome": "thar_margin",
+   "about": "Where the Sarasvati sinks into the sand. Pilgrim tirthas and desert-edge camps.",
+   "settlements": [
+    {
+     "id": "pilgrim_camp",
+     "name": "Pilgrims' camp",
+     "kind": "camp",
+     "pos_km": [
+      0.9,
+      12.4
+     ],
+     "size": 0.15,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "vinashana",
+     "name": "Vinashana, where the river vanishes",
+     "kind": "tirtha",
+     "pos_km": [
+      0.5,
+      10.9
+     ],
+     "basis": "EPIC",
+     "note": "Shalya Parva (mem)."
+    },
+    {
+     "id": "sarasvati_tirtha_1",
+     "name": "Sarasvati bathing place",
+     "kind": "tirtha",
+     "pos_km": [
+      1.3,
+      12.0
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "dune_view",
+     "name": "High dune",
+     "kind": "viewpoint",
+     "pos_km": [
+      0.3,
+      13.0
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 1,
+    "random_event_spots": 2,
+    "wanderer_spots": 0,
+    "contests": 0,
+    "hunting_grounds": 1,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 0,
+    "interiors_modular": 6,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 0,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "kurukshetra",
+   "name": "Kurukshetra",
+   "kind": "battlefield",
+   "map": "heartland",
+   "bbox_km": [
+    1.6,
+    10.6,
+    5.4,
+    13.6
+   ],
+   "unlock_chapter": 8,
+   "biome": "battlefield_plain",
+   "about": "The open field between the Sarasvati and the Drishadvati. Camp in chapter 13, war in chapters 14-17.",
+   "settlements": [
+    {
+     "id": "pandava_camp",
+     "name": "Pandava camp by the Hiranvati",
+     "kind": "war_camp",
+     "pos_km": [
+      2.2,
+      11.4
+     ],
+     "size": 0.6,
+     "basis": "EPIC"
+    },
+    {
+     "id": "kaurava_camp",
+     "name": "Kaurava camp",
+     "kind": "war_camp",
+     "pos_km": [
+      4.8,
+      12.6
+     ],
+     "size": 0.7,
+     "basis": "EPIC"
+    },
+    {
+     "id": "kshetra_grama",
+     "name": "Field village (emptied in the war)",
+     "kind": "village",
+     "pos_km": [
+      3.6,
+      11.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "samantapanchaka",
+     "name": "Samantapanchaka pools",
+     "kind": "tirtha",
+     "pos_km": [
+      3.6,
+      12.6
+     ],
+     "basis": "EPIC",
+     "note": "(mem)"
+    },
+    {
+     "id": "dvaipayana_lake",
+     "name": "Dvaipayana lake (Duryodhana hides)",
+     "kind": "story_place",
+     "pos_km": [
+      4.6,
+      13.3
+     ],
+     "basis": "EPIC",
+     "note": "Position: design."
+    },
+    {
+     "id": "hiranvati",
+     "name": "Hiranvati stream",
+     "kind": "landmark",
+     "pos_km": [
+      2.5,
+      12.0
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "arrow_bed",
+     "name": "Bhishma's bed of arrows",
+     "kind": "story_place",
+     "pos_km": [
+      3.1,
+      11.9
+     ],
+     "basis": "EPIC",
+     "unlock_chapter": 14,
+     "note": "Position: design."
+    },
+    {
+     "id": "kshetra_view",
+     "name": "Watch mound",
+     "kind": "viewpoint",
+     "pos_km": [
+      3.3,
+      12.4
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 3,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 1,
+    "hunting_grounds": 0,
+    "fishing_spots": 1,
+    "hideouts": 0,
+    "viewpoints": 2,
+    "interiors_handmade": 4,
+    "interiors_modular": 40,
+    "verses": 2,
+    "arrowheads": 5,
+    "peacock_feathers": 1,
+    "grey_bowls": 1
+   },
+   "chapter_states": [
+    {
+     "from": 8,
+     "to": 12,
+     "state": "holy_plain"
+    },
+    {
+     "from": 13,
+     "to": 13,
+     "state": "war_camps"
+    },
+    {
+     "from": 14,
+     "to": 17,
+     "state": "battle_only"
+    },
+    {
+     "from": 18,
+     "to": 18,
+     "state": "after_war"
+    }
+   ]
+  },
+  {
+   "id": "trigarta_hills",
+   "name": "Trigarta hills",
+   "kind": "wild_hills",
+   "map": "heartland",
+   "bbox_km": [
+    0.0,
+    13.6,
+    3.4,
+    16.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "siwalik_foothills",
+   "about": "Hill country of Susharma's raiders in the north-west corner. The north road leaves here.",
+   "settlements": [
+    {
+     "id": "prasthala",
+     "name": "Prasthala",
+     "kind": "hill_fort",
+     "pos_km": [
+      1.2,
+      15.0
+     ],
+     "size": 0.5,
+     "basis": "EPIC"
+    }
+   ],
+   "poi": [
+    {
+     "id": "oath_ground",
+     "name": "Oath ground of the sworn band",
+     "kind": "story_place",
+     "pos_km": [
+      2.4,
+      14.4
+     ],
+     "basis": "EPIC",
+     "note": "Position: design."
+    },
+    {
+     "id": "nw_gate",
+     "name": "North road (Uttarapatha) to Madra and Gandhara",
+     "kind": "map_gate",
+     "pos_km": [
+      0.05,
+      15.4
+     ],
+     "basis": "LATER",
+     "unlock_chapter": 8
+    },
+    {
+     "id": "trigarta_pass",
+     "name": "Trigarta pass",
+     "kind": "viewpoint",
+     "pos_km": [
+      2.0,
+      15.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 2,
+    "random_event_spots": 2,
+    "wanderer_spots": 0,
+    "contests": 1,
+    "hunting_grounds": 2,
+    "fishing_spots": 0,
+    "hideouts": 2,
+    "viewpoints": 3,
+    "interiors_handmade": 2,
+    "interiors_modular": 25,
+    "verses": 1,
+    "arrowheads": 3,
+    "peacock_feathers": 1,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "magadha",
+   "name": "Magadha: Girivraja and the five hills",
+   "kind": "far_realm",
+   "map": "far_magadha",
+   "bbox_km": [
+    18.0,
+    12.0,
+    22.0,
+    16.0
+   ],
+   "unlock_chapter": 7,
+   "biome": "rocky_hills_valley",
+   "about": "Far realm in the east, reached by the east road. A walled valley inside a ring of hills.",
+   "settlements": [
+    {
+     "id": "girivraja",
+     "name": "Girivraja",
+     "kind": "capital",
+     "pos_km": [
+      20.0,
+      14.0
+     ],
+     "size": 0.9,
+     "basis": "EPIC"
+    },
+    {
+     "id": "magadha_grama",
+     "name": "Valley village",
+     "kind": "village",
+     "pos_km": [
+      21.0,
+      12.8
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "wrestling_pit",
+     "name": "Wrestling pit of Jarasandha",
+     "kind": "activity",
+     "pos_km": [
+      20.1,
+      14.1
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "captive_kings",
+     "name": "Prison of the captive kings",
+     "kind": "story_place",
+     "pos_km": [
+      19.8,
+      14.3
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "chaityaka_peak",
+     "name": "Chaityaka peak and the drums",
+     "kind": "landmark",
+     "pos_km": [
+      19.0,
+      15.2
+     ],
+     "basis": "EPIC",
+     "note": "Hill names from Sabha Parva (mem)."
+    },
+    {
+     "id": "hot_springs",
+     "name": "Hot springs",
+     "kind": "landmark",
+     "pos_km": [
+      20.6,
+      13.2
+     ],
+     "basis": "GUESS",
+     "note": "Real at Rajgir; age of use unknown."
+    },
+    {
+     "id": "east_arrival",
+     "name": "Arrival from the east road",
+     "kind": "map_gate",
+     "pos_km": [
+      18.1,
+      12.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 4,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 1,
+    "hunting_grounds": 1,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 3,
+    "interiors_handmade": 5,
+    "interiors_modular": 90,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 0,
+    "grey_bowls": 0
+   }
+  },
+  {
+   "id": "anarta",
+   "name": "Anarta: Dwaraka and the sea",
+   "kind": "far_realm",
+   "map": "far_anarta",
+   "bbox_km": [
+    18.0,
+    6.0,
+    22.0,
+    10.0
+   ],
+   "unlock_chapter": 13,
+   "biome": "coast",
+   "about": "Far realm in the west, reached by the west road. Krishna's sea city, the Raivataka hill and Prabhasa.",
+   "settlements": [
+    {
+     "id": "dwaraka",
+     "name": "Dwaraka",
+     "kind": "capital",
+     "pos_km": [
+      18.9,
+      8.0
+     ],
+     "size": 1.0,
+     "basis": "EPIC"
+    },
+    {
+     "id": "fisher_grama",
+     "name": "Fishers' village",
+     "kind": "village",
+     "pos_km": [
+      19.4,
+      6.6
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "sea_gate",
+     "name": "Sea gate of Dwaraka",
+     "kind": "landmark",
+     "pos_km": [
+      18.5,
+      8.0
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "raivataka",
+     "name": "Raivataka hill",
+     "kind": "landmark",
+     "pos_km": [
+      21.2,
+      9.0
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "prabhasa",
+     "name": "Prabhasa bathing place",
+     "kind": "tirtha",
+     "pos_km": [
+      21.2,
+      6.4
+     ],
+     "basis": "EPIC"
+    },
+    {
+     "id": "pindaraka",
+     "name": "Pindaraka",
+     "kind": "tirtha",
+     "pos_km": [
+      19.8,
+      9.4
+     ],
+     "basis": "EPIC",
+     "note": "(mem)"
+    },
+    {
+     "id": "west_arrival",
+     "name": "Arrival from the west road",
+     "kind": "map_gate",
+     "pos_km": [
+      21.9,
+      8.6
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 5,
+    "random_event_spots": 3,
+    "wanderer_spots": 1,
+    "contests": 1,
+    "hunting_grounds": 0,
+    "fishing_spots": 3,
+    "hideouts": 1,
+    "viewpoints": 3,
+    "interiors_handmade": 5,
+    "interiors_modular": 110,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 0,
+    "grey_bowls": 0
+   },
+   "chapter_states": [
+    {
+     "from": 13,
+     "to": 17,
+     "state": "yadava_city"
+    },
+    {
+     "from": 18,
+     "to": 18,
+     "state": "sea_takes_the_city"
+    }
+   ]
+  },
+  {
+   "id": "gandhara",
+   "name": "Gandhara and Madra: the north road",
+   "kind": "far_realm",
+   "map": "far_gandhara",
+   "bbox_km": [
+    18.0,
+    0.0,
+    22.0,
+    4.0
+   ],
+   "unlock_chapter": 8,
+   "biome": "northwest_upland",
+   "about": "Far realm in the north-west, reached by the north road. Horse country, Takshashila and Shakala.",
+   "settlements": [
+    {
+     "id": "takshashila",
+     "name": "Takshashila",
+     "kind": "capital",
+     "pos_km": [
+      19.6,
+      2.2
+     ],
+     "size": 0.7,
+     "basis": "EPIC"
+    },
+    {
+     "id": "shakala",
+     "name": "Shakala (Madra)",
+     "kind": "town",
+     "pos_km": [
+      21.2,
+      3.4
+     ],
+     "size": 0.4,
+     "basis": "EPIC"
+    },
+    {
+     "id": "kamboja_camp",
+     "name": "Horse traders' camp",
+     "kind": "camp",
+     "pos_km": [
+      20.6,
+      1.0
+     ],
+     "size": 0.2,
+     "basis": "DESIGN"
+    }
+   ],
+   "poi": [
+    {
+     "id": "horse_fair",
+     "name": "Horse fair",
+     "kind": "activity",
+     "pos_km": [
+      20.6,
+      1.4
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "north_arrival",
+     "name": "Arrival from the north road",
+     "kind": "map_gate",
+     "pos_km": [
+      21.9,
+      0.6
+     ],
+     "basis": "DESIGN"
+    },
+    {
+     "id": "gandhara_view",
+     "name": "Hill above the valley",
+     "kind": "viewpoint",
+     "pos_km": [
+      18.6,
+      3.4
+     ],
+     "basis": "DESIGN"
+    }
+   ],
+   "activities": {
+    "job_givers": 4,
+    "random_event_spots": 3,
+    "wanderer_spots": 0,
+    "contests": 2,
+    "hunting_grounds": 1,
+    "fishing_spots": 1,
+    "hideouts": 1,
+    "viewpoints": 2,
+    "interiors_handmade": 3,
+    "interiors_modular": 70,
+    "verses": 1,
+    "arrowheads": 1,
+    "peacock_feathers": 0,
+    "grey_bowls": 0
+   }
+  }
+ ],
+ "tiles": [
+  {
+   "id": "t_00_00",
+   "x": 0,
+   "y": 0,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "road:road_west"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_01",
+   "x": 0,
+   "y": 1,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "road:road_west"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_02",
+   "x": 0,
+   "y": 2,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_00_03",
+   "x": 0,
+   "y": 3,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_00_04",
+   "x": 0,
+   "y": 4,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_05",
+   "x": 0,
+   "y": 5,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_06",
+   "x": 0,
+   "y": 6,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_07",
+   "x": 0,
+   "y": 7,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_00_08",
+   "x": 0,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_00_09",
+   "x": 0,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_10",
+   "x": 0,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_00_11",
+   "x": 0,
+   "y": 11,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [
+    "road:path_sarasvati"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_12",
+   "x": 0,
+   "y": 12,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_13",
+   "x": 0,
+   "y": 13,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_14",
+   "x": 0,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_00_15",
+   "x": 0,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_north"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_00",
+   "x": 1,
+   "y": 0,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_01",
+   "x": 1,
+   "y": 1,
+   "biome": "city",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "city:viratanagara",
+    "road:road_indraprastha_virata",
+    "road:road_west"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_01_02",
+   "x": 1,
+   "y": 2,
+   "biome": "city",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "city:viratanagara",
+    "river:banganga",
+    "road:road_indraprastha_virata",
+    "road:road_west"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_01_03",
+   "x": 1,
+   "y": 3,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_04",
+   "x": 1,
+   "y": 4,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_05",
+   "x": 1,
+   "y": 5,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_06",
+   "x": 1,
+   "y": 6,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_07",
+   "x": 1,
+   "y": 7,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_08",
+   "x": 1,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_01_09",
+   "x": 1,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_01_10",
+   "x": 1,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_01_11",
+   "x": 1,
+   "y": 11,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_01_12",
+   "x": 1,
+   "y": 12,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_01_13",
+   "x": 1,
+   "y": 13,
+   "biome": "thar_margin",
+   "region": "sarasvati_banks",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_14",
+   "x": 1,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_north"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_01_15",
+   "x": 1,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_north"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_00",
+   "x": 2,
+   "y": 0,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_01",
+   "x": 2,
+   "y": 1,
+   "biome": "city",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "city:viratanagara",
+    "river:banganga"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_02_02",
+   "x": 2,
+   "y": 2,
+   "biome": "city",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "city:viratanagara",
+    "river:banganga",
+    "road:road_indraprastha_virata"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_02_03",
+   "x": 2,
+   "y": 3,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_04",
+   "x": 2,
+   "y": 4,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_05",
+   "x": 2,
+   "y": 5,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_06",
+   "x": 2,
+   "y": 6,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_07",
+   "x": 2,
+   "y": 7,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_08",
+   "x": 2,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_09",
+   "x": 2,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_02_10",
+   "x": 2,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "kamyaka",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "river:hiranvati",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_02_11",
+   "x": 2,
+   "y": 11,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:hiranvati",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_02_12",
+   "x": 2,
+   "y": 12,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "river:hiranvati",
+    "road:road_north",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_02_13",
+   "x": 2,
+   "y": 13,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "river:hiranvati",
+    "road:road_north",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_02_14",
+   "x": 2,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_north"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_02_15",
+   "x": 2,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "trigarta_hills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_00",
+   "x": 3,
+   "y": 0,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_01",
+   "x": 3,
+   "y": 1,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_03_02",
+   "x": 3,
+   "y": 2,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_03",
+   "x": 3,
+   "y": 3,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_04",
+   "x": 3,
+   "y": 4,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_05",
+   "x": 3,
+   "y": 5,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_06",
+   "x": 3,
+   "y": 6,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_07",
+   "x": 3,
+   "y": 7,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_08",
+   "x": 3,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_09",
+   "x": 3,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_10",
+   "x": 3,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "road:road_indraprastha_kurukshetra",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_03_11",
+   "x": 3,
+   "y": 11,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "road:road_indraprastha_kurukshetra",
+    "road:road_upaplavya_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_03_12",
+   "x": 3,
+   "y": 12,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_kurukshetra",
+    "road:road_north"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_03_13",
+   "x": 3,
+   "y": 13,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_03_14",
+   "x": 3,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_03_15",
+   "x": 3,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_00",
+   "x": 4,
+   "y": 0,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_01",
+   "x": 4,
+   "y": 1,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_04_02",
+   "x": 4,
+   "y": 2,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_03",
+   "x": 4,
+   "y": 3,
+   "biome": "aravalli_scrub",
+   "region": "matsya",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_04",
+   "x": 4,
+   "y": 4,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_05",
+   "x": 4,
+   "y": 5,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_06",
+   "x": 4,
+   "y": 6,
+   "biome": "aravalli_scrub",
+   "region": "matsya_hills",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_virata"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_07",
+   "x": 4,
+   "y": 7,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_08",
+   "x": 4,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_09",
+   "x": 4,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_10",
+   "x": 4,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "dvaita",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_11",
+   "x": 4,
+   "y": 11,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_04_12",
+   "x": 4,
+   "y": 12,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_04_13",
+   "x": 4,
+   "y": 13,
+   "biome": "battlefield_plain",
+   "region": "kurukshetra",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_04_14",
+   "x": 4,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_04_15",
+   "x": 4,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:sarasvati",
+    "road:path_sarasvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_00",
+   "x": 5,
+   "y": 0,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_01",
+   "x": 5,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_02",
+   "x": 5,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_03",
+   "x": 5,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_04",
+   "x": 5,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_mathura"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_05",
+   "x": 5,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_mathura"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_06",
+   "x": 5,
+   "y": 6,
+   "biome": "city",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "city:indraprastha",
+    "road:road_hastina_indraprastha",
+    "road:road_indraprastha_mathura",
+    "road:road_indraprastha_virata",
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_05_07",
+   "x": 5,
+   "y": 7,
+   "biome": "city",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "city:indraprastha",
+    "road:road_hastina_indraprastha",
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_05_08",
+   "x": 5,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [
+    "road:road_indraprastha_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_09",
+   "x": 5,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_10",
+   "x": 5,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_11",
+   "x": 5,
+   "y": 11,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_05_12",
+   "x": 5,
+   "y": 12,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_13",
+   "x": 5,
+   "y": 13,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_14",
+   "x": 5,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_05_15",
+   "x": 5,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:drishadvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_00",
+   "x": 6,
+   "y": 0,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_01",
+   "x": 6,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_06_02",
+   "x": 6,
+   "y": 2,
+   "biome": "city",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "city:mathura",
+    "road:road_indraprastha_mathura",
+    "road:road_south"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_06_03",
+   "x": 6,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "road:road_indraprastha_mathura"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_04",
+   "x": 6,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:hindon",
+    "road:road_indraprastha_mathura"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_05",
+   "x": 6,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:hindon"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_06",
+   "x": 6,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:hindon"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_07",
+   "x": 6,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "indraprastha",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:hindon",
+    "road:road_hastina_indraprastha"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_08",
+   "x": 6,
+   "y": 8,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:hindon",
+    "road:road_hastina_indraprastha"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_09",
+   "x": 6,
+   "y": 9,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_10",
+   "x": 6,
+   "y": 10,
+   "biome": "dry_deciduous_forest",
+   "region": "khandava",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_11",
+   "x": 6,
+   "y": 11,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_12",
+   "x": 6,
+   "y": 12,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_13",
+   "x": 6,
+   "y": 13,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_14",
+   "x": 6,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_06_15",
+   "x": 6,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_00",
+   "x": 7,
+   "y": 0,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:banganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_01",
+   "x": 7,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_02",
+   "x": 7,
+   "y": 2,
+   "biome": "city",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "city:mathura",
+    "river:yamuna",
+    "road:road_indraprastha_mathura",
+    "road:road_south"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_07_03",
+   "x": 7,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:yamuna"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_04",
+   "x": 7,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_07_05",
+   "x": 7,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_07_06",
+   "x": 7,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_07_07",
+   "x": 7,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_07_08",
+   "x": 7,
+   "y": 8,
+   "biome": "riverine_farmland",
+   "region": "varanavata",
+   "map": "heartland",
+   "features": [
+    "river:hindon",
+    "road:road_hastina_indraprastha"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_09",
+   "x": 7,
+   "y": 9,
+   "biome": "riverine_farmland",
+   "region": "varanavata",
+   "map": "heartland",
+   "features": [
+    "river:hindon",
+    "river:krishni",
+    "road:road_hastina_indraprastha"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_10",
+   "x": 7,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "varanavata",
+   "map": "heartland",
+   "features": [
+    "river:hindon",
+    "river:krishni",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_11",
+   "x": 7,
+   "y": 11,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:hindon",
+    "river:krishni",
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_12",
+   "x": 7,
+   "y": 12,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:hindon"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_13",
+   "x": 7,
+   "y": 13,
+   "biome": "dry_grassland",
+   "region": "kurujangala",
+   "map": "heartland",
+   "features": [
+    "river:hindon"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_07_14",
+   "x": 7,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_07_15",
+   "x": 7,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_00",
+   "x": 8,
+   "y": 0,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "river:banganga",
+    "river:charmanvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_08_01",
+   "x": 8,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:yamuna",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_08_02",
+   "x": 8,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_03",
+   "x": 8,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_04",
+   "x": 8,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_05",
+   "x": 8,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_06",
+   "x": 8,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_07",
+   "x": 8,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_08",
+   "x": 8,
+   "y": 8,
+   "biome": "city",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "city:hastinapura"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_08_09",
+   "x": 8,
+   "y": 9,
+   "biome": "city",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "city:hastinapura",
+    "road:road_hastina_indraprastha",
+    "road:road_hastina_kurukshetra",
+    "road:road_hastina_kampilya",
+    "road:road_hastina_ahichchhatra",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_08_10",
+   "x": 8,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kurukshetra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_11",
+   "x": 8,
+   "y": 11,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "river:krishni"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_08_12",
+   "x": 8,
+   "y": 12,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "river:krishni"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_08_13",
+   "x": 8,
+   "y": 13,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "river:hindon"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_08_14",
+   "x": 8,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_08_15",
+   "x": 8,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "himavat_foothills",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_00",
+   "x": 9,
+   "y": 0,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "river:charmanvati",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_09_01",
+   "x": 9,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [
+    "road:road_south"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_02",
+   "x": 9,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_03",
+   "x": 9,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "surasena",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_04",
+   "x": 9,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_05",
+   "x": 9,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_06",
+   "x": 9,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_07",
+   "x": 9,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "doab_villages",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_08",
+   "x": 9,
+   "y": 8,
+   "biome": "city",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "city:hastinapura",
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_09_09",
+   "x": 9,
+   "y": 9,
+   "biome": "city",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "city:hastinapura",
+    "river:ganga",
+    "road:road_hastina_indraprastha",
+    "road:road_hastina_kurukshetra",
+    "road:road_hastina_kampilya",
+    "road:road_hastina_ahichchhatra",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_09_10",
+   "x": 9,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "hastinapura",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_09_11",
+   "x": 9,
+   "y": 11,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_09_12",
+   "x": 9,
+   "y": 12,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_09_13",
+   "x": 9,
+   "y": 13,
+   "biome": "dry_deciduous_forest",
+   "region": "kuru_hunting_forest",
+   "map": "heartland",
+   "features": [
+    "road:path_gangadvara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_14",
+   "x": 9,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_09_15",
+   "x": 9,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_00",
+   "x": 10,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [
+    "river:charmanvati",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_01",
+   "x": 10,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_02",
+   "x": 10,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_03",
+   "x": 10,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_04",
+   "x": 10,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_05",
+   "x": 10,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_06",
+   "x": 10,
+   "y": 6,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_07",
+   "x": 10,
+   "y": 7,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_08",
+   "x": 10,
+   "y": 8,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:road_hastina_ahichchhatra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_09",
+   "x": 10,
+   "y": 9,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:road_hastina_ahichchhatra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_10",
+   "x": 10,
+   "y": 10,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_10_11",
+   "x": 10,
+   "y": 11,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_12",
+   "x": 10,
+   "y": 12,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_13",
+   "x": 10,
+   "y": 13,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_14",
+   "x": 10,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_10_15",
+   "x": 10,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:path_gangadvara"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_11_00",
+   "x": 11,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [
+    "river:charmanvati",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_11_01",
+   "x": 11,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_02",
+   "x": 11,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_03",
+   "x": 11,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_04",
+   "x": 11,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_11_05",
+   "x": 11,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_11_06",
+   "x": 11,
+   "y": 6,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_11_07",
+   "x": 11,
+   "y": 7,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_08",
+   "x": 11,
+   "y": 8,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_09",
+   "x": 11,
+   "y": 9,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_10",
+   "x": 11,
+   "y": 10,
+   "biome": "sal_forest",
+   "region": "hidimba_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_11",
+   "x": 11,
+   "y": 11,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_12",
+   "x": 11,
+   "y": 12,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_13",
+   "x": 11,
+   "y": 13,
+   "biome": "sal_forest",
+   "region": "nishada_forest",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_14",
+   "x": 11,
+   "y": 14,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_11_15",
+   "x": 11,
+   "y": 15,
+   "biome": "siwalik_foothills",
+   "region": "gangadvara",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_00",
+   "x": 12,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [
+    "river:charmanvati",
+    "road:road_south"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_12_01",
+   "x": 12,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_02",
+   "x": 12,
+   "y": 2,
+   "biome": "city",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "city:kampilya",
+    "road:road_hastina_kampilya",
+    "road:road_kampilya_ahichchhatra",
+    "road:road_east"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_12_03",
+   "x": 12,
+   "y": 3,
+   "biome": "city",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "city:kampilya",
+    "river:ganga",
+    "road:road_hastina_kampilya",
+    "road:road_kampilya_ahichchhatra",
+    "road:road_east"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_12_04",
+   "x": 12,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:road_hastina_kampilya"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_12_05",
+   "x": 12,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_06",
+   "x": 12,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_07",
+   "x": 12,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_08",
+   "x": 12,
+   "y": 8,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "road:road_hastina_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_09",
+   "x": 12,
+   "y": 9,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_10",
+   "x": 12,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_11",
+   "x": 12,
+   "y": 11,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_12",
+   "x": 12,
+   "y": 12,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_13",
+   "x": 12,
+   "y": 13,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_14",
+   "x": 12,
+   "y": 14,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_12_15",
+   "x": 12,
+   "y": 15,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_00",
+   "x": 13,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [
+    "river:charmanvati"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_13_01",
+   "x": 13,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "road:road_east"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_02",
+   "x": 13,
+   "y": 2,
+   "biome": "city",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "city:kampilya",
+    "road:road_hastina_kampilya",
+    "road:road_kampilya_ahichchhatra",
+    "road:road_east"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_13_03",
+   "x": 13,
+   "y": 3,
+   "biome": "city",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "city:kampilya",
+    "river:ganga",
+    "road:road_hastina_kampilya",
+    "road:road_kampilya_ahichchhatra",
+    "road:road_east"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_13_04",
+   "x": 13,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_05",
+   "x": 13,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_06",
+   "x": 13,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_07",
+   "x": 13,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_08",
+   "x": 13,
+   "y": 8,
+   "biome": "city",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "city:ahichchhatra",
+    "road:road_hastina_ahichchhatra",
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_13_09",
+   "x": 13,
+   "y": 9,
+   "biome": "city",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "city:ahichchhatra"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_13_10",
+   "x": 13,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_11",
+   "x": 13,
+   "y": 11,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_12",
+   "x": 13,
+   "y": 12,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_13",
+   "x": 13,
+   "y": 13,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_14",
+   "x": 13,
+   "y": 14,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_13_15",
+   "x": 13,
+   "y": 15,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_14_00",
+   "x": 14,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_14_01",
+   "x": 14,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "road:road_east"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_14_02",
+   "x": 14,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "road:road_east"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_03",
+   "x": 14,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_04",
+   "x": 14,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_05",
+   "x": 14,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ramganga",
+    "road:road_kampilya_ahichchhatra"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_06",
+   "x": 14,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_07",
+   "x": 14,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_08",
+   "x": 14,
+   "y": 8,
+   "biome": "city",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "city:ahichchhatra",
+    "river:ramganga"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_14_09",
+   "x": 14,
+   "y": 9,
+   "biome": "city",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "city:ahichchhatra",
+    "river:ramganga"
+   ],
+   "build_cost": 4
+  },
+  {
+   "id": "t_14_10",
+   "x": 14,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_11",
+   "x": 14,
+   "y": 11,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_12",
+   "x": 14,
+   "y": 12,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_13",
+   "x": 14,
+   "y": 13,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_14",
+   "x": 14,
+   "y": 14,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_14_15",
+   "x": 14,
+   "y": 15,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_00",
+   "x": 15,
+   "y": 0,
+   "biome": "ravines",
+   "region": "charmanvati_ravines",
+   "map": "heartland",
+   "features": [
+    "road:road_east"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_01",
+   "x": 15,
+   "y": 1,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "river:ramganga",
+    "road:road_east"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_02",
+   "x": 15,
+   "y": 2,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ganga",
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_03",
+   "x": 15,
+   "y": 3,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_04",
+   "x": 15,
+   "y": 4,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_05",
+   "x": 15,
+   "y": 5,
+   "biome": "riverine_farmland",
+   "region": "panchala_south",
+   "map": "heartland",
+   "features": [
+    "river:ramganga"
+   ],
+   "build_cost": 2
+  },
+  {
+   "id": "t_15_06",
+   "x": 15,
+   "y": 6,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_07",
+   "x": 15,
+   "y": 7,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_08",
+   "x": 15,
+   "y": 8,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_09",
+   "x": 15,
+   "y": 9,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_10",
+   "x": 15,
+   "y": 10,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_11",
+   "x": 15,
+   "y": 11,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_12",
+   "x": 15,
+   "y": 12,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_13",
+   "x": 15,
+   "y": 13,
+   "biome": "riverine_farmland",
+   "region": "north_panchala",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_14",
+   "x": 15,
+   "y": 14,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_15_15",
+   "x": 15,
+   "y": 15,
+   "biome": "terai_grassland",
+   "region": "panchala_terai",
+   "map": "heartland",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_00",
+   "x": 18,
+   "y": 0,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_01",
+   "x": 18,
+   "y": 1,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_02",
+   "x": 18,
+   "y": 2,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_03",
+   "x": 18,
+   "y": 3,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_06",
+   "x": 18,
+   "y": 6,
+   "biome": "sea_coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "coast"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_07",
+   "x": 18,
+   "y": 7,
+   "biome": "city",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "coast",
+    "city:dwaraka",
+    "road:road_anarta"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_18_08",
+   "x": 18,
+   "y": 8,
+   "biome": "city",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "coast",
+    "city:dwaraka",
+    "road:road_anarta"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_18_09",
+   "x": 18,
+   "y": 9,
+   "biome": "sea_coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "coast"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_12",
+   "x": 18,
+   "y": 12,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "road:road_magadha"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_13",
+   "x": 18,
+   "y": 13,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "road:road_magadha"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_14",
+   "x": 18,
+   "y": 14,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_18_15",
+   "x": 18,
+   "y": 15,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_00",
+   "x": 19,
+   "y": 0,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_01",
+   "x": 19,
+   "y": 1,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_02",
+   "x": 19,
+   "y": 2,
+   "biome": "city",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "city:takshashila",
+    "road:road_gandhara"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_19_03",
+   "x": 19,
+   "y": 3,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_06",
+   "x": 19,
+   "y": 6,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_07",
+   "x": 19,
+   "y": 7,
+   "biome": "city",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "city:dwaraka"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_19_08",
+   "x": 19,
+   "y": 8,
+   "biome": "city",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "city:dwaraka",
+    "road:road_anarta"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_19_09",
+   "x": 19,
+   "y": 9,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_12",
+   "x": 19,
+   "y": 12,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_19_13",
+   "x": 19,
+   "y": 13,
+   "biome": "city",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "city:girivraja",
+    "road:road_magadha"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_19_14",
+   "x": 19,
+   "y": 14,
+   "biome": "city",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "city:girivraja",
+    "road:road_magadha"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_19_15",
+   "x": 19,
+   "y": 15,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_00",
+   "x": 20,
+   "y": 0,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_01",
+   "x": 20,
+   "y": 1,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_02",
+   "x": 20,
+   "y": 2,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_03",
+   "x": 20,
+   "y": 3,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_06",
+   "x": 20,
+   "y": 6,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_07",
+   "x": 20,
+   "y": 7,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_08",
+   "x": 20,
+   "y": 8,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "road:road_anarta"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_09",
+   "x": 20,
+   "y": 9,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_12",
+   "x": 20,
+   "y": 12,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_20_13",
+   "x": 20,
+   "y": 13,
+   "biome": "city",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "city:girivraja",
+    "road:road_magadha"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_20_14",
+   "x": 20,
+   "y": 14,
+   "biome": "city",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [
+    "city:girivraja",
+    "road:road_magadha"
+   ],
+   "build_cost": 3
+  },
+  {
+   "id": "t_20_15",
+   "x": 20,
+   "y": 15,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_00",
+   "x": 21,
+   "y": 0,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_01",
+   "x": 21,
+   "y": 1,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_02",
+   "x": 21,
+   "y": 2,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_03",
+   "x": 21,
+   "y": 3,
+   "biome": "northwest_upland",
+   "region": "gandhara",
+   "map": "far_gandhara",
+   "features": [
+    "road:road_gandhara"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_06",
+   "x": 21,
+   "y": 6,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_07",
+   "x": 21,
+   "y": 7,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_08",
+   "x": 21,
+   "y": 8,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "road:road_anarta"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_09",
+   "x": 21,
+   "y": 9,
+   "biome": "coast",
+   "region": "anarta",
+   "map": "far_anarta",
+   "features": [
+    "road:road_anarta"
+   ],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_12",
+   "x": 21,
+   "y": 12,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_13",
+   "x": 21,
+   "y": 13,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_14",
+   "x": 21,
+   "y": 14,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  },
+  {
+   "id": "t_21_15",
+   "x": 21,
+   "y": 15,
+   "biome": "rocky_hills_valley",
+   "region": "magadha",
+   "map": "far_magadha",
+   "features": [],
+   "build_cost": 1
+  }
+ ],
+ "features": {
+  "rivers": [
+   {
+    "id": "ganga",
+    "name": "Ganga",
+    "width_m": [
+     250,
+     700
+    ],
+    "points": [
+     [
+      10.4,
+      16.0
+     ],
+     [
+      10.2,
+      14.4
+     ],
+     [
+      10.0,
+      12.0
+     ],
+     [
+      9.9,
+      10.0
+     ],
+     [
+      10.2,
+      8.0
+     ],
+     [
+      10.6,
+      6.6
+     ],
+     [
+      11.6,
+      5.2
+     ],
+     [
+      12.6,
+      4.2
+     ],
+     [
+      13.6,
+      3.6
+     ],
+     [
+      14.6,
+      2.6
+     ],
+     [
+      15.4,
+      1.6
+     ],
+     [
+      16.0,
+      1.2
+     ]
+    ],
+    "basis": "EPIC"
+   },
+   {
+    "id": "yamuna",
+    "name": "Yamuna",
+    "width_m": [
+     120,
+     400
+    ],
+    "points": [
+     [
+      6.6,
+      16.0
+     ],
+     [
+      6.4,
+      13.6
+     ],
+     [
+      6.7,
+      11.6
+     ],
+     [
+      6.6,
+      10.0
+     ],
+     [
+      6.3,
+      8.4
+     ],
+     [
+      6.1,
+      7.0
+     ],
+     [
+      6.2,
+      5.6
+     ],
+     [
+      6.6,
+      4.2
+     ],
+     [
+      7.4,
+      2.8
+     ],
+     [
+      7.9,
+      1.6
+     ],
+     [
+      8.6,
+      0.0
+     ]
+    ],
+    "basis": "EPIC"
+   },
+   {
+    "id": "sarasvati",
+    "name": "Sarasvati",
+    "width_m": [
+     30,
+     120
+    ],
+    "points": [
+     [
+      4.4,
+      16.0
+     ],
+     [
+      3.8,
+      14.2
+     ],
+     [
+      2.6,
+      13.4
+     ],
+     [
+      1.6,
+      12.0
+     ],
+     [
+      1.2,
+      10.9
+     ],
+     [
+      0.5,
+      10.9
+     ]
+    ],
+    "ends": "sinks into sand at Vinashana",
+    "basis": "EPIC"
+   },
+   {
+    "id": "drishadvati",
+    "name": "Drishadvati",
+    "width_m": [
+     20,
+     60
+    ],
+    "points": [
+     [
+      5.6,
+      15.0
+     ],
+     [
+      5.0,
+      12.8
+     ],
+     [
+      3.8,
+      11.0
+     ],
+     [
+      2.6,
+      10.2
+     ],
+     [
+      1.6,
+      9.0
+     ],
+     [
+      0.8,
+      8.0
+     ]
+    ],
+    "ends": "fades into sand",
+    "basis": "EPIC"
+   },
+   {
+    "id": "hiranvati",
+    "name": "Hiranvati",
+    "width_m": [
+     8,
+     20
+    ],
+    "points": [
+     [
+      2.9,
+      13.2
+     ],
+     [
+      2.5,
+      12.0
+     ],
+     [
+      2.4,
+      11.0
+     ],
+     [
+      2.7,
+      10.4
+     ]
+    ],
+    "basis": "EPIC"
+   },
+   {
+    "id": "hindon",
+    "name": "Hindon",
+    "width_m": [
+     20,
+     60
+    ],
+    "points": [
+     [
+      8.0,
+      13.6
+     ],
+     [
+      7.6,
+      11.6
+     ],
+     [
+      7.3,
+      10.0
+     ],
+     [
+      7.0,
+      8.4
+     ],
+     [
+      6.6,
+      6.0
+     ],
+     [
+      6.4,
+      5.0
+     ]
+    ],
+    "basis": "DESIGN"
+   },
+   {
+    "id": "krishni",
+    "name": "Krishni",
+    "width_m": [
+     8,
+     25
+    ],
+    "points": [
+     [
+      8.4,
+      12.6
+     ],
+     [
+      7.9,
+      11.0
+     ],
+     [
+      7.4,
+      9.7
+     ]
+    ],
+    "basis": "DESIGN"
+   },
+   {
+    "id": "ramganga",
+    "name": "Ramganga",
+    "width_m": [
+     60,
+     200
+    ],
+    "points": [
+     [
+      14.8,
+      16.0
+     ],
+     [
+      14.6,
+      13.0
+     ],
+     [
+      14.9,
+      10.0
+     ],
+     [
+      14.6,
+      8.0
+     ],
+     [
+      14.9,
+      5.6
+     ],
+     [
+      15.2,
+      3.8
+     ],
+     [
+      15.4,
+      1.6
+     ]
+    ],
+    "basis": "DESIGN"
+   },
+   {
+    "id": "banganga",
+    "name": "Banganga",
+    "width_m": [
+     15,
+     50
+    ],
+    "points": [
+     [
+      0.0,
+      3.0
+     ],
+     [
+      1.4,
+      2.4
+     ],
+     [
+      3.0,
+      1.8
+     ],
+     [
+      4.8,
+      1.2
+     ],
+     [
+      6.4,
+      0.8
+     ],
+     [
+      8.2,
+      0.6
+     ]
+    ],
+    "basis": "DESIGN"
+   },
+   {
+    "id": "charmanvati",
+    "name": "Charmanvati",
+    "width_m": [
+     60,
+     200
+    ],
+    "points": [
+     [
+      13.5,
+      0.0
+     ],
+     [
+      12.0,
+      0.8
+     ],
+     [
+      10.2,
+      0.6
+     ],
+     [
+      8.9,
+      0.2
+     ]
+    ],
+    "basis": "EPIC"
+   }
+  ],
+  "roads": [
+   {
+    "id": "road_hastina_indraprastha",
+    "name": "Hastinapura - Varanavata - Indraprastha",
+    "cls": "kings_road",
+    "points": [
+     [
+      9.0,
+      9.4
+     ],
+     [
+      8.2,
+      9.6
+     ],
+     [
+      7.3,
+      9.6
+     ],
+     [
+      7.0,
+      8.2
+     ],
+     [
+      6.4,
+      7.3
+     ],
+     [
+      5.5,
+      6.9
+     ]
+    ]
+   },
+   {
+    "id": "road_hastina_kurukshetra",
+    "name": "Hastinapura - Kurujangala - Kurukshetra",
+    "cls": "kings_road",
+    "points": [
+     [
+      9.0,
+      9.4
+     ],
+     [
+      8.4,
+      10.6
+     ],
+     [
+      7.4,
+      11.4
+     ],
+     [
+      6.6,
+      12.2
+     ],
+     [
+      5.4,
+      12.4
+     ],
+     [
+      4.2,
+      12.2
+     ]
+    ]
+   },
+   {
+    "id": "road_hastina_kampilya",
+    "name": "Hastinapura - Ekachakra - Kampilya",
+    "cls": "kings_road",
+    "points": [
+     [
+      9.0,
+      9.4
+     ],
+     [
+      9.3,
+      8.0
+     ],
+     [
+      9.4,
+      6.6
+     ],
+     [
+      9.2,
+      5.6
+     ],
+     [
+      10.4,
+      4.6
+     ],
+     [
+      11.6,
+      4.6
+     ],
+     [
+      12.4,
+      3.6
+     ],
+     [
+      13.0,
+      3.0
+     ]
+    ]
+   },
+   {
+    "id": "road_hastina_ahichchhatra",
+    "name": "Hastinapura - Ahichchhatra",
+    "cls": "kings_road",
+    "points": [
+     [
+      9.0,
+      9.4
+     ],
+     [
+      9.85,
+      9.2
+     ],
+     [
+      10.8,
+      8.9
+     ],
+     [
+      12.4,
+      8.8
+     ],
+     [
+      13.8,
+      8.8
+     ]
+    ]
+   },
+   {
+    "id": "road_indraprastha_mathura",
+    "name": "Indraprastha - Mathura",
+    "cls": "kings_road",
+    "points": [
+     [
+      5.5,
+      6.9
+     ],
+     [
+      5.6,
+      5.0
+     ],
+     [
+      6.2,
+      3.6
+     ],
+     [
+      7.0,
+      2.2
+     ]
+    ]
+   },
+   {
+    "id": "road_indraprastha_virata",
+    "name": "Indraprastha - Upaplavya - Viratanagara",
+    "cls": "kings_road",
+    "points": [
+     [
+      5.5,
+      6.9
+     ],
+     [
+      4.6,
+      5.8
+     ],
+     [
+      3.8,
+      4.4
+     ],
+     [
+      3.6,
+      3.2
+     ],
+     [
+      2.6,
+      2.6
+     ],
+     [
+      1.8,
+      2.0
+     ]
+    ]
+   },
+   {
+    "id": "road_indraprastha_kurukshetra",
+    "name": "Indraprastha - Kurukshetra",
+    "cls": "kings_road",
+    "points": [
+     [
+      5.5,
+      6.9
+     ],
+     [
+      5.2,
+      8.4
+     ],
+     [
+      4.6,
+      9.8
+     ],
+     [
+      4.0,
+      11.0
+     ],
+     [
+      3.5,
+      12.1
+     ]
+    ]
+   },
+   {
+    "id": "road_upaplavya_kurukshetra",
+    "name": "Army road Upaplavya - Kurukshetra",
+    "cls": "village_track",
+    "points": [
+     [
+      3.6,
+      3.2
+     ],
+     [
+      3.8,
+      5.4
+     ],
+     [
+      3.4,
+      7.4
+     ],
+     [
+      3.4,
+      9.4
+     ],
+     [
+      3.0,
+      11.0
+     ]
+    ]
+   },
+   {
+    "id": "road_kampilya_ahichchhatra",
+    "name": "Kampilya - Ahichchhatra",
+    "cls": "village_track",
+    "points": [
+     [
+      13.0,
+      3.0
+     ],
+     [
+      13.6,
+      3.6
+     ],
+     [
+      14.0,
+      5.4
+     ],
+     [
+      13.8,
+      8.8
+     ]
+    ]
+   },
+   {
+    "id": "road_north",
+    "name": "North road (Uttarapatha) to the NW gate",
+    "cls": "kings_road",
+    "points": [
+     [
+      3.5,
+      12.1
+     ],
+     [
+      2.6,
+      13.4
+     ],
+     [
+      1.2,
+      15.0
+     ],
+     [
+      0.05,
+      15.4
+     ]
+    ]
+   },
+   {
+    "id": "road_east",
+    "name": "East road to Kashi and Magadha",
+    "cls": "kings_road",
+    "points": [
+     [
+      13.0,
+      3.0
+     ],
+     [
+      14.0,
+      2.0
+     ],
+     [
+      15.0,
+      1.1
+     ],
+     [
+      15.95,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "road_south",
+    "name": "South road to Chedi and Avanti",
+    "cls": "kings_road",
+    "points": [
+     [
+      7.0,
+      2.2
+     ],
+     [
+      9.0,
+      1.2
+     ],
+     [
+      11.4,
+      0.7
+     ],
+     [
+      12.0,
+      0.05
+     ]
+    ]
+   },
+   {
+    "id": "road_west",
+    "name": "West road to Anarta",
+    "cls": "kings_road",
+    "points": [
+     [
+      1.8,
+      2.0
+     ],
+     [
+      0.8,
+      1.2
+     ],
+     [
+      0.05,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "path_sarasvati",
+    "name": "Pilgrim path of the Sarasvati",
+    "cls": "pilgrim_path",
+    "points": [
+     [
+      4.4,
+      15.6
+     ],
+     [
+      3.8,
+      14.2
+     ],
+     [
+      2.6,
+      13.4
+     ],
+     [
+      1.6,
+      12.0
+     ],
+     [
+      0.5,
+      10.9
+     ]
+    ]
+   },
+   {
+    "id": "path_gangadvara",
+    "name": "Pilgrim path to Gangadvara",
+    "cls": "pilgrim_path",
+    "points": [
+     [
+      9.0,
+      9.4
+     ],
+     [
+      9.6,
+      11.6
+     ],
+     [
+      10.0,
+      13.6
+     ],
+     [
+      10.3,
+      15.3
+     ]
+    ]
+   },
+   {
+    "id": "road_magadha",
+    "name": "Girivraja valley road",
+    "cls": "kings_road",
+    "points": [
+     [
+      18.1,
+      12.6
+     ],
+     [
+      19.0,
+      13.2
+     ],
+     [
+      20.0,
+      14.0
+     ]
+    ]
+   },
+   {
+    "id": "road_anarta",
+    "name": "Raivataka - Dwaraka road",
+    "cls": "kings_road",
+    "points": [
+     [
+      21.9,
+      8.6
+     ],
+     [
+      21.2,
+      9.0
+     ],
+     [
+      20.0,
+      8.4
+     ],
+     [
+      18.9,
+      8.0
+     ]
+    ]
+   },
+   {
+    "id": "road_gandhara",
+    "name": "Takshashila - Shakala road",
+    "cls": "kings_road",
+    "points": [
+     [
+      21.9,
+      0.6
+     ],
+     [
+      20.6,
+      1.2
+     ],
+     [
+      19.6,
+      2.2
+     ],
+     [
+      21.2,
+      3.4
+     ]
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "id": "nw_gate",
+    "to": "gandhara",
+    "pos_km": [
+     0.05,
+     15.4
+    ]
+   },
+   {
+    "id": "east_gate",
+    "to": "magadha",
+    "pos_km": [
+     15.95,
+     0.8
+    ]
+   },
+   {
+    "id": "west_gate",
+    "to": "anarta",
+    "pos_km": [
+     0.05,
+     0.8
+    ]
+   },
+   {
+    "id": "south_gate",
+    "to": null,
+    "pos_km": [
+     12.0,
+     0.05
+    ],
+    "note": "Chedi and Avanti: edge scene only, future far realm"
+   }
+  ]
+ }
+}
