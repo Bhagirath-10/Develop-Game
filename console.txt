@@ -1,0 +1,30 @@
+12-05 14:45:45.722   542   575 I ActivityManager: Start proc 3967:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.rathayuga.preview/org.chromium.content.app.SandboxedProcessService0:0}
+12-05 14:45:46.018  3967  3967 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-05 14:45:46.036  3854  3998 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-05 14:45:46.444   542   575 I ActivityManager: Start proc 4071:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-05 14:45:47.240  4071  4169 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-05 14:45:48.450   902   902 D AndroidRuntime: Shutting down VM
+12-05 14:45:48.451   902   902 E AndroidRuntime: FATAL EXCEPTION: main
+12-05 14:45:48.451   902   902 E AndroidRuntime: Process: com.android.systemui, PID: 902
+12-05 14:45:48.451   902   902 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@590b84a
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-05 14:45:48.451   902   902 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-05 14:45:48.451   902   902 E AndroidRuntime: 	... 10 more
+12-05 14:46:03.072  3967  4111 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-05 14:46:03.073  3967  4111 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-05 14:46:16.319  3854  3854 I RathayugaWeb: WARNING THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported. [https://appassets.androidplatform.net/app.js:1]
+12-05 14:46:22.903  5111  5550 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@3f50b59
+12-05 14:47:38.904  1864  2661 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.r.run(PG:5)
+12-05 14:47:55.072  3967  4021 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360

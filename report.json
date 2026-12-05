@@ -1,0 +1,239 @@
+{
+ "ok": true,
+ "seconds": 189,
+ "checks": [
+  {
+   "name": "the app starts (process and WebView up)",
+   "ok": true,
+   "detail": {
+    "pid": "3854",
+    "sock": "webview_devtools_remote_3854"
+   }
+  },
+  {
+   "name": "the game page is open in the app",
+   "ok": true,
+   "detail": {
+    "seconds": 2,
+    "url": "https://appassets.androidplatform.net/index.html",
+    "restarted": false
+   }
+  },
+  {
+   "name": "the game loads inside the app",
+   "ok": true,
+   "detail": {
+    "seconds": 94,
+    "ready": true,
+    "frames": 4,
+    "errors": []
+   }
+  },
+  {
+   "name": "no errors while loading",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the phone layout is on (touch buttons, no keyboard help)",
+   "ok": true,
+   "detail": {
+    "coarse": false,
+    "maxTouchPoints": 5,
+    "help": "none"
+   }
+  },
+  {
+   "name": "frames keep coming (not frozen)",
+   "ok": true,
+   "detail": {
+    "frames_in_20s": 27,
+    "fps": 1.7647058823529411,
+    "tier": "phone",
+    "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)"
+   }
+  },
+  {
+   "name": "the page picked the phone tier by itself",
+   "ok": true,
+   "detail": {
+    "tier": "phone",
+    "auto": true,
+    "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)",
+    "cap": 30,
+    "buffer": [
+     1116,
+     502
+    ],
+    "pixelRatio": 1.22
+   }
+  },
+  {
+   "name": "a tap on the title opens the main menu",
+   "ok": true,
+   "detail": {
+    "before": "title",
+    "after": "menu"
+   }
+  },
+  {
+   "name": "the main menu rows are on screen (\"New game\" shown)",
+   "ok": true,
+   "detail": {
+    "shown": true,
+    "opacity": 1,
+    "text": "New game",
+    "waited_s": 2
+   }
+  },
+  {
+   "name": "a drag on the left half walks the hero",
+   "ok": true,
+   "detail": {
+    "moved_m": 8.99,
+    "from": [
+     8.68,
+     9.28
+    ],
+    "to": [
+     8.68,
+     9.28898756442294
+    ],
+    "fps": 1.7391304347826086
+   }
+  },
+  {
+   "name": "a drag on the right half turns the camera",
+   "ok": true,
+   "detail": {
+    "turned_rad": 1.317
+   }
+  },
+  {
+   "name": "the RUN button is on screen",
+   "ok": true,
+   "detail": {
+    "shown": true,
+    "x": 2275.999969482422,
+    "y": 840.5000381469727,
+    "text": "RUN"
+   }
+  },
+  {
+   "name": "tapping RUN switches to running",
+   "ok": true,
+   "detail": {
+    "before": "RUN",
+    "after": "WALK"
+   }
+  },
+  {
+   "name": "the 3D graphics are still running (WebGL context not lost)",
+   "ok": true,
+   "detail": {
+    "lost": false
+   }
+  },
+  {
+   "name": "no errors while playing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the app did not crash",
+   "ok": true,
+   "detail": {
+    "other_apps": [
+     "com.android.systemui"
+    ]
+   }
+  },
+  {
+   "name": "the pictures show the 3D world (not an empty screen)",
+   "ok": true,
+   "detail": "all drawn"
+  }
+ ],
+ "shots": [
+  {
+   "file": "01_loaded.png",
+   "note": "the app just after the game loaded",
+   "detail_stddev": 53.8
+  },
+  {
+   "file": "01b_menu.png",
+   "note": "the main menu after a tap on the title",
+   "detail_stddev": 58.6
+  },
+  {
+   "file": "02_walking.png",
+   "note": "walking: a finger held on the left half of the screen",
+   "detail_stddev": 19.1
+  },
+  {
+   "file": "03_looked.png",
+   "note": "after turning the camera with a drag on the right half",
+   "detail_stddev": 35.0
+  },
+  {
+   "file": "04_end.png",
+   "note": "the end of the test",
+   "detail_stddev": 35.0
+  }
+ ],
+ "screen": {
+  "w": 2402,
+  "h": 1082,
+  "dpr": 2.625
+ },
+ "quality": {
+  "tier": "phone",
+  "auto": true,
+  "why": "phone: Android Emulator OpenGL ES Translator (Google SwiftShader)",
+  "log": [
+   "start phone (phone: Android Emulator OpenGL ES Translator (Google SwiftShader))"
+  ],
+  "shadows": true,
+  "fps": 1.7647058823529411,
+  "ground": {
+   "grass": 25,
+   "stone": 27,
+   "leaf": 13,
+   "flower": 2
+  },
+  "pixelRatio": 1.22,
+  "buffer": [
+   1116,
+   502
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 30,
+  "js": 179.5,
+  "jsMax": 3632.3,
+  "jsLast": [
+   24,
+   18,
+   188,
+   11,
+   56,
+   30,
+   67,
+   115,
+   97,
+   49,
+   33,
+   41
+  ],
+  "probeFps": 1.333333688888985,
+  "precompileMs": 56507,
+  "crowd": {
+   "drawn": 5,
+   "hidden": 0,
+   "slow": 4
+  },
+  "calls": 243,
+  "triangles": 650408
+ },
+ "reconnects": 2
+}
