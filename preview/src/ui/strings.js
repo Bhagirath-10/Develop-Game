@@ -29,7 +29,7 @@ export const S = {
     j_started: 'Took up the work', j_passed: 'The work was done', j_failed: 'It went wrong', j_checkpoint: 'Checkpoint', j_objective_now: 'Now',
     // settings
     s_language: 'Language', s_system: 'System', s_subtitles: 'Subtitles', s_on: 'On', s_off: 'Off', s_story: 'Story only', s_sub_size: 'Subtitle size',
-    s_sub_bg: 'Subtitle background', s_speaker: 'Speaker names', s_quality: 'Graphics quality', s_auto: 'Auto', s_low: 'Low', s_medium: 'Medium', s_high: 'High',
+    s_sub_bg: 'Subtitle background', s_speaker: 'Speaker names', s_quality: 'Graphics quality', s_auto: 'Auto', s_phone: 'Phone (lightest)', s_low: 'Low', s_medium: 'Medium', s_high: 'High',
     s_hud: 'HUD scale', s_shake: 'Camera shake', s_invert: 'Invert look (up/down)', s_touch_op: 'Touch button opacity', s_touch_scale: 'Touch button size',
     s_master: 'Master volume', s_music: 'Music volume', s_sfx: 'Effects volume', s_difficulty: 'Difficulty', d_katha: 'Katha (story)', d_yoddha: 'Yoddha (normal)', d_maharathi: 'Maharathi (hard)',
     s_group_lang: 'Language and subtitles', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
@@ -66,7 +66,7 @@ export const S = {
     j_no_mission: 'कोई मिशन नहीं। शस्त्रागार-अध्यक्ष (सुनहरा A) के पास शस्त्र-विद्यालय में काम है।', j_heard: 'सुना', j_done: 'पूरा',
     j_started: 'काम हाथ में लिया', j_passed: 'काम पूरा हुआ', j_failed: 'काम बिगड़ गया', j_checkpoint: 'चेकपॉइंट', j_objective_now: 'अभी',
     s_language: 'भाषा', s_system: 'सिस्टम', s_subtitles: 'उपशीर्षक', s_on: 'चालू', s_off: 'बंद', s_story: 'केवल कथा', s_sub_size: 'उपशीर्षक का आकार',
-    s_sub_bg: 'उपशीर्षक की पृष्ठभूमि', s_speaker: 'बोलने वाले का नाम', s_quality: 'ग्राफ़िक्स गुणवत्ता', s_auto: 'स्वतः', s_low: 'कम', s_medium: 'मध्यम', s_high: 'ऊँची',
+    s_sub_bg: 'उपशीर्षक की पृष्ठभूमि', s_speaker: 'बोलने वाले का नाम', s_quality: 'ग्राफ़िक्स गुणवत्ता', s_auto: 'स्वतः', s_phone: 'फ़ोन (सबसे हल्की)', s_low: 'कम', s_medium: 'मध्यम', s_high: 'ऊँची',
     s_hud: 'HUD का आकार', s_shake: 'कैमरे का हिलना', s_invert: 'ऊपर-नीचे देखना उलटें', s_touch_op: 'टच बटनों की पारदर्शिता', s_touch_scale: 'टच बटनों का आकार',
     s_master: 'कुल आवाज़', s_music: 'संगीत की आवाज़', s_sfx: 'ध्वनि-प्रभावों की आवाज़', s_difficulty: 'कठिनाई', d_katha: 'कथा (आसान)', d_yoddha: 'योद्धा (सामान्य)', d_maharathi: 'महारथी (कठिन)',
     s_group_lang: 'भाषा और उपशीर्षक', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',

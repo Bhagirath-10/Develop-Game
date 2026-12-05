@@ -5,14 +5,16 @@ import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
-import { TIERS, pickTier, FpsGovernor } from './render/quality.js';
+import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, isPhoneAgent, isSoftwareGl, probeGpu } from './render/quality.js';
+import { updateCrowd, setCrowdPhone, crowd } from './render/crowd.js';
 import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
 import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
-// ?q=low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (low with software
-// WebGL) and steps down while the frame rate is low.  ?shadows=0 only drops the shadows.
+// ?q=phone|low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (phone on phones,
+// low with software WebGL) and steps down while the frame rate is low.  ?shadows=0 only drops the shadows.
+// ?fps=60 lifts the phone tier's 30 frames a second cap (?fps=0: no cap), ?dynres=0|1 its dynamic resolution.
 const NO_SHADOWS = P.get('shadows') === '0';
 const BASE = 'assets/';
 const errors = [];
@@ -27,24 +29,44 @@ window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason
 
 // ---------------------------------------------------------------- renderer, scene, look (sky, light, haze, image chain)
 const canvas = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, powerPreference: 'high-performance' });
+// The phone tier draws straight to the screen, so it has the GPU's own anti-aliasing (cheap on a phone's tiled GPU);
+// the image chain of the other tiers has its own (SMAA), and software WebGL none (too slow).
+const qUrl = (P.get('q') || '').toLowerCase();
+const phoneStart = qUrl === 'phone' || (!TIERS[qUrl] && isPhoneAgent());
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: phoneStart && !isSoftwareGl(probeGpu()), stencil: false, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 const tierPick = pickTier(renderer, P);
+tierPick.autoTier = tierPick.tier;
+// what the models are loaded as (src/render/quality.js RQ): the phone's lighter versions when it starts on the phone tier
+RQ.phone = tierPick.tier === 'phone'; RQ.aniso = RQ.phone ? 2 : 8;
 // objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
-const OPT = { shadows: !NO_SHADOWS, nearTrees: TIERS[tierPick.tier].nearTrees, nearProps: TIERS[tierPick.tier].nearProps, nearAnimals: TIERS[tierPick.tier].nearAnimals };
+const T0 = TIERS[tierPick.tier];
+const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
 const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS });
-const governor = new FpsGovernor((tier, fps) => { if (tierPick.auto) { setQuality(tier); api.tierLog.push(`${Math.round(fps)} FPS: ${tier}`); } });
+const governor = new FpsGovernor((tier, fps, dir) => {
+  if (!tierPick.auto) return;
+  setQuality(tier); tierPick.autoTier = tier;
+  api.tierLog.push(`${Math.round(fps)} FPS${dir === 'up' ? ' without the cap' : ''}: ${tier}`);
+});
 api.tierLog = [`start ${tierPick.tier} (${tierPick.why})`];
+// dynamic resolution of the phone tier (not under a test driver unless ?dynres=1: the pictures keep their size)
+const dynres = new DynamicRes(T0.minScale || 0.72);
+const DYNRES = P.get('dynres') === '1' || (P.get('dynres') !== '0' && !navigator.webdriver);
+const FPS_CAP = P.has('fps') ? Number(P.get('fps')) || 0 : null;      // null: the tier's own cap
 function setQuality(name) {
   if (!TIERS[name] || name === looks.tier) return looks.tier;
+  looks.dynScale = 1; dynres.scale = 1; dynres.reset();
   looks.setTier(name);
   if (ground) ground.setSettings(TIERS[name].grass);
+  if (world) world.applyTier(looks.T);
+  setCrowdPhone(!!looks.T.phone);
   governor.reset(); fitCamera();
   return looks.tier;
 }
+setCrowdPhone(!!looks.T.phone);
 
 // Land outside the built tiles: a flat plain in the haze, so the world does not end in a white void.
 // It is not walkable and not built content (the walker stops at the edge of the built tiles).
@@ -94,7 +116,8 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, quality: () => api.quality(),
-  setAutoQuality: (on) => { tierPick.auto = on; if (on) governor.reset(); },
+  // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
+  setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   loadAroundKm: async (x, y, onProgress) => {
@@ -111,6 +134,7 @@ async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
   world = new World(manifest, BASE);
+  world.applyTier(looks.T);
   scene.add(world.root);
   ground = new GroundLife(scene, looks.T.grass);
   setTime(0);
@@ -132,6 +156,7 @@ async function boot() {
   const others = manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
   const [heroRig, ...npcRigs] = await Promise.all([heroC, ...others].map((c) => loadCharacter(BASE + c.glb, c.colours)));
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
+  heroRig.isHero = true;                 // the phone tier: always drawn and animated, the one person with a sun shadow
   hero.obj.add(heroRig.root); heroRig.root.position.y = -heroRig.footY;
   scene.add(hero.obj);
 
@@ -191,10 +216,38 @@ async function boot() {
     // the mission shows the label of the objective's place itself (game.js updatePlaceLabel)
     labels.filter = () => false;
   }
+  // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
+  // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
+  // can) and its textures, so play does not stutter while they are made
+  progress(0.97, 'Preparing the world…');
+  world.updateTrees(state.pos); world.cull(camera.position);
+  if (ground) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
+  await precompile();
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
   await ui.booted();
   api.ready = true;
+}
+
+async function precompile() {
+  const t0 = performance.now();
+  try {
+    looks.prepare();
+    const hidden = [];
+    scene.traverse((o) => { if (!o.visible && !(o.material && o.material.visible === false)) { hidden.push(o); o.visible = true; } });
+    try { await renderer.compileAsync(scene, camera); } finally { for (const o of hidden) o.visible = false; }
+    // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
+    updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
+    looks.render(0, state.pos, state.ground ?? state.pos.y);
+    const seen = new Set();
+    scene.traverse((o) => {
+      if (!o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap']) {
+        const t = m[k]; if (t && t.isTexture && !seen.has(t) && t.image) { seen.add(t); renderer.initTexture(t); }
+      }
+    });
+  } catch (e) { console.warn('precompile', e); }
+  api.precompileMs = Math.round(performance.now() - t0);
 }
 
 // A spot on open ground near p (not inside or on top of a house, nothing solid within `room` metres around it),
@@ -580,14 +633,21 @@ function updatePeople(dt) {
 }
 
 // ---------------------------------------------------------------- main loop
-let last = performance.now();
+let last = performance.now(), lastDrawn = last, miniT = 0;
+const jsMs = [];                // the main thread's time of the last frames (api.quality().js)
 function frame(now) {
   requestAnimationFrame(frame);
+  // the phone tier draws at most 30 frames a second (cooler phone, a steady pace; on a 60, 90 or 120 Hz screen every
+  // 2nd, 3rd or 4th refresh), not while the governor probes how fast the phone is
+  const cap = governor.probing() ? 0 : FPS_CAP ?? looks.T.fpsCap ?? 0;
+  if (cap && now - last < 1000 / cap - 4) return;
   const rawDt = (now - last) / 1000;
   const dt = Math.min(0.25, rawDt); last = now;
   if (!api.ready) return;
+  const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
+  updateCrowd(camera);            // the phone tier: who is in view, who is animated this frame (src/render/crowd.js)
   if (!frozen) {
     updateHero(dt);
     if (game) game.update(dt);
@@ -596,6 +656,7 @@ function frame(now) {
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
   audio.update();
   world.updateTrees(state.view === 'overview' ? camera.position : state.pos);
+  world.cull(camera.position);
   if (!frozen) world.tickLife(dt);
   if (ground && !frozen) {
     ground.update(dt, world, state.view === 'overview' || state.view === 'aerial' ? state.pos : state.pos, camera);
@@ -613,8 +674,17 @@ function frame(now) {
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
-  updateHud(now); drawMinimap(); stream(now);
-  if (!frozen) governor.update(rawDt, looks.tier);
+  updateHud(now);
+  // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
+  if (!looks.T.phone || now - miniT > 95) { miniT = now; drawMinimap(); }
+  stream(now);
+  // only frames really drawn, one after the other, tell how fast the device is (not the test's frames drawn on demand)
+  const drawDt = (now - lastDrawn) / 1000; if (!skip) lastDrawn = now;
+  if (!frozen && !skip) {
+    governor.update(drawDt, looks.tier);
+    if (looks.T.phone && DYNRES && !api.drawOnDemand && !governor.probing() && dynres.update(drawDt, 1 / (cap || 60))) looks.setDynamicScale(dynres.scale);
+  }
+  jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;
 }
 requestAnimationFrame(frame);
@@ -647,8 +717,13 @@ Object.assign(api, {
   setView,
   // quality tier: setQuality('low' | 'medium' | 'high') returns the tier now in use; quality() what is on
   setQuality,
-  quality: () => ({ tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
-    ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio() }),
+  quality: () => {
+    const b = renderer.getDrawingBufferSize(new THREE.Vector2());
+    return { tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
+      ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio(), buffer: [b.x, b.y], dynScale: dynres.scale, antialias: renderer.getContextAttributes().antialias,
+      cap: FPS_CAP ?? looks.T.fpsCap ?? 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
+      precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+  },
   look,
   three: { scene, camera, renderer, look: looks },
   setTime,

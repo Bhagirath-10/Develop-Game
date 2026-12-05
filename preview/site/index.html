@@ -31,6 +31,9 @@
            font-size: 12px; white-space: nowrap; pointer-events: none; border: 1px solid rgba(217, 164, 65, 0.4); }
   .label.poi { background: rgba(60, 35, 10, 0.8); color: #ffe3a6; font-size: 11px; }
   #run { display: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  /* touch: a control answers at once (src/ui/tap.js): no double-tap zoom wait, no grey flash, lit while pressed */
+  button, [data-ui], .g-prompt, .g-sub, .g-choice { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button.pressed, [data-ui].pressed, .g-prompt.pressed, .g-sub.pressed, .g-choice.pressed, #run:active, .g-tbtn:active { filter: brightness(1.5) saturate(1.2); transition: none; }
   @media (max-width: 640px), (pointer: coarse) {
     #banner { font-size: 11px; top: auto; bottom: 10px; }
     body.game #banner { display: none; }   /* in the game the top and bottom rules would both apply and stretch it down the screen */
@@ -534,7 +537,7 @@
   phones: drag the left half to walk, the right half to look
 </div>
 <canvas id="minimap" width="360" height="360"></canvas>
-<button id="run" type="button">RUN</button>
+<button id="run" type="button" data-down>RUN</button>
 <div id="loading"><div id="loadtext">Loading the world…</div><div class="bar"><i id="loadbar"></i></div></div>
 <div id="labels"></div>
 <div id="game-ui"></div>

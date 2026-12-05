@@ -71,8 +71,13 @@ Hastinapura, hold to skip, then ch01), Continue (the newest save), Chapters, Loa
 `?mission=...`, `?title=0` or a browser driven by a test (`navigator.webdriver`) go straight into play as before;
 `?title=1` always shows the title. Settings and saves are kept in the browser (`localStorage`).
 Sound starts with the first key press, click or touch (browsers and the phone's WebView allow no sound before one).
+On a touch screen every control (buttons, menu rows, the action prompt, the subtitle) lights up as it is pressed and
+acts when the finger lifts, also while the other thumb is on the walk stick (`src/ui/tap.js`: the browser itself makes
+no click for such a second touch, so before the change those taps did nothing); RUN and DRAW act on the press.
 
-Page options: `?q=low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
+Page options: `?q=phone|low|medium|high` (quality tier, below; without it the page picks one), `?shadows=0`,
+`?fps=60` (lift the phone tier's 30 FPS cap; `?fps=0` none), `?dynres=0|1` (the phone tier's dynamic resolution,
+off under a test driver unless 1),
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
 `?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds).
@@ -183,6 +188,10 @@ Pixel 7 held sideways with touch; then Continue a second time (no mission start 
 side by side in one browser, and the page runs with `?draw=demand`: the world is drawn only for the pictures (and a
 save picture or a menu opened over it), as software WebGL takes seconds a frame; about 3 minutes on a 4-core machine
 (19 before). Any request to a host other than the local server fails the test (the phone app has no internet).
+The desktop runs at `?q=low`; the phone runs with no `?q=` and checks the page picked the phone tier itself (no image
+chain, about 1100 px across, the 30 FPS cap), its budget in the play view (at most 200 draws a frame; with the phone
+pack, `SITE_DIR=` of `mobile_pack.mjs`, also at most 600k triangles), that the pause button answers a tap made while
+another finger is held on the walk stick, and that Auto in the settings goes back to the phone tier.
 Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
 
 Hindi text uses two fonts that come with the page (no internet needed, also in the phone app): Noto Sans Devanagari
@@ -267,12 +276,38 @@ smaller again); images and fonts are stored as they are (`android/app/build.grad
 | tier | shadows | AO | bloom, SMAA, depth of field | grass radius | for |
 |---|---|---|---|---|---|
 | `high` | 3 cascades, 2048, 260 m | full resolution | yes | 42 m | computers with a GPU (default) |
-| `medium` | 2 cascades, 1024, 140 m | half resolution | yes | 30 m | laptops, phones (default on phones) |
+| `medium` | 2 cascades, 1024, 140 m | half resolution | yes | 30 m | laptops |
 | `low` | 1 cascade, 1024, 70 m | no | no | 18 m | software WebGL (default there), the mission test |
+| `phone` | 1 map, 1024, 26 m round the hero, every other frame | no | no image chain at all | 13 m | phones, tablets, the Android app (default there) |
 
-Without `?q=` the page starts at high (medium on phones, low with software WebGL such as SwiftShader) and steps down
-a tier while the frame rate stays under 24 FPS (`window.__preview.quality()` shows the tier and why). Haze, tone
-mapping and the colour grade are on in every tier, so low still has the same colours.
+Without `?q=` the page starts at high (phone on phones and tablets, the Android emulator included; low with software
+WebGL such as SwiftShader) and steps down a tier while the frame rate stays under 24 FPS (`window.__preview.quality()`
+shows the tier, why, the drawing size, the frame cap, the main thread's ms a frame and the draws and triangles).
+Haze, tone mapping and the colour grade are on in every tier, so low and phone still have the same colours.
+
+The **phone tier** (`src/render/quality.js`, `phone.js`, `crowd.js`) is made for a mid-range phone (Snapdragon 6xx/7xx,
+Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the school of arms, a steady 30 FPS.
+- The picture is drawn straight to the screen, about 1100 px across (a 2.6x phone screen would be 2400), with the
+  GPU's own anti-aliasing (none under software WebGL); while frames come slower than 30 a second the size goes down in
+  steps to 72 % and back up once they keep up. At most 30 frames a second (every 2nd refresh on 60 Hz; the Android app
+  asks for a 60 Hz screen and the sustained performance mode).
+- No image chain: the height haze is laid on in every material's own shader, and the exposure, ACES tone mapping,
+  colour grade and vignette are three.js's custom tone mapping at the end of every material (`phone.js`, the values
+  of the time of day shared by all materials); the sky and clouds get the haze over the horizon in their shaders.
+- One 1024 sun shadow map 26 m each way round the hero (snapped to its texels, drawn every other frame); only the
+  hero, the near trees, the props and the dressed school throw shadows; the other people keep their contact shadow.
+- A short view: everything fades into the haze from 260 to 520 m and nothing farther is drawn (tiles, far trees);
+  the town's big meshes are drawn in pieces of 250 m (100 m for the fine timber beams, pots and gold work, drawn only
+  within 140-160 m), so the pieces behind the camera or far off cost nothing; far trees are a simple model of three
+  clumps and the trunk in one draw; the props within 70 m (their full model within 14 m), the real trees within 46 m.
+- People: the parts of a character that share a material are one mesh (every tier: about half the draws); off screen a
+  person is not drawn and is animated every 8th frame, past 14 / 32 m every 2nd / 4th frame; past 11 m a person is one
+  simplified mesh with the colours of its materials (one draw instead of 10 to 20). Animals likewise. Cloth and hair
+  are standard materials (no sheen), textures have little anisotropic filtering.
+- The shaders of the world, its textures and one whole frame with the sun's shadow map are made under the loading
+  screen (`renderer.compileAsync`), and the grass mask round the hero, so the first frames of play do not stutter.
+- A phone starts at the phone tier and steps up to low only once, if a probe without the cap a few seconds into play
+  shows 57+ frames a second; it comes back down (and stays) if low then runs under 24.
 
 ## Sound
 
@@ -316,7 +351,10 @@ what plays where and when.
 - `src/render/terrain.js` — ground detail (noise, painted paths and patches); `clouds.js` — the cloud dome
 - `src/render/kit.js` — period models made in code (huts, sheds, well, dummies, fences, banyan, peepal, palms)
 - `src/school.js` — dresses the school of arms (ch01) from the mission and location data
-- `src/render/quality.js` — the quality tiers and the frame-rate watch
+- `src/render/quality.js` — the quality tiers, the frame-rate watch and the phone's dynamic resolution;
+  `phone.js` — the phone tier's haze, tone mapping and grade in the materials; `crowd.js` — the phone's people and
+  animals out of view and far (culling, animation rate, the far mesh)
+- `src/ui/tap.js` — taps on a touch screen answered at once
 - `src/world.js` — tiles: ground, static town mesh, trees (near and far), floating origin, ground height
 - `src/people.js` — characters: colours, skin / cloth / metal shading, contact shadow, arm pose, rigid clothes hung on
   bones, clips and walk cycle, head turns, name tags

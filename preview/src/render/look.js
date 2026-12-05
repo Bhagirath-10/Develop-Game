@@ -14,6 +14,7 @@ import {
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { TIERS } from './quality.js';
+import { PH, PH_SHADER, phoneUniforms } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
 
@@ -50,18 +51,20 @@ export const TIMES = [
 
 const SKY_DIM = 0.4;
 
-// Every lit material: no light above what a half-float buffer holds and no NaN (a mirror-smooth highlight of the sun
-// on water can reach 1e5; one such pixel would spread through the bloom and black out half the screen).
-THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace(
-  'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-  'if ( any( isnan( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );\ngl_FragColor = vec4( min( outgoingLight, vec3( 2000.0 ) ), diffuseColor.a );');      // the Sky shader is made for a darker exposure than the land
-
 // the Sky shader's output scaled (the land keeps its exposure) and capped: its sun disc is tens of thousands bright,
 // more than a half-float buffer holds (it would turn to infinity and black out the bloom).  The sky of the
-// environment map is capped low: the sun's light comes from the sun light, not again from its reflection.
+// environment map is capped low: the sun's light comes from the sun light, not again from its reflection.  With the
+// phone tier's fog on, the sky gets the haze over the horizon here (the image chain does it otherwise).
 function dimSky(m, k, cap) {
-  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', `gl_FragColor = vec4( min( retColor * ${k.toFixed(3)}, vec3( ${cap.toFixed(1)} ) ), 1.0 );`); };
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vWorldPosition;', 'varying vec3 vWorldPosition;\n' + PH_SHADER)
+      .replace('gl_FragColor = vec4( retColor, 1.0 );', `gl_FragColor = vec4( min( retColor * ${k.toFixed(3)}, vec3( ${cap.toFixed(1)} ) ), 1.0 );
+      #ifdef USE_FOG
+      gl_FragColor.rgb = phSkyHaze( gl_FragColor.rgb, normalize( vWorldPosition - cameraPosition ) );
+      #endif`);
+  };
   m.customProgramCacheKey = () => `sky-${k}-${cap}`;
+  Object.assign(m.uniforms, phoneUniforms());
 }
 
 // ---------------------------------------------------------------- image effects
@@ -175,7 +178,7 @@ function makeMotes(count) {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { box: { value: 16 }, cam: { value: new THREE.Vector3() }, time: { value: 0 }, sunDir: { value: new THREE.Vector3() },
-      sunCol: { value: new THREE.Color() }, amount: { value: 0 }, px: { value: 1 } },
+      sunCol: { value: new THREE.Color() }, amount: { value: 0 }, px: { value: 1 }, ...phoneUniforms() },
     vertexShader: /* glsl */ `
       uniform float box; uniform vec3 cam; uniform float time; uniform float px;
       attribute float seed; varying float vSeed; varying vec3 vDir; varying float vFade;
@@ -199,6 +202,8 @@ function makeMotes(count) {
         float lit = 0.12 + 1.6 * pow(mu, 6.0) + 0.3 * mu;
         float tw = 0.65 + 0.35 * sin(time * (1.0 + vSeed * 2.0) + vSeed * 40.0);
         gl_FragColor = vec4(sunCol * lit * tw * amount * vFade * (1.0 - r * 4.0) * 0.55, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
   });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.name = 'dust_motes'; pts.renderOrder = 10;
@@ -263,14 +268,21 @@ export class Look {
     this.T = T; this.tier = T.name;
     setGroundTier(T.name);
     const r = this.renderer;
-    // ?pr=0.5 caps the render resolution below the tier's (the phone test on an emulator without a GPU uses it)
-    const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, T.pixelRatio, prCap));
-    // cascaded sun shadows
+    this.applyPixelRatio();
+    // cascaded sun shadows (not on the phone: there the plain sun light has one small map round the hero)
     if (this.csm) { this.unsetupAll(); this.csm.remove(); this.csm.lights.forEach((l) => l.dispose()); this.csm = null; }
-    this.shadowsOn = T.cascades > 0 && !this.noShadows;
+    this.shadowsOn = (T.phone ? !!T.sunShadow : T.cascades > 0) && !this.noShadows;
     r.shadowMap.enabled = this.shadowsOn;
-    if (this.shadowsOn) {
+    r.shadowMap.type = T.phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    r.shadowMap.autoUpdate = true;
+    this.sun.castShadow = false;
+    if (this.shadowsOn && T.phone) {
+      const S = T.sunShadow, sh = this.sun.shadow;
+      this.sun.castShadow = true;
+      if (sh.map) { sh.map.dispose(); sh.map = null; }
+      sh.mapSize.set(S.map, S.map); sh.bias = -0.0004; sh.normalBias = 0.03; sh.radius = 1;
+      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix();
+    } else if (this.shadowsOn) {
       this.csm = new CSM({
         camera: this.camera, parent: this.scene, cascades: T.cascades, maxFar: T.shadowFar, mode: 'practical',
         shadowMapSize: T.shadowMap, lightDirection: this.sunDir.clone().negate(), lightIntensity: 1,
@@ -283,50 +295,76 @@ export class Look {
       });
       this.csmId = (this.csmId || 0) + 1;
     }
-    this.sun.visible = !this.shadowsOn;
+    this.sun.visible = !this.csm;
     r.shadowMap.needsUpdate = true;
+    // the phone draws straight to the screen: haze in the materials (scene fog), tone mapping and grade at their end
+    r.toneMapping = T.phone ? THREE.CustomToneMapping : THREE.NoToneMapping;
+    r.toneMappingExposure = 1;
+    this.scene.fog = T.phone ? (this.phoneFog || (this.phoneFog = new THREE.FogExp2(0xcccccc, 0.0005))) : null;
+    for (const m of [this.sky.material, this.clouds.material, this.motesMat()]) if (m) { m.fog = !!T.phone; m.needsUpdate = true; }
+    PH.grade0.z = T.phone ? 1 : 0;
     this.scene.traverse((o) => { if (o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; });
 
     // dust motes
     if (this.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
-    if (T.motes) { this.motes = makeMotes(T.motes); this.scene.add(this.motes); }
+    if (T.motes) { this.motes = makeMotes(T.motes); this.motes.material.fog = !!T.phone; this.scene.add(this.motes); }
 
-    // image chain (a new one each time: disposing the old composer disposes its effects)
-    if (this.composer) this.composer.dispose();
+    // image chain (a new one each time: disposing the old composer disposes its effects); none on the phone (the haze
+    // and grade effects are kept for their values)
+    if (this.composer) { this.composer.dispose(); this.composer = null; }
     const cam = this.camera;
     this.atmos = new AtmosphereEffect(cam);
     this.grade = new GradeEffect();
-    this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
-    this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 2.6, luminanceSmoothing: 0.6, intensity: 0.35, radius: 0.7, levels: 7 });
-    this.dof = new DepthOfFieldEffect(cam, { worldFocusDistance: 3, worldFocusRange: 2.2, bokehScale: 2.4, resolutionScale: 0.5 });
-    this.dof.target = new THREE.Vector3();
-    this.smaa = new SMAAEffect({ preset: SMAAPreset.HIGH });
-    const c = this.composer = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
-    c.addPass(new RenderPass(this.scene, this.camera));
-    this.ao = null;
-    if (T.ao) {
-      const ao = this.ao = new N8AOPostPass(this.scene, this.camera, innerWidth, innerHeight);
-      Object.assign(ao.configuration, {
-        aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, aoSamples: T.aoHalf ? 8 : 16, denoiseSamples: T.aoHalf ? 4 : 8,
-        denoiseRadius: 10, halfRes: !!T.aoHalf, depthAwareUpsampling: true, color: new THREE.Color(0.09, 0.06, 0.04), gammaCorrection: false,
-      });
-      c.addPass(ao);
+    this.dofPass = null; this.ao = null;
+    if (!T.phone) {
+      this.toneMap = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
+      this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 2.6, luminanceSmoothing: 0.6, intensity: 0.35, radius: 0.7, levels: 7 });
+      this.dof = new DepthOfFieldEffect(cam, { worldFocusDistance: 3, worldFocusRange: 2.2, bokehScale: 2.4, resolutionScale: 0.5 });
+      this.dof.target = new THREE.Vector3();
+      this.smaa = new SMAAEffect({ preset: SMAAPreset.HIGH });
+      const c = this.composer = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+      c.addPass(new RenderPass(this.scene, this.camera));
+      if (T.ao) {
+        const ao = this.ao = new N8AOPostPass(this.scene, this.camera, innerWidth, innerHeight);
+        Object.assign(ao.configuration, {
+          aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, aoSamples: T.aoHalf ? 8 : 16, denoiseSamples: T.aoHalf ? 4 : 8,
+          denoiseRadius: 10, halfRes: !!T.aoHalf, depthAwareUpsampling: true, color: new THREE.Color(0.09, 0.06, 0.04), gammaCorrection: false,
+        });
+        c.addPass(ao);
+      }
+      if (T.dof) { this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; c.addPass(this.dofPass); }
+      // SMAA samples the frame itself, so it goes first in the pass (a pass of its own after the AO pass would read the
+      // depth texture it writes to)
+      const fx = T.smaa ? [this.smaa, this.atmos] : [this.atmos]; if (T.bloom) fx.push(this.bloom); fx.push(this.toneMap, this.grade);
+      c.addPass(new EffectPass(this.camera, ...fx));
     }
-    this.dofPass = null;
-    if (T.dof) { this.dofPass = new EffectPass(this.camera, this.dof); this.dofPass.enabled = false; c.addPass(this.dofPass); }
-    // SMAA samples the frame itself, so it goes first in the pass (a pass of its own after the AO pass would read the
-    // depth texture it writes to)
-    const fx = T.smaa ? [this.smaa, this.atmos] : [this.atmos]; if (T.bloom) fx.push(this.bloom); fx.push(this.toneMap, this.grade);
-    c.addPass(new EffectPass(this.camera, ...fx));
     this.resize();
     this.setTime(this.time);
   }
+  motesMat() { return this.motes ? this.motes.material : null; }
+
+  // The drawing size: the tier's pixel ratio (never above the screen's); on the phone about T.targetWidth pixels across
+  // (sharper than 1 pixel a CSS pixel on most phones, far below their 2.6), times the dynamic scale (main.js lowers it
+  // while frames are slow).  ?pr=0.5 caps it.
+  applyPixelRatio() {
+    const T = this.T, dpr = window.devicePixelRatio || 1;
+    const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
+    let pr = Math.min(dpr, T.pixelRatio, prCap);
+    if (T.phone) pr = Math.min(pr, Math.max(0.75, T.targetWidth / Math.max(320, innerWidth))) * (this.dynScale || 1);
+    pr = Math.round(pr * 100) / 100;
+    if (Math.abs(this.renderer.getPixelRatio() - pr) > 1e-3) this.renderer.setPixelRatio(pr);
+    return pr;
+  }
+  setDynamicScale(s) { this.dynScale = s; this.applyPixelRatio(); this.resize(); }
 
   resize() {
-    if (!this.composer) return;
-    this.composer.setSize(innerWidth, innerHeight, false);
+    const r = this.renderer;
+    if (this.composer) this.composer.setSize(innerWidth, innerHeight, false);
+    else { this.applyPixelRatio(); r.setSize(innerWidth, innerHeight, false); }
+    const b = r.getDrawingBufferSize(new THREE.Vector2());
+    PH.grade1.w = 1 / Math.max(1, b.x); PH.grade2.w = 1 / Math.max(1, b.y);
     if (this.csm) this.csm.updateFrustums();
-    if (this.motes) this.motes.material.uniforms.px.value = this.renderer.getPixelRatio() * innerHeight / 720;
+    if (this.motes) this.motes.material.uniforms.px.value = r.getPixelRatio() * innerHeight / 720;
   }
 
   // ------------------------------------------------------------ materials: cascaded shadows need every lit material set up
@@ -393,12 +431,23 @@ export class Look {
     const G = this.grade.uniforms, g = t.grade;
     G.get('saturation').value = g.sat; G.get('contrast').value = g.contrast;
     G.get('warm').value.fromArray(g.warm); G.get('cool').value.fromArray(g.cool); G.get('gain').value.fromArray(g.gain);
+    // the same values for the phone's haze and grade in the materials
+    const fc = U.get('fogCol').value, gc = U.get('sunCol').value;
+    Object.assign(PH.haze0, { x: fc.r, y: fc.g, z: fc.b, w: t.fogD });
+    Object.assign(PH.haze1, { x: gc.r, y: gc.g, z: gc.b, w: t.glow });
+    Object.assign(PH.haze2, { x: this.sunDir.x, y: this.sunDir.y, z: this.sunDir.z, w: t.skyHaze });
+    Object.assign(PH.grade0, { x: g.sat, y: g.contrast });
+    Object.assign(PH.grade1, { x: g.warm[0], y: g.warm[1], z: g.warm[2] });
+    Object.assign(PH.grade2, { x: g.cool[0], y: g.cool[1], z: g.cool[2] });
+    Object.assign(PH.grade3, { x: g.gain[0], y: g.gain[1], z: g.gain[2] });
+    if (this.T.phone) this.renderer.toneMappingExposure = t.exposure;
     if (this.motes) { const mu = this.motes.material.uniforms; mu.sunDir.value.copy(this.sunDir); mu.sunCol.value.copy(sc); mu.amount.value = t.motes; }
     // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun
     const CU = this.clouds.material.uniforms, lit = 0.45 + 0.55 * Math.sin(el);
     CU.sunDir.value.copy(this.sunDir);
     CU.litCol.value.copy(sc).multiplyScalar(1.25 * lit);
     CU.shadeCol.value.setRGB(0.52, 0.55, 0.62).lerp(sc, 0.25).multiplyScalar(0.85 * lit);
+    if (this.T.phone) this.renderer.shadowMap.needsUpdate = true;
   }
 
   // ------------------------------------------------------------ every frame, after the camera moved
@@ -411,6 +460,16 @@ export class Look {
     const U = this.atmos.uniforms;
     U.get('fogBase').value = (groundY ?? 0) - 2;
     U.get('fogDensity').value = this.time.fogD * (this.overview ? 0.35 : 1);
+    if (this.motes) { const mu = this.motes.material.uniforms; mu.cam.value.copy(cam.position); mu.time.value = this.t; }
+    const info = this.renderer.info; info.autoReset = false; info.reset();      // count the whole frame, not the last pass
+    if (this.T.phone) {
+      PH.haze0.w = U.get('fogDensity').value; PH.haze3.x = U.get('fogBase').value;
+      // the far fade: at the phone's view distance (much farther in the high overview and the wide opening shot)
+      const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.5; PH.haze3.w = far;
+      if (this.sun.castShadow) this.followShadow(focusPos);
+      this.renderer.render(this.scene, cam);
+      return;
+    }
     if (this.csm) {
       if (this.fovSeen !== cam.fov || this.aspectSeen !== cam.aspect) { this.fovSeen = cam.fov; this.aspectSeen = cam.aspect; this.csm.updateFrustums(); }
       this.csm.maxFar = this.overview ? 1600 : this.T.shadowFar;
@@ -426,7 +485,6 @@ export class Look {
     } else {
       this.sun.target.position.copy(focusPos); this.sun.position.copy(focusPos).addScaledVector(this.sunDir, 400);
     }
-    if (this.motes) { const mu = this.motes.material.uniforms; mu.cam.value.copy(cam.position); mu.time.value = this.t; }
     if (this.dofPass) {
       const on = !!this.focus;
       if (on) {
@@ -436,7 +494,23 @@ export class Look {
       }
       this.dofPass.enabled = on;
     }
-    this.renderer.info.autoReset = false; this.renderer.info.reset();      // count the whole frame, not the last pass
     this.composer.render(dt);
   }
+
+  // The phone's sun shadow: one small map (T.sunShadow.box metres each way) round the hero, its centre snapped to the
+  // map's texels in the light's view so the edges do not crawl as he walks, drawn every `every` frames (the map keeps
+  // the light's matrix it was drawn with, so between draws the shadows stay where they were).
+  followShadow(focus) {
+    const S = this.T.sunShadow, sh = this.sun.shadow, texel = (2 * S.box) / S.map;
+    const d = this.sunDir, right = _sr.set(-d.z, 0, d.x); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize();
+    const up = _su.crossVectors(d, right).normalize();
+    const a = Math.round(focus.dot(right) / texel) * texel, b = Math.round(focus.dot(up) / texel) * texel, c = focus.dot(d);
+    const p = _sp.copy(right).multiplyScalar(a).addScaledVector(up, b).addScaledVector(d, c);
+    this.sun.target.position.copy(p); this.sun.position.copy(p).addScaledVector(d, 300);
+    this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld();
+    this.frameNo = (this.frameNo || 0) + 1;
+    this.renderer.shadowMap.autoUpdate = false;
+    if (this.frameNo % (S.every || 1) === 0) this.renderer.shadowMap.needsUpdate = true;
+  }
 }
+const _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3();

@@ -74,7 +74,8 @@ async function run(name, opts) {
   const hasText = (sel, re) => ui(([s, r]) => new RegExp(r).test((document.querySelector(s) || {}).textContent || ''), [sel, re.source]);
 
   // ---- boot: the loading screen with its tips, then the title
-  await page.goto(`http://127.0.0.1:${port}/?title=1&q=low&draw=demand`, { waitUntil: 'load' });
+  // the desktop at the low tier; the phone with no ?q=: the page picks the phone tier itself, as in the Android app
+  await page.goto(`http://127.0.0.1:${port}/?title=1${name === 'phone' ? '' : '&q=low'}&draw=demand`, { waitUntil: 'load' });
   await page.waitForSelector('#loading .ls-tip.on');
   await shot('loading', 'loading screen at start: wheel, bar and a rotating tip');
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
@@ -82,6 +83,13 @@ async function run(name, opts) {
   check('page loaded without errors', loadErr.length === 0, loadErr);
   if (loadErr.length) { await ctx.close(); return; }
   check('title screen first (?title=1)', (await mode()) === 'title');
+  if (name === 'phone') {
+    const q = await ui(() => window.__preview.quality());
+    check('phone: the phone tier is picked by itself', q.tier === 'phone' && q.auto === true, { tier: q.tier, auto: q.auto, why: q.why });
+    // about 1100 px across (not the screen's 2.6 pixels a CSS pixel), straight to the screen, 30 frames a second at most
+    check('phone: drawing size about 1100 px across, 30 FPS cap', q.buffer[0] >= 900 && q.buffer[0] <= 1300 && q.cap === 30, { buffer: q.buffer, pixelRatio: q.pixelRatio, cap: q.cap });
+    check('phone: no image chain (no post-processing passes)', !(await ui(() => !!window.__preview.three.look.composer)));
+  }
   await frames(4); await sleep(1500);
   await shot('title', 'title over the live world, the camera slowly circling at golden hour');
   const cam0 = await ui(() => window.__preview.three.camera.position.toArray());
@@ -202,8 +210,35 @@ async function run(name, opts) {
   await page.waitForFunction(() => window.__preview.ui.saves().some((s) => s.kind === 'auto' && s.mission && s.mission.checkpoint_stage === 'set_target'), null, { timeout: 60000 })
     .then(() => check('autosave at the checkpoint', true)).catch(() => check('autosave at the checkpoint', false));
   await frames(3);
+  if (name === 'phone') {
+    // the budget of the phone tier in the play view at the school of arms (the follow camera behind the hero, the
+    // people of the start round him): two frames drawn one after the other (one of them draws the sun's shadow map)
+    const fr = [];
+    for (let k = 0; k < 2; k++) { await draw(1); fr.push(await ui(() => { const q = window.__preview.quality(); return { calls: q.calls, triangles: q.triangles, view: window.__preview.state().view }; })); }
+    const avg = (f) => fr.reduce((a, x) => a + x[f], 0) / fr.length;
+    R.phoneBudget = fr;
+    check('phone budget: at most 200 draw calls a frame (two frames on average; each under 230)', avg('calls') <= 200 && fr.every((x) => x.calls <= 230), fr);
+    // the triangles only with the phone pack's models (SITE_DIR of mobile_pack.mjs): the desktop page's people have 200k each
+    const pack = await ui(() => fetch('assets/manifest.json').then((r) => r.json()).then((m) => !!m.phone_pack));
+    if (pack) check('phone budget: at most 600k triangles a frame with the phone pack (two frames on average; each under 700k)', avg('triangles') <= 600000 && fr.every((x) => x.triangles <= 700000), fr);
+  }
   // ---- pause
-  if (touch) await page.tap('.ui-pausebtn'); else await page.keyboard.press('Escape');
+  if (touch) {
+    // with a thumb held on the walk stick (left half of the 3D view), a tap of the other thumb on the pause button
+    // pauses at once (the browser makes no click for that second touch: src/ui/tap.js answers it)
+    const cdp = await ctx.newCDPSession(page);
+    const pb = await ui(() => { const r = document.querySelector('.ui-pausebtn').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const vp = page.viewportSize(); const stick = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [stick] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...stick, y: stick.y - 30 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...stick, y: stick.y - 30 }, { x: pb.x, y: pb.y, id: 1 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: pb.x, y: pb.y, id: 1 }] });     // the second finger lifts
+    await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 })
+      .then(() => check('phone: the pause button answers a tap while the other thumb walks', true))
+      .catch(async () => check('phone: the pause button answers a tap while the other thumb walks', false, { mode: await mode() }));
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    if ((await mode()) !== 'pause') await page.tap('.ui-pausebtn');
+  } else await page.keyboard.press('Escape');
   await waitMode('pause');
   const p0 = await ui(() => window.__preview.state());
   await sleep(1200);
@@ -237,7 +272,10 @@ async function run(name, opts) {
 
   await press('tab_settings');
   check('settings in the pause', (await screen()) === 'settings');
-  // graphics quality: Auto -> Low -> Medium, then back to Low, applied at once
+  // graphics quality: Auto -> Phone -> Low -> Medium, then back to Low, applied at once
+  await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(300);
+  const q0 = await ui(() => window.__preview.quality());
+  check('quality Phone applies', q0.tier === 'phone' && !q0.auto && !(await ui(() => !!window.__preview.three.look.composer)), { tier: q0.tier, auto: q0.auto });
   await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(200);
   await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(300);
   const q1 = await ui(() => window.__preview.quality());
@@ -245,6 +283,13 @@ async function run(name, opts) {
   await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(300);
   const q2 = await ui(() => window.__preview.quality());
   check('quality Low applies', q2.tier === 'low', { tier: q2.tier });
+  if (name === 'phone') {
+    // back to Auto: the automatic choice again (the phone tier), for the rest of the run
+    await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(200);
+    await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(300);
+    const q3 = await ui(() => window.__preview.quality());
+    check('quality Auto goes back to the phone tier', q3.tier === 'phone' && q3.auto, { tier: q3.tier, auto: q3.auto });
+  }
   await shot('pause_settings', 'settings in the pause');
 
   await press('tab_save');
