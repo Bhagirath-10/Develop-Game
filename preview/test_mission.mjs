@@ -39,8 +39,12 @@ try {
   // nothing from the internet (the phone app is offline): a request to any other host is an error
   page.on('request', (r) => { const u = new URL(r.url()); if (/^(https?|wss?):$/.test(u.protocol) && u.hostname !== '127.0.0.1') report.errors.push(`request outside the page: ${r.url()}`); });
 
+  // SLOW_FRAME_MS=2000: every frame takes at least that long (a busy runner or phone), to test the game at under 1 fps
+  //   (from when the page has loaded: the loading itself is not slowed)
+  if (process.env.SLOW_FRAME_MS) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const e = performance.now() + (window.__slowFrameMs || 0); while (performance.now() < e); cb(performance.now()); }); });
   await page.goto(`http://127.0.0.1:${port}/?q=${QUALITY}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+  if (process.env.SLOW_FRAME_MS) await page.evaluate((ms) => { window.__slowFrameMs = ms; }, Number(process.env.SLOW_FRAME_MS));
   const loadErr = await page.evaluate(() => window.__preview.errors.slice());
   check('page and mission loaded without errors', loadErr.length === 0, loadErr);
   if (loadErr.length) throw new Error('load failed');
@@ -120,7 +124,7 @@ try {
   const run = await page.evaluate(() => window.__preview.state());
   await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
   a = await A();
-  check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step });
+  check('sound: footsteps while walking with the bundle', (a.counts.step_hero || 0) > steps0 && !!a.step, { before: steps0, after: a.counts.step_hero, ground: a.step, speed_mps: Math.round(run.speed * 100) / 100, voices: a.voices, last: a.last, made: a.made, toMake: a.toMake, hero: a.hero });
   check('cannot run with the heavy bundle (speed at most walking)', run.speed <= 1.45, { speed_mps: Math.round(run.speed * 100) / 100 });
   await shot('m05_carry.png', 'carrying the bundle, the master walks along and talks, objective and waypoint');
   step('G: drop the bows on purpose');

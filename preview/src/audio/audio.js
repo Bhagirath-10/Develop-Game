@@ -323,6 +323,7 @@ class Sound {
         bed: s.ambience ? s.ambience.bed : null, beds: s.ambience ? s.ambience.levels() : null, bedsMade: s.ambience ? Object.keys(s.ambience.beds) : [],
         music: s.music ? s.music.state() : { on: s.vol.musicOn }, muffled: !!s.muffled, dialogue: !!s.dialogue,
         volumes: { ...s.vol }, step: s.lastStep || null, counts: { ...s.counts }, last: s.last.slice(),
+        hero: (() => { const c = s.c || {}, h = c.hero && c.hero(), st = c.state || {}; return { rig: !!(h && h.rig), clips: h && h.rig && h.rig.anim ? h.rig.anim.loco.length : 0, mode: c.ui && c.ui.mode, speed: st.speed, fast: !!st.fast, tracked: s.walk ? s.walk.size : 0 }; })(),
         cpu_ms_per_frame: s.cpu.frames ? Math.round((s.cpu.ms / s.cpu.frames) * 1000) / 1000 : 0, make_ms: Math.round(s.genMs),
       }),
     };
