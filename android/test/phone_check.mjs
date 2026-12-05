@@ -161,6 +161,14 @@ if (ui0 === 'title') {
   await sleep(2500);
   const ui1 = await ev('window.__preview.ui.mode()');
   check('a tap on the title opens the main menu', ui1 === 'menu', { before: ui0, after: ui1 });
+  // the menu rows fade in: wait until "New game" is fully shown on screen before the picture (the emulator draws
+  // about one frame a second), and check that it really is there to tap
+  const seen = `(() => { const e = document.querySelector('[data-ui="new_game"]'); if (!e) return null; const r = e.getBoundingClientRect();
+    let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return { shown: false }; o *= Number(cs.opacity); }
+    return { shown: o > 0.95 && r.width > 0 && r.top >= 0 && r.bottom <= innerHeight, opacity: +o.toFixed(2), text: e.textContent.trim() }; })()`;
+  let row = null; const tm = Date.now();
+  for (let k = 0; k < 20 && !(row && row.shown); k++) { row = await ev(seen); if (!(row && row.shown)) await sleep(1000); }
+  check('the main menu rows are on screen ("New game" shown)', row && row.shown, { ...(row || {}), waited_s: Math.round((Date.now() - tm) / 1000) });
   shot('01b_menu', 'the main menu after a tap on the title');
   await ev('window.__preview.ui.skipToPlay()');
   await sleep(2000);
