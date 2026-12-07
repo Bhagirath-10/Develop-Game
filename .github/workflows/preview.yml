@@ -229,7 +229,7 @@ jobs:
     needs: [plan, tiles, chars, props]
     if: ${{ ((github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game')) && (!cancelled() && needs.plan.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 260
+    timeout-minutes: 300
     permissions:
       contents: write
     steps:
@@ -342,8 +342,16 @@ jobs:
           set +e
           node test_campaign.mjs
           echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Controls test (test_controls.mjs plays every hero action with real keys, mouse and touch; desktop and phone)
+        id: controls
+        working-directory: preview
+        timeout-minutes: 45
+        run: |
+          set +e
+          node test_controls.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
       - name: The tested page for the phone app (artifact preview-site, only when the tests passed)
-        if: ${{ steps.test.outputs.code == '0' && steps.mission.outputs.code == '0' && steps.screens.outputs.code == '0' && steps.campaign.outputs.code == '0' }}
+        if: ${{ steps.test.outputs.code == '0' && steps.mission.outputs.code == '0' && steps.screens.outputs.code == '0' && steps.campaign.outputs.code == '0' && steps.controls.outputs.code == '0' }}
         uses: actions/upload-artifact@v4
         with:
           name: preview-site
@@ -360,6 +368,7 @@ jobs:
           mkdir -p "$R/mission" && cp preview/out/mission/* "$R/mission/" 2>/dev/null || true
           mkdir -p "$R/menus" && cp -r preview/out/screens/. "$R/menus/" 2>/dev/null || true
           mkdir -p "$R/campaign" && cp -r preview/out/campaign/. "$R/campaign/" 2>/dev/null || true
+          mkdir -p "$R/controls" && cp -r preview/out/controls/. "$R/controls/" 2>/dev/null || true
           cp preview/out/report.json "$R/" 2>/dev/null || echo '{"ok": false, "errors": ["the test wrote no report"]}' > "$R/report.json"
           mkdir -p "$R/site" && cp -r preview/site/. "$R/site/"
           python - "$R" "${GITHUB_RUN_NUMBER}" "${GITHUB_REF_NAME}" "${GITHUB_SHA}" <<'PY'
@@ -451,6 +460,11 @@ jobs:
         if: ${{ steps.campaign.outputs.code != '0' }}
         run: |
           echo "The campaign test failed (see campaign/ on the branch results-preview)."
+          exit 1
+      - name: Controls test result
+        if: ${{ steps.controls.outputs.code != '0' }}
+        run: |
+          echo "The controls test failed (see controls/ on the branch results-preview)."
           exit 1
 
   missions:

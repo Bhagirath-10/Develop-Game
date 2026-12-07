@@ -15,6 +15,8 @@ const ELDER = /drona|kripa|bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_
 const WARRIOR = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadratha|jarasandha|ghatotkacha|guard|soldier|retainer|scout|bandit/;
 const DAY_S = 24 * 60;                        // a game day of the preview's daily limits (real seconds)
 
+// objective types (besides talk_to) whose target the hero talks to with E: the mission's interact, not the talk menu
+const TALKS = new Set(['choose', 'minigame', 'recite', 'deliver', 'watch_cutscene', 'collect']);
 export class Social {
   constructor(h) {
     this.h = h; this.menu = null; this.greetedToday = new Map(); this.dharmaToday = { greet: 0, taunt: 0, day: 0 };
@@ -38,7 +40,13 @@ export class Social {
     const g = this.h.game; if (!g) return false;
     if (g.triggers.offered || g.droppedNear()) return true;
     const n = g.nearestTalkable(); if (!n) return false;
-    const wanted = g.talkTargets(); return wanted.has(n.npcId) || wanted.has(n.localId);
+    const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
+    // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
+    for (const o of g.runner.tracker.active || []) {
+      if (o.state !== 'active' || !o.def.target || (o.def.target !== n.npcId && o.def.target !== n.localId)) continue;
+      if (TALKS.has(o.def.type)) return true;
+    }
+    return false;
   }
   // the interact button: the mission first, then the menu
   interact(orig) {

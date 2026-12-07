@@ -4,7 +4,7 @@
 // touch input (adb shell input), the way a player's finger would.
 //
 // Checks: the app starts; the page loads with no errors; it picked the phone quality tier itself; frames keep coming;
-// a drag on the left half of the screen walks the hero; the RUN button switches to running; the app did not crash. Pictures of the phone screen and
+// a drag on the left half of the screen walks the hero; the hero's Sneak button crouches him (or RUN runs, ?controls=0); the app did not crash. Pictures of the phone screen and
 // report.json go to the folder given as the first argument.
 // Load times: the page's own marks (window.__preview.perf.marks: ms to the title, to play, to everything loaded) go to
 // report.json (load); Settings > Show performance is switched on with real taps, so the later pictures carry the
@@ -50,6 +50,7 @@ let pid = ''; try { pid = sh('adb shell pidof com.rathayuga.preview'); } catch {
 check('the app starts (process and WebView up)', pid && sock, { pid, sock });
 if (!sock) { try { shot('00_no_webview', 'the screen when the WebView did not come up'); } catch { /* no screen */ } finish(); }
 sh(`adb forward tcp:9222 localabstract:${sock}`);
+for (const c of ['svc power stayon true', 'settings put system screen_off_timeout 2147483647', 'input keyevent KEYCODE_WAKEUP', 'wm dismiss-keyguard']) { try { sh(`adb shell ${c}`); } catch { /* older Android */ } }
 
 // the slow emulator can take a minute or more before the WebView has its page; once in a while the WebView never
 // offers one: then the app is started afresh once (as a player would), and the wait begins again
@@ -147,12 +148,21 @@ const state = () => ev('window.__preview.state()');
 const dist = (a, b) => Math.hypot((a.x_km - b.x_km) * 1000, (a.y_km - b.y_km) * 1000);
 
 // close any system box (e.g. "isn't responding") that would swallow the touches
-const closeDialogs = () => { front(); try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
+// the emulator's screen awake and unlocked: a screen that went dark (or the lock screen after a System UI restart)
+// takes every touch and shows black in the pictures, while the game runs on behind it
+const screenOn = () => { try { return /mWakefulness=Awake/.test(sh('adb shell dumpsys power | grep -m1 mWakefulness')); } catch { return null; } };
+const wake = () => {
+  for (const c of ['svc power stayon true', 'settings put system screen_off_timeout 2147483647', 'input keyevent KEYCODE_WAKEUP', 'wm dismiss-keyguard']) { try { sh(`adb shell ${c}`); } catch { /* older Android */ } }
+};
+const closeDialogs = () => { wake(); front(); try { sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); } catch { /* none */ } };
+console.log(`  screen awake before the touch checks: ${screenOn()}`);
 closeDialogs();
+console.log(`  screen awake after waking it: ${screenOn()}`);
 // before every touch: the game must be the app in front (the emulator's "Pixel is starting" screen comes and goes);
 // returns true when another screen had to be pushed away, so a touch check can be tried once more
 const inFront = async () => {
   let pushed = false;
+  if (screenOn() === false) { console.log('  the screen had gone dark: waking it'); wake(); await sleep(2000); pushed = true; }
   for (let k = 0; k < 20; k++) {
     if (front()) { if (pushed) { await sleep(3000); await ev('1'); } return pushed; }
     pushed = true; await sleep(3000);
@@ -231,16 +241,33 @@ for (let attempt = 0; attempt < 2; attempt++) {
 check('a drag on the right half turns the camera', turn !== null && turn > 0.05, { turned_rad: turn === null ? null : +turn.toFixed(3) });
 shot('03_looked', 'after turning the camera with a drag on the right half');
 
-// 6. the RUN button switches to running
-const r = await ev(`(() => { const e = document.getElementById('run'); const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none', x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio, text: e.textContent }; })()`);
-check('the RUN button is on screen', r && r.shown, r);
-if (r && r.shown) {
-  closeDialogs(); await inFront();
-  sh(`adb shell input motionevent DOWN ${Math.round(r.x)} ${Math.round(r.y)}`); await sleep(1200);
-  sh(`adb shell input motionevent UP ${Math.round(r.x)} ${Math.round(r.y)}`);
-  await sleep(4000);
-  const t = await ev(`document.getElementById('run').textContent`);
-  check('tapping RUN switches to running', t === 'WALK', { before: r.text, after: t });
+// 6. the hero's touch buttons (src/ui/controls.js): the Sneak button crouches the hero and stands him up again; without
+// the hero's controls (?controls=0) the old RUN button switches to running
+const heroCtl = await ev('!!(window.__preview && window.__preview.hero)');
+if (heroCtl) {
+  const where = `(() => { const e = document.querySelector('[data-hc="crouch"]'); if (!e) return null; const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none' && s.visibility !== 'hidden' && rc.width > 0, x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio }; })()`;
+  const tapBtn = async (b) => { closeDialogs(); await inFront(); sh(`adb shell input tap ${Math.round(b.x)} ${Math.round(b.y)}`); await sleep(3000); };
+  const crouched = () => ev('window.__preview.hero.state().crouch');
+  let b = await ev(where); for (let k = 0; k < 10 && !(b && b.shown); k++) { await sleep(1000); b = await ev(where); }
+  b = await ev(where);
+  check('the hero\'s touch buttons are on screen (Sneak)', b && b.shown, b);
+  if (b && b.shown) {
+    await tapBtn(b); const c1 = await crouched();
+    shot('03b_sneak', 'the hero sneaking after a tap on Sneak');
+    b = await ev(where); if (b && b.shown) await tapBtn(b); const c2 = await crouched();
+    check('tapping Sneak crouches the hero, tapping again stands him up', c1 === true && c2 === false, { after_first_tap: c1, after_second_tap: c2 });
+  }
+} else {
+  const r = await ev(`(() => { const e = document.getElementById('run'); const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none', x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio, text: e.textContent }; })()`);
+  check('the RUN button is on screen', r && r.shown, r);
+  if (r && r.shown) {
+    closeDialogs(); await inFront();
+    sh(`adb shell input motionevent DOWN ${Math.round(r.x)} ${Math.round(r.y)}`); await sleep(1200);
+    sh(`adb shell input motionevent UP ${Math.round(r.x)} ${Math.round(r.y)}`);
+    await sleep(4000);
+    const t = await ev(`document.getElementById('run').textContent`);
+    check('tapping RUN switches to running', t === 'WALK', { before: r.text, after: t });
+  }
 }
 
 // 7. still no errors and no crash
