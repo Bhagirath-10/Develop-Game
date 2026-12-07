@@ -36,8 +36,8 @@ const PEOPLE = {
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
   npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
-  // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry: a dark-clothed body)
-  npc_x_fleeing_soldier: { char: 'x_fleeing_soldier', fallback: { char: 'o_bahu', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
+  // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
+  npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
