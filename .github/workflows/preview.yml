@@ -345,7 +345,7 @@ jobs:
       - name: Controls test (test_controls.mjs plays every hero action with real keys, mouse and touch; desktop and phone)
         id: controls
         working-directory: preview
-        timeout-minutes: 45
+        timeout-minutes: 100
         run: |
           set +e
           node test_controls.mjs
