@@ -243,7 +243,7 @@ export class Mount {
         const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
         const goal = s.pos.clone().addScaledVector(right, 1.8);
         const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();
-        if (d < 0.7 || (d < 2.2 && x.pos.distanceTo(s.pos) < 2.6)) { x.state = 'waiting'; x.speed = 0; }
+        if (d < 0.7 || x.pos.distanceTo(s.pos) < 2.8) { x.state = 'waiting'; x.speed = 0; }   // within reach to mount (horseNear 3 m): he stops, whichever side he came from
         else {
           const want = Math.atan2(to.x, to.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 3);
           x.speed += ((d > 12 ? 9 : d > 5 ? 3.6 : 1.6) - x.speed) * Math.min(1, dt * 2);

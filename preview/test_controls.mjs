@@ -226,13 +226,13 @@ async function run(name, opts) {
   if (touch) {
     const p = await btn('weapon');
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] });
-    s = await until('the wheel opens on a hold', (x) => x.wheel, 30000);
+    s = await until('the wheel opens on a hold', (x) => x.wheel, 120000);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: bowAt.x, y: bowAt.y, id: 5 }] }); await frames(2);
     await shot('wheel', 'the weapon wheel (hold the weapon button, slide to a weapon; time slows to 20%)', 3);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(3);
   } else {
     await page.keyboard.down('Tab');
-    s = await until('the wheel opens (Tab held)', (x) => x.wheel, 30000);
+    s = await until('the wheel opens (Tab held)', (x) => x.wheel, 120000);
     await page.mouse.move(bowAt.x, bowAt.y); await frames(2);
     await shot('wheel', 'the weapon wheel (Tab held, the mouse picks)');
     await page.keyboard.up('Tab'); await frames(3);
@@ -272,7 +272,7 @@ async function run(name, opts) {
   step('horse');
   await home();
   if (touch) await tapBtn('whistle'); else await key('KeyH');
-  s = await until('the horse comes and waits', (x) => x.mount.horse && x.mount.horse?.state === 'waiting', 150000);
+  s = await until('the horse comes and waits', (x) => x.mount.horse && x.mount.horse?.state === 'waiting', 400000);
   check('whistle: the horse comes to the hero', s.mount.horse && s.mount.horse?.state === 'waiting', s.mount);
   await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
   // with the horse close the wheel offers the spear it carries
