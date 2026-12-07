@@ -52,14 +52,28 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 
 ## Controls
 
-| | keyboard / mouse | phone |
-|---|---|---|
-| walk | `W A S D` or arrows | drag on the left half of the screen |
-| run | hold `Shift` (5 / 15 km/h, doc 09) | `RUN` button |
-| fast review travel | `F` (56 km/h, flies over walls) | — |
-| look | drag with the mouse, wheel to zoom | drag on the right half |
-| views | `O` overview, `V` low flight, `N` next person, `Esc` back | — |
-| other | `T` time of day, `L` names on/off | — |
+| | keyboard / mouse | gamepad | phone |
+|---|---|---|---|
+| walk / jog / sprint | `W A S D`; hold `Shift` jog, tap it twice and hold: sprint (bala bar) | left stick, `A` | the floating stick; past its ring: sprint |
+| sneak | `Ctrl` or a tap of `C` | `L3` | Sneak |
+| jump, vault, climb | `Space` (vaults low walls and the school's rope fences, climbs low ledges) | `X` | Jump (shows Vault / Climb) |
+| talk, mount, pick up | `F` or `E` (the talk menu: talk, namaskara, the way, news, alms, help, intimidate, a practice bout) | `Y` | the context button |
+| strike / heavy / block / dodge / kick / lock | left mouse / hold it / right mouse / `Space` / `F` / `Q` | `RB` / `RT` / `LB` / `B` / `Y` / `R3` | Strike / hold Strike / Block / swipe or Roll / Kick / Target (locks by itself) |
+| weapon / wheel | `R` draw or put away, hold `Tab`: the wheel (time at 20%) | d-pad left, hold | the weapon button, hold |
+| bow, dhyana | hold right mouse aim, hold left mouse draw, let go shoot; `E` dhyana | `LT` / `RT` / `R3` | hold Draw, lift to shoot; Dhyana, tap targets |
+| horse, chariot | `H` whistle, hold `H` chariot; `W` / `S` gait up / down, `A D` steer, `F` off | d-pad up; `A` / `B` | Whistle (hold: chariot); Faster / Slower |
+| satchel | `1`-`4` quick use, hold `C` the satchel | d-pad right, hold | the quick slot; hold Satchel |
+| drop / throw | `G` / left mouse | `B` / `RT` | Drop / Throw |
+| fast review travel | `` ` `` (56 km/h, flies over walls) | — | — |
+| look | drag with the mouse, wheel to zoom | right stick | drag on the right side |
+| views | `O` overview, `V` low flight, `N` next person, `Esc` back | — | — |
+| other | `T` time of day, `L` names on/off, `H` in a scene: Hindi | — | — |
+
+All of it is in the pause menu's Controls page (English and Hindi). The hero's controls are `src/game/player/`
+(`hero.js` joins them; `moves.js`, `melee.js`, `bow.js`, `weapons.js`, `mount.js`, `satchel.js`, `social.js`,
+`body.js` the procedural motion over the clips, `input.js`, `words.js`) and `src/ui/controls.js` (the touch layout,
+wheels, menus, bars); `?controls=0` keeps the plain walker. The touch buttons follow the Settings' touch button size and
+opacity.
 
 Menus (`src/ui/`): `Esc` or `P` pause (phone: the round pause button top left; gamepad: Menu), `M` map, `J` journal;
 in the menus arrows / `W S` move, `A D` or left / right change a setting, `Enter` chooses, `Esc` goes back, `Q` / `E`
@@ -269,6 +283,19 @@ pack, `SITE_DIR=` of `mobile_pack.mjs`, also at most 600k triangles), that the p
 another finger is held on the walk stick, and that Auto in the settings goes back to the phone tier.
 Pictures and `report.json` go to `out/screens/` (the phone's to `out/screens/phone/`).
 
+```bash
+cd preview && npm run build && node test_controls.mjs    # CONTROLS_ONLY=desktop|phone, SHEET=<picture sheet .jpg>
+```
+
+The controls test drives every action of the hero with real input, once with keyboard and mouse (1280 x 720) and once
+as a Pixel 7 held sideways with touch (the stick and the look area by CDP touch events, the buttons by taps and holds):
+sprint and bala, sneaking (the mission's stealth meter of a guard 25 m away), jump and vaulting the school's rope fence,
+swimming in the Ganga, melee (strike, heavy, block, dodge-roll, kick, lock-on), the weapon wheel, the bow with dhyana,
+the horse (whistle, mount, gaits, dismount, the spear it carries), the chariot (called, driven, the mission's vehicle),
+the talk menu (namaskara, the way, alms, intimidate: Dharma), eating from the satchel and the quick slot, picking up,
+throwing and dropping, the Controls page in English and Hindi, and the JS time of the controls. Pictures and
+`report.json` go to `out/controls/`, with a picture sheet of the phone layout.
+
 Hindi text uses two fonts that come with the page (no internet needed, also in the phone app): Noto Sans Devanagari
 (menus, HUD) and Tiro Devanagari Hindi (titles, map names), Devanagari letters only, from the npm packages
 `@fontsource-variable/noto-sans-devanagari` and `@fontsource/tiro-devanagari-hindi`. `npm run build`
@@ -470,3 +497,5 @@ what plays where and when.
   `settings.js`, `strings.js` (English and Hindi words, opening narration, tips), `make_data.mjs` (chapters, missions
   and map data for the menus, `site/assets/game/ui_data.json`), `copy_fonts.mjs` (the Hindi fonts to `site/fonts/`);
   `test_screens.mjs` — the screens test
+- `src/game/player/` — the hero's controls (above); `src/ui/controls.js`, `controls_page.js` — the touch layout and the
+  Controls page; `test_controls.mjs` — the controls test

@@ -58,7 +58,7 @@ export const S = {
     saving: 'Saving', in_mission_save: 'Inside a mission the save keeps its last checkpoint.', at_checkpoint: 'from checkpoint',
     play_time: 'Played', place: 'Place', saves_title: 'Saves', delete_q: 'Delete this save?', delete: 'Delete',
     // credits
-    credits_title: 'Credits',
+    credits_title: 'Credits', controls: 'Controls',
   },
   hi: {
     title: 'RATHAYUGA', subtitle: 'Rise of a Maharathi', press_any: 'कोई भी कुंजी दबाएँ', tap_begin: 'शुरू करने के लिए छुएँ', press_a: 'A दबाएँ',
@@ -107,7 +107,7 @@ export const S = {
     new_q: 'नया खेल शुरू करें? पिछली बार सहेजने के बाद का सब खो जाएगा।', damaged: 'यह सहेजा खेल खराब है।', no_saves: 'अभी कोई सहेजा खेल नहीं।',
     saving: 'सहेजा जा रहा है', in_mission_save: 'मिशन के बीच सहेजने पर पिछला चेकपॉइंट रखा जाता है।', at_checkpoint: 'चेकपॉइंट से',
     play_time: 'खेला', place: 'स्थान', saves_title: 'सहेजे खेल', delete_q: 'यह सहेजा खेल मिटाएँ?', delete: 'मिटाएँ',
-    credits_title: 'आभार',
+    credits_title: 'आभार', controls: 'नियंत्रण',
   },
 };
 

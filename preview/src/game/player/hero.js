@@ -1,0 +1,491 @@
+// The hero's controls, end to end (doc 11 C12, doc 08, doc 09, doc 10, doc 12): the one place that turns keys, the
+// mouse, a gamepad and the touch layout (src/ui/controls.js) into what the hero does, by context:
+//   on foot      walk / jog / sprint (bala), sneak, jump, vault, climb, swim; talk menu; pick up, drop, throw
+//   melee        light / heavy strike, block and parry, counter, dodge-roll, kick, lock-on and cycling (melee.js)
+//   bow          aim, draw, shoot, Full lock on the phone, dhyana (bow.js)
+//   weapons      draw / holster, the weapon wheel (time slows to 20%), the shield (weapons.js)
+//   mounts       whistle, mount, ride in five gaits, dismount; the chariot: call, take the reins, drive (mount.js)
+//   satchel      eat and drink to heal, four quick slots (satchel.js)
+// main.js gives it the walker's tests (floor, walls, people, trees) and calls move() in place of its own walker,
+// update() once a frame after the mission and the people, key() / keyUp() for the keys, shift() with the floating
+// origin.  The mission (game.js, systems.js) is used through its own methods; three of them are wrapped here, in
+// bridge(), so the mission's code stays as it is: interact (the talk menu comes after the mission's own talks),
+// hurtHero (block, parry and dodge take the blow first), watcherSees (sneaking is seen from closer).
+import * as THREE from 'three';
+import { pose, setClip } from '../../people.js';
+import { audio } from '../../audio/audio.js';
+import { Input, HOLD_S } from './input.js';
+import { Moves, WATER_Y } from './moves.js';
+import { Melee } from './melee.js';
+import { Weapons } from './weapons.js';
+import { Bow } from './bow.js';
+import { Mount } from './mount.js';
+import { Satchel, Carry } from './satchel.js';
+import { Social } from './social.js';
+import { Actor, actorsNear } from './actors.js';
+import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
+import { W, ITEM } from './words.js';
+import { Controls } from '../../ui/controls.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const _a = new THREE.Vector3();
+const CLIP_PRIO = ['once', 'bow', 'mount', 'swim', 'crouch'];
+const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
+
+export class HeroControl {
+  // c: { state, hero, world, scene, camera, manifest, base, canvas, tune, keys, walkers(), game(), ui, floorAt, wallAhead,
+  //      bumpInto, treeAt, freeSpot, solidsNear, ray }
+  constructor(c) {
+    Object.assign(this, { c, state: c.state, hero: c.hero, world: c.world, scene: c.scene, camera: c.camera, manifest: c.manifest, base: c.base });
+    this.floorAt = c.floorAt; this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
+    this.input = new Input();
+    this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
+    this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
+    this.counts = { jump: 0, vault: 0, climb: 0, dodge: 0, strike: 0, shot: 0 };      // done since the start (the test reads them)
+    this.actors = new WeakMap(); this.clips = {}; this.clipNow = null; this.gesture = null; this.throwAnim = null;
+    this.localHp = 100; this.wheelOpen = false; this.satchelOpen = false; this.timeScale = 1; this.lastPrompt = null;
+    this.ui = new Controls(this);
+    this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
+    this.bridge();
+    if (this.game) this.game.c.heroControls = this;
+    this.setupMouse();
+    this.ready = true;
+    this.debug = { MOVES, track };      // the pose sheet of the tests
+  }
+  get game() { return this.c.game(); }
+  walkers() { return this.c.walkers(); }
+  actorFor(kind, ref) { let a = this.actors.get(ref); if (!a) { a = new Actor(this, kind, ref); this.actors.set(ref, a); } return a; }
+  actorsNear(p, r) { return actorsNear(this, p, r); }
+  lang() { return (this.game && this.game.hud.lang) || this.c.ui?.lang || 'en'; }
+  w(k) { const L = W[this.lang()] || W.en; return L[k] ?? W.en[k] ?? k; }
+  itemName(id) { const n = ITEM[id]; return n ? n[this.lang()] || n.en : (this.game ? this.game.hud.item(id) : id); }
+  say(key, secs = 1.5) { this.toast(this.w(key), secs); }
+  toast(text, secs = 1.5) { if (!text) return; if (this.game) this.game.hud.toast(text, secs); else this.ui.toast(text, secs); this.lastToast = text; }
+  // the mission's own numbers when there is a mission running (journaled for Retry), else the hero's numbers directly
+  dharma() { return this.game ? this.game.progress.dharma : 0; }
+  addDharma(n, why) {
+    const g = this.game; if (!g || !n) return;
+    const ctx = g.runner.ctx; if (ctx) ctx.addNumber('dharma', null, n); else g.progress.dharma += n;
+    g.hub.log(`dharma ${n > 0 ? '+' : ''}${n}: ${why}`);
+    // in the story campaign the Dharma feed shows the change with its reason (campaign.js watchNumbers); else a toast
+    if (g.campaign) { const k = 'why_' + String(why).replace(/\W+/g, '_'); const t = this.w(k); g.campaign.lastReason = { kind: 'deed', text: t === k ? why : t }; }
+    else this.toast(`${this.w('dharma')} ${n > 0 ? '+' : ''}${n}`, 1.4);
+    g.bus.emit('DharmaChanged', { amount: n, reason: why });
+  }
+  addStanding(a, n) {
+    const g = this.game; if (!g || !n) return;
+    const key = a.rosterId || 'townsfolk'; const ctx = g.runner.ctx;
+    if (ctx) ctx.addNumber('standing', key, n); else g.progress.standing[key] = (g.progress.standing[key] || 0) + n;
+  }
+  hp() { return this.game ? this.game.sys.heroHp : this.localHp; }
+  heal(n) { if (this.game) this.game.sys.heroHp = Math.min(100, this.game.sys.heroHp + n); else this.localHp = Math.min(100, this.localHp + n); }
+  hurt(n) {
+    if (this.game) this.origHurt(n); else this.localHp = Math.max(0, this.localHp - n);
+    this.ui.flash();
+    if (this.hp() <= 0) { this.say('hero_down', 2.5); this.melee.flinch = 1.2; setTimeout(() => this.heal(30), 1500); }
+  }
+  sound(kind, pos) {
+    const p = pos || this.state.pos.clone().add(V(0, 1.2, 0));
+    const map = { swish: ['arrow_whoosh', 0.35], punch: ['hit_body', 0.7], cut: ['hit_body', 0.8], thud: ['hit_wood', 0.9], block: ['hit_wood', 0.7], parry: ['hit_wood', 1], dodge: ['step_dirt', 0.8],
+      pickup: ['ui_pickup', 0.5], throw: ['arrow_whoosh', 0.4], stone: ['hit_ground', 0.8], pot: ['hit_wood', 0.8], eat: ['ui_tick', 0.4], drink: ['step_water', 0.5], whistle: ['ui_objective', 0.6],
+      mount: ['step_dirt', 0.7], dhyana: ['ui_pause', 0.5], mark: ['ui_tick', 0.6], splash: ['step_water', 0.9], land: ['step_dirt', 0.8] };
+    const m = map[kind]; if (!m) return;
+    try { audio.play(m[0], { pos: p, gain: m[1], ref: 4, prio: 2, as: 'hero_' + kind }); } catch { /* no sound yet */ }
+  }
+  audioDraw() { this.sound('swish'); }
+  audioBow(kind, pos, draw) { try { if (kind === 'draw') audio.bowDraw(this.state.pos.clone().add(V(0, 1.4, 0))); else if (kind === 'cancel') audio.bowCancel(); else if (kind === 'release') audio.bowRelease(pos, draw, true); } catch { /* */ } }
+  buzz(ms) { if (this.input.device === 'touch' && navigator.vibrate && this.c.ui?.settings?.haptics !== false) try { navigator.vibrate(ms); } catch { /* */ } }
+  onJump() { this.sound('land'); this.counts.jump++; }
+  onLand() { this.sound('land'); }
+  onAction(kind) { this.sound('land'); this.counts[kind] = (this.counts[kind] || 0) + 1; }
+  setRigClip(rig, name) { setClip(rig, name); }
+  heroGesture(kind, secs) { this.gesture = { kind, t: 0, dur: secs }; }
+
+  // ---- the mission's methods this file needs to step in front of
+  bridge() {
+    const g = this.game; if (!g) return;
+    const origInteract = g.interact.bind(g);
+    g.interact = () => this.social.interact(origInteract);
+    this.origHurt = g.sys.hurtHero.bind(g.sys);
+    g.sys.hurtHero = (amount) => {
+      // the foe that struck: the nearest one fighting within 2.5 m
+      let att = null, bd = 2.6;
+      for (const x of g.sys.foes()) if (x.task === 'fight_player' && x.obj) { const d = g.sceneOf(x.pos).distanceTo(this.state.pos); if (d < bd) { bd = d; att = this.actorFor('mission', x); } }
+      const dmg = this.melee.incoming(amount, att);
+      if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
+    };
+    // the mission's talk prompt is not shown over a foe (the context there is the fight)
+    const prompt = g.updatePrompt.bind(g);
+    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); };
+    const sees = g.watcherSees.bind(g);
+    g.watcherSees = (w, p) => {
+      const d = sees(w, p); if (d === null || p) return d;
+      // sneaking (doc 08 C8.2): seen at 20 m instead of 40, and the meter fills slower; swimming low in the water too
+      if (this.moves.crouch || this.moves.swim) { if (d > 20) return null; return Math.max(d, 15.5); }
+      return d;
+    };
+  }
+  // ---- mouse on the 3D view (main.js keeps its drag-to-look)
+  setupMouse() {
+    const cv = this.c.canvas;
+    // mouse events, not pointer events: a second button pressed while one is held (draw while aiming) makes no
+    // pointerdown, only a mousedown
+    const fromTouch = (e) => !!(e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+    cv.addEventListener('mousedown', (e) => { if (fromTouch(e)) return; this.input.device = 'kb'; this.input.mouseDown(e); });
+    addEventListener('mousemove', (e) => { if (!fromTouch(e)) this.input.mouseMove(e); });
+    addEventListener('mouseup', (e) => { if (!fromTouch(e)) this.input.mouseUp(e); });
+    cv.addEventListener('auxclick', (e) => e.preventDefault());
+  }
+  // keydown after the mission had its turn (main.js): true = this key is the hero's (not a walking key)
+  key(e) {
+    if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return false;
+    this.input.device = 'kb';
+    this.input.key(e, true);
+    if (this.social.menu || this.wheelOpen || this.satchelOpen) {
+      if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|Tab)/.test(e.code)) return true;
+    }
+    return !MOVE_KEYS.has(e.code) && /^(Space|KeyF|KeyE|KeyR|Tab|KeyC|Control|KeyQ|KeyH|KeyG|Digit[1-4]|Enter|KeyT|KeyZ)/.test(e.code);
+  }
+  keyUp(e) { this.input.key(e, false); }
+  // Esc (ui.js): closes an open wheel or menu first
+  back() {
+    if (this.social.menu) { this.social.close(); return true; }
+    if (this.wheelOpen) { this.closeWheel(null); return true; }
+    if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
+    return false;
+  }
+  shift(d) { this.mount.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
+  ownsTouch() { return true; }
+
+  // ---- the context: what the buttons mean now
+  context() {
+    if (this.mount.riding) return 'horse';
+    if (this.mount.driving) return 'chariot';
+    if (this.moves.swim) return 'water';
+    if (this.carry.held) return 'carry';
+    if (this.weapons.bowReady || this.bow.aiming || (this.game && this.game.arch)) return 'bow';
+    if (this.weapons.melee && this.weapons.drawn) return 'melee';
+    if (this.melee.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 6)) return 'melee';
+    return 'foot';
+  }
+  // what the context button does here, for the prompt and the button's word
+  contextAction() {
+    const m = this.mount, g = this.game;
+    if (m.riding) return 'dismount';
+    if (m.driving) return 'leave_chariot';
+    const hN = m.horseNear(3), cN = m.chariotNear();
+    if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
+    if (hN) return 'mount';
+    if (cN) return 'board';
+    if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
+    if (this.social.missionWants()) return 'mission';
+    // a thing to pick up or a person to meet: the nearer one
+    const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
+    if (thing && person) return person.pos(_a).distanceTo(this.state.pos) < Math.hypot(thing.pos.x - this.state.pos.x, thing.pos.z - this.state.pos.z) + 0.3 ? 'talk' : 'pick_up';
+    if (thing) return 'pick_up';
+    if (person) return 'talk';
+    return null;
+  }
+  doContext() {
+    const act = this.contextAction(); const g = this.game;
+    switch (act) {
+      case 'dismount': return this.mount.dismount();
+      case 'leave_chariot': return this.mount.leaveChariot();
+      case 'mount': return this.mount.mount();
+      case 'board': return this.mount.board();
+      case 'mission': return g ? g.interact() : false;
+      case 'pick_up': return this.carry.pickUp();
+      case 'talk': return this.social.interact(null);
+      default: return false;
+    }
+  }
+  moveDir(f, r) {
+    const s = this.state; const fwd = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw)); const right = V(-fwd.z, 0, fwd.x);
+    const d = fwd.multiplyScalar(f).add(right.multiplyScalar(r)); return d.lengthSq() > 1e-6 ? d.normalize() : V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+  }
+  // ---- the wheels
+  openWheel() { if (this.mount.driving) return; this.wheelOpen = true; this.wheelPick = null; this.ui.showWheel(true); }
+  closeWheel(pick) { this.wheelOpen = false; this.ui.showWheel(false); if (pick) this.weapons.choose(pick); }
+  toggleSatchel(on) { this.satchelOpen = on; this.ui.showSatchel(on); }
+
+  // ======================================================================= every frame, in place of main.js's walker
+  move(dt) {
+    const inp = this.input; inp.frame(); this.dtNow = dt;
+    const s = this.state, g = this.game, keys = this.c.keys;
+    const locked = !!(g && g.inputLocked()) || (this.c.ui && this.c.ui.mode !== 'play');
+    const auto = !!(g && g.autopilot && g.autopilot.on);
+    const K = (c) => keys.has(c);
+    let f = locked ? 0 : (K('KeyW') || K('ArrowUp') ? 1 : 0) - (K('KeyS') || K('ArrowDown') ? 1 : 0) - inp.stick.y - this.c.tune.pad.y;
+    let r = locked ? 0 : (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) + inp.stick.x + this.c.tune.pad.x;
+    if (this.social.menu || this.wheelOpen || this.satchelOpen) { if (this.social.menu || this.satchelOpen) { f = 0; r = 0; } }
+    const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
+    const ctx = this.context();
+    this.ctxNow = ctx;
+    if (locked) { this.melee.setBlock(false); if (this.bow.aiming) this.bow.setAim(false); if (this.social.menu) this.social.close(); if (this.wheelOpen) this.closeWheel(null); }
+
+    // ---- menus open: they take the keys
+    if (this.social.menu) {
+      if (P('k:ArrowUp') || P('k:KeyW') || P('p:12')) this.social.move(-1);
+      if (P('k:ArrowDown') || P('k:KeyS') || P('p:13')) this.social.move(1);
+      if (P('k:Enter') || P('k:Space') || P('p:0')) this.social.confirm();
+      for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const o = this.social.menu?.list[i - 1]; if (o) this.social.choose(o); }
+      if (P('k:KeyG')) this.social.choose('m_greet');
+      if (P('k:KeyT')) this.social.choose('m_intimidate');
+      if (P('k:KeyF') || P('k:KeyE') || P('p:1') || P('p:3')) this.social.close();
+    } else if (this.satchelOpen) {
+      if (Rl('k:KeyC') || Rl('p:15') || P('k:Escape') || P('p:1')) this.toggleSatchel(false);
+      // the gamepad: up / down choose, A eats
+      const list = this.satchel.items();
+      if (P('p:12') || P('p:13')) { this.satchelSel = ((this.satchelSel || 0) + (P('p:13') ? 1 : -1) + list.length) % Math.max(1, list.length); this.ui.showSatchel(true); }
+      if (P('p:0') && list.length) { this.satchel.use(list[(this.satchelSel || 0) % list.length].id); this.toggleSatchel(false); }
+      for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const it = this.satchel.items()[i - 1]; if (it) { this.satchel.use(it.id); this.toggleSatchel(false); } }
+    } else if (!locked && !auto) this.actions(ctx, f, r, P, D, T, Rl);
+
+    // ---- weapon wheel (held): the direction of the mouse / right stick / finger picks
+    if (this.wheelOpen) {
+      const ax = inp.pad.axes; if (Math.hypot(ax[2], ax[3]) > 0.5) this.wheelPick = this.ui.wheelAt(Math.atan2(ax[2], -ax[3]));
+      const up = Rl('k:Tab') || Rl('p:14') || Rl('t:weapon');
+      if (up) this.closeWheel(this.wheelPick);
+    }
+    this.timeScale = this.wheelOpen ? 0.2 : this.bow.focus ? 0.3 : 1;
+
+    // ---- the body moves
+    this.mount.update(dt);
+    if (auto) {
+      // the test autopilot moves the hero itself: a horse or the mission's chariot under him goes with him
+      const x = this.mount.riding ? this.mount.horse : this.mount.driving ? this.mount.chariot : null;
+      if (x) { x.pos.copy(s.pos); x.yaw = s.yaw; x.speed = s.speed || 0; }
+    }
+    else if (this.mount.riding || this.mount.driving) {
+      const dir = Math.hypot(f, r) > 0.2 && (inp.stick.on || Math.abs(this.c.tune.pad.x) + Math.abs(this.c.tune.pad.y) > 0.2) ? this.moveDir(f, r) : null;
+      const kbTurn = !dir ? (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) : 0;
+      this.mount.drive(dt, { faster: P('k:KeyW') || P('k:ArrowUp') || P('t:faster') || P('p:0') || P('k:ShiftLeft'), slower: P('k:KeyS') || P('k:ArrowDown') || P('t:slower') || P('p:1'),
+        hold: (K('KeyW') || K('ArrowUp') || (dir && Math.hypot(f, r) > 0.6)), mag: Math.hypot(f, r), turn: kbTurn, dir });
+    } else {
+      const S = this.manifest.speeds_mps;
+      const lockYaw = this.melee.lock && !this.bow.aiming;
+      if (lockYaw) { const p = this.melee.lock.pos(_a); s.yaw = lerpAngle(s.yaw, Math.atan2(p.x - s.pos.x, p.z - s.pos.z), Math.min(1, dt * 10)); }
+      let cap = g && !s.fast ? g.speedCap(S) : Infinity;
+      if (this.melee.attack || this.melee.blocking) cap = Math.min(cap, 1.0);
+      if (this.weapons.shieldOn && this.melee.blocking) cap = Math.min(cap, S.walk * 0.6);
+      if (this.carry.held && this.carry.held.kind === 'pot') cap = Math.min(cap, S.run);
+      this.moves.update(dt, { f: this.melee.flinch > 0 ? 0 : f, r: this.melee.flinch > 0 ? 0 : r, run: D('k:ShiftLeft') || D('k:ShiftRight') || D('p:0') || (inp.stick.on && Math.hypot(inp.stick.x, inp.stick.y) > 0.92),
+        sprintTap: P('k:ShiftLeft') || P('k:ShiftRight') || P('p:0'), sprintHeld: D('k:ShiftLeft') || D('k:ShiftRight') || D('p:0'), sprintEdge: inp.stick.edge, sprintAlways: false,
+        jump: this.jumpNow, crouchToggle: this.crouchNow, speedCap: cap, keepYaw: lockYaw || this.bow.aiming });
+    }
+    this.jumpNow = false; this.crouchNow = false;
+    if (this.moves.swim && this.weapons.drawn) { this.weapons.holster(); this.bow.setAim(false); }
+    if (this.moves.swim && this.carry.held) this.carry.drop();
+
+    // ---- the body: in the saddle, on the chariot, swimming, or on its feet
+    const seat = this.mount.seat();
+    const obj = this.hero.obj;
+    obj.position.copy(seat ? seat.pos : s.pos); obj.rotation.y = seat ? seat.yaw : s.yaw;
+    const rig = this.hero.rig;
+    rig.root.rotation.x = 0; rig.root.position.z = 0;
+    if (this.moves.swim && !seat) { obj.position.y = WATER_Y - 0.62; rig.root.rotation.x = 1.15; rig.root.position.z = -0.55; }
+    // what hangs on the body (the shield, a spear on the back, the scabbard) is not drawn while he swims
+    for (const k of ['back', 'shield', 'waist']) { const a = this.weapons.attached[k]; if (a) a.mesh.visible = !(this.moves.swim && !seat); }
+    if (this.melee.dodge) { const k = this.melee.dodge.t / 0.38; rig.root.rotation.x = Math.sin(Math.min(1, k) * Math.PI) * 0.55; obj.position.y -= Math.sin(Math.min(1, k) * Math.PI) * 0.25; }
+    this.wantClip('mount', seat ? 'idle' : null);
+    this.wantClip('swim', this.moves.swim && !seat ? 'idle' : null);
+    this.wantClip('crouch', this.moves.crouch && !seat ? 'crouch_walk' : null);
+    this.resolveClip();
+    if (this.clipNow === 'crouch_walk' && rig.anim && rig.anim.act.crouch_walk) rig.anim.act.crouch_walk.timeScale = s.speed > 0.1 ? Math.min(1.6, s.speed / 0.9) : 0;
+    const amount = seat ? 0 : s.speed / this.manifest.speeds_mps.walk;
+    s.phase += dt * (s.speed > 0.05 ? (2.0 + s.speed * 1.2) : 0);
+    pose(rig, s.phase, Math.min(1.6, amount * (amount > 1.5 ? 0.75 : 1)), performance.now() / 900);
+    this.poseHero(dt, seat);
+    // the camera: higher and further on a horse or a chariot, in the water lower
+    s.camLift = seat ? (this.mount.riding ? 1.05 : 0.85) : this.moves.swim ? 0.35 : this.moves.crouch ? -0.35 : 0;
+    s.camFar = seat ? (this.mount.riding ? 1.15 : 1.5) : 1;
+    return true;
+  }
+
+  // the buttons by context (doc 11 C12)
+  actions(ctx, f, r, P, D, T, Rl) {
+    const inp = this.input, g = this.game, mel = this.melee, wpn = this.weapons, bow = this.bow, m = this.mount;
+    const arch = !!(g && g.arch);
+    // ---- anywhere: weapon (tap R / the weapon button = draw-holster, hold Tab / the button / d-pad left = wheel)
+    if (P('k:Tab') || inp.holdStart('t:weapon') || inp.holdStart('p:14')) this.openWheel();
+    if (!D('t:weapon')) inp.holdDone('t:weapon'); if (!D('p:14')) inp.holdDone('p:14');
+    if (P('k:KeyR') || T('t:weapon') || T('p:14')) { if (!this.wheelOpen) { wpn.toggleDraw(); if (!wpn.bowReady) bow.setAim(false); } }
+    // satchel: hold C / d-pad right / the satchel button; tap = the first quick slot (C tap is sneak on keys)
+    if (inp.holdStart('k:KeyC') || inp.holdStart('p:15') || inp.holdStart('t:satchel')) this.toggleSatchel(true);
+    for (const n of ['k:KeyC', 'p:15', 't:satchel']) if (!D(n)) inp.holdDone(n);
+    if (T('t:satchel') || T('p:15')) this.satchel.quickUse(0);
+    for (let i = 1; i <= 4; i++) if (P('k:Digit' + i) && !(g && g.choice)) this.satchel.quickUse(i - 1);
+    if (P('t:quick')) this.satchel.quickUse(0);
+    // whistle: tap = the horse, hold = the chariot (doc 09 C4)
+    if (T('k:KeyH') || T('t:whistle') || T('p:12')) m.whistle();
+    if (inp.holdStart('k:KeyH') || inp.holdStart('t:whistle') || inp.holdStart('p:12')) m.callChariot();
+    for (const n of ['k:KeyH', 't:whistle', 'p:12']) if (!D(n)) inp.holdDone(n);
+    // sneak: Ctrl, a tap of C, L3, the touch button (a toggle)
+    if (P('k:ControlLeft') || P('k:ControlRight') || T('k:KeyC') || P('p:10') || P('t:crouch')) if (ctx !== 'horse' && ctx !== 'chariot') this.crouchNow = true;
+    // drop / throw what is in the hand
+    if (ctx === 'carry') {
+      if (P('k:KeyG') || P('p:1') || P('t:drop')) this.carry.drop();
+      if ((Rl('m:0') && inp.mouse.drag < 8) || P('p:7') || P('p:5') || P('t:attack')) { this.throwAnim = { t: 0 }; this.carry.throw(); }
+    }
+    // ---- the context button: F / E / Y / the touch button (melee: F is the kick, doc 11 C12)
+    // F / Y kick only in a fight (a foe within 4 m and a weapon drawn); else they are the context button
+    const kickMode = ctx === 'melee' && wpn.drawn && mel.foes().some((a) => a.pos(_a).distanceTo(this.state.pos) < 4);
+    const useKey = kickMode ? false : P('k:KeyF');
+    if (useKey || P('k:KeyE') || P('t:context') || (P('p:3') && !kickMode)) { if (!(ctx === 'bow' && bow.aiming && P('k:KeyE'))) this.doContext(); }
+    // ---- jump / vault / climb (Space, X); with a melee weapon Space is the dodge
+    if ((P('k:Space') && ctx !== 'melee') || P('p:2') || P('t:jump')) this.jumpNow = true;
+    // ---- melee (fists when nothing is drawn: a click near a foe or a drawn weapon)
+    const fight = ctx === 'melee' || (ctx === 'foot' && !arch);
+    if (fight || ctx === 'horse') {
+      // light: a short click (not a drag), RB, a tap of Strike; heavy: hold (LMB, the button), RT
+      const lmbUp = Rl('m:0'), lmbClick = lmbUp > 0 && inp.mouse.drag < 8;
+      const holdLmb = D('m:0') && inp.mouse.drag < 8 && inp.heldFor('m:0') > HOLD_S;
+      const holdTouch = D('t:attack') && inp.heldFor('t:attack') > HOLD_S;
+      if ((holdLmb || holdTouch) && !mel.attack && (ctx === 'melee' || ctx === 'foot')) mel.charge += this.dtNow || 1 / 30;
+      const chargeDone = mel.charge > 0 && (!D('m:0') && !D('t:attack'));
+      if (chargeDone || mel.charge > 0.75) { mel.charge = 0; mel.heavy(); inp.mouse.drag = 99; }
+      else if ((lmbClick && lmbUp < HOLD_S) || P('p:5') || T('t:attack')) { if (ctx !== 'foot' || wpn.drawn || this.melee.foes().length || inp.device !== 'kb' || lmbClick) mel.light(); }
+      if (P('p:7') && ctx === 'melee') mel.heavy();
+      if (ctx === 'melee') {
+        mel.setBlock(D('m:2') || D('p:4') || D('t:block'));
+        if (P('k:Space') || P('p:1') || P('t:dodge') || this.ui.swipe) { const dir = Math.hypot(f, r) > 0.2 ? this.moveDir(f, r) : (this.ui.swipe ? this.ui.swipeDir() : V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw))); mel.startDodge(dir); }
+        if ((P('k:KeyF') && kickMode) || (P('p:3') && kickMode) || P('t:kick')) mel.kick();
+      } else mel.setBlock(false);
+      this.ui.swipe = null;
+    }
+    // ---- lock-on: Q / middle mouse / R3 / the target button; hold Q to let go; the phone locks by itself in a fight
+    if (!bow.aiming) {
+      if (P('k:KeyQ') || P('m:1') || P('p:11') || P('t:target')) mel.lockOn(true);
+      if (inp.heldFor('k:KeyQ') > 0.6) mel.unlock();
+      if (inp.device === 'touch' && ctx === 'melee' && !mel.lock) { const best = mel.ranked(8)[0]; if (best) mel.lock = best.a; }
+    }
+    // ---- the bow (outside the archery minigame): aim with RMB / LT / the draw button; draw with LMB / RT; dhyana E / R3
+    if (!arch && (wpn.bowReady || bow.aiming) && (ctx === 'bow' || ctx === 'horse')) {
+      const aimHeld = D('m:2') || D('p:6') || D('t:draw') || D('t:aim');
+      if (aimHeld && !bow.aiming) bow.setAim(true);
+      if (!aimHeld && bow.aiming && !bow.drawing && !bow.volley) bow.setAim(false);
+      if (P('m:0') || P('p:7') || P('t:draw')) bow.startDraw();
+      if (Rl('m:0') || Rl('p:7') || Rl('t:draw')) bow.release();
+      if ((P('k:KeyE') || P('p:11') || P('t:dhyana')) && bow.aiming) bow.toggleFocus();
+    }
+  }
+
+  // ---- clips of the hero: one override at a time, by priority
+  wantClip(ch, name) { this.clips[ch] = name; }
+  setClipOnce(name, secs) { this.clips.once = name; this.onceUntil = performance.now() + secs * 1000; }
+  resolveClip() {
+    if (this.clips.once && performance.now() > this.onceUntil) this.clips.once = null;
+    let want = null; for (const ch of CLIP_PRIO) if (this.clips[ch]) { want = this.clips[ch]; break; }
+    if (want !== this.clipNow) { this.clipNow = want; setClip(this.hero.rig, want); }
+  }
+  // the procedural layer over the clip (body.js)
+  poseHero(dt, seat) {
+    const rig = this.hero.rig, obj = this.hero.obj, ps = [];
+    if (seat) ps.push(MOVES[seat.pose]);
+    if (this.moves.swim && !seat) { const k = (Math.sin(performance.now() / 420) + 1) / 2; ps.push(addPoses(scalePose(MOVES.swimA, k), scalePose(MOVES.swimB, 1 - k))); }
+    if (this.moves.air) ps.push(MOVES.tuck);
+    if (this.moves.action) ps.push(this.moves.action.kind === 'vault' ? MOVES.vault : MOVES.climb);
+    const mp = this.melee.heroPose(); if (mp && !this.bow.aiming) ps.push(mp);
+    // the wrist: the blade out along the arm at the moment of a strike, and the spear held level
+    const at = this.melee.attack; const base = this.weapons.current === 'spear' ? 0.85 : 0.5;
+    this.weapons.setTilt(this.debugTilt ?? (at ? Math.max(base, Math.sin(Math.min(1, at.t / at.dur) * Math.PI)) : base));
+    const e = this.satchel.pose(); if (e) ps.push(track(MOVES.eat, e.t));
+    if (this.carry.held && !this.throwAnim) ps.push(MOVES.carryR);
+    if (this.throwAnim) { this.throwAnim.t += dt; ps.push(track(MOVES.throwR, Math.min(1, this.throwAnim.t / 0.45))); if (this.throwAnim.t > 0.45) this.throwAnim = null; }
+    if (this.gesture) { this.gesture.t += dt; const k = this.gesture.t / this.gesture.dur; ps.push(scalePose(MOVES[this.gesture.kind], Math.min(1, Math.sin(Math.min(1, k) * Math.PI) * 5))); if (k >= 1) this.gesture = null; }
+    if (this.debugPose) { ps.length = 0; ps.push(this.debugPose); }
+    if (ps.length) applyPose(rig, obj, addPoses(...ps), { blade: this.weapons.handMesh() });
+    this.weapons.orientShield(obj, this.melee.blocking);
+  }
+
+  // ======================================================================= after the mission and the people (main.js)
+  update(dt, real = dt) {
+    if (!this.ready) return;
+    const g = this.game;
+    this.melee.update(dt, this.input);
+    this.bow.update(dt, real);
+    this.satchel.update(dt); this.carry.update(dt); this.social.update();
+    this.melee.posePeople(); this.social.pose();
+    // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
+    if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
+    if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }
+    this.ui.update(dt, real);
+  }
+
+  // ======================================================================= hooks for the automatic test (test_controls.mjs)
+  testApi() {
+    const h = this;
+    const r1 = (v) => Math.round(v * 10) / 10;
+    return {
+      state: () => ({ ctx: h.ctxNow, mode: h.moves.mode, speed: r1(h.state.speed), bala: r1(h.moves.bala), crouch: h.moves.crouch, swim: h.moves.swim, wade: h.moves.wade, air: h.moves.air, action: h.moves.action && h.moves.action.kind,
+        y: r1(h.state.pos.y * 10) / 10, hp: r1(h.hp()), dhyana: r1(h.bow.dhyana), focus: h.bow.focus, marks: h.bow.marks.length, aiming: h.bow.aiming, draw: r1(h.bow.draw), arrows: h.weapons.arrows, shots: h.bow.shots,
+        weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),
+        lock: h.melee.lock ? h.melee.lock.name() : null, attack: h.melee.attack && h.melee.attack.move, blocking: h.melee.blocking, dodge: !!h.melee.dodge, melee: h.melee.log.slice(-12),
+        wheel: h.wheelOpen, satchel: h.satchelOpen, timeScale: h.timeScale, menu: h.social.menu ? h.social.menu.list.slice() : null, talkLog: h.social.log.slice(-8), line: h.social.lastLine || null,
+        mount: h.mount.state(), held: h.carry.held ? h.carry.held.kind : null, things: h.carry.things.length, carryLog: h.carry.log.slice(-6), items: Object.fromEntries(h.satchel.items().map((x) => [x.id, x.n])),
+        context: h.contextAction(), counts: { ...h.counts }, dharma: h.dharma(), toast: h.lastToast || null, clip: h.clipNow, device: h.input.device, spars: [...h.melee.spars.values()].map((s) => ({ name: s.actor.name(), hp: Math.round(s.hp), phase: s.phase, over: s.over })) }),
+      // places to try things: the nearest rope fence of the school (stand 1.5 m before it, facing it), deep water, a person
+      fenceSpot: () => {
+        const p = h.state.pos; let best = null, bd = 1e9;
+        for (const e of h.world.tiles.values()) for (const run of e.place.dressFences || []) for (let i = 0; i < run.length - 1; i++) {
+          const ox = e.group.position.x, oz = e.group.position.z; const a = V(ox + run[i][0], 0, oz - run[i][1]), b = V(ox + run[i + 1][0], 0, oz - run[i + 1][1]);
+          const mid = a.clone().lerp(b, 0.5); const d = mid.distanceTo(V(p.x, 0, p.z)); if (d < bd) { bd = d; best = { a, b, mid }; }
+        }
+        if (!best) return null;
+        const along = best.b.clone().sub(best.a).normalize(); const n = V(-along.z, 0, along.x);
+        const from = best.mid.clone().addScaledVector(n, 1.0); const gy = h.world.heightAt(from, false); from.y = gy ?? 0;
+        const km = h.world.toWorldKm(from); const deg = (Math.atan2(-n.x, n.z) * 180 / Math.PI);
+        return { x_km: km.x, y_km: km.y, faceYaw: Math.atan2(-n.x, -n.z), side: n.dot(V(p.x, 0, p.z).sub(best.mid)) > 0 ? 1 : -1, deg };
+      },
+      sideOfFence: () => {
+        const p = h.state.pos; let best = null, bd = 1e9;
+        for (const e of h.world.tiles.values()) for (const run of e.place.dressFences || []) for (let i = 0; i < run.length - 1; i++) {
+          const ox = e.group.position.x, oz = e.group.position.z; const a = V(ox + run[i][0], 0, oz - run[i][1]), b = V(ox + run[i + 1][0], 0, oz - run[i + 1][1]);
+          const mid = a.clone().lerp(b, 0.5); const d = mid.distanceTo(V(p.x, 0, p.z)); if (d < bd) { bd = d; best = { a, b, mid }; }
+        }
+        if (!best) return 0; const along = best.b.clone().sub(best.a).normalize(); const n = V(-along.z, 0, along.x); return Math.sign(n.dot(V(p.x, 0, p.z).sub(best.mid)));
+      },
+      faceYaw: (yaw) => { h.state.yaw = h.state.camYaw = yaw; },
+      waterSpot: (x0, y0, r = 0.25) => {
+        let best = null;
+        for (let dx = -r; dx <= r; dx += 0.004) for (let dy = -r; dy <= r; dy += 0.004) { const hh = h.c.heightAtKm(x0 + dx, y0 + dy); if (hh !== null && hh < WATER_Y - 1.6) { const d = Math.hypot(dx, dy); if (!best || d < best.d) best = { x_km: x0 + dx, y_km: y0 + dy, d, h: hh }; } }
+        return best;
+      },
+      spawnFoe: (dist = 4) => {
+        const g = h.game; if (!g) return null;
+        const at = h.state.pos.clone().addScaledVector(V(Math.sin(h.state.yaw), 0, Math.cos(h.state.yaw)), dist);
+        const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'test_bandit_' + (g.nextId), location: null });
+        const n = g.npcs.get(id); n.pos.copy(at.sub(g.root.position)); n.obj.position.copy(n.pos); n.task = 'fight_player'; n.hp = 100;
+        return id;
+      },
+      foeHp: () => { const g = h.game; return g ? [...g.npcs.values()].filter((n) => n.task === 'fight_player' || n.down).map((n) => ({ id: n.id, hp: Math.round(n.hp ?? 100), down: !!n.down, dist: Math.round(g.sceneOf(n.pos).distanceTo(h.state.pos) * 10) / 10 })) : []; },
+      walkers: () => h.walkers().map((n) => { const a = h.actorFor('walker', n); const p = a.pos(V()); return { name: a.name(), dist: r1(p.distanceTo(h.state.pos)), sitting: !!n.sitting }; }),
+      goToWalker: (i = 0, dist = 1.5) => {
+        const list = h.walkers().filter((n) => !n.sitting); const n = list[i % list.length]; if (!n) return null;
+        const a = h.actorFor('walker', n); const p = a.pos(V()); const away = h.state.pos.clone().sub(p).setY(0); if (away.lengthSq() < 1e-4) away.set(1, 0, 0);
+        const q = h.freeSpot(p.clone().addScaledVector(away.normalize(), dist), 2, 0.3); h.state.pos.copy(q); h.state.yaw = h.state.camYaw = Math.atan2(p.x - q.x, p.z - q.z);
+        return a.name();
+      },
+      stones: () => h.carry.things.map((t) => ({ kind: t.kind, dist: r1(t.pos.distanceTo(h.state.pos)) })),
+      nextTo: (what, d = 1.6) => {
+        const x = what === 'horse' ? h.mount.horse : h.mount.chariot; if (!x) return false;
+        const side = new THREE.Vector3(Math.cos(x.yaw), 0, -Math.sin(x.yaw));
+        h.state.pos.copy(h.freeSpot(x.pos.clone().addScaledVector(side, d), 1.5, 0.3)); return true;
+      },
+      emitVehicle: (id) => { const g = h.game; if (g) g.bus.emit('PlayerVehicleChanged', { vehicle: id }); return !!g; },
+      goToThing: (kind = 'stone') => { const t = h.carry.things.find((x) => x.kind === kind); if (!t) return false; const q = t.pos.clone().add(V(0.6, 0, 0)); h.state.pos.copy(h.freeSpot(q, 1, 0.2)); return true; },
+      hurt: (n) => h.hurt(n), heal: (n) => h.heal(n), setBala: (n) => { h.moves.bala = n; }, setDhyana: (n) => { h.bow.dhyana = n; },
+      give: (id, n = 1) => h.satchel.give(id, n),
+      screenOf: (what) => {
+        let p = null;
+        if (what === 'lock' && h.melee.lock) p = h.melee.lock.head(V());
+        else if (what === 'lockChest' && h.melee.lock && h.game) { const n = h.melee.lock.ref; p = h.game.sceneOf(n.pos).add(V(0, 1.35, 0)); }
+        else if (what === 'straw' && h.game) p = h.game.sceneOf(h.game.straw[0].pos).add(V(0, 1.25, 0));
+        else if (what && what.startsWith('straw') && h.game) p = h.game.sceneOf(h.game.straw[Number(what.slice(5))].pos).add(V(0, 1.25, 0));
+        if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
+      },
+      _h: h,
+    };
+  }
+}
+function lerpAngle(a, b, k) { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; }
