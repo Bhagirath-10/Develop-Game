@@ -2,6 +2,8 @@ package com.rathayuga.preview;
 
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
+import android.content.res.AssetFileDescriptor;
+import android.content.res.AssetManager;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -50,6 +52,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // every page is the game's own, from the APK: no Safe Browsing look-ups (they start a service and check each
+        // navigation, for nothing here)
+        s.setSafeBrowsingEnabled(false);
         // a game, not a page: no zoom (a WebView that may zoom waits on every tap to see whether a second one follows),
         // nothing drawn ahead off screen, no scroll bars or overscroll glow on a drag
         s.setSupportZoom(false);
@@ -66,6 +71,9 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         web.setBackgroundColor(0xFF1B140D);
         web.setWebViewClient(new WebViewClient() {
+            // The WebView calls this on one of its own background threads (never the UI thread), and reads the stream
+            // it gets back there too, piece by piece: a big model is streamed, not read whole first, and the UI thread
+            // (touches, the window) is never held up by the files.
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
@@ -122,17 +130,31 @@ public class MainActivity extends Activity {
         if (path == null || path.isEmpty() || path.equals("/")) path = "/index.html";
         if (path.contains("..")) return blocked();
         try {
-            InputStream in = getAssets().open("site" + path);
+            String file = "site" + path;
+            // ACCESS_STREAMING: read front to back once (no seeking), the cheapest way for the asset manager
+            InputStream in = getAssets().open(file, AssetManager.ACCESS_STREAMING);
             String mime = mime(path);
             boolean text = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json");
             WebResourceResponse r = new WebResourceResponse(mime, text ? "utf-8" : null, in);
             Map<String, String> h = new HashMap<>();
             h.put("Access-Control-Allow-Origin", "*");
             h.put("Cache-Control", "no-cache");
+            // the size of a file stored as it is in the APK (images, fonts: build.gradle noCompress), so the page
+            // knows it up front; the zipped ones (models, JSON, JS) are streamed without it
+            long len = storedLength(file);
+            if (len >= 0) h.put("Content-Length", Long.toString(len));
             r.setResponseHeaders(h);
             return r;
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private long storedLength(String file) {
+        try (AssetFileDescriptor fd = getAssets().openFd(file)) {
+            return fd.getLength();
+        } catch (IOException e) {
+            return -1;   // compressed in the APK: no file descriptor, no size known without reading it
         }
     }
 

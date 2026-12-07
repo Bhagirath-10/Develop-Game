@@ -177,7 +177,9 @@ async function farBody(root) {
     if (n / 3 > 400) {
       const F = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
-      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(300, Math.floor((n * 0.25) / 3)) * 3, 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
+      // (the phone tier's low step, RQ.low: about an eighth)
+      const keep = RQ.low ? 0.12 : 0.25, least = RQ.low ? 150 : 300;
+      try { const [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.max(least, Math.floor((n * keep) / 3)) * 3, RQ.low ? 0.04 : 0.02, []); if (lod && lod.length >= 3) idx = lod; } catch { /* keep all */ }
     }
     const remap = new Map(); const col = averageColour(o.material);
     for (const v of idx) {

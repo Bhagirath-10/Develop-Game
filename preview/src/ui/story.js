@@ -1,0 +1,223 @@
+// The story's own screens (doc 02 B7, B2): the cold open before chapter 1 (the night raid of chapter 17, shown as a
+// question), the "Your path" page of the pause menu, and the ending sequence of chapter 18 (cards about the hero and the
+// people he met, the credits, "Endings found").  The cold open stages the built world (an evening at the west gate of
+// Hastinapura standing in for a camp gate at Kurukshetra, Kripa and a fleeing man, the glow of the burning camp) with
+// the cutscene camera; nothing is downloaded for it.  Cheap: DOM and a few sprites, no new lights (a light would make
+// every material compile again).
+import * as THREE from 'three';
+import { COLD_OPEN, ENDINGS, CREDITS, CREDITS_HI } from './strings.js';
+import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
+import { dharmaWheelSvg } from '../game/hud.js';
+import { ORGS } from '../game/text.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const flat = (v) => V(v.x, 0, v.z);
+const ease = (t) => t * t * (3 - 2 * t);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ------------------------------------------------------------------ the cold open
+export class ColdOpen {
+  constructor(ui) { this.ui = ui; this.i = -1; this.t = 0; this.dur = 1; this.staged = null; }
+  get g() { return this.ui.game; }
+  stage() {
+    const g = this.g; if (!g) return false;
+    g.coldOpen = true;
+    const gate0 = g.locF0('loc_hastinapura_west_gate') || g.heroF0();
+    const gate = g.onGround(g.free(gate0, 8, 0.8));
+    const centre = g.onGround(g.kmToF0({ x: 9.0, y: 9.55 }));
+    const inward = flat(centre).sub(flat(gate)); if (inward.lengthSq() < 1e-6) inward.set(0, 0, -1); inward.normalize();
+    const side = V(-inward.z, 0, inward.x);
+    const hero = g.onGround(g.free(gate.clone().addScaledVector(inward, -1.2), 3, 0.4));
+    g.placeHero(hero, Math.atan2(inward.x, inward.z));
+    // the spear in his hand (a shaft and a leaf blade, 2.3 m)
+    const spear = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 2.3, 6), new THREE.MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.85 }));
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0x8a8f94, roughness: 0.35, metalness: 0.7 }));
+    blade.position.y = 1.29; spear.add(shaft, blade); spear.position.set(-0.28, 1.15, 0.12); spear.rotation.set(0.08, 0, 0.06);
+    spear.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    g.c.hero.obj.add(spear);
+    // Kripa at the gate, looking into the camp; the man who runs out of it
+    const kripaAt = g.onGround(g.free(gate.clone().addScaledVector(inward, -0.6).addScaledVector(side, 2.8), 3, 0.4));
+    const kripa = g.npcs.get(g.spawnNpc({ npcId: 'npc_kripa', model: 'world', entityId: 'cold_kripa' }));
+    if (kripa) { g.placeNpc(kripa, kripaAt); kripa.home = kripaAt.clone(); kripa.faceTarget = gate.clone().addScaledVector(inward, 30); }
+    const runFrom = g.onGround(g.free(gate.clone().addScaledVector(inward, 17).addScaledVector(side, -1.5), 5, 0.5));
+    const runTo = g.onGround(g.free(gate.clone().addScaledVector(inward, 1.4), 2, 0.4));
+    const runner = g.npcs.get(g.spawnNpc({ npcId: 'npc_x_fleeing_soldier', model: 'world', entityId: 'cold_runner' }));
+    if (runner) { g.placeNpc(runner, runFrom); runner.faceTarget = hero.clone(); }
+    // the camp burning beyond the gate: soft glows (additive sprites, no light)
+    const tex = glowTexture();
+    const fire = new THREE.Group(); fire.name = 'cold_open_fire';
+    for (let k = 0; k < 9; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: k % 3 ? 0xff6a1a : 0xffb347, transparent: true, opacity: k > 5 ? 0.35 : 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const p = gate.clone().addScaledVector(inward, 34 + k * 9).addScaledVector(side, ((k * 37) % 9) * 5 - 20); p.y = (g.ground(p) ?? p.y) + 15 + (k % 3) * 5 + (k > 5 ? 12 : 0);    // over the wall: the glow of the camp on the night sky
+      s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
+      fire.add(s);
+    }
+    g.root.add(fire);
+    this.staged = { gate, inward, side, hero, kripa, runner, runFrom, runTo, spear, fire };
+    return true;
+  }
+  unstage() {
+    const g = this.g, s = this.staged; this.staged = null; this.i = -1;
+    if (!g) return;
+    g.coldOpen = false;
+    if (!s) return;
+    g.c.hero.obj.remove(s.spear);
+    g.root.remove(s.fire); for (const sp of s.fire.children) sp.material.dispose();
+    for (const id of ['cold_kripa', 'cold_runner']) g.despawnNpc(id);
+  }
+  shot(i, dur) {
+    this.i = i; this.t = 0; this.dur = dur;
+    const s = this.staged; const line = COLD_OPEN[i];
+    if (s && line && line.shot === 'runner' && s.runner) {
+      // he runs out of the fire toward the gate, and stops before the spear
+      const km = this.g.f0ToKm(s.runTo);
+      s.runner.task = 'walk_to'; s.runner.taskArgs = { x_km: km.x, y_km: km.y, run: true }; s.runner.faceTarget = null;
+    }
+  }
+  // the camera of the beat: from a to b over its time, looking from la to lb (scene positions)
+  points() {
+    const g = this.g, s = this.staged; if (!g || !s) return null;
+    const S = (v) => g.sceneOf(v);
+    const head = S(s.hero).add(V(0, 1.62, 0)); const I = s.inward, R = s.side;
+    const kind = (COLD_OPEN[this.i] || {}).shot;
+    if (kind === 'wide') {
+      return { a: S(s.hero).addScaledVector(I, -46).addScaledVector(R, 14).add(V(0, 26, 0)), b: S(s.hero).addScaledVector(I, -30).addScaledVector(R, 8).add(V(0, 12, 0)),
+        la: S(s.gate).addScaledVector(I, 34).add(V(0, 6, 0)), lb: S(s.gate).addScaledVector(I, 22).add(V(0, 3, 0)) };
+    }
+    if (kind === 'gate') {
+      return { a: head.clone().addScaledVector(I, -4.6).addScaledVector(R, -1.4).add(V(0, 0.3, 0)), b: head.clone().addScaledVector(I, -3.4).addScaledVector(R, -0.9).add(V(0, 0.15, 0)),
+        la: S(s.gate).addScaledVector(I, 14).add(V(0, 2.2, 0)), lb: S(s.gate).addScaledVector(I, 12).add(V(0, 2.0, 0)) };
+    }
+    if (kind === 'runner') {
+      const r = s.runner ? S(s.runner.pos).add(V(0, 1.5, 0)) : S(s.gate).addScaledVector(I, 6).add(V(0, 1.5, 0));
+      return { a: head.clone().addScaledVector(I, -1.5).addScaledVector(R, 0.75).add(V(0, 0.12, 0)), b: head.clone().addScaledVector(I, -1.1).addScaledVector(R, 0.6).add(V(0, 0.08, 0)), la: r, lb: r };
+    }
+    // close on his face, slowly in
+    return { a: head.clone().addScaledVector(I, 1.3).addScaledVector(R, 0.75).add(V(0, 0.02, 0)), b: head.clone().addScaledVector(I, 0.8).addScaledVector(R, 0.45),
+      la: head.clone().add(V(0, -0.02, 0)), lb: head.clone().add(V(0, -0.03, 0)) };
+  }
+  update(dt) {
+    if (this.i < 0 || !this.staged) return false;
+    this.t += dt;
+    const p = this.points(); if (!p) return false;
+    const k = ease(Math.min(1, this.t / this.dur));
+    const cam = this.ui.c.camera;
+    cam.position.lerpVectors(p.a, p.b, k); cam.lookAt(V().lerpVectors(p.la, p.lb, k));
+    this.ui.c.looks.overview = false;
+    const now = performance.now() / 1000;
+    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); sp.scale.set(sp.userData.base * f, sp.userData.base * 0.8 * f, 1); }
+    if (this.staged.runner && this.staged.runner.task !== 'walk_to' && COLD_OPEN[this.i]?.shot !== 'wide') this.staged.runner.faceTarget = this.staged.hero.clone();
+    return true;
+  }
+}
+let glowTex = null;
+function glowTexture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,160,1)'); gr.addColorStop(0.35, 'rgba(255,140,50,0.55)'); gr.addColorStop(1, 'rgba(255,90,20,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  glowTex = new THREE.CanvasTexture(c); glowTex.colorSpace = THREE.SRGBColorSpace; return glowTex;
+}
+
+// ------------------------------------------------------------------ the camera of the ending: a slow circle over its place
+export class EndingCam {
+  constructor(ctx, at) { this.ctx = ctx; this.at = at; this.t = 0; this.a0 = 0.6; }
+  update(dt) {
+    const { world, camera } = this.ctx; this.t += dt;
+    const a = this.a0 + this.t * 0.03; const R = 0.16 - Math.min(0.05, this.t * 0.0012);
+    const g = (x, y) => world.heightAt(world.toLocal(x, y), true) ?? 3.2;
+    const px = this.at[0] + Math.sin(a) * R, py = this.at[1] + Math.cos(a) * R;
+    const pos = world.toLocal(px, py); pos.y = g(px, py) + 46 - Math.min(14, this.t * 0.35);
+    const look = world.toLocal(this.at[0], this.at[1]); look.y = g(this.at[0], this.at[1]) + 4;
+    camera.position.copy(pos); camera.lookAt(look);
+    this.ctx.looks.overview = false;
+  }
+}
+
+// the cards of an ending, the right version of each for this play-through
+export function endingCards(id, flags) {
+  const E = ENDINGS[id]; if (!E) return [];
+  return E.cards.map((c) => {
+    if (!c.alive) return c;
+    const alive = c.alive.some((f) => flags.get(f) != null && flags.get(f) !== false);
+    return alive ? c : { ...c, en: c.en_lost, hi: c.hi_lost };
+  });
+}
+
+// ------------------------------------------------------------------ "Your path" (the pause menu)
+export function buildPath(body, ui) {
+  const g = ui.game; const cam = g && g.campaign; const L = ui.lang; const t = (k) => ui.t(k);
+  const T = (o) => (o ? (L === 'hi' ? o.hi || o.en : o.en) : '');
+  body.classList.add('pth');
+  if (!cam) { body.innerHTML = `<p class="pth-none">${esc(t('p_choices_none'))}</p>`; return; }
+  const p = g.progress; const band = bandOf(p.dharma);
+  const D = ui.data; const ch = D && D.chapters[p.chapter - 1];
+  const side = g.flags.get('dharma.side');
+  const found = foundEndings();
+  const left = document.createElement('section'); left.className = 'pth-left'; body.appendChild(left);
+  left.innerHTML = `<div class="pth-wheel" data-band="${band.id}" style="--a:${(Math.max(-100, Math.min(100, p.dharma)) / 100) * 150}deg">${dharmaWheelSvg()}</div>` +
+    `<div class="pth-band"><small>${esc(t('p_dharma'))} ${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}</small><b>${esc(g.hud.t('band_' + band.id))}</b><p>${esc(t('p_band_note_' + band.id))}</p></div>` +
+    `<div class="pth-bands">${BANDS.map((b) => `<i class="${b.id}${b.id === band.id ? ' on' : ''}" title="${esc(g.hud.t('band_' + b.id))}"></i>`).join('')}</div>` +
+    `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${p.chapter} ${esc(t('p_of'))} 18${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
+    `<div class="pth-row"><span>${esc(t('p_side'))}</span><b>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : t('p_side_none'))}</b></div>` +
+    `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
+    `<div class="pth-road"><small>${esc(t('p_road'))}</small><p>${esc(t('omen_' + cam.omen()))}</p></div>` +
+    `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / 4</b></div>`;
+  const right = document.createElement('section'); right.className = 'pth-right'; body.appendChild(right);
+  const choices = cam.st.choices.slice().reverse();
+  let html = `<h4>${esc(t('p_choices'))}</h4>`;
+  if (!choices.length) html += `<p class="pth-none">${esc(t('p_choices_none'))}</p>`;
+  html += '<ol class="pth-list">';
+  for (const c of choices.slice(0, 40)) {
+    const chips = [];
+    if (c.dharma) chips.push(`<i class="${c.dharma > 0 ? 'up' : 'down'}">${c.dharma > 0 ? '+' : '−'}${Math.abs(c.dharma)} ${esc(g.hud.t('dharma'))}</i>`);
+    for (const [k, v] of Object.entries(c.standing || {})) chips.push(`<i class="${v > 0 ? 'up' : 'down'} st">${v > 0 ? '+' : '−'}${Math.abs(v)} ${esc(ORGS[k] ? T(ORGS[k]) : k)}</i>`);
+    html += `<li class="${c.big ? 'big' : ''}"><small>${c.chapter ? `${esc(t('chapter'))} ${c.chapter} · ` : ''}${esc(T(c.title))}${c.big ? ` · <em>${esc(t('p_great'))}</em>` : ''}</small>` +
+      `<span>“${esc(T(c.text))}”</span><div class="chips">${chips.join('')}</div></li>`;
+  }
+  html += '</ol>';
+  const outs = cam.st.outcomes.slice().reverse().filter((o) => !/^(done|fallback|plain|other)$/.test(o.outcome)).slice(0, 12);
+  if (outs.length) {
+    html += `<h4>${esc(t('p_outcomes'))}</h4><ul class="pth-outs">`;
+    for (const o of outs) { const m = cam.meta(o.mission); html += `<li><b>${esc(m ? T(m.title) : o.mission)}</b> <span>${esc(o.outcome.replace(/_/g, ' '))}</span></li>`; }
+    html += '</ul>';
+  }
+  right.innerHTML = html;
+  for (const li of right.querySelectorAll('.pth-list li')) { li.tabIndex = -1; li.dataset.f = 'p'; }
+}
+
+// the ending sequence's view (ui.js mode 'ending'): a card, or the credits
+export function renderEnding(layer, ui) {
+  const E = ui.ending; const id = E.id; const D = ENDINGS[id]; const L = ui.lang; const t = (k) => ui.t(k);
+  const T = (o) => (o ? (L === 'hi' ? o.hi || o.en : o.en) : '');
+  const v = document.createElement('div'); v.className = 'ui-ending'; layer.appendChild(v);
+  const touch = ui.device === 'touch';
+  if (E.step < E.cards.length) {
+    const c = E.cards[E.step];
+    v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}">` +
+      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>${L === 'en' ? `<h2 lang="hi">${esc(D.title.hi)}</h2>` : ''}` : '') +
+      `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
+      `<div class="en-dots">${E.cards.map((_, k) => `<i class="${k === E.step ? 'on' : k < E.step ? 'done' : ''}"></i>`).join('')}</div>` +
+      `<button type="button" class="en-next" data-ui="ending_next" data-f="main">${esc(touch ? t('tap_next') : t('enter_next'))}</button></div>`;
+    v.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; e.preventDefault(); ui.endingNext(); });
+    v.querySelector('.en-next').addEventListener('click', () => ui.endingNext());
+    return { el: v, group: 'main' };
+  }
+  // the credits: the end, this ending among the four, the story the player made, who made the game
+  const g = ui.game; const p = g ? g.progress : { dharma: 0 }; const band = bandOf(p.dharma);
+  const side = g && g.flags.get('dharma.side');
+  const found = foundEndings();
+  const cam = g && g.campaign;
+  const roll = (L === 'hi' ? CREDITS_HI : CREDITS).map(([h, x]) => `<div class="en-cr"><h4>${esc(h)}</h4><p>${esc(x)}</p></div>`).join('');
+  v.innerHTML = `<div class="en-credits"><div class="en-roll">` +
+    `<div class="en-end">${esc(t('the_end'))}</div><h1>${esc(T(D.title))}</h1>` +
+    `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / 4</b><div>${ENDING_IDS.map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
+    `<div class="en-story"><h4>${esc(t('your_story'))}</h4><p>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : '')}</p>` +
+    `<p>${esc(t('p_dharma'))}: <b>${esc(g ? g.hud.t('band_' + band.id) : band.id)}</b> (${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}) · ${esc(t('p_choices'))}: ${cam ? cam.st.choices.length : 0}</p></div>` +
+    roll + `<div class="en-btns"><button type="button" class="ui-btn gold" data-ui="ending_keep" data-f="main">${esc(t('keep_playing'))}</button>` +
+    `<button type="button" class="ui-btn" data-ui="ending_title" data-f="main">${esc(t('to_title'))}</button></div></div></div>`;
+  v.querySelector('[data-ui="ending_keep"]').addEventListener('click', () => ui.endingDone(true));
+  v.querySelector('[data-ui="ending_title"]').addEventListener('click', () => ui.endingDone(false));
+  return { el: v, group: 'main' };
+}

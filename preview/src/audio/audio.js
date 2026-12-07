@@ -18,6 +18,20 @@ import { RECIPES, SR, impulse, tanpuraJobs, withRate } from './synth.js';
 import { Ambience } from './ambience.js';
 import { Music } from './music.js';
 import { groundKind } from '../render/groundlife.js';
+import SYNTH_SRC from '../workers/synth.worker.gen.txt';
+
+// The buffers are made in a worker (src/workers/synth.worker.js) where the browser can: the main thread only copies
+// the finished sound into an AudioBuffer.  null: no worker (made on the main thread in small jobs, as before).
+function synthWorker() {
+  if (typeof Worker === 'undefined' || new URLSearchParams(location.search).get('synthworker') === '0') return null;
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([SYNTH_SRC], { type: 'text/javascript' })));
+    let next = 0, dead = false; const jobs = new Map();
+    w.onmessage = ({ data }) => { const j = jobs.get(data.id); if (!j) return; jobs.delete(data.id); if (data.error) j.no(new Error(data.error)); else j.ok(data); };
+    w.onerror = () => { dead = true; for (const j of jobs.values()) j.no(new Error('synth worker failed')); jobs.clear(); };
+    return { make: (name, i) => new Promise((ok, no) => { if (dead) { no(new Error('synth worker failed')); return; } const id = ++next; jobs.set(id, { ok, no }); w.postMessage({ id, name, i }); }) };
+  } catch { return null; }
+}
 
 const MAX_VOICES = 22;
 const POOL = { pos: 26, flat: 12 };
@@ -84,7 +98,10 @@ class Sound {
     this.sfxBus.connect(this.lp); this.ambBus.connect(this.ambDuck).connect(this.lp); this.lp.connect(this.worldOut).connect(this.master);
     // the space round the listener: one convolver, a little of the world and more of the music
     this.verb = ctx.createConvolver(); this.verb.normalize = false;
-    this.verb.buffer = this.makeBuffer(impulse(1.3), SR, ctx.sampleRate);         // a convolver needs the context's own rate
+    const worker = synthWorker();
+    const verbNow = () => { this.verb.buffer = this.makeBuffer(impulse(1.3), SR, ctx.sampleRate); };   // a convolver needs the context's own rate
+    if (worker) worker.make('impulse', 1.3).then((d) => { this.verb.buffer = this.makeBuffer(d.chans, d.rate, ctx.sampleRate); }).catch(verbNow);
+    else verbNow();
     this.verb.connect(this.master);
     this.sendMusic = G(0.32); this.musicDuck.connect(this.sendMusic).connect(this.verb);
     this.sendWorld = G(0.1); this.worldOut.connect(this.sendWorld).connect(this.verb);
@@ -95,11 +112,34 @@ class Sound {
     // the buffers are made in small jobs between frames: first the short common ones (steps, bow, hits, menu,
     // tabla), then the tanpura, then the long beds and calls; a short one asked for sooner is made on the spot
     const jobs = (big) => { for (const [name, R] of Object.entries(RECIPES)) if (!!R.big === big) for (let i = 0; i < R.n; i++) this.queue.push(() => { if (!this.buffers.has(name + ':' + i)) this.buffers.set(name + ':' + i, this.make(R, i)); }); };
+    if (worker) { this.inWorker(worker); return; }
     jobs(false);
     const tj = tanpuraJobs(); tj.forEach((j, k) => this.queue.push(k === tj.length - 1 ? () => this.buffers.set('tanpura:0', this.makeBuffer(j())) : j));
     jobs(true);
     this.toMake = this.queue.length;
     this.pump();
+  }
+  // the same order of work in the worker; a sound it cannot make is made here (a short one asked for sooner is made on
+  // the spot by buffer(), and the worker's copy is then not used)
+  inWorker(worker) {
+    const order = [];
+    for (const big of [false, true]) {
+      for (const [name, R] of Object.entries(RECIPES)) if (!!R.big === big) for (let i = 0; i < R.n; i++) order.push([name, i]);
+      if (!big) order.push(['tanpura', 0]);
+    }
+    this.toMake = order.length;
+    for (const [name, i] of order) {
+      const key = name + ':' + i;
+      worker.make(name, i).then((d) => { if (!this.buffers.has(key)) this.buffers.set(key, this.makeBuffer(d.chans, d.rate)); this.made++; })
+        .catch(() => {
+          this.queue.push(() => {
+            if (this.buffers.has(key)) return;
+            if (name === 'tanpura') { let out = null; for (const j of tanpuraJobs()) out = j(); this.buffers.set(key, this.makeBuffer(out)); }
+            else this.buffers.set(key, this.make(RECIPES[name], i));
+          });
+          if (this.queue.length === 1) this.pump();
+        });
+    }
   }
   pump() {
     const t0 = performance.now();

@@ -51,8 +51,14 @@ for (const f of fs.readdirSync(path.join(REPO, 'game/missions')).sort()) {
   if (!f.endsWith('.json')) continue;
   const m = read(`game/missions/${f}`);
   const t = (x) => (x ? { key: x.key, en: x.en, ...(x.hi ? { hi: x.hi } : {}) } : null);
+  // the campaign (src/game/campaign.js) decides what to show from these facts alone, before a mission file is fetched:
+  // when it is open (availability), where it starts (trigger place, radius), how a random event comes (colour, chance)
+  const tr = m.trigger || {}; const av = m.availability || {};
   missions.push({ id: m.id, kind: m.kind, chapter: m.chapter ?? null, title: t(m.title), summary: t(m.summary), hero: m.player?.start_as ?? null,
-    letter: m.giver?.blip?.letter ?? null, side: (m.tags || []).find((x) => x === 'pandava_side' || x === 'kaurava_side') || (/_p$/.test(m.id) ? 'pandava_side' : /_k$/.test(m.id) ? 'kaurava_side' : null) });
+    letter: m.giver?.blip?.letter ?? null, side: (m.tags || []).find((x) => x === 'pandava_side' || x === 'kaurava_side') || (/_p$/.test(m.id) ? 'pandava_side' : /_k$/.test(m.id) ? 'kaurava_side' : null),
+    place: tr.location ?? m.giver?.location ?? null, trigger: tr.type || null, radius: tr.radius_m ?? null, chance: tr.spawn_chance ?? null, ask: tr.ask_to_start !== false,
+    colour: m.giver?.blip?.color ?? null, giver: m.giver?.npc ?? null, availability: { requires: av.requires || [], hours: av.hours || null, repeatable: !!av.repeatable, max_kings_men: av.max_kings_men ?? null },
+    replay: !!(m.replay && m.replay.allowed), great: (m.tags || []).some((x) => x === 'dharma_choice' || x === 'great_dharma_choice') });
 }
 // in story order: a mission comes after the missions its availability waits for (their `<id>.done` flag or pass)
 {
@@ -74,6 +80,9 @@ const data = {
   about: 'Made by preview/src/ui/make_data.mjs from game/missions, game/world/regions.json and game/ui/ui.json. Hindi chapter and place names: preview translation.',
   chapters: CHAPTERS.map((c, i) => ({ n: i + 1, title: { en: c[0], hi: c[1] }, parva: { en: c[2], hi: c[3] }, event: { en: c[4], hi: c[5] } })),
   missions,
+  // the four endings of chapter 18 (doc 02 B7): the outcomes of the last story mission, in the order the runner tries them
+  endings: (() => { const last = read('game/missions/ch18_the_caravan_from_dwaraka.json');
+    return (last.outcomes || []).filter((o) => /^ending_/.test(o.id)).map((o) => ({ id: o.id.slice(7), outcome: o.id, when: o.when || null })); })(),
   map: {
     size_km: regions.map.size_km,
     regions: regions.regions.map((r) => ({ id: r.id, map: r.map, bbox: r.bbox_km, biome: r.biome, chapter: r.unlock_chapter, name: { en: (REGION_HI[r.id] || [r.name])[0], hi: (REGION_HI[r.id] || [])[1] || null } })),

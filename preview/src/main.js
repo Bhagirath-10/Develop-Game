@@ -5,8 +5,10 @@ import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
-import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, isPhoneAgent, isSoftwareGl, probeGpu } from './render/quality.js';
-import { updateCrowd, setCrowdPhone, crowd } from './render/crowd.js';
+import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier } from './render/quality.js';
+import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
+import { perf, mark, span, nextFrame } from './render/perf.js';
+import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
 import { audio } from './audio/audio.js';
@@ -18,7 +20,9 @@ const P = new URLSearchParams(location.search);
 const NO_SHADOWS = P.get('shadows') === '0';
 const BASE = 'assets/';
 const errors = [];
-const api = (window.__preview = { ready: false, errors, frames: 0, drawn: 0 });
+// live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
+const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
+mark('script');
 // ?draw=demand: the world is drawn only when asked (api.draw(n): the next n frames; api.drawLeft counts them down),
 // for the screens test in software WebGL, where one frame takes seconds; the logic, menus and camera run on as usual.
 // api.drawOnDemand switches it at any time.
@@ -39,34 +43,61 @@ const tierPick = pickTier(renderer, P);
 tierPick.autoTier = tierPick.tier;
 // what the models are loaded as (src/render/quality.js RQ): the phone's lighter versions when it starts on the phone tier
 RQ.phone = tierPick.tier === 'phone'; RQ.aniso = RQ.phone ? 2 : 8;
+// the phone tier's step (quality.js PHONE_STEPS): its low step for a weak GPU, by the GPU's name
+const stepPick = RQ.phone ? gpuStep(tierPick.gpu, P) : { step: 0, why: '' };
+RQ.low = stepPick.step === 1;
 // objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
-const T0 = TIERS[tierPick.tier];
+const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
 const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.15, 9000);
-const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS });
+const looks = new Look({ renderer, scene, camera, tier: tierPick.tier, noShadows: NO_SHADOWS, phoneStep: stepPick.step });
 const governor = new FpsGovernor((tier, fps, dir) => {
   if (!tierPick.auto) return;
   setQuality(tier); tierPick.autoTier = tier;
   api.tierLog.push(`${Math.round(fps)} FPS${dir === 'up' ? ' without the cap' : ''}: ${tier}`);
 });
-api.tierLog = [`start ${tierPick.tier} (${tierPick.why})`];
+api.tierLog = [`start ${tierPick.tier} (${tierPick.why})`].concat(RQ.phone ? [`step ${T0.stepName} (${stepPick.why})`] : []);
 // dynamic resolution of the phone tier (not under a test driver unless ?dynres=1: the pictures keep their size)
 const dynres = new DynamicRes(T0.minScale || 0.72);
+const stepWatch = new StepWatch();
 const DYNRES = P.get('dynres') === '1' || (P.get('dynres') !== '0' && !navigator.webdriver);
 const FPS_CAP = P.has('fps') ? Number(P.get('fps')) || 0 : null;      // null: the tier's own cap
 function setQuality(name) {
   if (!TIERS[name] || name === looks.tier) return looks.tier;
   looks.dynScale = 1; dynres.scale = 1; dynres.reset();
   looks.setTier(name);
-  if (ground) ground.setSettings(TIERS[name].grass);
+  dynres.min = looks.T.minScale || 0.72;
+  if (ground) ground.setSettings(looks.T.grass);
   if (world) world.applyTier(looks.T);
-  setCrowdPhone(!!looks.T.phone);
-  governor.reset(); fitCamera();
+  setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.phone ? looks.T.crowd : null);
+  governor.reset(); stepWatch.reset(); fitCamera();
   return looks.tier;
 }
-setCrowdPhone(!!looks.T.phone);
+setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.crowd);
+// The phone tier's low step in play (quality.js PHONE_STEPS), without making every shader again: no sun shadow map,
+// a shorter view, a plainer ground, less grass, fewer real trees and props round the hero, people animated less often,
+// a lower floor for the dynamic resolution.  Kept for the rest of the run (also when the tier changes).
+function setPhoneStep(step, why) {
+  if (step === looks.phoneStep) return;
+  looks.setPhoneStep(step);
+  if (!looks.T.phone) return;
+  const T = looks.T;
+  dynres.min = T.minScale || 0.72;
+  if (ground) ground.setSettings(T.grass);
+  if (world) {
+    world.applyTier(T);
+    if (world.near) world.near.near = T.nearTrees;
+    if (world.props) world.props.far = T.nearProps;
+    if (world.animals) world.animals.max = T.nearAnimals;
+    world.nearAt = null;
+  }
+  OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
+  setCrowdStep(T.crowd);
+  stepWatch.reset();
+  api.tierLog.push(`step ${T.stepName}${why ? ` (${why})` : ''}`);
+}
 
 // Land outside the built tiles: a flat plain in the haze, so the world does not end in a white void.
 // It is not walkable and not built content (the walker stops at the edge of the built tiles).
@@ -120,6 +151,8 @@ const ui = createUi({
   setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
+  // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
+  whenLoaded: () => loaded, showPerf: (on) => perfOverlay.show(on),
   loadAroundKm: async (x, y, onProgress) => {
     const ids = manifest.tiles.filter((t) => Math.abs(t.x - Math.floor(x)) <= 1 && Math.abs(t.y - Math.floor(y)) <= 1 && !world.tiles.has(t.id)).map((t) => t.id);
     if (ids.length) { await world.load(ids, OPT, onProgress); world.nearAt = null; updateFarLand(); }
@@ -130,13 +163,34 @@ api.ui = ui.testApi();
 audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps });
 api.audio = audio.testApi();
 
+// The start area first: the tile the start is on (the school of arms), the hero and the mission; then the title (or
+// play).  The rest (the tiles round it, the real trees, props and animals, the walker's people, the grass round the
+// hero, and the shaders and pictures of all of them) comes in behind it in small pieces between frames, so the title
+// moves and play can begin.  A browser driven by a test that goes straight into play (?title=0, ?mission=...) loads
+// everything before play as before; ?stream=1 streams there too, ?stream=0 never.
+const STREAM = P.get('stream') === '1' || (P.get('stream') !== '0' && !(ui.direct && navigator.webdriver));
+let loadedOk; const loaded = new Promise((ok) => { loadedOk = ok; });       // everything is in (api.ready)
+// a short break for a frame when the loading has held the main thread for its share: little in play, more behind the
+// title and the menus (a slow camera flight), most under the loading screen (nothing is drawn); longer pieces with
+// software graphics, where a frame takes a long time, so the loading still gets about half of the time
+let sliceT = 0;
+const SOFT_GL = isSoftwareGl(tierPick.gpu);
+const slice = () => (SOFT_GL ? 60 : ui.mode === 'loading' ? 40 : ui.mode === 'play' || ui.mode === 'intro' ? 8 : 16);
+async function pause() {
+  if (!api.live) return;
+  if (performance.now() - sliceT < slice()) return;
+  await nextFrame(); sliceT = performance.now();
+}
+
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
+  mark('manifest');
   world = new World(manifest, BASE);
   world.applyTier(looks.T);
   scene.add(world.root);
   ground = new GroundLife(scene, looks.T.grass);
+  ground.lazy = STREAM;          // its masks are made in pieces after the title (loadRest)
   setTime(0);
 
   const start = manifest.start;
@@ -144,47 +198,105 @@ async function boot() {
   const want = (P.get('tiles') || '').split(',').filter(Boolean);
   const sx = Math.floor(start.x_km), sy = Math.floor(start.y_km);
   const ids = want.length ? want : manifest.tiles.filter((t) => Math.abs(t.x - sx) <= 1 && Math.abs(t.y - sy) <= 1).map((t) => t.id);
-  progress(0.05, `Loading ${ids.length} tile(s): ${ids.join(', ')}`);
-  await world.load(ids, OPT, (f) => progress(0.05 + 0.55 * f));
+  // streaming: the tile under the start first, the others after the title
+  const startTile = manifest.tiles.find((t) => t.x === sx && t.y === sy);
+  const first = STREAM && startTile && ids.includes(startTile.id) ? [startTile.id] : ids;
+  const rest = ids.filter((id) => !first.includes(id));
 
-  // hero and people
+  // hero and people (they come in while the tiles do)
   const heroId = P.get('hero') || manifest.hero;
   const heroC = manifest.characters.find((c) => c.id === heroId) || manifest.characters[0];
-  progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'}) and people…`);
   const GAME = P.get('mission') !== '0';
   // with the mission on, the people it brings (Arjuna, Drona, the armoury master ...) are not also standing at the start
   const others = manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
-  const [heroRig, ...npcRigs] = await Promise.all([heroC, ...others].map((c) => loadCharacter(BASE + c.glb, c.colours)));
+  const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
+  const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
+  heroP.catch(() => null); if (othersP) othersP.catch(() => null);
+  progress(0.05, `Loading ${first.length} tile(s): ${first.join(', ')}`);
+  await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
+  mark('start_tiles');
+
+  progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'})${STREAM ? '' : ' and people'}…`);
+  const heroRig = await heroP;
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
   heroRig.isHero = true;                 // the phone tier: always drawn and animated, the one person with a sun shadow
   hero.obj.add(heroRig.root); heroRig.root.position.y = -heroRig.footY;
   scene.add(hero.obj);
+  mark('hero');
 
   state.pos.copy(freeSpot(world.toLocal(start.x_km, start.y_km), 80, 7));
   state.yaw = Math.PI; state.camYaw = Math.PI;          // face north (three.js -z)
+  const startPos = state.pos.clone(), startYaw = state.yaw;
+  if (othersP) placePeople(await othersP, others, startPos, startYaw);
+  if (!GAME) labels.add(`${heroC.short} (you)`, (v) => v.copy(hero.obj.position).add(new THREE.Vector3(0, heroRig.height + 0.3, 0)));   // no tag over the player in the mission
+  for (const p of manifest.pois || []) {
+    let h = null;
+    labels.add(p.name, (v) => { const l = world.toLocal(p.pos_km[0], p.pos_km[1]); if (h === null) h = world.heightAt(l) ?? 4; v.set(l.x, h + 14, l.z); }, 'poi');
+  }
+  setupMinimap();
+  updateFarLand();
+  // the shaders of what is there so far are sent off to be made now: the GPU side makes them while the mission is set up
+  if (STREAM) queueShaders(scene);
+  if (GAME) {
+    progress(0.95, 'Loading the mission…');
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
+      wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
+      // the one place that moves a mission person's body (people.js may change how characters are animated)
+      animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
+    api.game = game.testApi();
+    // in the mission the walker's labels (people's names, place names) are hidden: they stood over the mission's people;
+    // the mission shows the label of the objective's place itself (game.js updatePlaceLabel)
+    labels.filter = () => false;
+    mark('mission');
+  }
+  // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
+  // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
+  // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
+  progress(0.97, 'Preparing the world…');
+  world.updateTrees(state.pos); world.cull(camera.position);
+  if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
+  await precompile();
+  mark('compiled');
+  progress(1, 'Ready');
+  document.getElementById('loading').style.display = 'none';
+  sliceT = performance.now(); api.live = true;
+  await ui.booted();
+  if (STREAM) {
+    // the title (or play) on screen first: its first two frames drawn before the rest starts coming in
+    const d0 = api.drawn, t0 = performance.now();
+    while (api.drawn < d0 + 2 && performance.now() - t0 < 1500) await nextFrame();
+    api.streaming = true;
+    try { await loadRest(rest, others, startPos, startYaw); } catch (e) { errors.push('streaming: ' + ((e && e.message) || e)); console.error(e); }
+    api.streaming = false;
+  }
+  api.ready = true; mark('all'); loadedOk();
+  governor.reset(); stepWatch.reset();
+}
 
-  // People stand about in small groups a few metres in front of the start: two or three talking together, the last one
-  // on his own (sitting in the shade when there is a clip for it); they take turns talking, shift their weight, look
-  // at whoever speaks and now and then at the player.
-  const sizes = npcRigs.length >= 6 ? [3, 2, 1] : npcRigs.length >= 4 ? [2, 2, npcRigs.length - 4] : [npcRigs.length];
+// The walker's people stand about in small groups a few metres in front of the start: two or three talking together,
+// the last one on his own (sitting in the shade when there is a clip for it); they take turns talking, shift their
+// weight, look at whoever speaks and now and then at the player.
+function placePeople(npcRigs, others, startPos, startYaw) {
+  const list = npcRigs.map((rig, i) => ({ rig, c: others[i] })).filter((x) => x.rig);
+  const sizes = list.length >= 6 ? [3, 2, 1] : list.length >= 4 ? [2, 2, list.length - 4] : [list.length];
   const spots = [[7.5, -2.8], [9.5, 3.6], [14, 0.4]];        // metres ahead, metres to the right
-  const fwd0 = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw)), right0 = new THREE.Vector3(-fwd0.z, 0, fwd0.x);
+  const fwd0 = new THREE.Vector3(Math.sin(startYaw), 0, Math.cos(startYaw)), right0 = new THREE.Vector3(-fwd0.z, 0, fwd0.x);
   let k = 0;
   sizes.forEach((size, gi) => {
     if (!size) return;
     const [ahead, side] = spots[gi % spots.length];
-    const centre = freeSpot(state.pos.clone().addScaledVector(fwd0, ahead).addScaledVector(right0, side), 12, 2.6);
+    const centre = freeSpot(startPos.clone().addScaledVector(fwd0, ahead).addScaledVector(right0, side), 12, 2.6);
     const group = { centre, members: [], speaker: -1, nextTurn: 0 };
     groups.push(group);
-    for (let m = 0; m < size && k < npcRigs.length; m++, k++) {
-      const rig = npcRigs[k], c = others[k];
+    for (let m = 0; m < size && k < list.length; m++, k++) {
+      const { rig, c } = list[k];
       const a = (m / size) * Math.PI * 2 + gi * 1.1 + 0.4;
       const r = size === 1 ? 0 : 0.85 + 0.2 * size + 0.15 * Math.sin(k * 3.1);
       const p = freeSpot(centre.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), 4, 1.2);
       const obj = new THREE.Group(); obj.add(rig.root); rig.root.position.y = -rig.footY;
       obj.position.copy(p);
       // face the middle of the group (a lone person faces the start)
-      const to = size === 1 ? state.pos : centre;
+      const to = size === 1 ? startPos : centre;
       obj.rotation.y = Math.atan2(to.x - p.x, to.z - p.z) + (size === 1 ? 0.5 : (Math.sin(k * 7.3) * 0.25));
       world.root.add(obj);
       const npc = { rig, c, obj, breath: k * 1.7, group, head: 0, headWant: 0, glanceT: 2 + k * 1.3, baseYaw: obj.rotation.y, sitting: false };
@@ -198,35 +310,71 @@ async function boot() {
       labels.add(c.short, (v) => v.copy(obj.position).add(new THREE.Vector3(0, (npc.sitting ? 0.62 : 1) * rig.height + 0.3, 0)).applyMatrix4(world.root.matrixWorld));
     }
   });
-  if (!GAME) labels.add(`${heroC.short} (you)`, (v) => v.copy(hero.obj.position).add(new THREE.Vector3(0, heroRig.height + 0.3, 0)));   // no tag over the player in the mission
-  for (const p of manifest.pois || []) {
-    let h = null;
-    labels.add(p.name, (v) => { const l = world.toLocal(p.pos_km[0], p.pos_km[1]); if (h === null) h = world.heightAt(l) ?? 4; v.set(l.x, h + 14, l.z); }, 'poi');
+}
+
+// Streaming (after the title is up): the tiles round the start one by one, the real trees, props and animals, the
+// walker's people and the grass masks; the shaders of each part are sent off to be made and waited for one at a time,
+// and its pictures uploaded one at a time, between frames.
+async function loadRest(rest, others, startPos, startYaw) {
+  const t0 = performance.now();
+  const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
+  world.startLife(OPT);
+  for (const id of rest) {
+    try { await world.load([id], { ...OPT, life: false, pause }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+    world.nearAt = null; world.cullAt = null; updateFarLand();
+    const e = world.tiles.get(id); if (e) await warm(e.group);
   }
-  setupMinimap();
-  updateFarLand();
-  if (GAME) {
-    progress(0.95, 'Loading the mission…');
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
-      wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
-      // the one place that moves a mission person's body (people.js may change how characters are animated)
-      animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
-    api.game = game.testApi();
-    // in the mission the walker's labels (people's names, place names) are hidden: they stood over the mission's people;
-    // the mission shows the label of the objective's place itself (game.js updatePlaceLabel)
-    labels.filter = () => false;
+  mark('tiles');
+  await world.lifeLoading();
+  world.nearAt = null; world.updateTrees(state.pos);
+  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.group]) await warm(g);
+  mark('life');
+  const rigs = await npcP;
+  placePeople(rigs, others, startPos, startYaw);
+  for (const n of npcs) await warm(n.obj);
+  mark('people');
+  if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
+  await warm(scene);                       // anything else (the mission's people that came in meanwhile)
+  mark('grass');
+  span('stream', performance.now() - t0);
+}
+
+// Shaders: renderer.compile() only sends a new shader off to be made (the GPU side makes it on its own thread); the page
+// waits for it the first time the shader is used.  queueShaders sends them early; readyShaders then waits for one new
+// shader at a time between frames (short waits when the GPU side has made it meanwhile), so a frame never waits for
+// a pile of them at once.
+const shaderSeen = new WeakSet();
+function queueShaders(root) {
+  const t = performance.now();
+  try { renderer.compile(root, camera, scene); renderer.getContext().flush(); } catch (e) { console.warn('compile', e); }
+  span('shader_queue', performance.now() - t);
+}
+async function readyShaders() {
+  for (const p of renderer.info.programs.slice()) {
+    if (shaderSeen.has(p)) continue;
+    shaderSeen.add(p);
+    const t = performance.now(); p.getUniforms(); span('shader_wait', performance.now() - t);
+    await pause();
   }
-  // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
-  // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
-  // can) and its textures, so play does not stutter while they are made
-  progress(0.97, 'Preparing the world…');
-  world.updateTrees(state.pos); world.cull(camera.position);
-  if (ground) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
-  await precompile();
-  progress(1, 'Ready');
-  document.getElementById('loading').style.display = 'none';
-  await ui.booted();
-  api.ready = true;
+}
+// pictures not yet on the GPU, one at a time
+const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'];
+const texSeen = new WeakSet();
+function newTextures(root) {
+  const list = [];
+  root.traverse((o) => {
+    if (!o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of TEX_SLOTS) {
+      const t = m[k]; if (t && t.isTexture && !texSeen.has(t) && t.image) { texSeen.add(t); list.push(t); }
+    }
+  });
+  return list;
+}
+async function warm(root) {
+  if (!root) return;
+  queueShaders(root); await pause();
+  await readyShaders();
+  for (const t of newTextures(root)) { const s = performance.now(); renderer.initTexture(t); span('texture_upload', performance.now() - s); await pause(); }
 }
 
 async function precompile() {
@@ -239,13 +387,8 @@ async function precompile() {
     // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
     updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
     looks.render(0, state.pos, state.ground ?? state.pos.y);
-    const seen = new Set();
-    scene.traverse((o) => {
-      if (!o.material) return;
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap']) {
-        const t = m[k]; if (t && t.isTexture && !seen.has(t) && t.image) { seen.add(t); renderer.initTexture(t); }
-      }
-    });
+    for (const p of renderer.info.programs) shaderSeen.add(p);
+    for (const t of newTextures(scene)) renderer.initTexture(t);
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
 }
@@ -416,13 +559,16 @@ function updateHero(dt) {
       const who = bumpInto(next);
       if (who) { stepLen = 0; next.copy(state.pos); state.blocked = who; }
     }
-    const fy = state.fast ? world.heightAt(next, true) : floorAt(next, state.pos.y);
+    let fy = state.fast ? world.heightAt(next, true) : floorAt(next, state.pos.y);
+    // off the built tiles: the story's stand-in ground (src/game/campaign.js plays missions there), not the void
+    if (fy === null && game && game.standInGround) fy = game.standInGround(next);
     if (fy === null) state.blocked = 'edge of the built world';
     else if (fy < WATER_Y - DEEP) state.blocked = 'deep water';
     else { state.pos.x = next.x; state.pos.z = next.z; state.floor = fy; }
   }
   // stand on the floor; fall if it is lower (off a wall)
-  const floor = state.fast ? world.heightAt(state.pos, true) : floorAt(state.pos, state.pos.y);
+  let floor = state.fast ? world.heightAt(state.pos, true) : floorAt(state.pos, state.pos.y);
+  if (floor === null && game && game.standInGround) floor = game.standInGround(state.pos);
   if (floor !== null) {
     if (state.pos.y > floor + 0.05) { state.vy -= 9.8 * dt; state.pos.y = Math.max(floor, state.pos.y + state.vy * dt); }
     else { state.pos.y = floor; state.vy = 0; }
@@ -584,6 +730,7 @@ function updateHud(now) {
   fpsCount++;
   if (now - fpsT > 1000) { fps = (fpsCount * 1000) / (now - fpsT); fpsCount = 0; fpsT = now; }
   if (now - hudT < 150) return; hudT = now;
+  if (game && !document.body.classList.contains('debug')) return;      // the walker's text panel is hidden in the mission
   const km = world.toWorldKm(state.pos); const e = world.tileAt(km.x, km.y);
   const mode = state.fast ? 'fast review travel' : state.speed > manifest.speeds_mps.walk * 1.3 ? 'running' : state.speed > 0.1 ? 'walking' : 'standing';
   hud.innerHTML = `<b>${e ? e.tile.id : 'outside'}</b> ${e ? e.tile.biome + ' · ' + (e.tile.settlements.join(', ') || e.tile.region) : ''}<br>` +
@@ -635,6 +782,7 @@ function updatePeople(dt) {
 // ---------------------------------------------------------------- main loop
 let last = performance.now(), lastDrawn = last, miniT = 0;
 const jsMs = [];                // the main thread's time of the last frames (api.quality().js)
+const frameMs = [];             // the time between the last frames drawn
 function frame(now) {
   requestAnimationFrame(frame);
   // the phone tier draws at most 30 frames a second (cooler phone, a steady pace; on a 60, 90 or 120 Hz screen every
@@ -643,7 +791,8 @@ function frame(now) {
   if (cap && now - last < 1000 / cap - 4) return;
   const rawDt = (now - last) / 1000;
   const dt = Math.min(0.25, rawDt); last = now;
-  if (!api.ready) return;
+  if (!api.live) return;
+  perfOverlay.tick(now);
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
@@ -671,6 +820,9 @@ function frame(now) {
   // ?draw=demand (test_screens.mjs): only the frames the test asks for (api.draw), a save picture or a new window size
   if (!skip && api.drawOnDemand && !ui.mustDraw()) { if (api.drawLeft > 0) api.drawLeft--; else skip = true; }
   if (!skip) { looks.render(frozen ? 0 : dt, state.pos, state.ground ?? state.pos.y); api.drawn++; }
+  // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
+  // the performance readout and the tests
+  if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);
@@ -680,13 +832,21 @@ function frame(now) {
   stream(now);
   // only frames really drawn, one after the other, tell how fast the device is (not the test's frames drawn on demand)
   const drawDt = (now - lastDrawn) / 1000; if (!skip) lastDrawn = now;
-  if (!frozen && !skip) {
+  if (!skip) { frameMs.push(drawDt * 1000); if (frameMs.length > 60) frameMs.shift(); }
+  // (not while the rest streams in: its work between frames is not the phone's drawing speed)
+  if (!frozen && !skip && !api.streaming) {
     governor.update(drawDt, looks.tier);
     if (looks.T.phone && DYNRES && !api.drawOnDemand && !governor.probing() && dynres.update(drawDt, 1 / (cap || 60))) looks.setDynamicScale(dynres.scale);
+    // the phone tier's low step when even the lowest drawing size is too slow (quality.js StepWatch)
+    if (looks.T.phone && looks.phoneStep === 0 && tierPick.auto && !api.drawOnDemand && !governor.probing() &&
+      stepWatch.update(drawDt, !DYNRES || dynres.scale <= dynres.min + 1e-3, 1 / (cap || 30))) setPhoneStep(1, `${Math.round(1 / Math.max(drawDt, 1e-3))} FPS at the lowest size`);
   }
   jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;
 }
+// the performance readout (Settings > Show performance, src/ui/perf.js): what the owner screenshots and sends back
+const perfOverlay = api.perfOverlay = createPerfOverlay(() => ({ ...api.quality(), live: api.live, ready: api.ready, long: { ...perf.long }, programs: renderer.info.programs ? renderer.info.programs.length : 0,
+  textures: renderer.info.memory.textures, view: looks.T.viewDist || null, ui: ui.mode }));
 requestAnimationFrame(frame);
 
 function fitCamera() {
@@ -722,8 +882,13 @@ Object.assign(api, {
     return { tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
       ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio(), buffer: [b.x, b.y], dynScale: dynres.scale, antialias: renderer.getContextAttributes().antialias,
       cap: FPS_CAP ?? looks.T.fpsCap ?? 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
-      precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
+      frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
+      load: { ...perf.marks }, streaming: !!api.streaming };
   },
+  // the phone tier's step (0, 1 = phone-low), as the page would take it in play
+  setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },
   look,
   three: { scene, camera, renderer, look: looks },
   setTime,

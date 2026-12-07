@@ -26,6 +26,30 @@ export class Autopilot {
     this.shot = null; this.shotsTaken = new Set();       // with opts.pictures: it stops at the start, half way and the first fail for a picture
   }
   configure(o) { Object.assign(this.opts, o || {}); if (o && o.on === false) this.on = false; if (o && o.on === true) this.on = true; }
+  // The campaign (opts.campaign, test_campaign.mjs): one story mission after the other, as the campaign shows them
+  // (campaign.js next()), each started at its blip like a player would; opts.until: stop before this mission id;
+  // opts.plan: { conversation id: choice id } for the answers that matter (the side in ch10, the night in ch17)
+  campaignNext() {
+    const g = this.g; const cam = g.campaign; if (!cam) { this.status = 'failed'; this.why = 'no campaign'; return false; }
+    if (g.endingRunning) { this.status = 'ending'; this.renderLeft = 3; return false; }
+    if (g.passShown && !g.endingRunning) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; return false; }
+    // a story mission already running when the campaign autopilot is switched on (New game starts the first): play it
+    const run = g.runner.busy && g.runner.ctx ? g.runner.ctx.def : null;
+    if (run && this.picked !== run.id && g.runner.state === 'stage') {
+      this.played = (this.played || []); this.played.push(run.id); this.picked = run.id; this.oldResult = g.runner.lastResult;
+      Object.assign(this, { started: true, fails: [], status: 'running', startMode: 'already running', progressT: this.simT, sig: '' });
+      return true;
+    }
+    if (g.passResult || g.runner.busy || g.runner.dialogue.current) return false;
+    const nx = cam.next();
+    if (!nx) { this.status = 'done'; this.why = 'no story mission open'; return false; }
+    if (this.opts.until && nx.id === this.opts.until) { this.status = 'reached'; this.why = 'reached ' + nx.id; return false; }
+    if (this.opts.count != null && (this.played || []).length >= this.opts.count) { this.status = 'reached'; this.why = `played ${this.opts.count}`; return false; }
+    const def = cam.defs.get(nx.id); if (!def) { cam.load(nx.id); this.why = 'loading ' + nx.id; return false; }
+    g.def = def; this.played = (this.played || []); this.played.push(nx.id); this.oldResult = g.runner.lastResult; this.picked = nx.id;
+    Object.assign(this, { started: false, startT: 0, fails: [], status: 'starting', startMode: null, progressT: this.simT, sig: '' });
+    return true;
+  }
   note(k, v) { if (!this.notes.has(k)) this.notes.set(k, v); }
 
   // ---------------------------------------------------------------- main.js: draw this frame?
@@ -37,7 +61,10 @@ export class Autopilot {
   // ---------------------------------------------------------------- game.update: the frame's logic steps
   frame(dt) {
     this.frames++;
-    if (this.paused || this.status === 'passed' || this.status === 'failed' || this.status === 'softlock') { this.g.step(this.paused ? 0 : dt); return; }
+    // the campaign: a mission is picked by campaignNext only (never the page's first mission by itself)
+    if (this.opts.campaign && this.status === 'starting' && !this.picked) this.status = 'between';
+    if (this.opts.campaign && !this.paused && (this.status === 'passed' || this.status === 'between')) { this.status = 'between'; this.campaignNext(); }
+    if (this.paused || ['passed', 'failed', 'softlock', 'between', 'ending', 'done', 'reached'].includes(this.status)) { this.g.step(this.paused ? 0 : dt); return; }
     const t0 = performance.now(); let sim = 0;
     while (sim < this.opts.simPerFrame && performance.now() - t0 < this.opts.realMsPerFrame) {
       const st = this.opts.step;
@@ -51,7 +78,7 @@ export class Autopilot {
   // progress watch: the stage and the done objectives change, else after stuckSimS of game time it is a softlock
   watch() {
     const r = this.g.runner; const c = r.ctx;
-    if (r.lastResult && r.lastResult.passed && (this.status === 'running' || this.status === 'starting')) { this.status = 'passed'; this.renderLeft = 3; return; }
+    if (r.lastResult && r.lastResult.passed && r.lastResult !== this.oldResult && (this.status === 'running' || this.status === 'starting')) { this.status = 'passed'; this.renderLeft = 3; return; }
     const km = this.g.hub.world.playerPosition();
     const sig = c ? `${Math.round(km.x * 20)},${Math.round(km.y * 20)}|${r.state}|${c.stageId}|${[...c.doneObjectives].join(',')}|${this.g.runner.dialogue.current || ''}|${this.g.sys.mg ? this.g.sys.mg.round : ''}|${this.g.sys.race ? this.g.sys.race.next : ''}` : r.state;
     if (sig !== this.sig) { this.sig = sig; this.progressT = this.simT; return; }
@@ -150,6 +177,10 @@ export class Autopilot {
   }
   answerChoice() {
     const g = this.g; let list = g.choice.choices || [];
+    // opts.pauseAt: stop at this conversation's answers for a picture (the test calls pause(false) to go on)
+    if (this.opts.pauseAt && g.choice.conversation === this.opts.pauseAt && !this.shotsTaken.has('at:' + g.choice.conversation)) {
+      this.shotsTaken.add('at:' + g.choice.conversation); this.shot = 'choice'; this.paused = true; this.renderLeft = Math.max(this.renderLeft, 3); return;
+    }
     if (!list.length) {
       // every answer needs something the story would have given (a side, a prep mission): give the first one's
       const c = g.runner.ctx; const conv = c && c.conversation(g.choice.conversation);
@@ -162,7 +193,13 @@ export class Autopilot {
       g.choose(pick.id); return;
     }
     if (!this.ready('choice', 0.3)) return;
-    const pick = list[this.opts.choice % list.length];
+    const want = this.opts.plan && this.opts.plan[g.choice.conversation];
+    let pick = (want && list.find((c) => c.id === want)) || list[this.opts.choice % list.length];
+    if (want && pick.id !== want) {
+      // the planned answer needs something (a Dharma band, an earlier choice): take it if it can be given, else note it
+      const c = g.runner.ctx; const conv = c && c.conversation(g.choice.conversation); const x = conv && (conv.choices || []).find((y) => y.id === want);
+      if (x && (!x.requires || c.eval(x.requires))) pick = x; else this.note('plan:' + g.choice.conversation, `planned ${want} not open; took ${pick.id}`);
+    }
     this.choices.push(`${g.choice.conversation}: ${pick.id}`);
     g.choose(pick.id);
   }
@@ -622,7 +659,7 @@ export class Autopilot {
     const unknown = [...new Set(g.log.filter((l) => /unknown (objective type|action|condition type)/.test(l)).map((l) => l.replace(/^\[mission [^\]]+\] /, '')))];
     const active = r.ctx ? r.tracker.active.map((o) => ({ id: o.def.id, type: o.def.type, state: o.state, optional: !!o.def.optional })) : [];
     return {
-      status: this.status, why: this.why, paused: this.paused, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
+      status: this.status, why: this.why, paused: this.paused, played: (this.played || []).slice(), def: g.def ? g.def.id : null, shot: this.shot, startMode: this.startMode, mission: r.state, stage: c ? c.stageId : null, stages: c ? [...c.stagesReached] : [],
       objectives: active, done: c ? [...c.doneObjectives] : [], fails: this.fails, result: r.lastResult,
       simSeconds: Math.round(this.simT), frames: this.frames, teleports: this.teleports, skippedKm: Math.round(this.skippedKm * 10) / 10,
       choices: this.choices.slice(-20), prereqs: this.prereqs.slice(0, 30), notes: Object.fromEntries(this.notes), unknown, gaps: g.sys.gaps, sys: g.sys.state(),

@@ -30,6 +30,14 @@ export class Hud {
     this.langBtn = el('button', 'g-lang', root); this.langBtn.type = 'button';
     this.langBtn.addEventListener('click', () => this.setLang(this.lang === 'en' ? 'hi' : 'en'));
     this.touch = el('div', 'g-touch', root);
+    // the story (campaign.js): the Dharma wheel, the feed of what changed and why, the "Next" line, teasers, chapter cards
+    this.vignette = el('div', 'g-vignette', root);
+    this.dharmaBox = el('div', 'g-dharma', root, dharmaWheelSvg() + '<span class="lbl"><b></b><small></small></span>');
+    this.feed = el('div', 'g-feed', root);
+    this.nextBox = el('div', 'g-next', this.bottom);
+    this.bottom.insertBefore(this.nextBox, this.objBox);
+    this.teaserBox = el('div', 'g-teaser', root);
+    this.chapterBox = el('div', 'g-chapter', root);
     this.render = { objective: null, sub: null };
     this.setLang(this.lang);
   }
@@ -109,15 +117,19 @@ export class Hud {
   }
   tickCard(dt) { if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on'); }
   letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
-  startCard(def, text) {
-    this.card.innerHTML = `<small>${esc(this.t('chapter'))} ${def.chapter ?? ''} · ${esc(this.t('school'))}</small>` +
+  startCard(def, text, chapterName) {
+    const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
+    this.card.innerHTML = `<small>${def.chapter != null ? `${esc(this.t('chapter'))} ${def.chapter} · ` : ''}${esc(where)}</small>` +
       `<h1>${esc(text(def.title))}</h1>${this.lang === 'en' && def.title.hi ? `<h2 lang="hi">${esc(def.title.hi)}</h2>` : ''}`;
     this.card.classList.add('on');
     this.cardLeft = 4.5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
-  choices(list, pick) {
+  choices(list, pick, opts) {
+    const big = !!(opts && opts.big);
+    this.vignette.classList.toggle('on', !!list && big);
+    this.choiceBox.classList.toggle('big', !!list && big);
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
-    this.choiceBox.innerHTML = '';
+    this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
     list.forEach((c, i) => {
       const b = el('button', 'g-choice', this.choiceBox, `<kbd>${i + 1}</kbd> ${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
@@ -156,6 +168,65 @@ export class Hud {
     const b = el('button', 'g-btn continue', this.screen.querySelector('.btns'), esc(this.t('cont'))); b.type = 'button'; b.dataset.action = 'continue';
     b.addEventListener('click', onContinue);
   }
+  // ---- the story HUD (campaign.js, game.js)
+  // the Dharma wheel (doc 02 B7): five bands from Cruel to Righteous; the needle turns with a CSS transform only
+  dharma(value, band, bandName) {
+    const v = Math.max(-100, Math.min(100, Math.round(value)));
+    if (this._dv === v && this._db === bandName) return;
+    const first = this._dv === undefined; const up = !first && v > this._dv; const down = !first && v < this._dv;
+    this._dv = v; this._db = bandName;
+    this.dharmaBox.style.setProperty('--a', `${(v / 100) * 150}deg`);
+    this.dharmaBox.dataset.band = band;
+    this.dharmaBox.querySelector('.lbl b').textContent = bandName;
+    this.dharmaBox.querySelector('.lbl small').textContent = `${this.t('dharma')} ${v > 0 ? '+' : ''}${v}`;
+    if (up || down) { this.dharmaBox.classList.remove('up', 'down'); void this.dharmaBox.offsetWidth; this.dharmaBox.classList.add(up ? 'up' : 'down'); }
+  }
+  showDharma(on) { this.dharmaBox.classList.toggle('on', !!on); }
+  // one line of the feed: "+5 Dharma — you spared him" (kind: good, bad, event_blue, event_red, info)
+  consequence(html, kind = 'info', secs = 6) {
+    const d = el('div', 'g-feedline ' + kind, null, html);
+    this.feed.prepend(d);
+    while (this.feed.children.length > 4) this.feed.lastChild.remove();
+    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
+    this.lastConsequence = d.textContent;
+  }
+  // "Next: <mission> · go to the gold A · 230 m" while no mission runs
+  setNext(text, letter) {
+    if (text === this._next && letter === this._nextL) return;
+    this._next = text; this._nextL = letter;
+    this.nextBox.innerHTML = text ? `<i>${esc(letter || '!')}</i><span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this.nextBox.classList.toggle('on', !!text);
+  }
+  nextDistance(m) { const d = this.nextBox.querySelector('.d'); if (d) { const t = m == null ? '' : m >= 1000 ? ` · ${(m / 1000).toFixed(1)} km` : ` · ${Math.round(m)} ${this.t('m')}`; if (d.textContent !== t) d.textContent = t; } }
+  // a new story mission on the map: a short card with its first lines
+  teaser(info) {
+    clearTimeout(this._teaserT);
+    this.teaserBox.innerHTML = `<small>${esc(info.head)}</small><b>${esc(info.title)}</b><p>${esc(info.line)}</p><em><i>${esc(info.letter || '!')}</i>${esc(info.where)}</em>`;
+    this.teaserBox.classList.remove('on'); void this.teaserBox.offsetWidth; this.teaserBox.classList.add('on');
+    this._teaserT = setTimeout(() => this.teaserBox.classList.remove('on'), (info.secs || 9) * 1000);
+    this.lastTeaser = info.title;
+  }
+  // a new chapter: its number, name, book of the epic and what happens in it
+  chapterCard(info) {
+    clearTimeout(this._chapT);
+    this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1>${info.hi ? `<h2 lang="hi">${esc(info.hi)}</h2>` : ''}<p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
+    this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
+    this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
+  }
+}
+
+// the Dharma wheel: a chariot wheel whose rim is the five bands of doc 02 B7 (300 degrees from Cruel to Righteous) and
+// a needle; 54 x 54 px of SVG, drawn once
+export function dharmaWheelSvg() {
+  const R = 22, seg = [['#7d1d12', -150, -91.5], ['#b0561f', -90, -31.5], ['#cdbf9c', -30, 30], ['#7fae4a', 31.5, 90], ['#f0c24a', 91.5, 150]];
+  const pt = (a, r) => { const t = ((a - 90) * Math.PI) / 180; return [(Math.cos(t) * r).toFixed(2), (Math.sin(t) * r).toFixed(2)]; };
+  let arcs = '';
+  for (const [c, a0, a1] of seg) { const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R); arcs += `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}" stroke="${c}"/>`; }
+  let spokes = '';
+  for (let i = 0; i < 8; i++) { const [x, y] = pt(i * 45, 15); spokes += `<line x1="0" y1="0" x2="${x}" y2="${y}"/>`; }
+  return `<svg class="wh" viewBox="-27 -27 54 54" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="butt">${arcs}</g>` +
+    `<g stroke="rgba(244,234,214,0.35)" stroke-width="1.4">${spokes}<circle r="15" fill="none"/></g>` +
+    `<g class="needle"><path d="M0 -27 L4 -17 L-4 -17 Z" fill="#fff" stroke="#1b140d" stroke-width="1"/><line x1="0" y1="-17" x2="0" y2="-4" stroke="#fff" stroke-width="2"/></g><circle r="4" fill="#f4ead6"/></svg>`;
 }
 
 let fontAsked = false;

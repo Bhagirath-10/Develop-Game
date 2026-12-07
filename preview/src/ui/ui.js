@@ -3,7 +3,9 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
-import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI } from './strings.js';
+import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
+import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
+import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
 import { PauseMap, iconCanvas } from './map.js';
@@ -18,8 +20,9 @@ import { installTaps } from './tap.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PLAYABLE = ['ch01_school_of_arms'];
-const PAUSE_TABS = ['map', 'journal', 'settings', 'save', 'load'];
+const FIRST = 'ch01_school_of_arms';           // the story starts here (New game, chapter 1 of the Chapters menu)
+const PAUSE_TABS = ['map', 'journal', 'path', 'settings', 'save', 'load'];
+const chapterSlot = (n) => `chapter_${String(n).padStart(2, '0')}`;
 
 // a chariot wheel: twelve spokes, rim studs (the emblem, the loading and the saving sign)
 export function wheelSvg(cls = '') {
@@ -53,6 +56,7 @@ class Ui {
       placeKm: ctx.placeKm, loadAroundKm: ctx.loadAroundKm, timeName: ctx.timeName, setTimeName: ctx.setTimeName });
     this.titleCam = new TitleCam({ get world() { return ctx.world(); }, manifest: ctx.manifest, camera: ctx.camera, looks: ctx.looks });
     this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
+    this.cold = new ColdOpen(this);
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
     this.layer = el('div', 'ui-layer', this.root);
@@ -84,8 +88,10 @@ class Ui {
       g.hud.setLang(this.lang);
       const prev = g.hud.onLang; g.hud.onLang = (l) => { prev && prev(l); if (l !== this.lang) { this.lang = l; this.settings.language = l; storeSettings(this.settings); this.render(); } };
       this.listenGame(g);
+      g.onEnding = (end) => this.playEnding(end);
     }
     this.applyQuality(true);
+    this.applyPerf();
     document.documentElement.lang = this.lang;
     if (this.direct) { this.setMode('play'); return; }
     this.c.setTimeName('evening');
@@ -98,7 +104,8 @@ class Ui {
   update(dt) {
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'title' || this.mode === 'menu') { this.titleCam.update(dt); return true; }
-    if (this.mode === 'intro') { this.introCam.update(dt); return true; }
+    if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
+    if (this.mode === 'ending') { if (this.endingCam) this.endingCam.update(dt); this.tickEnding(dt); return true; }
     if (this.mode === 'loading' || (this.mode === 'pause' && this.camHold)) return true;
     return false;
   }
@@ -127,10 +134,10 @@ class Ui {
   setMode(m) {
     const was = this.mode; this.mode = m;
     document.body.classList.toggle('ui-on', m !== 'play');
-    document.body.classList.toggle('ui-intro-on', m === 'intro');
+    document.body.classList.toggle('ui-intro-on', m === 'intro' || m === 'ending');
     document.body.classList.toggle('ui-title-on', m === 'title' || m === 'menu');
     if (m === 'play') { this.c.setView('follow'); this.c.looks.overview = false; }
-    else if (m === 'title' || m === 'menu' || m === 'intro') this.c.setView('free');
+    else if (m === 'title' || m === 'menu' || m === 'intro' || m === 'ending') this.c.setView('free');
     if (m === 'pause' && was !== 'pause') this.needRender = 1;
     this.render();
   }
@@ -152,6 +159,7 @@ class Ui {
     else if (this.mode === 'menu') this.view = this.renderMenuStack();
     else if (this.mode === 'pause') this.view = this.renderPauseStack();
     else if (this.mode === 'intro') this.view = this.renderIntro();
+    else if (this.mode === 'ending') this.view = renderEnding(this.layer, this);
     this.focusGroup = this.view && this.view.group || null;
     this.focusFirst();
     this.renderHints();
@@ -175,7 +183,7 @@ class Ui {
     const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">Rise of a Maharathi</div><div class="t-sub2" lang="hi">रथयुग · महारथी का उदय</div></div>` +
-      `<div class="t-press">${esc(press)}</div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
+      `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
     return { el: v };
   }
@@ -203,6 +211,8 @@ class Ui {
     add('load_game', this.t('load_game'), () => this.push('load'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('credits', this.t('credits'), () => this.push('credits'));
+    const nf = foundEndings().length;
+    v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / 4</b></span>`;
     return { el: v, group: 'main', back: () => { this.stack = []; this.setMode('title'); } };
   }
   push(id) { this.stack.push(id); this.needRender = 1; this.render(); }
@@ -230,13 +240,15 @@ class Ui {
       const tabs = el('div', 'p-tabs', head);
       for (const tid of PAUSE_TABS) {
         const b = el('button', 'p-tab' + (tid === id ? ' on' : ''), tabs, esc(this.t(tid))); b.type = 'button'; b.dataset.ui = 'tab_' + tid;
+        if (tid === 'path') b.classList.add('path');
         b.addEventListener('click', () => { this.stack = ['pause', tid]; this.render(); });
       }
     } else el('h2', 'p-title', head, esc(this.t(id === 'load' ? 'load_game' : id)));
     const body = el('div', 'p-body', v);
     const res = { el: v, group: 'p' };
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
-      load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res) }[id];
+      load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
+      path: () => buildPath(body, this) }[id];
     if (sub) sub();
     return res;
   }
@@ -248,6 +260,10 @@ class Ui {
     const list = el('div', 'ch-list', body), detail = el('div', 'ch-detail', body);
     const g = this.game; const passed = g ? g.hub.missionLog.passed : new Map();
     const active = this.session.missionNow()?.ctx.def.id;
+    // a chapter is open for play once the story has reached it on this device (its chapter save is kept); chapter 1 always
+    const reached = reachedChapter(); const nf = foundEndings().length;
+    el('div', 'ch-endings', body, `${esc(this.t('endings_found'))}: <b>${nf} / 4</b>`).dataset.ui = 'chapters_endings';
+    const canPlay = (n) => n === 1 || (n <= reached && !!SV.readSlot(chapterSlot(n)));
     const show = (ch) => {
       const ms = D.missions.filter((m) => m.chapter === ch.n);
       const story = ms.filter((m) => m.kind === 'story');
@@ -256,20 +272,24 @@ class Ui {
         `<h4>${esc(this.t('story_missions'))}</h4><ul class="ch-ms"></ul>` +
         (Object.keys(others).length ? `<h4>${esc(this.t('other_work'))}</h4><p class="ch-oth">${Object.entries(others).map(([k, n]) => `${n} ${esc(this.t('kind_' + k))}`).join(' · ')}</p>` : '');
       const ul = detail.querySelector('.ch-ms');
+      if (ch.n === 1) {
+        const b = el('button', 'ui-btn gold ch-play', detail, esc(this.t('chapter_new'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_' + FIRST;
+        b.addEventListener('click', () => this.playMission(FIRST));
+        ul.before(b);
+      } else if (canPlay(ch.n)) {
+        const b = el('button', 'ui-btn gold ch-play', detail, esc(this.t('play_chapter'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_chapter_' + ch.n;
+        b.addEventListener('click', () => this.playChapter(ch.n));
+        ul.before(b);
+      } else el('p', 'ch-lock', detail, esc(this.t('chapter_locked'))).dataset.ui = 'chapter_locked';
       for (const m of story) {
-        const ok = PLAYABLE.includes(m.id) && g && g.runner.missions[m.id];
-        const st = passed.has(m.id) ? 'passed' : active === m.id ? 'active' : ok ? 'playable' : 'locked';
+        const st = passed.has(m.id) ? 'passed' : active === m.id ? 'active' : ch.n <= reached ? 'open' : 'locked';
         const li = el('li', 'ch-m ' + st, ul);
         li.innerHTML = `<div class="ch-mt"><b>${esc(this.tx(m.title))}</b>${m.side ? `<i>${esc(this.t(m.side === 'pandava_side' ? 'side_pandava' : 'side_kaurava'))}</i>` : ''}</div>` +
-          `<p>${esc(this.tx(m.summary))}</p><div class="ch-st">${esc(st === 'passed' ? this.t('passed') : st === 'active' ? this.t('active') : ok ? this.t('playable') : this.t('not_in_preview'))}</div>`;
-        if (ok) {
-          const b = el('button', 'ui-btn gold', li, esc(this.t('play'))); b.type = 'button'; b.dataset.f = 'detail'; b.dataset.ui = 'play_' + m.id;
-          b.addEventListener('click', () => this.playMission(m.id));
-        }
+          `<p>${esc(this.tx(m.summary))}</p><div class="ch-st">${esc(st === 'passed' ? this.t('passed') : st === 'active' ? this.t('active') : st === 'open' ? this.t('available') : this.t('not_in_preview'))}</div>`;
       }
     };
     for (const ch of D.chapters) {
-      const has = D.missions.some((m) => m.chapter === ch.n && PLAYABLE.includes(m.id));
+      const has = canPlay(ch.n);
       const b = el('button', 'ch-item' + (has ? ' has' : ''), list, `<span class="n">${ch.n}</span><span class="tt">${esc(this.lt(ch.title))}</span>${has ? '<i></i>' : ''}`);
       b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'chapter_' + ch.n;
       b.addEventListener('focus', () => { show(ch); for (const x of list.children) x.classList.toggle('sel', x === b); });
@@ -295,6 +315,7 @@ class Ui {
       ['quality', 'choice', [['auto', 's_auto'], ['phone', 's_phone'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
+      ...this.perfRows(),
       ['group', 's_group_controls'],
       ['invert_look', 'toggle'],
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
@@ -311,7 +332,7 @@ class Ui {
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty' };
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf' };
   buildSettings(body, res) {
     body.classList.add('set');
     const list = el('div', 'set-list', body); const note = el('div', 'set-note', body);
@@ -363,12 +384,16 @@ class Ui {
       if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
   applyTune() { this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = this.settings.camera_shake / 100; }
+  // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
+  perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
+  applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
@@ -453,6 +478,7 @@ class Ui {
     add('resume', this.t('resume'), () => this.resume());
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
+    add('path', this.t('path'), () => this.push('path'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
@@ -485,16 +511,19 @@ class Ui {
     for (const m of items) {
       const li = el('li', 'k-' + m.t, log);
       if (m.t === 'line') {
-        const line = g && g.def.id === m.mission ? (g.def.dialogue.find((c) => c.id === m.conv)?.lines[m.index]) : null;
+        const md = g && g.runner.missions[m.mission];
+        const line = md ? (md.dialogue || []).find((c) => c.id === m.conv)?.lines[m.index] : null;
         if (!line) { li.remove(); continue; }
         const who = m.speaker === 'narrator' ? '' : m.speaker === 'hero' ? g.hud.name('p_sainik') : g.hud.name(m.speaker);
         li.innerHTML = (who ? `<b>${esc(who)}</b> ` : '') + `<span>${esc(this.text(line.text))}</span>`;
       } else if (m.t === 'obj') {
-        const o = g && g.def.id === m.mission ? g.def.stages.flatMap((s) => s.objectives || []).find((x) => x.id === m.id) : null;
+        const md = g && g.runner.missions[m.mission];
+        const o = md ? md.stages.flatMap((s) => s.objectives || []).find((x) => x.id === m.id) : null;
         if (!o || !o.hud) { li.remove(); continue; }
         li.innerHTML = `<i></i><span>${esc(this.text(o.hud))}</span>`;
       } else {
         const def = D && D.missions.find((x) => x.id === m.mission);
+        if (m.t === 'chapter') { const ch = D && D.chapters[m.n - 1]; li.innerHTML = `<em>${esc(this.t('chapter'))} ${m.n}</em> <span>${ch ? esc(this.lt(ch.title)) : ''}</span>`; continue; }
         li.innerHTML = `<em>${esc(this.t(m.t === 'start' ? 'j_started' : m.t === 'pass' ? 'j_passed' : m.t === 'fail' ? 'j_failed' : 'j_checkpoint'))}</em> <span>${def ? esc(this.tx(def.title)) : ''}</span>`;
       }
     }
@@ -505,14 +534,14 @@ class Ui {
       const passed = g ? g.hub.missionLog.passed : new Map(); const act = r && r.ctx.def.id;
       for (const ch of D.chapters) {
         const story = D.missions.filter((m) => m.chapter === ch.n && m.kind === 'story');
-        const sec = el('div', 'jr-chap' + (ch.n === 1 ? ' open' : ''), ms);
+        const sec = el('div', 'jr-chap' + (ch.n === ((g && g.progress.chapter) || 1) ? ' open' : ''), ms);
         const hb = el('button', 'jr-chh', sec, `<span>${ch.n}</span><b>${esc(this.lt(ch.title))}</b><small>${story.filter((m) => passed.has(m.id)).length} / ${story.length}</small>`);
         hb.type = 'button'; hb.dataset.f = 'p'; hb.dataset.ui = 'jr_ch_' + ch.n;
         hb.addEventListener('click', () => sec.classList.toggle('open'));
         hb.activate = () => sec.classList.toggle('open');
         const ul = el('ul', 'jr-list', sec);
         for (const m of story) {
-          const st = passed.has(m.id) ? 'passed' : act === m.id ? 'active' : PLAYABLE.includes(m.id) ? 'open' : 'locked';
+          const st = passed.has(m.id) ? 'passed' : act === m.id ? 'active' : g && g.campaign && g.campaign.openChain().some((x) => x.id === m.id) ? 'open' : 'locked';
           el('li', st, ul, `<i></i><span>${esc(this.tx(m.title))}</span><small>${esc(st === 'passed' ? this.t('passed') : st === 'active' ? this.t('active') : st === 'open' ? this.t('available') : this.t('not_in_preview'))}</small>`);
         }
       }
@@ -532,7 +561,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
       }
       return out;
     };
@@ -544,7 +573,7 @@ class Ui {
     });
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
-    const kinds = [['you', 'you'], ['giver', 'giver'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
+    const kinds = [['you', 'you'], ['giver', 'giver'], ['side', 'side_blip'], ['event', 'event_blip'], ['event_red', 'event_blip'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
       ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint']];
     el('h4', 'mp-h', side, esc(this.t('legend')));
     const leg = el('div', 'mp-leg', side);
@@ -601,21 +630,44 @@ class Ui {
   async startNew() {
     await this.fadeOut();
     this.session.reset(); this.memory = []; this.playTime = 0; this.setWaypoint(null);
-    this.session.toGiver();
-    this.c.setTimeName('morning');
+    // the cold open: the last night of the war, at a gate, in the evening light (story.js ColdOpen)
+    this.c.setTimeName('evening');
+    const staged = this.cold.stage();
     this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
     this.fadeIn();
     const sub = this.layer.querySelector('.in-sub span'), place = this.layer.querySelector('.in-place');
-    for (let i = 0; i < INTRO.length && this.introToken === token; i++) {
+    const say = (text, cls) => { sub.textContent = text; sub.className = cls || ''; sub.parentNode.classList.remove('on'); void sub.offsetWidth; sub.parentNode.classList.add('on'); };
+    let beat = 0, skipped = false;
+    for (let k = 0; staged && k < COLD_OPEN.length && this.introToken === token; k++, beat++) {
+      const L = COLD_OPEN[k]; const text = this.tx(L); const dur = lineSeconds(text);
+      this.cold.shot(k, dur + 0.6);
+      place.innerHTML = L.place ? `<b>${esc(this.lang === 'hi' ? 'कुरुक्षेत्र' : 'Kurukshetra')}</b><small>${esc(this.lang === 'hi' ? 'अठारहवीं रात' : 'The eighteenth night')}</small>` : '';
+      place.classList.toggle('on', !!L.place);
+      say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr');
+      this.introIndex = beat;
+      if (await this.waitIntro(dur * 1000, token)) { skipped = true; break; }
+    }
+    // "Years earlier…": out of the night into the morning of chapter 1
+    if (staged && !skipped && this.introToken === token) {
+      const card = el('div', 'in-years', this.layer, `<span>${esc(this.t('years_earlier'))}</span>`);
+      place.classList.remove('on'); sub.parentNode.classList.remove('on');
+      this.introIndex = beat++;
+      await sleep(700);
+      this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning');
+      if (await this.waitIntro(2400, token)) skipped = true;
+      card.classList.add('out'); await sleep(450); card.remove();
+    } else { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
+    for (let i = 0; !skipped && i < INTRO.length && this.introToken === token; i++, beat++) {
       const text = this.tx(INTRO[i]); const dur = lineSeconds(text);
       this.introCam.shot(Math.min(i, SHOTS.length - 1), dur + 0.6);
       place.innerHTML = SHOTS[i] && SHOTS[i].place ? `<b>${esc(this.lang === 'hi' ? 'हस्तिनापुर' : 'Hastinapura')}</b><small>${esc(this.lang === 'hi' ? 'कुरुओं का नगर' : 'City of the Kurus')}</small>` : '';
       place.classList.toggle('on', !!(SHOTS[i] && SHOTS[i].place));
-      sub.textContent = text; sub.parentNode.classList.remove('on'); void sub.offsetWidth; sub.parentNode.classList.add('on');
-      this.introIndex = i;
+      say(text, 'narr');
+      this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) break;
     }
+    if (this.cold.staged) { this.cold.unstage(); this.session.toGiver(); this.c.setTimeName('morning'); }
     if (this.introToken !== token) return;
     this.introToken = null;
     await this.fadeOut(400);
@@ -650,6 +702,7 @@ class Ui {
     this.showLoading(true); this.fadeIn();
     const t0 = performance.now();
     let out = null;
+    if (this.c.whenLoaded) await this.c.whenLoaded();    // the rest of the world still streaming in after the title
     try { out = await work((f) => this.loadProgress(f)); } catch (e) { console.error(e); (this.c.errors || []).push('menu: ' + (e && e.message || e)); }
     this.loadProgress(1);
     const left = minS * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);
@@ -680,6 +733,40 @@ class Ui {
       return r;
     });
     setTimeout(() => { this.restoring = false; }, 200);
+  }
+  // a chapter from the Chapters menu: the save made when the story reached it
+  async playChapter(n) {
+    const go = () => this.loadSlot(chapterSlot(n));
+    if (this.mode === 'pause') this.confirm(this.t('new_q'), go); else go();
+  }
+  // ---------------------------------------------------------------- the ending (story.js): cards, then the credits
+  async playEnding(end) {
+    const g = this.game; const E = ENDINGS[end.id];
+    if (!E || !g) { if (g) g.endingRunning = false; return; }
+    if (this.mode === 'pause') { this.stack = []; }
+    await this.fadeOut(900);
+    g.hud.failScreen(null); g.hud.letterboxOn(false);
+    this.c.setTimeName(E.time);
+    const c = this.c;
+    this.endingCam = new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
+    this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags), t: 0 };
+    this.stack = []; this.setMode('ending'); this.fadeIn();
+    audio.ui('passed');
+  }
+  tickEnding(dt) {
+    const E = this.ending; if (!E || E.step >= E.cards.length || this.endingHeld) return;
+    E.t += dt; const c = E.cards[E.step];
+    if (E.t > lineSeconds(this.lang === 'hi' ? c.hi : c.en) + 3) this.endingNext();
+  }
+  endingNext() {
+    const E = this.ending; if (!E || E.step >= E.cards.length) return;
+    E.step++; E.t = 0; audio.ui('move'); this.render();
+  }
+  async endingDone(keep) {
+    const g = this.game; this.ending = null; this.endingCam = null;
+    if (g) { g.endingRunning = false; g.passShown = false; g.passResult = null; g.hud.failScreen(null); }
+    if (keep) { await this.fadeOut(); this.stack = []; this.setMode('play'); this.fadeIn(); this.autosave(); }
+    else await this.quitToTitle();
   }
   async playMission(id) {
     const go = async () => { await this.fadeOut(); this.session.reset(); this.memory = []; this.playTime = 0; await this.enterPlay(() => this.session.startMission(id)); this.autosave(); };
@@ -745,6 +832,12 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    // a new chapter (campaign.js): an autosave, and the chapter's own save for the Chapters menu (doc 11 C11.1)
+    if (g.campaign) g.campaign.on('ChapterStarted', (e) => {
+      mem({ t: 'chapter', n: e.chapter });
+      if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;
+      setTimeout(() => { if (this.mode === 'play' || this.mode === 'pause') this.saveTo(chapterSlot(e.chapter), 'chapter'); }, 200);
+    });
   }
 
   // ================================================================ loading screen (the page's #loading, also at boot)
@@ -805,6 +898,10 @@ class Ui {
       return;
     }
     if (m === 'loading') return eat();
+    if (m === 'ending' && this.ending && this.ending.step < this.ending.cards.length) {
+      if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(code)) this.endingNext();
+      return eat();
+    }
     if (m === 'title') { if (!e.repeat && !['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(code)) this.toMenu(); return eat(); }
     if (m === 'intro') {
       if (['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(code)) { if (!e.repeat) this.holdStart('key'); }
@@ -891,7 +988,8 @@ class Ui {
       this.c.tune.pad.x = this.c.tune.pad.y = 0;
       if (m === 'title') { if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }
       else if (m === 'intro') { if (B(0) || B(1) || B(9)) this.holdStart('pad'); else this.holdEnd('pad'); }
-      else if (m === 'menu' || m === 'pause') {
+      else if (m === 'ending' && this.ending && this.ending.step < this.ending.cards.length) { if (pressed(0)) this.endingNext(); }
+      else if (m === 'menu' || m === 'pause' || m === 'ending') {
         if (this.map && !this.modal) { const z = (p.buttons[7]?.value || 0) - (p.buttons[6]?.value || 0); this.map.pad(ax(0), ax(1), z); }
         if (dir('up', B(12) || (!this.map && ax(1) < -0.5))) this.move(-1, 'v');
         if (dir('down', B(13) || (!this.map && ax(1) > 0.5))) this.move(1, 'v');
@@ -917,6 +1015,9 @@ class Ui {
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
       memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
+      ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
+      holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
+      endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
   }

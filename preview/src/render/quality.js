@@ -10,7 +10,8 @@
 //           mapping, the colour grade and the vignette are done in the materials' own shaders), about 1100 px across
 //           (lower while frames are slow), one small sun shadow map round the hero drawn every other frame, a short
 //           view (haze closes it at about 520 m; far tiles, trees and houses beyond are not drawn), simple far trees,
-//           little grass, people off screen not drawn and far ones animated less often, 30 frames a second at most
+//           little grass, people off screen not drawn and far ones animated less often, 30 frames a second at most;
+//           weak phone GPUs get the tier's low step (PHONE_STEPS below)
 //
 // ?q=phone|low|medium|high picks one; without it (or ?q=auto) the page starts at high (phone on phones and tablets,
 // low with software WebGL) and steps down while the frame rate stays under 24 FPS; the phone tier steps up to low
@@ -37,11 +38,42 @@ export const TIERS = {
 };
 const ORDER = ['phone', 'low', 'medium', 'high'];
 
+// Steps inside the phone tier for weak phone GPUs (Mali-G5x / G6x, Adreno 3xx-5xx and the small 6xx, PowerVR GE):
+// step 1 ('phone-low') draws less: no sun shadow map (people keep the soft patch under their feet), a shorter view
+// (fades out by 340 m), the ground's photos and noise read once with no painted detail on the blended layers and no
+// relief (normal and roughness maps), fewer and nearer grass tufts, fewer real trees and props round the hero, no dust in the air,
+// people animated less often, and the dynamic resolution may go down to 60 % (from 72 %).  A phone starts at step 1
+// when its GPU's name says it is weak (gpuStep below), or comes down to it in play when frames stay slow at the
+// lowest drawing size of step 0 (main.js); it never goes back up in the same run.
+export const PHONE_STEPS = [
+  { step: 0, stepName: 'phone' },
+  {
+    step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
+    grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearAnimals: 3, crowd: 'low',
+  },
+];
+export function phoneTier(step = 0) { return { ...TIERS.phone, ...PHONE_STEPS[Math.max(0, Math.min(PHONE_STEPS.length - 1, step))] }; }
+
+// The step a phone starts at, from its GPU's name: 1 for weak GPUs (and software graphics, the emulator), else 0.
+// Unknown GPUs start at 0 and come down in play if they must.  ?step=0|1 picks one.
+export function gpuStep(gpu, params) {
+  const q = params && params.get('step'); if (q === '0' || q === '1') return { step: Number(q), why: 'url' };
+  const g = String(gpu || '');
+  const mem = navigator.deviceMemory || 0;
+  if (isSoftwareGl(g)) return { step: 1, why: 'software graphics' };
+  if (/Mali-(T\d|G[1-6]\d\b|4\d\d)/i.test(g)) return { step: 1, why: 'weak GPU' };          // Mali-T, G31-G68
+  const adreno = /Adreno[^\d]*(\d{3})/i.exec(g);
+  if (adreno && Number(adreno[1]) < 620) return { step: 1, why: 'weak GPU' };                   // Adreno 3xx-5xx, 605-619
+  if (/PowerVR|GE8\d{3}|IMG/i.test(g)) return { step: 1, why: 'weak GPU' };
+  if (mem && mem <= 3) return { step: 1, why: `${mem} GB memory` };
+  return { step: 0, why: adreno || /Mali|Xclipse|Immortalis/i.test(g) ? 'mid GPU' : 'GPU not known' };
+}
+
 // What the loaders read when a model comes in (set once by main.js before anything loads): `phone` makes the
 // lighter versions (simple far trees, standard instead of physical cloth, ground and town in pieces that can be left
 // out, people culled and animated less often).  A later change of tier keeps what was loaded; the pieces are shown or
 // hidden by the tier (world.js setPhone).
-export const RQ = { phone: false, aniso: 8 };
+export const RQ = { phone: false, aniso: 8, low: false };      // low: the phone tier started at its low step (lighter far people)
 
 export const isPhoneAgent = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') ||
   (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);     // iPadOS reports a Mac
@@ -68,12 +100,12 @@ export function probeGpu() {
 // The tier to start with: { tier, auto, why }
 export function pickTier(renderer, params) {
   const q = (params.get('q') || 'auto').toLowerCase();
-  if (TIERS[q]) return { tier: q, auto: false, why: 'url' };
   const gpu = rendererName(renderer);
+  if (TIERS[q]) return { tier: q, auto: false, why: 'url', gpu };
   // phones first: a phone with software graphics (the Android emulator of the CI) gets the lightest tier too
-  if (isPhoneAgent()) return { tier: 'phone', auto: true, why: 'phone: ' + gpu };
-  if (isSoftwareGl(gpu)) return { tier: 'low', auto: true, why: 'software WebGL: ' + gpu };
-  return { tier: 'high', auto: true, why: 'GPU: ' + gpu };
+  if (isPhoneAgent()) return { tier: 'phone', auto: true, why: 'phone: ' + gpu, gpu };
+  if (isSoftwareGl(gpu)) return { tier: 'low', auto: true, why: 'software WebGL: ' + gpu, gpu };
+  return { tier: 'high', auto: true, why: 'GPU: ' + gpu, gpu };
 }
 
 // Watches the frame rate and asks for a lower tier while it stays low (auto mode only).  It does not step back up,
@@ -120,5 +152,22 @@ export class DynamicRes {
     if (avg > target * 1.18 && this.scale > this.min) { this.scale = Math.max(this.min, +(this.scale - 0.1).toFixed(2)); this.ok = 0; return true; }
     if (avg < target * 1.05) { this.ok++; if (this.ok >= 3 && this.scale < 1) { this.scale = Math.min(1, +(this.scale + 0.07).toFixed(2)); this.ok = 0; return true; } } else this.ok = 0;
     return false;
+  }
+}
+
+// The phone tier's step down in play (main.js): true once frames have stayed slower than the cap allows (by a fifth)
+// for 6 s while the dynamic resolution is already at its lowest size (or off).  Hitches over 0.5 s do not count.
+export class StepWatch {
+  constructor() { this.reset(); }
+  reset() { this.t = 0; this.n = 0; this.cool = 4; }
+  // dt: seconds between drawn frames; atFloor: the drawing size can go no lower; target: seconds a frame may take
+  update(dt, atFloor, target) {
+    if (dt > 0.5) return false;
+    if (this.cool > 0) { this.cool -= dt; return false; }
+    if (!atFloor) { this.t = 0; this.n = 0; return false; }
+    this.t += dt; this.n++;
+    if (this.t < 6) return false;
+    const slow = this.t / this.n > target * 1.2; this.t = 0; this.n = 0;
+    return slow;
   }
 }
