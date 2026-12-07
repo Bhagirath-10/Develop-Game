@@ -22,6 +22,15 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
   } else if (kind === 'giver') {
     ctx.fillStyle = '#e3a72f'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20);
     ctx.fillStyle = '#fff8e6'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || 'A', 0, 1);
+  } else if (kind === 'side') {
+    // side work (doc 02 B4): a blue square with the giver's letter
+    ctx.fillStyle = '#4f8fe0'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.fillRect(-8.5, -8.5, 17, 17); ctx.strokeRect(-8.5, -8.5, 17, 17);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(extra.letter || '?', 0, 1);
+  } else if (kind === 'event' || kind === 'event_red') {
+    // a chance meeting: blue = someone needs help, red = someone to stop (doc 02 B4.2)
+    ctx.fillStyle = kind === 'event_red' ? '#e04a2f' : '#4fa3ff'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 1);
   } else if (kind === 'objective') {
     ctx.fillStyle = '#ffd640'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5; ctx.rotate(Math.PI / 4); ctx.fillRect(-7, -7, 14, 14); ctx.strokeRect(-7, -7, 14, 14);
   } else if (kind === 'person') {

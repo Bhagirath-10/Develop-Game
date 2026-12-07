@@ -1,0 +1,412 @@
+{
+  "schema_version": "1.0",
+  "id": "side_re_dice_cheat",
+  "kind": "random_event",
+  "title": {
+    "key": "m.side_re_dice_cheat.title",
+    "en": "The Third Nut",
+    "hi": "तीसरी गुठली"
+  },
+  "summary": {
+    "key": "m.side_re_dice_cheat.summary",
+    "en": "In the lane behind the old dice hall a smiling man is winning every throw from a young trader. Watch his hand: there is a nut in it that was not in the heap.",
+    "hi": "पुरानी द्यूतशाला के पीछे की गली में एक मुस्कुराता आदमी एक युवा व्यापारी से हर दाँव जीत रहा है। उसका हाथ देखो: उसमें एक गुठली है जो ढेर में नहीं थी।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "random_event",
+    "red",
+    "dice",
+    "cheat",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_young_trader",
+    "location": "loc_dice_hall_lane",
+    "blip": {
+      "icon": "random",
+      "color": "red",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 2
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 15,
+      "to": 23
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "random_spawn",
+    "location": "loc_dice_hall_lane",
+    "radius_m": 60,
+    "spawn_chance": 0.3,
+    "ask_to_start": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "start",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "watch",
+  "stages": [
+    {
+      "id": "watch",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "trader",
+          "npc": "npc_x_young_trader",
+          "model": "merchant_young",
+          "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "cheat",
+          "npc": "npc_x_dice_cheat",
+          "model": "gambler_smiling",
+          "location": "loc_dice_hall_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "look",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_dice_cheat.o.look",
+            "en": "Stand by the game and watch.",
+            "hi": "खेल के पास खड़े होकर देखो।"
+          },
+          "target": "npc_x_dice_cheat",
+          "radius_m": 3
+        },
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_re_dice_cheat.o.see",
+            "en": "Watch his hand.",
+            "hi": "उसका हाथ देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_see"
+          }
+        }
+      ],
+      "next": "decide"
+    },
+    {
+      "id": "decide",
+      "objectives": [
+        {
+          "id": "call",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_re_dice_cheat.o.call",
+            "en": "You saw the third nut.",
+            "hi": "तुमने तीसरी गुठली देख ली।"
+          },
+          "params": {
+            "conversation": "c_cheat"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "re.dice.exposed",
+            "equals": true
+          },
+          "goto": "return"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "objectives": [
+        {
+          "id": "trader",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_re_dice_cheat.o.trader",
+            "en": "Give the trader back his stake.",
+            "hi": "व्यापारी को उसका दाँव लौटाओ।"
+          },
+          "target": "npc_x_young_trader",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_thanks"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_trader"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_re_dice_cheat.f.hurt_innocent",
+        "en": "You struck the man who was being cheated.",
+        "hi": "तुमने उसी पर हाथ उठाया जिसे ठगा जा रहा था।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_see",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_see.1",
+            "en": "The trader grabs a handful from the heap of vibhitaka nuts. The smiling man counts them out in fours, and as he counts, his thumb drops one more onto the board.",
+            "hi": "व्यापारी बहेड़े की गुठलियों के ढेर से मुट्ठी भरता है। मुस्कुराता आदमी उन्हें चार-चार करके गिनता है, और गिनते-गिनते उसका अँगूठा तख़्ते पर एक और गिरा देता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_dice_cheat",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_see.2",
+            "en": "Kali again! The dice do not love you, friend. One more throw?",
+            "hi": "फिर कलि! पासे तुमसे प्रेम नहीं करते, मित्र। एक दाँव और?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_cheat",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_dice_cheat",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_cheat.1",
+            "en": "(He sees you watching, and smiles wider. Quietly:) Half of the pot, if your eyes stay tired.",
+            "hi": "(वह तुम्हें देखते पाकर और चौड़ा मुस्कुराता है। धीरे से:) आधा दाँव तुम्हारा, अगर तुम्हारी आँखें थकी रहें।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "expose",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_cheat.choice.expose",
+            "en": "(Catch his wrist and open his hand.) Count again. Three nuts were never in the heap.",
+            "hi": "(उसकी कलाई पकड़कर मुट्ठी खोलो।) फिर से गिनो। तीसरी गुठली ढेर में कभी थी ही नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "aksha",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.dice.exposed",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_cheat.choice.share",
+            "en": "(Say nothing, and hold out your hand.)",
+            "hi": "(कुछ मत कहो, और हाथ बढ़ा दो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_nishka",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "re.dice.shared",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_cheat.choice.walk",
+            "en": "It is not my game. (Walk on.)",
+            "hi": "यह मेरा खेल नहीं। (आगे बढ़ जाओ।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "re.dice.walked",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_thanks",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_young_trader",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_re_dice_cheat.c_thanks.1",
+            "en": "That was my father's money for two calves. I would have gone home and said the dice took it. I will not play again.",
+            "hi": "वह मेरे पिता का दो बछड़ों का पैसा था। मैं घर जाकर कहता कि पासे ले गए। अब मैं फिर नहीं खेलूँगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "exposed",
+      "text": {
+        "key": "m.side_re_dice_cheat.medal.exposed",
+        "en": "Expose the cheat.",
+        "hi": "छली को पकड़वाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "re.dice.exposed",
+        "equals": true
+      }
+    },
+    {
+      "id": "kept_hands_clean",
+      "text": {
+        "key": "m.side_re_dice_cheat.medal.kept_hands_clean",
+        "en": "Take nothing from the pot.",
+        "hi": "दाँव में से कुछ मत लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "re.dice.shared",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 35,
+    "skill_xp": {
+      "aksha": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "exposed",
+      "when": {
+        "type": "flag",
+        "flag": "re.dice.exposed",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_re_dice_cheat.done": true
+        }
+      }
+    },
+    {
+      "id": "shared",
+      "when": {
+        "type": "flag",
+        "flag": "re.dice.shared",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "side_re_dice_cheat.done": true
+        }
+      }
+    },
+    {
+      "id": "walked",
+      "rewards": {
+        "flags": {
+          "side_re_dice_cheat.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "design",
+      "note": "Random event from doc 02 B4.2 (\"Dice cheat in the hall\"): red marker; expose him (Dharma up) or take a share (Dharma down, doc 02 B7 cheat at dice -10, here only a share: -5)."
+    },
+    {
+      "kind": "fact",
+      "note": "Dice of vibhitaka nuts counted in fours, krita and kali (doc 02 B4.3 dice; Rigveda 10.34, the gambler's lament)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_dice_hall_lane = the lane behind the old dice hall."
+    }
+  ]
+}

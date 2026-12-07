@@ -282,6 +282,8 @@ Crew roles (`crew.role` in the schema): `suta_driver`, `archer`, `spearman`, `sc
 | A deserter asks you to hide him | choice | hide him (+ Dharma, − standing) | hand him in (+ standing) |
 | A horse broke loose | blue | catch and return it | keep it (horse thief) |
 
+**In the game files** (`game/missions/side_re_*.json`): the cattle thief, the guest at the door, the flood at the ferry, the runaway bull, the wounded traveller, the deserter, and (written by `design/gen_random_events.py`) a wheel in the mud, a child lost on the river steps, a brawl at the sura house, a dice cheat, a loose mare, wood for a pyre, a stolen water pot: twelve can come up round Hastinapura in chapters 1-3. **[DESIGN]** In free roam an open event (requirements, hours) whose place is near the player comes up after a short cooldown, by its `spawn_chance`, with a cue and its marker; walking up to it starts it. A blue event walked past costs 1 Dharma ("you walked past someone who needed help") and comes back later, like GTA V.
+
 ### B4.3 Activities true to the period
 
 | activity | where | opens | how it plays | rewards | facts |
@@ -438,6 +440,20 @@ During chapters 14-16 there are no king's men on the battlefield. Instead the **
 **Slow pull to the middle.** **[DESIGN]** Outside the two big bands, Dharma moves 1 point a game day toward 0. A Cruel or Righteous man must keep acting to stay there.
 
 **Big choices.** Chapter 10 (the side you serve) and chapter 17 (what you do in the night raid) are the two great Dharma choices. Together with the Dharma band, they choose one of four endings in chapter 18.
+
+**The four endings** **[DESIGN]** (`ch18_the_caravan_from_dwaraka` outcomes, tried in this order):
+
+| ending | when |
+|---|---|
+| **The Man at the Gate** (`shadow`) | the night's choice was blood (`ch17.night_choice` = `blood`), or Dharma is -21 or lower (Crooked, Cruel) |
+| **The Master of Arms** (`dharma`) | Dharma 21 or higher (Upright, Righteous) and the night's choice was mercy |
+| **The Last Kuru Spear** (`kuru`) | the side served from chapter 10 is the Kuru court (`dharma.side` = `kaurava`) |
+| **The Potter's Wheel** (`soldier`) | any other road |
+
+The browser preview plays each with its own ending sequence (cards about the hero and the people he met, credits) and
+counts the endings found on the device (`preview/src/ui/story.js`). Its HUD shows every Dharma change with its reason,
+stages the great choices (and any answer worth 8 Dharma or more), and keeps the answers on a "Your path" page with an
+omen of the ending in view (`preview/src/game/campaign.js`).
 
 **Never allowed:** the game does not let the player harm children. **[DESIGN]**
 

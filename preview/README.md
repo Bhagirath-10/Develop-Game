@@ -79,7 +79,8 @@ Page options: `?q=phone|low|medium|high` (quality tier, below; without it the pa
 `?fps=60` (lift the phone tier's 30 FPS cap; `?fps=0` none), `?dynres=0|1` (the phone tier's dynamic resolution,
 off under a test driver unless 1),
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
-`?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
+`?mission=0` (walker only, no mission), `?campaign=0` (the first mission without the campaign), `?events=1` (random
+events under a test driver), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
 `?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds), `?step=0|1` (the phone tier's
 step, below), `?stream=0|1` (load the rest after the title, below), `?perf=1` (the performance readout),
 `?meshworkers=0`, `?synthworker=0` (unpack the models and make the sounds on the page's main thread).
@@ -103,7 +104,60 @@ the frame rate and the time between frames (average and worst), the main thread'
 step, the drawing size, draws and triangles a frame, shaders and textures, the GPU's name, the device's memory and
 cores, and the load times (title, play, everything) and long tasks. Made to be screenshot and sent back.
 
-## Playable mission slice: ch01 "The School of Arms"
+## The story campaign (`src/game/campaign.js`, `src/ui/story.js`)
+
+Without `?mission=`, the page is the whole story: the 18 chapters of `game/missions/` played one mission after the
+other in the open world, the way the files chain them (each story mission waits for the `<id>.done` flag of the one
+before; the last of a chapter sets `chNN.done`). `?mission=<id>` still plays one mission alone (the tests of one
+mission, `test_all_missions.mjs`); `?campaign=0` the first mission without the campaign.
+
+- **New game** opens cold (GTA style, in medias res): Kurukshetra, the eighteenth night, a gate in the dark, Kripa
+  waiting, a man running out of the burning camp with no bow, asking for his life, the hero with a spear, and a
+  question; then "Years earlier…" and the opening across Hastinapura into chapter 1. It is the night raid of chapter
+  17 (`ch17_deed_night_raid`), whose answer decides the ending. Staged with the built west gate of Hastinapura in the
+  evening light, two built characters and glow sprites (no new download, no new light). Hold to skip as before.
+- **The map** shows what is open now: every story mission whose `availability.requires` holds (gold letter, a person
+  standing at it when it is near), side work that is open at this hour (jobs, activities, wanderers: blue letter), and
+  random events when they come up (red or blue, pulsing). After a mission the next one gets a **teaser** card (its
+  first lines) and a **"Next" line** with the distance. A far mission, or one off the built land, offers
+  **"Go there (skip the journey)"** on `E` (doc 02 B11); missions off the built tiles play on flat stand-in ground,
+  which the hero may walk on. A story mission outside its hours starts at the start of them (time passes). Free roam
+  has a clock: an hour of game time every 90 s.
+- **Chapters** open through play. A new chapter shows its card (number, name, book of the epic, what happens) and is
+  saved twice: an autosave, and the chapter's own save (`chapter_NN`, not in the Load list). The Chapters menu plays
+  chapter 1 from the start, and any chapter this device has reached from its save; it says how many endings were found.
+- **Dharma** (doc 02 B7): a wheel under the minimap, five bands (Cruel, Crooked, Ordinary, Upright, Righteous), the
+  needle turned with a CSS transform. Every change shows at once in a feed under it, with its reason: the answer that
+  caused it (quoted), the mission, or the event walked past (`+5 Dharma — "Stand in front of him…"`); standing with an
+  organisation too; a new band is announced.
+- **Great choices** (the side in ch10, the night in ch17, a `cannot_skip` / `great_choice` answer, any answer worth 8
+  Dharma or more): letterbox, the camera close on the hero's face and slowly in, the world at a quarter speed, the
+  answers large, "This choice will be remembered", and "This will be remembered." after.
+- **Your path** (pause menu, also a tab): the Dharma wheel and band, the chapter, the side served, every weighty answer
+  (with its Dharma and standing), how missions ended, chance meetings helped and walked past, an omen of the ending in
+  view (not its name: the four outcomes of the last mission tried in their order), and "Endings found".
+- **Random events** (doc 02 B4.2): in free roam, after a 75 s cooldown (45 s at the start), every 4 s an open event
+  (`requires`, hours, not passed) whose place is within about 300 m may come up (its `spawn_chance`): a cue line and a
+  red or blue marker. Walking up to it starts it (`ask_to_start: false`); its answers and rewards move Dharma as its file
+  says; a blue one walked past (out of reach again, or 3 minutes) costs 1 Dharma [DESIGN] and comes back after 5
+  minutes. 12 can come in chapters 1-3 round Hastinapura (seven added with this change:
+  `design/gen_random_events.py`). Off under a test driver unless `?events=1`.
+- **The four endings** (`ch18_the_caravan_from_dwaraka` outcomes, tried in this order): **The Man at the Gate**
+  (`shadow`) when the night's choice was blood or Dharma is -21 or lower; **The Master of Arms** (`dharma`) when Dharma
+  is 21 or higher and the night's choice was mercy; **The Last Kuru Spear** (`kuru`) when the side in ch10 was the Kuru
+  court; **The Potter's Wheel** (`soldier`) otherwise. Each has its sequence: a slow flight over its place at its hour,
+  four cards (the hero, then people he met: Shanku, Kshema, Gauri, Kripa, Bhanu, Ashvatthama, Ruru, the sons of Pandu;
+  Kshema's card follows his fate flags), the credits with "Endings found n / 4" (kept on this device), then Keep
+  playing (free roam) or the title.
+
+Test: `node test_campaign.mjs` (about 25 minutes with software WebGL): the cold open, a pass and the next mission's
+blip and teaser, a random event that comes up, starts and moves Dharma (and one walked past), then four times the
+three missions that decide the ending (the story skipped to the chapter 10, 17 and 18 checkpoints, the side, the
+night's answer and the Dharma band chosen), checking the ending each gives, its sequence and "Endings found" up to
+4 / 4; then a phone (915 x 412, touch) for the cold open, the HUD, a great choice, "Your path" and an ending.
+Pictures and a contact sheet: `out/campaign/`.
+
+## The first mission: ch01 "The School of Arms"
 
 The page also plays the first story mission, `game/missions/ch01_school_of_arms.json`, read as it is.
 `npm run build` copies `game/missions/*.json`, `game/world/locations.json` and `game/items/items.json`
@@ -408,6 +462,8 @@ what plays where and when.
   `copy_data.mjs` — copies the game data for the page; `test_mission.mjs` — the mission test;
   `systems.js` — the generic mission systems (health, fights, escort, races, minigames, stand-ins); `autopilot.js` —
   the test bot; `test_all_missions.mjs` / `report_missions.mjs` — every mission, and its report
+- `src/game/campaign.js` — the story campaign (blips, chapters, random events, Dharma and choices, endings);
+  `src/ui/story.js` — the cold open, "Your path", the ending sequence; `test_campaign.mjs` — the campaign test
 - `src/ui/` — the screens round the world: `ui.js` (title, opening, main menu, chapters, loading, pause, journal,
   settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
   cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),

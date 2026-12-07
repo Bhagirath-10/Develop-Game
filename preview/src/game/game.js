@@ -5,10 +5,11 @@
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
-import { HI, NAMES } from './text.js';
+import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 
@@ -17,6 +18,7 @@ const UP = V(0, 1, 0);
 const flat = (v) => V(v.x, 0, v.z);
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const SCAN_S = 6;      // a guard at his post looks a quarter turn aside every SCAN_S seconds (Game.postGuards)
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 
 // The mission's people and the built characters (game/characters/roster.json ids, pipeline/out/chars/<id>/<id>.glb) that
@@ -34,6 +36,8 @@ const PEOPLE = {
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
   npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
+  // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry: a dark-clothed body)
+  npc_x_fleeing_soldier: { char: 'x_fleeing_soldier', fallback: { char: 'o_bahu', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
 // how much room (m) a mission place needs around it when it is snapped to open ground
@@ -52,6 +56,8 @@ class Game {
     Object.assign(this, { c, world: c.world, scene: c.scene, camera: c.camera, state: c.state, manifest: c.manifest });
     this.params = c.params;
     this.missionId = this.params.get('mission') || 'ch01_school_of_arms';
+    // the story campaign (campaign.js) unless one mission is asked for (?mission=..., the tests of one mission)
+    this.campaignMode = !this.params.get('mission') && this.params.get('campaign') !== '0';
     this.bus = new Bus();
     this.flags = new Map([['prologue.done', true]]);
     this.items = new Map(); this.money = 0;
@@ -123,7 +129,20 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0;
     await this.sys.init();
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
-    this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
+    // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
+    const start0 = this.runner.start.bind(this.runner);
+    this.runner.start = (id) => { if (this.runner.state === 'idle' && this.runner.missions[id]) this.def = this.runner.missions[id]; return start0(id); };
+    if (this.campaignMode) {
+      const data = await fetch(`${base}ui_data.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (data) {
+        this.campaign = new Campaign(this, data);
+        this.campaign.register(mission);
+        this.triggers = new CampaignTriggers(hub, this.runner, {}, this.campaign);
+        this.campaign.eventsOn = !navigator.webdriver || this.params.get('events') === '1';
+        this.campaign.prefetch();
+      }
+    }
+    if (!this.triggers) this.triggers = new TriggerManager(hub, this.runner, { [mission.id]: mission });
     // the arrows fly in the mission's frame (this.root); targets and walls are in the scene: off the start origin
     // (the floating origin moved, far missions) they are put into the same frame
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
@@ -131,7 +150,9 @@ class Game {
     this.buildRange();
     // the giver stands at his place (a world NPC: his roster id is his entity id)
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
+    this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
     this.listen();
+    if (this.campaign) this.wireCampaign();
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -362,7 +383,7 @@ class Game {
   listen() {
     const b = this.bus, hud = this.hud;
     b.on('MissionOffered', () => {});
-    b.on('MissionStarted', () => { hud.startCard(this.def, (t) => this.text(t)); this.passedShown = false; this.toast = null; audio.ui('start'); });
+    b.on('MissionStarted', () => { this.giversForMission(); hud.startCard(this.def, (t) => this.text(t), this.chapterName(this.def.chapter)); this.passedShown = false; this.toast = null; audio.ui('start'); });
     b.on('StageStarted', (e) => {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
@@ -371,8 +392,20 @@ class Game {
     b.on('DialogueStarted', (e) => { if (e.kind === 'cutscene') this.startCine(e.conversation); });
     b.on('DialogueLine', (e) => this.onLine(e));
     b.on('DialogueFinished', (e) => { if (this.cine && this.cine.conv === e.conversation) this.endCine(); });
-    b.on('ChoiceOffered', (e) => { this.choice = e; this.showChoices(); });
-    b.on('ChoiceMade', () => { this.choice = null; hud.choices(null); });
+    b.on('ChoiceOffered', (e) => {
+      this.choice = e; this.choiceBefore = { dharma: this.progress.dharma, standing: { ...this.progress.standing } };
+      this.bigChoice = this.isBigChoice(e) ? { t: 0, conv: e.conversation, ang: this.bigChoiceAngle() } : null;
+      if (this.bigChoice) { audio.ui('start'); this.hud.letterboxOn(true); }
+      this.showChoices();
+    });
+    b.on('ChoiceMade', (e) => {
+      const ctx = this.runner.ctx || this.runner.lastCtx; const big = !!this.bigChoice;
+      if (this.bigChoice) { this.bigChoice = null; if (!this.cine) this.hud.letterboxOn(false); }
+      this.choice = null; hud.choices(null);
+      const conv = ctx && ctx.conversation(e.conversation); const ch = conv && (conv.choices || []).find((x) => x.id === e.choiceId);
+      if (this.campaign && ctx && ch && this.choiceBefore) this.campaign.choiceMade({ def: ctx.def, conv, choice: ch, before: this.choiceBefore, big });
+      this.choiceBefore = null;
+    });
     b.on('MinigameRequested', (e) => { if (e.minigame === 'archery') this.startArchery(e); });
     b.on('StealthStarted', (e) => { const s = { ...e, watchers: (e.watchers || []).map((id) => this.npcs.get(id)).filter(Boolean) }; this.stealth = s; this.postGuards(s); });
     // a session ends with its objective (objectives end with their stage; a done one no longer watches)
@@ -401,12 +434,65 @@ class Game {
     });
     b.on('MissionPassed', (e) => { this.passResult = e.result; });
     b.on('MissionEnded', (e) => {
+      if (this.campaign) this.campaign.onEnded(e);
       this.stopArchery(); this.stealth = null; this.clearDropped();
       const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
   }
   retry() { this.hud.failScreen(null); this.failInfo = null; this.runner.retry(); }
+  // ------------------------------------------------------------ the story HUD: what the campaign says, shown
+  wireCampaign() {
+    const cam = this.campaign, hud = this.hud;
+    const T = (o) => (o ? (hud.lang === 'hi' ? o.hi || o.en : o.en) : '');
+    const quote = (t) => { const x = this.text(t).replace(/^\([^)]*\)\s*/, '').replace(/\s+/g, ' ').trim(); return x.length > 64 ? x.slice(0, 62).replace(/\s+\S*$/, '') + '…' : x; };
+    const why = (r) => !r ? '' : r.kind === 'choice' ? `“${quote(r.text)}”` : r.kind === 'ignored' ? `${hud.t('walked_past')}: ${this.text(r.title)}` : r.title ? this.text(r.title) : '';
+    hud.showDharma(true);
+    cam.on('Dharma', (e) => {
+      const was = bandOf(e.from), now = bandOf(e.to);
+      hud.consequence(`<b>${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)} ${hud.t('dharma')}</b>${why(e.reason) ? ` <span>— ${esc(why(e.reason))}</span>` : ''}`, e.delta > 0 ? 'good' : 'bad');
+      if (was.id !== now.id) hud.consequence(`${hud.t('band_into')} <b>${hud.t('band_' + now.id)}</b>`, e.delta > 0 ? 'good band' : 'bad band', 7);
+      audio.ui(e.delta > 0 ? 'objective' : 'back');
+    });
+    cam.on('Standing', (e) => {
+      const org = ORGS[e.org] ? T(ORGS[e.org]) : e.org;
+      hud.consequence(`<b>${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}</b> ${esc(org)} ${hud.t('standing_word')}`, e.delta > 0 ? 'info up' : 'info down', 5);
+    });
+    cam.on('Remembered', () => { hud.toast(hud.t('remembered'), 3.5); });
+    cam.on('Teaser', (e) => {
+      const m = e.mission; const def = cam.defs.get(m.id);
+      const sum = this.text(m.summary || def?.summary || '');
+      // the first sentence or two of the summary: who asks, and what is at stake
+      const parts = sum.split(/(?<=[.!?।])\s+/); let line = ''; for (const p of parts) { if (line.length > 70) break; line = line ? `${line} ${p}` : p; }
+      const loc = def && (def.trigger?.location ?? def.giver?.location); const l = loc && this.locs.get(loc);
+      const place = l && l.name ? T(l.name) : '';
+      hud.teaser({ head: `${hud.t('next_story')}${m.chapter ? ` · ${hud.t('chapter')} ${m.chapter}` : ''}`, title: this.text(m.title), line, letter: m.letter || def?.giver?.blip?.letter,
+        where: `${hud.t('next_go')} ${m.letter || ''}${place ? ' · ' + place : ''}` });
+      audio.ui('objective');
+    });
+    cam.on('EventSpawned', (e) => {
+      const c = e.colour; hud.consequence(`<i class="dot ${c}"></i>${hud.t(c === 'red' ? 'event_red' : c === 'white' ? 'event_white' : 'event_blue')} <span>— ${hud.t(c === 'red' ? 'event_where_red' : 'event_where')}</span>`, 'event_' + c, 8);
+      audio.ui('start');
+    });
+    cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
+    cam.on('ChapterStarted', (e) => {
+      const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
+      hud.chapterCard({ n: e.chapter, title: T(ch.title), hi: hud.lang === 'en' ? ch.title.hi : null, parva: T(ch.parva), event: T(ch.event) });
+    });
+  }
+  // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line
+  updateStoryHud() {
+    const cam = this.campaign; if (!cam) return;
+    const d = this.progress.dharma; const b = bandOf(d);
+    this.hud.dharma(d, b.id, this.hud.t('band_' + b.id));
+    this.nextT = (this.nextT || 0) + 1; if (this.nextT % 6) return;
+    const nx = !this.runner.busy && !this.endingRunning ? cam.next() : null;
+    const def = nx && cam.defs.get(nx.id);
+    if (!def) { this.hud.setNext(null); return; }
+    this.hud.setNext(`${this.hud.t('next')}: ${this.text(def.title)}`, def.giver?.blip?.letter || nx.letter);
+    const p = this.location(def.trigger?.location ?? def.giver?.location);
+    this.hud.nextDistance(p ? flatM(this.hub.world.playerPosition(), p) : null);
+  }
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
     this.runner.tracker.hudText = '\u0000';               // the objective line is written again in the new language
@@ -418,7 +504,95 @@ class Game {
   }
   showChoices() {
     const ctx = this.runner.ctx; if (!this.choice || !ctx) return;
-    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id));
+    this.hud.choices(this.choice.choices.map((c) => ({ id: c.id, label: ctx.text(c.text) })), (id) => this.choose(id), this.bigChoice ? { big: true } : null);
+  }
+  // A great choice (doc 02 B7: the side in ch10, the night in ch17, the chapter's lasting Dharma choice, or an answer
+  // worth 8 Dharma or more either way) is staged: letterbox, the camera close on the hero, the world slowed, the
+  // answers large, "this will be remembered".
+  isBigChoice(e) {
+    const ctx = this.runner.ctx; if (!ctx) return false;
+    const obj = (ctx.stage?.objectives || []).find((o) => o.type === 'choose' && (o.params?.conversation === e.conversation || o.conversation === e.conversation));
+    if (obj && (obj.params?.great_choice || obj.params?.cannot_skip)) return true;
+    const conv = ctx.conversation(e.conversation);
+    return (conv?.choices || []).some((c) => (c.effects || []).some((a) => (a.do === 'add_dharma' && Math.abs(a.amount || 0) >= 8) || (a.do === 'set_flag' && (a.flag === 'dharma.side' || a.flag === 'ch17.night_choice'))));
+  }
+  // the side of the hero's face the camera of a great choice takes: the first with no one between it and his face
+  bigChoiceAngle() {
+    const head = this.heroHead().sub(this.root.position);
+    for (const a of [0.45, -0.45, 0.9, -0.9, 0, 1.3, -1.3]) {
+      const y = this.state.yaw + a; const cam = head.clone().addScaledVector(V(Math.sin(y), 0, Math.cos(y)), 1.75);
+      const seg = cam.clone().sub(head); const len = seg.length(); seg.normalize();
+      let clear = true;
+      for (const n of this.npcs.values()) {
+        if (n.gone) continue;
+        const q = n.pos.clone().add(V(0, (n.height || 1.75) * 0.8, 0)).sub(head); const t = Math.max(0, Math.min(len, q.dot(seg)));
+        if (q.clone().addScaledVector(seg, -t).length() < 0.65 && t > 0.2) { clear = false; break; }
+      }
+      if (!clear) continue;
+      const top = this.world.heightAt(this.sceneOf(cam), true);
+      if (top === null || top < cam.y - 0.3) return a;
+    }
+    return 0.45;
+  }
+  chapterName(n) {
+    const ch = this.campaign && n ? this.campaign.data.chapters[n - 1] : null;
+    return ch ? (ch.title[this.hud.lang] || ch.title.en) : null;
+  }
+  // ------------------------------------------------------------ the campaign's givers: a person stands at each story blip near the player
+  updateGivers() {
+    const cam = this.campaign; if (!cam || this.runner.busy || this.coldOpen) return;
+    const want = new Map();
+    const hero = this.hub.world.playerPosition();
+    for (const id of cam.shown) {
+      const def = cam.defs.get(id); if (!def || !def.giver?.npc || !CHAIN.has(def.kind)) continue;
+      const loc = def.trigger?.location ?? def.giver.location; const p = this.location(loc); if (!p || !this.sys.builtTile(p)) continue;
+      if (flatM(hero, p) > 220 || want.has(def.giver.npc)) continue;
+      want.set(def.giver.npc, { mission: id, location: def.giver.location || loc });
+    }
+    for (const [npc, w] of this.worldGivers) if (!want.has(npc)) { this.despawnNpc(w.id); this.worldGivers.delete(npc); }
+    for (const [npc, w] of want) {
+      if (this.worldGivers.has(npc)) { this.worldGivers.get(npc).mission = w.mission; continue; }
+      if (this.npcs.has(npc)) continue;
+      const id = this.spawnNpc({ npcId: npc, model: 'master', location: w.location, entityId: npc });
+      this.worldGivers.set(npc, { id, mission: w.mission });
+    }
+  }
+  // the giver of a mission stands at his place (New game, a chapter replay: the player is put in front of him)
+  ensureGiver(def) {
+    const npc = def && def.giver?.npc; if (!npc || this.npcs.has(npc) || !this.worldGivers) return;
+    const id = this.spawnNpc({ npcId: npc, model: 'master', location: def.giver.location, entityId: npc });
+    this.worldGivers.set(npc, { id, mission: def.id });
+  }
+  // a mission starts: its giver stays when the mission does not bring him itself; the other world givers go
+  giversForMission() {
+    if (!this.worldGivers) return;
+    const own = this.def.giver?.npc; const spawns = JSON.stringify(this.def.stages || []);
+    for (const [npc, w] of [...this.worldGivers]) {
+      if (npc === own && !spawns.includes(`"npc":"${npc}"`) && !spawns.includes(`"npc": "${npc}"`)) continue;
+      if (npc === own && this.def.id === 'ch01_school_of_arms') continue;
+      this.despawnNpc(w.id); this.worldGivers.delete(npc);
+    }
+  }
+  // off the built tiles the campaign's missions play on the flat stand-in ground (systems.js): the walker may stand there
+  standInGround(p) {
+    if (!this.campaign) return null;
+    const km = this.world.toWorldKm(p);
+    return this.sys.builtTile(km) ? null : STAND_Y;
+  }
+  // "skip the journey" to the next story mission (doc 02 B11): a cut to a few steps before its blip
+  travel(offer) {
+    if (!offer) return false;
+    const to = this.onGround(this.kmToF0(offer.pos));
+    const from = this.heroF0(); const dir = flat(from).sub(flat(to)); if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
+    let q = to.clone().addScaledVector(dir, 7.5);
+    if (offer.built) q = this.free(q, 6, 0.4);
+    this.campaign.travelling = true;
+    this.fadeThen(() => {
+      this.placeHero(this.onGround(q), yawTo(q, to));
+      this.campaign.travelling = false;
+      this.hud.toast(`${this.hud.t('travelled')}: ${this.text(offer.mission.title)} · ${offer.km.toFixed(1)} km`, 3);
+    });
+    return true;
   }
   choose(id) { if (this.choice) this.bus.emit('PlayerChoseOption', { conversation: this.choice.conversation, choiceId: id }); }
   setHour(h) {
@@ -833,7 +1007,7 @@ class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice); }
+  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || this.coldOpen || this.endingRunning); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -850,17 +1024,22 @@ class Game {
     const o = this.world.origin;
     this.root.position.set((this.origin0.x - o.x) * 1000, 0, -(this.origin0.y - o.y) * 1000);
     // the autopilot (test only) runs several logic steps a frame; else one step of the frame's time
-    if (this.autopilot && this.autopilot.on) this.autopilot.frame(dt); else this.step(dt * this.timeScale);
+    if (this.bigChoice) this.bigChoice.t += dt;
+    if (this.autopilot && this.autopilot.on) this.autopilot.frame(dt); else this.step(dt * this.timeScale * (this.bigChoice ? 0.25 : 1));
     this.updatePrompt();
     this.updateMarkers(performance.now() / 1000);
     this.updateTags();
     this.updatePlaceLabel();
+    this.updateStoryHud();
     const objBlip = [...this.hud.blips.values()].find((b) => b.kind === 'objective');
     this.hud.objectiveDistance(objBlip ? flatM(this.hub.world.playerPosition(), objBlip.pos) : null);
     // after a pass: the screen comes when the last words are spoken
     if (this.passResult && !this.passShown && !this.runner.dialogue.current) {
+      // the last mission of the story: its ending plays instead of the pass screen (ui story.js)
+      const end = this.campaign && this.campaign.takeEnding();
+      if (end && this.onEnding) { this.passShown = true; this.endingRunning = true; this.onEnding(end); return; }
       this.passShown = true; const r = this.passResult;
-      setTimeout(() => { audio.ui('passed'); this.hud.passedScreen(r, this.def, (t) => this.text(t), () => { this.hud.failScreen(null); this.passShown = false; this.passResult = null; }); }, 300);
+      setTimeout(() => { if (!this.passShown || this.passResult !== r) return; audio.ui('passed'); this.hud.passedScreen(r, this.def, (t) => this.text(t), () => { this.hud.failScreen(null); this.passShown = false; this.passResult = null; }); }, 300);
     }
   }
   // one step of the mission logic and the world's people (no drawing)
@@ -875,6 +1054,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
     const p = this.spent; if (!p || !this.runner.ctx) return;
@@ -933,7 +1113,13 @@ class Game {
     if (t.offered) { hud.prompt('E', `${hud.t('start')}: ${this.text(this.def.title)}`); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
+    const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
     hud.prompt(null);
+  }
+  travelNow() {
+    if (!this.campaign || this.runner.busy || this.campaign.travelling || this.endingRunning) return null;
+    this.tvT = (this.tvT || 0) + 1; if (this.tvT % 10 && this.tvCache !== undefined) return this.tvCache;     // a few times a second is enough
+    this.tvCache = this.campaign.travelOffer(); return this.tvCache;
   }
   interact() {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
@@ -941,6 +1127,7 @@ class Game {
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
     if (n) { this.hub.log(`talked to ${n.id}`); this.bus.emit('TalkedTo', { entityId: n.id, npcId: n.npcId }); n.lookUntil = performance.now() + 3000; this.hud.toast(`${this.hud.t('talk')}: ${this.hud.name(n.npcId)}`, 1.5); return true; }
+    const tv = this.travelNow(); if (tv) { this.tvCache = undefined; return this.travel(tv); }
     return false;
   }
   drop() {
@@ -954,6 +1141,15 @@ class Game {
 
   // ------------------------------------------------------------ camera (true = the game placed it)
   cameraUpdate(dt) {
+    if (this.camOverride) { const o = this.camOverride(dt); if (o) { this.camera.position.copy(o.pos); this.camera.lookAt(o.look); return true; } }
+    if (this.bigChoice) {
+      // close on the hero's face, slowly in: the moment is his (the face in the upper half, over the answers)
+      const k = Math.min(1, this.bigChoice.t / 7); const e = k * k * (3 - 2 * k);
+      const head = this.heroHead(); const a = this.state.yaw + this.bigChoice.ang; const dir = V(Math.sin(a), 0, Math.cos(a));
+      const pos = head.clone().addScaledVector(dir, 1.75 - 0.6 * e).add(V(0, 0.02, 0));
+      const top = this.world.heightAt(pos, true);
+      if (top === null || top < pos.y - 0.3) { this.camera.position.copy(pos); this.camera.lookAt(head.clone().add(V(0, -0.32 + 0.08 * e, 0))); return true; }
+    }
     const sh = this.cine && this.shot();
     if (sh) { this.camera.position.copy(sh.pos); this.camera.lookAt(sh.look); return true; }
     if (this.cine) return false;
@@ -1041,10 +1237,19 @@ class Game {
       x += half; y += half;
       if (b.kind === 'objective' && !out && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(x, y, Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
       ctx.lineWidth = 4; ctx.strokeStyle = '#1b140d';
-      if (b.kind === 'giver') {
-        ctx.fillStyle = '#e3a72f'; ctx.fillRect(x - 15, y - 15, 30, 30); ctx.strokeRect(x - 15, y - 15, 30, 30);
-        ctx.fillStyle = '#1b140d'; ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.letter || '!', x, y + 1);
+      if (b.kind === 'giver' || b.kind === 'side') {
+        // story givers gold, side work blue (doc 02 B4); the next story mission a little larger
+        const next = b.kind === 'giver' && this.campaign && this.campaign.next()?.id === b.missionId;
+        const h = next ? 17 : b.kind === 'side' ? 12 : 15;
+        ctx.fillStyle = b.kind === 'side' ? '#4f8fe0' : '#e3a72f'; ctx.fillRect(x - h, y - h, 2 * h, 2 * h); ctx.strokeRect(x - h, y - h, 2 * h, 2 * h);
+        ctx.fillStyle = b.kind === 'side' ? '#fff' : '#1b140d'; ctx.font = `bold ${next ? 24 : b.kind === 'side' ? 17 : 22}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.letter || (b.kind === 'side' ? '?' : '!'), x, y + 1);
         ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+      } else if (b.kind === 'event') {
+        // a random event: red = someone to stop, blue = someone who needs help (doc 02 B4.2), pulsing
+        const pulse = 1 + 0.25 * Math.sin(performance.now() / 160);
+        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : '#4fa3ff';
+        ctx.beginPath(); ctx.arc(x, y, 12 * pulse, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', x, y + 1); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
       } else {
         ctx.fillStyle = b.kind === 'npc' ? '#4fa3ff' : '#ffd640';
         ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
@@ -1054,11 +1259,17 @@ class Game {
   }
   updateMarkers(t) {
     const want = new Set();
+    const me = this.campaign ? this.hub.world.playerPosition() : null;
     for (const [id, b] of this.hud.blips) {
-      if (b.kind !== 'objective' && b.kind !== 'giver' && b.kind !== 'npc') continue;
+      if (b.kind !== 'objective' && b.kind !== 'giver' && b.kind !== 'npc' && b.kind !== 'side' && b.kind !== 'event') continue;
+      if (this.coldOpen || this.endingRunning) continue;            // no markers over the cold open or an ending
+      // the campaign's markers in the world only near the player (side work within 150 m): a few draw calls each
+      if (me && (b.kind === 'side' || b.kind === 'giver') && flatM(me, b.pos) > (b.kind === 'side' ? 150 : 900)) continue;
       want.add(id);
+      const mk = b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind;
       let m = this.markers.get(id);
-      if (!m) { m = this.makeMarker(b.kind); this.markers.set(id, m); this.root.add(m); }
+      if (m && m.userData.kind !== mk) { this.root.remove(m); this.markers.delete(id); m = null; }
+      if (!m) { m = this.makeMarker(mk); this.markers.set(id, m); this.root.add(m); }
       const p = this.blipPos(b); if (!p) continue;
       const v = this.onGround(this.kmToF0(p));
       if (b.kind === 'npc') { const n = this.npcByMission(b.follow); if (n) v.copy(n.pos); v.y += (n?.height || 1.8) + 0.6; }
@@ -1073,7 +1284,8 @@ class Game {
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); this.markers.delete(id); }
   }
   makeMarker(kind) {
-    const g = new THREE.Group(); const col = kind === 'giver' ? 0xe3a72f : kind === 'npc' ? 0x4fa3ff : 0xffd640;
+    const g = new THREE.Group(); g.userData.kind = kind;
+    const col = kind === 'giver' ? 0xe3a72f : kind === 'npc' || kind === 'side' || kind === 'event' ? 0x4fa3ff : kind === 'event_red' ? 0xe04a2f : 0xffd640;
     const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, fog: false, depthWrite: false });
     mat.depthTest = false;                       // the waypoint shows through walls, like a GTA corona
     const icon = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8), mat); icon.renderOrder = 10; g.add(icon); g.userData.icon = icon;
@@ -1088,8 +1300,9 @@ class Game {
   // waypoint, or of the start blip's place before the mission starts.  The walker's own labels are hidden (main.js).
   updatePlaceLabel() {
     const blips = [...this.hud.blips.values()];
-    const b = blips.find((x) => x.kind === 'objective' && x.location) || (this.runner.state === 'idle' ? blips.find((x) => x.kind === 'giver') : null);
-    const locId = b ? b.location || (b.kind === 'giver' ? this.def.giver.location : null) : null;
+    const nextId = this.campaign && this.runner.state === 'idle' ? this.campaign.next()?.id : null;
+    const b = blips.find((x) => x.kind === 'objective' && x.location) || (this.runner.state === 'idle' ? (blips.find((x) => x.kind === 'giver' && x.missionId === nextId) || blips.find((x) => x.kind === 'giver')) : null);
+    const locId = b ? b.location || (b.kind === 'giver' ? (this.runner.missions[b.missionId] || this.def).giver.location : null) : null;
     const l = locId && this.locs.get(locId);
     let el = this.placeLabel;
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
@@ -1248,6 +1461,31 @@ class Game {
         return { toward, minDist: other ? Math.round(minDist * 100) / 100 : null, underRoof: inside, through, walked: Math.round(walked * 10) / 10, endFromGoal: Math.round(end * 10) / 10 };
       },
       _game: g,
+      // the story campaign (campaign.js): its state, chapter checkpoints, random events, travel (test_campaign.mjs)
+      campaign: () => {
+        const c = g.campaign; if (!c) return null;
+        return {
+          state: () => ({ chapter: g.progress.chapter, next: c.next()?.id ?? null, shown: [...c.shown], blips: [...g.hud.blips.values()].map((b) => ({ kind: b.kind, mission: b.missionId || null, color: b.color || null })),
+            live: c.live ? { id: c.live.id, colour: c.eventColour(c.live.m), started: !!c.live.started } : null, choices: c.st.choices.map((x) => ({ mission: x.mission, choice: x.choice, dharma: x.dharma, big: x.big })),
+            outcomes: c.st.outcomes.slice(), dharma: g.progress.dharma, band: bandOf(g.progress.dharma).id, side: g.flags.get('dharma.side') ?? null, night: g.flags.get('ch17.night_choice') ?? null,
+            ending: g.flags.get('ending') ?? null, complete: !!g.flags.get('game.complete'), endingRunning: !!g.endingRunning, omen: c.omen(), hour: Math.round(g.hour * 10) / 10,
+            events: c.eventsOn, ignored: c.st.ignored, helped: c.st.helped, freeT: Math.round(c.freeT), teaser: g.hud.lastTeaser || null, feed: g.hud.lastConsequence || null,
+            next_line: g.hud._next || null, travel: (() => { const t = c.travelOffer(); return t ? { mission: t.mission.id, km: Math.round(t.km * 100) / 100 } : null; })() }),
+          jumpToChapter: (n, opts) => c.jumpToChapter(n, opts || {}),
+          jumpToMission: (id, opts) => c.jumpToMission(id, opts || {}),
+          load: async (id) => !!(await c.load(id)),
+          start: async (id) => { const def = await c.load(id); if (!def) return false; return g.triggers.accept(id); },
+          events: (on) => { c.eventsOn = !!on; return c.eventsOn; },
+          // a random event now (cooldown and chance aside): the nearest open one, or the one named
+          forceEvent: async (id) => { if (c.live) return c.live.id; return c.tickEvents(0, id ? { id } : { any: true }); },
+          eventCandidates: () => c.eventCandidates(true).map((x) => ({ id: x.m.id, d: Math.round(x.d) })),
+          freeRoam: (seconds) => { c.freeT += seconds; },
+          setHour: (h) => { g.setHour(h); c.clockBucket = null; },
+          setDharma: (v) => { g.progress.dharma = v; },
+          travel: () => g.travel(c.travelOffer()),
+          tick: (seconds) => { for (let t = 0; t < seconds; t += 0.25) g.step(0.25); },
+        };
+      },
       // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },

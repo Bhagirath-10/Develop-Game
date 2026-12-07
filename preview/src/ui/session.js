@@ -33,6 +33,11 @@ export class Session {
       g.triggers.declined.clear(); g.triggers.offered = null; g.triggers.hideAll(); g.triggers.acc = 1;
       g.cpHero = null; g.headOff = false; g.clearDropped();
       g.hud.clearBlip('ui:waypoint');
+      // the story starts again: the first mission, no choices made, no ending playing
+      g.bigChoice = null; g.endingRunning = false; g.hud.letterboxOn(false); g.hud.choices(null);
+      if (g.runner.missions.ch01_school_of_arms) g.def = g.runner.missions.ch01_school_of_arms;
+      if (g.campaign) g.campaign.reset();
+      g.setHour(8);
     }
     const m = this.c.manifest();
     this.c.placeKm(m.start.x_km, m.start.y_km, null, 0);
@@ -41,11 +46,13 @@ export class Session {
   // stand in front of the mission giver, facing him (the start of New game and of a chapter replay)
   toGiver() {
     const g = this.game, api = this.c.gameApi(); if (!g || !api) return false;
+    if (g.ensureGiver) g.ensureGiver(g.def);
     const ok = api.teleport(g.def.giver.npc); api.face(g.def.giver.npc);
     return ok;
   }
   startMission(id) {
     const g = this.game; if (!g) return false;
+    if (id && g.runner.missions[id]) g.def = g.runner.missions[id];
     this.toGiver();
     return g.triggers.accept(id || g.def.id);
   }
@@ -76,7 +83,7 @@ export class Session {
     const hour = g ? g.hour : null; const timeName = this.c.timeName();
     const money = g ? g.money : 0;
     const body = {
-      world: { day: 1, minute: hour != null ? Math.round(hour * 60) : null, time: timeName, chapter: g ? g.progress.chapter : 1, side: null,
+      world: { day: 1, minute: hour != null ? Math.round(hour * 60) : null, time: timeName, chapter: g ? g.progress.chapter : 1, side: g ? g.flags.get('dharma.side') ?? null : null,
         flags: g ? Object.fromEntries([...g.flags].filter(([, v]) => v !== undefined)) : {} },
       heroes: { p_sainik: {
         unlocked: true, name: null, position,
@@ -90,6 +97,8 @@ export class Session {
         fails: g ? Object.fromEntries(g.hub.missionLog.fails) : {}, unlocks: g ? [...g.hub.missionLog.unlocks] : [],
         active,
       },
+      // the story campaign (src/game/campaign.js): the choices made, how missions ended, chance meetings
+      campaign: g && g.campaign ? g.campaign.toJson() : null,
       ...extra.body,
     };
     return { body, position, active };
@@ -112,9 +121,11 @@ export class Session {
       for (const p of b.missions.passed || []) { const { id, ...rec } = p; log.markPassed(id, rec); }
       for (const [k, n] of Object.entries(b.missions.fails || {})) log.fails.set(k, n);
       for (const u of b.missions.unlocks || []) log.unlocks.add(u);
+      if (g.campaign) g.campaign.fromJson(b.campaign);
     }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;
+    if (g && g.campaign && a && !g.runner.missions[a.id]) await g.campaign.load(a.id);
     let mission = null;
     if (g && a && g.runner.missions[a.id]) {
       const r = g.runner; const def = r.missions[a.id];

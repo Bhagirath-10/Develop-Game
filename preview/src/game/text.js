@@ -13,6 +13,14 @@ export const UI = {
     seen: 'Seen!', noticing: 'noticing you', drop: 'G drop', you: 'you', lang: 'हिं', target: 'target',
     m: 'm', lost_items: 'Dropped', hit: 'Hit!', miss: 'Miss', wrong_target: 'Not your target', checkpoint_saved: 'Checkpoint',
     start: 'Start', no_run: 'Too heavy to run', school: 'Hastinapura · school of arms',
+    // the story campaign (campaign.js)
+    dharma: 'Dharma', remembered_q: 'This choice will be remembered', remembered: 'This will be remembered.',
+    travel: 'Go there (skip the journey)', travelled: 'You went on to', next: 'Next', next_go: 'go to the gold', next_story: 'A new story mission',
+    band_cruel: 'Cruel', band_crooked: 'Crooked', band_ordinary: 'Ordinary', band_upright: 'Upright', band_righteous: 'Righteous',
+    band_into: 'You are now', standing_word: 'standing', walked_past: 'You walked past', time_passes: 'Time passes',
+    event_blue: 'Someone nearby needs help', event_red: 'Trouble nearby: someone to stop', event_white: 'Someone nearby asks for you',
+    event_where: 'blue marker on the map', event_where_red: 'red marker on the map',
+    kind_job: 'Work', kind_activity: 'Pastime', kind_wanderer: 'Wanderer', kind_random_event: 'Chance meeting', side_open: 'Side work open',
   },
   hi: {
     mission_passed: 'मिशन पूरा', mission_failed: 'मिशन विफल', retry: 'चेकपॉइंट से फिर', skip: 'यह भाग छोड़ें', quit: 'छोड़ दें',
@@ -24,6 +32,13 @@ export const UI = {
     seen: 'देख लिया!', noticing: 'देख रहा है', drop: 'G गिराएँ', you: 'आप', lang: 'EN', target: 'लक्ष्य',
     m: 'मी', lost_items: 'गिरा दिया', hit: 'लगा!', miss: 'चूका', wrong_target: 'यह आपका लक्ष्य नहीं', checkpoint_saved: 'चेकपॉइंट',
     start: 'शुरू', no_run: 'बोझ भारी है: दौड़ नहीं सकते', school: 'हस्तिनापुर · शस्त्र-विद्यालय',
+    dharma: 'धर्म', remembered_q: 'यह चुनाव याद रखा जाएगा', remembered: 'यह याद रखा जाएगा।',
+    travel: 'वहाँ चलें (रास्ता छोड़ें)', travelled: 'आप पहुँचे', next: 'आगे', next_go: 'सुनहरे चिह्न पर जाएँ', next_story: 'नया कथा-मिशन',
+    band_cruel: 'क्रूर', band_crooked: 'कुटिल', band_ordinary: 'साधारण', band_upright: 'सज्जन', band_righteous: 'धर्मात्मा',
+    band_into: 'अब आप हैं', standing_word: 'प्रतिष्ठा', walked_past: 'आप अनदेखा करके निकल गए', time_passes: 'समय बीतता है',
+    event_blue: 'पास में किसी को सहायता चाहिए', event_red: 'पास में उपद्रव: किसी को रोकना है', event_white: 'पास में कोई आपको पुकारता है',
+    event_where: 'मानचित्र पर नीला चिह्न', event_where_red: 'मानचित्र पर लाल चिह्न',
+    kind_job: 'काम', kind_activity: 'खेल-कूद', kind_wanderer: 'राही', kind_random_event: 'संयोग की भेंट', side_open: 'अन्य काम खुला',
   },
 };
 
@@ -98,6 +113,14 @@ export const HI = {
   'm.ch01.medal.fast': 'सारे बाण 90 सेकंड से कम में बटोरिए।',
   'm.ch01.medal.hits': 'पाँचों बाण घास के लक्ष्यों पर मारिए।',
   'm.ch01.medal.unseen': 'किसी राजकुमार के सिर घुमाए बिना पक्षी रखिए।',
+};
+
+// the organisations of standing (doc 02 B5), for the feed and the "Your path" page
+export const ORGS = {
+  kuru: { en: 'Kuru court', hi: 'कुरु सभा' }, pandava: { en: 'House of Pandu', hi: 'पाण्डु का घर' }, panchala: { en: 'Panchala', hi: 'पांचाल' },
+  vrishni: { en: 'Vrishni league', hi: 'वृष्णि संघ' }, magadha: { en: 'Magadha', hi: 'मगध' }, gandhara: { en: 'Gandhara', hi: 'गान्धार' },
+  matsya: { en: 'Matsya', hi: 'मत्स्य' }, trigarta: { en: 'Trigarta', hi: 'त्रिगर्त' }, forest: { en: 'forest peoples', hi: 'वनवासी' },
+  city: { en: 'the city', hi: 'नगर' }, anga: { en: 'Anga', hi: 'अंग' }, chedi: { en: 'Chedi', hi: 'चेदि' },
 };
 
 export const SKILLS = { dhanus: { en: 'archery', hi: 'धनुर्विद्या' }, gudha: { en: 'stealth', hi: 'गूढ़ता' }, bala: { en: 'strength', hi: 'बल' } };

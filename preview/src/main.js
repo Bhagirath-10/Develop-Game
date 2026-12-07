@@ -559,13 +559,16 @@ function updateHero(dt) {
       const who = bumpInto(next);
       if (who) { stepLen = 0; next.copy(state.pos); state.blocked = who; }
     }
-    const fy = state.fast ? world.heightAt(next, true) : floorAt(next, state.pos.y);
+    let fy = state.fast ? world.heightAt(next, true) : floorAt(next, state.pos.y);
+    // off the built tiles: the story's stand-in ground (src/game/campaign.js plays missions there), not the void
+    if (fy === null && game && game.standInGround) fy = game.standInGround(next);
     if (fy === null) state.blocked = 'edge of the built world';
     else if (fy < WATER_Y - DEEP) state.blocked = 'deep water';
     else { state.pos.x = next.x; state.pos.z = next.z; state.floor = fy; }
   }
   // stand on the floor; fall if it is lower (off a wall)
-  const floor = state.fast ? world.heightAt(state.pos, true) : floorAt(state.pos, state.pos.y);
+  let floor = state.fast ? world.heightAt(state.pos, true) : floorAt(state.pos, state.pos.y);
+  if (floor === null && game && game.standInGround) floor = game.standInGround(state.pos);
   if (floor !== null) {
     if (state.pos.y > floor + 0.05) { state.vy -= 9.8 * dt; state.pos.y = Math.max(floor, state.pos.y + state.vy * dt); }
     else { state.pos.y = floor; state.vy = 0; }
