@@ -1,0 +1,306 @@
+// Mounts and the chariot (doc 09 C3, C4, C5, C13): whistle for the horse (it comes from out of sight at a trot or a
+// gallop), mount and get off, ride in five gaits (stand, walk, trot, canter, gallop) with the horse's own stamina,
+// shoot and strike from the saddle (doc 08 C10); hold the whistle to have the chariot brought, take the reins, drive
+// and step down.  The mission's vehicle (systems.js drive_chariot / race: PlayerVehicleChanged) is this same chariot:
+// when a mission puts the player on a vehicle he stands on the chariot's platform, and taking the reins or stepping
+// down tells the mission (PlayerVehicleChanged) as the engine would.
+// The horse is the village horse model the world already has (assets/animals/horse.glb, its walk and trot clips;
+// the gallop is the trot played faster); the chariot is made here from simple parts (two draws), no new asset files.
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { gltfLoader } from '../../gltf.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
+export const GAITS = ['gait_stop', 'gait_walk', 'gait_trot', 'gait_canter', 'gait_gallop'];
+const HORSE_SPEED = [0, 1.6, 3.6, 7.2, 12.2];
+const CHARIOT_SPEED = [0, 1.6, 3.6, 7.0, 11.1];
+const HORSE_STAMINA = { max: 100, gallop: 3.2, canter: 0.6, regen: 5 };
+const WHISTLE_M = 250;                       // the horse hears the whistle this far (bond level 1, doc 09 C3)
+
+let horseSrc = null;
+function loadHorse(base, world) {
+  if (horseSrc) return horseSrc;
+  const have = world.animals && world.animals.src && world.animals.src.get('horse');
+  horseSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/horse.glb', ok, undefined, fail));
+  return horseSrc;
+}
+function makeHorse(g) {
+  const o = cloneSkinned(g.scene);
+  o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
+  const mixer = new THREE.AnimationMixer(o); const acts = {};
+  for (const n of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(g.animations, n); if (c) { acts[n] = mixer.clipAction(c); acts[n].play(); acts[n].setEffectiveWeight(n === 'idle' ? 1 : 0); } }
+  const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
+  return { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y, length: Math.max(size.z, size.x), minZ: box.min.z, maxZ: box.max.z };
+}
+function animateHorse(H, speed, dt, grazing = false) {
+  const want = { idle: 0, walk: 0, trot: 0, graze: 0 };
+  if (speed < 0.15) want[grazing && H.acts.graze ? 'graze' : 'idle'] = 1;
+  else if (speed < 2.6) want.walk = 1; else want.trot = 1;
+  for (const n of Object.keys(want)) { if (!H.acts[n]) continue; H.w[n] += (want[n] - H.w[n]) * Math.min(1, dt * 6); H.acts[n].setEffectiveWeight(H.w[n]); }
+  if (H.acts.walk) H.acts.walk.timeScale = THREE.MathUtils.clamp(speed / 1.6, 0.4, 1.6);
+  if (H.acts.trot) H.acts.trot.timeScale = THREE.MathUtils.clamp(speed / 3.6, 0.7, 2.2);
+  H.mixer.update(dt);
+}
+
+// ---- the chariot: two spoked wheels on an axle, a small car with a wicker rail, a pole up to the yoke, a banner staff
+const vc = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k); const c = new THREE.Color(hex); const n = g.attributes.position.count; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)));
+const stick = (a, b, r, hex) => { const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r, r, d.length(), 6); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1))); return vc(g, hex); };
+export const CHARIOT = { wheelR: 0.62, track: 1.5, deck: 0.74, poleTo: 2.5, yokeY: 1.22, horseZ: 1.35, horseX: 0.52 };
+function makeChariot() {
+  const C = CHARIOT, WOOD = 0x6b4526, DARK = 0x3e2a18, WICKER = 0x9a7a4a, COPPER = 0xa0643a, CLOTH = 0xb5541c;
+  const body = [];
+  body.push(at(vc(new THREE.BoxGeometry(1.15, 0.07, 0.95), WOOD), 0, C.deck, 0));                      // the floor of the car
+  for (const [x0, z0, x1, z1] of [[-0.57, 0.47, 0.57, 0.47], [-0.57, -0.47, -0.57, 0.47], [0.57, -0.47, 0.57, 0.47]]) {
+    body.push(stick(V(x0, C.deck + 0.62, z0), V(x1, C.deck + 0.62, z1), 0.025, DARK));                     // the top rail (open at the back)
+    const n = 6; for (let i = 0; i <= n; i++) { const t = i / n; const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; body.push(stick(V(x, C.deck, z), V(x, C.deck + 0.62, z), 0.012, WICKER)); }
+  }
+  body.push(at(vc(new THREE.BoxGeometry(1.1, 0.3, 0.02), WICKER), 0, C.deck + 0.2, 0.46));              // the woven front
+  body.push(stick(V(-C.track / 2 - 0.1, C.wheelR, 0), V(C.track / 2 + 0.1, C.wheelR, 0), 0.04, DARK));   // the axle
+  body.push(stick(V(0, C.deck - 0.02, 0.1), V(0, C.yokeY, C.poleTo), 0.045, WOOD));                     // the pole
+  body.push(stick(V(-0.85, C.yokeY, C.poleTo), V(0.85, C.yokeY, C.poleTo), 0.04, WOOD));               // the yoke
+  for (const x of [-0.52, 0.52]) body.push(at(vc(new THREE.TorusGeometry(0.16, 0.025, 4, 10, Math.PI), DARK), x, C.yokeY - 0.02, C.poleTo, 0, 0, Math.PI));
+  body.push(stick(V(-0.5, C.deck, -0.42), V(-0.5, C.deck + 2.6, -0.42), 0.02, DARK));                    // the banner staff (dhvaja)
+  const flag = new THREE.BufferGeometry(); flag.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, C.deck + 2.55, -0.42, -0.5, C.deck + 2.15, -0.42, 0.1, C.deck + 2.4, -0.42], 3)); flag.computeVertexNormals();
+  body.push(vc(flag, CLOTH));
+  body.push(at(vc(new THREE.SphereGeometry(0.05, 6, 4), COPPER), -0.5, C.deck + 2.62, -0.42));
+  const bodyMesh = new THREE.Mesh(mergeGeometries(body, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); bodyMesh.castShadow = true; bodyMesh.name = 'chariot_body';
+  // the wheels (one mesh turning on the axle): rim, ten spokes, hub, each side
+  const wheel = [];
+  for (const x of [-C.track / 2, C.track / 2]) {
+    wheel.push(at(vc(new THREE.TorusGeometry(C.wheelR, 0.035, 5, 24), DARK), x, 0, 0, 0, Math.PI / 2, 0));
+    wheel.push(at(vc(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 8), WOOD), x, 0, 0, 0, 0, Math.PI / 2));
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; wheel.push(stick(V(x, 0, 0), V(x, Math.cos(a) * C.wheelR, Math.sin(a) * C.wheelR), 0.014, WOOD)); }
+  }
+  const wheelMesh = new THREE.Mesh(mergeGeometries(wheel, false), bodyMesh.material); wheelMesh.position.y = C.wheelR; wheelMesh.castShadow = true; wheelMesh.name = 'chariot_wheels';
+  const g = new THREE.Group(); g.name = 'chariot'; g.add(bodyMesh, wheelMesh);
+  return { g, wheels: wheelMesh };
+}
+
+export class Mount {
+  constructor(h) {
+    this.h = h;
+    this.horse = null;            // { H, pos, yaw, speed, state: coming|waiting|ridden, stamina }
+    this.chariot = null;          // { C, horses, pos, yaw, speed, state: coming|waiting|driven, vehicleId }
+    this.riding = false; this.driving = false; this.gait = 0; this.transit = null;
+    this.emitting = false; this.log = [];
+  }
+  get scene() { return this.h.scene; }
+  init() {
+    const g = this.h.game;
+    if (g) g.bus.on('PlayerVehicleChanged', (e) => {
+      if (this.emitting) return;
+      if (e.vehicle) this.missionVehicle(e.vehicle);
+      else if (this.driving) this.vehicleId = null;          // the mission let the vehicle go; he keeps the reins
+    });
+  }
+  // ---- calling (doc 09 C4)
+  whistle() {
+    const h = this.h;
+    if (this.riding || this.driving) return;
+    h.sound('whistle');
+    if (h.moves.swim) { h.say('horse_far', 1.5); return; }
+    if (this.horse && this.horse.pos.distanceTo(h.state.pos) < WHISTLE_M) { this.comeTo(this.horse); h.say('horse_coming', 1.5); return; }
+    this.spawnHorse().then(() => h.say('horse_coming', 1.5));
+  }
+  callChariot() {
+    const h = this.h; if (this.riding || this.driving) return;
+    h.sound('whistle');
+    if (this.chariot) { this.chariot.state = 'coming'; h.say('chariot_coming', 2); return; }
+    this.spawnChariot('chariot', 18).then(() => { this.chariot.state = 'coming'; h.say('chariot_coming', 2); });
+  }
+  // where a called animal starts: out of sight behind the camera, on open ground
+  startSpot(dist) {
+    const h = this.h, s = h.state; const back = V(-Math.sin(s.camYaw), 0, -Math.cos(s.camYaw));
+    for (const k of [0, 0.6, -0.6, 1.2, -1.2, Math.PI]) {
+      const p = s.pos.clone().addScaledVector(back.clone().applyAxisAngle(V(0, 1, 0), k), dist);
+      const q = h.freeSpot(p, 8, 2); if (q && h.world.heightAt(q, false) !== null && h.moves.waterDepth(q) < 0.5) return q;
+    }
+    return h.freeSpot(s.pos.clone().addScaledVector(back, 6), 10, 2);
+  }
+  async spawnHorse() {
+    const h = this.h;
+    const g = await loadHorse(h.base, h.world);
+    const H = makeHorse(g);
+    const pos = this.startSpot(26);
+    this.horse = { H, pos, yaw: 0, speed: 0, state: 'coming', stamina: HORSE_STAMINA.max, grazeT: 0 };
+    H.o.position.copy(pos); this.scene.add(H.o);
+    this.comeTo(this.horse);
+    this.log.push('horse spawned');
+    return this.horse;
+  }
+  async spawnChariot(id, dist = 6) {
+    const h = this.h;
+    const g = await loadHorse(h.base, h.world);
+    const C = makeChariot();
+    const horses = [makeHorse(g), makeHorse(g)];
+    for (const x of horses) C.g.add(x.o);
+    horses[0].o.position.set(-CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[0].minZ)); horses[1].o.position.set(CHARIOT.horseX, 0, CHARIOT.horseZ + (-horses[1].minZ));
+    const pos = dist > 0 ? this.startSpot(dist) : h.state.pos.clone();
+    this.chariot = { C, horses, pos, yaw: h.state.yaw, speed: 0, state: 'waiting', vehicleId: id, wheelA: 0 };
+    C.g.position.copy(pos); C.g.rotation.y = h.state.yaw; this.scene.add(C.g);
+    this.log.push('chariot spawned');
+    return this.chariot;
+  }
+  comeTo(x) { x.state = 'coming'; }
+
+  // ---- the mission's vehicle: he is put on it (drive_chariot, a race)
+  async missionVehicle(id) {
+    if (this.riding) this.dismount(true);
+    if (!this.chariot) await this.spawnChariot(id, 0);
+    this.chariot.vehicleId = id;
+    if (!this.driving) this.board(true);
+  }
+  // ---- getting on and off
+  horseNear(r = 3) { return !!(this.horse && this.horse.state !== 'ridden' && this.horse.pos.distanceTo(this.h.state.pos) < r) || (this.riding && r > 3); }
+  chariotNear(r = 3.4) { return !!(this.chariot && !this.driving && this.chariot.pos.distanceTo(this.h.state.pos) < r); }
+  mount() {
+    const h = this.h, x = this.horse; if (!x || this.riding) return false;
+    h.weapons.refresh(); h.melee.unlock();
+    this.riding = true; x.state = 'ridden'; this.gait = 0; x.speed = 0;
+    this.transit = { t: 0, dur: 0.45, from: h.state.pos.clone() };
+    h.state.yaw = x.yaw; h.state.pos.copy(x.pos);
+    h.sound('mount'); this.log.push('mounted');
+    return true;
+  }
+  dismount(quiet) {
+    const h = this.h, x = this.horse; if (!x || !this.riding) return false;
+    this.riding = false; x.state = 'waiting'; x.speed = 0; this.gait = 0;
+    const side = V(Math.cos(x.yaw), 0, -Math.sin(x.yaw));        // his left of the horse
+    const p = h.freeSpot(x.pos.clone().addScaledVector(side, 1.1), 3, 0.4);
+    h.state.pos.copy(p); h.state.speed = 0;
+    if (!quiet) h.sound('mount');
+    this.log.push('dismounted');
+    return true;
+  }
+  board(fromMission) {
+    const h = this.h, c = this.chariot; if (!c || this.driving) return false;
+    if (this.riding) this.dismount(true);
+    this.driving = true; c.state = 'driven'; this.gait = 0; c.speed = 0;
+    h.state.pos.copy(c.pos); h.state.yaw = c.yaw; h.melee.unlock();
+    if (!fromMission && h.game) { this.emitting = true; h.game.sys.vehicle = c.vehicleId || 'chariot'; h.game.bus.emit('PlayerVehicleChanged', { vehicle: c.vehicleId || 'chariot' }); this.emitting = false; }
+    this.log.push('boarded');
+    return true;
+  }
+  leaveChariot() {
+    const h = this.h, c = this.chariot; if (!c || !this.driving) return false;
+    this.driving = false; c.state = 'waiting'; c.speed = 0; this.gait = 0;
+    const back = V(-Math.sin(c.yaw), 0, -Math.cos(c.yaw));
+    h.state.pos.copy(h.freeSpot(c.pos.clone().addScaledVector(back, 1.2), 3, 0.4)); h.state.speed = 0;
+    if (h.game && h.game.sys.vehicle) { this.emitting = true; h.game.sys.vehicle = null; h.game.bus.emit('PlayerVehicleChanged', { vehicle: null }); this.emitting = false; }
+    this.log.push('stepped down');
+    return true;
+  }
+  faster() { this.gait = Math.min(4, this.gait + 1); if (this.gait === 4 && this.horse && this.riding && this.horse.stamina < 10) { this.gait = 3; this.h.say('horse_tired', 1.2); } }
+  slower() { this.gait = Math.max(0, this.gait - 1); }
+  // sway of the bow from the saddle (doc 08 C10): trot x1.8, gallop x2.5
+  swayFactor() { if (!this.riding && !this.driving) return 1; return [1, 1.3, 1.8, 2.2, 2.5][this.gait] || 1; }
+
+  // ---- a ridden or driven mount moves the hero (state.pos stays on the ground under him; the camera rises)
+  drive(dt, steer) {
+    const h = this.h, s = h.state;
+    const isHorse = this.riding; const x = isHorse ? this.horse : this.chariot;
+    const speeds = isHorse ? HORSE_SPEED : CHARIOT_SPEED;
+    if (steer.faster) this.faster();
+    if (steer.slower) this.slower();
+    if (steer.hold && this.gait === 0 && steer.mag > 0.5) this.gait = 1;
+    if (isHorse) {
+      if (this.gait === 4) { x.stamina -= HORSE_STAMINA.gallop * dt; if (x.stamina <= 0) { x.stamina = 0; this.gait = 3; h.say('horse_tired', 1.2); } }
+      else x.stamina = Math.min(HORSE_STAMINA.max, x.stamina + HORSE_STAMINA.regen * dt * (this.gait <= 2 ? 1 : 0.3));
+    }
+    const target = speeds[this.gait];
+    x.speed += (target - x.speed) * Math.min(1, dt * (target > x.speed ? 1.6 : 2.4));
+    // steer: the stick's direction (camera relative), or A / D turning; the turn gets wider with speed
+    const radius = isHorse ? 1.6 + x.speed * 0.55 : 3.5 + x.speed * 1.6;
+    const maxTurn = Math.max(0.8, x.speed) / radius;
+    let turn = 0;
+    if (steer.turn) turn = -steer.turn * maxTurn * dt * 1.3;
+    else if (steer.dir) { let d = Math.atan2(steer.dir.x, steer.dir.z) - x.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); turn = THREE.MathUtils.clamp(d, -maxTurn * dt * 1.5, maxTurn * dt * 1.5); }
+    if (x.speed < 0.2 && !steer.turn && !steer.dir) turn = 0;
+    x.yaw += turn;
+    const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw));
+    const step = x.speed * dt;
+    if (step > 1e-4) {
+      const len = isHorse ? 1.2 : CHARIOT.poleTo + 1.2;
+      const nose = x.pos.clone().addScaledVector(fwd, len);
+      const ahead = nose.clone().addScaledVector(fwd, step + 0.3);
+      const blocked = h.wallAhead(x.pos.clone().addScaledVector(fwd, len * 0.5), fwd, len * 0.5 + step + 0.3) || h.bumpInto(ahead) || h.moves.waterDepth(ahead) > 0.9 || h.world.heightAt(ahead, false) === null;
+      if (blocked) { x.speed = 0; this.gait = 0; s.blocked = typeof blocked === 'string' ? blocked : 'wall'; }
+      else x.pos.addScaledVector(fwd, step);
+    }
+    const gy = h.floorAt(x.pos, x.pos.y + 0.5); if (gy !== null) x.pos.y = gy;
+    s.pos.copy(x.pos); s.yaw = x.yaw; s.speed = x.speed;
+  }
+  // ---- every frame: called animals walk up, the bodies are placed and animated
+  update(dt) {
+    const h = this.h, s = h.state;
+    const x = this.horse;
+    if (x) {
+      if (x.state === 'coming') {
+        // he comes to the hero's right side and stops there
+        const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
+        const goal = s.pos.clone().addScaledVector(right, 1.8);
+        const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();
+        if (d < 0.7 || (d < 2.2 && x.pos.distanceTo(s.pos) < 2.6)) { x.state = 'waiting'; x.speed = 0; }
+        else {
+          const want = Math.atan2(to.x, to.z); let dy = want - x.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); x.yaw += dy * Math.min(1, dt * 3);
+          x.speed += ((d > 12 ? 9 : d > 5 ? 3.6 : 1.6) - x.speed) * Math.min(1, dt * 2);
+          const fwd = V(Math.sin(x.yaw), 0, Math.cos(x.yaw));
+          if (h.wallAhead(x.pos, fwd, x.speed * dt + 0.8) && d > 4) { x.pos.copy(h.freeSpot(s.pos.clone().addScaledVector(to.normalize(), -5), 6, 1.5)); }
+          else x.pos.addScaledVector(fwd, x.speed * dt);
+          const gy = h.world.heightAt(x.pos, false); if (gy !== null) x.pos.y = gy;
+        }
+      } else if (x.state === 'waiting') { x.speed = 0; x.grazeT += dt; }
+      x.H.o.position.copy(x.pos); x.H.o.rotation.y = x.yaw;
+      // a gallop: the trot faster, the body pitching
+      x.H.o.rotation.x = this.riding && this.gait === 4 ? Math.sin(performance.now() / 95) * 0.035 : 0;
+      animateHorse(x.H, x.speed, dt, x.state === 'waiting' && x.grazeT > 6);
+    }
+    const c = this.chariot;
+    if (c) {
+      if (c.state === 'coming') {
+        // the stable hand drives it up beside the hero: the car 3 m to his right, the team ahead
+        const right = V(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
+        const goal = s.pos.clone().addScaledVector(right, 3.0);
+        const to = V(goal.x - c.pos.x, 0, goal.z - c.pos.z); const d = to.length();
+        if (d < 0.8) { c.state = 'waiting'; c.speed = 0; h.say('chariot_here', 1.5); }
+        else {
+          // close to the spot it slides in straight (a stable hand leads the team), turned the way the hero faces
+          const want = d > 4 ? Math.atan2(to.x, to.z) : s.yaw; let dy = want - c.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); c.yaw += dy * Math.min(1, dt * 2);
+          c.speed = Math.min(5, d * 1.2);
+          if (d > 4) c.pos.addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), c.speed * dt); else c.pos.addScaledVector(to.normalize(), Math.min(d, c.speed * dt));
+          const gy = h.world.heightAt(c.pos, false); if (gy !== null) c.pos.y = gy;
+        }
+      } else if (c.state === 'waiting') c.speed = 0;
+      c.C.g.position.copy(c.pos); c.C.g.rotation.y = c.yaw;
+      c.wheelA += (c.speed * dt) / CHARIOT.wheelR; c.C.wheels.rotation.x = c.wheelA;
+      for (const hz of c.horses) animateHorse(hz, c.speed, dt);
+    }
+    if (this.transit) { this.transit.t += dt; if (this.transit.t >= this.transit.dur) this.transit = null; }
+  }
+  // where the hero's body goes: in the saddle, on the platform (null on foot)
+  seat() {
+    if (this.riding && this.horse) {
+      const x = this.horse, Hh = x.H.height;
+      // the hips on the horse's back (the body's origin is at the feet, the hips about 0.53 of the height above them)
+      const p = x.pos.clone().add(V(0, Hh * (this.h.seatK ?? 0.6) - this.h.hero.rig.height * 0.53, 0)).addScaledVector(V(Math.sin(x.yaw), 0, Math.cos(x.yaw)), -0.12);
+      if (this.transit) { const k = this.transit.t / this.transit.dur; p.lerpVectors(this.transit.from, p, k * k * (3 - 2 * k)); }
+      p.y += x.speed > 2.5 ? Math.abs(Math.sin(performance.now() / (this.gait >= 4 ? 95 : 160))) * 0.05 : 0;
+      return { pos: p, yaw: x.yaw, pose: 'ride' };
+    }
+    if (this.driving && this.chariot) {
+      const c = this.chariot; const p = c.pos.clone().add(V(0, CHARIOT.deck + 0.04, 0)).addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), 0.05);
+      return { pos: p, yaw: c.yaw, pose: 'drive' };
+    }
+    return null;
+  }
+  shift(d) { for (const x of [this.horse, this.chariot]) if (x) x.pos.add(d); if (this.transit) this.transit.from.add(d); }
+  // the long weapons the horse carries (doc 08 C5.6): a small bundle at its flank (not drawn: kept as data here)
+  loadHorse() {}
+  state() {
+    return { riding: this.riding, driving: this.driving, gait: this.gait, horse: this.horse ? { state: this.horse.state, dist: Math.round(this.horse.pos.distanceTo(this.h.state.pos) * 10) / 10, speed: Math.round(this.horse.speed * 10) / 10, stamina: Math.round(this.horse.stamina) } : null,
+      chariot: this.chariot ? { state: this.chariot.state, dist: Math.round(this.chariot.pos.distanceTo(this.h.state.pos) * 10) / 10, speed: Math.round(this.chariot.speed * 10) / 10, vehicle: this.chariot.vehicleId } : null };
+  }
+}

@@ -145,13 +145,14 @@ export class SchoolDressing {
     const addSolids = (list) => { for (const s of list) solids.push({ x: s.p.x, y: -s.p.z, r: s.r }); };
     const count = (k) => { this.counts[k] = (this.counts[k] || 0) + 1; };
     const extraTrees = [];            // big hand-made trees: leaves fall under them (ground life)
+    const fences = [];                // the rope fences (tile metres x, y, ground z): low walls the hero vaults (src/game/player/moves.js)
 
     for (const it of LAYOUT) {
       if (it.kind === 'fence') {
         const pts = it.pts.map(([e, n]) => T(e, n));
         // a fence goes in pieces: only the stretches that fit
         let run = [];
-        const flush = () => { if (run.length > 1) { ropeFence(bins, run.map(([x, y]) => three(x, y, Hy(x, y))), run.length * 7 + Math.round(run[0][0])); count('fence'); } run = []; };
+        const flush = () => { if (run.length > 1) { ropeFence(bins, run.map(([x, y]) => three(x, y, Hy(x, y))), run.length * 7 + Math.round(run[0][0])); count('fence'); fences.push(run.map(([x, y]) => [x, y, Hy(x, y)])); } run = []; };
         for (let i = 0; i < pts.length - 1; i++) {
           const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], len = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(len / 3);
           for (let k = 0; k <= n; k++) {
@@ -217,7 +218,7 @@ export class SchoolDressing {
     // the camera keeps out of walls and roofs (solid enough to see through badly)
     const blockers = meshes.filter((m) => ['dress_mud', 'dress_thatch', 'dress_stone'].includes(m.name));
     for (const b of blockers) b.geometry.computeBoundsTree();
-    place.dressSolids = solids; place.dressTrees = extraTrees;
+    place.dressSolids = solids; place.dressTrees = extraTrees; place.dressFences = fences;
     this.paint(P, tile);
     return { root, solids, blockers };
   }

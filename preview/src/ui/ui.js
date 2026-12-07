@@ -16,12 +16,13 @@ import { HI } from '../game/text.js';
 import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
 import { installTaps } from './tap.js';
+import { buildControlsPage } from './controls_page.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FIRST = 'ch01_school_of_arms';           // the story starts here (New game, chapter 1 of the Chapters menu)
-const PAUSE_TABS = ['map', 'journal', 'path', 'settings', 'save', 'load'];
+const PAUSE_TABS = ['map', 'journal', 'path', 'settings', 'save', 'load', 'controls'];
 const chapterSlot = (n) => `chapter_${String(n).padStart(2, '0')}`;
 
 // a chariot wheel: twelve spokes, rim studs (the emblem, the loading and the saving sign)
@@ -248,7 +249,8 @@ class Ui {
     const res = { el: v, group: 'p' };
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
-      path: () => buildPath(body, this) }[id];
+      path: () => buildPath(body, this),
+      controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
   }
@@ -482,6 +484,7 @@ class Ui {
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
+    add('controls', this.t('controls'), () => this.push('controls'));
     add('quit_title', this.t('quit_title'), () => this.confirm(this.t('quit_q'), () => this.quitToTitle()));
     return { el: v, group: 'main' };
   }
@@ -892,6 +895,7 @@ class Ui {
     if (m === 'play') {
       if (e.repeat) return;
       if (code === 'Escape' && this.c.state.view !== 'follow') return;      // the walker's own views (overview, low flight): Esc goes back
+      if (code === 'Escape' && this.c.heroBack && this.c.heroBack()) return eat();   // closes the hero's talk menu, wheel or satchel first
       if (code === 'Escape' || code === 'KeyP') { this.pause(); return eat(); }
       if (code === 'KeyM') { this.pause('map'); return eat(); }
       if (code === 'KeyJ') { this.pause('journal'); return eat(); }
@@ -983,7 +987,7 @@ class Ui {
       this.c.tune.pad.x = ax(0); this.c.tune.pad.y = ax(1);
       const lx = ax(2), ly = ax(3); if (lx || ly) this.c.look(lx * 14, ly * 10);
       if (pressed(9)) this.pause();
-      if (pressed(0) && this.game) this.game.interact();
+      if (pressed(0) && this.game && !(this.c.heroPad && this.c.heroPad())) this.game.interact();   // the hero's controls read the pad themselves (A sprints, Y interacts)
     } else {
       this.c.tune.pad.x = this.c.tune.pad.y = 0;
       if (m === 'title') { if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }

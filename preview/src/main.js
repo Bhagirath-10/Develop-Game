@@ -11,6 +11,7 @@ import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
+import { HeroControl } from './game/player/hero.js';
 import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
@@ -134,6 +135,7 @@ const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
 let world, manifest, hero, npcs = [], ground = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
+let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -147,6 +149,7 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, quality: () => api.quality(),
+  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
   // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
   setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
@@ -248,6 +251,11 @@ async function boot() {
     // the mission shows the label of the objective's place itself (game.js updatePlaceLabel)
     labels.filter = () => false;
     mark('mission');
+  }
+  if (P.get('controls') !== '0') {
+    ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs,
+      floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
+    api.hero = ctl.testApi();
   }
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
@@ -429,8 +437,9 @@ if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.maxTouchPo
 const keys = new Set();
 addEventListener('keydown', (e) => {
   if (game && game.key(e)) { e.preventDefault(); return; }
+  if (ctl && ctl.key(e)) { e.preventDefault(); return; }
   keys.add(e.code);
-  if (e.code === 'KeyF') state.fast = !state.fast;
+  if (e.code === 'Backquote') state.fast = !state.fast;          // fast review travel (F is the hero's interact / mount, doc 11 C12)
   if (e.code === 'KeyO') setView(state.view === 'overview' ? 'follow' : 'overview');
   if (e.code === 'KeyV') setView(state.view === 'aerial' ? 'follow' : 'aerial');
   if (e.code === 'KeyN' && npcs.length) setView('npc', (state.view === 'npc' ? state.viewArg + 1 : 0) % npcs.length);
@@ -438,8 +447,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyT') setTime(timeIdx + 1);
   if (e.code === 'Escape') setView('follow');
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+addEventListener('keyup', (e) => { keys.delete(e.code); if (ctl) ctl.keyUp(e); });
+addEventListener('blur', () => { keys.clear(); if (ctl) ctl.input.clearAll(); });
 
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => { if (game) game.pointerDown(e); drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); });
@@ -459,10 +468,12 @@ function look(dx, dy) {
 const touches = new Map();
 let stick = { x: 0, y: 0 };
 canvas.addEventListener('touchstart', (e) => {
+  if (ctl) return;                // the hero's touch layout has the stick and the look (src/ui/controls.js)
   for (const t of e.changedTouches) touches.set(t.identifier, { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, move: t.clientX < innerWidth / 2 });
   e.preventDefault();
 }, { passive: false });
 canvas.addEventListener('touchmove', (e) => {
+  if (ctl) return;
   for (const t of e.changedTouches) {
     const s = touches.get(t.identifier); if (!s) continue;
     if (s.move) stick = { x: THREE.MathUtils.clamp((t.clientX - s.x0) / 60, -1, 1), y: THREE.MathUtils.clamp((t.clientY - s.y0) / 60, -1, 1) };
@@ -471,7 +482,7 @@ canvas.addEventListener('touchmove', (e) => {
   }
   e.preventDefault();
 }, { passive: false });
-canvas.addEventListener('touchend', (e) => { for (const t of e.changedTouches) { if (touches.get(t.identifier)?.move) stick = { x: 0, y: 0 }; touches.delete(t.identifier); } });
+canvas.addEventListener('touchend', (e) => { if (ctl) return; for (const t of e.changedTouches) { if (touches.get(t.identifier)?.move) stick = { x: 0, y: 0 }; touches.delete(t.identifier); } });
 const runBtn = document.getElementById('run');
 const toggleRun = () => { state.mode = state.mode === 'run' ? 'walk' : 'run'; runBtn.textContent = state.mode === 'run' ? 'WALK' : 'RUN'; };
 // acts on the press itself, like a game pad button: a slow or long press on a phone fires no 'click'
@@ -508,6 +519,13 @@ function wallAhead(p, dir, dist) {
   return null;
 }
 
+// floating origin
+function recentre() {
+  state.ground = world.heightAt(state.pos, false);
+  const shift = world.recentre(state.pos);
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+}
+
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
 function bumpInto(p) {
   const g = game && game.bump(p); if (g) return g;
@@ -528,6 +546,7 @@ function treeAt(p, pad = 0) {
 }
 
 function updateHero(dt) {
+  if (ctl) { ctl.move(dt); recentre(); return; }    // the hero's own moves (src/game/player/moves.js)
   const locked = game && game.inputLocked();     // cutscenes, mission screens
   const f = locked ? 0 : (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y - tune.pad.y;
   const r = locked ? 0 : (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x + tune.pad.x;
@@ -573,11 +592,7 @@ function updateHero(dt) {
     if (state.pos.y > floor + 0.05) { state.vy -= 9.8 * dt; state.pos.y = Math.max(floor, state.pos.y + state.vy * dt); }
     else { state.pos.y = floor; state.vy = 0; }
   }
-  state.ground = world.heightAt(state.pos, false);
-  // floating origin
-  const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (ground) ground.shift(shift); updateFarLand(); }
-
+  recentre();
   hero.obj.position.copy(state.pos);
   hero.obj.rotation.y = state.yaw;
   const amount = state.speed / S.walk;
@@ -635,7 +650,7 @@ function updateCamera(dt) {
     return;
   }
   // the pivot (the hero's head) follows on a spring: quick sideways, softer up and down
-  const want = _cp.set(state.pos.x, state.pos.y + 1.55, state.pos.z);
+  const want = _cp.set(state.pos.x, state.pos.y + 1.55 + (state.camLift || 0), state.pos.z);     // camLift, camFar: higher and further on a horse (src/game/player)
   if (!cam.inited || camTarget.distanceTo(want) > 6) { camTarget.copy(want); cam.vel.set(0, 0, 0); cam.inited = true; }
   else {
     const y0 = camTarget.y, vy0 = cam.vel.y;
@@ -645,7 +660,7 @@ function updateCamera(dt) {
   }
   const S = manifest.speeds_mps;
   const run = THREE.MathUtils.clamp((state.speed - S.walk * 1.2) / (S.run - S.walk * 1.2), 0, 1);
-  const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run);
+  const dist = state.camDist * (state.fast ? 2.2 : 1) * (1 + 0.08 * run) * (state.camFar || 1);
   const back = _cv.set(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch));
   const right = _cr.set(-Math.cos(state.camYaw), 0, Math.sin(state.camYaw));
   // over the right shoulder (less when close, none in fast travel)
@@ -749,11 +764,12 @@ function updatePeople(dt) {
     if (g.nextTurn > 0) continue;
     let next = Math.floor(Math.random() * g.members.length); if (next === g.speaker) next = (next + 1) % g.members.length;
     g.speaker = Math.random() < 0.18 ? -1 : next;                 // now and then nobody talks for a moment
-    g.members.forEach((m, i) => { if (!m.sitting) setClip(m.rig, i === g.speaker ? 'talk' : null); });
+    g.members.forEach((m, i) => { if (!m.sitting && !m.busy) setClip(m.rig, i === g.speaker ? 'talk' : null); });
     g.nextTurn = 4 + Math.random() * 5;
   }
   for (const n of npcs) {
     n.breath += dt; pose(n.rig, 0, 0, n.breath);
+    if (n.busy) continue;          // talking to the hero, or in a practice bout (src/game/player)
     const p = n.obj.position, dh = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
     n.glanceT -= dt;
     if (n.glanceT < 0) {
@@ -790,7 +806,8 @@ function frame(now) {
   const cap = governor.probing() ? 0 : FPS_CAP ?? looks.T.fpsCap ?? 0;
   if (cap && now - last < 1000 / cap - 4) return;
   const rawDt = (now - last) / 1000;
-  const dt = Math.min(0.25, rawDt); last = now;
+  const realDt = Math.min(0.25, rawDt); last = now;
+  const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
   if (!api.live) return;
   perfOverlay.tick(now);
   const t0 = performance.now();
@@ -801,6 +818,7 @@ function frame(now) {
     updateHero(dt);
     if (game) game.update(dt);
     updatePeople(dt);
+    if (ctl) ctl.update(dt, realDt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
   audio.update();

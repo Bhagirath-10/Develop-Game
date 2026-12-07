@@ -446,7 +446,7 @@ class Game {
     const cam = this.campaign, hud = this.hud;
     const T = (o) => (o ? (hud.lang === 'hi' ? o.hi || o.en : o.en) : '');
     const quote = (t) => { const x = this.text(t).replace(/^\([^)]*\)\s*/, '').replace(/\s+/g, ' ').trim(); return x.length > 64 ? x.slice(0, 62).replace(/\s+\S*$/, '') + '…' : x; };
-    const why = (r) => !r ? '' : r.kind === 'choice' ? `“${quote(r.text)}”` : r.kind === 'ignored' ? `${hud.t('walked_past')}: ${this.text(r.title)}` : r.title ? this.text(r.title) : '';
+    const why = (r) => !r ? '' : r.kind === 'choice' ? `“${quote(r.text)}”` : r.kind === 'ignored' ? `${hud.t('walked_past')}: ${this.text(r.title)}` : r.kind === 'deed' ? r.text : r.title ? this.text(r.title) : '';
     hud.showDharma(true);
     cam.on('Dharma', (e) => {
       const was = bandOf(e.from), now = bandOf(e.to);
@@ -1177,7 +1177,8 @@ class Game {
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
-      case 'KeyH': this.hud.setLang(this.hud.lang === 'en' ? 'hi' : 'en'); return true;
+      // H: the language in a scene or a talk; in play H is the hero's whistle (doc 09 C13, src/game/player)
+      case 'KeyH': if (this.inputLocked() || r.dialogue.current || !this.c.heroControls) { this.hud.setLang(this.hud.lang === 'en' ? 'hi' : 'en'); return true; } return false;
       case 'KeyE': return this.interact();
       case 'Enter': if (r.dialogue.current) { r.dialogue.nextLine(); return true; } return false;
       case 'Space': if (r.dialogue.current) { this.bus.emit('SkipConversation', {}); return true; } return false;
@@ -1211,8 +1212,8 @@ class Game {
     const h = document.getElementById('help'); if (!h) return;
     const hi = this.hud.lang === 'hi';
     h.innerHTML = hi
-      ? '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> चलें · <kbd>Shift</kbd> दौड़ें · <kbd>E</kbd> बात / शुरू · <kbd>Enter</kbd> अगली पंक्ति · <kbd>Space</kbd> दृश्य छोड़ें<br>निशाना: दायाँ माउस या <kbd>Q</kbd> · बायाँ माउस दबाकर खींचें, छोड़कर चलाएँ · <kbd>G</kbd> वस्तु गिराएँ · <kbd>H</kbd> English · <kbd>I</kbd> मिशन जानकारी'
-      : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>E</kbd> talk / start · <kbd>Enter</kbd> next line · <kbd>Space</kbd> skip scene<br>bow: right mouse or <kbd>Q</kbd> aim · hold left mouse to draw, let go to shoot · <kbd>G</kbd> drop · <kbd>H</kbd> हिन्दी<br><kbd>O</kbd> overview · <kbd>T</kbd> time · <kbd>I</kbd> mission debug · drag to look · wheel zoom';
+      ? '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> चलें · <kbd>Shift</kbd> दौड़ें (दो बार: तेज़) · <kbd>Space</kbd> कूदें · <kbd>Ctrl</kbd> दबे पाँव · <kbd>F</kbd>/<kbd>E</kbd> बात / सवार / उठाएँ<br><kbd>R</kbd> शस्त्र · <kbd>Tab</kbd> शस्त्र-चक्र · <kbd>C</kbd> झोला · <kbd>H</kbd> घोड़ा (दबाए रखें: रथ) · बायाँ माउस वार · दायाँ माउस रोकें / साधें · <kbd>Q</kbd> निशाना<br><kbd>Enter</kbd> अगली पंक्ति · <kbd>Space</kbd> दृश्य छोड़ें · <kbd>P</kbd> विराम → नियंत्रण · <kbd>I</kbd> मिशन जानकारी'
+      : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> jog (tap twice and hold: sprint) · <kbd>Space</kbd> jump / vault · <kbd>Ctrl</kbd> sneak · <kbd>F</kbd>/<kbd>E</kbd> talk / mount / pick up<br><kbd>R</kbd> draw / put away · <kbd>Tab</kbd> weapon wheel · <kbd>C</kbd> satchel · <kbd>1</kbd>-<kbd>4</kbd> quick use · <kbd>H</kbd> horse (hold: chariot) · left mouse strike · right mouse block / aim · <kbd>Q</kbd> lock on<br><kbd>Enter</kbd> next line · <kbd>Space</kbd> skip scene · <kbd>H</kbd> in a scene: हिन्दी · <kbd>P</kbd> pause → Controls · <kbd>O</kbd> overview · <kbd>T</kbd> time · <kbd>`</kbd> fast travel';
   }
 
   // ------------------------------------------------------------ blips: minimap and the 3D waypoint
