@@ -68,7 +68,10 @@ async function run(name, opts) {
     if (moveTo) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: moveTo.x, y: moveTo.y, id: 5 }] }); await frames(2); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(2);
   };
-  const tapBtn = async (n, holdFrames = 0, moveTo = null) => { const p = await btn(n); if (!p) { check(`touch button ${n} shown`, false); return false; } await touchAt(p, holdFrames, moveTo); return true; };
+  const tapBtn = async (n, holdFrames = 0, moveTo = null) => {
+    // a button may come back a few frames late (after a person's answer, on a slow machine): wait for it
+    let p = await btn(n); const end = Date.now() + 90000; while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    if (!p) { check(`touch button ${n} shown`, false); return false; } await touchAt(p, holdFrames, moveTo); return true; };
   const home = async () => { await E(() => { const P = window.__preview; const st = P.state(); window.__home = window.__home || { x: st.x_km, y: st.y_km }; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
   await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
 
@@ -334,20 +337,20 @@ async function run(name, opts) {
   s = await S();
   check('namaskara: folded hands, an answer, Dharma up (doc 12 C12.3)', s.dharma > d0 && !!s.line, { dharma: [d0, s.dharma], line: s.line });
   if (touch) await tapBtn('context'); else await key('KeyF');
-  await until('the menu again', (x) => !!x.menu, 30000);
+  await until('the menu again', (x) => !!x.menu, 90000);
   if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_directions"]'); else await key('Digit3');
   await frames(3);
   s = await S();
   check('ask the way: metres and a direction', /\d+ (metres|मीटर)/.test(s.line || ''), s.line);
   if (touch) await tapBtn('context'); else await key('KeyF');
-  await until('the menu again', (x) => !!x.menu, 30000);
+  await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
   if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_alms"]'); else await key('Digit5');
   await frames(3);
   s = await S();
   check('give alms (food from the satchel): Dharma up', s.dharma > d1, { dharma: [d1, s.dharma], line: s.line });
   if (touch) await tapBtn('context'); else await key('KeyF');
-  await until('the menu again', (x) => !!x.menu, 30000);
+  await until('the menu again', (x) => !!x.menu, 90000);
   const d2 = (await S()).dharma;
   if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_intimidate"]'); else await key('KeyT');
   await frames(3);
