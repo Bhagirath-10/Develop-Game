@@ -86,6 +86,7 @@ class Ui {
       this.listenGame(g);
     }
     this.applyQuality(true);
+    this.applyPerf();
     document.documentElement.lang = this.lang;
     if (this.direct) { this.setMode('play'); return; }
     this.c.setTimeName('evening');
@@ -295,6 +296,7 @@ class Ui {
       ['quality', 'choice', [['auto', 's_auto'], ['phone', 's_phone'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
+      ...this.perfRows(),
       ['group', 's_group_controls'],
       ['invert_look', 'toggle'],
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
@@ -311,7 +313,7 @@ class Ui {
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty' };
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf' };
   buildSettings(body, res) {
     body.classList.add('set');
     const list = el('div', 'set-list', body); const note = el('div', 'set-note', body);
@@ -363,12 +365,16 @@ class Ui {
       if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
   applyTune() { this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = this.settings.camera_shake / 100; }
+  // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
+  perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
+  applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
@@ -650,6 +656,7 @@ class Ui {
     this.showLoading(true); this.fadeIn();
     const t0 = performance.now();
     let out = null;
+    if (this.c.whenLoaded) await this.c.whenLoaded();    // the rest of the world still streaming in after the title
     try { out = await work((f) => this.loadProgress(f)); } catch (e) { console.error(e); (this.c.errors || []).push('menu: ' + (e && e.message || e)); }
     this.loadProgress(1);
     const left = minS * 1000 - (performance.now() - t0); if (left > 0) await sleep(left);

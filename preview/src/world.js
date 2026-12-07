@@ -13,6 +13,7 @@ import { NearProps, NearAnimals } from './life.js';
 import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
+import { buildBvh } from './render/bvh.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -242,6 +243,11 @@ class NearTrees {
 // (they share the mesh's vertex buffers, only the triangle list is their own), so the pieces behind the camera or past
 // the view distance are not drawn.  The whole mesh stays (hidden) for the walking rays, the colliders and the grass mask.
 const PIECE = 250, PIECE_SHORT = 100, PIECE_MIN = 30000;
+// the middle-sized ones (walls, roofs and earthworks of a smaller town, 6k-30k triangles) in quarters of the tile: the
+// quarters past the phone's view distance or behind the camera are not drawn, at the cost of a draw or two more
+const PIECE_MID = 500, PIECE_MID_MIN = 6000;
+// a fine-detail material of few triangles (a few hundred pots) in 250 m pieces, not 100 m: fewer draws for little
+const SHORT_SMALL = 8000;
 // materials of fine detail (the beams, posts and rails of the timber houses: about half the town's triangles; pots,
 // gold work, goods, cloth, the clay cows) drawn only this near on the phone tier; from farther the walls and roofs read
 // the same through the haze
@@ -251,20 +257,39 @@ function chunkMesh(mesh, group, cell = PIECE) {
   const n = idx ? idx.count : pos.count; if (n < 3) return [];
   group.updateMatrixWorld(true);
   const toTile = new THREE.Matrix4().copy(group.matrixWorld).invert().multiply(mesh.matrixWorld);
-  const v = new THREE.Vector3(), buckets = new Map();
+  // every corner once: its place in the mesh's own space (the pieces' bounds) and in the tile's (which piece)
+  const nv = pos.count, L = new Float64Array(nv * 3), TX = new Float64Array(nv), TZ = new Float64Array(nv), v = new THREE.Vector3();
+  const e = toTile.elements;
+  for (let i = 0; i < nv; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    L[i * 3] = x; L[i * 3 + 1] = y; L[i * 3 + 2] = z;
+    const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+    TX[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w; TZ[i] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+  }
+  const ia0 = idx ? idx.array : null;
+  const buckets = new Map();
   for (let t = 0; t < n; t += 3) {
-    let cx = 0, cz = 0;
-    for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(toTile); cx += v.x; cz += v.z; }
-    const key = Math.floor(cx / 3 / cell) + ',' + Math.floor(-cz / 3 / cell);
-    let b = buckets.get(key); if (!b) buckets.set(key, (b = []));
-    b.push(t);
+    const a = ia0 ? ia0[t] : t, b = ia0 ? ia0[t + 1] : t + 1, c = ia0 ? ia0[t + 2] : t + 2;
+    const key = Math.floor((TX[a] + TX[b] + TX[c]) / 3 / cell) + ',' + Math.floor(-(TZ[a] + TZ[b] + TZ[c]) / 3 / cell);
+    let list = buckets.get(key); if (!list) buckets.set(key, (list = []));
+    list.push(t);
   }
   if (buckets.size < 2) return [];
   const out = [];
   for (const list of buckets.values()) {
-    const Ix = pos.count > 65535 ? Uint32Array : Uint16Array, ia = new Ix(list.length * 3);
-    const box = new THREE.Box3(), tb = new THREE.Box3();
-    list.forEach((t, j) => { for (let k = 0; k < 3; k++) { const i = idx ? idx.getX(t + k) : t + k; ia[j * 3 + k] = i; box.expandByPoint(v.fromBufferAttribute(pos, i)); tb.expandByPoint(v.applyMatrix4(toTile)); } });
+    const Ix = nv > 65535 ? Uint32Array : Uint16Array, ia = new Ix(list.length * 3);
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    let tx0 = Infinity, tx1 = -Infinity, tz0 = Infinity, tz1 = -Infinity;
+    for (let j = 0; j < list.length; j++) {
+      const t = list[j];
+      for (let k = 0; k < 3; k++) {
+        const i = ia0 ? ia0[t + k] : t + k; ia[j * 3 + k] = i;
+        const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+        if (TX[i] < tx0) tx0 = TX[i]; if (TX[i] > tx1) tx1 = TX[i]; if (TZ[i] < tz0) tz0 = TZ[i]; if (TZ[i] > tz1) tz1 = TZ[i];
+      }
+    }
+    const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
     const cg = new THREE.BufferGeometry();
     for (const [name, a] of Object.entries(g.attributes)) cg.setAttribute(name, a);
     cg.setIndex(new THREE.BufferAttribute(ia, 1));
@@ -273,16 +298,20 @@ function chunkMesh(mesh, group, cell = PIECE) {
     c.name = mesh.name + '_piece'; c.userData.chunk = true;
     c.position.copy(mesh.position); c.quaternion.copy(mesh.quaternion); c.scale.copy(mesh.scale);
     c.renderOrder = mesh.renderOrder; c.castShadow = mesh.castShadow; c.receiveShadow = mesh.receiveShadow;
-    c.userData.cast0 = mesh.castShadow; c.userData.box = [tb.min.x, tb.max.x, tb.min.z, tb.max.z];      // in the tile's metres
+    c.userData.cast0 = mesh.castShadow; c.userData.box = [tx0, tx1, tz0, tz1];      // in the tile's metres
     c.userData.near = SHORT[mesh.material.name] || Infinity;
     mesh.parent.add(c); out.push(c);
   }
+  void v;
   mesh.visible = false; mesh.userData.chunked = true;
   return out;
 }
 
 // ---------------------------------------------------------------- one tile
+// opts.pause: an async break between the parts of the work (streaming after the title); the BVHs are made in a worker
+// (src/render/bvh.js) while the rest is done, and the tile is ready when they are
 export async function loadTile(tile, base, opts) {
+  const pause = opts.pause || (() => null);
   const group = new THREE.Group(); group.name = tile.id;
   group.userData.tile = tile;
   const [ter, st, place, groundBuf] = await Promise.all([
@@ -305,11 +334,12 @@ export async function loadTile(tile, base, opts) {
       for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) t.anisotropy = RQ.aniso;
       if (i > 0) { m.renderOrder = i; m.material.depthWrite = false; }
     });
-    terrain.geometry.computeBoundsTree();
+    const bvh = buildBvh(terrain.geometry);
     terrain.name = 'ground'; terrain.userData.isGround = true;
     ter.scene.name = 'ground_layers';
     group.add(ter.scene);
-    return finishTile(group, terrain, st, place, opts);
+    await pause();
+    return finishTile(group, terrain, st, place, opts, bvh);
   }
   const geo = terrain.geometry;
   const n = tile.grid_n, step = tile.grid_m, rgb = new Uint8Array(groundBuf);
@@ -322,15 +352,17 @@ export async function loadTile(tile, base, opts) {
     colours[k * 3] = c.r; colours[k * 3 + 1] = c.g; colours[k * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-  geo.computeBoundsTree();
+  const bvh = buildBvh(geo);
   const ground = new THREE.Mesh(geo, groundMaterial());
   ground.name = 'ground'; ground.receiveShadow = true; ground.userData.isGround = true;
   group.add(ground);
-  return finishTile(group, ground, st, place, opts);
+  await pause();
+  return finishTile(group, ground, st, place, opts, bvh);
 }
 
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
-function finishTile(group, ground, st, place, opts) {
+async function finishTile(group, ground, st, place, opts, groundBvh) {
+  const pause = opts.pause || (() => null);
   const tile = group.userData.tile;
   // Static town mesh: walls, gates, palace, houses, huts, roads, river strip, fields.
   // PBR tiles (manifest static_pbr): GLTFLoader already made MeshStandardMaterial with map, normalMap, roughnessMap,
@@ -351,11 +383,13 @@ function finishTile(group, ground, st, place, opts) {
   });
   st.scene.name = 'static';
   group.add(st.scene);
+  await pause();
   // a dressed place (the school of arms, src/school.js): adds trees and props to the placements, so before the trees
   const dressed = opts.dress ? opts.dress.dress(tile, place, ground, group, opts) : null;
+  await pause();
 
   // One merged copy of the solid parts, only for walking (stand on platforms and walls, bump into houses).
-  let collider = null;
+  let collider = null, colliderBvh = null;
   if (solids.length) {
     st.scene.updateMatrixWorld(true);
     const parts = solids.map((o) => {
@@ -364,7 +398,7 @@ function finishTile(group, ground, st, place, opts) {
       return g.applyMatrix4(o.matrixWorld);
     });
     const cg = mergeGeometries(parts);
-    cg.computeBoundsTree();
+    colliderBvh = buildBvh(cg);
     collider = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ visible: false }));
     collider.name = 'collider'; collider.visible = false;
     group.add(collider);
@@ -381,12 +415,17 @@ function finishTile(group, ground, st, place, opts) {
       // only the very big ones (the town's timber and thatch): a piece is a draw of its own, and the ground layers and
       // the smaller materials cost less as one draw than as the pieces in view
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
-      if (isStatic(o, st.scene) && (tris > PIECE_MIN || (tris > 500 && SHORT[o.material.name]))) big.push(o);
+      if (isStatic(o, st.scene) && (tris > PIECE_MID_MIN || (tris > 500 && SHORT[o.material.name]))) big.push(o);
       // a ground layer seen from above only: one pass (a two-sided see-through material is otherwise drawn twice)
       if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene))) o.material.forceSinglePass = true;
     });
-    for (const o of big) pieces.push(...chunkMesh(o, group, SHORT[o.material.name] ? PIECE_SHORT : PIECE));
+    for (const o of big) {
+      const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      const cell = SHORT[o.material.name] ? (tris > SHORT_SMALL ? PIECE_SHORT : PIECE) : tris > PIECE_MIN ? PIECE : PIECE_MID;
+      pieces.push(...chunkMesh(o, group, cell)); await pause();
+    }
   }
+  await groundBvh; await colliderBvh;
   return { group, ground, collider, place, trees, dressed, pieces };
 }
 const isStatic = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
@@ -414,23 +453,38 @@ export class World {
     setGroundOrigin(this.origin.x, this.origin.y);
   }
 
+  // ids: tiles to load (one already loaded or on its way is not loaded twice); opts.life === false: not the real trees,
+  // props and animals round the walker (startLife / lifeLoading, streaming after the title)
   async load(ids, opts, progress) {
     let done = 0;
     await this.dress.ready; opts = { ...opts, dress: this.dress };
+    if (opts.life !== false) this.startLife(opts);
+    this.loadingTiles = this.loadingTiles || new Map();
+    await Promise.all(ids.map(async (id) => {
+      if (this.tiles.has(id)) { progress && progress(++done / ids.length); return; }
+      let p = this.loadingTiles.get(id);
+      if (!p) {
+        const tile = this.m.tiles.find((t) => t.id === id);
+        p = loadTile(tile, this.base, opts).then((e) => {
+          e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
+          if (this.phoneTier !== undefined) this.castersOf(e);
+          this.cullAt = null;
+        }).finally(() => this.loadingTiles.delete(id));
+        this.loadingTiles.set(id, p);
+      }
+      await p;
+      progress && progress(++done / ids.length);
+    }));
+    if (opts.life !== false) await this.lifeLoading();
+  }
+  // the real trees, props and animals round the walker: their models start loading
+  startLife(opts) {
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
     if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
-    await Promise.all(ids.map(async (id) => {
-      const tile = this.m.tiles.find((t) => t.id === id);
-      const e = await loadTile(tile, this.base, opts);
-      e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
-      if (this.phoneTier !== undefined) this.castersOf(e);
-      this.cullAt = null;
-      progress && progress(++done / ids.length);
-    }));
-    if (this.near.loading) await this.near.loading;
-    if (this.props.loading) await this.props.loading;
-    if (this.animals.loading) await this.animals.loading;
+  }
+  async lifeLoading() {
+    for (const x of [this.near, this.props, this.animals]) if (x && x.loading) await x.loading;
   }
 
   // Swap far tree shapes for real tree models around the walker (every 8 m of movement).

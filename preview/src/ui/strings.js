@@ -36,6 +36,7 @@ export const S = {
     s_music_on: 'Music', s_ambience: 'Ambience volume',
     s_audio_note: 'All sound is made in the game itself. It starts with your first key press or touch.', s_diff_note: 'Kept in your saves. The preview\'s one mission plays the same on all three.',
     s_reset: 'Default settings', s_quality_now: 'in use',
+    s_perf: 'Show performance', s_perf_note: 'FPS, frame time, quality, draws, GPU and load times in a corner: take a screenshot and send it',
     // saves
     slot_auto: 'Autosave', slot_manual: 'Save', empty: 'Empty', save_here: 'Save here', overwrite: 'Replace this save?', saved: 'Saved',
     load_q: 'Load this save? What you did since your last save is lost.', quit_q: 'Quit to the title? What you did since your last save is lost.',
@@ -73,6 +74,7 @@ export const S = {
     s_music_on: 'संगीत', s_ambience: 'परिवेश की आवाज़',
     s_audio_note: 'सारी ध्वनि खेल में ही बनती है। यह आपकी पहली कुंजी या स्पर्श से शुरू होती है।', s_diff_note: 'आपके सहेजे खेल में रहती है। प्रीव्यू का एक मिशन तीनों पर एक-सा चलता है।',
     s_reset: 'मूल सेटिंग्स', s_quality_now: 'अभी चालू',
+    s_perf: 'प्रदर्शन दिखाएँ', s_perf_note: 'कोने में FPS, फ़्रेम का समय, गुणवत्ता, ड्रॉ, GPU और लोड का समय: स्क्रीनशॉट लेकर भेजें',
     slot_auto: 'स्वतः सहेजा', slot_manual: 'सहेजा खेल', empty: 'खाली', save_here: 'यहाँ सहेजें', overwrite: 'इस सहेजे खेल को बदलें?', saved: 'सहेज लिया',
     load_q: 'यह खेल लोड करें? पिछली बार सहेजने के बाद का सब खो जाएगा।', quit_q: 'मुख्य पृष्ठ पर जाएँ? पिछली बार सहेजने के बाद का सब खो जाएगा।',
     new_q: 'नया खेल शुरू करें? पिछली बार सहेजने के बाद का सब खो जाएगा।', damaged: 'यह सहेजा खेल खराब है।', no_saves: 'अभी कोई सहेजा खेल नहीं।',

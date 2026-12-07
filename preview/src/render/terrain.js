@@ -54,13 +54,24 @@ export function fbmTexture(N = 256, cells = [4, 4, 4, 4], octaves = 5, seed = 12
 GROUND_U.uNoise = { value: fbmTexture(256, [4, 16, 24, 8], 4, 77) };
 
 // the full detail (photo layers read twice for colour and relief, two noise scales) above the low tier; low (and phone) reads
-// each photo once and the noise once, on the base layer only (the layers blended over it get the painted place only)
-const GROUND_Q = { full: true }, MATS = new Set();
-export function setGroundTier(name) {
+// each photo once and the noise once, on the base layer only (the layers blended over it get the painted place only);
+// min (the phone tier's low step, quality.js PHONE_STEPS): no relief (normal and roughness maps), and the layers blended over the
+// base get nothing (the grass layer still gives way to the painted paths)
+const GROUND_Q = { full: true, min: false }, MATS = new Set();
+export function setGroundTier(name, min = false) {
   const full = name !== 'low' && name !== 'phone';
-  if (full === GROUND_Q.full) return;
-  GROUND_Q.full = full;
-  for (const m of MATS) m.needsUpdate = true;      // made again for the new tier
+  min = !!min && !full;
+  if (full === GROUND_Q.full && min === GROUND_Q.min) return;
+  GROUND_Q.full = full; GROUND_Q.min = min;
+  for (const m of MATS) { relief(m); m.needsUpdate = true; }      // made again for the new tier
+}
+// (and no roughness picture: the ground is kept matte, roughness 0.97 or more, whatever the picture says)
+function relief(m) {
+  for (const k of ['normalMap', 'roughnessMap']) {
+    const kept = k + '0';
+    if (GROUND_Q.min) { if (m[k]) { m.userData[kept] = m[k]; m[k] = null; } }
+    else if (m.userData[kept]) { m[k] = m.userData[kept]; delete m.userData[kept]; }
+  }
 }
 
 const NOISE = /* glsl */ `
@@ -98,6 +109,7 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.16, 1.0, 0.84) * 1.16, pt.r * 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.86, 0.7) * 0.85, pt.b);
         ${layer === 'grass' ? 'diffuseColor.a *= 1.0 - max(pt.r, pt.b);' : ''}`;
+    if (GROUND_Q.min && layer === 'over') { sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
     if (!full && layer !== 'base') {          // low: the layers blended over the base get the painted place only
       sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>\n      { vec3 pt = gPaint(); ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
@@ -132,8 +144,9 @@ export function addGroundDetail(mat, opts = {}) {
     fs = fs.replace('#include <roughnessmap_fragment>', matte);
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => (ownKey ? ownKey() : '') + `|ground-${layer}-${retile ? 1 : 0}-${GROUND_Q.full ? 1 : 0}`;
+  mat.customProgramCacheKey = () => (ownKey ? ownKey() : '') + `|ground-${layer}-${retile ? 1 : 0}-${GROUND_Q.full ? 1 : 0}${GROUND_Q.min ? 'm' : ''}`;
   mat.needsUpdate = true;
+  relief(mat);
   MATS.add(mat); mat.addEventListener('dispose', () => MATS.delete(mat));
   return mat;
 }

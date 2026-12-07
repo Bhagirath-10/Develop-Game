@@ -80,7 +80,28 @@ Page options: `?q=phone|low|medium|high` (quality tier, below; without it the pa
 off under a test driver unless 1),
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
-`?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds).
+`?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds), `?step=0|1` (the phone tier's
+step, below), `?stream=0|1` (load the rest after the title, below), `?perf=1` (the performance readout),
+`?meshworkers=0`, `?synthworker=0` (unpack the models and make the sounds on the page's main thread).
+
+**Loading** (`src/main.js` boot / loadRest): the title comes up as soon as the start area is in: the tile the start is
+on (the school of arms), the hero and the mission, their shaders and pictures. The rest comes in behind the title in
+small pieces between frames (at most about 12 ms at a time): the tiles round the start one by one, the real trees,
+props and animals, the walker's people, the grass round the hero, each part's shaders sent off to the GPU early and
+waited for one at a time, its pictures uploaded one at a time. Play (New game, Continue, a chapter) waits under the
+loading screen until the rest is in. Work that would hold the page up is done in workers made from Blobs inside
+`app.js` (`src/workers/`, bundled by `npm run build` into `*.gen.txt` and read in as text): unpacking the phone pack's
+meshopt models, the BVH of every tile's ground and collider (`src/render/bvh.js`) and making the sounds
+(`src/audio/audio.js`); where a worker cannot be made the work is done on the main thread as before. A browser driven
+by a test that goes straight into play (`?title=0`, `?mission=...`) loads everything before play as before.
+`window.__preview.perf.marks` has the times (ms since the page started) of the steps: `start_tiles`, `hero`,
+`mission`, `compiled`, `title` (its first frame), `play`, `tiles`, `life`, `people`, `grass`, `all`; `perf.long` the
+main thread's long tasks; `api.live` is true from the title on, `api.ready` once everything is in.
+
+**Show performance** (Settings, Display; `src/ui/perf.js`): a small box in the top right corner over every screen with
+the frame rate and the time between frames (average and worst), the main thread's JS a frame, the tier and the phone
+step, the drawing size, draws and triangles a frame, shaders and textures, the GPU's name, the device's memory and
+cores, and the load times (title, play, everything) and long tasks. Made to be screenshot and sent back.
 
 ## Playable mission slice: ch01 "The School of Arms"
 
@@ -232,7 +253,10 @@ SITE_DIR=/tmp/site_phone MISSION_Q=low node test_mission.mjs
 
 The page's GLTFLoaders carry the meshopt decoder (`src/gltf.js`); WebP is native in Android's WebView and in desktop
 browsers, and the unpacked desktop models load as before. In the APK the `.glb` files are zipped (about a third
-smaller again); images and fonts are stored as they are (`android/app/build.gradle`).
+smaller again); images and fonts are stored as they are (`android/app/build.gradle`). The app hands each file to the WebView as a stream
+(`MainActivity.serve`, on one of the WebView's own threads, never the UI thread; read front to back with
+`ACCESS_STREAMING`; a file stored as it is gets its size as Content-Length), and Safe Browsing is off (every page is
+the app's own).
 
 ## Look and quality tiers
 
@@ -304,10 +328,21 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   person is not drawn and is animated every 8th frame, past 14 / 32 m every 2nd / 4th frame; past 11 m a person is one
   simplified mesh with the colours of its materials (one draw instead of 10 to 20). Animals likewise. Cloth and hair
   are standard materials (no sheen), textures have little anisotropic filtering.
-- The shaders of the world, its textures and one whole frame with the sun's shadow map are made under the loading
-  screen (`renderer.compileAsync`), and the grass mask round the hero, so the first frames of play do not stutter.
+- The shaders of the start area, its textures and one whole frame with the sun's shadow map are made under the
+  loading screen (`renderer.compileAsync`); the rest streams in after the title (Loading, above).
 - A phone starts at the phone tier and steps up to low only once, if a probe without the cap a few seconds into play
   shows 57+ frames a second; it comes back down (and stays) if low then runs under 24.
+- **Low step** (`phone-low`, `quality.js` PHONE_STEPS) for weak GPUs: no sun shadow map (the soft patch under people's
+  feet stays), the view fades out by 340 m, the ground's photos without relief (no normal or roughness maps) and no
+  painted detail on the layers blended over the base, grass within 10 m on a wider grid, real trees within 32 m and
+  props within 48 m, three animals, no dust in the air, people animated less often (every frame within 9 m, every 2nd
+  / 4th past 9 / 22 m, every 12th out of view, the far mesh from 8 m) and the far people's mesh about an eighth of
+  their triangles, the dynamic resolution down to 60 %. A phone starts there when the GPU's name says it is weak
+  (Mali-T, Mali-G31 to G68, Mali-4xx, Adreno under 620, PowerVR, software graphics; 3 GB of memory or less), and comes
+  down to it in play when frames stay slower than 25 a second for 6 s at the lowest drawing size; it does not go back
+  up in that run. The step changes no shader but the ground's few (the shadow map is cleared once and not drawn again).
+- Mid-sized town meshes (6k to 30k triangles) are drawn in quarters of the tile, the fine-detail ones with few
+  triangles in 250 m pieces (fewer draws).
 
 ## Sound
 
@@ -363,7 +398,10 @@ what plays where and when.
   in code), `ambience.js` (beds, birds, animals, props by place and hour), `music.js` (tanpura, bansuri, tabla)
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
 - `mobile_pack.mjs` — the phone copy of the page for the Android app; `src/gltf.js` — the GLTFLoader with the meshopt
-  decoder
+  decoder (in workers)
+- `src/workers/` — the workers (meshopt unpacking, tile BVH, sound making), bundled by `npm run build` into
+  `*.gen.txt` (not in git) that `app.js` carries as text; `src/render/bvh.js` — the tile BVHs in the worker;
+  `src/render/perf.js` — load marks and long tasks; `src/ui/perf.js` — the performance readout
 - `src/game/mission.js` — mission runner (port of the C# core), `game.js` — places, people, props, stealth,
   archery, cutscene cameras, blips; `hud.js` — objective, subtitles, timers, start card, fail and pass screens;
   `archery.js` — bow, arrows, straw target, wooden bird; `text.js` — names and the Hindi text;

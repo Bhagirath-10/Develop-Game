@@ -10,6 +10,9 @@
 // Speed (software WebGL draws a frame in seconds): the page runs with ?draw=demand, so the world is drawn only for the
 // pictures (shot() asks for two frames first), a save picture and a menu opened over the world; the menus, the
 // camera and the mission logic run at full speed in between.
+// Load times (the page's own marks, window.__preview.perf): the title comes up as soon as the start area is in, the
+// rest streams in after it (report.json runs.<name>.load: ms to the title, to play, to everything loaded).  The
+// performance readout (Settings > Show performance) is switched on and off in the pause settings.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -83,6 +86,11 @@ async function run(name, opts) {
   check('page loaded without errors', loadErr.length === 0, loadErr);
   if (loadErr.length) { await ctx.close(); return; }
   check('title screen first (?title=1)', (await mode()) === 'title');
+  // time to the title: it came before everything was loaded (the tiles round the start, people, grass streamed after it)
+  const marks = await ui(() => ({ ...window.__preview.perf.marks }));
+  R.load = { title_ms: marks.title ?? null, all_ms: marks.all ?? null, marks };
+  check(`${name}: the title came up before the rest was loaded (title ${marks.title} ms, everything ${marks.all} ms)`,
+    typeof marks.title === 'number' && typeof marks.all === 'number' && marks.title < marks.all, R.load);
   if (name === 'phone') {
     const q = await ui(() => window.__preview.quality());
     check('phone: the phone tier is picked by itself', q.tier === 'phone' && q.auto === true, { tier: q.tier, auto: q.auto, why: q.why });
@@ -292,6 +300,19 @@ async function run(name, opts) {
   }
   await shot('pause_settings', 'settings in the pause');
 
+  // the performance readout: Show performance on (the numbers in a corner), then off again
+  const perfToggle = async () => { const sel = '[data-ui="set_show_perf"] .set-ctl'; await page.locator(sel).scrollIntoViewIfNeeded(); if (touch) await page.tap(sel); else await page.click(sel); await sleep(700); };
+  const perfBox = () => ui(() => { const b = document.querySelector('.perf-box'); return b ? { shown: getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0, text: b.textContent } : { shown: false, text: '' }; });
+  await perfToggle();
+  const pf = await perfBox();
+  check('Show performance: the readout shows FPS, tier, draws, GPU and load times', pf.shown && (await ui(() => window.__preview.ui.settings().show_perf)) === true &&
+    ['FPS', 'frame', 'tier', 'draws', 'triangles', 'GPU', 'memory', 'load: title'].every((w) => pf.text.includes(w)), pf);
+  if (name === 'phone') check('phone: the readout names the phone tier', /tier phone/.test(pf.text), pf.text.split('\n')[3]);
+  await shot('perf', 'Show performance on: FPS, frame time, tier, drawing size, draws, GPU, memory, load times');
+  await perfToggle();
+  const pf2 = await perfBox();
+  check('Show performance off hides the readout', !pf2.shown && (await ui(() => window.__preview.ui.settings().show_perf)) === false, { shown: pf2.shown });
+
   await press('tab_save');
   check('save screen', (await screen()) === 'save');
   await shot('save', 'save screen: own saves and a slot for a new one');
@@ -371,6 +392,9 @@ async function run(name, opts) {
   await frames(4);
   await shot('continued_again', 'play after a second Continue: no mission start card');
 
+  // time to play (through the menus and the opening, skipped) as the page counted it
+  Object.assign(R.load, { play_ms: (await ui(() => window.__preview.perf.marks.play)) ?? null, long_tasks: await ui(() => ({ ...window.__preview.perf.long })) });
+  console.log(`  [${name}] load: title ${R.load.title_ms} ms, play ${R.load.play_ms} ms, everything ${R.load.all_ms} ms`);
   check('no page errors', R.errors.length === 0, R.errors.slice(0, 8));
   check('no request outside the page (fonts included)', outside.length === 0, outside.slice(0, 8));
   R.seconds = Math.round((Date.now() - t0) / 1000);

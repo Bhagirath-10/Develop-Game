@@ -6,6 +6,9 @@
 // Checks: the app starts; the page loads with no errors; it picked the phone quality tier itself; frames keep coming;
 // a drag on the left half of the screen walks the hero; the RUN button switches to running; the app did not crash. Pictures of the phone screen and
 // report.json go to the folder given as the first argument.
+// Load times: the page's own marks (window.__preview.perf.marks: ms to the title, to play, to everything loaded) go to
+// report.json (load); Settings > Show performance is switched on with real taps, so the later pictures carry the
+// performance readout (FPS, frame time, tier, draws, GPU, load times).
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 
@@ -119,6 +122,10 @@ while (Date.now() < deadline) {
   await sleep(5000);
 }
 check('the game loads inside the app', st && st.ready, { seconds: secs(), ...(st || {}) });
+// time to the title and to everything loaded, as the page counted them (the title comes first, the rest streams in)
+const marks = await ev('window.__preview.perf ? { ...window.__preview.perf.marks } : null');
+const load = marks ? { title_ms: marks.title ?? null, all_ms: marks.all ?? null, marks } : null;
+check('time to the title recorded (before everything was loaded)', load && typeof load.title_ms === 'number' && load.title_ms <= (load.all_ms ?? Infinity), load);
 check('no errors while loading', st && !st.errors.length, st && st.errors);
 if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not load'); finish(); }
 
@@ -170,6 +177,16 @@ if (ui0 === 'title') {
   for (let k = 0; k < 20 && !(row && row.shown); k++) { row = await ev(seen); if (!(row && row.shown)) await sleep(1000); }
   check('the main menu rows are on screen ("New game" shown)', row && row.shown, { ...(row || {}), waited_s: Math.round((Date.now() - tm) / 1000) });
   shot('01b_menu', 'the main menu after a tap on the title');
+  // Settings > Show performance with real taps; the readout stays on for the rest of the pictures
+  const at = (sel) => ev(`(() => { const e = document.querySelector('${sel}'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; })()`);
+  const tapAt = async (p) => { await inFront(); sh(`adb shell input tap ${Math.round(p.x)} ${Math.round(p.y)}`); };
+  const sb = await at('[data-ui="settings"]');
+  if (sb) { await tapAt(sb); await sleep(3000); }
+  const tg = await at('[data-ui="set_show_perf"] .set-ctl');
+  if (tg) { await sleep(1000); const tg2 = await at('[data-ui="set_show_perf"] .set-ctl'); await tapAt(tg2 || tg); await sleep(3000); }
+  const pfo = await ev(`(() => { const b = document.querySelector('.perf-box'); return { on: window.__preview.ui.settings().show_perf, shown: !!b && getComputedStyle(b).display !== 'none', text: b ? b.textContent : '' }; })()`);
+  check('Settings > Show performance shows the readout (FPS, tier, draws, GPU, load times)', pfo && pfo.on === true && pfo.shown && /FPS/.test(pfo.text) && /load: title/.test(pfo.text), pfo && { on: pfo.on, shown: pfo.shown, text: pfo.text });
+  shot('01c_perf', 'Settings with the performance readout switched on');
   await ev('window.__preview.ui.skipToPlay()');
   await sleep(2000);
 }
@@ -239,4 +256,7 @@ if (others.length) console.log(`  other apps crashed on the emulator (not counte
 check('the app did not crash', ours.length === 0, ours.length ? ours.join('').slice(0, 400) : (others.length ? { other_apps: others } : ''));
 shot('04_end', 'the end of the test');
 try { if (ws) ws.close(); } catch { /* closed */ }
-finish({ screen: scr, quality: q, reconnects });
+const perfText = await ev(`(() => { const b = document.querySelector('.perf-box'); return b ? b.textContent : null; })()`);
+const marksEnd = await ev('window.__preview.perf ? { ...window.__preview.perf.marks, long: { ...window.__preview.perf.long } } : null');
+if (perfText) console.log('  performance readout at the end:\n' + perfText);
+finish({ screen: scr, quality: q, reconnects, load: { ...(load || {}), end: marksEnd }, perf_readout: perfText });

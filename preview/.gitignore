@@ -3,5 +3,6 @@ site/assets/
 site/app.js
 site/app.js.map
 site/fonts/
+src/workers/*.gen.txt
 out/
 node_modules/

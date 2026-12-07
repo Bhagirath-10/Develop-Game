@@ -8,6 +8,7 @@ export const BASE = {
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
   touch_button_opacity: 60, touch_button_scale: 100,
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
+  show_perf: false,
 };
 
 export function defaults(fromUi) {

@@ -36,8 +36,10 @@ function setDetail(rig, on) {
 
 function inScene(o) { for (let p = o; p; p = p.parent) { if (p.isScene) return true; if (!p.visible && p !== o) return false; } return false; }
 
-// how many frames a figure at distance d (m) waits between animation steps
-const every = (d, seen) => (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4);
+// how many frames a figure at distance d (m) waits between animation steps (the phone tier's low step: fewer)
+let LOW = false;
+const every = (d, seen) => (LOW ? (!seen ? 12 : d < 9 ? 1 : d < 22 ? 2 : 4) : (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4));
+export function setCrowdStep(level) { LOW = level === 'low'; }
 
 export function setCrowdPhone(on) {
   crowd.on = on;
@@ -77,7 +79,7 @@ export function updateCrowd(camera) {
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && !L.skipped;
     setCast(rig, !!rig.isHero);
-    setDetail(rig, rig.isHero || d < (rig.detailOn === false ? 10 : 11.5));
+    const dm = LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
     if (seen) c.drawn++; else c.hidden++;
     if (k > 1) c.slow++;
   }

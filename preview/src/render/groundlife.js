@@ -130,45 +130,63 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
 }
 
 // ---------------------------------------------------------------- per tile: where things may grow, and how high the ground is
+// tileMap(e) makes it at once; tileMapAsync(e, pause) in pieces with a break between them (streaming after the title)
 function tileMap(e) {
   if (e.groundLife) return e.groundLife;
+  const steps = tileMapSteps(e); while (!steps.next().done);
+  return e.groundLife;
+}
+async function tileMapAsync(e, pause) {
+  if (e.groundLife) return e.groundLife;
+  const steps = tileMapSteps(e); while (!steps.next().done) await pause();
+  return e.groundLife;
+}
+function* tileMapSteps(e) {
   const N = 1000, mask = new Uint8Array(N * N);         // 0 open, 1 thin (sand), 2 nothing grows, 3 trodden town ground
   const g = e.group; g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = new THREE.Matrix4();
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   const stat = g.getObjectByName('static');
-  const mark = (v, val) => {
-    // cells covered by the triangle a b c (x east, -z north in metres from the tile's south-west corner)
-    const xs = [a.x, b.x, c.x], ys = [-a.z, -b.z, -c.z];
-    const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(N - 1, Math.floor(Math.max(...xs)));
-    const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(N - 1, Math.floor(Math.max(...ys)));
+  // cells covered by the triangle (x east, y north in metres from the tile's south-west corner)
+  const mark = (ax, ay, bx, by, cx, cy, val) => {
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(N - 1, Math.floor(Math.max(ax, bx, cx)));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(N - 1, Math.floor(Math.max(ay, by, cy)));
     if (x1 < x0 || y1 < y0) return;
     const small = (x1 - x0 + 1) * (y1 - y0 + 1) <= 6;
-    const d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2]);
+    const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    const flat = small || Math.abs(d) < 1e-6;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      let inside = small || Math.abs(d) < 1e-6;
+      let inside = flat;
       if (!inside) {
         const px = x + 0.5, py = y + 0.5;
-        const l1 = ((ys[1] - ys[2]) * (px - xs[2]) + (xs[2] - xs[1]) * (py - ys[2])) / d;
-        const l2 = ((ys[2] - ys[0]) * (px - xs[2]) + (xs[0] - xs[2]) * (py - ys[2])) / d;
+        const l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / d;
+        const l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / d;
         inside = l1 >= -0.08 && l2 >= -0.08 && 1 - l1 - l2 >= -0.08;
       }
       if (inside) { const o = y * N + x; if (mask[o] < val || mask[o] === 3) mask[o] = val; }
     }
   };
-  if (stat) stat.traverse((o) => {
-    if (!o.isMesh || o.userData.chunk) return;          // the phone's pieces of the same meshes (world.js) are not read twice
+  const meshes = [];
+  if (stat) stat.traverse((o) => { if (o.isMesh && !o.userData.chunk) meshes.push(o); });   // the phone's pieces of the same meshes (world.js) are not read twice
+  for (const o of meshes) {
     const name = ((o.material && o.material.name) || o.name || '').replace(/^static_/, '').replace(/\.\d+$/, '').toLowerCase();
     const val = THIN.has(name) ? 1 : 2;
     M.multiplyMatrices(inv, o.matrixWorld);
-    const p = o.geometry.attributes.position, ix = o.geometry.index;
+    const p = o.geometry.attributes.position, ix = o.geometry.index, ia = ix ? ix.array : null;
+    // every corner once in the tile's metres (x east, y north)
+    const m = M.elements, nv = p.count, X = new Float64Array(nv), Y = new Float64Array(nv);
+    for (let i = 0; i < nv; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), w = 1 / (m[3] * x + m[7] * y + m[11] * z + m[15]);
+      X[i] = (m[0] * x + m[4] * y + m[8] * z + m[12]) * w; Y[i] = -(m[2] * x + m[6] * y + m[10] * z + m[14]) * w;
+    }
+    yield;
     const n = ix ? ix.count : p.count;
     for (let t = 0; t < n; t += 3) {
-      const i0 = ix ? ix.getX(t) : t, i1 = ix ? ix.getX(t + 1) : t + 1, i2 = ix ? ix.getX(t + 2) : t + 2;
-      a.fromBufferAttribute(p, i0).applyMatrix4(M); b.fromBufferAttribute(p, i1).applyMatrix4(M); c.fromBufferAttribute(p, i2).applyMatrix4(M);
-      mark(null, val);
+      const i0 = ia ? ia[t] : t, i1 = ia ? ia[t + 1] : t + 1, i2 = ia ? ia[t + 2] : t + 2;
+      mark(X[i0], Y[i0], X[i1], Y[i1], X[i2], Y[i2], val);
+      if (t % 30000 === 29997) yield;
     }
-  });
+    yield;
+  }
   // streets between house blocks and the ground round huts is trodden earth: only a few weeds there
   // (3 = trodden; houses and roads stay 2). Open commons inside a town keep their grass.
   const trod = (x0, y0, x1, y1) => {
@@ -192,7 +210,6 @@ function tileMap(e) {
   const trees = (e.place.trees || []).map((t) => ({ x: t.pos[0], y: t.pos[1], r: 2.2 + 3.0 * (t.size || 1) }))
     .concat(e.place.dressTrees || []);
   e.groundLife = { mask, N, H, n, step, trees };
-  return e.groundLife;
 }
 function heightIn(m, x, y) {          // tile-local metres east / north
   const fx = Math.min(m.n - 1.001, Math.max(0, x / m.step)), fy = Math.min(m.n - 1.001, Math.max(0, y / m.step));
@@ -292,6 +309,14 @@ export class GroundLife {
     }
   }
 
+  // the same in pieces with a break between them (pause: async), for streaming after the title
+  async prepareAsync(world, centre, pause) {
+    const km = world.toWorldKm(centre), r = (this.s.radius + 60) / 1000;
+    for (const e of [...world.tiles.values()]) {
+      if (km.x > e.tile.x - r && km.x < e.tile.x + 1 + r && km.y > e.tile.y - r && km.y < e.tile.y + 1 + r) await tileMapAsync(e, pause);
+    }
+  }
+
   // world: the World; centre: walker position (three.js, relative to the floating origin)
   update(dt, world, centre, camera) {
     this.t += dt;
@@ -319,7 +344,7 @@ export class GroundLife {
       const dx = ax_ - cx, dz = az_ - cz; if (dx * dx + dz * dz > R * R) continue;
       const xKm = ax_ / 1000, yKm = -az_ / 1000;
       if (!tile || xKm < tile.tile.x || xKm >= tile.tile.x + 1 || yKm < tile.tile.y || yKm >= tile.tile.y + 1) {
-        tile = world.tileAt(xKm, yKm); tm = tile ? tileMap(tile) : null;
+        tile = world.tileAt(xKm, yKm); tm = tile ? (tile.groundLife || (this.lazy ? null : tileMap(tile))) : null;   // lazy: not made here while streaming (prepareAsync makes them)
       }
       if (!tm) continue;
       const lx = ax_ - tile.tile.x * 1000, ly = -az_ - tile.tile.y * 1000;       // tile-local metres east / north
@@ -401,6 +426,8 @@ export class GroundLife {
     }
   }
   updatePuffs(dt) {
+    // nothing in the air (most of the time): no work and no upload
+    if (!this.puffs.some((pf) => pf.age < 1)) { if (this.puffsIdle) return; this.puffsIdle = true; } else this.puffsIdle = false;
     const pa = this.puffPts.geometry.attributes.position, la = this.puffPts.geometry.attributes.life;
     this.puffs.forEach((pf, i) => {
       if (pf.age < 1) { pf.age = Math.min(1, pf.age + dt / pf.life); pf.p.addScaledVector(pf.v, dt); pf.v.multiplyScalar(1 - dt * 1.2); }

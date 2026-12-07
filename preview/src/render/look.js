@@ -13,7 +13,7 @@ import {
   DepthOfFieldEffect, Effect, EffectAttribute, BlendFunction,
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
-import { TIERS } from './quality.js';
+import { TIERS, phoneTier } from './quality.js';
 import { PH, PH_SHADER, phoneUniforms } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
@@ -212,8 +212,8 @@ function makeMotes(count) {
 
 // ---------------------------------------------------------------- the look
 export class Look {
-  constructor({ renderer, scene, camera, tier, noShadows = false }) {
-    Object.assign(this, { renderer, scene, camera, noShadows });
+  constructor({ renderer, scene, camera, tier, noShadows = false, phoneStep = 0 }) {
+    Object.assign(this, { renderer, scene, camera, noShadows, phoneStep });
     renderer.toneMapping = THREE.NoToneMapping;           // tone mapping is an effect of the image chain
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -263,10 +263,10 @@ export class Look {
   setTier(name) {
     // ?ao=0, ?bloom=0, ?smaa=0, ?dof=0 turn single effects off (to compare looks and costs)
     const U = new URLSearchParams(location.search), off = (k) => U.get(k) === '0';
-    const T0 = TIERS[name] || TIERS.high;
+    const T0 = name === 'phone' ? phoneTier(this.phoneStep) : TIERS[name] || TIERS.high;
     const T = { ...T0, ao: T0.ao && !off('ao'), bloom: T0.bloom && !off('bloom'), smaa: T0.smaa && !off('smaa'), dof: T0.dof && !off('dof') };
-    this.T = T; this.tier = T.name;
-    setGroundTier(T.name);
+    this.T = T; this.tier = T.name; this.shadowCleared = false;
+    setGroundTier(T.name, T.groundDetail === 'min');
     const r = this.renderer;
     this.applyPixelRatio();
     // cascaded sun shadows (not on the phone: there the plain sun light has one small map round the hero)
@@ -342,6 +342,25 @@ export class Look {
     this.setTime(this.time);
   }
   motesMat() { return this.motes ? this.motes.material : null; }
+
+  // The phone tier's steps (quality.js PHONE_STEPS) without making every material again (a new tier would): the step's
+  // values; the ground's few materials are made again; with no sun shadow the map is cleared once and then never drawn
+  // (its shaders stay as they are, so nothing else is made again); the dust in the air goes.
+  setPhoneStep(step) {
+    this.phoneStep = step;
+    if (!this.T.phone) return;
+    this.T = { ...this.T, ...phoneTier(step) };
+    setGroundTier(this.T.name, this.T.groundDetail === 'min');
+    if (this.motes && !this.T.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+  // the phone's sun shadow map with nothing in it (all lit): drawn once with a light view that holds nothing
+  clearShadow() {
+    if (this.shadowCleared) return;
+    this.shadowCleared = true;
+    const c = this.sun.shadow.camera; c.near = 0.01; c.far = 0.02; c.updateProjectionMatrix();
+    this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = true;
+  }
 
   // The drawing size: the tier's pixel ratio (never above the screen's); on the phone about T.targetWidth pixels across
   // (sharper than 1 pixel a CSS pixel on most phones, far below their 2.6), times the dynamic scale (main.js lowers it
@@ -466,7 +485,7 @@ export class Look {
       PH.haze0.w = U.get('fogDensity').value; PH.haze3.x = U.get('fogBase').value;
       // the far fade: at the phone's view distance (much farther in the high overview and the wide opening shot)
       const far = this.overview ? 6000 : this.T.viewDist; PH.haze3.z = far * 0.5; PH.haze3.w = far;
-      if (this.sun.castShadow) this.followShadow(focusPos);
+      if (this.sun.castShadow) { if (this.T.sunShadow) this.followShadow(focusPos); else this.clearShadow(); }
       this.renderer.render(this.scene, cam);
       return;
     }
