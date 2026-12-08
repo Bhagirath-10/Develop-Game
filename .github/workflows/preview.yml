@@ -23,7 +23,9 @@ on:
     branches-ignore: ["results*", "wip-*"]
     paths:
       - preview/**
+      - android/**                      # the app and its phone test are built and run here too
       - .github/workflows/preview.yml
+      - .github/workflows/android.yml
   workflow_dispatch:
     inputs:
       tiles:
