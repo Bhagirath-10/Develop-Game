@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.0",
+  "id": "ch08_the_western_march",
+  "kind": "story",
+  "title": { "key": "m.ch08_the_western_march.title", "en": "The Western March", "hi": "पश्चिम की ओर कूच" },
+  "summary": {
+    "key": "m.ch08_the_western_march.summary",
+    "en": "Nakula is marching west, and Bhadra's column follows to carry the tribute home. Ride with the prince's horsemen across the holy plain of Kurukshetra to the Abhira herders on the Sarasvati, settle a quarrel over a well, save their calves from a dust storm, then climb the back of the Trigarta hill fort of Prasthala by night and open its side gate.",
+    "hi": "नकुल पश्चिम की ओर बढ़ रहे हैं, और भद्र का काफ़िला कर घर लाने के लिए पीछे चलता है। राजकुमार के घुड़सवारों के साथ कुरुक्षेत्र के पवित्र मैदान को पार कर सरस्वती के आभीर चरवाहों तक जाओ, एक कुएँ का झगड़ा सुलझाओ, धूल की आँधी से उनके बछड़े बचाओ, फिर रात में त्रिगर्तों के पहाड़ी दुर्ग प्रस्थल की पिछली ढलान चढ़कर उसका बगल का द्वार खोलो।"
+  },
+  "chapter": 8,
+  "kingdom": "pandava",
+  "tags": ["digvijaya", "west", "riding", "herding", "storm", "stealth", "siege", "kurukshetra", "sarasvati", "trigarta"],
+
+  "giver": {
+    "npc": "npc_o_bhadra",
+    "office": "senani",
+    "location": "loc_kshetra_grama",
+    "blip": { "icon": "story", "letter": "S", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch08_the_lame_relay_horse.done", "equals": true } ],
+    "hours": { "from": 5, "to": 10 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_kshetra_grama", "radius_m": 20, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [ "item_levy_spear", "item_bow_bamboo", "item_reed_arrows_20", "item_water_skin", "item_rope" ],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": false, "max_level": 0, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "the_plain",
+
+  "stages": [
+    {
+      "id": "the_plain",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "bhadra", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "nakula", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "riders", "npc": "npc_s_cavalry", "model": "horseman", "location": "loc_kshetra_grama" },
+        { "do": "spawn_npc", "id": "obj_your_horse", "npc": "npc_horse_riding", "model": "riding_horse_bay", "location": "loc_kshetra_grama" },
+        { "do": "play_cutscene", "conversation": "c_plain" }
+      ],
+      "objectives": [
+        { "id": "watch_plain", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_western_march.o.plain", "en": "Morning on the holy plain.", "hi": "पवित्र मैदान पर सुबह।" }, "show_blip": false, "params": { "conversation": "c_plain" } }
+      ],
+      "next": "ride_west"
+    },
+    {
+      "id": "ride_west",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.ride", "en": "There are no stirrups. Grip with your knees, sit back on the slopes, and let the horse pick its own way through the grass.", "hi": "रकाब नहीं हैं। घुटनों से पकड़ो, ढलानों पर पीछे झुककर बैठो, और घोड़े को घास में अपना रास्ता स्वयं चुनने दो।" } },
+        { "do": "set_npc_task", "id": "nakula", "task": "walk_to" },
+        { "do": "play_dialogue", "conversation": "c_ride" }
+      ],
+      "objectives": [
+        { "id": "mount", "type": "go_to", "hud": { "key": "m.ch08_the_western_march.o.mount", "en": "Mount the bay horse Nakula has chosen for you.", "hi": "नकुल का तुम्हारे लिए चुना कुमैत घोड़ा सँभालो।" }, "target": "obj_your_horse", "location": "loc_kshetra_grama", "radius_m": 3 },
+        { "id": "follow_nakula", "type": "follow", "hud": { "key": "m.ch08_the_western_march.o.follow", "en": "Ride with Nakula's horsemen west across Kurukshetra to the Sarasvati.", "hi": "नकुल के घुड़सवारों के साथ कुरुक्षेत्र पार कर पश्चिम में सरस्वती तक चलो।" }, "target": "npc_nakula", "location": "loc_sarasvati_tirtha_1", "radius_m": 30, "params": { "mount": "horse_riding", "keep_within_m": 60, "pass_by": ["loc_samantapanchaka", "loc_hiranvati"] } }
+      ],
+      "next": "abhira_camp"
+    },
+    {
+      "id": "abhira_camp",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 11 },
+        { "do": "spawn_npc", "id": "elder", "npc": "npc_x_abhira_elder", "model": "abhira_elder", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_npc", "id": "herders", "npc": "npc_a_abhira", "model": "abhira_herder", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_npc", "id": "herd", "npc": "npc_cow", "model": "cow_herd_x12", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_prop", "id": "obj_silted_well", "model": "well_silted", "location": "loc_abhira_ghosha" },
+        { "do": "play_dialogue", "conversation": "c_angry_camp" }
+      ],
+      "objectives": [
+        { "id": "to_elder", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.elder", "en": "The army's horses drank the herders' well to mud. Speak to the Abhira elder.", "hi": "सेना के घोड़ों ने चरवाहों का कुआँ पीकर कीचड़ कर दिया। आभीर मुखिया से बात करो।" }, "target": "npc_x_abhira_elder", "location": "loc_abhira_ghosha", "radius_m": 4 },
+        { "id": "settle_well", "type": "choose", "hud": { "key": "m.ch08_the_western_march.o.settle", "en": "Settle the quarrel over the well.", "hi": "कुएँ का झगड़ा सुलझाओ।" }, "target": "npc_x_abhira_elder", "params": { "conversation": "c_well" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch08.west_water", "equals": "dug" }, "goto": "haul_water" },
+        { "goto": "dust_storm" }
+      ]
+    },
+    {
+      "id": "haul_water",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_water_jars", "model": "water_jar_x6", "location": "loc_sarasvati_tirtha_1" },
+        { "do": "set_npc_task", "id": "kshema", "task": "work" }
+      ],
+      "objectives": [
+        { "id": "haul", "type": "collect", "hud": { "key": "m.ch08_the_western_march.o.haul", "en": "Carry river water to the herds while Kshema's men dig out the well (6 jars).", "hi": "जब तक क्षेम के आदमी कुआँ साफ़ करते हैं, झुंडों के लिए नदी से पानी लाओ (6 घड़े)।" }, "target": "obj_water_jars", "count": 6, "params": { "carry_to": "loc_abhira_ghosha", "walk_only": true, "spill_on_run": true, "count_spills_in": "jars_spilled" } }
+      ],
+      "on_exit": [ { "do": "add_skill_xp", "skill": "bala", "amount": 20 } ],
+      "next": "dust_storm"
+    },
+    {
+      "id": "dust_storm",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 15 },
+        { "do": "set_weather", "value": "dust_storm" },
+        { "do": "spawn_prop", "id": "obj_scattered_calves", "model": "calf_scattered_x5", "location": "loc_abhira_ghosha" },
+        { "do": "spawn_npc", "id": "herd_boy", "npc": "npc_a_abhira", "model": "abhira_boy", "location": "loc_abhira_ghosha" },
+        { "do": "play_dialogue", "conversation": "c_storm" }
+      ],
+      "objectives": [
+        { "id": "find_calves", "type": "collect", "hud": { "key": "m.ch08_the_western_march.o.calves", "en": "The storm has scattered the calves into the dunes. Find them by their bleating and lead them back on the rope (5).", "hi": "आँधी ने बछड़ों को टीलों में बिखेर दिया है। उनकी पुकार से उन्हें खोजो और रस्सी से वापस लाओ (5)।" }, "target": "obj_scattered_calves", "count": 5, "params": { "lead_by_rope": "item_rope", "deliver_to": "loc_abhira_ghosha", "sound_cue": "calf_bleat", "visibility_m": 15 } }
+      ],
+      "on_exit": [ { "do": "set_weather", "value": "clear" } ],
+      "next": "abhira_tribute"
+    },
+    {
+      "id": "abhira_tribute",
+      "on_enter": [
+        { "do": "set_time", "hour": 18 },
+        { "do": "spawn_prop", "id": "obj_ghee_jars", "model": "ghee_jar_x10", "location": "loc_abhira_ghosha" },
+        { "do": "play_cutscene", "conversation": "c_tribute" }
+      ],
+      "objectives": [
+        { "id": "watch_tribute", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_western_march.o.tribute", "en": "The herders bring their gift.", "hi": "चरवाहे अपनी भेंट लाते हैं।" }, "show_blip": false, "params": { "conversation": "c_tribute" } }
+      ],
+      "next": "the_hill_fort"
+    },
+    {
+      "id": "the_hill_fort",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 22 },
+        { "do": "set_weather", "value": "clear_no_moon" },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "nakula_night", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_prasthala_goat_path" },
+        { "do": "spawn_npc", "id": "kshema_night", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_prasthala_goat_path" },
+        { "do": "spawn_npc", "id": "wall_watch", "npc": "npc_x_trigarta_guard", "model": "hill_warrior", "location": "loc_prasthala_side_gate" },
+        { "do": "set_npc_task", "id": "wall_watch", "task": "stand_guard" },
+        { "do": "play_cutscene", "conversation": "c_plan" }
+      ],
+      "objectives": [
+        { "id": "climb_unseen", "type": "reach_unseen", "hud": { "key": "m.ch08_the_western_march.o.climb", "en": "Climb the goat path behind Prasthala to the side gate. Stay below the torches.", "hi": "प्रस्थल के पीछे की बकरी-पगडंडी से बगल के द्वार तक चढ़ो। मशालों के नीचे रहो।" }, "location": "loc_prasthala_side_gate", "radius_m": 6, "params": { "count_spotted_in": "spotted", "crouch_hint": true } },
+        { "id": "down_guards", "type": "defeat", "hud": { "key": "m.ch08_the_western_march.o.guards", "en": "Put down the gate watch quietly (3). Nakula wants no killing that is not needed.", "hi": "द्वार के पहरेदारों को चुपचाप गिराओ (3)। नकुल बिना ज़रूरत किसी को मारना नहीं चाहते।" }, "target": "npc_x_trigarta_guard", "count": 3, "params": { "non_lethal_allowed": true, "count_kills_in": "guards_killed" } },
+        { "id": "open_gate", "type": "go_to", "hud": { "key": "m.ch08_the_western_march.o.gate", "en": "Lift the bar of the side gate.", "hi": "बगल के द्वार की अर्गला उठाओ।" }, "target": "obj_side_gate", "location": "loc_prasthala_side_gate", "radius_m": 2 }
+      ],
+      "fail": [
+        { "id": "alarm", "when": { "type": "counter_at_least", "counter": "spotted", "value": 2 }, "reason": { "key": "m.ch08_the_western_march.f.alarm", "en": "The watch saw you twice and beat the alarm drum. The fort is awake.", "hi": "पहरे ने तुम्हें दो बार देख लिया और चेतावनी का ढोल बजा दिया। दुर्ग जाग गया।" }, "warn_first": { "key": "m.ch08_the_western_march.w.seen", "en": "A guard is looking your way. Get down.", "hi": "एक पहरेदार तुम्हारी ओर देख रहा है। नीचे झुको।" }, "warn_seconds": 4 }
+      ],
+      "next": "the_gate_fight"
+    },
+    {
+      "id": "the_gate_fight",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_side_gate", "model": "hill_fort_gate_open", "location": "loc_prasthala_side_gate" },
+        { "do": "spawn_npc", "id": "trigarta_warriors", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala" },
+        { "do": "set_npc_task", "id": "trigarta_warriors", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala_goat_path" },
+        { "do": "play_dialogue", "conversation": "c_gate" }
+      ],
+      "objectives": [
+        { "id": "hold_gate", "type": "defend", "hud": { "key": "m.ch08_the_western_march.o.hold", "en": "Hold the open gate until Nakula's horsemen are through.", "hi": "जब तक नकुल के घुड़सवार भीतर न आ जाएँ, खुला द्वार थामे रहो।" }, "target": "obj_side_gate", "time_limit_s": 90, "params": { "enemy_waves": 2 } }
+      ],
+      "next": "the_young_trigarta"
+    },
+    {
+      "id": "the_young_trigarta",
+      "on_enter": [
+        { "do": "set_time", "hour": 23 },
+        { "do": "spawn_npc", "id": "hill_lord", "npc": "npc_x_trigarta_lord", "model": "hill_lord", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "youth", "npc": "npc_x_trigarta_youth", "model": "hill_warrior_young", "location": "loc_prasthala" },
+        { "do": "play_cutscene", "conversation": "c_surrender" }
+      ],
+      "objectives": [
+        { "id": "watch_surrender", "type": "watch_cutscene", "hud": { "key": "m.ch08_the_western_march.o.surrender", "en": "The hill lord comes down to the gate.", "hi": "पहाड़ी सरदार द्वार तक उतरता है।" }, "show_blip": false, "params": { "conversation": "c_surrender" } },
+        { "id": "judge_youth", "type": "choose", "hud": { "key": "m.ch08_the_western_march.o.youth", "en": "The boy who cut Kshema at the gate.", "hi": "वह लड़का जिसने द्वार पर क्षेम को घायल किया।" }, "target": "npc_x_trigarta_youth", "params": { "conversation": "c_youth" } }
+      ],
+      "next": "horses_home"
+    },
+    {
+      "id": "horses_home",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "fade_out" },
+        { "do": "set_time", "hour": 7 },
+        { "do": "fade_in" },
+        { "do": "spawn_npc", "id": "obj_hill_ponies", "npc": "npc_pony_hill", "model": "hill_pony_herd_x8", "location": "loc_prasthala" },
+        { "do": "spawn_npc", "id": "bhadra_home", "npc": "npc_o_bhadra", "model": "captain", "location": "loc_kshetra_grama" },
+        { "do": "show_hint", "text": { "key": "hint.ch08_the_western_march.herd", "en": "Ride behind the herd, never in front of it. Ponies that bolt come back to the lead mare; keep her calm.", "hi": "झुंड के पीछे चलो, कभी आगे नहीं। भागे हुए टट्टू अगुआ घोड़ी के पास लौट आते हैं; उसे शांत रखो।" } }
+      ],
+      "objectives": [
+        { "id": "drive_ponies", "type": "escort", "hud": { "key": "m.ch08_the_western_march.o.ponies", "en": "Drive the Trigarta tribute of hill ponies down to the column at Kurukshetra (8).", "hi": "त्रिगर्तों के कर के पहाड़ी टट्टुओं को हाँककर कुरुक्षेत्र में काफ़िले तक ले जाओ (8)।" }, "target": "obj_hill_ponies", "location": "loc_kshetra_grama", "radius_m": 30, "count": 8, "params": { "herd": true, "count_losses_in": "ponies_lost" } },
+        { "id": "report_bhadra", "type": "talk_to", "hud": { "key": "m.ch08_the_western_march.o.report", "en": "Report to Bhadra.", "hi": "भद्र को सूचना दो।" }, "target": "npc_o_bhadra", "location": "loc_kshetra_grama", "radius_m": 4 }
+      ],
+      "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "left_column", "when": { "type": "distance_greater", "location": "loc_kshetra_grama", "meters": 9000 }, "reason": { "key": "m.ch08_the_western_march.f.left", "en": "You left the western march.", "hi": "तुमने पश्चिमी कूच छोड़ दिया।" }, "warn_first": { "key": "m.ch08_the_western_march.w.left", "en": "Go back to the march.", "hi": "कूच में लौटो।" }, "warn_seconds": 20 },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_plain",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_plain.1", "en": "Kurukshetra. The old men say that whoever dies on this plain goes straight to heaven.", "hi": "कुरुक्षेत्र। बूढ़े कहते हैं कि जो इस मैदान पर मरता है, वह सीधा स्वर्ग जाता है।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_plain.2", "en": "Then let us cross it quickly, captain. I am in no hurry for heaven.", "hi": "तो इसे जल्दी पार कर लें, नायक। मुझे स्वर्ग की कोई जल्दी नहीं।" } },
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_plain.3", "en": "Nobody dies here today. This is a place of sacrifice and bathing pools, not of war.", "hi": "आज यहाँ कोई नहीं मरेगा। यह यज्ञ और स्नान-कुंडों का स्थान है, युद्ध का नहीं।" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_plain.4", "en": "My brother the king has sent me west. The herders of the Sarasvati, the hill people of Trigarta, and beyond them the Madras of my uncle Shalya.", "hi": "मेरे भ्राता राजा ने मुझे पश्चिम भेजा है। सरस्वती के चरवाहे, त्रिगर्त के पहाड़ी लोग, और उनसे आगे मेरे मामा शल्य के मद्र।" } },
+        { "speaker": "npc_o_bhadra", "mood": "stern", "text": { "key": "d.ch08_the_western_march.c_plain.5", "en": "And my column carries home whatever they give. My best foot soldier will ride with you, prince, if you will lend him a horse.", "hi": "और जो वे देंगे, मेरा काफ़िला उसे घर ले जाएगा। राजकुमार, यदि आप एक घोड़ा दें तो मेरा सबसे अच्छा पैदल सैनिक आपके साथ चलेगा।" } },
+        { "speaker": "npc_nakula", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_plain.6", "en": "I have chosen him one already. The bay with the white sock. She is patient with men who ride like sacks of barley.", "hi": "मैंने उसके लिए पहले ही चुन लिया है। सफ़ेद मोज़े वाली कुमैत। वह उन आदमियों के साथ धैर्य रखती है जो जौ की बोरी की तरह सवारी करते हैं।" } },
+        { "speaker": "p_sainik", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_plain.7", "en": "Then we shall get along, prince. I have carried enough barley.", "hi": "तब हम निभा लेंगे, राजकुमार। मैंने बहुत जौ ढोया है।" } }
+      ]
+    },
+    {
+      "id": "c_ride",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_ride.1", "en": "Loosen your hands. You are holding the reins as if she owes you money.", "hi": "हाथ ढीले करो। तुम लगाम ऐसे पकड़े हो जैसे घोड़ी पर तुम्हारा कर्ज़ हो।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_ride.2", "en": "In the levy we walk, prince. Horses are for kings and messengers.", "hi": "फ़ौज में हम पैदल चलते हैं, राजकुमार। घोड़े राजाओं और हरकारों के लिए हैं।" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_ride.3", "en": "Horses are for whoever listens to them. Feel her back. When she slows on her own, there is a hole in the grass ahead.", "hi": "घोड़े उसके हैं जो उनकी सुनता है। उसकी पीठ को महसूस करो। जब वह स्वयं धीमी हो, तो आगे घास में गड्ढा है।" } },
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_ride.4", "en": "Those pools are Samantapanchaka. Bathe there one day, when you have something to wash away.", "hi": "वे कुंड समंतपंचक हैं। किसी दिन वहाँ स्नान करना, जब तुम्हें कुछ धोना हो।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_ride.5", "en": "And the herders ahead. Will they fight us?", "hi": "और आगे के चरवाहे। क्या वे हमसे लड़ेंगे?" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_ride.6", "en": "Herders fight for water and grass, never for kings. Give them no reason, and they will give us ghee.", "hi": "चरवाहे पानी और घास के लिए लड़ते हैं, राजाओं के लिए कभी नहीं। उन्हें कोई कारण मत दो, और वे हमें घी देंगे।" } }
+      ]
+    },
+    {
+      "id": "c_angry_camp",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_a_abhira", "mood": "angry", "text": { "key": "d.ch08_the_western_march.c_angry_camp.1", "en": "Look at it! Forty horses in our well since sunrise, and now it is mud. What do our cows drink, soldier? Your prince's name?", "hi": "देखो इसे! सुबह से चालीस घोड़े हमारे कुएँ में, और अब यह कीचड़ है। हमारी गायें क्या पिएँ, सैनिक? तुम्हारे राजकुमार का नाम?" } },
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch08_the_western_march.c_angry_camp.2", "en": "They have sticks. A lot of sticks. Talk to the old one before somebody uses them.", "hi": "इनके पास लाठियाँ हैं। बहुत सारी लाठियाँ। कोई चलाए उससे पहले बूढ़े से बात करो।" } }
+      ]
+    },
+    {
+      "id": "c_well",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_abhira_elder", "mood": "stern", "text": { "key": "d.ch08_the_western_march.c_well.1", "en": "We have kept cattle on this river since before your Kurus had a name. Kings pass. The well stays, if they let it. What will the king's man do?", "hi": "तुम्हारे कुरुओं के नाम से पहले से हम इस नदी पर पशु पालते आए हैं। राजा आते-जाते हैं। कुआँ रहता है, यदि वे रहने दें। राजा का आदमी क्या करेगा?" } }
+      ],
+      "choices": [
+        {
+          "id": "dig",
+          "text": { "key": "d.ch08_the_western_march.c_well.dig", "en": "Our men will dig out the mud, and until it is clear we carry river water to your herds ourselves.", "hi": "हमारे आदमी कीचड़ निकालेंगे, और जब तक यह साफ़ न हो, हम स्वयं नदी से तुम्हारे झुंडों के लिए पानी लाएँगे।" },
+          "effects": [ { "do": "add_dharma", "amount": 4 }, { "do": "set_flag", "flag": "ch08.west_water", "value": "dug" } ]
+        },
+        {
+          "id": "pay",
+          "text": { "key": "d.ch08_the_western_march.c_well.pay", "en": "Take this gold for the water, father. Have your own people clear the well.", "hi": "पानी के बदले यह सोना लो, बाबा। अपने लोगों से कुआँ साफ़ करवा लो।" },
+          "requires": { "type": "nishka_at_least", "value": 2 },
+          "effects": [ { "do": "add_nishka", "amount": -2 }, { "do": "add_dharma", "amount": 2 }, { "do": "set_flag", "flag": "ch08.west_water", "value": "paid" } ]
+        },
+        {
+          "id": "force",
+          "text": { "key": "d.ch08_the_western_march.c_well.force", "en": "The king's army drinks where it pleases. Be glad it asks for nothing more.", "hi": "राजा की सेना जहाँ चाहे पानी पीती है। आभार मानो कि वह इससे अधिक कुछ नहीं माँगती।" },
+          "effects": [ { "do": "add_dharma", "amount": -5 }, { "do": "set_flag", "flag": "ch08.west_water", "value": "forced" } ]
+        }
+      ]
+    },
+    {
+      "id": "c_storm",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_a_abhira", "mood": "urgent", "text": { "key": "d.ch08_the_western_march.c_storm.1", "en": "The sand wind! The calves broke the fence, they are in the dunes! They will run until they drop!", "hi": "रेत की आँधी! बछड़े बाड़ा तोड़कर टीलों में चले गए हैं! वे तब तक भागेंगे जब तक गिर न पड़ें!" } },
+        { "speaker": "p_sainik", "mood": "stern", "text": { "key": "d.ch08_the_western_march.c_storm.2", "en": "Cloth over your mouth, Kshema. Listen for them, you cannot see a spear's length.", "hi": "मुँह पर कपड़ा बाँधो, क्षेम। उनकी आवाज़ सुनो, भाले भर दूर भी नहीं दिखता।" } }
+      ]
+    },
+    {
+      "id": "c_tribute",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_abhira_elder", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_tribute.1", "en": "Ten jars of ghee for the king in Indraprastha. Tell him the Abhiras of the Sarasvati gave them; nobody took them.", "hi": "इंद्रप्रस्थ के राजा के लिए घी के दस घड़े। उनसे कहना कि सरस्वती के आभीरों ने दिए; किसी ने छीने नहीं।" } },
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_tribute.2", "en": "I will tell him in those words, father. And no horse of mine drinks from your well again.", "hi": "मैं उन्हीं शब्दों में कहूँगा, बाबा। और मेरा कोई घोड़ा फिर तुम्हारे कुएँ से नहीं पिएगा।" } },
+        { "speaker": "npc_x_abhira_elder", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_tribute.3", "en": "The hill people up at Prasthala will not be so easy, son of Pandu. They take our cattle in the dry months. Nobody has ever taken anything from them.", "hi": "प्रस्थल के पहाड़ी लोग इतने सरल नहीं होंगे, पांडु-पुत्र। सूखे महीनों में वे हमारे पशु ले जाते हैं। उनसे आज तक किसी ने कुछ नहीं लिया।" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_tribute.4", "en": "Then we go tonight. Captain Bhadra's man comes with me.", "hi": "तो हम आज रात चलेंगे। नायक भद्र का आदमी मेरे साथ आएगा।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_tribute.5", "en": "Calves in a sandstorm and a hill fort by night. The captain will tell my mother I was brave, at least.", "hi": "रेत की आँधी में बछड़े और रात में पहाड़ी दुर्ग। कम से कम नायक मेरी माँ से कहेंगे कि मैं बहादुर था।" } },
+        { "speaker": "p_sainik", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_tribute.6", "en": "The captain will tell her you ate all the ghee.", "hi": "नायक उनसे कहेंगे कि तुमने सारा घी खा लिया।" } }
+      ]
+    },
+    {
+      "id": "c_plan",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_plan.1", "en": "The front gate faces the road and every man in Prasthala is behind it. My horsemen will make a great noise there.", "hi": "सामने का द्वार सड़क की ओर है और प्रस्थल का हर आदमी उसके पीछे है। मेरे घुड़सवार वहाँ बड़ा शोर करेंगे।" } },
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_plan.2", "en": "This goat path comes up behind, to a small gate where they carry out their dung. Three men watch it, sleepy ones.", "hi": "यह बकरी-पगडंडी पीछे से एक छोटे द्वार तक आती है, जहाँ से वे गोबर बाहर ले जाते हैं। तीन आदमी उसकी रखवाली करते हैं, ऊँघते हुए।" } },
+        { "speaker": "p_sainik", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_plan.3", "en": "And when the bar is up?", "hi": "और जब अर्गला उठ जाए?" } },
+        { "speaker": "npc_nakula", "mood": "stern", "text": { "key": "d.ch08_the_western_march.c_plan.4", "en": "Then hold it until we are through. And hear me: we came for tribute. Every man you kill tonight is a man who will hate my brother's name.", "hi": "तो हमारे भीतर आने तक उसे थामे रहो। और सुनो: हम कर के लिए आए हैं। आज रात तुम जिसे भी मारोगे, वह मेरे भाई के नाम से घृणा करने वाला एक और व्यक्ति होगा।" } },
+        { "speaker": "npc_o_kshema", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_plan.5", "en": "I go with him, prince. Two are quieter than one, if one of them is me.", "hi": "मैं इसके साथ जाता हूँ, राजकुमार। दो, एक से अधिक चुप रहते हैं, यदि उनमें से एक मैं हूँ।" } },
+        { "speaker": "p_sainik", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_plan.6", "en": "That has never once been true.", "hi": "यह आज तक एक बार भी सच नहीं हुआ।" } }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch08_the_western_march.c_gate.1", "en": "They heard the bar! Here they come, down the lane!", "hi": "उन्होंने अर्गला की आवाज़ सुन ली! वे आ रहे हैं, गली से नीचे!" } },
+        { "speaker": "npc_nakula", "mood": "urgent", "text": { "key": "d.ch08_the_western_march.c_gate.2", "en": "Hold it open! Riders, through, through!", "hi": "खुला रखो! घुड़सवारो, भीतर, भीतर!" } },
+        { "speaker": "npc_o_kshema", "mood": "afraid", "text": { "key": "d.ch08_the_western_march.c_gate.3", "en": "Ah! My arm, the little wretch cut my arm!", "hi": "आह! मेरी बाँह, उस छोकरे ने मेरी बाँह काट दी!" } }
+      ]
+    },
+    {
+      "id": "c_surrender",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_x_trigarta_lord", "mood": "proud", "text": { "key": "d.ch08_the_western_march.c_surrender.1", "en": "No one has come up the back of Prasthala since my grandfather built it. Who are you, that comes in through the dung gate?", "hi": "मेरे दादा के इसे बनाने के बाद से कोई प्रस्थल के पीछे से नहीं चढ़ा। तुम कौन हो, जो गोबर-द्वार से भीतर आते हो?" } },
+        { "speaker": "npc_nakula", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_surrender.2", "en": "Nakula, son of Pandu, for my brother Yudhishthira, who will make the royal consecration. He asks the Trigartas for tribute, not for blood.", "hi": "नकुल, पांडु-पुत्र, अपने भ्राता युधिष्ठिर की ओर से, जो राजसूय करेंगे। वे त्रिगर्तों से कर माँगते हैं, रक्त नहीं।" } },
+        { "speaker": "npc_x_trigarta_lord", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_surrender.3", "en": "Few dead, and the gate whole. You fight like a horse trader: you want the beast unharmed. Very well. Take hill ponies, the best we have.", "hi": "थोड़े मरे, और द्वार साबुत। तुम घोड़ों के व्यापारी की तरह लड़ते हो: पशु बिना चोट के चाहिए। ठीक है। पहाड़ी टट्टू ले जाओ, हमारे सबसे अच्छे।" } },
+        { "speaker": "npc_x_trigarta_youth", "mood": "angry", "text": { "key": "d.ch08_the_western_march.c_surrender.4", "en": "Father, you give them our horses? The hill swore an oath, the hill does not bow!", "hi": "पिता, आप हमारे घोड़े इन्हें दे रहे हैं? पहाड़ ने शपथ ली है, पहाड़ झुकता नहीं!" } },
+        { "speaker": "npc_x_trigarta_lord", "mood": "stern", "text": { "key": "d.ch08_the_western_march.c_surrender.5", "en": "The hill bows when the gate is open, boy. Oaths are for men who are still standing.", "hi": "जब द्वार खुला हो तो पहाड़ झुकता है, लड़के। शपथें उनके लिए हैं जो अभी खड़े हैं।" } },
+        { "speaker": "npc_nakula", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_surrender.6", "en": "The boy cut one of our men at the gate. Captain Bhadra's soldier will say what is done with him.", "hi": "लड़के ने द्वार पर हमारे एक आदमी को घायल किया। नायक भद्र का सैनिक कहेगा कि उसके साथ क्या हो।" } }
+      ]
+    },
+    {
+      "id": "c_youth",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_trigarta_youth", "mood": "proud", "text": { "key": "d.ch08_the_western_march.c_youth.1", "en": "Do what you like, Kuru. I would cut him again.", "hi": "जो चाहो करो, कुरु। मैं उसे फिर काटूँगा।" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_youth.2", "en": "It is a scratch. He fights better than he talks, which is not saying much.", "hi": "खरोंच है। वह बोलने से अच्छा लड़ता है, जो कोई बड़ी बात नहीं।" } }
+      ],
+      "choices": [
+        {
+          "id": "spare",
+          "text": { "key": "d.ch08_the_western_march.c_youth.spare", "en": "He fought for his own gate. Give him back his knife and send him to his father.", "hi": "वह अपने द्वार के लिए लड़ा। उसका चाकू लौटा दो और उसे उसके पिता के पास भेज दो।" },
+          "effects": [ { "do": "add_dharma", "amount": 3 }, { "do": "set_flag", "flag": "ch08.trigarta_youth", "value": "spared" } ]
+        },
+        {
+          "id": "bind",
+          "text": { "key": "d.ch08_the_western_march.c_youth.bind", "en": "Bind him. Prince Nakula will judge him by the law of the march.", "hi": "इसे बाँध दो। राजकुमार नकुल कूच के नियम से इसका न्याय करेंगे।" },
+          "effects": [ { "do": "set_flag", "flag": "ch08.trigarta_youth", "value": "bound" } ]
+        },
+        {
+          "id": "beat",
+          "text": { "key": "d.ch08_the_western_march.c_youth.beat", "en": "(Knock him down in front of his father's men, so the hill remembers who opened the gate.)", "hi": "(उसके पिता के आदमियों के सामने उसे गिरा दो, ताकि पहाड़ याद रखे कि द्वार किसने खोला।)" },
+          "effects": [ { "do": "add_dharma", "amount": -5 }, { "do": "set_flag", "flag": "ch08.trigarta_youth", "value": "beaten" } ]
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_o_bhadra", "mood": "neutral", "text": { "key": "d.ch08_the_western_march.c_report.1", "en": "Ghee from the river, ponies from the hills. And the prince?", "hi": "नदी से घी, पहाड़ियों से टट्टू। और राजकुमार?" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch08_the_western_march.c_report.2", "en": "On the north road to Madra. He says his uncle Shalya will give gladly, for love of his sister's sons.", "hi": "मद्र की उत्तरी सड़क पर। वे कहते हैं कि उनके मामा शल्य अपनी बहन के बेटों के प्रेम में प्रसन्नता से देंगे।" } },
+        { "speaker": "npc_o_bhadra", "mood": "amused", "text": { "key": "d.ch08_the_western_march.c_report.3", "en": "Kin are cheaper than wars. Rest your legs. Sahadeva is coming back up the south road, and the ravines down there are full of robbers.", "hi": "रिश्तेदार युद्धों से सस्ते पड़ते हैं। पैरों को आराम दो। सहदेव दक्षिण की सड़क से लौट रहे हैं, और वहाँ के बीहड़ लुटेरों से भरे हैं।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    { "id": "unseen", "text": { "key": "m.ch08_the_western_march.medal.unseen", "en": "Reach the side gate without being seen.", "hi": "बिना दिखे बगल के द्वार तक पहुँचो।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "spotted", "value": 1 } ] } },
+    { "id": "no_killing", "text": { "key": "m.ch08_the_western_march.medal.no_kill", "en": "Put down the gate watch without killing anyone.", "hi": "किसी को मारे बिना द्वार के पहरे को गिराओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "guards_killed", "value": 1 } ] } },
+    { "id": "whole_herd", "text": { "key": "m.ch08_the_western_march.medal.herd", "en": "Bring all eight ponies to Kurukshetra.", "hi": "आठों टट्टुओं को कुरुक्षेत्र तक लाओ।" }, "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "ponies_lost", "value": 1 } ] } }
+  ],
+
+  "rewards": {
+    "nishka": 9,
+    "xp": 300,
+    "skill_xp": { "ashva": 45, "gudha": 25, "bala": 20, "vak": 10 },
+    "standing": { "pandava": 1 },
+    "unlocks": [ "area:sarasvati_banks", "area:trigarta_hills", "area:kurukshetra", "activity:horse_herding_trigarta" ]
+  },
+
+  "outcomes": [
+    {
+      "id": "spared_youth",
+      "when": { "type": "flag", "flag": "ch08.trigarta_youth", "equals": "spared" },
+      "rewards": { "standing": { "trigarta": 1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_western_march.done", "value": true }, { "do": "set_flag", "flag": "npc.trigarta_youth.owes_sainik", "value": true } ]
+    },
+    {
+      "id": "beaten_youth",
+      "when": { "type": "flag", "flag": "ch08.trigarta_youth", "equals": "beaten" },
+      "rewards": { "standing": { "trigarta": -1 } },
+      "actions": [ { "do": "set_flag", "flag": "ch08_the_western_march.done", "value": true }, { "do": "set_flag", "flag": "npc.trigarta_youth.swore_vengeance", "value": true } ]
+    },
+    { "id": "plain", "actions": [ { "do": "set_flag", "flag": "ch08_the_western_march.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [ "obj_ghee_jars" ] },
+
+  "sources": [
+    { "kind": "fact", "note": "In the digvijaya Nakula conquers the west: among the peoples he subdues are the Trigartas and the Shudras and Abhiras who live on the banks of the Sarasvati; at Shakala his maternal uncle Shalya of Madra accepts Yudhishthira's rule out of affection. Sabha Parva (Ganguli section 32; from memory, to be checked)." },
+    { "kind": "fact", "note": "Nakula is the Pandava of horses: in Matsya he serves as Granthika, keeper of the king's horses (Virata Parva). Kurukshetra is a holy plain with the Samantapanchaka pools before it is a battlefield (regions.json, chapter_states)." },
+    { "kind": "fact", "note": "No stirrups: the rider grips with his knees (docs/research/story.txt, section 4)." },
+    { "kind": "guess", "note": "Dust storms on the Thar margin of the Sarasvati in the dry season; Abhiras as cattle and ghee people. Prasthala as the seat of Trigarta follows regions.json." },
+    { "kind": "design", "note": "The silted well, the calves in the storm, the dung gate of Prasthala, the hill lord, his son and Kshema's cut are our invention; the Trigarta lord is an unnamed extra, not Susharma (who enters in chapter 12). New places: loc_abhira_ghosha = Abhira herders' camp on the Sarasvati banks, beside settlement pilgrim_camp; loc_prasthala_goat_path = goat path up the back slope of the hill fort Prasthala (trigarta_hills); loc_prasthala_side_gate = small rear gate of Prasthala." }
+  ]
+}

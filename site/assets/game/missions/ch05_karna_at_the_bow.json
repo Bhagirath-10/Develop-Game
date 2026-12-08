@@ -1,0 +1,1149 @@
+{
+  "schema_version": "1.0",
+  "id": "ch05_karna_at_the_bow",
+  "kind": "story",
+  "title": {
+    "key": "m.ch05_karna_at_the_bow.title",
+    "en": "Karna at the Bow",
+    "hi": "धनुष के सम्मुख कर्ण"
+  },
+  "summary": {
+    "key": "m.ch05_karna_at_the_bow.summary",
+    "en": "Drive Karna through the festival crowds to the field of the svayamvara, hold his horses while he goes down to the bow, and bring him out of the kings' brawl. At the night fire, Karna's men ask their suta to sing what happened.",
+    "hi": "कर्ण को उत्सव की भीड़ से होकर स्वयंवर के मैदान तक ले चलो, जब वे धनुष के पास जाएँ तो उनके घोड़े थामे रहो, और उन्हें राजाओं की हाथापाई से बाहर निकालो। रात के अलाव पर कर्ण के लोग अपने सूत से गाने को कहते हैं कि क्या हुआ।"
+  },
+  "chapter": 5,
+  "kingdom": "kuru",
+  "tags": [
+    "svayamvara",
+    "chariot",
+    "karna",
+    "song",
+    "kampilya",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "office": "suta",
+    "location": "loc_kuru_camp_kampilya",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch05_the_bow_contest.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kuru_camp_kampilya",
+    "radius_m": 5,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad",
+      "item_drivers_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "morning",
+  "stages": [
+    {
+      "id": "morning",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_kuru_camp_kampilya"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_kuru_camp_kampilya"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_two_horse_anga",
+          "location": "loc_kuru_camp_kampilya"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_morning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_morning",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.watch_morning",
+            "en": "Listen to Karna.",
+            "hi": "कर्ण की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_morning"
+          }
+        }
+      ],
+      "next": "yoke"
+    },
+    {
+      "id": "yoke",
+      "objectives": [
+        {
+          "id": "check_pins",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.check_pins",
+            "en": "Check the linchpins and yoke the horses.",
+            "hi": "धुरी की कीलें जाँचो और घोड़े जोतो।"
+          },
+          "target": "obj_karna_chariot",
+          "minigame": "wheel_fitting",
+          "params": {
+            "task": "check_pins_and_yoke",
+            "checks": 2
+          }
+        }
+      ],
+      "next": "drive_to_field"
+    },
+    {
+      "id": "drive_to_field",
+      "checkpoint": true,
+      "on_enter": [ { "do": "start_timer", "timer": "drive_fast", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_drive" } ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.drive",
+            "en": "Drive Karna through the festival crowds to the field of the svayamvara.",
+            "hi": "कर्ण को उत्सव की भीड़ से होकर स्वयंवर के मैदान तक ले चलो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_svayamvara_field",
+          "radius_m": 15,
+          "params": {
+            "passenger": "npc_karna",
+            "crowd": "festival",
+            "brush_flag": "ch05.bhanu_brushed_crowd",
+            "hit_flag": "ch05.bhanu_hit_crowd"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "drive_fast"
+        }
+      ],
+      "next": "hold_horses"
+    },
+    {
+      "id": "hold_horses",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "other_driver",
+          "npc": "npc_s_sarathi",
+          "model": "suta",
+          "location": "loc_svayamvara_field"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_hold"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.hold",
+            "en": "Hold the horses at the edge of the field. They do not like the drums.",
+            "hi": "मैदान के किनारे घोड़ों को थामे रहो। उन्हें नगाड़े पसंद नहीं।"
+          },
+          "params": {
+            "seconds": 60,
+            "horses_spook": true,
+            "spook_flag": "ch05.horses_spooked",
+            "bolt_flag": "ch05.horses_bolted"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bolted",
+          "when": {
+            "type": "flag",
+            "flag": "ch05.horses_bolted",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch05_karna_at_the_bow.f.bolted",
+            "en": "The horses bolted into the crowd.",
+            "hi": "घोड़े भड़ककर भीड़ में घुस गए।"
+          }
+        }
+      ],
+      "next": "the_bow"
+    },
+    {
+      "id": "the_bow",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "brahmin_disguise",
+          "location": "loc_svayamvara_field"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "brahmin_disguise",
+          "location": "loc_svayamvara_field"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shalya",
+          "npc": "npc_shalya",
+          "model": "royal",
+          "location": "loc_svayamvara_field"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_the_bow"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_bow",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.watch_bow",
+            "en": "Watch Karna go down to the bow.",
+            "hi": "कर्ण को धनुष के पास जाते देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_the_bow"
+          }
+        }
+      ],
+      "next": "into_the_brawl"
+    },
+    {
+      "id": "into_the_brawl",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_brawl_call"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "walk_to",
+          "location": "loc_svayamvara_field"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stay_close",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.stay_close",
+            "en": "Keep the chariot ready close behind Karna. Men are running everywhere.",
+            "hi": "रथ को कर्ण के ठीक पीछे तैयार रखो। चारों ओर लोग भाग रहे हैं।"
+          },
+          "target": "obj_karna_chariot",
+          "time_limit_s": 75,
+          "params": {
+            "keep_near": "npc_karna",
+            "max_distance_m": 25,
+            "trample_flag": "ch05.bhanu_trampled_brahmin"
+          }
+        }
+      ],
+      "next": "withdraw"
+    },
+    {
+      "id": "withdraw",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_karna_withdraws"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_withdraw",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.watch_withdraw",
+            "en": "Watch Karna and the brahmin.",
+            "hi": "कर्ण और ब्राह्मण को देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_karna_withdraws"
+          }
+        },
+        {
+          "id": "drive_out",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.drive_out",
+            "en": "Drive Karna out of the field to the Kuru camp.",
+            "hi": "कर्ण को मैदान से कुरु शिविर तक ले चलो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_kuru_camp_kampilya",
+          "radius_m": 12,
+          "params": {
+            "passenger": "npc_karna",
+            "crowd": "panic"
+          }
+        }
+      ],
+      "next": "night_fire"
+    },
+    {
+      "id": "night_fire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out"
+        },
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "spawn_npc",
+          "id": "anga_men",
+          "npc": "npc_s_padati",
+          "model": "guard",
+          "location": "loc_kuru_camp_kampilya"
+        },
+        {
+          "do": "give_item",
+          "item": "item_lute"
+        },
+        {
+          "do": "fade_in"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_song"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sing",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch05_karna_at_the_bow.o.sing",
+            "en": "Karna's men ask their suta for a song.",
+            "hi": "कर्ण के लोग अपने सूत से गीत माँगते हैं।"
+          },
+          "params": {
+            "conversation": "c_song"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_honoured",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duryodhana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_balarama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_drupada"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch05_karna_at_the_bow.f.hurt_honoured",
+        "en": "A suta does not raise his hand on this field.",
+        "hi": "इस मैदान पर सूत हाथ नहीं उठाता।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch05_karna_at_the_bow.f.died",
+        "en": "You died.",
+        "hi": "तुम मारे गए।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_morning",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.1",
+            "en": "Bhanu. Check the pins twice today. I want no wheel coming off in front of the kings of the earth.",
+            "hi": "भानु। आज कीलें दो बार जाँचना। धरती के राजाओं के सामने कोई पहिया न निकले।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.2",
+            "en": "My wheels do not come off, lord. My father's wheel came off once, and he told the story for twenty years.",
+            "hi": "मेरे पहिये नहीं निकलते, स्वामी। मेरे पिता का एक बार निकला था, और वे बीस बरस वही कहानी सुनाते रहे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.3",
+            "en": "Karna! Today the bow of Drupada meets the arm of Anga. Bring back a queen for my friend's house.",
+            "hi": "कर्ण! आज द्रुपद का धनुष अंग की भुजा से मिलेगा। मेरे मित्र के घर के लिए रानी लेकर लौटना।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.4",
+            "en": "I go to look at a bow, Duryodhana. What the bow thinks of me, we will see.",
+            "hi": "मैं धनुष देखने जा रहा हूँ, दुर्योधन। धनुष मेरे बारे में क्या सोचता है, वह देखेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.5",
+            "en": "Half of Hastinapura has come, and all my brothers. Do not make them wait.",
+            "hi": "आधा हस्तिनापुर आया है, और मेरे सारे भाई। उन्हें प्रतीक्षा मत कराना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_morning.6",
+            "en": "Yoke, reins, goad. And the pins. Twice.",
+            "hi": "जुआ, रासें, अंकुश। और कीलें। दो बार।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.1",
+            "en": "Slow at the brahmins' rows. A suta who scatters brahmins on a festival day becomes a story for a hundred years.",
+            "hi": "ब्राह्मणों की पंक्तियों पर धीरे। जो सूत उत्सव के दिन ब्राह्मणों को बिखेर दे, वह सौ बरस की कहानी बन जाता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.2",
+            "en": "They say every king has bet his crown on the bow. What did you bet, lord?",
+            "hi": "कहते हैं हर राजा ने धनुष पर अपना मुकुट दाँव पर लगाया है। आपने क्या लगाया, स्वामी?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.3",
+            "en": "Nothing. A man who bets on a bow has already missed.",
+            "hi": "कुछ नहीं। जो धनुष पर दाँव लगाता है, वह पहले ही चूक चुका।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.4",
+            "en": "Do you hear the conches? Drupada's son is on the platform. Faster now, but carefully.",
+            "hi": "शंख सुनते हो? द्रुपद का पुत्र मंच पर है। अब तेज़, पर सावधानी से।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.5",
+            "en": "Fast and careful. The two things the gods never give a suta together.",
+            "hi": "तेज़ भी और सावधान भी। ये दो चीज़ें देवता किसी सूत को एक साथ नहीं देते।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_drive.6",
+            "en": "Then today, take them without asking.",
+            "hi": "तो आज बिना पूछे ले लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_hold",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_hold.1",
+            "en": "Your bay is rolling his eye, Anga. Hold his head down, or he will be in the river.",
+            "hi": "तुम्हारा कुम्मैत आँख घुमा रहा है, अंग वाले। उसका सिर नीचे रखो, नहीं तो वह नदी में होगा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_hold.2",
+            "en": "Easy, easy. It is only the drums. Nobody is shooting at you.",
+            "hi": "शांत, शांत। केवल नगाड़े हैं। कोई तुम पर बाण नहीं चला रहा।"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_hold.3",
+            "en": "Not yet. Look, Shishupala is down. Jarasandha is down.",
+            "hi": "अभी नहीं। देखो, शिशुपाल गिरे। जरासंध गिरे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_the_bow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.1",
+            "en": "Then my lord went down to the bow.",
+            "hi": "फिर मेरे स्वामी धनुष के पास गए।"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.2",
+            "en": "Here comes Anga. The suta's son. Watch this.",
+            "hi": "यह आए अंग। सूतपुत्र। यह देखो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.3",
+            "en": "Yes. Watch him. Then tell me which king on this field could do what he does.",
+            "hi": "हाँ। उन्हें देखो। फिर बताना इस मैदान का कौन राजा वह कर सकता है जो वे करते हैं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.4",
+            "en": "I will tell what I saw from the horses' heads, and no more. He lifted the bow. He bent it. The whole field went quiet.",
+            "hi": "मैं वही कहूँगा जो मैंने घोड़ों के सिरों के पास से देखा, उससे ज़्यादा नहीं। उन्होंने धनुष उठाया। उसे झुकाया। सारा मैदान शांत हो गया।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.5",
+            "en": "Some say the string slipped back a hair's breadth from the tip. Some say a voice spoke from the stand. I was too far away to hear a voice.",
+            "hi": "कुछ कहते हैं प्रत्यंचा सिरे से बाल भर पीछे फिसल गई। कुछ कहते हैं मंच से कोई स्वर बोला। मैं इतनी दूर था कि कोई स्वर सुन न सका।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.6",
+            "en": "I saw this. He put the bow down. He looked up at the sun. He walked back to his seat, and he did not hurry.",
+            "hi": "मैंने यह देखा। उन्होंने धनुष रख दिया। सूर्य की ओर देखा। अपने आसन पर लौट गए, और जल्दी नहीं की।"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.7",
+            "en": "And now a brahmin? A brahmin is walking down to the bow.",
+            "hi": "और अब एक ब्राह्मण? एक ब्राह्मण धनुष की ओर जा रहा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.8",
+            "en": "He walks like a warrior. Like someone I saw at the arena of Hastinapura.",
+            "hi": "वह योद्धा की तरह चलता है। जैसे किसी को मैंने हस्तिनापुर की रंगभूमि में देखा हो।"
+          }
+        },
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_the_bow.9",
+            "en": "Five arrows. Through the opening. The target is down! Hear the conches!",
+            "hi": "पाँच बाण। छिद्र में से। लक्ष्य गिर गया! शंख सुनो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_brawl_call",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_brawl_call.1",
+            "en": "Karna! The kings go against Drupada! Will Anga sit and watch a brahmin take a princess?",
+            "hi": "कर्ण! राजा द्रुपद के विरुद्ध उठे हैं! क्या अंग बैठकर देखेगा कि एक ब्राह्मण राजकुमारी ले जाए?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_brawl_call.2",
+            "en": "Bhanu. Bring the chariot behind me and keep it there. Not one step into the brahmins.",
+            "hi": "भानु। रथ मेरे पीछे लाओ और वहीं रखो। ब्राह्मणों में एक कदम भी नहीं।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_brawl_call.3",
+            "en": "Behind you, lord. Always.",
+            "hi": "आपके पीछे, स्वामी। सदा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_karna_withdraws",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.1",
+            "en": "Who are you, brahmin, who fights like this? Are you the art of the bow itself? Are you Rama, son of Jamadagni? Are you Indra?",
+            "hi": "तुम कौन हो, ब्राह्मण, जो ऐसे लड़ते हो? क्या तुम स्वयं धनुर्विद्या हो? क्या तुम जमदग्नि के पुत्र राम हो? क्या तुम इंद्र हो?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.2",
+            "en": "I am no god, Karna, and not the art of the bow. I am a brahmin who learned weapons from his teacher. I stand here to defeat you. Stay and fight.",
+            "hi": "मैं कोई देवता नहीं, कर्ण, और न धनुर्विद्या। मैं एक ब्राह्मण हूँ जिसने अपने गुरु से शस्त्र सीखे। मैं तुम्हें हराने के लिए खड़ा हूँ। रुको और लड़ो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.3",
+            "en": "When a brahmin's power is roused, no warrior on earth can stand against it. I will not fight you, brahmin.",
+            "hi": "जब ब्राह्मण का तेज जागता है, तो धरती का कोई योद्धा उसके सामने नहीं टिकता। मैं तुमसे नहीं लड़ूँगा, ब्राह्मण।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.4",
+            "en": "Bhanu! The chariot.",
+            "hi": "भानु! रथ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.5",
+            "en": "Here, lord. Up, and hold on.",
+            "hi": "यहाँ हूँ, स्वामी। चढ़िए, और थामे रहिए।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.6",
+            "en": "Did you see his hands, Bhanu? I have seen those hands before. At the arena, on the day they called me a suta's son.",
+            "hi": "उसके हाथ देखे, भानु? वे हाथ मैंने पहले देखे हैं। रंगभूमि में, उस दिन जब उन्होंने मुझे सूतपुत्र कहा था।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_karna_withdraws.7",
+            "en": "I saw them, lord. Let us get out of here before the dust tells us more.",
+            "hi": "देखे, स्वामी। धूल हमें और कुछ बताए, उससे पहले यहाँ से निकल चलें।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_song",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.1",
+            "en": "Suta! You were at the horses' heads all day. Sing us what happened at the bow.",
+            "hi": "सूत! तुम दिन भर घोड़ों के सिरों के पास थे। हमें सुनाओ धनुष के पास क्या हुआ।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.2",
+            "en": "Sing that the brahmin cheated! A beggar does not string a bow that threw Jarasandha.",
+            "hi": "गाओ कि ब्राह्मण ने छल किया! भिखारी वह धनुष नहीं चढ़ाता जिसने जरासंध को पटक दिया।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.3",
+            "en": "Sing what you like, Bhanu. A suta's song belongs to the suta.",
+            "hi": "जो चाहो गाओ, भानु। सूत का गीत सूत का होता है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "true_song",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.choice.true_song",
+            "en": "Sing it true: Karna's arm, and the brahmin's fair shot.",
+            "hi": "सच गाओ: कर्ण की भुजा, और ब्राह्मण का न्यायपूर्ण बाण।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 4
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.sang_true",
+              "value": true
+            }
+          ],
+          "then": "c_song_true"
+        },
+        {
+          "id": "cheat_song",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.choice.cheat_song",
+            "en": "Sing the camp what it wants: the brahmin cheated.",
+            "hi": "छावनी जो सुनना चाहती है वही गाओ: ब्राह्मण ने छल किया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -6
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch05.sang_lie",
+              "value": true
+            }
+          ],
+          "then": "c_song_lie"
+        },
+        {
+          "id": "no_song",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song.choice.no_song",
+            "en": "Put the lute away. Not tonight.",
+            "hi": "वीणा रख दो। आज रात नहीं।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch05.sang_nothing",
+              "value": true
+            }
+          ],
+          "then": "c_song_silent"
+        }
+      ]
+    },
+    {
+      "id": "c_song_true",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_true.1",
+            "en": "Hear, men of Anga: the bow of Drupada was a mountain, and the kings of the earth rolled off it like stones.",
+            "hi": "सुनो, अंग के वीरो: द्रुपद का धनुष एक पर्वत था, और धरती के राजा उससे पत्थरों की तरह लुढ़क गए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_true.2",
+            "en": "Only the son of Radha bent the mountain, and only a brahmin with a prince's arms sent five arrows home.",
+            "hi": "केवल राधा के पुत्र ने पर्वत को झुकाया, और केवल राजकुमार जैसी भुजाओं वाले एक ब्राह्मण ने पाँच बाण लक्ष्य तक पहुँचाए।"
+          }
+        },
+        {
+          "speaker": "npc_s_padati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_true.3",
+            "en": "Hm. It is a good song, even if it is not the one we asked for.",
+            "hi": "हम्म। गीत अच्छा है, भले ही वह न हो जो हमने माँगा था।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_true.4",
+            "en": "That is the song I would have sung.",
+            "hi": "यही गीत मैं गाता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_song_lie",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_lie.1",
+            "en": "Ha! A beggar's trick! Sing it again!",
+            "hi": "हा! भिखारी की चाल! फिर गाओ!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_lie.2",
+            "en": "Sleep, Bhanu. Tomorrow we go home.",
+            "hi": "सो जाओ, भानु। कल घर चलेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_song_silent",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_silent.1",
+            "en": "A suta with no song. Today really was a strange day.",
+            "hi": "बिना गीत का सूत। आज सचमुच अजीब दिन था।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch05_karna_at_the_bow.c_song_silent.2",
+            "en": "Some songs need a night to grow. Rest, Bhanu.",
+            "hi": "कुछ गीतों को उगने के लिए एक रात चाहिए। विश्राम करो, भानु।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_drive",
+      "text": {
+        "key": "m.ch05_karna_at_the_bow.medal.clean_drive",
+        "en": "Reach the field without brushing anyone in the crowd.",
+        "hi": "भीड़ में किसी को छुए बिना मैदान तक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch05.bhanu_brushed_crowd",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "steady_horses",
+      "text": {
+        "key": "m.ch05_karna_at_the_bow.medal.steady_horses",
+        "en": "Hold the horses without them spooking once.",
+        "hi": "घोड़ों को एक बार भी भड़कने न दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch05.horses_spooked",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_drive",
+      "text": {
+        "key": "m.ch05_karna_at_the_bow.medal.fast_drive",
+        "en": "Reach the field in under 150 seconds.",
+        "hi": "150 सेकंड से कम में मैदान पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "drive_fast"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 220,
+    "skill_xp": {
+      "ratha": 50,
+      "ashva": 25,
+      "vak": 15
+    },
+    "unlocks": [
+      "mission:ch05_word_of_the_bride"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "true_song",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.sang_true",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_karna_at_the_bow.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "bhanu.songs.svayamvara",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "camp_song",
+      "when": {
+        "type": "flag",
+        "flag": "ch05.sang_lie",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_karna_at_the_bow.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "bhanu.songs.svayamvara",
+          "value": "lie"
+        }
+      ]
+    },
+    {
+      "id": "no_song",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch05_karna_at_the_bow.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "bhanu.songs.svayamvara",
+          "value": "none"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_karna_chariot"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Duryodhana, his brothers and Karna attend the svayamvara. Karna fights the disguised Arjuna, asks if he is the science of arms, Rama (Parashurama) or Indra; Arjuna answers that he is a brahmin taught by his teacher and is there to defeat him; Karna withdraws, thinking a brahmin's power cannot be overcome. Adi Parva (Ganguli about section 191). Dialogue is our paraphrase."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna's turn at the bow is told two ways (vulgate: he strings it and Draupadi refuses a suta; reported missing from the critical edition [unverified]). Bhanu says he was too far away to know, so the game takes no side."
+    },
+    {
+      "kind": "fact",
+      "note": "Karna is mocked as a suta's son at the display of arms (Adi Parva); sutas are drivers and bards (docs/research/story.txt)."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, the linchpins, the drive, the other driver, Karna's line about Arjuna's hands, the camp fire and the song choice are our own invention."
+    }
+  ]
+}

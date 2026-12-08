@@ -1,0 +1,625 @@
+{
+ "started": "2026-12-08T06:48:40.594Z",
+ "quality": "medium",
+ "checks": [
+  {
+   "name": "webgl available",
+   "ok": true,
+   "detail": "WebGL 2.0 (OpenGL ES 3.0 Chromium) / ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  {
+   "name": "page loaded without errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "quality tier medium in use",
+   "ok": true,
+   "detail": {
+    "tier": "medium",
+    "auto": false,
+    "why": "url",
+    "log": [
+     "start medium (url)"
+    ],
+    "shadows": true,
+    "fps": 0.06410544062874617,
+    "ground": {
+     "grass": 443,
+     "stone": 311,
+     "leaf": 97,
+     "flower": 44
+    },
+    "pixelRatio": 1,
+    "buffer": [
+     1280,
+     720
+    ],
+    "dynScale": 1,
+    "antialias": false,
+    "cap": 0,
+    "js": 157.8,
+    "jsMax": 905.6,
+    "jsLast": [
+     906,
+     17,
+     13,
+     12,
+     128,
+     13,
+     16
+    ],
+    "probeFps": null,
+    "precompileMs": 14774,
+    "crowd": null,
+    "calls": 764,
+    "triangles": 12463838,
+    "step": null,
+    "stepName": null,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "frameMs": 2861.3,
+    "frameMax": 15599,
+    "load": {
+     "script": 137,
+     "manifest": 279,
+     "start_tiles": 4010,
+     "hero": 4010,
+     "mission": 4055,
+     "compiled": 18941,
+     "all": 18942,
+     "play": 19846
+    },
+    "streaming": false
+   }
+  },
+  {
+   "name": "hero stands on the ground or a floor at the start",
+   "ok": true,
+   "detail": {
+    "y": 4.6335649490356445,
+    "floor": 4.6335649490356445,
+    "ground": 4.6335649490356445
+   }
+  },
+  {
+   "name": "people placed",
+   "ok": true,
+   "detail": [
+    "Bhishma",
+    "Bhanu",
+    "Vasanti"
+   ]
+  },
+  {
+   "name": "Bhishma stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.636294928083089,
+    "ground": 4.636294928083089
+   }
+  },
+  {
+   "name": "Bhanu stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.646698358138508,
+    "ground": 4.646698358138508
+   }
+  },
+  {
+   "name": "Vasanti stands on the ground",
+   "ok": true,
+   "detail": {
+    "y": 4.643612208197226,
+    "ground": 4.643612208197226
+   }
+  },
+  {
+   "name": "hero moved forward while W was held",
+   "ok": true,
+   "detail": {
+    "metres": 7.83,
+    "fps": 0.1,
+    "blocked": ""
+   }
+  },
+  {
+   "name": "hero still on the ground after walking",
+   "ok": true,
+   "detail": {
+    "y": 4.630323403447248,
+    "floor": 4.630323403447248,
+    "ground": 4.630323403447278
+   }
+  },
+  {
+   "name": "sound: the audio context runs after the first key press",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "sound: footsteps played while walking",
+   "ok": true,
+   "detail": {
+    "context": "running",
+    "step": "grass",
+    "counts": {
+     "step_hero": 10,
+     "koel": 1,
+     "sparrow": 1
+    },
+    "bed": "town:afternoon",
+    "cpu_ms_per_frame": 0.85
+   }
+  },
+  {
+   "name": "tiles t_08_09 and t_09_09 meet (ground height step at x = 9 km)",
+   "ok": true,
+   "detail": {
+    "worst_m": 0.004
+   }
+  },
+  {
+   "name": "street life: village props drawn round the walker in a market street",
+   "ok": true,
+   "detail": {
+    "props": 385,
+    "propModels": 39,
+    "animals": 16,
+    "animalModels": 7,
+    "x_km": 8.987,
+    "y_km": 9.335
+   }
+  },
+  {
+   "name": "street life: village animals (cattle, goats, dogs, hens) near the walker, playing their clips",
+   "ok": true,
+   "detail": {
+    "props": 385,
+    "propModels": 39,
+    "animals": 16,
+    "animalModels": 7,
+    "x_km": 8.987,
+    "y_km": 9.335
+   }
+  },
+  {
+   "name": "sound: an ambience bed for the place and hour (a town murmur in the market street)",
+   "ok": true,
+   "detail": {
+    "bed": "town:afternoon",
+    "beds": {
+     "wind": 0.35,
+     "leaves": 0,
+     "river": 0,
+     "town": 1,
+     "crickets": 0,
+     "cicadas": 0.05
+    },
+    "voices": 4,
+    "counts": {
+     "step_hero": 10,
+     "koel": 1,
+     "sparrow": 1,
+     "peafowl": 1,
+     "crow": 1,
+     "owl": 1,
+     "moo_cow": 3,
+     "pestle": 1,
+     "cart": 1,
+     "chatter": 3,
+     "bark": 1,
+     "mynah": 1
+    }
+   }
+  },
+  {
+   "name": "sound: voices stay within the limit",
+   "ok": true,
+   "detail": {
+    "voices": 4,
+    "max": 22
+   }
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [
+  "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+ ],
+ "screenshots": [
+  {
+   "file": "out/aerial.png",
+   "note": "low flight over the start, from the south-west"
+  },
+  {
+   "file": "out/overview.png",
+   "note": "both tiles from above, looking north"
+  },
+  {
+   "file": "out/hero.png",
+   "note": "third person, behind the hero at the start"
+  },
+  {
+   "file": "out/npc.png",
+   "note": "close-up of Bhishma"
+  },
+  {
+   "file": "out/npc2.png",
+   "note": "close-up of Bhanu"
+  },
+  {
+   "file": "out/walking.png",
+   "note": "mid-walk, third person"
+  },
+  {
+   "file": "out/walk_side.png",
+   "note": "mid-walk, seen from the side (legs and arms swing)"
+  },
+  {
+   "file": "out/after_walk.png",
+   "note": "after 3 s of walking"
+  },
+  {
+   "file": "out/morning.png",
+   "note": "morning: low gold sun from the east, dust in the air"
+  },
+  {
+   "file": "out/evening.png",
+   "note": "evening: low orange sun from the west, long shadows"
+  },
+  {
+   "file": "out/seam.png",
+   "note": "standing at the border of the two tiles, looking east"
+  },
+  {
+   "file": "out/street.png",
+   "note": "a market street of Hastinapura: stalls, pots, carts, sacks and animals near the walker"
+  }
+ ],
+ "steps": [
+  {
+   "t": 143,
+   "shot": "aerial.png"
+  },
+  {
+   "t": 243,
+   "shot": "overview.png"
+  },
+  {
+   "t": 335,
+   "shot": "hero.png"
+  },
+  {
+   "t": 431,
+   "shot": "npc.png"
+  },
+  {
+   "t": 516,
+   "shot": "npc2.png"
+  },
+  {
+   "t": 618,
+   "shot": "walking.png"
+  },
+  {
+   "t": 699,
+   "shot": "walk_side.png"
+  },
+  {
+   "t": 778,
+   "shot": "after_walk.png"
+  },
+  {
+   "t": 891,
+   "shot": "morning.png"
+  },
+  {
+   "t": 1004,
+   "shot": "evening.png"
+  },
+  {
+   "t": 1119,
+   "shot": "seam.png"
+  },
+  {
+   "t": 1291,
+   "shot": "street.png"
+  }
+ ],
+ "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium) / ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "load_seconds": 19.853,
+ "render": {
+  "tier": "medium",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start medium (url)"
+  ],
+  "shadows": true,
+  "fps": 0.036947405368458,
+  "ground": {
+   "grass": 31,
+   "stone": 224,
+   "leaf": 72,
+   "flower": 0
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "js": 498.73,
+  "jsMax": 15046.5,
+  "jsLast": [
+   18,
+   19,
+   16,
+   21,
+   16,
+   18,
+   20,
+   21,
+   18,
+   19,
+   17,
+   18
+  ],
+  "probeFps": null,
+  "precompileMs": 14774,
+  "crowd": null,
+  "calls": 848,
+  "triangles": 12152713,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 8423.6,
+  "frameMax": 36065,
+  "load": {
+   "script": 137,
+   "manifest": 279,
+   "start_tiles": 4010,
+   "hero": 4010,
+   "mission": 4055,
+   "compiled": 18941,
+   "all": 18942,
+   "play": 19846
+  },
+  "streaming": false
+ },
+ "start": {
+  "x_km": 8.68,
+  "y_km": 9.28,
+  "y": 4.6335649490356445,
+  "ground": 4.6335649490356445,
+  "floor": 4.6335649490356445,
+  "speed": 0,
+  "camYaw": 3.141592653589793,
+  "fps": 0.07126161564334993,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_08_10",
+   "t_09_10",
+   "t_08_09",
+   "t_09_09"
+  ],
+  "props": 44,
+  "animals": 0,
+  "propModels": 39,
+  "animalModels": 7,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "bhishma",
+    "name": "Bhishma",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "p_bhanu",
+    "name": "Bhanu",
+    "x": 676.0382480101086,
+    "y": 4.646698358138508,
+    "z": -286.6219574021997,
+    "ground": 4.646698358138508
+   },
+   {
+    "id": "p_vasanti",
+    "name": "Vasanti",
+    "x": 677.0227742792763,
+    "y": 4.643612208197226,
+    "z": -288.9265701841431,
+    "ground": 4.643612208197226
+   }
+  ],
+  "renderer": {
+   "calls": 764,
+   "triangles": 12463838
+  },
+  "blocked": ""
+ },
+ "after_walk": {
+  "x_km": 8.68,
+  "y_km": 9.287830009,
+  "y": 4.630323403447248,
+  "ground": 4.630323403447278,
+  "floor": 4.630323403447248,
+  "speed": 0,
+  "camYaw": 3.141592653589793,
+  "fps": 0.5825468950250574,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_08_10",
+   "t_09_10",
+   "t_08_09",
+   "t_09_09"
+  ],
+  "props": 44,
+  "animals": 0,
+  "propModels": 39,
+  "animalModels": 7,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "bhishma",
+    "name": "Bhishma",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "p_bhanu",
+    "name": "Bhanu",
+    "x": 676.0382480101086,
+    "y": 4.646698358138508,
+    "z": -286.6219574021997,
+    "ground": 4.646698358138508
+   },
+   {
+    "id": "p_vasanti",
+    "name": "Vasanti",
+    "x": 677.0227742792763,
+    "y": 4.643612208197226,
+    "z": -288.9265701841431,
+    "ground": 4.643612208197226
+   }
+  ],
+  "renderer": {
+   "calls": 764,
+   "triangles": 12464108
+  },
+  "blocked": ""
+ },
+ "fps": 0.1,
+ "walked_m": 7.83,
+ "audio_walk": {
+  "context": "running",
+  "step": "grass",
+  "counts": {
+   "step_hero": 10,
+   "koel": 1,
+   "sparrow": 1
+  },
+  "bed": "town:afternoon",
+  "cpu_ms_per_frame": 0.85
+ },
+ "seam": {
+  "x_km": 8.988,
+  "y_km": 9.17,
+  "y": 4.630866718292235,
+  "ground": 4.630866718292225,
+  "floor": 4.630866718292235,
+  "speed": 0,
+  "camYaw": 1.5707963267948966,
+  "fps": 0.1111148149382763,
+  "tier": "medium",
+  "view": "follow",
+  "origin": {
+   "x": 8,
+   "y": 9
+  },
+  "tiles": [
+   "t_08_10",
+   "t_09_10",
+   "t_08_09",
+   "t_09_09"
+  ],
+  "props": 314,
+  "animals": 16,
+  "propModels": 39,
+  "animalModels": 7,
+  "hero": "p_sainik",
+  "npcs": [
+   {
+    "id": "bhishma",
+    "name": "Bhishma",
+    "x": 678.535538441304,
+    "y": 4.636294928083089,
+    "z": -286.9353434036518,
+    "ground": 4.636294928083089
+   },
+   {
+    "id": "p_bhanu",
+    "name": "Bhanu",
+    "x": 676.0382480101086,
+    "y": 4.646698358138508,
+    "z": -286.6219574021997,
+    "ground": 4.646698358138508
+   },
+   {
+    "id": "p_vasanti",
+    "name": "Vasanti",
+    "x": 677.0227742792763,
+    "y": 4.643612208197226,
+    "z": -288.9265701841431,
+    "ground": 4.643612208197226
+   }
+  ],
+  "renderer": {
+   "calls": 792,
+   "triangles": 11385669
+  },
+  "blocked": ""
+ },
+ "street": {
+  "props": 385,
+  "propModels": 39,
+  "animals": 16,
+  "animalModels": 7,
+  "x_km": 8.987,
+  "y_km": 9.335
+ },
+ "audio_street": {
+  "bed": "town:afternoon",
+  "beds": {
+   "wind": 0.35,
+   "leaves": 0,
+   "river": 0,
+   "town": 1,
+   "crickets": 0,
+   "cicadas": 0.05
+  },
+  "voices": 4,
+  "counts": {
+   "step_hero": 10,
+   "koel": 1,
+   "sparrow": 1,
+   "peafowl": 1,
+   "crow": 1,
+   "owl": 1,
+   "moo_cow": 3,
+   "pestle": 1,
+   "cart": 1,
+   "chatter": 3,
+   "bark": 1,
+   "mynah": 1
+  }
+ },
+ "console_errors": [],
+ "renderer": {
+  "calls": 764,
+  "triangles": 12464108
+ },
+ "ok": true,
+ "finished": "2026-12-08T07:10:12.494Z"
+}

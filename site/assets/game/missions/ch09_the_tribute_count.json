@@ -1,0 +1,589 @@
+{
+  "schema_version": "1.0",
+  "id": "ch09_the_tribute_count",
+  "kind": "story",
+  "title": {"key": "m.ch09_the_tribute_count.title", "en": "The Tribute Count", "hi": "कर की गिनती"},
+  "summary": {
+    "key": "m.ch09_the_tribute_count.summary",
+    "en": "Yudhishthira has made Duryodhana the receiver of the kings' tribute, and Duryodhana makes Bhanu his driver and his eyes. Run the gift carts up from the Yamuna landing before the sun is high, chase down a string of Kamboja horses that bolts at the drums, deal with Shakuni's man who wants the count first, and tell the prince how rich his cousin has become.",
+    "hi": "युधिष्ठिर ने दुर्योधन को राजाओं का कर लेने का काम दिया है, और दुर्योधन भानु को अपना सारथी और अपनी आँखें बनाता है। सूरज चढ़ने से पहले यमुना के घाट से उपहारों की गाड़ियाँ ऊपर लाओ, ढोल सुनकर भागे कम्बोज घोड़ों को पकड़ो, शकुनि के उस आदमी से निपटो जो सबसे पहले गिनती चाहता है, और राजकुमार को बताओ कि उसका भाई कितना धनी हो गया है।"
+  },
+  "chapter": 9,
+  "kingdom": "kuru",
+  "tags": ["rajasuya", "tribute", "chariot", "chase", "horses", "indraprastha", "bhanu"],
+  "giver": {"npc": "npc_duryodhana", "location": "loc_tribute_store", "blip": {"icon": "story", "letter": "U", "color": "gold"}},
+  "availability": {
+    "requires": [{"type": "flag", "flag": "ch09_gates_of_the_rajasuya.done", "equals": true}],
+    "hours": {"from": 5, "to": 10},
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {"type": "enter_blip", "location": "loc_tribute_store", "radius_m": 4, "ask_to_start": true},
+  "player": {"start_as": "p_bhanu", "outfit": "own", "loadout": ["item_goad", "item_rope"], "keep_loadout_after": true},
+  "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
+  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "replay": { "allowed": true},
+  "start_stage": "orders",
+  "stages": [
+    {
+      "id": "orders",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 6},
+        {"do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_tribute_store"},
+        {"do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "king_anga", "location": "loc_tribute_store"},
+        {"do": "spawn_npc", "id": "kanaka", "npc": "npc_o_kanaka", "model": "spy_merchant", "location": "loc_tribute_store"},
+        {"do": "spawn_npc", "id": "clerks", "npc": "npc_s_tax_collector", "model": "tally_clerk", "location": "loc_tribute_store"},
+        {"do": "play_cutscene", "conversation": "c_orders"}
+      ],
+      "objectives": [
+        {
+          "id": "watch_orders",
+          "type": "watch_cutscene",
+          "hud": {"key": "m.ch09_the_tribute_count.o.watch_orders", "en": "Hear the prince.", "hi": "राजकुमार की बात सुनो।"},
+          "show_blip": false,
+          "params": {"conversation": "c_orders"}
+        }
+      ],
+      "next": "the_landing"
+    },
+    {
+      "id": "the_landing",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_gift_cart", "model": "cart_chariot_two_horse_freight", "location": "loc_tribute_store" },
+        { "do": "spawn_npc", "id": "boatmen", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ghat" },
+        { "do": "start_timer", "timer": "sun_fast", "seconds": 590 },
+        {
+          "do": "show_hint",
+          "text": { "key": "hint.ch09_the_tribute_count.loads", "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.", "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।" }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "load_wool",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.load_wool",
+            "en": "Bring the Kamboja wool and skins from the landing to the store.",
+            "hi": "कम्बोज का ऊन और खालें घाट से भंडार तक लाओ।"
+          },
+          "target": "item_trade_wool_blanket",
+          "location": "loc_tribute_store",
+          "radius_m": 8,
+          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart"}
+        },
+        {
+          "id": "load_ivory",
+          "type": "deliver",
+          "hud": {"key": "m.ch09_the_tribute_count.o.load_ivory", "en": "Bring the ivory of the eastern kings.", "hi": "पूर्वी राजाओं का हाथीदाँत लाओ।"},
+          "target": "item_trade_ivory",
+          "location": "loc_tribute_store",
+          "radius_m": 8,
+          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart"}
+        },
+        {
+          "id": "load_pearls",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.load_pearls",
+            "en": "Bring the pearls of the southern sea. Gently.",
+            "hi": "दक्षिणी समुद्र के मोती लाओ। धीरे से।"
+          },
+          "target": "item_trade_pearls",
+          "location": "loc_tribute_store",
+          "radius_m": 8,
+          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart", "fragile": true, "damage_counter": "cracks"}
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "sun_fast"}],
+      "next": "the_horses"
+    },
+    {
+      "id": "the_horses",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_prop", "id": "obj_light_chariot", "model": "chariot_two_horse_light", "location": "loc_tribute_store"},
+        {
+          "do": "spawn_npc",
+          "id": "obj_kamboja_horses",
+          "npc": "npc_horse_riding",
+          "model": "horse_string_kamboja_loose",
+          "location": "loc_tribute_paddock"
+        },
+        {"do": "spawn_npc", "id": "groom", "npc": "npc_x_kamboja_groom", "model": "s_ashvapala", "location": "loc_tribute_paddock"},
+        {"do": "spawn_npc", "id": "drummers", "npc": "npc_s_drummer", "model": "drummer", "location": "loc_rajasuya_ground"},
+        {"do": "play_dialogue", "conversation": "c_horses"},
+        {"do": "start_timer", "timer": "horses", "seconds": 240}
+      ],
+      "objectives": [
+        {
+          "id": "take_chariot",
+          "type": "go_to",
+          "hud": {"key": "m.ch09_the_tribute_count.o.take_chariot", "en": "Take the light chariot.", "hi": "हल्का रथ लो।"},
+          "location": "loc_tribute_store",
+          "radius_m": 6
+        },
+        {
+          "id": "round_up",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.round_up",
+            "en": "The drums frightened the Kamboja horses. Run them down and turn them back to the paddock (6).",
+            "hi": "ढोल से कम्बोज घोड़े डर गए। उनका पीछा करो और उन्हें बाड़े में लौटाओ (6)।"
+          },
+          "target": "obj_kamboja_horses",
+          "count": 6,
+          "time_limit_s": 240,
+          "location": "loc_tribute_paddock",
+          "radius_m": 30,
+          "params": {
+            "herd_from": "obj_light_chariot",
+            "scatter_to": ["loc_khandava_edge", "loc_ip_moat"],
+            "rope_catch": "item_rope",
+            "hurt_flag": "ch09.tribute_horse_hurt"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "horses_lost",
+          "when": {
+            "type": "all",
+            "of": [{"type": "timer_expired", "timer": "horses"}, {"type": "not", "of": [{"type": "objective_done", "objective": "round_up"}]}]
+          },
+          "reason": {
+            "key": "m.ch09_the_tribute_count.f.horses_lost",
+            "en": "The horses reached the burned forest and scattered for good.",
+            "hi": "घोड़े जले हुए वन तक पहुँचकर हमेशा के लिए बिखर गए।"
+          }
+        }
+      ],
+      "on_exit": [{"do": "stop_timer", "timer": "horses"}],
+      "next": "the_count"
+    },
+    {
+      "id": "the_count",
+      "checkpoint": true,
+      "on_enter": [{"do": "set_time", "hour": 15}, {"do": "set_npc_task", "id": "kanaka", "task": "walk_to"}],
+      "objectives": [
+        {
+          "id": "tally",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch09_the_tribute_count.o.tally",
+            "en": "Help the clerks tally the heaps: gold, cloth, horses, elephants.",
+            "hi": "मुंशियों के साथ ढेरों की गिनती करो: सोना, कपड़ा, घोड़े, हाथी।"
+          },
+          "minigame": "recite_message",
+          "params": {"mode": "tally", "items": 8, "mistakes_counter": "tally_mistakes"}
+        },
+        {
+          "id": "kanaka_offer",
+          "type": "choose",
+          "hud": {"key": "m.ch09_the_tribute_count.o.kanaka_offer", "en": "Kanaka wants a word in private.", "hi": "कनक अकेले में बात करना चाहता है।"},
+          "target": "npc_o_kanaka",
+          "params": {"conversation": "c_kanaka"}
+        }
+      ],
+      "fail": [
+        {
+          "id": "bad_tally",
+          "when": {"type": "counter_at_least", "counter": "tally_mistakes", "value": 4},
+          "reason": {
+            "key": "m.ch09_the_tribute_count.f.bad_tally",
+            "en": "Your tally is wrong. The clerks start again without you.",
+            "hi": "तुम्हारी गिनती ग़लत है। मुंशी तुम्हारे बिना फिर से गिनते हैं।"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "on_enter": [{"do": "set_time", "hour": 19}],
+      "objectives": [
+        {
+          "id": "go_report",
+          "type": "talk_to",
+          "hud": {"key": "m.ch09_the_tribute_count.o.go_report", "en": "Report the count to Duryodhana.", "hi": "दुर्योधन को गिनती बताओ।"},
+          "target": "npc_duryodhana",
+          "location": "loc_tribute_store",
+          "radius_m": 4
+        },
+        {
+          "id": "how_to_tell",
+          "type": "choose",
+          "hud": {"key": "m.ch09_the_tribute_count.o.how_to_tell", "en": "Choose how to tell it.", "hi": "तय करो कि कैसे बताना है।"},
+          "target": "npc_duryodhana",
+          "params": {"conversation": "c_report"}
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {"type": "player_dead"},
+      "reason": {"key": "m.ch09_the_tribute_count.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।"}
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.1",
+            "en": "Do you know what my cousin has given me to do, suta? I am to stand at his door and take his tribute with my own hands.",
+            "hi": "जानते हो मेरे भाई ने मुझे क्या काम दिया है, सूत? मुझे उसके द्वार पर खड़े होकर अपने हाथों से उसका कर लेना है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.2",
+            "en": "It is an honour, friend. He gave it to the one he trusts with wealth.",
+            "hi": "यह सम्मान है, मित्र। उसने यह उसे दिया जिस पर धन के लिए भरोसा है।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.3",
+            "en": "An honour. I will hold out my hands all day while kings fill them for him.",
+            "hi": "सम्मान। मैं दिन भर हाथ फैलाए रहूँगा और राजा उन्हें उसके लिए भरते रहेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.4",
+            "en": "Bhanu. The boats are at the landing and the carts are slow. Bring everything up before the sun is high. Then count it. All of it.",
+            "hi": "भानु। नावें घाट पर हैं और गाड़ियाँ धीमी हैं। सूरज चढ़ने से पहले सब ऊपर लाओ। फिर गिनो। सब कुछ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {"key": "d.ch09_the_tribute_count.c_orders.5", "en": "Every bowl, prince?", "hi": "हर कटोरा, राजकुमार?"}
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.6",
+            "en": "Every bowl. I want to know what a rajasuya is worth.",
+            "hi": "हर कटोरा। मैं जानना चाहता हूँ कि राजसूय का मूल्य क्या है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_orders.7",
+            "en": "The prince's uncle would like to know too. We will count side by side, little suta.",
+            "hi": "राजकुमार के मामा भी जानना चाहेंगे। हम साथ-साथ गिनेंगे, छोटे सूत।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_horses",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_x_kamboja_groom",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_horses.1",
+            "en": "The drums! They have never heard drums like that. They are going for the burned forest!",
+            "hi": "ढोल! इन्होंने ऐसे ढोल कभी नहीं सुने। ये जले हुए वन की ओर भाग रहे हैं!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_horses.2",
+            "en": "Get the rope ready and keep out of the way of my wheels.",
+            "hi": "रस्सी तैयार रखो और मेरे पहियों के रास्ते से हटे रहो।"
+          }
+        },
+        {
+          "speaker": "npc_x_kamboja_groom",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_horses.3",
+            "en": "If one of them breaks a leg my king will have my hide for a saddle cloth.",
+            "hi": "अगर एक की भी टाँग टूटी तो मेरा राजा मेरी खाल का झूल बनवाएगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_kanaka",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_kanaka.1",
+            "en": "You count fast, suta. Faster than the clerks. Tell me the whole sum before you tell the prince.",
+            "hi": "तुम तेज़ गिनते हो, सूत। मुंशियों से भी तेज़। राजकुमार को बताने से पहले पूरा जोड़ मुझे बताओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_kanaka.2",
+            "en": "The prince's uncle likes to be ready for the prince's moods. There is a gold ring in it for you.",
+            "hi": "राजकुमार के मामा राजकुमार के मिज़ाज के लिए पहले से तैयार रहना पसंद करते हैं। इसमें तुम्हारे लिए सोने की अँगूठी है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_kanaka.refuse",
+            "en": "The prince asked me, not his uncle. He hears it first.",
+            "hi": "राजकुमार ने मुझसे पूछा है, उसके मामा ने नहीं। पहले वही सुनेगा।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "ch09.bhanu_refused_kanaka", "value": true}]
+        },
+        {
+          "id": "sell",
+          "text": {"key": "d.ch09_the_tribute_count.c_kanaka.sell", "en": "Show me the ring.", "hi": "अँगूठी दिखाओ।"},
+          "effects": [
+            {"do": "add_dharma", "amount": -5},
+            {"do": "give_item", "item": "item_gift_gold_ring"},
+            {"do": "set_flag", "flag": "ch09.bhanu_sold_count", "value": true}
+          ]
+        },
+        {
+          "id": "false_sum",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_kanaka.false_sum",
+            "en": "Here is the sum. (Give him a smaller one.)",
+            "hi": "यह रहा जोड़। (उसे छोटा जोड़ बताओ।)"
+          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 30},
+          "effects": [{"do": "add_dharma", "amount": -2}, {"do": "set_flag", "flag": "ch09.bhanu_fooled_kanaka", "value": true}]
+        }
+      ]
+    },
+    {
+      "id": "c_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.1",
+            "en": "Well? What is my cousin worth tonight?",
+            "hi": "तो? आज रात मेरे भाई का मूल्य क्या है?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.2",
+            "en": "Gold carried by the hill tribes in bags, prince. Horses of Kamboja, elephants from the east, pearls from the south, cloth, hides, honey. More than the clerks have ever counted.",
+            "hi": "पहाड़ी जातियों के थैलों में भरा सोना, राजकुमार। कम्बोज के घोड़े, पूर्व के हाथी, दक्षिण के मोती, कपड़ा, खालें, शहद। जितना मुंशियों ने कभी नहीं गिना।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.3",
+            "en": "Let it go, friend. Wealth comes to the one who holds the sacrifice. It will come to you.",
+            "hi": "जाने दो, मित्र। धन उसके पास आता है जो यज्ञ करता है। तुम्हारे पास भी आएगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.4",
+            "en": "Tell me plainly, suta. Is it more than Hastinapura has?",
+            "hi": "साफ़-साफ़ बताओ, सूत। क्या यह हस्तिनापुर के पास जितना है उससे ज़्यादा है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.truth",
+            "en": "Yes, prince. More than Hastinapura has.",
+            "hi": "हाँ, राजकुमार। हस्तिनापुर के पास जितना है उससे ज़्यादा।"
+          },
+          "effects": [{"do": "add_dharma", "amount": 3}, {"do": "set_flag", "flag": "ch09.bhanu_told_truth", "value": true}],
+          "then": "c_report_truth"
+        },
+        {
+          "id": "soothe",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.soothe",
+            "en": "It is a heap, prince. Heaps are spent. Hastinapura is older than any heap.",
+            "hi": "यह ढेर है, राजकुमार। ढेर ख़र्च हो जाते हैं। हस्तिनापुर किसी भी ढेर से पुराना है।"
+          },
+          "requires": {"type": "skill_at_least", "skill": "vak", "value": 30},
+          "effects": [
+            {"do": "add_dharma", "amount": 2},
+            {"do": "add_standing", "org": "kuru", "amount": 1},
+            {"do": "set_flag", "flag": "ch09.bhanu_soothed", "value": true}
+          ],
+          "then": "c_report_soothe"
+        },
+        {
+          "id": "feed_it",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report.feed_it",
+            "en": "More than Hastinapura, prince, and they laughed while they counted it.",
+            "hi": "हस्तिनापुर से ज़्यादा, राजकुमार, और गिनते हुए वे हँस रहे थे।"
+          },
+          "effects": [
+            {"do": "add_dharma", "amount": -6},
+            {"do": "add_standing", "org": "kuru", "amount": 1},
+            {"do": "set_flag", "flag": "ch09.bhanu_fed_envy", "value": true}
+          ],
+          "then": "c_report_fed"
+        }
+      ]
+    },
+    {
+      "id": "c_report_truth",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report_truth.1",
+            "en": "More. And I held out my hands for every piece of it.",
+            "hi": "ज़्यादा। और मैंने उसके हर टुकड़े के लिए हाथ फैलाए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report_soothe",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report_soothe.1",
+            "en": "Older. Yes. Karna, your suta talks like a bard. Go and sleep, Bhanu.",
+            "hi": "पुराना। हाँ। कर्ण, तुम्हारा सूत चारण की तरह बोलता है। जाओ, सो जाओ, भानु।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_report_fed",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch09_the_tribute_count.c_report_fed.1",
+            "en": "They laughed. Of course they laughed. Remember their faces, suta. I will want to know them again.",
+            "hi": "वे हँसे। हाँ, ज़रूर हँसे होंगे। उनके चेहरे याद रखना, सूत। मैं उन्हें फिर पहचानना चाहूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {"key": "d.ch09_the_tribute_count.c_report_fed.2", "en": "Bhanu. Enough.", "hi": "भानु। बस।"}
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "early",
+      "text": {
+        "key": "m.ch09_the_tribute_count.medal.early",
+        "en": "Bring all three loads up in under 7 minutes.",
+        "hi": "तीनों खेप 7 मिनट से कम में ऊपर लाओ।"
+      },
+      "check": {"type": "not", "of": [{"type": "timer_expired", "timer": "sun_fast"}]}
+    },
+    {
+      "id": "no_cracks",
+      "text": {
+        "key": "m.ch09_the_tribute_count.medal.no_cracks",
+        "en": "Bring the pearls up without a single crack.",
+        "hi": "बिना एक भी दरार के मोती ऊपर लाओ।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "cracks", "value": 1}]}
+    },
+    {
+      "id": "true_tally",
+      "text": {
+        "key": "m.ch09_the_tribute_count.medal.true_tally",
+        "en": "Tally the heaps without a mistake.",
+        "hi": "बिना एक भी ग़लती के ढेरों की गिनती करो।"
+      },
+      "check": {"type": "not", "of": [{"type": "counter_at_least", "counter": "tally_mistakes", "value": 1}]}
+    }
+  ],
+  "rewards": {"nishka": 8, "xp": 300, "skill_xp": {"ratha": 50, "ashva": 30, "vak": 20}, "standing": {"kuru": 1}},
+  "outcomes": [
+    {
+      "id": "fed_envy",
+      "when": {"type": "flag", "flag": "ch09.bhanu_fed_envy", "equals": true},
+      "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}, {"do": "set_flag", "flag": "npc.duryodhana.envy", "value": 2}]
+    },
+    {
+      "id": "soothed",
+      "when": {"type": "flag", "flag": "ch09.bhanu_soothed", "equals": true},
+      "rewards": {"nishka": 2},
+      "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}, {"do": "set_flag", "flag": "npc.duryodhana.envy", "value": 1}]
+    },
+    {
+      "id": "sold_count",
+      "when": {"type": "flag", "flag": "ch09.bhanu_sold_count", "equals": true},
+      "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}, {"do": "set_flag", "flag": "npc.shakuni.owns_bhanu", "value": true}]
+    },
+    {"id": "plain", "actions": [{"do": "set_flag", "flag": "ch09_the_tribute_count.done", "value": true}]}
+  ],
+  "cleanup": {"despawn_mission_entities": true, "keep": []},
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "At the rajasuya Duryodhana is given the task of receiving the gifts brought by the kings. Sabha Parva (Ganguli section 35; from memory, to be checked)."
+    },
+    {
+      "kind": "fact",
+      "note": "Duryodhana later tells Dhritarashtra of the tribute he saw: gold of the \"ants\" (pipilika) carried by northern hill peoples, horses and wool from the north-west, elephants, pearls and cloth from many lands; his envy grows from it. Sabha Parva (the tribute account, Ganguli sections 50-52; from memory, to be checked)."
+    },
+    {
+      "kind": "guess",
+      "note": "Freight carts, tally clerks and a horse paddock at the sacrifice are a reasonable picture of handling so much tribute; the epic gives no such details."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu's errands, the bolting horses, Kanaka's offer and the three ways to report are our own design. Karna's presence at the rajasuya follows the roster (chapter 9). New places: loc_tribute_store (storehouse of the tribute at poi rajasuya_ground, Indraprastha), loc_tribute_paddock (horse paddock beside it, toward poi ip_moat). Reused: loc_ip_ghat, loc_khandava_edge, loc_ip_moat, loc_rajasuya_ground. Extra: npc_x_kamboja_groom (s_ashvapala)."
+    }
+  ]
+}

@@ -1,0 +1,784 @@
+{
+ "generated": "2026-12-08 06:48:17",
+ "note": "Review preview of pipeline outputs, not the game.",
+ "tile_km": 1.0,
+ "origin_rule": "floating origin: whole km under the player, shifts when more than 2000 m away (doc 14 B3)",
+ "start": {
+  "x_km": 8.68,
+  "y_km": 9.28,
+  "note": "near the school of arms (doc 14 C1)"
+ },
+ "hero": "p_sainik",
+ "trees": {
+  "glb": "trees/trees.glb",
+  "models": [
+   {
+    "model": 0,
+    "file": "tree_Oak_Large_23399",
+    "leaf": "neem",
+    "height": 13.77,
+    "crown_radius": 7.72
+   },
+   {
+    "model": 1,
+    "file": "tree_Oak_Large_7",
+    "leaf": "fig",
+    "height": 12.51,
+    "crown_radius": 7.16
+   },
+   {
+    "model": 2,
+    "file": "tree_Oak_Medium_35729",
+    "leaf": "neem",
+    "height": 10.36,
+    "crown_radius": 5.05
+   },
+   {
+    "model": 3,
+    "file": "tree_Oak_Medium_11",
+    "leaf": "fig",
+    "height": 9.85,
+    "crown_radius": 4.75
+   },
+   {
+    "model": 4,
+    "file": "tree_Ash_Large_29919",
+    "leaf": "neem",
+    "height": 12.48,
+    "crown_radius": 6.26
+   },
+   {
+    "model": 5,
+    "file": "tree_Ash_Medium_36330",
+    "leaf": "neem",
+    "height": 10.83,
+    "crown_radius": 5.33
+   },
+   {
+    "model": 6,
+    "file": "tree_Ash_Small_26867",
+    "leaf": "neem",
+    "height": 7.33,
+    "crown_radius": 3.67
+   },
+   {
+    "model": 7,
+    "file": "tree_Bush_1_45590",
+    "leaf": "neem",
+    "height": 3.23,
+    "crown_radius": 2.44
+   }
+  ]
+ },
+ "tiles": [
+  {
+   "id": "t_08_09",
+   "x": 8,
+   "y": 9,
+   "size_m": 1000.0,
+   "grid_n": 101,
+   "grid_m": 10.0,
+   "biome": "city",
+   "region": "hastinapura",
+   "terrain": "tiles/t_08_09/t_08_09_terrain.glb",
+   "placements": "tiles/t_08_09/t_08_09_placements.json",
+   "static": "tiles/t_08_09/t_08_09_static.glb",
+   "static_pbr": "tiles/t_08_09/t_08_09_static_pbr.glb",
+   "terrain_layers": [
+    "terrain_ground_earth",
+    "terrain_ground_town",
+    "terrain_ground_grass"
+   ],
+   "map": "tiles/t_08_09/t_08_09_map.jpg",
+   "ground": "tiles/t_08_09/t_08_09_ground.bin",
+   "height_min": 3.53,
+   "height_max": 5.01,
+   "settlements": [
+    "Hastinapura"
+   ],
+   "counts": {
+    "trees": 242,
+    "buildings": 93,
+    "fields": 12,
+    "static_vertices": 657378
+   },
+   "built_seconds": 84,
+   "static_source": "tile_build export"
+  }
+ ],
+ "pbr_textures": {
+  "dir": "tiles/textures/",
+  "files": [
+   "lime_plaster_basecolor.jpg",
+   "lime_plaster_normal.jpg",
+   "lime_plaster_orm.jpg",
+   "mud_plaster_basecolor.jpg",
+   "mud_plaster_normal.jpg",
+   "mud_plaster_orm.jpg",
+   "mud_brick_basecolor.jpg",
+   "mud_brick_normal.jpg",
+   "mud_brick_orm.jpg",
+   "stone_basecolor.jpg",
+   "stone_normal.jpg",
+   "stone_orm.jpg",
+   "rampart_earth_basecolor.jpg",
+   "rampart_earth_normal.jpg",
+   "rampart_earth_orm.jpg",
+   "timber_basecolor.jpg",
+   "timber_normal.jpg",
+   "timber_orm.jpg",
+   "thatch_basecolor.jpg",
+   "thatch_normal.jpg",
+   "thatch_orm.jpg",
+   "clay_tile_basecolor.jpg",
+   "clay_tile_normal.jpg",
+   "clay_tile_orm.jpg",
+   "terracotta_basecolor.jpg",
+   "terracotta_normal.jpg",
+   "terracotta_orm.jpg",
+   "road_basecolor.jpg",
+   "road_normal.jpg",
+   "road_orm.jpg",
+   "ground_town_basecolor.jpg",
+   "ground_town_normal.jpg",
+   "ground_town_orm.jpg",
+   "ground_earth_basecolor.jpg",
+   "ground_earth_normal.jpg",
+   "ground_earth_orm.jpg",
+   "ground_grass_basecolor.png",
+   "ground_grass_normal.jpg",
+   "ground_grass_orm.jpg",
+   "ground_mud_basecolor.jpg",
+   "ground_mud_normal.jpg",
+   "ground_mud_orm.jpg",
+   "ground_silt_basecolor.jpg",
+   "ground_silt_normal.jpg",
+   "ground_silt_orm.jpg",
+   "ground_forest_basecolor.jpg",
+   "ground_forest_normal.jpg",
+   "ground_forest_orm.jpg",
+   "crop_field_basecolor.jpg",
+   "crop_field_normal.jpg",
+   "crop_field_orm.jpg"
+  ]
+ },
+ "characters": [
+  {
+   "id": "p_sainik",
+   "name": "The Sainik (player names him)",
+   "short": "The Sainik",
+   "sex": "male",
+   "height_cm": 176,
+   "glb": "chars/p_sainik/p_sainik.glb",
+   "colours": {
+    "Human.body": [
+     0.29,
+     0.125,
+     0.065
+    ],
+    "Dhoti": [
+     0.42,
+     0.36,
+     0.25
+    ],
+    "Sash": [
+     0.3,
+     0.012,
+     0.012
+    ],
+    "Uttariya": [
+     0.03,
+     0.06,
+     0.22
+    ],
+    "Choli": [
+     0.3,
+     0.012,
+     0.012
+    ],
+    "Leather": [
+     0.1,
+     0.05,
+     0.025
+    ],
+    "QuiverLeather": [
+     0.12,
+     0.06,
+     0.03
+    ],
+    "Wood": [
+     0.16,
+     0.09,
+     0.04
+    ],
+    "Feather": [
+     0.55,
+     0.52,
+     0.45
+    ],
+    "Human.high-poly": [
+     0.05,
+     0.035,
+     0.03
+    ],
+    "Steel": [
+     0.2,
+     0.2,
+     0.22
+    ]
+   },
+   "portrait": "chars/p_sainik/p_sainik_portrait.jpg",
+   "mb": 10.1
+  }
+ ],
+ "pois": [
+  {
+   "id": "raja_nivesana",
+   "name": "Royal palace",
+   "kind": "landmark",
+   "pos_km": [
+    9.0,
+    9.6
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "sabha_hall",
+   "name": "Assembly hall (dice hall of chapter 10)",
+   "kind": "story_place",
+   "pos_km": [
+    9.0,
+    9.5
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "school_of_arms",
+   "name": "School of arms of Drona",
+   "kind": "activity",
+   "pos_km": [
+    8.7,
+    9.3
+   ],
+   "clear_m": 90.0
+  },
+  {
+   "id": "arena",
+   "name": "Arena of the display of arms",
+   "kind": "activity",
+   "pos_km": [
+    9.35,
+    9.15
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "hastina_steps",
+   "name": "River steps on the Ganga",
+   "kind": "tirtha",
+   "pos_km": [
+    9.75,
+    9.3
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "hastina_ferry",
+   "name": "Ganga ferry",
+   "kind": "ferry",
+   "pos_km": [
+    9.85,
+    9.2
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "indra_pole_ground",
+   "name": "Indra pole festival ground",
+   "kind": "activity",
+   "pos_km": [
+    8.6,
+    9.8
+   ],
+   "clear_m": 0.0
+  },
+  {
+   "id": "great_banyan_kuru",
+   "name": "Great banyan at the crossroads",
+   "kind": "viewpoint",
+   "pos_km": [
+    8.3,
+    9.9
+   ],
+   "clear_m": 0.0
+  }
+ ],
+ "life": {
+  "props": {
+   "dir": "props/",
+   "catalogue": [
+    {
+     "id": "water_pot",
+     "kind": "pottery",
+     "lod1_from_m": 8.0,
+     "clips": null
+    },
+    {
+     "id": "pot_stack",
+     "kind": "pottery",
+     "lod1_from_m": 9.5,
+     "clips": null
+    },
+    {
+     "id": "storage_jar",
+     "kind": "pottery",
+     "lod1_from_m": 8.9,
+     "clips": null
+    },
+    {
+     "id": "pot_group",
+     "kind": "pottery",
+     "lod1_from_m": 10.3,
+     "clips": null
+    },
+    {
+     "id": "grain_basket",
+     "kind": "household",
+     "lod1_from_m": 8.0,
+     "clips": null
+    },
+    {
+     "id": "basket_stack",
+     "kind": "household",
+     "lod1_from_m": 9.4,
+     "clips": null
+    },
+    {
+     "id": "winnowing_tray",
+     "kind": "household",
+     "lod1_from_m": 8.0,
+     "clips": null
+    },
+    {
+     "id": "charpai",
+     "kind": "household",
+     "lod1_from_m": 17.6,
+     "clips": null
+    },
+    {
+     "id": "stool",
+     "kind": "household",
+     "lod1_from_m": 8.0,
+     "clips": null
+    },
+    {
+     "id": "mortar_pestle",
+     "kind": "household",
+     "lod1_from_m": 14.7,
+     "clips": null
+    },
+    {
+     "id": "grindstone",
+     "kind": "household",
+     "lod1_from_m": 8.0,
+     "clips": null
+    },
+    {
+     "id": "hearth",
+     "kind": "household",
+     "lod1_from_m": 10.2,
+     "clips": null
+    },
+    {
+     "id": "firewood_stack",
+     "kind": "household",
+     "lod1_from_m": 10.5,
+     "clips": null
+    },
+    {
+     "id": "cloth_line",
+     "kind": "household",
+     "lod1_from_m": 36.8,
+     "clips": null
+    },
+    {
+     "id": "dung_cakes_drying",
+     "kind": "farm",
+     "lod1_from_m": 9.6,
+     "clips": null
+    },
+    {
+     "id": "dung_cake_stack",
+     "kind": "farm",
+     "lod1_from_m": 14.2,
+     "clips": null
+    },
+    {
+     "id": "dung_wall",
+     "kind": "farm",
+     "lod1_from_m": 18.4,
+     "clips": null
+    },
+    {
+     "id": "straw_heap",
+     "kind": "farm",
+     "lod1_from_m": 31.9,
+     "clips": null
+    },
+    {
+     "id": "grain_drying_mat",
+     "kind": "farm",
+     "lod1_from_m": 24.3,
+     "clips": null
+    },
+    {
+     "id": "sacks",
+     "kind": "farm",
+     "lod1_from_m": 12.4,
+     "clips": null
+    },
+    {
+     "id": "fodder_trough",
+     "kind": "animal",
+     "lod1_from_m": 13.8,
+     "clips": null
+    },
+    {
+     "id": "water_trough",
+     "kind": "animal",
+     "lod1_from_m": 18.4,
+     "clips": null
+    },
+    {
+     "id": "tether_post",
+     "kind": "animal",
+     "lod1_from_m": 13.1,
+     "clips": null
+    },
+    {
+     "id": "hitching_rail",
+     "kind": "animal",
+     "lod1_from_m": 33.7,
+     "clips": null
+    },
+    {
+     "id": "chicken_coop",
+     "kind": "animal",
+     "lod1_from_m": 11.0,
+     "clips": null
+    },
+    {
+     "id": "fence_wattle",
+     "kind": "fence",
+     "lod1_from_m": 27.7,
+     "clips": null
+    },
+    {
+     "id": "fence_rail",
+     "kind": "fence",
+     "lod1_from_m": 27.9,
+     "clips": null
+    },
+    {
+     "id": "well",
+     "kind": "water",
+     "lod1_from_m": 36.7,
+     "clips": null
+    },
+    {
+     "id": "shrine",
+     "kind": "sacred",
+     "lod1_from_m": 10.8,
+     "clips": null
+    },
+    {
+     "id": "tree_platform",
+     "kind": "sacred",
+     "lod1_from_m": 37.2,
+     "clips": null
+    },
+    {
+     "id": "cart_solid",
+     "kind": "vehicle",
+     "lod1_from_m": 40.0,
+     "clips": null
+    },
+    {
+     "id": "cart_spoked",
+     "kind": "vehicle",
+     "lod1_from_m": 40.0,
+     "clips": null
+    },
+    {
+     "id": "yoke",
+     "kind": "vehicle",
+     "lod1_from_m": 17.2,
+     "clips": null
+    },
+    {
+     "id": "stall_pottery",
+     "kind": "market",
+     "lod1_from_m": 38.4,
+     "clips": null
+    },
+    {
+     "id": "stall_cloth",
+     "kind": "market",
+     "lod1_from_m": 33.3,
+     "clips": null
+    },
+    {
+     "id": "stall_vegetables",
+     "kind": "market",
+     "lod1_from_m": 33.3,
+     "clips": null
+    },
+    {
+     "id": "stall_metalware",
+     "kind": "market",
+     "lod1_from_m": 33.3,
+     "clips": null
+    },
+    {
+     "id": "archery_target",
+     "kind": "school",
+     "lod1_from_m": 15.6,
+     "clips": null
+    },
+    {
+     "id": "weapon_rack",
+     "kind": "school",
+     "lod1_from_m": 22.4,
+     "clips": null
+    }
+   ]
+  },
+  "animals": {
+   "dir": "animals/",
+   "catalogue": [
+    {
+     "id": "cow",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 38,
+       "seconds": 1.267,
+       "loop": true,
+       "speed": 1.05,
+       "fps": 30
+      },
+      "graze": {
+       "frames": 180,
+       "seconds": 6.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "bullock",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 40,
+       "seconds": 1.333,
+       "loop": true,
+       "speed": 1.0,
+       "fps": 30
+      },
+      "graze": {
+       "frames": 180,
+       "seconds": 6.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "calf",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 27,
+       "seconds": 0.9,
+       "loop": true,
+       "speed": 0.9,
+       "fps": 30
+      },
+      "graze": {
+       "frames": 180,
+       "seconds": 6.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "goat",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 24,
+       "seconds": 0.8,
+       "loop": true,
+       "speed": 0.9,
+       "fps": 30
+      },
+      "trot": {
+       "frames": 15,
+       "seconds": 0.5,
+       "loop": true,
+       "speed": 2.0,
+       "fps": 30
+      },
+      "graze": {
+       "frames": 180,
+       "seconds": 6.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "dog",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 18,
+       "seconds": 0.6,
+       "loop": true,
+       "speed": 0.85,
+       "fps": 30
+      },
+      "trot": {
+       "frames": 12,
+       "seconds": 0.4,
+       "loop": true,
+       "speed": 2.2,
+       "fps": 30
+      },
+      "sniff": {
+       "frames": 150,
+       "seconds": 5.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "chicken",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 15,
+       "seconds": 0.5,
+       "loop": true,
+       "speed": 0.45,
+       "fps": 30
+      },
+      "peck": {
+       "frames": 90,
+       "seconds": 3.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    },
+    {
+     "id": "horse",
+     "kind": null,
+     "lod1_from_m": null,
+     "clips": {
+      "idle": {
+       "frames": 240,
+       "seconds": 8.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      },
+      "walk": {
+       "frames": 33,
+       "seconds": 1.1,
+       "loop": true,
+       "speed": 1.6,
+       "fps": 30
+      },
+      "trot": {
+       "frames": 22,
+       "seconds": 0.733,
+       "loop": true,
+       "speed": 3.6,
+       "fps": 30
+      },
+      "graze": {
+       "frames": 180,
+       "seconds": 6.0,
+       "loop": true,
+       "speed": 0.0,
+       "fps": 30
+      }
+     }
+    }
+   ]
+  }
+ },
+ "speeds_mps": {
+  "walk": 1.39,
+  "run": 4.17,
+  "fast": 15.6
+ }
+}

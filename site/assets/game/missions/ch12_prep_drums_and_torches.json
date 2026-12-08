@@ -1,0 +1,826 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_prep_drums_and_torches",
+  "kind": "prep",
+  "title": {
+    "key": "m.ch12_prep_drums_and_torches.title",
+    "en": "Drums and Torches",
+    "hi": "ढोल और मशालें"
+  },
+  "summary": {
+    "key": "m.ch12_prep_drums_and_torches.summary",
+    "en": "A frightened herd always runs home. Win over the cowherds of the second herd station, gather their cattle drums, torches and oil, and teach them the conch signals at the three bends below the pass, before the Trigartas drive out.",
+    "hi": "डरा हुआ झुंड हमेशा घर भागता है। दूसरी गोशाला के ग्वालों का मन जीतो, उनके ढोल, मशालें और तेल इकट्ठा करो, और त्रिगर्तों के निकलने से पहले दर्रे के नीचे तीन मोड़ों पर उन्हें शंख के संकेत सिखाओ।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "prep",
+    "stampede",
+    "cowherds",
+    "night",
+    "matsya_hills",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_x_gopa_dhenuka",
+    "location": "loc_matsya_ghosha_2",
+    "blip": {
+      "icon": "deed",
+      "letter": "D",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_deed_herds_scout.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "ch12.herds_plan",
+        "equals": "stampede"
+      }
+    ],
+    "hours": {
+      "from": 16,
+      "to": 20
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_matsya_ghosha_2",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own",
+    "loadout": [
+      "item_herding_staff"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "cowherds",
+  "stages": [
+    {
+      "id": "cowherds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhenuka",
+          "npc": "npc_x_gopa_dhenuka",
+          "model": "cowherd_elder",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gopas",
+          "npc": "npc_s_gopa",
+          "model": "cowherds_x10",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_tracker",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_cowherds"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "go_ghosha",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.go_ghosha",
+            "en": "Go to the second herd station, where the cowherd families gather in the evening.",
+            "hi": "दूसरी गोशाला जाओ, जहाँ ग्वालों के परिवार शाम को इकट्ठा होते हैं।"
+          },
+          "location": "loc_matsya_ghosha_2",
+          "radius_m": 20
+        },
+        {
+          "id": "persuade",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.persuade",
+            "en": "Ask the cowherds to come into the pass at night.",
+            "hi": "ग्वालों से रात को दर्रे में चलने को कहो।"
+          },
+          "params": {
+            "conversation": "c_cowherds"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch12.cowherds_way",
+            "equals": "wrestle"
+          },
+          "goto": "wrestle"
+        },
+        {
+          "goto": "gather"
+        }
+      ]
+    },
+    {
+      "id": "wrestle",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "gopala",
+          "npc": "npc_x_gopala_wrestler",
+          "model": "young_cowherd_wrestler",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wrestle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bout",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.bout",
+            "en": "Wrestle their strongest young man, Gopala, on the threshing floor. Only a throw counts.",
+            "hi": "खलिहान पर उनके सबसे बलवान जवान, गोपाल, से कुश्ती लड़ो। केवल पटकना गिना जाएगा।"
+          },
+          "target": "npc_x_gopala_wrestler",
+          "minigame": "wrestling",
+          "params": {
+            "rounds": 3,
+            "nonlethal": true,
+            "lost_flag": "ch12.lost_to_gopala"
+          }
+        }
+      ],
+      "next": "gather"
+    },
+    {
+      "id": "gather",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_cattle_drum",
+          "model": "drum_cattle_x5",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_shrine_conch",
+          "model": "conch_on_altar",
+          "location": "loc_matsya_ghosha_2"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "priest",
+          "npc": "npc_a_priest",
+          "model": "village_priest",
+          "location": "loc_matsya_ghosha_2"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drums",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.drums",
+            "en": "Collect the big cattle drums from the huts (5).",
+            "hi": "झोंपड़ियों से पशुओं के बड़े ढोल इकट्ठा करो (5)।"
+          },
+          "target": "obj_cattle_drum",
+          "count": 5,
+          "location": "loc_matsya_ghosha_2",
+          "radius_m": 80
+        },
+        {
+          "id": "torches",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.torches",
+            "en": "Bring a bundle of torches and a flask of oil from the city stores.",
+            "hi": "नगर के भंडार से मशालों का गट्ठर और तेल की कुप्पी लाओ।"
+          },
+          "target": "npc_x_gopa_dhenuka",
+          "location": "loc_matsya_ghosha_2",
+          "radius_m": 4,
+          "params": {
+            "collect_from": "loc_viratanagara",
+            "collect_items": [
+              "item_torch",
+              "item_oil_flask"
+            ],
+            "limit_cart": true
+          }
+        },
+        {
+          "id": "conch",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.conch",
+            "en": "Optional: borrow a conch from the shrine at the herd station. The priest will want to know why.",
+            "hi": "वैकल्पिक: गोशाला के मंदिर से शंख माँग लाओ। पुजारी जानना चाहेंगे क्यों।"
+          },
+          "target": "obj_shrine_conch",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "give_item",
+          "item": "item_conch"
+        }
+      ],
+      "next": "rehearse"
+    },
+    {
+      "id": "rehearse",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 22
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_bend_mark",
+          "model": "bend_marker_x3",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "gopas",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "signals",
+          "type": "recite",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.signals",
+            "en": "Teach the cowherds the signals: one long note, everyone still; two short, torches up; three short, drums.",
+            "hi": "ग्वालों को संकेत सिखाओ: एक लंबा स्वर, सब शांत; दो छोटे, मशालें ऊपर; तीन छोटे, ढोल।"
+          },
+          "params": {
+            "sequence": [
+              "long",
+              "short_short",
+              "short_short_short"
+            ],
+            "rounds": 3,
+            "mistakes_counter": "signal_mistakes"
+          }
+        },
+        {
+          "id": "places",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.places",
+            "en": "Place the cowherds at the three bends below the pass (3).",
+            "hi": "दर्रे के नीचे के तीन मोड़ों पर ग्वालों को खड़ा करो (3)।"
+          },
+          "target": "obj_bend_mark",
+          "count": 3,
+          "location": "loc_raiders_pass",
+          "radius_m": 120,
+          "params": {
+            "unseen_from": "loc_trigarta_night_camp",
+            "seen_flag": "ch12.drums_seen"
+          }
+        },
+        {
+          "id": "dry_run",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.dry_run",
+            "en": "Nila looks over the bends.",
+            "hi": "नीला मोड़ों को देखता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dry_run"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.drums_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_prep_drums_and_torches.f.seen",
+            "en": "A Trigarta outrider sees torches below the pass. They will know something is waiting.",
+            "hi": "एक त्रिगर्त सवार दर्रे के नीचे मशालें देख लेता है। उन्हें पता चल जाएगा कि कुछ प्रतीक्षा कर रहा है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dry_run"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_drums"
+        },
+        {
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "k_drums",
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 1
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_drums"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_prep_drums_and_torches.o.k_tell",
+            "en": "On the way back, a man steps out of the trees at the ford.",
+            "hi": "लौटते हुए, घाट पर पेड़ों से एक आदमी निकलता है।"
+          },
+          "params": {
+            "conversation": "c_k_drums"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gopa_dhenuka"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_priest"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_gopa"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_prep_drums_and_torches.f.hurt_people",
+        "en": "You turned on the very people you came to ask for help.",
+        "hi": "तुमने उन्हीं लोगों पर हाथ उठाया जिनसे मदद माँगने आए थे।"
+      }
+    },
+    {
+      "id": "killed_gopala",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_x_gopala_wrestler"
+      },
+      "reason": {
+        "key": "m.ch12_prep_drums_and_torches.f.killed_gopala",
+        "en": "A wrestling match on a threshing floor is not a battle.",
+        "hi": "खलिहान की कुश्ती युद्ध नहीं है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_prep_drums_and_torches.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_cowherds",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.1",
+            "en": "You want us in the pass, at night, with thirty Trigarta horsemen on the other side of it.",
+            "hi": "तुम चाहते हो हम रात को दर्रे में हों, जबकि उसके उस पार तीस त्रिगर्त घुड़सवार हों।"
+          }
+        },
+        {
+          "speaker": "npc_s_gopa",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.2",
+            "en": "We are cowherds. We carry sticks.",
+            "hi": "हम ग्वाले हैं। हम लाठियाँ रखते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.3",
+            "en": "You carry drums. And you know your cows better than any rider. When they hear your drums from the wrong side, which way do they run?",
+            "hi": "तुम ढोल रखते हो। और अपनी गायों को किसी भी सवार से बेहतर जानते हो। जब वे ग़लत ओर से तुम्हारे ढोल सुनती हैं, तो किधर भागती हैं?"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.4",
+            "en": "Home. They always run home.",
+            "hi": "घर। वे हमेशा घर भागती हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.5",
+            "en": "And the pass is narrow, and the riders are in the middle of it.",
+            "hi": "और दर्रा संकरा है, और सवार उसके बीच में हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_gopala_wrestler",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.6",
+            "en": "A palace guard telling cowherds about cows. Throw me on the threshing floor and I will carry a drum for you.",
+            "hi": "महल का रक्षक ग्वालों को गायों के बारे में बता रहा है। मुझे खलिहान पर पटक दो, तो मैं तुम्हारे लिए ढोल उठाऊँगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "wrestle",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.choice.wrestle",
+            "en": "Take Gopala up on it.",
+            "hi": "गोपाल की बात मान लो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.cowherds_way",
+              "value": "wrestle"
+            }
+          ]
+        },
+        {
+          "id": "speak",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.choice.speak",
+            "en": "Talk to them about the cows that are in that pen. They know every one by name.",
+            "hi": "उनसे उन गायों की बात करो जो उस बाड़े में हैं। वे हर एक को नाम से जानते हैं।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.cowherds_way",
+              "value": "speak"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_cowherds.choice.pay",
+            "en": "Promise each family a calf from the king's share when the herd is home.",
+            "hi": "हर परिवार को वादा करो कि झुंड घर आने पर राजा के हिस्से से एक बछड़ा मिलेगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.cowherds_way",
+              "value": "pay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_wrestle",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_wrestle.1",
+            "en": "Three falls. No hitting. If you break him, you carry his drum and his share of the milking.",
+            "hi": "तीन पटक। मारना नहीं। अगर उसे तोड़ दिया, तो उसका ढोल और उसके हिस्से का दूध दुहना तुम्हारा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dry_run",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_dry_run.1",
+            "en": "Here the first bend. The cows will come down fast. Your people must stay up on the rocks, not on the path.",
+            "hi": "यहाँ पहला मोड़। गायें तेज़ी से नीचे आएँगी। तुम्हारे लोग चट्टानों पर रहें, रास्ते पर नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_dry_run.2",
+            "en": "And the riders?",
+            "hi": "और सवार?"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_dry_run.3",
+            "en": "The riders will be busy staying on their horses. Nobody needs to be killed for this to work.",
+            "hi": "सवार अपने घोड़ों पर टिके रहने में व्यस्त होंगे। इसके काम करने के लिए किसी को मारने की ज़रूरत नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_dry_run.4",
+            "en": "One long note, everyone still. Two short, torches. Three short, drums. Again.",
+            "hi": "एक लंबा स्वर, सब शांत। दो छोटे, मशालें। तीन छोटे, ढोल। फिर से।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_drums",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_k_drums.1",
+            "en": "Torches and drums in the pass. The Trigartas are our friends, guard. Bahu wants to know if he should warn them.",
+            "hi": "दर्रे में मशालें और ढोल। त्रिगर्त हमारे मित्र हैं, रक्षक। बाहु जानना चाहते हैं कि उन्हें सावधान करें या नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_k_drums.choice.tell",
+            "en": "Tell him what the cowherds are planning.",
+            "hi": "उसे बताओ ग्वाले क्या योजना बना रहे हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -4
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_told_drums",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "lie",
+          "text": {
+            "key": "d.ch12_prep_drums_and_torches.c_k_drums.choice.lie",
+            "en": "Tell him it was a wedding procession. The cowherds trusted you.",
+            "hi": "उससे कहो वह बारात थी। ग्वालों ने तुम पर भरोसा किया।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_told_drums",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_mistakes",
+      "text": {
+        "key": "m.ch12_prep_drums_and_torches.medal.no_mistakes",
+        "en": "Teach the signals without a mistake.",
+        "hi": "बिना ग़लती के संकेत सिखाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "signal_mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "shrine_conch",
+      "text": {
+        "key": "m.ch12_prep_drums_and_torches.medal.shrine_conch",
+        "en": "Borrow the shrine conch.",
+        "hi": "मंदिर का शंख माँग लाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "conch"
+      }
+    },
+    {
+      "id": "three_falls",
+      "text": {
+        "key": "m.ch12_prep_drums_and_torches.medal.three_falls",
+        "en": "Beat Gopala.",
+        "hi": "गोपाल को हराओ।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.cowherds_way",
+            "equals": "wrestle"
+          },
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch12.lost_to_gopala",
+                "equals": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 90,
+    "skill_xp": {
+      "vak": 15,
+      "malla": 15,
+      "mriga": 10
+    },
+    "standing": {
+      "matsya": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "promised_calves",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.cowherds_way",
+        "equals": "pay"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_prep_drums_and_torches.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch12.owe_cowherds_calves",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_prep_drums_and_torches.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "item_conch"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The Trigartas raid Matsya's cattle and Matsya's cowherds bring the news to Virata's court (Virata Parva, Go-harana sub-parva, section 31, Ganguli; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "The stampede plan, the cowherds' drums, the wrestling bout, the conch signals and the runner are our invention. No one is killed in this prep."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_matsya_ghosha_2 = poi matsya_ghosha_2; loc_raiders_pass = poi raiders_pass; loc_trigarta_night_camp = the raiders' camp below raiders_pass (from ch12_deed_herds_scout); loc_banganga_ford = poi banganga_ford."
+    }
+  ]
+}

@@ -1,0 +1,908 @@
+{
+ "started": "2026-12-08T07:10:42.882Z",
+ "checks": [
+  {
+   "name": "page and mission loaded without errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "mission slice is on (window.__preview.game)",
+   "ok": true
+  },
+  {
+   "name": "places on the ground the layout keeps clear stand on their designed spot (not moved)",
+   "ok": true,
+   "detail": [
+    "loc_school_armoury 0 m",
+    "loc_hastinapura_school 0 m"
+   ]
+  },
+  {
+   "name": "mission is idle and offered nowhere at the start",
+   "ok": true,
+   "detail": {
+    "mission": "idle"
+   }
+  },
+  {
+   "name": "prompt to start the mission",
+   "ok": true,
+   "detail": "Start: The School of Arms"
+  },
+  {
+   "name": "mission started at stage intro",
+   "ok": true,
+   "detail": "intro"
+  },
+  {
+   "name": "sound: the audio context runs after the first key press",
+   "ok": true,
+   "detail": "running"
+  },
+  {
+   "name": "sound: the mission start stinger played",
+   "ok": true,
+   "detail": {
+    "ui_start": 1,
+    "koel": 1
+   }
+  },
+  {
+   "name": "cutscene subtitle with speaker",
+   "ok": true,
+   "detail": {
+    "speaker": "p_sainik",
+    "text": "Yes, master."
+   }
+  },
+  {
+   "name": "sound: the music steps back under the cutscene",
+   "ok": true,
+   "detail": {
+    "dialogue": true,
+    "music": {
+     "on": true,
+     "playing": true,
+     "raga": "Bhairav",
+     "tabla": false,
+     "phrases": 1,
+     "action": false
+    }
+   }
+  },
+  {
+   "name": "the bow bundle is carried",
+   "ok": true,
+   "detail": {
+    "item_meal_odana": 2,
+    "item_apupa": 2,
+    "item_saktu": 1,
+    "item_fruit_jujube": 3,
+    "item_water_skin": 1,
+    "item_herb_paste": 1,
+    "item_honey": 1,
+    "item_bow_bundle": 1
+   }
+  },
+  {
+   "name": "objective line: take the bows to the range",
+   "ok": true,
+   "detail": "Take the bows to the range."
+  },
+  {
+   "name": "sound: footsteps while walking with the bundle",
+   "ok": true,
+   "detail": {
+    "before": 0,
+    "after": 3,
+    "ground": "grass",
+    "speed_mps": 1.39,
+    "voices": 1,
+    "last": [
+     "ui_start",
+     "koel",
+     "crow",
+     "crow",
+     "ui_objective",
+     "step_hero",
+     "step_hero",
+     "step_hero"
+    ],
+    "made": 135,
+    "toMake": 135,
+    "hero": {
+     "rig": true,
+     "clips": 3,
+     "mode": "play",
+     "speed": 1.39,
+     "fast": false,
+     "ticks": 88,
+     "walked_m": 2.2
+    }
+   }
+  },
+  {
+   "name": "cannot run with the heavy bundle (speed at most walking)",
+   "ok": true,
+   "detail": {
+    "speed_mps": 1.39
+   }
+  },
+  {
+   "name": "fail reason: lost the bows",
+   "ok": true,
+   "detail": {
+    "reason": "You lost the princes' bows.",
+    "checkpoint": "intro",
+    "failId": "dropped_bows"
+   }
+  },
+  {
+   "name": "retry from the checkpoint (intro) puts the mission back",
+   "ok": true
+  },
+  {
+   "name": "the bundle is given again after the retry",
+   "ok": true,
+   "detail": {
+    "item_meal_odana": 2,
+    "item_apupa": 2,
+    "item_saktu": 1,
+    "item_fruit_jujube": 3,
+    "item_water_skin": 1,
+    "item_herb_paste": 1,
+    "item_honey": 1,
+    "item_bow_bundle": 1
+   }
+  },
+  {
+   "name": "bows delivered and taken",
+   "ok": true,
+   "detail": {
+    "item_meal_odana": 2,
+    "item_apupa": 2,
+    "item_saktu": 1,
+    "item_fruit_jujube": 3,
+    "item_water_skin": 1,
+    "item_herb_paste": 1,
+    "item_honey": 1,
+    "item_wooden_bird": 1
+   }
+  },
+  {
+   "name": "mission people are their own built characters (a stand-in only where the .glb is missing)",
+   "ok": true,
+   "detail": [
+    {
+     "npc": "npc_o_armoury_master",
+     "want": "o_armoury_master",
+     "char": "o_armoury_master",
+     "standIn": false
+    },
+    {
+     "npc": "npc_drona",
+     "want": "drona",
+     "char": "drona",
+     "standIn": false
+    },
+    {
+     "npc": "npc_kripa",
+     "want": "kripa",
+     "char": "kripa",
+     "standIn": false
+    },
+    {
+     "npc": "npc_arjuna",
+     "want": "arjuna",
+     "char": "arjuna",
+     "standIn": false
+    },
+    {
+     "npc": "npc_yudhishthira",
+     "want": "yudhishthira",
+     "char": "yudhishthira",
+     "standIn": false
+    },
+    {
+     "npc": "npc_duryodhana",
+     "want": "duryodhana",
+     "char": "duryodhana",
+     "standIn": false
+    },
+    {
+     "npc": "npc_bhima",
+     "want": "bhima",
+     "char": "bhima",
+     "standIn": false
+    }
+   ]
+  },
+  {
+   "name": "walker labels (names, places) hidden in the mission",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a person walking at another stops before him (no walking through people)",
+   "ok": true,
+   "detail": {
+    "toward": "drona",
+    "minDist": 0.66,
+    "underRoof": false,
+    "through": false,
+    "walked": 1.9,
+    "endFromGoal": 0.7
+   }
+  },
+  {
+   "name": "a person walking at the player stops before him",
+   "ok": true,
+   "detail": {
+    "toward": "hero",
+    "minDist": 0.67,
+    "underRoof": false,
+    "through": false,
+    "walked": 12,
+    "endFromGoal": 0.7
+   }
+  },
+  {
+   "name": "a person walking at a house does not go through its walls (stops outside)",
+   "ok": true,
+   "detail": {
+    "toward": "house",
+    "minDist": null,
+    "underRoof": true,
+    "through": false,
+    "walked": 88.3,
+    "endFromGoal": 2.4
+   }
+  },
+  {
+   "name": "the objective place has its label (the tree), no walker labels",
+   "ok": true,
+   "detail": {
+    "placeLabel": "Tree at the end of the range",
+    "shown": false,
+    "labels": [
+     "Drona",
+     "Kripa",
+     "Arjuna",
+     "Yudhishthira",
+     "Duryodhana",
+     "Bhima"
+    ]
+   }
+  },
+  {
+   "name": "bird placed without being seen",
+   "ok": true,
+   "detail": {
+    "half_seen": false
+   }
+  },
+  {
+   "name": "the \"Shoot.\" line is on screen",
+   "ok": true,
+   "detail": {
+    "speaker": "npc_drona",
+    "text": "Shoot."
+   }
+  },
+  {
+   "name": "Arjuna's arrow knocks the bird's head off",
+   "ok": true
+  },
+  {
+   "name": "12 spent arrows on the range and a 150 s timer",
+   "ok": true,
+   "detail": {
+    "arrows": 12,
+    "timers": {
+     "arrows": 149.9,
+     "arrows_fast": 89.9
+    }
+   }
+  },
+  {
+   "name": "fail reason: too slow",
+   "ok": true,
+   "detail": {
+    "reason": "The princes started shooting again with arrows still on the range.",
+    "checkpoint": "collect_arrows",
+    "failId": "too_slow"
+   }
+  },
+  {
+   "name": "retry from checkpoint collect_arrows: timer back to 150 s",
+   "ok": true,
+   "detail": {
+    "arrows": 149.5,
+    "arrows_fast": 89.5
+   }
+  },
+  {
+   "name": "all arrows gathered",
+   "ok": true
+  },
+  {
+   "name": "archery minigame with 5 reed arrows",
+   "ok": true,
+   "detail": {
+    "left": 5,
+    "hits": 0,
+    "draw": 0,
+    "inFlight": 0,
+    "done": false
+   }
+  },
+  {
+   "name": "three or more hits: practice passed",
+   "ok": true,
+   "detail": {
+    "hits": 5
+   }
+  },
+  {
+   "name": "sound: the bow creaks on each draw, twangs and whooshes on each shot",
+   "ok": true,
+   "detail": {
+    "bow_draw": 5,
+    "bow_release": 5,
+    "arrow_whoosh": 5,
+    "arrow_straw": 5
+   }
+  },
+  {
+   "name": "sound: arrows thunk into the straw butts",
+   "ok": true,
+   "detail": {
+    "bow_draw": 5,
+    "bow_release": 5,
+    "arrow_whoosh": 5,
+    "arrow_straw": 5
+   }
+  },
+  {
+   "name": "MISSION PASSED",
+   "ok": true,
+   "detail": {
+    "missionId": "ch01_school_of_arms",
+    "passed": true,
+    "medals": [
+     "fast_arrows",
+     "five_hits",
+     "unseen"
+    ],
+    "outcome": "honest_boy",
+    "seconds": 200
+   }
+  },
+  {
+   "name": "outcome honest_boy (refused the gossip)",
+   "ok": true,
+   "detail": "honest_boy"
+  },
+  {
+   "name": "rewards given (1 nishka, 120 XP, dhanus +60, practice bow)",
+   "ok": true,
+   "detail": {
+    "money": 1,
+    "progress": {
+     "chapter": 1,
+     "dharma": 5,
+     "standing": {
+      "city": 1,
+      "pandava": 1
+     },
+     "skill": {
+      "dhanus": 60,
+      "gudha": 25,
+      "bala": 10
+     },
+     "xp": 120,
+     "level": 1,
+     "grade": "padati",
+     "kingsMen": 0
+    },
+    "items": {
+     "item_meal_odana": 2,
+     "item_apupa": 2,
+     "item_saktu": 1,
+     "item_fruit_jujube": 3,
+     "item_water_skin": 1,
+     "item_herb_paste": 1,
+     "item_honey": 1,
+     "item_practice_bow": 2
+    }
+   }
+  },
+  {
+   "name": "done flag set",
+   "ok": true
+  },
+  {
+   "name": "medals",
+   "ok": true,
+   "detail": [
+    "fast_arrows",
+    "five_hits",
+    "unseen"
+   ]
+  },
+  {
+   "name": "sound: the MISSION PASSED stinger played",
+   "ok": true,
+   "detail": {
+    "ui_start": 1,
+    "koel": 10,
+    "crow": 10,
+    "ui_objective": 9,
+    "step_hero": 3,
+    "step_npc": 2,
+    "ui_failed": 2,
+    "mynah": 5,
+    "tabla": 2586,
+    "cart": 2,
+    "bow_release": 9,
+    "arrow_whoosh": 9,
+    "arrow_straw": 8,
+    "sparrow": 8,
+    "arrow_bird": 1,
+    "arrow_ground": 1,
+    "ui_pickup": 12,
+    "bow_draw": 5,
+    "peafowl": 3,
+    "ui_passed": 1
+   }
+  },
+  {
+   "name": "sound: the failed stinger played on the two failures",
+   "ok": true,
+   "detail": {
+    "ui_start": 1,
+    "koel": 10,
+    "crow": 10,
+    "ui_objective": 9,
+    "step_hero": 3,
+    "step_npc": 2,
+    "ui_failed": 2,
+    "mynah": 5,
+    "tabla": 2586,
+    "cart": 2,
+    "bow_release": 9,
+    "arrow_whoosh": 9,
+    "arrow_straw": 8,
+    "sparrow": 8,
+    "arrow_bird": 1,
+    "arrow_ground": 1,
+    "ui_pickup": 12,
+    "bow_draw": 5,
+    "peafowl": 3,
+    "ui_passed": 1
+   }
+  },
+  {
+   "name": "back to free roam, mission not offered again",
+   "ok": true
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "console": [],
+ "screenshots": [
+  {
+   "file": "out/mission/m01_start_blip.png",
+   "note": "the gold start blip (A) of the armoury master, seen from 9 m"
+  },
+  {
+   "file": "out/mission/m02_prompt.png",
+   "note": "standing in the blip: \"E Start: The School of Arms\""
+  },
+  {
+   "file": "out/mission/m03_start_card.png",
+   "note": "mission start card over the intro cutscene"
+  },
+  {
+   "file": "out/mission/m04_cutscene.png",
+   "note": "intro cutscene: letterbox, subtitle with the speaker name"
+  },
+  {
+   "file": "out/mission/m04_cutscene_hi.png",
+   "note": "the same line in Hindi (H)"
+  },
+  {
+   "file": "out/mission/m05_carry.png",
+   "note": "carrying the bundle, the master walks along and talks, objective and waypoint"
+  },
+  {
+   "file": "out/mission/m06_failed_dropped.png",
+   "note": "\"Mission failed\" with the reason and Retry"
+  },
+  {
+   "file": "out/mission/m07_secret_order.png",
+   "note": "at the range: Drona gives the wooden bird; princes train on the line"
+  },
+  {
+   "file": "out/mission/m08_tree.png",
+   "note": "the target tree, the objective marker and its place label, the bird in hand"
+  },
+  {
+   "file": "out/mission/m09a_the_test.png",
+   "note": "the test: Drona asks Arjuna what he sees"
+  },
+  {
+   "file": "out/mission/m09_shoot.png",
+   "note": "Drona: \"Shoot.\" (the bird on its branch, close)"
+  },
+  {
+   "file": "out/mission/m10_head_off.png",
+   "note": "after Drona's \"Shoot.\": the head of the wooden bird has fallen"
+  },
+  {
+   "file": "out/mission/m11_collect.png",
+   "note": "spent arrows glint on the range; the count-down timer"
+  },
+  {
+   "file": "out/mission/m12_failed_timer.png",
+   "note": "timer ran out: \"Mission failed\" and the checkpoint"
+  },
+  {
+   "file": "out/mission/m13_aim.png",
+   "note": "aiming over the shoulder at full draw: reticle and the arc of the arrow"
+  },
+  {
+   "file": "out/mission/m14_hit.png",
+   "note": "the first arrow in the straw butt"
+  },
+  {
+   "file": "out/mission/m15_choice.png",
+   "note": "the retainer's question and the two answers"
+  },
+  {
+   "file": "out/mission/m16_passed.png",
+   "note": "\"Mission passed\": medals and rewards"
+  }
+ ],
+ "steps": [
+  {
+   "t": 15,
+   "step": "start: the giver blip of the armoury master"
+  },
+  {
+   "t": 173,
+   "step": "E: start the mission"
+  },
+  {
+   "t": 625,
+   "step": "G: drop the bows on purpose"
+  },
+  {
+   "t": 703,
+   "step": "take the bows to the range"
+  },
+  {
+   "t": 828,
+   "step": "place the bird on the tree"
+  },
+  {
+   "t": 897,
+   "step": "the test: advance the cutscene line by line to \"Shoot.\""
+  },
+  {
+   "t": 1438,
+   "step": "let the arrow timer run out on purpose"
+  },
+  {
+   "t": 1524,
+   "step": "pick up the 12 arrows"
+  },
+  {
+   "t": 1558,
+   "step": "shot 1"
+  },
+  {
+   "t": 1707,
+   "step": "shot 2"
+  },
+  {
+   "t": 1724,
+   "step": "shot 3"
+  },
+  {
+   "t": 1738,
+   "step": "shot 4"
+  },
+  {
+   "t": 1761,
+   "step": "shot 5"
+  },
+  {
+   "t": 1792,
+   "step": "report to the armoury master"
+  },
+  {
+   "t": 1804,
+   "step": "the retainer"
+  }
+ ],
+ "render": {
+  "tier": "low",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start low (url)"
+  ],
+  "shadows": true,
+  "fps": 0.09524172349422835,
+  "ground": {
+   "grass": 65,
+   "stone": 57,
+   "leaf": 16,
+   "flower": 4
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "js": 69.97,
+  "jsMax": 184.7,
+  "jsLast": [
+   185,
+   13,
+   12
+  ],
+  "probeFps": null,
+  "precompileMs": 10412,
+  "crowd": null,
+  "calls": 420,
+  "triangles": 7175839,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 4820.6,
+  "frameMax": 10500,
+  "load": {
+   "script": 184,
+   "manifest": 339,
+   "start_tiles": 3981,
+   "hero": 3981,
+   "mission": 4036,
+   "compiled": 14555,
+   "all": 14556,
+   "play": 14738
+  },
+  "streaming": false
+ },
+ "places": [
+  {
+   "id": "loc_school_armoury",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    26,
+    16
+   ],
+   "used": [
+    26,
+    16
+   ],
+   "from_poi_m": 31,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_school_range",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    -90,
+    -20
+   ],
+   "used": [
+    -90,
+    -20
+   ],
+   "from_poi_m": 92,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_school_tree_target",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    -170,
+    -20
+   ],
+   "used": [
+    -170,
+    -20
+   ],
+   "from_poi_m": 171,
+   "moved_m": 0
+  },
+  {
+   "id": "loc_hastinapura_school",
+   "poi": "school_of_arms",
+   "clear_m": 90,
+   "designed": [
+    0,
+    0
+   ],
+   "used": [
+    0,
+    0
+   ],
+   "from_poi_m": 0,
+   "moved_m": 0
+  }
+ ],
+ "people": [
+  {
+   "npc": "npc_o_armoury_master",
+   "want": "o_armoury_master",
+   "char": "o_armoury_master",
+   "standIn": false
+  },
+  {
+   "npc": "npc_drona",
+   "want": "drona",
+   "char": "drona",
+   "standIn": false
+  },
+  {
+   "npc": "npc_kripa",
+   "want": "kripa",
+   "char": "kripa",
+   "standIn": false
+  },
+  {
+   "npc": "npc_arjuna",
+   "want": "arjuna",
+   "char": "arjuna",
+   "standIn": false
+  },
+  {
+   "npc": "npc_yudhishthira",
+   "want": "yudhishthira",
+   "char": "yudhishthira",
+   "standIn": false
+  },
+  {
+   "npc": "npc_duryodhana",
+   "want": "duryodhana",
+   "char": "duryodhana",
+   "standIn": false
+  },
+  {
+   "npc": "npc_bhima",
+   "want": "bhima",
+   "char": "bhima",
+   "standIn": false
+  }
+ ],
+ "audio_bow": {
+  "bow_draw": 5,
+  "bow_release": 5,
+  "arrow_whoosh": 5,
+  "arrow_straw": 5
+ },
+ "result": {
+  "missionId": "ch01_school_of_arms",
+  "passed": true,
+  "medals": [
+   "fast_arrows",
+   "five_hits",
+   "unseen"
+  ],
+  "outcome": "honest_boy",
+  "seconds": 200
+ },
+ "audio_end": {
+  "counts": {
+   "ui_start": 1,
+   "koel": 10,
+   "crow": 10,
+   "ui_objective": 9,
+   "step_hero": 3,
+   "step_npc": 2,
+   "ui_failed": 2,
+   "mynah": 5,
+   "tabla": 2586,
+   "cart": 2,
+   "bow_release": 9,
+   "arrow_whoosh": 9,
+   "arrow_straw": 8,
+   "sparrow": 8,
+   "arrow_bird": 1,
+   "arrow_ground": 1,
+   "ui_pickup": 12,
+   "bow_draw": 5,
+   "peafowl": 3,
+   "ui_passed": 1
+  },
+  "music": {
+   "on": true,
+   "playing": true,
+   "raga": "Bhairav",
+   "tabla": false,
+   "phrases": 43,
+   "action": false
+  },
+  "cpu_ms_per_frame": 0.366,
+  "make_ms": 46
+ },
+ "console_errors": [],
+ "ok": true,
+ "seconds": 2135,
+ "render_end": {
+  "tier": "low",
+  "auto": false,
+  "why": "url",
+  "log": [
+   "start low (url)"
+  ],
+  "shadows": true,
+  "fps": 0.4477678771324385,
+  "ground": {
+   "grass": 48,
+   "stone": 54,
+   "leaf": 20,
+   "flower": 2
+  },
+  "pixelRatio": 1,
+  "buffer": [
+   1280,
+   720
+  ],
+  "dynScale": 1,
+  "antialias": false,
+  "cap": 0,
+  "js": 15.79,
+  "jsMax": 34.6,
+  "jsLast": [
+   9,
+   10,
+   12,
+   15,
+   8,
+   9,
+   17,
+   11,
+   9,
+   10,
+   15,
+   17
+  ],
+  "probeFps": null,
+  "precompileMs": 10412,
+  "crowd": null,
+  "calls": 432,
+  "triangles": 7711000,
+  "step": null,
+  "stepName": null,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameMs": 5077.3,
+  "frameMax": 25532,
+  "load": {
+   "script": 184,
+   "manifest": 339,
+   "start_tiles": 3981,
+   "hero": 3981,
+   "mission": 4036,
+   "compiled": 14555,
+   "all": 14556,
+   "play": 14738
+  },
+  "streaming": false
+ },
+ "finished": "2026-12-08T07:46:17.981Z"
+}

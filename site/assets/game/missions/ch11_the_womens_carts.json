@@ -1,0 +1,559 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_womens_carts",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_the_womens_carts.title",
+    "en": "The Women's Carts",
+    "hi": "स्त्रियों की गाड़ियाँ"
+  },
+  "summary": {
+    "key": "m.ch11_the_womens_carts.summary",
+    "en": "Duryodhana went to Dvaita lake to count cattle and mock his cousins, was taken by the hill people of Chitrasena, and was freed by the sons of Pandu. Now he sits on kusha grass and will not eat. Vidura sends Vasanti with the carts to bring the women of his house home, and to decide what they will tell the city.",
+    "hi": "दुर्योधन गायें गिनने और अपने भाइयों का उपहास करने द्वैत सरोवर गया, चित्रसेन के पहाड़ी लोगों ने उसे पकड़ लिया, और पांडु के पुत्रों ने उसे छुड़ाया। अब वह कुश पर बैठा है और खाता नहीं। विदुर वसंती को गाड़ियों के साथ भेजते हैं कि उसके घर की स्त्रियों को घर लाए, और तय करे कि वे नगर से क्या कहेंगी।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": [
+    "escort",
+    "carts",
+    "women",
+    "ghosha_yatra",
+    "vidura",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_vidura",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11_the_gandharva_grove.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_vidura_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.watch_brief",
+            "en": "Hear Vidura.",
+            "hi": "विदुर की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "out"
+    },
+    {
+      "id": "out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "carts",
+          "npc": "npc_s_cart_driver",
+          "model": "ox_cart_covered",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "carts",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_carts",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.lead_carts",
+            "en": "Take the covered carts out to the Pramana banyan.",
+            "hi": "ढकी गाड़ियों को प्रमाण बरगद तक ले जाओ।"
+          },
+          "target": "npc_s_cart_driver",
+          "location": "loc_pramana_banyan",
+          "radius_m": 15,
+          "params": {
+            "fast_travel_after_km": 4
+          }
+        },
+        {
+          "id": "water_oxen",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.water_oxen",
+            "en": "Water the oxen.",
+            "hi": "बैलों को पानी पिलाओ।"
+          },
+          "location": "loc_pramana_banyan",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "water_oxen"
+          }
+        },
+        {
+          "id": "to_camp",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.to_camp",
+            "en": "Go on to the Kaurava cattle camp.",
+            "hi": "कौरवों के गो-शिविर तक आगे बढ़ो।"
+          },
+          "target": "npc_s_cart_driver",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 15,
+          "params": {
+            "fast_travel_after_km": 4
+          }
+        }
+      ],
+      "next": "camp"
+    },
+    {
+      "id": "camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendant",
+          "npc": "npc_x_queens_attendant",
+          "model": "attendant",
+          "location": "loc_kaurava_cattle_camp"
+        },
+        {
+          "do": "start_timer",
+          "timer": "dusk",
+          "seconds": 1500
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_fast",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.watch_fast",
+            "en": "The prince on the kusha grass.",
+            "hi": "कुश पर बैठा राजकुमार।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fast"
+          }
+        },
+        {
+          "id": "find_women",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.find_women",
+            "en": "Find the queens' attendants.",
+            "hi": "रानियों की सेविकाओं को ढूँढो।"
+          },
+          "target": "npc_x_queens_attendant",
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 3
+        },
+        {
+          "id": "what_to_say",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.what_to_say",
+            "en": "Tell them what to say in the city.",
+            "hi": "उन्हें बताओ कि नगर में क्या कहना है।"
+          },
+          "params": {
+            "conversation": "c_women"
+          }
+        },
+        {
+          "id": "load",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.load",
+            "en": "Help the women into the carts.",
+            "hi": "स्त्रियों को गाड़ियों में बिठाओ।"
+          },
+          "location": "loc_kaurava_cattle_camp",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "help_board"
+          }
+        },
+        {
+          "id": "home",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_womens_carts.o.home",
+            "en": "Bring the carts home to the palace gate.",
+            "hi": "गाड़ियों को महल के द्वार तक घर लाओ।"
+          },
+          "target": "npc_s_cart_driver",
+          "location": "loc_hastinapura_palace_gate",
+          "radius_m": 15,
+          "params": {
+            "fast_travel_after_km": 6
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vidura"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_queens_attendant"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_cart_driver"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_womens_carts.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_brief.1",
+            "en": "The prince went out to count cattle and mock his cousins, and the hill people of Chitrasena took him. His cousins set him free.",
+            "hi": "राजकुमार गायें गिनने और अपने भाइयों का उपहास करने गया था, और चित्रसेन के पहाड़ी लोगों ने उसे पकड़ लिया। उसके भाइयों ने उसे छुड़ाया।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_brief.2",
+            "en": "Now he sits on kusha grass and says he will not eat until he dies. The women of his house are still at the cattle camp. Take the carts and bring them home.",
+            "hi": "अब वह कुश पर बैठा है और कहता है कि मरने तक नहीं खाएगा। उसके घर की स्त्रियाँ अभी भी गो-शिविर में हैं। गाड़ियाँ लो और उन्हें घर लाओ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_brief.3",
+            "en": "And the prince?",
+            "hi": "और राजकुमार?"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_brief.4",
+            "en": "The prince has Karna and his brothers. The women have you.",
+            "hi": "राजकुमार के पास कर्ण और उसके भाई हैं। स्त्रियों के पास तुम हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_s_cart_driver",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_road.1",
+            "en": "The Pramana banyan is half the way. We water the oxen there.",
+            "hi": "प्रमाण बरगद आधे रास्ते पर है। वहाँ बैलों को पानी पिलाएँगे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_road.2",
+            "en": "Then we water them there, and we do not stop again.",
+            "hi": "तो वहीं पिलाएँगे, और फिर नहीं रुकेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fast",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_fast.1",
+            "en": "You sit here starving because your enemies did you a kindness? Get up, prince. I will bring you the kings of the earth instead.",
+            "hi": "तुम यहाँ भूखे बैठे हो क्योंकि शत्रुओं ने तुम पर दया की? उठो, राजकुमार। मैं तुम्हारे लिए इसके बदले धरती के राजा ले आऊँगा।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_fast.2",
+            "en": "Leave me, Karna. A man who was freed by Arjuna has nothing left to eat for.",
+            "hi": "मुझे छोड़ दो, कर्ण। जिसे अर्जुन ने छुड़ाया, उसके पास खाने का कोई कारण नहीं बचा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_women",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_queens_attendant",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_women.1",
+            "en": "What do we tell the city? The queen will not lift her veil. Everyone will ask why the prince does not ride home with us.",
+            "hi": "हम नगर से क्या कहें? रानी अपना घूँघट नहीं उठाएँगी। सब पूछेंगे कि राजकुमार हमारे साथ घर क्यों नहीं आ रहे।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_women.choice.truth",
+            "en": "Tell them the truth: the sons of Pandu freed him. It is no shame to be saved.",
+            "hi": "उन्हें सच बताओ: पांडु के पुत्रों ने उन्हें छुड़ाया। बचाए जाने में कोई लाज नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.wc_answer",
+              "value": "truth"
+            }
+          ]
+        },
+        {
+          "id": "friends",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_women.choice.friends",
+            "en": "Tell them he stays to finish the cattle count. That is true too.",
+            "hi": "कहो कि वे गायों की गिनती पूरी करने रुके हैं। यह भी सच है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.wc_answer",
+              "value": "friends"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "text": {
+            "key": "d.ch11_the_womens_carts.c_women.choice.nothing",
+            "en": "Tell them nothing. The city will make up its own story anyway.",
+            "hi": "कुछ मत कहो। नगर वैसे भी अपनी कहानी गढ़ लेगा।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch11.wc_answer",
+              "value": "nothing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "by_dusk",
+      "text": {
+        "key": "m.ch11_the_womens_carts.medal.by_dusk",
+        "en": "Bring the carts home before dusk.",
+        "hi": "साँझ से पहले गाड़ियाँ घर ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "dusk"
+          }
+        ]
+      }
+    },
+    {
+      "id": "truth",
+      "text": {
+        "key": "m.ch11_the_womens_carts.medal.truth",
+        "en": "Let the women tell the truth.",
+        "hi": "स्त्रियों को सच कहने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch11.wc_answer",
+        "equals": "truth"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 260,
+    "skill_xp": {
+      "vak": 25,
+      "bala": 10
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_womens_carts.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Duryodhana goes on the cattle expedition (ghosha-yatra) with the women of his house; the Gandharvas of Chitrasena capture him and his women, and the Pandavas free them. Ashamed, Duryodhana resolves to fast to death, and Karna and his brothers try to talk him out of it (Vana Parva, Ghosha-yatra, Ganguli sections 239-251; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti and the carts are our invention. Karna's vow of conquest follows in ch11_karnas_conquest."
+    }
+  ]
+}

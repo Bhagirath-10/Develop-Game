@@ -1,0 +1,674 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_gudhapurusha",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_gudhapurusha.title",
+    "en": "Gudhapurusha: Ears in the Lanes",
+    "hi": "गूढ़पुरुष: गलियों में कान"
+  },
+  "summary": {
+    "key": "m.side_job_gudhapurusha.summary",
+    "en": "Vidura's steward wants to know what the city is saying tonight. Listen unseen at the well, the sura house and the dice-hall lane, follow the man who is listening for the other side, and bring back what you heard, word for word.",
+    "hi": "विदुर के प्रबंधक जानना चाहते हैं कि आज रात शहर क्या कह रहा है। कुएँ, सुरा-घर और जुआघर की गली में छिपकर सुनो, दूसरे पक्ष के लिए सुनने वाले आदमी का पीछा करो, और जो सुना वह शब्दशः वापस लाओ।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "job",
+    "gudhapurusha",
+    "stealth",
+    "eavesdrop",
+    "follow",
+    "repeatable",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_o_sumukha",
+    "office": "kshattri",
+    "location": "loc_vidura_house",
+    "blip": {
+      "icon": "job",
+      "letter": "V",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 4
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      },
+      {
+        "type": "mission_passed",
+        "mission": "ch04_words_in_a_strange_tongue"
+      }
+    ],
+    "hours": {
+      "from": 19,
+      "to": 22
+    },
+    "repeatable": true,
+    "cooldown_hours": 48,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_sumukha",
+    "location": "loc_vidura_house",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "night"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sumukha",
+          "npc": "npc_o_sumukha",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "orders",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.orders",
+            "en": "Hear the steward.",
+            "hi": "प्रबंधक की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "carriers",
+          "npc": "npc_a_water_carrier",
+          "model": "water_carrier_x2",
+          "location": "loc_lodging_lane_well"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drinkers",
+          "npc": "npc_a_drinker",
+          "model": "retainer_x3",
+          "location": "loc_hastinapura_sura_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "watcher",
+          "npc": "npc_x_kanaka_watcher",
+          "model": "spy_townsman",
+          "location": "loc_dice_hall_lane"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_well"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_sura"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "well",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.well",
+            "en": "Listen at the lane well, where the water carriers talk.",
+            "hi": "गली के कुएँ पर सुनो, जहाँ पनिहारिनें बातें करती हैं।"
+          },
+          "location": "loc_lodging_lane_well",
+          "radius_m": 6,
+          "params": {
+            "eavesdrop_conversation": "c_well",
+            "listen_s": 20,
+            "seen_flag": "job.gudha.seen"
+          }
+        },
+        {
+          "id": "sura",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.sura",
+            "en": "Listen behind the sura house, where the retainers drink.",
+            "hi": "सुरा-घर के पीछे सुनो, जहाँ सरदारों के आदमी पीते हैं।"
+          },
+          "location": "loc_hastinapura_sura_house",
+          "radius_m": 6,
+          "params": {
+            "eavesdrop_conversation": "c_sura",
+            "listen_s": 25,
+            "seen_flag": "job.gudha.seen"
+          }
+        },
+        {
+          "id": "lane",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.lane",
+            "en": "Listen in the dice-hall lane.",
+            "hi": "जुआघर की गली में सुनो।"
+          },
+          "location": "loc_dice_hall_lane",
+          "radius_m": 6,
+          "params": {
+            "eavesdrop_conversation": "c_lane",
+            "listen_s": 20,
+            "seen_flag": "job.gudha.seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "job.gudha.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_job_gudhapurusha.f.seen",
+            "en": "A drinker looked straight at you and stopped talking. Tonight the lanes are closed to you.",
+            "hi": "एक पीने वाले ने सीधे तुम्हें देखा और चुप हो गया। आज रात गलियाँ तुम्हारे लिए बंद हैं।"
+          }
+        }
+      ],
+      "next": "follow"
+    },
+    {
+      "id": "follow",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "watcher",
+          "task": "walk_to"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tail",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.tail",
+            "en": "The man in the dice-hall lane is listening too. Follow him at a distance.",
+            "hi": "जुआघर की गली वाला आदमी भी सुन रहा है। दूरी रखकर उसका पीछा करो।"
+          },
+          "target": "npc_x_kanaka_watcher",
+          "location": "loc_shakuni_house",
+          "radius_m": 15,
+          "params": {
+            "keep_between_m": [
+              10,
+              40
+            ],
+            "stealth": true,
+            "seen_flag": "job.gudha.tail_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "tail_seen",
+          "when": {
+            "type": "flag",
+            "flag": "job.gudha.tail_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_job_gudhapurusha.f.tail_seen",
+            "en": "He turned and saw you. Now he knows a woman of the palace follows him.",
+            "hi": "वह मुड़ा और तुम्हें देख लिया। अब वह जानता है कि महल की एक स्त्री उसका पीछा करती है।"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.back",
+            "en": "Go back to Vidura's house by the water gate.",
+            "hi": "जल-द्वार से विदुर के घर लौटो।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 5
+        },
+        {
+          "id": "tell",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.tell",
+            "en": "Tell the steward what you heard, word for word.",
+            "hi": "प्रबंधक को जो सुना वह शब्दशः बताओ।"
+          },
+          "target": "npc_o_sumukha",
+          "minigame": "recite_message",
+          "params": {
+            "message_text": "the|gandhara|man|pays|the|dice|keeper|his|watcher|went|to|the|house|of|shakuni",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        },
+        {
+          "id": "names",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_gudhapurusha.o.names",
+            "en": "The steward asks who said what.",
+            "hi": "प्रबंधक पूछते हैं किसने क्या कहा।"
+          },
+          "params": {
+            "conversation": "c_names"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_names"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.1",
+            "en": "My master wants to know what the city says tonight. Not what the court says. What the city says.",
+            "hi": "मेरे स्वामी जानना चाहते हैं कि आज रात शहर क्या कह रहा है। सभा नहीं, शहर।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.2",
+            "en": "The city says many things after the second cup.",
+            "hi": "दूसरे प्याले के बाद शहर बहुत कुछ कहता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.3",
+            "en": "Then listen after the second cup. The well, the sura house, the dice lane. And if you see a man listening as you listen, follow him.",
+            "hi": "तो दूसरे प्याले के बाद सुनो। कुआँ, सुरा-घर, जुआघर की गली। और अगर कोई आदमी तुम्हारी तरह सुनता दिखे, उसका पीछा करना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.4",
+            "en": "And if he follows me?",
+            "hi": "और अगर वह मेरा पीछा करे?"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.5",
+            "en": "Then you are a sairandhri going home late from the queen's rooms, and you have never heard of me.",
+            "hi": "तब तुम रानी के कक्ष से देर से घर लौटती सैरंध्री हो, और तुमने मेरा नाम कभी नहीं सुना।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_brief.6",
+            "en": "I have never heard of you already, steward.",
+            "hi": "मैंने आपका नाम पहले से ही कभी नहीं सुना, प्रबंधकजी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_well",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_water_carrier",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_well.1",
+            "en": "The queen's washerwoman says Prince Duryodhana did not eat at all yesterday. Sulking, she says.",
+            "hi": "रानी की धोबिन कहती है कि राजकुमार दुर्योधन ने कल कुछ खाया ही नहीं। रूठे हुए, वह कहती है।"
+          }
+        },
+        {
+          "speaker": "npc_a_water_carrier",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_well.2",
+            "en": "Your washerwoman says a great deal for one who washes cloth.",
+            "hi": "तुम्हारी धोबिन कपड़े धोने वाली होकर बहुत कुछ कहती है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sura",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_a_drinker",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_sura.1",
+            "en": "The Gandhara man paid for the whole bench again. Third night this month.",
+            "hi": "गांधार वाले ने फिर पूरी बेंच का पैसा दिया। इस महीने तीसरी रात।"
+          }
+        },
+        {
+          "speaker": "npc_a_drinker",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_sura.2",
+            "en": "He pays the dice keeper too, they say. Not to win. To be told who loses.",
+            "hi": "कहते हैं वह पासों के रक्षक को भी देता है। जीतने के लिए नहीं। यह जानने के लिए कि कौन हारता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_lane",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kanaka_watcher",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_lane.1",
+            "en": "Nothing tonight. The same men, the same debts. I am going to report.",
+            "hi": "आज रात कुछ नहीं। वही आदमी, वही कर्ज़। मैं ख़बर देने जा रहा हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_names",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.1",
+            "en": "The Gandhara man pays the dice keeper, and his watcher went to Shakuni's house. Good. Now: who spoke of the prince at the well?",
+            "hi": "गांधार वाला पासों के रक्षक को पैसे देता है, और उसका आदमी शकुनि के घर गया। अच्छा। अब: कुएँ पर राजकुमार की बात किसने की?"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.2",
+            "en": "A water carrier, repeating a washerwoman.",
+            "hi": "एक पनिहारिन, एक धोबिन की बात दोहराती हुई।"
+          }
+        },
+        {
+          "speaker": "npc_o_sumukha",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.3",
+            "en": "Their names. A loose tongue near the queen is a door left open.",
+            "hi": "उनके नाम। रानी के पास ढीली ज़ुबान खुला छोड़ा दरवाज़ा है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "names",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.names",
+            "en": "Give him both names.",
+            "hi": "दोनों नाम बता दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "job.gudha.gave_names",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "protect",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.protect",
+            "en": "They are gossips, not spies. Leave the washerwoman to me; I will warn her.",
+            "hi": "वे गपशप करने वाली हैं, जासूस नहीं। धोबिन को मुझ पर छोड़िए; मैं उसे समझा दूँगी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "job.gudha.protected_small",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "invent",
+          "text": {
+            "key": "d.side_job_gudhapurusha.c_names.invent",
+            "en": "Name a woman you dislike from the kitchens instead.",
+            "hi": "उसकी जगह रसोई की उस स्त्री का नाम लो जो तुम्हें पसंद नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -8
+            },
+            {
+              "do": "set_flag",
+              "flag": "job.gudha.false_name",
+              "value": true
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.side_job_gudhapurusha.prayaschitta.c_names.invent",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "perfect",
+      "text": {
+        "key": "m.side_job_gudhapurusha.medal.perfect",
+        "en": "Report with no mistakes.",
+        "hi": "बिना किसी ग़लती के ख़बर दो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_three",
+      "text": {
+        "key": "m.side_job_gudhapurusha.medal.all_three",
+        "en": "Listen at all three places.",
+        "hi": "तीनों जगह सुनो।"
+      },
+      "check": {
+        "type": "all",
+        "of": [
+          {
+            "type": "objective_done",
+            "objective": "well"
+          },
+          {
+            "type": "objective_done",
+            "objective": "sura"
+          },
+          {
+            "type": "objective_done",
+            "objective": "lane"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 6,
+    "xp": 60,
+    "skill_xp": {
+      "gudha": 30,
+      "vak": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "false_name",
+      "when": {
+        "type": "flag",
+        "flag": "job.gudha.false_name",
+        "equals": true
+      },
+      "rewards": {
+        "flags": {
+          "job.gudha.lied_to_vidura": true
+        }
+      },
+      "actions": [
+        {
+          "do": "send_message",
+          "text": {
+            "key": "msg.side_job_gudhapurusha.false",
+            "en": "Sharada of the palace attendants: a kitchen woman was sent away today on someone's word. She is asking whose.",
+            "hi": "महल की सेविकाओं की मुखिया शारदा: आज किसी के कहने पर रसोई की एक स्त्री को निकाल दिया गया। वह पूछ रही है किसके।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "protected",
+      "when": {
+        "type": "flag",
+        "flag": "job.gudha.protected_small",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Vidura is the kshattri (chamberlain) of the Kurus and watches Duryodhana's plots (he warns the Pandavas of the lac house, Adi Parva). Secret agents (gudhapurusha) as a state tool are described in the Arthashastra, a later text [LATER]."
+    },
+    {
+      "kind": "fact",
+      "note": "Shakuni of Gandhara plays dice for Duryodhana (Sabha Parva); his man paying the dice keeper is our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Job from doc 02 B5 and the chapter 4 opening (secret work for Vidura, gudhapurusha job); pay 6 nishka a report (gen_boards JOBS). Unlock key job:gudhapurusha_hastinapura. Vasanti is Vidura's secret watcher (doc 03 Part 2)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_vidura_house = Vidura's house in Hastinapura; loc_lodging_lane_well = lane well in the servants' quarter; loc_hastinapura_sura_house = sura house in the market quarter; loc_dice_hall_lane = lane behind the dice hall; loc_shakuni_house = Shakuni's house in Hastinapura."
+    }
+  ]
+}

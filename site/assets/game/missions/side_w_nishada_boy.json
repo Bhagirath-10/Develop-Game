@@ -1,0 +1,956 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_nishada_boy",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_nishada_boy.title",
+    "en": "A Bow for Shabara",
+    "hi": "शबर के लिए धनुष"
+  },
+  "summary": {
+    "key": "m.side_w_nishada_boy.summary",
+    "en": "Shabara, a Nishada boy whom no school will take, asks the Sainik to teach him the bow. Give him a lesson, track a chital together, and stand between him and a Kuru lord's huntsmen when they are caught at the edge of the king's forest.",
+    "hi": "शबर, एक निषाद लड़का जिसे कोई पाठशाला नहीं लेती, सैनिक से धनुष सिखाने को कहता है। उसे सबक दो, साथ में चीतल का पीछा करो, और राजा के जंगल की सीमा पर पकड़े जाने पर उसके और एक कुरु सरदार के शिकारियों के बीच खड़े हो।"
+  },
+  "kingdom": "forest",
+  "tags": [
+    "wanderer",
+    "archery",
+    "hunting",
+    "tracking",
+    "nishada",
+    "chain_part_1"
+  ],
+  "giver": {
+    "npc": "npc_o_w_nishada_boy",
+    "office": "wanderer",
+    "location": "loc_nishada_village",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 6
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 15
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_area",
+    "location": "loc_nishada_village",
+    "radius_m": 30,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_bow_bamboo",
+      "item_arrow_reed",
+      "item_quiver"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "shabara",
+          "npc": "npc_o_w_nishada_boy",
+          "model": "forest_boy",
+          "location": "loc_nishada_village"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.watch",
+            "en": "A Nishada boy is shooting at a gourd.",
+            "hi": "एक निषाद लड़का लौकी पर निशाना लगा रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "lesson"
+    },
+    {
+      "id": "lesson",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_gourd_targets",
+          "model": "gourd_target_x3",
+          "location": "loc_nishada_village"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_lesson"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hang",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.hang",
+            "en": "Hang three gourds in the trees at 15, 25 and 35 paces.",
+            "hi": "पेड़ों पर 15, 25 और 35 कदम पर तीन लौकियाँ टाँगो।"
+          },
+          "target": "obj_gourd_targets",
+          "count": 3
+        },
+        {
+          "id": "show",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.show",
+            "en": "Show him: hit the gourds. Five arrows.",
+            "hi": "उसे दिखाओ: लौकियों पर निशाना लगाओ। पाँच बाण।"
+          },
+          "target": "obj_gourd_targets",
+          "count": 3,
+          "minigame": "archery",
+          "params": {
+            "arrows": 5,
+            "distance_m": 25,
+            "count_hits_in": "lesson_hits",
+            "teach_mode": true
+          }
+        },
+        {
+          "id": "watch_him",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.watch_him",
+            "en": "Watch Shabara shoot, and correct his stance.",
+            "hi": "शबर को निशाना लगाते देखो, और उसकी मुद्रा ठीक करो।"
+          },
+          "time_limit_s": 25,
+          "show_blip": false
+        }
+      ],
+      "next": "track"
+    },
+    {
+      "id": "track",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "shabara",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_chital",
+          "model": "chital_buck",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trail"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tracks",
+          "type": "minigame",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.tracks",
+            "en": "Follow the chital's tracks with Shabara into the deer meadow.",
+            "hi": "शबर के साथ चीतल के पैरों के निशान का पीछा करते हुए हिरण-मैदान तक जाओ।"
+          },
+          "location": "loc_deer_meadow",
+          "minigame": "tracking",
+          "params": {
+            "animal": "chital",
+            "trail_length_m": 600,
+            "helper": "shabara",
+            "lost_flag": "wan.nishada_boy.lost_trail"
+          }
+        },
+        {
+          "id": "shot",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.shot",
+            "en": "One clean shot. Let the boy see how a hunter kills without cruelty.",
+            "hi": "एक साफ़ तीर। लड़के को दिखाओ कि शिकारी बिना क्रूरता के कैसे मारता है।"
+          },
+          "target": "obj_chital",
+          "count": 1,
+          "minigame": "archery",
+          "params": {
+            "target_animal": "chital",
+            "max_shots": 3,
+            "clean_kill_flag": "wan.nishada_boy.clean_kill"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost",
+          "when": {
+            "type": "flag",
+            "flag": "wan.nishada_boy.lost_trail",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_nishada_boy.f.lost",
+            "en": "The trail went cold. The chital is gone.",
+            "hi": "निशान ठंडे पड़ गए। चीतल चला गया।"
+          }
+        }
+      ],
+      "next": "caught"
+    },
+    {
+      "id": "caught",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "hunter_1",
+          "npc": "npc_s_hunter",
+          "model": "huntsman_kuru",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunter_2",
+          "npc": "npc_s_hunter",
+          "model": "huntsman_kuru",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunter_3",
+          "npc": "npc_s_hunter",
+          "model": "huntsman_kuru",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_hunt_dogs",
+          "model": "dog_hunting_x2",
+          "location": "loc_deer_meadow"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_huntsmen"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.answer",
+            "en": "Huntsmen of a Kuru lord step out of the trees.",
+            "hi": "एक कुरु सरदार के शिकारी पेड़ों से निकल आते हैं।"
+          },
+          "params": {
+            "conversation": "c_huntsmen"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "wan.nishada_boy.fought",
+            "equals": true
+          },
+          "goto": "brawl"
+        },
+        {
+          "goto": "home"
+        }
+      ]
+    },
+    {
+      "id": "brawl",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "hunter_1",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hunter_2",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "hunter_3",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "shabara",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fists",
+          "type": "defeat",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.fists",
+            "en": "Fists and staves only. Put the three huntsmen on the ground.",
+            "hi": "केवल मुक्के और लाठी। तीनों शिकारियों को ज़मीन पर गिराओ।"
+          },
+          "target": "npc_s_hunter",
+          "count": 3,
+          "params": {
+            "nonlethal": true,
+            "weapons_allowed": [
+              "unarmed",
+              "staff"
+            ]
+          }
+        },
+        {
+          "id": "keep_boy_back",
+          "type": "defend",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.keep_boy_back",
+            "en": "Keep Shabara out of the fight.",
+            "hi": "शबर को लड़ाई से दूर रखो।"
+          },
+          "target": "npc_o_w_nishada_boy",
+          "time_limit_s": 60,
+          "show_blip": false
+        }
+      ],
+      "fail": [
+        {
+          "id": "killed",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_s_hunter"
+          },
+          "reason": {
+            "key": "m.side_w_nishada_boy.f.killed",
+            "en": "A huntsman is dead. This was a quarrel over one deer, and now a man is dead.",
+            "hi": "एक शिकारी मर गया। झगड़ा एक हिरण का था, और अब एक आदमी मर गया।"
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "shabara",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "elder",
+          "npc": "npc_a_nishada",
+          "model": "forest_elder",
+          "location": "loc_nishada_village"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "escort",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.escort",
+            "en": "Take Shabara home to the Nishada village.",
+            "hi": "शबर को निषाद गाँव घर ले चलो।"
+          },
+          "target": "npc_o_w_nishada_boy",
+          "location": "loc_nishada_village",
+          "radius_m": 15,
+          "params": {
+            "max_gap_m": 40
+          }
+        },
+        {
+          "id": "elder",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_nishada_boy.o.elder",
+            "en": "Speak to the elders of the village.",
+            "hi": "गाँव के बुज़ुर्गों से बात करो।"
+          },
+          "target": "npc_a_nishada",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_home"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_home"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "boy_hurt",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_w_nishada_boy"
+          },
+          {
+            "type": "npc_dead",
+            "npc": "npc_o_w_nishada_boy"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_nishada_boy.f.boy_hurt",
+        "en": "Shabara is hurt. His people will never trust a Kuru again.",
+        "hi": "शबर घायल है। उसके लोग फिर कभी किसी कुरु पर भरोसा नहीं करेंगे।"
+      }
+    },
+    {
+      "id": "left_boy",
+      "when": {
+        "type": "distance_greater",
+        "location": "loc_nishada_village",
+        "meters": 3500
+      },
+      "reason": {
+        "key": "m.side_w_nishada_boy.f.left_boy",
+        "en": "You left Shabara alone in the forest.",
+        "hi": "तुमने शबर को जंगल में अकेला छोड़ दिया।"
+      },
+      "warn_first": {
+        "key": "m.side_w_nishada_boy.w.left_boy",
+        "en": "Go back to Shabara.",
+        "hi": "शबर के पास वापस जाओ।"
+      },
+      "warn_seconds": 30
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.1",
+            "en": "Did you see? Right in the neck of the gourd! Well, near the neck.",
+            "hi": "देखा? लौकी की गर्दन में सीधा! ख़ैर, गर्दन के पास।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.2",
+            "en": "I saw. Your elbow is too high and you hold your breath like a man under water.",
+            "hi": "देखा। तुम्हारी कोहनी बहुत ऊँची है और तुम पानी में डूबे आदमी की तरह साँस रोकते हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.3",
+            "en": "You are a soldier of the Kurus. You learned in the school by the palace?",
+            "hi": "आप कुरुओं के सैनिक हैं। आपने महल के पास वाली पाठशाला में सीखा?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.4",
+            "en": "I carried the bows there before I shot one.",
+            "hi": "वहाँ धनुष चलाने से पहले मैं धनुष ढोता था।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.5",
+            "en": "My uncle walked there once. The gatekeeper laughed and set the dogs on him. They say the great teacher once sent away one of our people too, a long time ago.",
+            "hi": "मेरे चाचा एक बार वहाँ गए थे। द्वारपाल हँसा और कुत्ते छोड़ दिए। कहते हैं बहुत पहले महान आचार्य ने भी हमारे एक आदमी को लौटा दिया था।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.6",
+            "en": "Teach me. Only what you know. I will carry your quiver, I will find you deer, anything.",
+            "hi": "मुझे सिखाइए। बस जितना आप जानते हैं। मैं आपका तरकश उठाऊँगा, आपके लिए हिरण ढूँढूँगा, कुछ भी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_meet.7",
+            "en": "Hang up three gourds. Far, farther, farthest.",
+            "hi": "तीन लौकियाँ टाँगो। दूर, और दूर, सबसे दूर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_lesson",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_lesson.1",
+            "en": "Elbow down. Breathe out half, then loose. The arrow does not like a man who is afraid of it.",
+            "hi": "कोहनी नीचे। आधी साँस छोड़ो, फिर छोड़ो बाण। बाण उस आदमी को पसंद नहीं करता जो उससे डरता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_lesson.2",
+            "en": "You talk about arrows like my grandmother talks about bees.",
+            "hi": "आप बाणों के बारे में ऐसे बात करते हैं जैसे मेरी दादी मधुमक्खियों के बारे में।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_lesson.3",
+            "en": "Your grandmother is right about bees, I am sure.",
+            "hi": "मुझे यक़ीन है मधुमक्खियों के बारे में तुम्हारी दादी सही हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trail",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_trail.1",
+            "en": "There. A buck, alone, limping a little on the left fore. He crossed the stream an hour ago.",
+            "hi": "वह देखिए। एक हिरण, अकेला, बाएँ अगले पैर से थोड़ा लँगड़ाता। एक घंटा पहले नाला पार किया।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_trail.2",
+            "en": "You read the ground better than I do.",
+            "hi": "तुम ज़मीन मुझसे अच्छी पढ़ते हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_trail.3",
+            "en": "Everyone in my village reads the ground. Nobody in my village can teach the bow like a school.",
+            "hi": "मेरे गाँव में सब ज़मीन पढ़ते हैं। पर पाठशाला जैसा धनुष सिखाने वाला कोई नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_trail.4",
+            "en": "Quiet now. This is the edge of the king's forest.",
+            "hi": "अब चुप। यह राजा के जंगल की सीमा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_huntsmen",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_hunter",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.1",
+            "en": "A deer of the king's forest, and a Nishada brat with a bow. Our lord will be pleased.",
+            "hi": "राजा के जंगल का हिरण, और धनुष लिए एक निषाद छोकरा। हमारे सरदार ख़ुश होंगे।"
+          }
+        },
+        {
+          "speaker": "npc_s_hunter",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.2",
+            "en": "The bow is forfeit. The boy gets the stick, so his people remember whose forest this is.",
+            "hi": "धनुष ज़ब्त। लड़के को डंडे पड़ेंगे, ताकि उसके लोग याद रखें यह किसका जंगल है।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.3",
+            "en": "I did not shoot it! I only found the tracks!",
+            "hi": "मैंने नहीं मारा! मैंने तो बस निशान ढूँढे!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.4",
+            "en": "The boy is telling the truth. The arrow is mine.",
+            "hi": "लड़का सच कह रहा है। बाण मेरा है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.pay",
+            "en": "Pay the forfeit for the deer: two nishka.",
+            "hi": "हिरण का दंड चुकाओ: दो निष्क।"
+          },
+          "requires": {
+            "type": "nishka_at_least",
+            "value": 2
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -2
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.bow",
+              "value": "kept"
+            }
+          ]
+        },
+        {
+          "id": "rank",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.rank",
+            "en": "I am a man of the king's levy. If your lord wants this deer, he can ask my captain for it.",
+            "hi": "मैं राजा की सेना का आदमी हूँ। अगर तुम्हारे सरदार को यह हिरण चाहिए, तो मेरे कप्तान से माँगें।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.bow",
+              "value": "kept"
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.talked_down",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.fight",
+            "en": "Nobody touches the boy. Come and take the bow from me.",
+            "hi": "लड़के को कोई हाथ नहीं लगाएगा। आओ, मुझसे धनुष छीन लो।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.fought",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.bow",
+              "value": "kept"
+            }
+          ]
+        },
+        {
+          "id": "give_bow",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_huntsmen.give_bow",
+            "en": "Give them the boy's bow. It is only a bow.",
+            "hi": "लड़के का धनुष उन्हें दे दो। बस एक धनुष ही तो है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.nishada_boy.bow",
+              "value": "lost"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_a_nishada",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_home.1",
+            "en": "Shabara says a Kuru soldier taught him, and stood between him and the lord's men.",
+            "hi": "शबर कहता है एक कुरु सैनिक ने उसे सिखाया, और सरदार के आदमियों और उसके बीच खड़ा रहा।"
+          }
+        },
+        {
+          "speaker": "npc_a_nishada",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_home.2",
+            "en": "Our people do not forget a closed door. We do not forget an open one either. Take this honey from the high combs.",
+            "hi": "हमारे लोग बंद दरवाज़ा नहीं भूलते। खुला दरवाज़ा भी नहीं भूलते। ऊँचे छत्तों का यह शहद लो।"
+          }
+        },
+        {
+          "speaker": "npc_o_w_nishada_boy",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_home.3",
+            "en": "Will you come back? I will have hit the far gourd by then. Twice!",
+            "hi": "आप वापस आएँगे? तब तक मैं सबसे दूर वाली लौकी पर निशाना लगा चुका होऊँगा। दो बार!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_w_nishada_boy.c_home.4",
+            "en": "Elbow down. I will come.",
+            "hi": "कोहनी नीचे। मैं आऊँगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "three_of_five",
+      "text": {
+        "key": "m.side_w_nishada_boy.medal.three_of_five",
+        "en": "Hit all three gourds in the lesson.",
+        "hi": "सबक में तीनों लौकियों पर निशाना लगाओ।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "lesson_hits",
+        "value": 3
+      }
+    },
+    {
+      "id": "clean_kill",
+      "text": {
+        "key": "m.side_w_nishada_boy.medal.clean_kill",
+        "en": "Take the chital with one clean shot.",
+        "hi": "एक साफ़ तीर से चीतल को मारो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.nishada_boy.clean_kill",
+        "equals": true
+      }
+    },
+    {
+      "id": "no_blows",
+      "text": {
+        "key": "m.side_w_nishada_boy.medal.no_blows",
+        "en": "Send the huntsmen away without a fight and without money.",
+        "hi": "बिना लड़ाई और बिना पैसे के शिकारियों को लौटाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "wan.nishada_boy.talked_down",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 140,
+    "skill_xp": {
+      "dhanus": 25,
+      "mriga": 25,
+      "vak": 10
+    },
+    "items": [
+      "item_honey"
+    ],
+    "standing": {
+      "forest": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "bow_lost",
+      "when": {
+        "type": "flag",
+        "flag": "wan.nishada_boy.bow",
+        "equals": "lost"
+      },
+      "rewards": {
+        "standing": {
+          "forest": -1
+        },
+        "flags": {
+          "side_w_nishada_boy.done": true,
+          "wan.nishada_boy.part": 1,
+          "wan.nishada_boy.trust": "low"
+        }
+      }
+    },
+    {
+      "id": "fought",
+      "when": {
+        "type": "flag",
+        "flag": "wan.nishada_boy.fought",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "forest": 1
+        },
+        "flags": {
+          "side_w_nishada_boy.done": true,
+          "wan.nishada_boy.part": 1,
+          "wan.nishada_boy.trust": "high",
+          "wan.nishada_boy.lord_angry": true
+        }
+      }
+    },
+    {
+      "id": "kept",
+      "rewards": {
+        "flags": {
+          "side_w_nishada_boy.done": true,
+          "wan.nishada_boy.part": 1,
+          "wan.nishada_boy.trust": "high"
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "shabara"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Echo of Ekalavya (Adi Parva): Drona refuses the Nishada prince as a pupil; the hunting dog finds him in the forest; Drona asks for his thumb as the teacher's fee (docs/research/story.txt, event 2). The boy only refers to it as an old story."
+    },
+    {
+      "kind": "fact",
+      "note": "Royal hunts (mrigaya) in the forests near Hastinapura are part of the epic world (doc 02 B4.3)."
+    },
+    {
+      "kind": "design",
+      "note": "Shabara (o_w_nishada_boy), the lesson, the huntsmen and their lord are our invention. The game shows the closed school door as an injustice (doc 03 Part 8 rule 6). The boy can never be harmed; he runs from the fight."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_nishada_village = settlement nishada_village (Forest of the Nishadas); loc_deer_meadow = poi deer_meadow (Kuru hunting forest), where the king's forest begins."
+    }
+  ]
+}

@@ -1,0 +1,995 @@
+{
+  "schema_version": "1.0",
+  "id": "ch18_the_white_horse",
+  "kind": "story",
+  "title": {
+    "key": "m.ch18_the_white_horse.title",
+    "en": "The White Horse",
+    "hi": "श्वेत अश्व"
+  },
+  "summary": {
+    "key": "m.ch18_the_white_horse.summary",
+    "en": "Vyasa tells the king to perform the horse sacrifice. A white horse is let loose to wander for a year, and Arjuna follows it with an escort; wherever it goes, that land must accept Yudhishthira or fight. Ashvajit, captain of the horse escort, takes you on. Follow the horse without ever steering it, talk a village out of keeping it, hold the Trigarta pass against the sons of the sworn band without killing a king, and be there when a grieving Kaurava princess comes out of Sindhu with her grandson in her arms.",
+    "hi": "व्यास राजा से अश्वमेध करने को कहते हैं। एक श्वेत घोड़ा एक वर्ष भटकने को छोड़ा जाता है, और अर्जुन रक्षकदल के साथ उसके पीछे चलते हैं; वह जहाँ भी जाए, वह भूमि युधिष्ठिर को स्वीकार करे या लड़े। अश्व-रक्षकदल के नायक अश्वजित तुम्हें साथ लेते हैं। घोड़े को कभी मोड़े बिना उसका पीछा करो, एक गाँव को उसे रखने से समझाकर रोको, शपथ-बद्ध दल के पुत्रों के विरुद्ध किसी राजा को मारे बिना त्रिगर्त दर्रा थामो, और वहाँ रहो जब एक शोकाकुल कौरव राजकुमारी अपने पोते को गोद में लिए सिंधु से बाहर आती है।"
+  },
+  "chapter": 18,
+  "kingdom": "pandava",
+  "tags": [
+    "ashvamedhika_parva",
+    "sainik",
+    "horse_escort",
+    "trigarta",
+    "sindhu",
+    "riding"
+  ],
+  "giver": {
+    "npc": "npc_o_ashvajit",
+    "office": "senani",
+    "location": "loc_ashvamedha_ground",
+    "blip": {
+      "icon": "story",
+      "letter": "H",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch18_the_song_for_karna.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_ashvamedha_ground",
+    "radius_m": 10,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_bow_great",
+      "item_arrow_iron",
+      "item_water_skin"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "release",
+  "stages": [
+    {
+      "id": "release",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvajit",
+          "npc": "npc_o_ashvajit",
+          "model": "captain_horse_escort",
+          "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vyasa",
+          "npc": "npc_vyasa",
+          "model": "sage_vyasa",
+          "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_consecrated",
+          "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince_older",
+          "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "horse",
+          "npc": "npc_horse_ashvamedha",
+          "model": "horse_white_sacrificial",
+          "location": "loc_ashvamedha_ground"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "escort",
+          "npc": "npc_s_cavalry",
+          "model": "horse_escort_x12",
+          "location": "loc_ashvamedha_ground"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "line",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.line",
+            "en": "Take your place in the escort line.",
+            "hi": "रक्षकदल की पंक्ति में अपना स्थान लो।"
+          },
+          "location": "loc_ashvamedha_ground",
+          "radius_m": 15
+        },
+        {
+          "id": "loose",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.loose",
+            "en": "The horse is let loose.",
+            "hi": "घोड़ा छोड़ा जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_release"
+          }
+        },
+        {
+          "id": "mount",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.mount",
+            "en": "Mount up.",
+            "hi": "घोड़े पर चढ़ो।"
+          },
+          "location": "loc_ashvamedha_ground",
+          "radius_m": 20,
+          "params": {
+            "mount": "horse_riding"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_release"
+        }
+      ],
+      "next": "wander"
+    },
+    {
+      "id": "wander",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_wander"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "hunters",
+          "npc": "npc_s_hunter",
+          "model": "hunters_nets_x3",
+          "location": "loc_kurujangala_marsh"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.follow",
+            "en": "Follow the horse. Never turn it, never drive it. It goes where it will.",
+            "hi": "घोड़े के पीछे चलो। उसे कभी मोड़ो मत, कभी हाँको मत। वह जहाँ चाहे जाता है।"
+          },
+          "target": "npc_horse_ashvamedha",
+          "location": "loc_kurujangala_marsh",
+          "params": {
+            "on_horse": true,
+            "min_distance_m": 20,
+            "max_distance_m": 200,
+            "no_steer": true
+          }
+        },
+        {
+          "id": "marsh",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.marsh",
+            "en": "It wades into the marsh. Keep the hunters' nets off it without touching it.",
+            "hi": "वह दलदल में उतरता है। उसे छुए बिना शिकारियों के जाल उससे दूर रखो।"
+          },
+          "location": "loc_kurujangala_marsh",
+          "radius_m": 40,
+          "params": {
+            "seconds": 60,
+            "targets": [
+              "npc_s_hunter"
+            ],
+            "nonlethal": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_horse",
+          "when": {
+            "type": "distance_greater",
+            "entity": "horse",
+            "meters": 500
+          },
+          "reason": {
+            "key": "m.ch18_the_white_horse.f.lost_horse",
+            "en": "You lost the sacrificial horse.",
+            "hi": "तुमने यज्ञ का घोड़ा खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch18_the_white_horse.f.lost_horse.warn",
+            "en": "Find the horse.",
+            "hi": "घोड़ा खोजो।"
+          },
+          "warn_seconds": 40
+        }
+      ],
+      "next": "village"
+    },
+    {
+      "id": "village",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "headman",
+          "npc": "npc_x_barley_headman",
+          "model": "village_elder",
+          "location": "loc_kurujangala_horse_village"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "villagers",
+          "npc": "npc_a_farmer",
+          "model": "villagers_x10",
+          "location": "loc_kurujangala_horse_village"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.find",
+            "en": "The horse is in a barley field, and the village has shut the gate on it.",
+            "hi": "घोड़ा जौ के खेत में है, और गाँव ने उस पर फाटक बंद कर दिया है।"
+          },
+          "location": "loc_kurujangala_horse_village",
+          "radius_m": 20
+        },
+        {
+          "id": "headman",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.headman",
+            "en": "The headman says the gods sent the horse to his village.",
+            "hi": "मुखिया कहता है कि देवताओं ने घोड़ा उसके गाँव भेजा।"
+          },
+          "params": {
+            "conversation": "c_village"
+          }
+        }
+      ],
+      "next": "trigarta"
+    },
+    {
+      "id": "trigarta",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "fade_out",
+          "seconds": 1.5
+        },
+        {
+          "do": "fade_in",
+          "seconds": 1.5
+        },
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "set_weather",
+          "value": "cold_wind"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_trigartas",
+          "npc": "npc_s_cavalry",
+          "model": "trigarta_riders_x14",
+          "location": "loc_trigarta_pass_road",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "prince",
+          "npc": "npc_x_trigarta_prince",
+          "model": "hill_prince_young",
+          "location": "loc_trigarta_pass_road"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_trigarta"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pass",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.pass",
+            "en": "Months later. The horse climbs to the Trigarta pass.",
+            "hi": "महीनों बाद। घोड़ा त्रिगर्त दर्रे पर चढ़ता है।"
+          },
+          "location": "loc_trigarta_pass_road",
+          "radius_m": 30,
+          "params": {
+            "on_horse": true
+          }
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.hear",
+            "en": "The sons of the sworn band.",
+            "hi": "शपथ-बद्ध दल के पुत्र।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_trigarta"
+          }
+        },
+        {
+          "id": "hold",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.hold",
+            "en": "Hold the pass. Unhorse and disarm the Trigarta riders (10). Kill no king.",
+            "hi": "दर्रा थामो। त्रिगर्त सवारों को घोड़ों से गिराओ और निःशस्त्र करो (10)। किसी राजा को मत मारो।"
+          },
+          "target": "obj_trigartas",
+          "count": 10,
+          "params": {
+            "nonlethal_bonus": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "king_killed",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_trigarta_prince"
+          },
+          "reason": {
+            "key": "m.ch18_the_white_horse.f.king_killed",
+            "en": "The king had ordered: defeat the kings, do not kill them. You killed one.",
+            "hi": "राजा का आदेश था: राजाओं को हराओ, मारो मत। तुमने एक को मार डाला।"
+          }
+        }
+      ],
+      "next": "sindhu"
+    },
+    {
+      "id": "sindhu",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sindhu",
+          "npc": "npc_s_cavalry",
+          "model": "sindhu_riders_x12",
+          "location": "loc_sindhu_border_camp",
+          "task": "fight_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "rider",
+          "npc": "npc_x_sindhu_rider",
+          "model": "rider_wounded",
+          "location": "loc_sindhu_border_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duhshala",
+          "npc": "npc_duhshala",
+          "model": "princess_widow",
+          "location": "loc_sindhu_border_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "grandson",
+          "npc": "npc_x_sindhu_grandson",
+          "model": "infant_in_arms",
+          "location": "loc_sindhu_border_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.ride",
+            "en": "The horse goes west, into Sindhu. The Sindhu men come out to fight.",
+            "hi": "घोड़ा पश्चिम की ओर सिंधु जाता है। सिंधु के लोग लड़ने निकलते हैं।"
+          },
+          "location": "loc_sindhu_border_camp",
+          "radius_m": 40,
+          "params": {
+            "on_horse": true
+          }
+        },
+        {
+          "id": "fight",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.fight",
+            "en": "Hold the line around the horse while Arjuna breaks their charge.",
+            "hi": "जब अर्जुन उनका आक्रमण तोड़ें, घोड़े के चारों ओर पंक्ति थामो।"
+          },
+          "params": {
+            "seconds": 90
+          }
+        },
+        {
+          "id": "wounded",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.wounded",
+            "en": "A wounded Sindhu rider lies under his horse and begs.",
+            "hi": "एक घायल सिंधु सवार अपने घोड़े के नीचे पड़ा गिड़गिड़ाता है।"
+          },
+          "params": {
+            "conversation": "c_wounded"
+          }
+        },
+        {
+          "id": "princess",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch18_the_white_horse.o.princess",
+            "en": "A woman walks out of the Sindhu camp with a child.",
+            "hi": "एक स्त्री एक बच्चे के साथ सिंधु शिविर से बाहर आती है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_duhshala"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_duhshala"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_ashvajit"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_vyasa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_duhshala"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_horse_ashvamedha" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_sindhu_grandson" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_barley_headman" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch18_the_white_horse.f.hurt_lords",
+        "en": "You struck one of the great.",
+        "hi": "तुमने किसी महान व्यक्ति पर प्रहार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch18_the_white_horse.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_release",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vyasa",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.1",
+            "en": "For a year the horse goes where it wishes. Where it goes, the land accepts the king, or fights for itself.",
+            "hi": "एक वर्ष तक घोड़ा जहाँ चाहे जाता है। जहाँ वह जाए, वह भूमि राजा को स्वीकार करे, या अपने लिए लड़े।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.2",
+            "en": "Arjuna. Do not kill the kings who stand against you. Defeat them, and leave them their thrones. There has been enough killing of kings.",
+            "hi": "अर्जुन। जो राजा तुम्हारे विरुद्ध खड़े हों उन्हें मारना मत। उन्हें हराओ, और उनके सिंहासन उन्हीं को छोड़ दो। राजाओं की हत्या बहुत हो चुकी।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.3",
+            "en": "As you say, brother.",
+            "hi": "जैसा आप कहें, भाई।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.4",
+            "en": "You. The old one with the Kuru scars. I hear you kept the grandsire's circle. Can you still ride?",
+            "hi": "तुम। कुरु घावों वाले बूढ़े। सुना है तुमने पितामह का घेरा संभाला। क्या अब भी सवारी कर सकते हो?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.5",
+            "en": "Better than I can walk, captain.",
+            "hi": "चलने से बेहतर, नायक।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_release.6",
+            "en": "Good. One rule. Nobody turns the horse. Not you, not me, not Arjuna. We follow.",
+            "hi": "अच्छा। एक नियम। घोड़े को कोई नहीं मोड़ता। न तुम, न मैं, न अर्जुन। हम पीछे चलते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wander",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wander.1",
+            "en": "A year of this. Some days it walks ten yojanas. Some days it eats grass in one field from dawn to dark.",
+            "hi": "एक वर्ष यही। कुछ दिन यह दस योजन चलता है। कुछ दिन सुबह से रात तक एक ही खेत में घास खाता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wander.2",
+            "en": "Like an old soldier.",
+            "hi": "एक बूढ़े सैनिक की तरह।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wander.3",
+            "en": "Marsh ahead. Hunters' nets. If it gets tangled, the whole year starts again.",
+            "hi": "आगे दलदल। शिकारियों के जाल। अगर यह फँसा, तो पूरा वर्ष फिर से शुरू होगा।"
+          }
+        }
+      ],
+      "interrupt": "restart_line",
+      "max_distance_m": 40
+    },
+    {
+      "id": "c_village",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_barley_headman",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_village.1",
+            "en": "A white horse with a gold plate on its head walks into my barley. That is a gift of the gods. It stays.",
+            "hi": "माथे पर सोने की पट्टी वाला एक श्वेत घोड़ा मेरे जौ में आता है। यह देवताओं का उपहार है। यह रहेगा।"
+          }
+        },
+        {
+          "speaker": "npc_a_farmer",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_village.2",
+            "en": "And it has eaten half the field!",
+            "hi": "और इसने आधा खेत खा लिया!"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_village.choice.pay",
+            "en": "Pay for the barley from your own gold and thank him for his care of the horse.",
+            "hi": "अपने सोने से जौ का मूल्य दो और घोड़े की देखभाल के लिए उसे धन्यवाद दो।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -3
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.horse_village",
+              "value": "paid"
+            }
+          ]
+        },
+        {
+          "id": "explain",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_village.choice.explain",
+            "en": "Tell him what the horse is, and what will come to his village if it is held.",
+            "hi": "उसे बताओ कि यह घोड़ा क्या है, और इसे रोकने पर उसके गाँव पर क्या आएगा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.horse_village",
+              "value": "explained"
+            }
+          ],
+          "then": "c_explain"
+        },
+        {
+          "id": "force",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_village.choice.force",
+            "en": "Break the gate.",
+            "hi": "फाटक तोड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.horse_village",
+              "value": "forced"
+            },
+            {
+              "do": "set_kings_men",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_explain",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_barley_headman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_explain.1",
+            "en": "The horse of the king? With Arjuna behind it? Open the gate! Open it and give it the good barley!",
+            "hi": "राजा का घोड़ा? अर्जुन पीछे? फाटक खोलो! खोलो और इसे अच्छा जौ दो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_explain.2",
+            "en": "It has already found the good barley.",
+            "hi": "इसने अच्छा जौ पहले ही ढूँढ लिया है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trigarta",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_trigarta_prince",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_trigarta.1",
+            "en": "Our fathers swore to kill Arjuna or die. They died. We are their sons. Turn the horse back, or come through us.",
+            "hi": "हमारे पिताओं ने अर्जुन को मारने या मरने की शपथ ली थी। वे मर गए। हम उनके पुत्र हैं। घोड़ा वापस मोड़ो, या हमारे बीच से आओ।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_trigarta.2",
+            "en": "The king has told me not to kill kings. Do not make that hard for me.",
+            "hi": "राजा ने मुझसे राजाओं को न मारने को कहा है। इसे मेरे लिए कठिन मत बनाओ।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_trigarta.3",
+            "en": "You heard him. Unhorse them. Take their bows. Nobody dies on this pass who does not have to.",
+            "hi": "तुमने सुना। उन्हें घोड़ों से गिराओ। उनके धनुष लो। इस दर्रे पर कोई न मरे जिसे मरना न हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_wounded",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_sindhu_rider",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wounded.1",
+            "en": "Mercy. My leg is under the horse. I cannot fight.",
+            "hi": "दया। मेरा पैर घोड़े के नीचे है। मैं लड़ नहीं सकता।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "free",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wounded.choice.free",
+            "en": "Lift the horse off him and bind his leg.",
+            "hi": "उस पर से घोड़ा हटाओ और उसका पैर बाँधो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch18.sindhu_rider",
+              "value": "freed"
+            }
+          ]
+        },
+        {
+          "id": "captive",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_wounded.choice.captive",
+            "en": "Take his weapons and leave him for the camp followers.",
+            "hi": "उसके शस्त्र लो और उसे शिविर-अनुचरों के लिए छोड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch18.sindhu_rider",
+              "value": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_duhshala",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duhshala",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.1",
+            "en": "Arjuna. I am Duhshala, your cousin, the only sister of the hundred. My husband died at your hands. When my son heard you were coming, his heart stopped from fear.",
+            "hi": "अर्जुन। मैं दुःशला हूँ, तुम्हारी बहन, सौ भाइयों की एकमात्र बहन। मेरे पति तुम्हारे हाथों मरे। जब मेरे पुत्र ने सुना कि तुम आ रहे हो, उसका हृदय भय से रुक गया।"
+          }
+        },
+        {
+          "speaker": "npc_duhshala",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.2",
+            "en": "This is his son. Your sister's grandson. Will you kill him too?",
+            "hi": "यह उसका पुत्र है। तुम्हारी बहन का पोता। क्या तुम इसे भी मारोगे?"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.3",
+            "en": "Stop the fighting! Put down the bows, all of you!",
+            "hi": "युद्ध रोको! धनुष नीचे करो, सब के सब!"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.4",
+            "en": "Sister, forgive me. Rule Sindhu for the child. No one will come against you again in my name.",
+            "hi": "बहन, मुझे क्षमा करो। बच्चे के लिए सिंधु पर राज करो। मेरे नाम से कोई फिर तुम्हारे विरुद्ध नहीं आएगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.5",
+            "en": "(to Ashvajit) I was at the dice. She was a girl then, crying in the gallery.",
+            "hi": "(अश्वजित से) मैं द्यूत के समय था। तब वह एक लड़की थी, दीर्घा में रोती हुई।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashvajit",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch18_the_white_horse.c_duhshala.6",
+            "en": "Everyone was someone, then. Mount up. The horse is moving.",
+            "hi": "तब हर कोई कोई न कोई था। चढ़ो। घोड़ा चल रहा है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "never_touch",
+      "text": {
+        "key": "m.ch18_the_white_horse.medal.never_touch",
+        "en": "Never come within five steps of the horse.",
+        "hi": "घोड़े के पाँच कदम के भीतर कभी मत जाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horse_crowded",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_dead",
+      "text": {
+        "key": "m.ch18_the_white_horse.medal.no_dead",
+        "en": "Hold the Trigarta pass without killing anyone.",
+        "hi": "बिना किसी को मारे त्रिगर्त दर्रा थामो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "killed_on_pass",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 25,
+    "xp": 900,
+    "skill_xp": {
+      "ashva": 50,
+      "shakti": 20,
+      "vak": 15,
+      "mriga": 10
+    },
+    "standing": {
+      "pandava": 2,
+      "trigarta": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch18_the_white_horse.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_ashvajit.trusts_sainik",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ashvamedhika Parva (Ganguli): on Vyasa's advice Yudhishthira performs the horse sacrifice; the horse wanders for a year guarded by Arjuna; Yudhishthira asks Arjuna not to kill kings but only defeat them; Arjuna fights the Trigartas (sons and grandsons of the slain), then the Sindhus; Duhshala comes out with her grandson, saying her son Suratha died of fear on hearing of Arjuna's coming, and Arjuna stops the fight and makes peace (Ashvamedhika 73-78). docs/research/story.txt line 58: player role horse escort.",
+      "url": "https://sacred-texts.com/hin/m14/index.htm"
+    },
+    {
+      "kind": "design",
+      "note": "Ashvajit, the Sainik, the barley village, the marsh nets, the wounded rider and all choices are our invention; the young Trigarta prince is a one-mission extra (npc_x_trigarta_prince) standing for the princes the epic names. Duhshala crying in the gallery at the dice is a design memory, not an epic fact."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_ashvamedha_ground = the sacrificial ground beside poi indra_pole_ground in settlement hastinapura; loc_kurujangala_marsh = a marsh on the Kurujangala pastures (region kurujangala); loc_kurujangala_horse_village = a barley village in region kurujangala; loc_trigarta_pass_road = the road at poi trigarta_pass (region trigarta_hills); loc_sindhu_border_camp = a Sindhu camp beyond poi nw_gate on the north road (region gandhara far realm, stands in for Sindhu, which is not on the map)."
+    }
+  ]
+}

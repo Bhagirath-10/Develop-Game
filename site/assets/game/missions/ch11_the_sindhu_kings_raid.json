@@ -1,0 +1,1696 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_sindhu_kings_raid",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_the_sindhu_kings_raid.title",
+    "en": "The Sindhu King's Raid",
+    "hi": "सिंधुराज की लूट"
+  },
+  "summary": {
+    "key": "m.ch11_the_sindhu_kings_raid.summary",
+    "en": "Jayadratha, king of Sindhu and husband of the Kuru princess, passes Kamyaka with his wedding train and carries off Draupadi while her husbands are hunting. Follow the chariot ruts as Nila's hunting partner, or ride in the Sindhu train as its Kuru guide and decide what kind of man you are when the order comes.",
+    "hi": "सिंधु का राजा और कुरु राजकुमारी का पति जयद्रथ अपने विवाह-काफ़िले के साथ काम्यक से गुज़रता है और पतियों के शिकार पर होने के समय द्रौपदी को उठा ले जाता है। नील के साथी शिकारी बनकर रथ के निशानों का पीछा करो, या सिंधु काफ़िले के कुरु मार्गदर्शक बनकर तय करो कि आदेश आने पर तुम कैसे आदमी हो।"
+  },
+  "chapter": 11,
+  "kingdom": "forest",
+  "tags": [
+    "branching",
+    "hunting",
+    "tracking",
+    "chase",
+    "moral_choice",
+    "kamyaka",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_nila",
+    "location": "loc_exile_ashrama",
+    "blip": {
+      "icon": "story",
+      "letter": "N",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11_the_golden_plough.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_exile_ashrama",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_bow_light",
+      "item_arrow_reed",
+      "item_spear",
+      "item_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "start",
+  "stages": [
+    {
+      "id": "start",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_morning"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "morning",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.morning",
+            "en": "Morning in Kamyaka.",
+            "hi": "काम्यक में सुबह।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_morning"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_escort"
+        },
+        {
+          "goto": "p_hunt"
+        }
+      ]
+    },
+    {
+      "id": "p_hunt",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "nishada_tracker",
+          "location": "loc_nilgai_plain"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "deer",
+          "npc": "npc_chital",
+          "model": "chital",
+          "location": "loc_nilgai_plain"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_hunt"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "track",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.track",
+            "en": "Hunt with Nila in the western thickets: find the chital's tracks.",
+            "hi": "पश्चिमी झाड़ियों में नील के साथ शिकार: चीतल के पदचिह्न खोजो।"
+          },
+          "minigame": "tracking",
+          "location": "loc_nilgai_plain",
+          "params": {
+            "animal": "chital",
+            "difficulty": 2
+          }
+        },
+        {
+          "id": "shot",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.shot",
+            "en": "One clean shot. Only what the hermitage will eat.",
+            "hi": "एक साफ़ तीर। बस उतना जितना आश्रम खाएगा।"
+          },
+          "minigame": "archery",
+          "count": 1,
+          "params": {
+            "target_animal": "chital",
+            "clean_kill_flag": "ch11.p_clean_kill",
+            "max_shots": 3
+          }
+        }
+      ],
+      "next": "p_alarm"
+    },
+    {
+      "id": "p_alarm",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhatreyika",
+          "npc": "npc_x_dhatreyika",
+          "model": "village_woman",
+          "location": "loc_nilgai_plain"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_alarm"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "alarm",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.alarm",
+            "en": "A woman is running through the trees, calling.",
+            "hi": "एक स्त्री पेड़ों के बीच दौड़ती हुई पुकार रही है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_p_alarm"
+          }
+        }
+      ],
+      "next": "p_track"
+    },
+    {
+      "id": "p_track",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "priest",
+          "location": "loc_sindhu_road_kamyaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wheel_ruts",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.wheel_ruts",
+            "en": "Follow the chariot ruts west through the forest.",
+            "hi": "रथ के पहियों के निशानों के सहारे वन में पश्चिम की ओर चलो।"
+          },
+          "minigame": "tracking",
+          "params": {
+            "trail": "chariot_ruts",
+            "difficulty": 3,
+            "helper": "nila"
+          }
+        },
+        {
+          "id": "reach_dhaumya",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.reach_dhaumya",
+            "en": "Catch up with the priest who is following the chariots on foot.",
+            "hi": "पैदल रथों के पीछे जा रहे पुरोहित तक पहुँचो।"
+          },
+          "location": "loc_sindhu_road_kamyaka",
+          "radius_m": 15
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_dhaumya"
+        }
+      ],
+      "next": "p_battle"
+    },
+    {
+      "id": "p_battle",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "sindhu_foot",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jayadratha",
+          "npc": "npc_jayadratha",
+          "model": "king",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "sindhu_foot",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_p_battle"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "footmen",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.footmen",
+            "en": "The sons of Pandu are coming up in their chariots. Break the Sindhu foot soldiers at the rear of the column (10).",
+            "hi": "पांडु के पुत्र रथों में आ रहे हैं। काफ़िले के पिछले भाग के सिंधु पैदल सैनिकों को तोड़ो (10)।"
+          },
+          "target": "npc_s_padati",
+          "count": 10,
+          "params": {
+            "faction": "sindhu",
+            "spare_fleeing": true,
+            "spared_counter": "fleeing_spared"
+          }
+        },
+        {
+          "id": "guard_priest",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.guard_priest",
+            "en": "Keep Dhaumya alive. He will not stop walking toward the chariot.",
+            "hi": "धौम्य को जीवित रखो। वे रथ की ओर चलना नहीं रोकेंगे।"
+          },
+          "target": "npc_dhaumya",
+          "time_limit_s": 90
+        }
+      ],
+      "fail": [
+        {
+          "id": "priest_down",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_dhaumya"
+          },
+          "reason": {
+            "key": "m.ch11_the_sindhu_kings_raid.f.priest_down",
+            "en": "The priest of the Pandavas is killed in the road.",
+            "hi": "पांडवों के पुरोहित रास्ते में मारे गए।"
+          }
+        }
+      ],
+      "next": "p_names"
+    },
+    {
+      "id": "p_names",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_names"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "names",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.names",
+            "en": "On the chariot, Draupadi stands up.",
+            "hi": "रथ पर द्रौपदी खड़ी हो जाती हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_names"
+          }
+        }
+      ],
+      "next": "p_bring_back"
+    },
+    {
+      "id": "p_bring_back",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_sindhu_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_sindhu_road_kamyaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_horses",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.lead_horses",
+            "en": "Jayadratha has jumped down and run. Lead the horses of the chariot that carries Draupadi back to the hermitage, with Dhaumya and the twins.",
+            "hi": "जयद्रथ कूदकर भाग गया है। द्रौपदी को ले जा रहे रथ के घोड़ों को धौम्य और जुड़वाँ भाइयों के साथ आश्रम तक वापस ले चलो।"
+          },
+          "target": "obj_sindhu_chariot",
+          "location": "loc_exile_ashrama",
+          "radius_m": 20,
+          "params": {
+            "lead_on_foot": true,
+            "gentle": true,
+            "jolt_counter": "jolts"
+          }
+        }
+      ],
+      "next": "judgment"
+    },
+    {
+      "id": "k_escort",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_sindhu_train",
+          "model": "ox_cart_column_x6",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jayadratha",
+          "npc": "npc_jayadratha",
+          "model": "king",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kotikasya",
+          "npc": "npc_x_kotikasya",
+          "model": "warrior_prince",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "guard",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sindhu_foot",
+          "npc": "npc_s_padati",
+          "model": "soldier",
+          "location": "loc_kamyaka_forest_road"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_brief"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.k_brief",
+            "en": "The Sindhu train halts at the forest edge.",
+            "hi": "सिंधु का काफ़िला वन के किनारे रुकता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_brief"
+          }
+        },
+        {
+          "id": "guide",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.guide",
+            "en": "Guide King Jayadratha's wedding train along the forest road past Kamyaka.",
+            "hi": "राजा जयद्रथ के विवाह-काफ़िले को काम्यक के पास से वन-मार्ग पर ले चलो।"
+          },
+          "target": "obj_sindhu_train",
+          "location": "loc_exile_ashrama",
+          "radius_m": 60,
+          "params": {
+            "walk_ahead": true
+          }
+        }
+      ],
+      "next": "k_guests"
+    },
+    {
+      "id": "k_guests",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dhaumya",
+          "npc": "npc_dhaumya",
+          "model": "priest",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_guests"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_welcome",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.k_welcome",
+            "en": "A woman stands at the door of a hermitage.",
+            "hi": "आश्रम के द्वार पर एक स्त्री खड़ी है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_guests"
+          }
+        },
+        {
+          "id": "k_seizure",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.k_seizure",
+            "en": "The king of Sindhu walks to the hut himself.",
+            "hi": "सिंधु का राजा स्वयं कुटी की ओर जाता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_seizure"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_seizure"
+        }
+      ],
+      "next": "k_choice"
+    },
+    {
+      "id": "k_choice",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_choice"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "k_what",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.k_what",
+            "en": "The chariots are turning for the road. Choose.",
+            "hi": "रथ रास्ते की ओर मुड़ रहे हैं। चुनो।"
+          },
+          "params": {
+            "conversation": "c_k_choice"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "ch11.k_raid",
+            "equals": "told"
+          },
+          "goto": "k_help_priest"
+        },
+        {
+          "goto": "k_flee"
+        }
+      ]
+    },
+    {
+      "id": "k_help_priest",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_trail_fork",
+          "model": "path_fork_x3",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_shortcut"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_priest",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.lead_priest",
+            "en": "Take Dhaumya by the hunters' short cut so he keeps the chariots in sight.",
+            "hi": "धौम्य को शिकारियों के छोटे रास्ते से ले चलो ताकि रथ उनकी नज़र में रहें।"
+          },
+          "target": "npc_dhaumya",
+          "location": "loc_sindhu_road_kamyaka",
+          "radius_m": 20,
+          "params": {
+            "shortcut": true
+          }
+        },
+        {
+          "id": "mark_trail",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.mark_trail",
+            "en": "Break branches at the forks for the sons of Pandu to follow (3).",
+            "hi": "दोराहों पर डालियाँ तोड़ो ताकि पांडु के पुत्र पीछे आ सकें (3)।"
+          },
+          "target": "obj_trail_fork",
+          "count": 3
+        }
+      ],
+      "next": "k_meet_bhima"
+    },
+    {
+      "id": "k_meet_bhima",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hands_up",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.hands_up",
+            "en": "The chariots of the sons of Pandu are on the road. Stand still with your spear down.",
+            "hi": "पांडु के पुत्रों के रथ रास्ते पर हैं। भाला नीचे करके खड़े रहो।"
+          },
+          "params": {
+            "seconds": 10,
+            "pose": "spear_down"
+          }
+        },
+        {
+          "id": "k_bhima",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.k_bhima",
+            "en": "Bhima reaches you first.",
+            "hi": "भीम सबसे पहले तुम तक पहुँचते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_bhima"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_bhima"
+        }
+      ],
+      "next": "judgment"
+    },
+    {
+      "id": "k_flee",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nakula",
+          "npc": "npc_nakula",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sahadeva",
+          "npc": "npc_sahadeva",
+          "model": "warrior_prince",
+          "location": "loc_sindhu_road_kamyaka"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "survive",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.survive",
+            "en": "The sons of Pandu fall on the Sindhu column. Get out of it alive, and do not raise your spear against them (60 s).",
+            "hi": "पांडु के पुत्र सिंधु काफ़िले पर टूट पड़े। जीवित निकलो, और उन पर भाला मत उठाओ (60 से.)।"
+          },
+          "time_limit_s": 60,
+          "params": {
+            "no_attack_on": [
+              "npc_bhima",
+              "npc_arjuna",
+              "npc_yudhishthira",
+              "npc_nakula",
+              "npc_sahadeva"
+            ]
+          }
+        },
+        {
+          "id": "get_away",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.get_away",
+            "en": "Get into the thickets beside the road.",
+            "hi": "सड़क के किनारे की झाड़ियों में छिप जाओ।"
+          },
+          "location": "loc_sindhu_thicket",
+          "radius_m": 15,
+          "params": {
+            "watchers": [
+              "bhima",
+              "arjuna"
+            ],
+            "detect_meter_s": 3.0
+          }
+        }
+      ],
+      "next": "judgment"
+    },
+    {
+      "id": "judgment",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16
+        },
+        {
+          "do": "spawn_npc",
+          "id": "jayadratha",
+          "npc": "npc_jayadratha",
+          "model": "king",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "prince_travel",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "queen",
+          "location": "loc_exile_ashrama"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_judgment"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "the_judgment",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_sindhu_kings_raid.o.the_judgment",
+            "en": "Bhima brings the king of Sindhu back, bound.",
+            "hi": "भीम सिंधु के राजा को बाँधकर लाते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_judgment"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_draupadi",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhaumya"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_dhatreyika"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_yudhishthira" },
+          { "type": "npc_hurt_by_player", "npc": "npc_bhima" },
+          { "type": "npc_hurt_by_player", "npc": "npc_arjuna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_nakula" },
+          { "type": "npc_hurt_by_player", "npc": "npc_sahadeva" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_sindhu_kings_raid.f.hurt_draupadi",
+        "en": "You harmed those the hermitage shelters. There is no way back from that.",
+        "hi": "आश्रम में शरण पाए लोगों को तुमने हानि पहुँचाई। इससे लौटने का कोई रास्ता नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_the_sindhu_kings_raid.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_morning",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_morning.1",
+            "en": "(Twelve years is long enough to learn a forest. Long enough to forget a city. The deer here know your step now.)",
+            "hi": "(बारह वर्ष किसी वन को जानने के लिए काफ़ी हैं। किसी नगर को भूलने के लिए भी। यहाँ के हिरण अब तुम्हारे क़दम पहचानते हैं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_hunt",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_hunt.1",
+            "en": "The sons of Pandu went four ways this morning. The queen stays with the priest. Everyone wants meat for the brahmins.",
+            "hi": "पांडु के पुत्र आज सुबह चार दिशाओं में गए हैं। रानी पुरोहित के साथ हैं। सबको ब्राह्मणों के लिए मांस चाहिए।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_hunt.2",
+            "en": "One deer, Nila. As you taught me.",
+            "hi": "एक हिरण, नील। जैसा तुमने सिखाया।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_hunt.3",
+            "en": "As I taught you. Then why are you walking like an elephant?",
+            "hi": "जैसा मैंने सिखाया। तो हाथी जैसे क्यों चल रहे हो?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_alarm",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_dhatreyika",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.1",
+            "en": "Where are the princes? The king of Sindhu came with his army. He has taken her! He has taken the queen in his chariot!",
+            "hi": "राजकुमार कहाँ हैं? सिंधु का राजा अपनी सेना लेकर आया। वह उन्हें ले गया! रानी को अपने रथ में ले गया!"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.2",
+            "en": "Which road?",
+            "hi": "कौन सा रास्ता?"
+          }
+        },
+        {
+          "speaker": "npc_x_dhatreyika",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.3",
+            "en": "West. The priest is running after them on foot. He would not stop.",
+            "hi": "पश्चिम। पुरोहित पैदल उनके पीछे दौड़ रहे हैं। वे रुके नहीं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.4",
+            "en": "Go to the eldest's horn. Blow it. We follow the ruts.",
+            "hi": "ज्येष्ठ का शंख लो। बजाओ। हम निशानों के पीछे जाते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.5",
+            "en": "Chariots on soft ground. Even you can follow that.",
+            "hi": "नरम ज़मीन पर रथ। यह तो तुम भी पकड़ लोगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_alarm.6",
+            "en": "Run, Nila.",
+            "hi": "दौड़ो, नील।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_dhaumya",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_dhaumya.1",
+            "en": "King of Sindhu! You cannot take her without facing her husbands! That is the law of warriors!",
+            "hi": "सिंधुराज! उनके पतियों से युद्ध किए बिना तुम उन्हें नहीं ले जा सकते! यही क्षत्रियों का धर्म है!"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_dhaumya.2",
+            "en": "Soldier. They are coming. Listen: wheels behind us.",
+            "hi": "सैनिक। वे आ रहे हैं। सुनो: पीछे पहियों की आवाज़।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_p_battle",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 50,
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_battle.1",
+            "en": "Jayadratha! Turn round!",
+            "hi": "जयद्रथ! पीछे मुड़!"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_battle.2",
+            "en": "The foot soldiers are running. Let them run!",
+            "hi": "पैदल सैनिक भाग रहे हैं। भागने दो!"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_p_battle.3",
+            "en": "I am not leaving this road.",
+            "hi": "मैं यह रास्ता नहीं छोड़ूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_names",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.1",
+            "en": "Who are they? Tell me which is which!",
+            "hi": "वे कौन हैं? बताओ कौन कौन है!"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.2",
+            "en": "You will know them now. The tall one with the dark skin, whose eyes are on you, is Yudhishthira, the king.",
+            "hi": "अब तुम उन्हें जान लोगे। वह लंबा साँवला, जिसकी आँखें तुम पर हैं, युधिष्ठिर हैं, राजा।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.3",
+            "en": "The one with the mace who never forgets is Bhima. The archer is Arjuna. Behind them, the twins. All of them have come for you.",
+            "hi": "गदा वाले, जो कभी नहीं भूलते, भीम हैं। धनुर्धर अर्जुन हैं। उनके पीछे जुड़वाँ। सब तुम्हारे लिए आए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.4",
+            "en": "(He jumps from the chariot and runs for the trees.)",
+            "hi": "(वह रथ से कूदकर पेड़ों की ओर भागता है।)"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.5",
+            "en": "Bhima, Arjuna. Bring him alive. He is our sister's husband.",
+            "hi": "भीम, अर्जुन। उसे जीवित लाओ। वह हमारी बहन का पति है।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_names.6",
+            "en": "Soldier. Bring her home. Slowly.",
+            "hi": "सैनिक। उन्हें घर ले चलो। धीरे-धीरे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_brief.1",
+            "en": "So you are the Kuru guide my brother-in-law sends me. Get us through this forest before the Shalva bride grows old.",
+            "hi": "तो तुम वह कुरु मार्गदर्शक हो जिसे मेरे साले ने भेजा है। शाल्व की दुल्हन के बूढ़ी होने से पहले हमें इस वन से निकालो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_brief.2",
+            "en": "(low) The road passes the exiles' hermitage. Bahu said, do not stop there.",
+            "hi": "(धीमे) रास्ता निर्वासितों के आश्रम के पास से जाता है। बाहु ने कहा था, वहाँ मत रुकना।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_brief.3",
+            "en": "Then we do not stop there.",
+            "hi": "तो हम वहाँ नहीं रुकेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_guests",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_kotikasya",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_guests.1",
+            "en": "Lady, my king of Sindhu asks: whose wife are you, alone in this forest?",
+            "hi": "देवी, मेरे सिंधुराज पूछते हैं: आप किसकी पत्नी हैं, इस वन में अकेली?"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_guests.2",
+            "en": "I am Draupadi, wife of the five sons of Pandu. They are hunting and will be back soon. You are kin of my husbands; rest here as our guests until they come.",
+            "hi": "मैं द्रौपदी हूँ, पांडु के पाँच पुत्रों की पत्नी। वे शिकार पर हैं और जल्द लौटेंगे। आप मेरे पतियों के संबंधी हैं; उनके आने तक हमारे अतिथि बनकर विश्राम करें।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_guests.3",
+            "en": "(She offers them water and food. As guests. Do they not know who she is?)",
+            "hi": "(वे उन्हें पानी और भोजन दे रही हैं। अतिथि की तरह। क्या ये नहीं जानते वे कौन हैं?)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_seizure",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.1",
+            "en": "Leave these beggars, lady. Come with me and be a queen of Sindhu.",
+            "hi": "इन भिखारियों को छोड़ दो, देवी। मेरे साथ चलो और सिंधु की रानी बनो।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.2",
+            "en": "You are a guest and a kinsman, and you speak like this? Go before they return. You have no idea whom you insult.",
+            "hi": "तुम अतिथि हो, संबंधी हो, और ऐसे बोलते हो? उनके लौटने से पहले चले जाओ। तुम्हें पता नहीं तुम किसका अपमान कर रहे हो।"
+          }
+        },
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.3",
+            "en": "(He takes her by the arm. She pushes him so hard that he falls. His men close round her, and she is forced up onto his chariot.)",
+            "hi": "(वह उनकी बाँह पकड़ता है। वे उसे इतनी ज़ोर से धकेलती हैं कि वह गिर पड़ता है। उसके आदमी उन्हें घेर लेते हैं, और उन्हें ज़बरदस्ती रथ पर चढ़ा दिया जाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.4",
+            "en": "You cannot take her without fighting her husbands! I will follow you on foot to the end of the world!",
+            "hi": "उनके पतियों से लड़े बिना तुम उन्हें नहीं ले जा सकते! मैं पैदल तुम्हारे पीछे दुनिया के छोर तक चलूँगा!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_seizure.5",
+            "en": "This is not a wedding. This is a raid. And we are in it.",
+            "hi": "यह विवाह नहीं है। यह लूट है। और हम इसमें शामिल हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_choice",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kotikasya",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_choice.1",
+            "en": "Kuru! Hold the lead horses while we turn the carts! Move!",
+            "hi": "कुरु! जब तक हम गाड़ियाँ मोड़ें, आगे के घोड़े पकड़ो! चलो!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_choice.2",
+            "en": "Whatever you do, I do.",
+            "hi": "तुम जो करोगे, मैं भी वही करूँगा।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell_priest",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_choice.choice.tell_priest",
+            "en": "Drop out of the line. Run to Dhaumya and show him the short cut the train must take.",
+            "hi": "पंक्ति से निकल जाओ। धौम्य के पास दौड़कर उन्हें वह छोटा रास्ता दिखाओ जिससे काफ़िला जाएगा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 8
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_raid",
+              "value": "told"
+            }
+          ]
+        },
+        {
+          "id": "stand_aside",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_choice.choice.stand_aside",
+            "en": "Stand where you are. You were sent to guide, not to fight for anyone.",
+            "hi": "जहाँ हो वहीं खड़े रहो। तुम्हें राह दिखाने भेजा गया था, किसी के लिए लड़ने नहीं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_raid",
+              "value": "aside"
+            }
+          ]
+        },
+        {
+          "id": "hold_horses",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_choice.choice.hold_horses",
+            "en": "Hold the horses. Orders are orders.",
+            "hi": "घोड़े पकड़ो। आदेश तो आदेश है।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.k_raid",
+              "value": "helped"
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch11_the_sindhu_kings_raid.prayaschitta.c_k_choice.hold_horses",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_k_shortcut",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 15,
+      "lines": [
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_shortcut.1",
+            "en": "You are the Kuru guide. Why help me?",
+            "hi": "तुम कुरु मार्गदर्शक हो। मेरी सहायता क्यों?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_shortcut.2",
+            "en": "Because I was asked to guide a wedding, priest. Not this.",
+            "hi": "क्योंकि मुझे विवाह की राह दिखाने को कहा गया था, पुरोहित। यह नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_shortcut.3",
+            "en": "Then break a branch at every fork. Her husbands will read it.",
+            "hi": "तो हर दोराहे पर एक डाली तोड़ो। उनके पति इसे पढ़ लेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_bhima",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_bhima.1",
+            "en": "A Kuru spear! You ride with the man who took her?",
+            "hi": "कुरु भाला! तुम उस आदमी के साथ हो जो उन्हें ले गया?"
+          }
+        },
+        {
+          "speaker": "npc_dhaumya",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_bhima.2",
+            "en": "Bhima, stop. This one broke the branches you followed. He left the column for me.",
+            "hi": "भीम, रुको। इसी ने वे डालियाँ तोड़ीं जिनके सहारे तुम आए। इसने मेरे लिए काफ़िला छोड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_bhima.3",
+            "en": "...Then stand out of my way, Kuru. Jayadratha is running.",
+            "hi": "...तो मेरे रास्ते से हटो, कुरु। जयद्रथ भाग रहा है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_bhima.4",
+            "en": "Bahu will hear of this.",
+            "hi": "बाहु तक यह बात पहुँचेगी।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_bhima.5",
+            "en": "Let him hear. I will tell him myself.",
+            "hi": "पहुँचने दो। मैं ख़ुद उन्हें बताऊँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_flee",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_flee.1",
+            "en": "The Sindhu men are breaking! Into the trees!",
+            "hi": "सिंधु वाले टूट रहे हैं! पेड़ों में चलो!"
+          }
+        },
+        {
+          "speaker": "npc_x_kotikasya",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_flee.2",
+            "en": "Kuru coward! Stand and fight!",
+            "hi": "कायर कुरु! खड़े होकर लड़ो!"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_k_flee.3",
+            "en": "Not against them. Not for this.",
+            "hi": "उनके विरुद्ध नहीं। इसके लिए नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_judgment",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.1",
+            "en": "Here is the king of Sindhu. He says he is our slave now. I have left him five tufts of hair, one for each of us, so he remembers.",
+            "hi": "यह रहा सिंधुराज। कहता है अब हमारा दास है। मैंने इसके सिर पर बालों की पाँच चोटियाँ छोड़ी हैं, हम में से हर एक के लिए, ताकि याद रखे।"
+          }
+        },
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.2",
+            "en": "(The king kneels in the dust with his head shaved, his eyes on the ground.)",
+            "hi": "(सिर मुँड़ाए राजा धूल में घुटने टेके बैठा है, नज़रें ज़मीन पर।)"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.3",
+            "en": "Let him go, Bhima. He is the husband of our sister Duhshala.",
+            "hi": "इसे छोड़ दो, भीम। यह हमारी बहन दुःशला का पति है।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.4",
+            "en": "He has been made a slave and set free in front of all of us. That is enough. Let him go.",
+            "hi": "हम सबके सामने इसे दास बनाया गया और मुक्त किया गया। इतना काफ़ी है। इसे जाने दो।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.5",
+            "en": "You are free, king of Sindhu. Never do such a thing again.",
+            "hi": "तुम मुक्त हो, सिंधुराज। फिर कभी ऐसा मत करना।"
+          }
+        },
+        {
+          "speaker": "npc_jayadratha",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_the_sindhu_kings_raid.c_judgment.6",
+            "en": "(He walks away without a word. Those who see his face say it was not the face of a man who has been forgiven.)",
+            "hi": "(वह बिना एक शब्द कहे चला जाता है। जिन्होंने उसका चेहरा देखा, वे कहते हैं वह क्षमा पाए आदमी का चेहरा नहीं था।)"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean_kill",
+      "text": {
+        "key": "m.ch11_the_sindhu_kings_raid.medal.clean_kill",
+        "en": "Pandava side: bring down the chital with one arrow.",
+        "hi": "पांडव पक्ष: एक ही तीर से चीतल गिराओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch11.p_clean_kill",
+        "equals": true
+      }
+    },
+    {
+      "id": "mercy",
+      "text": {
+        "key": "m.ch11_the_sindhu_kings_raid.medal.mercy",
+        "en": "Pandava side: let at least four fleeing Sindhu men go.",
+        "hi": "पांडव पक्ष: कम से कम चार भागते सिंधु सैनिकों को जाने दो।"
+      },
+      "check": {
+        "type": "counter_at_least",
+        "counter": "fleeing_spared",
+        "value": 4
+      }
+    },
+    {
+      "id": "the_branches",
+      "text": {
+        "key": "m.ch11_the_sindhu_kings_raid.medal.the_branches",
+        "en": "Kaurava side: mark every fork for the sons of Pandu.",
+        "hi": "कौरव पक्ष: पांडु के पुत्रों के लिए हर दोराहे पर निशान लगाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "mark_trail"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 420,
+    "skill_xp": {
+      "mriga": 35,
+      "dhanus": 20,
+      "shakti": 20,
+      "bala": 20
+    }
+  },
+  "outcomes": [
+    {
+      "id": "pandava_side",
+      "when": {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        },
+        "skill_xp": {
+          "mriga": 15
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_sindhu_kings_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.draupadi.knows_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kaurava_told",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.k_raid",
+        "equals": "told"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "pandava": 1,
+          "kuru": -1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_sindhu_kings_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.dhaumya.owes_sainik",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_bahu.angry_at_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kaurava_helped",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.k_raid",
+        "equals": "helped"
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_sindhu_kings_raid.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.bhima.hates_sainik",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_sindhu_kings_raid.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Draupadi-harana: the Pandavas go hunting in four directions leaving Draupadi at the hermitage with Dhaumya; Jayadratha, king of Sindhu and husband of Duhshala, on his way to marry in the Shalva country, sees her and sends Kotikasya to ask who she is; she receives them as guests; Jayadratha asks her to leave the Pandavas; she rebukes him and pushes him down; he forces her onto his chariot; Dhaumya follows on foot calling on the law of warriors; her maid Dhatreyika tells the returning Pandavas; on the chariot Draupadi names each of her husbands to Jayadratha; he flees; Bhima catches him, shaves his head leaving five tufts and makes him say he is a slave; Yudhishthira and Draupadi let him go. Vana Parva, sections 262-271 (Ganguli; [CHECK] details, the five tufts are marked [CHECK] in the roster)."
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik on either side, Nila, Kshema, the hunt, the short cut, the broken branches and the choice in the Sindhu train are our invention. Draupadi is shown speaking and resisting; the seizure is told in one line and is not shown as spectacle (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_exile_ashrama = settlement exile_ashrama (Kamyaka); loc_nilgai_plain = poi nilgai_plain; loc_kamyaka_forest_road = east entry road of Kamyaka; loc_sindhu_road_kamyaka = the forest road 2 km west of exile_ashrama toward the Sarasvati (region kamyaka); loc_sindhu_thicket = thicket beside that road, 150 m north of it."
+    }
+  ]
+}

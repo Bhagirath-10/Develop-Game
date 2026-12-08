@@ -1,0 +1,1286 @@
+{
+  "schema_version": "1.0",
+  "id": "ch15_karna_takes_the_field",
+  "kind": "story",
+  "title": {
+    "key": "m.ch15_karna_takes_the_field.title",
+    "en": "Karna Takes the Field",
+    "hi": "कर्ण रणभूमि में"
+  },
+  "summary": {
+    "key": "m.ch15_karna_takes_the_field.summary",
+    "en": "Day 11. Bhishma lies on his bed of arrows and Karna, who has not fought for ten days, goes to him before dawn. Drive him there, hear what you should not, then drive the reserve chariot behind Karna on his first day of war: keep his quivers full, decide the fate of a fallen enemy driver, and race the teacher's push towards Yudhishthira.",
+    "hi": "ग्यारहवाँ दिन। भीष्म बाणों की शय्या पर हैं और कर्ण, जो दस दिन नहीं लड़े, भोर से पहले उनके पास जाते हैं। उन्हें वहाँ ले जाओ, वह सुनो जो तुम्हें नहीं सुनना चाहिए, फिर युद्ध के उनके पहले दिन कर्ण के पीछे सुरक्षित रथ चलाओ: उनके तरकश भरे रखो, गिरे हुए शत्रु सारथी का भाग्य तय करो, और युधिष्ठिर की ओर आचार्य के धावे के साथ दौड़ो।"
+  },
+  "chapter": 15,
+  "kingdom": "kuru",
+  "tags": [
+    "drona_parva",
+    "day_11",
+    "battle",
+    "chariot",
+    "bhanu",
+    "kaurava_side"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_karna_tent",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch14.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 3,
+      "to": 6
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_karna_tent",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_drivers_goad",
+      "item_drivers_dagger",
+      "item_linchpin_kit",
+      "item_shield_hide"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "arrow_bed",
+  "stages": [
+    {
+      "id": "arrow_bed",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4.5
+        },
+        {
+          "do": "set_weather",
+          "value": "mist_pre_dawn"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_four_horse_white",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_reserve_chariot",
+          "model": "chariot_two_horse_light_anga",
+          "location": "loc_karna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhishma_bed",
+          "npc": "npc_bhishma",
+          "model": "bhishma_arrow_bed",
+          "location": "loc_arrow_bed"
+        },
+        {
+          "do": "give_item",
+          "item": "item_linchpin_kit"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_drive_out"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "yoke",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.yoke",
+            "en": "Check the wheels and linchpins of Karna's chariot before dawn.",
+            "hi": "भोर से पहले कर्ण के रथ के पहिए और कीलें जाँचो।"
+          },
+          "minigame": "wheel_fitting",
+          "params": {
+            "difficulty": 2
+          }
+        },
+        {
+          "id": "drive_bed",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.drive_bed",
+            "en": "Drive Karna to Bhishma's bed of arrows.",
+            "hi": "कर्ण को भीष्म की बाण-शय्या तक ले चलो।"
+          },
+          "location": "loc_arrow_bed",
+          "radius_m": 25
+        }
+      ],
+      "fail": [
+        {
+          "id": "blessing_disturbed",
+          "when": {
+            "type": "distance_less",
+            "entity": "bhishma_bed",
+            "meters": 6
+          },
+          "reason": {
+            "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
+            "en": "You walked in on a private farewell. Karna sends you back to the camp.",
+            "hi": "तुम एक निजी विदा के बीच में चले गए। कर्ण तुम्हें शिविर लौटा देते हैं।"
+          },
+          "warn_first": { "key": "m.ch15_karna_takes_the_field.w.blessing_disturbed", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "blessing"
+    },
+    {
+      "id": "blessing",
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_blessing"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "wait_back",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.wait_back",
+            "en": "Wait with the horses at a distance.",
+            "hi": "घोड़ों के साथ कुछ दूर प्रतीक्षा करो।"
+          },
+          "params": {
+            "seconds": 20,
+            "stay_in_radius_m": 30
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blessing_disturbed",
+          "when": {
+            "type": "distance_less",
+            "entity": "bhishma_bed",
+            "meters": 6
+          },
+          "reason": {
+            "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
+            "en": "You walked in on a private farewell. Karna sends you back to the camp.",
+            "hi": "तुम एक निजी विदा के बीच में चले गए। कर्ण तुम्हें शिविर लौटा देते हैं।"
+          },
+          "warn_first": { "key": "m.ch15_karna_takes_the_field.w.blessing_disturbed", "en": "Keep back.", "hi": "दूर रहो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "next": "council"
+    },
+    {
+      "id": "council",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5.5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "warrior_prince",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona",
+          "npc": "npc_drona",
+          "model": "guru_armoured",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shakuni",
+          "npc": "npc_shakuni",
+          "model": "gandhara",
+          "location": "loc_kaurava_council_tent"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_council",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.to_council",
+            "en": "Bring Karna to the council tent of the Kaurava camp.",
+            "hi": "कर्ण को कौरव शिविर के परिषद-तंबू तक लाओ।"
+          },
+          "location": "loc_kaurava_council_tent",
+          "radius_m": 20
+        },
+        {
+          "id": "hear_council",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.hear_council",
+            "en": "The kings choose a new commander.",
+            "hi": "राजा नया सेनापति चुनते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_council"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_council"
+        },
+        {
+          "do": "give_item",
+          "item": "item_arrow_bundles_6"
+        },
+        {
+          "do": "give_item",
+          "item": "item_spare_wheel"
+        }
+      ],
+      "next": "first_charge"
+    },
+    {
+      "id": "first_charge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "set_weather",
+          "value": "dust"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "karna",
+          "task": "walk_to",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna_driver",
+          "npc": "npc_s_sarathi",
+          "model": "suta",
+          "location": "loc_kaurava_council_tent"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_wrecks",
+          "model": "broken_chariot_group_8",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_field"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_karna",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.follow_karna",
+            "en": "Drive the reserve chariot sixty paces behind Karna.",
+            "hi": "सुरक्षित रथ को कर्ण के साठ कदम पीछे चलाओ।"
+          },
+          "target": "npc_karna",
+          "location": "loc_field_middle",
+          "radius_m": 30,
+          "params": {
+            "keep_distance_m": [
+              30,
+              90
+            ],
+            "by_chariot": true
+          }
+        },
+        {
+          "id": "no_wreck",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.no_wreck",
+            "en": "Find a way through the broken chariots.",
+            "hi": "टूटे रथों के बीच से रास्ता निकालो।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 40,
+          "params": {
+            "obstacles": "wreck_field_day11"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_karna",
+          "when": {
+            "type": "distance_greater",
+            "entity": "karna",
+            "meters": 250
+          },
+          "reason": {
+            "key": "m.ch15_karna_takes_the_field.f.lost_karna",
+            "en": "You lost Karna in the dust. A driver who cannot be found is no driver.",
+            "hi": "तुमने धूल में कर्ण को खो दिया। जो सारथी मिल न सके वह सारथी नहीं।"
+          },
+          "warn_first": {
+            "key": "m.ch15_karna_takes_the_field.f.lost_karna.warn",
+            "en": "Close up on Karna's chariot!",
+            "hi": "कर्ण के रथ के पास पहुँचो!"
+          },
+          "warn_seconds": 25
+        }
+      ],
+      "next": "resupply"
+    },
+    {
+      "id": "resupply",
+      "checkpoint": true,
+      "on_enter": [ { "do": "start_timer", "timer": "resupply_gold", "seconds": 210 }, { "do": "play_dialogue", "conversation": "c_quiver" }, { "do": "spawn_npc", "id": "panchala_archers", "npc": "npc_s_archer", "model": "panchala_archers_x8", "location": "loc_field_pandava_front", "task": "fight_player" } ],
+      "objectives": [
+        {
+          "id": "bundles",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.bundles",
+            "en": "Karna's quivers are running dry. Bring arrow bundles to his chariot (3 times).",
+            "hi": "कर्ण के तरकश खाली हो रहे हैं। उनके रथ तक बाणों के गट्ठर पहुँचाओ (3 बार)।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 3,
+          "location": "loc_field_middle",
+          "radius_m": 8,
+          "params": {
+            "deliver_to": "karna",
+            "reload_at": "loc_field_arrow_carts_k"
+          }
+        },
+        {
+          "id": "spare_wheel",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.spare_wheel",
+            "en": "Optional: a wheel of the command chariot is cracking. Bring the spare wheel.",
+            "hi": "वैकल्पिक: आदेश-रथ का एक पहिया चटक रहा है। अतिरिक्त पहिया लाओ।"
+          },
+          "target": "item_spare_wheel",
+          "location": "loc_field_middle",
+          "radius_m": 8,
+          "optional": true
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "resupply_gold"
+        }
+      ],
+      "next": "driver_down"
+    },
+    {
+      "id": "driver_down",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "panchala_driver",
+          "npc": "npc_x_panchala_driver",
+          "model": "suta_wounded",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "footmen",
+          "npc": "npc_s_padati",
+          "model": "kaurava_footmen_x3",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_driver"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "reach_driver",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.reach_driver",
+            "en": "A Pandava driver lies under his own chariot. Footmen are closing in on him.",
+            "hi": "एक पांडव सारथी अपने ही रथ के नीचे पड़ा है। पैदल सैनिक उसकी ओर बढ़ रहे हैं।"
+          },
+          "location": "loc_field_middle",
+          "radius_m": 10
+        },
+        {
+          "id": "decide_driver",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.decide_driver",
+            "en": "Decide what happens to the driver.",
+            "hi": "तय करो कि सारथी का क्या होगा।"
+          },
+          "params": {
+            "conversation": "c_driver"
+          }
+        },
+        {
+          "id": "carry_driver",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.carry_driver",
+            "en": "Take the driver to the edge of his own line.",
+            "hi": "सारथी को उसकी अपनी पंक्ति के किनारे तक ले जाओ।"
+          },
+          "target": "npc_x_panchala_driver",
+          "location": "loc_field_pandava_front",
+          "radius_m": 40,
+          "optional": true,
+          "done_when": {
+            "type": "flag",
+            "flag": "ch15.kf_driver",
+            "equals": "carried"
+          },
+          "params": {
+            "carried_on_chariot": true
+          }
+        }
+      ],
+      "next": "yudhishthira_push"
+    },
+    {
+      "id": "yudhishthira_push",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "spawn_npc",
+          "id": "drona_field",
+          "npc": "npc_drona",
+          "model": "guru_armoured",
+          "location": "loc_field_middle"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king",
+          "location": "loc_field_pandava_front"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_field_south_flank"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "open_road",
+          "type": "race",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.open_road",
+            "en": "Drona drives at Yudhishthira. Get Karna's spare arrows to the front of the push before Drona's chariot reaches the king.",
+            "hi": "द्रोण युधिष्ठिर की ओर बढ़ते हैं। द्रोण के रथ के राजा तक पहुँचने से पहले कर्ण के अतिरिक्त बाण आगे पहुँचाओ।"
+          },
+          "location": "loc_field_pandava_front",
+          "radius_m": 20,
+          "time_limit_s": 150,
+          "params": {
+            "checkpoints": 6,
+            "by_chariot": true
+          }
+        },
+        {
+          "id": "see_arjuna",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.see_arjuna",
+            "en": "Watch the line in front of Yudhishthira.",
+            "hi": "युधिष्ठिर के सामने की पंक्ति को देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_arjuna"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_arjuna"
+        }
+      ],
+      "next": "dusk"
+    },
+    {
+      "id": "dusk",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_evening"
+        },
+        {
+          "do": "give_item",
+          "item": "item_horse_salve"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_camp",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.back_camp",
+            "en": "The conches sound for sunset. Drive back to Karna's tent.",
+            "hi": "सूर्यास्त के शंख बजते हैं। कर्ण के तंबू तक वापस चलो।"
+          },
+          "location": "loc_karna_tent",
+          "radius_m": 15
+        },
+        {
+          "id": "horses",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.horses",
+            "en": "Optional: rub down the horses with salve.",
+            "hi": "वैकल्पिक: घोड़ों पर मलहम मलो।"
+          },
+          "target": "item_horse_salve",
+          "count": 1,
+          "optional": true
+        },
+        {
+          "id": "talk_karna",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch15_karna_takes_the_field.o.talk_karna",
+            "en": "Karna speaks with you by the fire.",
+            "hi": "कर्ण आग के पास तुमसे बात करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dusk"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dusk"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch15_karna_takes_the_field.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_drive_out",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_drive_out.1",
+            "en": "Not the war road, Bhanu. Take me to the grandfather first.",
+            "hi": "युद्ध का मार्ग नहीं, भानु। पहले मुझे पितामह के पास ले चलो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_drive_out.2",
+            "en": "To the bed of arrows? The guards there are Pandava men as well as ours.",
+            "hi": "बाणों की शय्या पर? वहाँ के पहरेदार हमारे भी हैं और पांडवों के भी।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_drive_out.3",
+            "en": "Then they will see a man walk to an old man. Nothing more. Stop the horses short and wait.",
+            "hi": "तो वे एक आदमी को एक बूढ़े के पास जाते देखेंगे। बस इतना ही। घोड़ों को कुछ दूर रोक देना और प्रतीक्षा करना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_drive_out.4",
+            "en": "Ten days you would not take up your bow while he led the army.",
+            "hi": "दस दिन तक जब तक वे सेना के नायक थे, आपने धनुष नहीं उठाया।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_drive_out.5",
+            "en": "He called me half a warrior before all the kings. I said I would not fight while he stood. He does not stand now.",
+            "hi": "उन्होंने सब राजाओं के सामने मुझे आधा योद्धा कहा था। मैंने कहा था कि जब तक वे खड़े हैं मैं नहीं लड़ूँगा। अब वे खड़े नहीं हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_blessing",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.1",
+            "en": "Who is there? My eyes are full of the sky.",
+            "hi": "कौन है? मेरी आँखों में आकाश भरा है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.2",
+            "en": "Radheya, grandfather. The one you would not look at.",
+            "hi": "राधेय, पितामह। वही जिसकी ओर आप देखते नहीं थे।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.3",
+            "en": "Come close, child. I spoke hard words to you so that your fire would not burn this house down. It was not hatred.",
+            "hi": "पास आओ, वत्स। मैंने तुमसे कठोर वचन कहे थे ताकि तुम्हारी आग यह घर न जला दे। वह घृणा नहीं थी।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.4",
+            "en": "I know whose son you are. Not the suta's. Make peace with your brothers, and let this war end on my bed.",
+            "hi": "मैं जानता हूँ तुम किसके पुत्र हो। सूत के नहीं। अपने भाइयों से संधि कर लो, और यह युद्ध मेरी शय्या पर ही समाप्त हो जाए।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.5",
+            "en": "I know it too, grandfather. But Duryodhana gave me a seat when the world gave me a stable. I cannot leave him now.",
+            "hi": "मैं भी जानता हूँ, पितामह। पर जब संसार ने मुझे अस्तबल दिया, तब दुर्योधन ने मुझे आसन दिया। अब मैं उन्हें नहीं छोड़ सकता।"
+          }
+        },
+        {
+          "speaker": "npc_bhishma",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.6",
+            "en": "Then fight, without anger and without pride. Give me your leave, and take my blessing.",
+            "hi": "तो लड़ो, बिना क्रोध और बिना अभिमान के। मुझसे विदा लो, और मेरा आशीर्वाद लो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.7",
+            "en": "(He touches the old man's feet. He does not look back.)",
+            "hi": "(वह वृद्ध के चरण छूता है। पीछे मुड़कर नहीं देखता।)"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_blessing.8",
+            "en": "(Bhanu, to himself:) Not the suta's son. The same words the lady spoke at the river.",
+            "hi": "(भानु, मन में:) सूत के नहीं। वही शब्द जो उस देवी ने नदी पर कहे थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_council",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.1",
+            "en": "The grandfather is down. Who leads the eleven armies now? Karna, you say it.",
+            "hi": "पितामह गिर गए। अब ग्यारह सेनाओं का नेतृत्व कौन करेगा? कर्ण, तुम बोलो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.2",
+            "en": "The teacher of us all. Every king here learned the bow from Drona or from his pupils. No one will refuse to follow him.",
+            "hi": "हम सबके आचार्य। यहाँ हर राजा ने धनुष द्रोण से या उनके शिष्यों से सीखा है। उनके पीछे चलने से कोई मना नहीं करेगा।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.3",
+            "en": "I accept. But I will not kill the sons of Pandu; they were my pupils too.",
+            "hi": "मैं स्वीकार करता हूँ। पर मैं पांडु के पुत्रों का वध नहीं करूँगा; वे भी मेरे शिष्य थे।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.4",
+            "en": "Then bring me Yudhishthira alive, teacher. A living king can be made to play again.",
+            "hi": "तो युधिष्ठिर को जीवित ले आइए, आचार्य। जीवित राजा को फिर से खेलने पर विवश किया जा सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_drona",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.5",
+            "en": "I will take him, if Arjuna is drawn away from his side. While Arjuna stands by him, not even the gods could.",
+            "hi": "मैं उन्हें पकड़ लूँगा, यदि अर्जुन को उनके पास से हटा दिया जाए। जब तक अर्जुन उनके साथ खड़े हैं, देवता भी नहीं कर सकते।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_council.6",
+            "en": "Bhanu! The reserve chariot behind mine, all day. If my quiver is empty, you are already there.",
+            "hi": "भानु! पूरा दिन मेरे रथ के पीछे सुरक्षित रथ। यदि मेरा तरकश खाली हो, तो तुम पहले से वहाँ हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_field",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 80,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_field.1",
+            "en": "Keep sixty paces back. Close enough to reach me, far enough that their arrows find me first.",
+            "hi": "साठ कदम पीछे रहो। इतने पास कि मुझ तक पहुँच सको, इतनी दूर कि उनके बाण पहले मुझे ढूँढें।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_field.2",
+            "en": "The ground is torn from ten days, my lord. Broken wheels everywhere.",
+            "hi": "दस दिन से धरती फटी पड़ी है, स्वामी। हर जगह टूटे पहिए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_field.3",
+            "en": "Then drive around them. You were the best on the arena road.",
+            "hi": "तो उनके चारों ओर से चलाओ। अखाड़े के मार्ग पर तुम सबसे अच्छे थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_quiver",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 60,
+      "lines": [
+        {
+          "speaker": "npc_s_sarathi",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_quiver.1",
+            "en": "Bundles! He is shooting faster than we can count!",
+            "hi": "गट्ठर! वे हमारी गिनती से तेज़ बाण चला रहे हैं!"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_quiver.2",
+            "en": "Coming in on the left wheel. Hold the horses steady!",
+            "hi": "बाएँ पहिए की ओर से आ रहा हूँ। घोड़ों को स्थिर रखो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_driver",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_padati",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.1",
+            "en": "A Panchala driver, still breathing. His horses are worth ten cows. Finish him and we share them.",
+            "hi": "एक पांचाल सारथी, अभी साँस ले रहा है। उसके घोड़े दस गायों के बराबर हैं। इसे समाप्त करो और हम उन्हें बाँट लें।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_driver",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.2",
+            "en": "I am a driver. I carry no bow. You are a driver too.",
+            "hi": "मैं सारथी हूँ। मेरे पास धनुष नहीं है। तुम भी तो सारथी हो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "carry",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.choice.carry",
+            "en": "(Lift him onto the reserve chariot.) Drivers are not struck. Take him to his own line.",
+            "hi": "(उसे सुरक्षित रथ पर उठाओ।) सारथियों पर प्रहार नहीं होता। इसे इसकी अपनी पंक्ति तक ले चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.kf_driver",
+              "value": "carried"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ],
+          "then": "c_driver_carry"
+        },
+        {
+          "id": "leave",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.choice.leave",
+            "en": "(Cut his horses free and leave him where he lies.) No time. Karna needs me.",
+            "hi": "(उसके घोड़े खोलकर उसे वहीं छोड़ दो।) समय नहीं है। कर्ण को मेरी ज़रूरत है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.kf_driver",
+              "value": "left"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "spoil",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.choice.spoil",
+            "en": "(Take the horses and let the footmen do what they want.)",
+            "hi": "(घोड़े ले लो और पैदल सैनिकों को जो चाहें करने दो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch15.kf_driver",
+              "value": "spoil"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -10
+            },
+            {
+              "do": "add_nishka",
+              "amount": 6
+            },
+            { "do": "unlock_mission", "mission": "side_act_prayaschitta" },
+            {
+              "do": "show_hint",
+              "text": {
+                "key": "hint.ch15_karna_takes_the_field.prayaschitta.c_driver.spoil",
+                "en": "An old priest on the river steps of Hastinapura offers prayaschitta, atonement, to those who carry a wrong. (Activity unlocked while your dharma is Cruel.)",
+                "hi": "हस्तिनापुर की नदी की सीढ़ियों पर एक बूढ़ा पुरोहित उन्हें प्रायश्चित्त देता है जो कोई अन्याय ढो रहे हैं। (जब तक तुम्हारा धर्म क्रूर है, यह गतिविधि खुली है।)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "carry_both",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver.choice.carry_both",
+            "en": "(Lift him onto the reserve chariot, and tie his horses behind it.) Drivers are not struck, and a driver's horses are not spoil.",
+            "hi": "(उसे सुरक्षित रथ पर उठाओ, और उसके घोड़े पीछे बाँध लो।) सारथियों पर वार नहीं होता, और सारथी के घोड़े लूट का माल नहीं।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "set_flag", "flag": "ch15.kf_driver", "value": "carried" }, { "do": "set_flag", "flag": "ch15.kf_horses_spared", "value": true }, { "do": "add_dharma", "amount": 6 }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ],
+          "then": "c_driver_carry"
+        }
+      ]
+    },
+    {
+      "id": "c_driver_carry",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 20,
+      "lines": [
+        {
+          "speaker": "npc_x_panchala_driver",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver_carry.1",
+            "en": "Why? Your master would have killed me an hour ago.",
+            "hi": "क्यों? तुम्हारे स्वामी ने एक घड़ी पहले मुझे मार डाला होता।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver_carry.2",
+            "en": "My master shoots at warriors. I drive. Hold on, the ground is bad.",
+            "hi": "मेरे स्वामी योद्धाओं पर बाण चलाते हैं। मैं रथ चलाता हूँ। पकड़े रहो, धरती खराब है।"
+          }
+        },
+        {
+          "speaker": "npc_x_panchala_driver",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_driver_carry.3",
+            "en": "If I live I will tell them a suta of Anga brought me home.",
+            "hi": "यदि मैं जीवित रहा तो उन्हें बताऊँगा कि अंग का एक सूत मुझे घर लाया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_arjuna",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_arjuna.1",
+            "en": "O king, the teacher drove straight at Yudhishthira, and the Pandava line opened before him like water before a prow.",
+            "hi": "हे राजन, आचार्य सीधे युधिष्ठिर की ओर बढ़े, और पांडवों की पंक्ति उनके आगे ऐसे खुल गई जैसे नाव के आगे पानी।"
+          }
+        },
+        {
+          "speaker": "npc_sanjaya",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_arjuna.2",
+            "en": "Then the Gandiva sounded from the south, and Arjuna came across the field like a storm, and the hand that reached for the king was stopped.",
+            "hi": "तभी दक्षिण से गांडीव की टंकार हुई, और अर्जुन आँधी की तरह मैदान पार कर आए, और राजा की ओर बढ़ा हाथ रुक गया।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_arjuna.3",
+            "en": "Again him. Always him, at the last moment.",
+            "hi": "फिर वही। हमेशा वही, अंतिम क्षण में।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dusk",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.1",
+            "en": "You were there every time, Bhanu. Three times my quiver ran dry and three times your horses were at my wheel.",
+            "hi": "तुम हर बार वहाँ थे, भानु। तीन बार मेरा तरकश खाली हुआ और तीन बार तुम्हारे घोड़े मेरे पहिए के पास थे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.2",
+            "en": "My father taught me: a driver who waits to be called is a driver who comes too late.",
+            "hi": "मेरे पिता ने सिखाया था: जो सारथी बुलाए जाने की प्रतीक्षा करता है, वह देर से पहुँचता है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.3",
+            "en": "Dyuman is a wise old man. Tell him I said so, if you see him before I do.",
+            "hi": "द्युमान बुद्धिमान बूढ़े हैं। यदि तुम उनसे मुझसे पहले मिलो तो कहना मैंने यह कहा।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.4",
+            "en": "My lord. At the bed of arrows... the grandfather said you were not the suta's son.",
+            "hi": "स्वामी। बाणों की शय्या पर... पितामह ने कहा कि आप सूत के पुत्र नहीं हैं।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.5",
+            "en": "Adhiratha raised me and Radha fed me. That makes me the suta's son, whatever anyone says on any bed. Do you understand?",
+            "hi": "अधिरथ ने मुझे पाला और राधा ने मुझे खिलाया। इससे मैं सूत का पुत्र हूँ, चाहे कोई किसी भी शय्या पर कुछ भी कहे। समझे?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.6",
+            "en": "I understand, my lord. I heard nothing.",
+            "hi": "समझ गया, स्वामी। मैंने कुछ नहीं सुना।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch15_karna_takes_the_field.c_dusk.7",
+            "en": "Good. Water the horses. Tomorrow the Trigartas swear an oath, and the teacher will try again.",
+            "hi": "अच्छा। घोड़ों को पानी पिलाओ। कल त्रिगर्त शपथ लेंगे, और आचार्य फिर प्रयास करेंगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fast_quivers",
+      "text": {
+        "key": "m.ch15_karna_takes_the_field.medal.fast_quivers",
+        "en": "Deliver all three arrow bundles with 90 seconds to spare.",
+        "hi": "तीनों गट्ठर 90 सेकंड बचाकर पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "resupply_gold"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wheel",
+      "text": {
+        "key": "m.ch15_karna_takes_the_field.medal.wheel",
+        "en": "Bring the spare wheel to the command chariot.",
+        "hi": "आदेश-रथ तक अतिरिक्त पहिया पहुँचाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "spare_wheel"
+      }
+    },
+    {
+      "id": "driver_home",
+      "text": {
+        "key": "m.ch15_karna_takes_the_field.medal.driver_home",
+        "en": "Bring the fallen Pandava driver to his own line.",
+        "hi": "गिरे हुए पांडव सारथी को उसकी अपनी पंक्ति तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch15.kf_driver",
+        "equals": "carried"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 600,
+    "skill_xp": {
+      "ratha": 60,
+      "vak": 10,
+      "bala": 15
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "driver_carried",
+      "when": {
+        "type": "flag",
+        "flag": "ch15.kf_driver",
+        "equals": "carried"
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "panchala": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_karna_takes_the_field.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.heard_bhishma",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch15.panchala_driver_owes_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch15_karna_takes_the_field.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.p_bhanu.heard_bhishma",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_karna_chariot"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After Bhishma falls, Karna (who had refused to fight while Bhishma commanded) goes to him on the bed of arrows; Bhishma tells him he knows Karna is Kunti's son, urges peace, and when Karna refuses gives him leave to fight. Bhishma Parva 122 (Ganguli numbering, from memory, [CHECK]).",
+      "url": "https://sacred-texts.com/hin/m06/m06122.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Karna proposes Drona as commander; Duryodhana asks Drona to capture Yudhishthira alive; Drona agrees only if Arjuna is drawn away; on day 11 Arjuna arrives and prevents the capture. Drona Parva 5-16 (Ganguli, from memory, [CHECK]); docs/research/story.txt line 50."
+    },
+    {
+      "kind": "fact",
+      "note": "Rules of war forbid striking drivers (Bhishma Parva 1); doc 02 B6."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, the reserve chariot, the arrow bundles, the fallen Panchala driver and the talk at dusk are our invention. Sanjaya's lines are his report to Dhritarashtra, used as the narrator's voice (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_karna_tent = Karna's tent in settlement kaurava_camp; loc_arrow_bed = poi arrow_bed (region kurukshetra); loc_kaurava_council_tent = council tent in kaurava_camp; loc_field_middle = the middle of the battlefield near poi kshetra_view; loc_field_arrow_carts_k = the Kaurava arrow carts just behind the Kaurava front; loc_field_pandava_front = the Pandava front line before settlement pandava_camp; loc_field_south_flank = the south part of the field where the Samshaptakas draw Arjuna away."
+    }
+  ]
+}

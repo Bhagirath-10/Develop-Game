@@ -1,0 +1,693 @@
+{
+  "schema_version": "1.0",
+  "id": "ch04_purochanas_mule_car",
+  "kind": "story",
+  "title": {
+    "key": "m.ch04_purochanas_mule_car.title",
+    "en": "Purochana's Mule Car",
+    "hi": "पुरोचन की खच्चर-गाड़ी"
+  },
+  "summary": {
+    "key": "m.ch04_purochanas_mule_car.summary",
+    "en": "Duryodhana's builder needs the fastest driver in Hastinapura and a closed mouth. Load his sealed jars, drive his mule car to Varanavata without breaking one, and decide what to do with what you heard on the road.",
+    "hi": "दुर्योधन के कारीगर को हस्तिनापुर का सबसे तेज़ सारथी और एक बंद मुँह चाहिए। उसके मुहरबंद घड़े लादो, एक भी तोड़े बिना उसकी खच्चर-गाड़ी वारणावत ले चलो, और तय करो कि रास्ते में जो सुना उसका क्या करना है।"
+  },
+  "chapter": 4,
+  "kingdom": "kuru",
+  "tags": [
+    "driving",
+    "cargo",
+    "bhanu",
+    "purochana",
+    "varanavata",
+    "conscience"
+  ],
+  "giver": {
+    "npc": "npc_purochana",
+    "location": "loc_suta_quarter",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch04_the_buyers_of_lac.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 5,
+      "to": 10
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_purochana",
+    "location": "loc_suta_quarter",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "hire",
+  "stages": [
+    {
+      "id": "hire",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "purochana",
+          "npc": "npc_purochana",
+          "model": "minister",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kanaka",
+          "npc": "npc_o_kanaka",
+          "model": "gandhara_townsman",
+          "location": "loc_suta_quarter"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_hire"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_hire",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.watch_hire",
+            "en": "Purochana has work for you.",
+            "hi": "पुरोचन के पास तुम्हारे लिए काम है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_hire"
+          }
+        }
+      ],
+      "next": "load"
+    },
+    {
+      "id": "load",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_mule_car", "model": "mule_car_closed", "location": "loc_royal_storehouse" },
+        { "do": "spawn_prop", "id": "obj_sealed_jars", "model": "jar_sealed_x6", "location": "loc_royal_storehouse" },
+        { "do": "start_timer", "timer": "load_fast", "seconds": 85 },
+        { "do": "show_hint", "text": { "key": "hint.ch04_purochanas_mule_car.jars", "en": "The jars are heavy and slippery. Walk; a dropped jar breaks.", "hi": "घड़े भारी और फिसलन वाले हैं। चलो; गिरा घड़ा टूटता है।" } }
+      ],
+      "objectives": [
+        {
+          "id": "load_jars",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.load_jars",
+            "en": "Load the six sealed jars onto the mule car.",
+            "hi": "छह मुहरबंद घड़े खच्चर-गाड़ी पर लादो।"
+          },
+          "target": "obj_sealed_jars",
+          "count": 6,
+          "params": {
+            "carry_to": "obj_mule_car",
+            "walk_only": true
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "load_fast"
+        }
+      ],
+      "next": "drive"
+    },
+    {
+      "id": "drive",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_varanavata"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_varanavata",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.to_varanavata",
+            "en": "Drive the mule car to Varanavata. Mind the jars on rough ground.",
+            "hi": "खच्चर-गाड़ी वारणावत ले चलो। ऊबड़-खाबड़ रास्ते पर घड़ों का ध्यान रखो।"
+          },
+          "location": "loc_varanavata",
+          "radius_m": 30,
+          "params": {
+            "vehicle": "obj_mule_car",
+            "cargo_counter": "jars_broken"
+          }
+        }
+      ],
+      "next": "the_site"
+    },
+    {
+      "id": "the_site",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "workmen",
+          "npc": "npc_s_takshan",
+          "model": "artisan",
+          "location": "loc_lac_house"
+        },
+        {
+          "do": "set_blip",
+          "id": "loc_lac_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_site",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.to_site",
+            "en": "Bring the car to the new house at the edge of the town.",
+            "hi": "गाड़ी को नगर के किनारे नए घर तक ले चलो।"
+          },
+          "location": "loc_lac_house",
+          "radius_m": 12,
+          "params": {
+            "vehicle": "obj_mule_car"
+          }
+        },
+        {
+          "id": "watch_site",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.watch_site",
+            "en": "Watch the workmen.",
+            "hi": "कारीगरों को देखो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_site"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "add_nishka",
+          "amount": 5
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_blip",
+          "id": "loc_suta_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vasanti",
+          "npc": "npc_p_vasanti",
+          "model": "sairandhri",
+          "location": "loc_suta_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.back_home",
+            "en": "Drive back to the sutas' quarter of Hastinapura.",
+            "hi": "हस्तिनापुर के सूतों के मोहल्ले लौटो।"
+          },
+          "location": "loc_suta_quarter",
+          "radius_m": 15,
+          "params": {
+            "vehicle": "obj_mule_car"
+          }
+        },
+        {
+          "id": "talk_vasanti",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_purochanas_mule_car.o.talk_vasanti",
+            "en": "Vasanti is waiting at the stables.",
+            "hi": "वसंती अस्तबल पर प्रतीक्षा कर रही है।"
+          },
+          "params": {
+            "conversation": "c_vasanti"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_master",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_purochana"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kanaka"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch04_purochanas_mule_car.f.hurt_master",
+        "en": "You struck the man who hired you. Kanaka will remember your face."
+      }
+    },
+    {
+      "id": "lost_car",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_mule_car"
+      },
+      "reason": {
+        "key": "m.ch04_purochanas_mule_car.f.lost_car",
+        "en": "The mule car is wrecked."
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch04_purochanas_mule_car.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_hire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_purochana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.1",
+            "en": "You are the Anga driver? They say you brought news from Kampilya faster than the wind. I need that, and a closed mouth.",
+            "hi": "तुम अंग के सारथी हो? कहते हैं कांपिल्य से समाचार हवा से तेज़ लाए थे। मुझे वही चाहिए, और एक बंद मुँह।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.2",
+            "en": "Mules, sir? I drive horses.",
+            "hi": "खच्चर, श्रीमान? मैं तो घोड़े चलाता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.3",
+            "en": "Mules do not tire, and they do not talk. Neither will you. Prince Duryodhana pays well for both.",
+            "hi": "खच्चर थकते नहीं, और बोलते भी नहीं। तुम भी नहीं बोलोगे। राजकुमार दुर्योधन दोनों के लिए अच्छा देते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.4",
+            "en": "I ride with you. Think of me as a sack of grain that listens.",
+            "hi": "मैं तुम्हारे साथ चलूँगा। मुझे अनाज की एक बोरी समझो जो सुनती है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.5",
+            "en": "Where to?",
+            "hi": "कहाँ चलना है?"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_hire.6",
+            "en": "Varanavata. A fine house is being built there for the sons of Pandu, for the festival. It must be ready before the moon is full.",
+            "hi": "वारणावत। वहाँ पांडु के पुत्रों के लिए, उत्सव के लिए, एक सुंदर भवन बन रहा है। पूर्णिमा से पहले तैयार होना चाहिए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.1",
+            "en": "Careful with the jars, suta. Ghee is dear this year.",
+            "hi": "घड़ों से सावधान, सूत। इस साल घी महँगा है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.2",
+            "en": "Ghee for a house? Do they cook the walls in Varanavata?",
+            "hi": "घर के लिए घी? क्या वारणावत में दीवारें पकाते हैं?"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.3",
+            "en": "Lac, resin, hemp, ghee and fat. Mixed into the mud, it gives a shine. Kings like a shine.",
+            "hi": "लाख, राल, सन, घी और चर्बी। मिट्टी में मिलाने से चमक आती है। राजाओं को चमक पसंद है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.4",
+            "en": "And it takes a flame so well.",
+            "hi": "और आग भी कितनी अच्छी पकड़ता है।"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.5",
+            "en": "Kanaka.",
+            "hi": "कनक।"
+          }
+        },
+        {
+          "speaker": "npc_o_kanaka",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.6",
+            "en": "I meant the lamps, of course. A well-lit house.",
+            "hi": "मेरा मतलब दीयों से था, ज़ाहिर है। अच्छी रोशनी वाला घर।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_road.7",
+            "en": "Drive, Bhanu. You heard nothing.",
+            "hi": "चलाओ, भानु। तुमने कुछ नहीं सुना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_site",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_purochana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_site.1",
+            "en": "Unload here. The workmen will mix it into the plaster tonight.",
+            "hi": "यहाँ उतारो। कारीगर आज रात इसे लेप में मिलाएँगे।"
+          }
+        },
+        {
+          "speaker": "npc_s_takshan",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_site.2",
+            "en": "More lac? The walls already drink it like a thirsty ox.",
+            "hi": "और लाख? दीवारें तो पहले ही इसे प्यासे बैल की तरह पी रही हैं।"
+          }
+        },
+        {
+          "speaker": "npc_purochana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_site.3",
+            "en": "Then give them more to drink. Five nishka for the suta. Go home. You were never here.",
+            "hi": "तो और पिलाओ। सूत को पाँच निष्क। घर जाओ। तुम यहाँ कभी आए ही नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vasanti",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti.1",
+            "en": "Bhanu! Gone six days and back with mules. Has Karna sold his horses?",
+            "hi": "भानु! छह दिन गायब, और खच्चरों के साथ लौटे। क्या कर्ण ने अपने घोड़े बेच दिए?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti.2",
+            "en": "A job for Duryodhana's builder. Jars to Varanavata.",
+            "hi": "दुर्योधन के कारीगर का काम था। वारणावत तक घड़े।"
+          }
+        },
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti.3",
+            "en": "Varanavata. Where the sons of Pandu are to go for the festival.",
+            "hi": "वारणावत। जहाँ पांडु के पुत्र उत्सव में जाने वाले हैं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti.choice.tell",
+            "en": "Lac, resin and ghee in the walls, and the man from Gandhara laughed about fire. Tell it to whoever you tell things to.",
+            "hi": "दीवारों में लाख, राल और घी, और गांधार वाला आग की बात पर हँसा। जिसे तुम बातें बताती हो, उसे यह बता देना।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 5
+            },
+            {
+              "do": "add_standing",
+              "org": "gandhara",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.bhanu_told_vasanti",
+              "value": true
+            }
+          ],
+          "then": "c_vasanti_told"
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti.choice.silent",
+            "en": "Only jars, Vasanti. Only jars.",
+            "hi": "बस घड़े थे, वसंती। बस घड़े।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch04.bhanu_silent",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_vasanti_told",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti_told.1",
+            "en": "Then I never heard it from you.",
+            "hi": "तो यह मैंने तुमसे कभी नहीं सुना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti_told.2",
+            "en": "Karna is my master. Duryodhana is his friend. I am a fool.",
+            "hi": "कर्ण मेरे स्वामी हैं। दुर्योधन उनके मित्र हैं। मैं मूर्ख हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch04_purochanas_mule_car.c_vasanti_told.3",
+            "en": "A fool who does not want children burned. There are worse kinds.",
+            "hi": "एक ऐसा मूर्ख जो नहीं चाहता कि बच्चे जलें। इससे बुरे मूर्ख भी होते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_jars",
+      "text": {
+        "key": "m.ch04_purochanas_mule_car.medal.jars",
+        "en": "Deliver all six jars unbroken."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "jars_broken",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_load",
+      "text": {
+        "key": "m.ch04_purochanas_mule_car.medal.load",
+        "en": "Load the car in under 60 seconds."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "load_fast"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 150,
+    "skill_xp": {
+      "ratha": 50,
+      "ashva": 10,
+      "vak": 10
+    },
+    "standing": {
+      "kuru": 1
+    },
+    "unlocks": [
+      "mission:ch04_words_in_a_strange_tongue"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "told",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.bhanu_told_vasanti",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_purochanas_mule_car.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_purochanas_mule_car.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Duryodhana sends his minister Purochana ahead to Varanavata in a fast car drawn by mules, to build a house of hemp, resin and lac, with walls plastered with earth mixed with ghee, oil, fat and lac. Adi Parva, Jatugriha sub-parva (Ganguli). The house is to be ready for the Pandavas' stay at the festival. [CHECK] details against the full text."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu as Purochana's driver, Kanaka riding along, the jars and the talk with Vasanti are our own invention. In the epic Vidura learns the plot by himself; Bhanu's warning changes nothing in the epic story."
+    }
+  ]
+}

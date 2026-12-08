@@ -1,0 +1,792 @@
+{
+  "schema_version": "1.0",
+  "id": "ch03_karnas_charge",
+  "kind": "story",
+  "title": {
+    "key": "m.ch03_karnas_charge.title",
+    "en": "The First Charge",
+    "hi": "पहला धावा"
+  },
+  "summary": {
+    "key": "m.ch03_karnas_charge.summary",
+    "en": "The sons of Dhritarashtra will not wait for Arjuna. Drive the second chariot behind Karna into Kampilya, keep his quivers full while the whole city fights back from its roofs, and bring a fallen driver out alive.",
+    "hi": "धृतराष्ट्र के पुत्र अर्जुन की प्रतीक्षा नहीं करेंगे। कर्ण के पीछे दूसरा रथ कांपिल्य में ले जाओ, उनके तूणीर भरे रखो जब पूरा नगर छतों से लड़ रहा हो, और गिरे हुए सारथी को जीवित निकाल लाओ।"
+  },
+  "chapter": 3,
+  "kingdom": "city",
+  "tags": [
+    "chariot",
+    "chase",
+    "bhanu",
+    "karna",
+    "kampilya"
+  ],
+  "giver": {
+    "npc": "npc_o_dyuman",
+    "office": "suta",
+    "location": "loc_levy_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "U",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch03_march_of_the_levy.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 9
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_o_dyuman",
+    "location": "loc_levy_camp",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad",
+      "item_drivers_dagger"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "eager",
+  "stages": [
+    {
+      "id": "eager",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duryodhana",
+          "npc": "npc_duryodhana",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "duhshasana",
+          "npc": "npc_duhshasana",
+          "model": "prince_armoured",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dyuman",
+          "npc": "npc_o_dyuman",
+          "model": "suta",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashu",
+          "npc": "npc_o_ashu",
+          "model": "suta",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_eager"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_eager",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.watch_eager",
+            "en": "The princes will not wait.",
+            "hi": "राजकुमार प्रतीक्षा नहीं करेंगे।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_eager"
+          }
+        }
+      ],
+      "next": "drive_in"
+    },
+    {
+      "id": "drive_in",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_bhanu_chariot",
+          "model": "chariot_two_horse_supply",
+          "location": "loc_levy_camp"
+        },
+        {
+          "do": "give_item",
+          "item": "item_arrow_bundles_6",
+          "amount": 3
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch03_karnas_charge.follow",
+            "en": "Stay inside the dust of Karna's car. Too close and the wheels lock; too far and his quivers run dry.",
+            "hi": "कर्ण के रथ की धूल के भीतर रहो। बहुत पास तो पहिए फँसेंगे; बहुत दूर तो उनके तूणीर खाली हो जाएँगे।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "follow_karna",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.follow_karna",
+            "en": "Drive behind Karna's chariot to the gate of Kampilya.",
+            "hi": "कर्ण के रथ के पीछे कांपिल्य के द्वार तक चलो।"
+          },
+          "target": "npc_karna",
+          "location": "loc_kampilya_gate",
+          "radius_m": 20,
+          "params": {
+            "min_gap_m": 8,
+            "max_gap_m": 45,
+            "vehicle": "obj_bhanu_chariot"
+          }
+        },
+        {
+          "id": "pass_ashu",
+          "type": "race",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.pass_ashu",
+            "en": "Optional: reach the gate before Ashu.",
+            "hi": "वैकल्पिक: आशु से पहले द्वार तक पहुँचो।"
+          },
+          "target": "npc_o_ashu",
+          "location": "loc_kampilya_gate",
+          "radius_m": 20,
+          "optional": true,
+          "params": {
+            "place": 1
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_karna",
+          "when": {
+            "type": "distance_greater",
+            "npc": "npc_karna",
+            "meters": 120
+          },
+          "reason": {
+            "key": "m.ch03_karnas_charge.f.lost_karna",
+            "en": "You lost Karna's chariot in the dust."
+          },
+          "warn_first": {
+            "key": "m.ch03_karnas_charge.w.lost_karna",
+            "en": "Catch up with Karna."
+          },
+          "warn_seconds": 12
+        }
+      ],
+      "next": "the_streets"
+    },
+    {
+      "id": "the_streets",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "citizens",
+          "npc": "npc_a_townsman",
+          "model": "panchala_citizen_armed",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "panchala_archers",
+          "npc": "npc_s_archer",
+          "model": "panchala_archer",
+          "location": "loc_kampilya_streets"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "citizens",
+          "task": "fight_player"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "panchala_archers",
+          "task": "fight_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_streets"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "resupply",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.resupply",
+            "en": "Bring arrows to Karna's car (3 times) while the city fights back.",
+            "hi": "नगर लड़ रहा है, तीन बार कर्ण के रथ तक बाण पहुँचाओ।"
+          },
+          "target": "item_arrow_bundles_6",
+          "count": 3,
+          "params": {
+            "deliver_to": "npc_karna",
+            "from_chariot": true
+          }
+        },
+        {
+          "id": "survive_streets",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.survive_streets",
+            "en": "Keep the chariot whole in the streets.",
+            "hi": "गलियों में रथ को टूटने मत दो।"
+          },
+          "target": "obj_bhanu_chariot",
+          "time_limit_s": 100
+        }
+      ],
+      "fail": [
+        {
+          "id": "hurt_citizen_child",
+          "when": {
+            "type": "flag",
+            "flag": "ch03.child_hurt",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch03_karnas_charge.f.hurt_citizen_child",
+            "en": "You drove into a child. A suta who does that is no suta."
+          }
+        }
+      ],
+      "next": "fallen_driver"
+    },
+    {
+      "id": "fallen_driver",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "fallen_driver",
+          "npc": "npc_s_sarathi",
+          "model": "suta_wounded",
+          "location": "loc_kampilya_well"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pick_up",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.pick_up",
+            "en": "A Kaurava driver is down by the well. Stop beside him and pull him up.",
+            "hi": "कुएँ के पास एक कौरव सारथी गिरा है। उसके पास रुककर उसे ऊपर खींचो।"
+          },
+          "target": "npc_s_sarathi",
+          "location": "loc_kampilya_well",
+          "radius_m": 4,
+          "params": {
+            "stop_for_s": 3
+          }
+        },
+        {
+          "id": "out_gate",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.out_gate",
+            "en": "Get out of the gate before it is shut.",
+            "hi": "द्वार बंद होने से पहले बाहर निकलो।"
+          },
+          "location": "loc_kampilya_gate",
+          "radius_m": 15
+        }
+      ],
+      "fail": [
+        {
+          "id": "driver_died",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_s_sarathi"
+          },
+          "reason": {
+            "key": "m.ch03_karnas_charge.f.driver_died",
+            "en": "The fallen driver died before you reached him."
+          }
+        }
+      ],
+      "next": "chase"
+    },
+    {
+      "id": "chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "pursuers",
+          "npc": "npc_s_rathin",
+          "model": "panchala_chariot",
+          "location": "loc_kampilya_gate"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pursuers",
+          "task": "fight_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lose_pursuers",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.lose_pursuers",
+            "en": "Outrun the Panchala chariots back to the camp.",
+            "hi": "पांचाल रथों से आगे निकलकर छावनी लौटो।"
+          },
+          "location": "loc_levy_camp",
+          "radius_m": 25,
+          "params": {
+            "pursuers": "obj_panchala_chariots"
+          }
+        }
+      ],
+      "next": "blame"
+    },
+    {
+      "id": "blame",
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_blame"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch03_karnas_charge.o.answer",
+            "en": "Duryodhana wants to know who turned first.",
+            "hi": "दुर्योधन जानना चाहता है कि पहले कौन मुड़ा।"
+          },
+          "params": {
+            "conversation": "c_blame"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch03_karnas_charge.f.died",
+        "en": "You died."
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_eager",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.1",
+            "en": "Why wait for the teacher's favourite? We are the king's sons. Drupada is ours to take.",
+            "hi": "गुरु के प्रिय शिष्य की प्रतीक्षा क्यों? हम राजा के पुत्र हैं। द्रुपद को पकड़ना हमारा काम है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.2",
+            "en": "Then let us take him before the sun is high. Bhanu! You drive the second car behind mine. Keep my quivers full.",
+            "hi": "तो सूरज चढ़ने से पहले उसे पकड़ लें। भानु! तुम मेरे पीछे दूसरा रथ चलाओ। मेरे तूणीर भरे रहें।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.3",
+            "en": "As long as the horses stand, your quivers will be full.",
+            "hi": "जब तक घोड़े खड़े हैं, आपके तूणीर भरे रहेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_dyuman",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.4",
+            "en": "Hear your father, son. In the lanes of a city a chariot is only a cart. Do not race. Come back alive.",
+            "hi": "बेटा, पिता की सुनो। नगर की गलियों में रथ बस एक गाड़ी है। दौड़ मत लगाना। जीवित लौटना।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.5",
+            "en": "The old man is right. Leave the racing to Gandhara horses.",
+            "hi": "बूढ़ा ठीक कहता है। दौड़ गांधार के घोड़ों पर छोड़ दो।"
+          }
+        },
+        {
+          "speaker": "npc_duhshasana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_eager.6",
+            "en": "Enough talk. Blow the conches!",
+            "hi": "बहुत बातें हुईं। शंख बजाओ!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_streets",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.1",
+            "en": "Arrows, Bhanu! Closer!",
+            "hi": "बाण, भानु! और पास!"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.2",
+            "en": "They are throwing pots from the roofs! The whole city is fighting!",
+            "hi": "छतों से घड़े फेंक रहे हैं! पूरा नगर लड़ रहा है!"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.3",
+            "en": "Hold! Hold the line, I said!",
+            "hi": "रुको! पंक्ति थामो, मैंने कहा!"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.4",
+            "en": "There is no line, prince. Turn the cars. We go out the way we came.",
+            "hi": "कोई पंक्ति नहीं बची, राजकुमार। रथ मोड़ो। जिस रास्ते आए, उसी से निकलेंगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.5",
+            "en": "A driver is down by the well. I can take him.",
+            "hi": "कुएँ के पास एक सारथी गिरा है। मैं उसे उठा सकता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_streets.6",
+            "en": "Then take him. A suta does not leave a suta in the street.",
+            "hi": "तो उठाओ। सूत सूत को गली में नहीं छोड़ता।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_blame",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.1",
+            "en": "Who turned first? Someone turned first, and the rest ran after him like goats.",
+            "hi": "पहले कौन मुड़ा? कोई पहले मुड़ा, और बाकी बकरियों की तरह उसके पीछे भागे।"
+          }
+        },
+        {
+          "speaker": "npc_o_ashu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.2",
+            "en": "The Anga car turned, prince. I saw it with my own eyes.",
+            "hi": "अंग का रथ मुड़ा था, राजकुमार। मैंने अपनी आँखों से देखा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.3",
+            "en": "My driver turned because I told him to. Ask me, not him.",
+            "hi": "मेरा सारथी इसलिए मुड़ा क्योंकि मैंने कहा। पूछना है तो मुझसे पूछो, उससे नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.4",
+            "en": "I am asking your driver, my friend.",
+            "hi": "मैं तुम्हारे सारथी से पूछ रहा हूँ, मित्र।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.choice.truth",
+            "en": "We rode in with no plan, and a whole city came out against us. No one turned first. Everyone turned.",
+            "hi": "हम बिना योजना के घुसे, और पूरा नगर हमारे विरुद्ध निकल आया। कोई पहले नहीं मुड़ा। सब मुड़े।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 15
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": -1
+            },
+            {
+              "do": "add_standing",
+              "org": "city",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.bhanu_truth",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.choice.silent",
+            "en": "I drive, prince. I do not count who turns.",
+            "hi": "मैं रथ चलाता हूँ, राजकुमार। कौन मुड़ा, यह नहीं गिनता।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch03.bhanu_silent",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "blame_ashu",
+          "text": {
+            "key": "d.ch03_karnas_charge.c_blame.choice.blame_ashu",
+            "en": "Ask the Gandhara car where it was when the pots fell.",
+            "hi": "गांधार के रथ से पूछिए कि घड़े गिरते समय वह कहाँ था।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -5
+            },
+            {
+              "do": "add_standing",
+              "org": "gandhara",
+              "amount": -1
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch03.bhanu_blamed_ashu",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_ashu",
+      "text": {
+        "key": "m.ch03_karnas_charge.medal.ashu",
+        "en": "Reach the gate before Ashu."
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "pass_ashu"
+      }
+    },
+    {
+      "id": "no_scratch",
+      "text": {
+        "key": "m.ch03_karnas_charge.medal.whole",
+        "en": "Bring the chariot back with no broken spoke."
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch03.bhanu_wheel_damaged",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 150,
+    "skill_xp": {
+      "ratha": 60,
+      "ashva": 20,
+      "vak": 10
+    },
+    "standing": {
+      "city": 1
+    },
+    "unlocks": [
+      "mission:ch03_the_second_assault"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "truth",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.bhanu_truth",
+        "equals": true
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 15
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_karnas_charge.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "blamed",
+      "when": {
+        "type": "flag",
+        "flag": "ch03.bhanu_blamed_ashu",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_karnas_charge.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.o_ashu.grudge",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch03_karnas_charge.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "obj_bhanu_chariot"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "In the Ganguli text the Kaurava princes, eager for the glory, attack Kampilya first; Drupada and the citizens beat them back and they flee; only then Arjuna and his brothers go in. The critical edition tells it more briefly (docs/research/story.txt, event 4). Which Kaurava princes rode is from memory of the Ganguli list: [CHECK]."
+    },
+    {
+      "kind": "guess",
+      "note": "Citizens fighting from roofs with clubs and pots: the Ganguli text says the citizens joined the defence; the pots are our picture of it."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, Dyuman, Ashu, the supply chariot, the fallen driver and the blame choice are our own invention. Karna's words here are our invention; the game never mocks his birth."
+    }
+  ]
+}

@@ -1,0 +1,1125 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_the_armour_and_the_earrings",
+  "kind": "story",
+  "title": {
+    "key": "m.ch11_the_armour_and_the_earrings.title",
+    "en": "The Armour and the Earrings",
+    "hi": "कवच और कुंडल"
+  },
+  "summary": {
+    "key": "m.ch11_the_armour_and_the_earrings.summary",
+    "en": "Near the end of the twelfth year, Karna dreams of a warning. At noon, in the river, he never refuses a gift. Drive him to the steps, hold the crowd, and stand by while a brahmin asks for the armour Karna was born with. Then the news comes: the sons of Pandu have vanished.",
+    "hi": "बारहवें वर्ष के अंत के पास कर्ण को एक चेतावनी का सपना आता है। दोपहर को, नदी में, वे कभी दान से मना नहीं करते। उन्हें सीढ़ियों तक ले चलो, भीड़ सँभालो, और पास खड़े रहो जब एक ब्राह्मण वह कवच माँगता है जिसके साथ कर्ण पैदा हुए थे। फिर समाचार आता है: पांडु के पुत्र लुप्त हो गए हैं।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": [
+    "chariot",
+    "crowd",
+    "karna",
+    "gift",
+    "hastinapura",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_karna",
+    "location": "loc_karna_house",
+    "blip": {
+      "icon": "story",
+      "letter": "A",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch11_the_sindhu_kings_raid.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 3,
+      "to": 6
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_karna_house",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "the_dream",
+  "stages": [
+    {
+      "id": "the_dream",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 4
+        },
+        {
+          "do": "spawn_npc",
+          "id": "karna",
+          "npc": "npc_karna",
+          "model": "karna",
+          "location": "loc_karna_house"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_karna_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_karna_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_house",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.to_house",
+            "en": "Go to Karna's house before dawn. He sent for you in the night.",
+            "hi": "भोर से पहले कर्ण के घर जाओ। उन्होंने रात में तुम्हें बुलाया था।"
+          },
+          "location": "loc_karna_house",
+          "radius_m": 5
+        },
+        {
+          "id": "dream",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.dream",
+            "en": "Karna is sitting awake by the cold fire.",
+            "hi": "कर्ण ठंडी आग के पास जागे बैठे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dream"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dream"
+        }
+      ],
+      "next": "to_the_river"
+    },
+    {
+      "id": "to_the_river",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 6
+        },
+        {
+          "do": "spawn_npc",
+          "id": "askers",
+          "npc": "npc_a_mendicant",
+          "model": "townsman_old",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "poor",
+          "npc": "npc_a_townswoman",
+          "model": "village_woman",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_drive"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.drive",
+            "en": "Drive Karna to the river steps for his worship of the Sun.",
+            "hi": "कर्ण को सूर्य-उपासना के लिए नदी की सीढ़ियों तक ले चलो।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_hastina_steps",
+          "radius_m": 20,
+          "params": {
+            "gentle": false
+          }
+        },
+        {
+          "id": "line",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.line",
+            "en": "The steps are full of people who come to ask him for gifts. Put them in a line along the wall (5).",
+            "hi": "सीढ़ियाँ उन लोगों से भरी हैं जो उनसे दान माँगने आए हैं। उन्हें दीवार के साथ पंक्ति में लगाओ (5)।"
+          },
+          "target": "npc_a_mendicant",
+          "count": 5,
+          "params": {
+            "verb": "calm",
+            "count_in": "lined_up"
+          }
+        }
+      ],
+      "next": "noon"
+    },
+    {
+      "id": "noon",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 11
+        },
+        {
+          "do": "give_item",
+          "item": "item_gift_cloth"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hold_back",
+          "type": "defend",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.hold_back",
+            "en": "Karna stands in the water until noon. Keep the crowd behind the line so no one falls into the river (90 s).",
+            "hi": "कर्ण दोपहर तक जल में खड़े हैं। भीड़ को रेखा के पीछे रखो ताकि कोई नदी में न गिरे (90 से.)।"
+          },
+          "target": "npc_karna",
+          "time_limit_s": 90,
+          "params": {
+            "crowd_push": true,
+            "push_counter": "crowd_slips"
+          }
+        },
+        {
+          "id": "gifts",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.gifts",
+            "en": "Optional: carry Karna's gifts of cloth to the old women at the end of the line.",
+            "hi": "वैकल्पिक: कर्ण के दान के वस्त्र पंक्ति के अंत में बैठी बूढ़ी स्त्रियों तक पहुँचाओ।"
+          },
+          "target": "item_gift_cloth",
+          "location": "loc_hastina_steps",
+          "radius_m": 8,
+          "optional": true
+        }
+      ],
+      "fail": [
+        {
+          "id": "drowned",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "crowd_slips",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch11_the_armour_and_the_earrings.f.drowned",
+            "en": "An old man is pushed into the river and the current takes him. The worship is broken off.",
+            "hi": "एक बूढ़ा धक्के से नदी में गिरा और धारा उसे बहा ले गई। उपासना टूट गई।"
+          }
+        }
+      ],
+      "next": "the_brahmin"
+    },
+    {
+      "id": "the_brahmin",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "spawn_npc",
+          "id": "brahmin",
+          "npc": "npc_indra_brahmin",
+          "model": "brahmin",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_brahmin"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "asked",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.asked",
+            "en": "A tall brahmin walks down the steps through the line, as if it were not there.",
+            "hi": "एक लंबा ब्राह्मण पंक्ति के बीच से सीढ़ियाँ उतरता है, जैसे पंक्ति हो ही नहीं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brahmin"
+          }
+        },
+        {
+          "id": "bhanu_acts",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.bhanu_acts",
+            "en": "Karna draws his knife.",
+            "hi": "कर्ण अपनी छुरी निकालते हैं।"
+          },
+          "params": {
+            "conversation": "c_knife"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_knife"
+        }
+      ],
+      "next": "the_gift"
+    },
+    {
+      "id": "the_gift",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_given"
+        },
+        {
+          "do": "despawn",
+          "id": "brahmin"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "given",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.given",
+            "en": "Look at his face. Only his face.",
+            "hi": "उनके चेहरे को देखो। बस उनके चेहरे को।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_given"
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "physician",
+          "npc": "npc_a_physician",
+          "model": "townsman_old",
+          "location": "loc_physician_lane"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_home"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.drive_home",
+            "en": "Drive Karna home, gently. He says he is not hurt. He is very pale.",
+            "hi": "कर्ण को धीरे-धीरे घर ले चलो। वे कहते हैं उन्हें चोट नहीं लगी। वे बहुत पीले हैं।"
+          },
+          "target": "obj_karna_chariot",
+          "location": "loc_karna_house",
+          "radius_m": 8,
+          "params": {
+            "gentle": true,
+            "jolt_counter": "jolts"
+          }
+        },
+        {
+          "id": "physician",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.physician",
+            "en": "Run to the physician in the potters' lane and bring his salve.",
+            "hi": "कुम्हारों की गली के वैद्य के पास दौड़ो और उनका लेप लाओ।"
+          },
+          "target": "item_herb_paste",
+          "location": "loc_karna_house",
+          "radius_m": 5,
+          "params": {
+            "pickup_at": "loc_physician_lane"
+          }
+        }
+      ],
+      "next": "evening"
+    },
+    {
+      "id": "evening",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_npc",
+          "id": "radha",
+          "npc": "npc_radha",
+          "model": "village_woman",
+          "location": "loc_karna_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vrishasena",
+          "npc": "npc_vrishasena",
+          "model": "warrior_prince",
+          "location": "loc_karna_house"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_s_courier",
+          "model": "herald",
+          "location": "loc_karna_house"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_evening"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "mother",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.mother",
+            "en": "Radha has lit the lamps.",
+            "hi": "राधा ने दीये जला दिए हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_evening"
+          }
+        },
+        {
+          "id": "news",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_the_armour_and_the_earrings.o.news",
+            "en": "A runner at the gate, out of breath.",
+            "hi": "द्वार पर एक हाँफता हरकारा।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_news"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_news"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_karna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_indra_brahmin"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_mendicant"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_radha"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch11_the_armour_and_the_earrings.f.hurt_people",
+        "en": "You struck someone on the steps on the day of Karna's worship. He sends you away.",
+        "hi": "कर्ण की उपासना के दिन तुमने सीढ़ियों पर किसी को मारा। वे तुम्हें भेज देते हैं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch11_the_armour_and_the_earrings.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_dream",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.1",
+            "en": "Sit, Bhanu. I want to tell a dream to someone who will not make it a song.",
+            "hi": "बैठो, भानु। मैं किसी को एक सपना सुनाना चाहता हूँ जो उसका गीत न बना दे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.2",
+            "en": "I make everything a song, master. But I will wait until you are dead.",
+            "hi": "स्वामी, मैं हर चीज़ का गीत बनाता हूँ। पर आपके मरने तक रुकूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.3",
+            "en": "Good. A shining brahmin stood by my bed. He said: tomorrow at noon a man will come to the river and ask for the armour and the earrings you were born with. It is the king of the gods, for his son Arjuna. Do not give.",
+            "hi": "अच्छा। एक तेजस्वी ब्राह्मण मेरे सिरहाने खड़ा था। उसने कहा: कल दोपहर एक आदमी नदी पर आकर तुमसे वह कवच और कुंडल माँगेगा जिनके साथ तुम पैदा हुए। वह देवताओं का राजा है, अपने पुत्र अर्जुन के लिए। मत देना।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.4",
+            "en": "Then do not go to the river today.",
+            "hi": "तो आज नदी पर मत जाइए।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.5",
+            "en": "Every day of my life, at noon, in the water, I have given whatever was asked. A suta's son has only his name. If I refuse once, I have nothing.",
+            "hi": "जीवन के हर दिन, दोपहर को, जल में खड़े होकर, जो माँगा गया वह मैंने दिया है। सूत के पुत्र के पास बस उसका नाम है। एक बार मना किया तो कुछ नहीं बचेगा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.6",
+            "en": "The shining one said one more thing. If I must give, I should ask for something in return. A weapon. He said it like a father.",
+            "hi": "तेजस्वी ने एक बात और कही। अगर देना ही है, तो बदले में कुछ माँगूँ। कोई अस्त्र। उसने यह ऐसे कहा जैसे कोई पिता कहता है।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.7",
+            "en": "Harness the white pair?",
+            "hi": "सफ़ेद जोड़ी जोतूँ?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_dream.8",
+            "en": "The white pair. It is a fine day for giving things away.",
+            "hi": "सफ़ेद जोड़ी। दान के लिए आज अच्छा दिन है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_drive",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 8,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_drive.1",
+            "en": "Did you know that Duryodhana sent me round the world last year, and I came back with tribute from every king?",
+            "hi": "जानते हो पिछले वर्ष दुर्योधन ने मुझे दिग्विजय पर भेजा था, और मैं हर राजा से कर लेकर लौटा?"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_drive.2",
+            "en": "I drove you, master. I remember every pothole of it.",
+            "hi": "मैं ही आपका रथ हाँक रहा था, स्वामी। उसका हर गड्ढा मुझे याद है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_drive.3",
+            "en": "And today I give it all back. Remember that pothole too.",
+            "hi": "और आज मैं सब लौटा दूँगा। वह गड्ढा भी याद रखना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_brahmin",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_indra_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.1",
+            "en": "Karna, giver of gifts. I have come a long way to ask you for something.",
+            "hi": "दानवीर कर्ण। मैं बहुत दूर से तुमसे कुछ माँगने आया हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.2",
+            "en": "Ask, brahmin. Land, cows, gold, a village with its women and its fields. It is noon and I am in the water.",
+            "hi": "माँगिए, ब्राह्मण। भूमि, गायें, सोना, स्त्रियों और खेतों समेत पूरा गाँव। दोपहर है और मैं जल में हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_indra_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.3",
+            "en": "I do not want land or cows. I want the armour that was born on your body, and the earrings that were born in your ears.",
+            "hi": "मुझे भूमि या गायें नहीं चाहिए। मुझे वह कवच चाहिए जो तुम्हारे शरीर के साथ जन्मा, और वे कुंडल जो तुम्हारे कानों में जन्मे।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.4",
+            "en": "I know who you are. You know that I know. Ask for something else, and I will give you the whole kingdom of Anga.",
+            "hi": "मैं जानता हूँ आप कौन हैं। आप जानते हैं कि मैं जानता हूँ। कुछ और माँगिए, और मैं आपको पूरा अंग राज्य दे दूँगा।"
+          }
+        },
+        {
+          "speaker": "npc_indra_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.5",
+            "en": "I asked for the armour.",
+            "hi": "मैंने कवच माँगा है।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.6",
+            "en": "Then give me one thing in return, so that it is a gift and not a theft. The spear that never misses.",
+            "hi": "तो बदले में एक वस्तु दीजिए, ताकि यह दान हो, चोरी नहीं। वह शक्ति जो कभी चूकती नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_indra_brahmin",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_brahmin.7",
+            "en": "It is yours. It will kill one enemy, whoever he is, and then it will come back to me. Only one.",
+            "hi": "वह तुम्हारी हुई। वह एक शत्रु को मारेगी, चाहे वह कोई भी हो, और फिर मेरे पास लौट आएगी। बस एक को।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_knife",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_knife.1",
+            "en": "Bhanu. The people on the steps.",
+            "hi": "भानु। सीढ़ियों पर लोग।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "turn_crowd",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_knife.choice.turn_crowd",
+            "en": "Turn the crowd's eyes away: start the old song of the river, loudly, facing them.",
+            "hi": "भीड़ की नज़रें फेरो: उनकी ओर मुँह करके ज़ोर से नदी का पुराना गीत छेड़ दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_sang",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "cloth",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_knife.choice.cloth",
+            "en": "Wade in and hold up your upper cloth between him and the crowd.",
+            "hi": "जल में उतरकर अपना उत्तरीय उनके और भीड़ के बीच तान दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "bala",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_cloth",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_knife.choice.stop",
+            "en": "Shout: \"Master, no!\" and run down the steps.",
+            "hi": "चिल्लाओ: \"स्वामी, नहीं!\" और सीढ़ियाँ उतरकर दौड़ो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch11.b_shouted",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_given",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.1",
+            "en": "(He does not cry out. He cuts as a man peels bark, slowly, from the shoulder down. The water round him turns dark, then clears.)",
+            "hi": "(वे चीख़ते नहीं। ऐसे काटते हैं जैसे कोई छाल उतारता है, धीरे-धीरे, कंधे से नीचे। उनके चारों ओर का जल गहरा होता है, फिर साफ़ हो जाता है।)"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.2",
+            "en": "Here. Still warm. And the earrings.",
+            "hi": "लीजिए। अभी गर्म है। और कुंडल।"
+          }
+        },
+        {
+          "speaker": "npc_indra_brahmin",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.3",
+            "en": "No mark will be left on your body. You will not be ugly for this. Men will call you Vaikartana, the one who cut, and they will mean it as praise.",
+            "hi": "तुम्हारे शरीर पर कोई निशान नहीं रहेगा। इसके कारण तुम कुरूप नहीं होगे। लोग तुम्हें वैकर्तन कहेंगे, जिसने काटा, और वे इसे प्रशंसा में कहेंगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.4",
+            "en": "(You look away for one breath. When you look back the brahmin is gone, and only Karna stands in the river, his skin whole, his face very white.)",
+            "hi": "(तुम एक साँस भर के लिए नज़र फेरते हो। जब फिर देखते हो तो ब्राह्मण जा चुका है, और नदी में बस कर्ण खड़े हैं, त्वचा पूरी, चेहरा बहुत सफ़ेद।)"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.5",
+            "en": "Well, Bhanu. Now you can make it a song.",
+            "hi": "तो, भानु। अब तुम इसका गीत बना सकते हो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_given.6",
+            "en": "Not yet, master. I said I would wait.",
+            "hi": "अभी नहीं, स्वामी। मैंने कहा था मैं रुकूँगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 6,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_home.1",
+            "en": "Slower. I am not wounded, Bhanu. I am only lighter.",
+            "hi": "धीरे। मैं घायल नहीं हूँ, भानु। बस हल्का हो गया हूँ।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_home.2",
+            "en": "With respect, master, you are as white as the horses.",
+            "hi": "आदर सहित, स्वामी, आप घोड़ों जितने सफ़ेद हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_evening",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_radha",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_evening.1",
+            "en": "What did you give away today, my son? You have the face of a boy who gave away his toy.",
+            "hi": "आज तुमने क्या दान दिया, बेटा? तुम्हारा चेहरा उस बच्चे जैसा है जिसने अपना खिलौना दे दिया।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_evening.2",
+            "en": "Only what I was born with, mother. Everything after that, I still have. You. My sons. My friend.",
+            "hi": "बस वह जिसके साथ पैदा हुआ था, माँ। उसके बाद का सब मेरे पास है। आप। मेरे पुत्र। मेरा मित्र।"
+          }
+        },
+        {
+          "speaker": "npc_vrishasena",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_evening.3",
+            "en": "And a spear that the king of the gods himself carried.",
+            "hi": "और वह शक्ति जिसे स्वयं देवराज ने धारण किया था।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_evening.4",
+            "en": "For one man. I know which one.",
+            "hi": "एक आदमी के लिए। मैं जानता हूँ किसके लिए।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_evening.5",
+            "en": "(He says it to the lamp, not to any of you.)",
+            "hi": "(वे यह दीये से कहते हैं, तुम में से किसी से नहीं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_news",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_s_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_news.1",
+            "en": "News for the lord of Anga from the prince! The twelve years in the forest are over!",
+            "hi": "राजकुमार की ओर से अंगराज के लिए समाचार! वन के बारह वर्ष पूरे हुए!"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_news.2",
+            "en": "The sons of Pandu have left Dvaita. Their huts are empty. Their chariots were seen going toward Dwaraka with no one in them. No one knows where they are.",
+            "hi": "पांडु के पुत्र द्वैत छोड़ गए हैं। उनकी झोंपड़ियाँ ख़ाली हैं। उनके रथ बिना किसी के द्वारका की ओर जाते देखे गए। कोई नहीं जानता वे कहाँ हैं।"
+          }
+        },
+        {
+          "speaker": "npc_s_courier",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_news.3",
+            "en": "A bard on the road says the four younger brothers fell dead by a lake and rose again when the eldest answered a voice. The prince does not care for bards.",
+            "hi": "रास्ते में एक चारण कहता है कि चारों छोटे भाई एक झील के पास मरकर गिरे और जब ज्येष्ठ ने किसी स्वर को उत्तर दिया तो फिर उठ खड़े हुए। राजकुमार चारणों की परवाह नहीं करते।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_news.4",
+            "en": "The thirteenth year. If they are found before it ends, they go back to the forest for twelve more. Tell the prince I said: send men everywhere.",
+            "hi": "तेरहवाँ वर्ष। अगर इसके ख़त्म होने से पहले मिल गए, तो फिर बारह वर्ष वन जाएँगे। राजकुमार से कहना मैंने कहा है: हर जगह आदमी भेजो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_the_armour_and_the_earrings.c_news.5",
+            "en": "And Bhanu. Grease the wheels. You will be driving spies.",
+            "hi": "और भानु। पहियों में तेल डालो। तुम जासूसों को ले जाओगे।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "orderly",
+      "text": {
+        "key": "m.ch11_the_armour_and_the_earrings.medal.orderly",
+        "en": "Keep the crowd on the steps without anyone slipping.",
+        "hi": "सीढ़ियों पर भीड़ को सँभालो, कोई फिसले नहीं।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "crowd_slips",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "smooth",
+      "text": {
+        "key": "m.ch11_the_armour_and_the_earrings.medal.smooth",
+        "en": "Drive Karna home without a single jolt.",
+        "hi": "कर्ण को एक भी झटके के बिना घर ले चलो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "jolts",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "kind_hands",
+      "text": {
+        "key": "m.ch11_the_armour_and_the_earrings.medal.kind_hands",
+        "en": "Carry Karna's gifts to the old women.",
+        "hi": "कर्ण के दान बूढ़ी स्त्रियों तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "gifts"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 420,
+    "dharma": 2,
+    "skill_xp": {
+      "ratha": 30,
+      "vak": 30,
+      "bala": 10
+    },
+    "standing": {
+      "kuru": 1,
+      "city": 1
+    },
+    "unlocks": [
+      "area:matsya_road",
+      "mission:ch12_the_new_sairandhri"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "song_on_the_steps",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.b_sang",
+        "equals": true
+      },
+      "rewards": {
+        "skill_xp": {
+          "vak": 15
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_armour_and_the_earrings.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch11.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "cloth_in_the_water",
+      "when": {
+        "type": "flag",
+        "flag": "ch11.b_cloth",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_armour_and_the_earrings.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch11.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.karna.trusts_bhanu",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch11_the_armour_and_the_earrings.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch11.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Kundala-harana: Surya warns Karna in a dream that Indra will come as a brahmin to ask for his natural armour and earrings, and advises him to ask for Indra's infallible dart in return; Karna will not refuse a brahmin at the time of his worship; Indra comes, Karna cuts off the armour and earrings and receives the Shakti, which can kill one enemy and then returns to Indra; Indra grants that his body will not be disfigured; he is called Vaikartana. Vana Parva, sections 300-310 (Ganguli; [CHECK] details)."
+    },
+    {
+      "kind": "fact",
+      "note": "Before this, after the cattle expedition, Karna's world conquest for Duryodhana (Karna digvijaya) and Duryodhana's Vaishnava sacrifice (Vana Parva, sections 252-257). The Yaksha's questions at the lake near Dvaita (Vana Parva, Araneya sub-parva) come at the very end of the twelve years; here they are only a bard's rumour, as doc 02 asks (\"hear of it\")."
+    },
+    {
+      "kind": "fact",
+      "note": "If the Pandavas are found in the thirteenth year they must go back to the forest for twelve more (Sabha Parva, the terms of the second game; docs/research/story.txt, Ajnatavasa). They send their empty chariots to Dwaraka with Indrasena (Virata Parva, start; [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Bhanu, the crowd on the steps, the choice, the drive home, the physician, and the exact words are our invention. Indra is never named on screen except by Karna's guess; the gift is shown through Bhanu's eyes and the water, not the wound (doc 03 Part 8)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_karna_house = Karna's house in the suta quarter of Hastinapura, near the royal stables; loc_hastina_steps = poi hastina_steps; loc_physician_lane = the healers' house in the potters' lane at the edge of Hastinapura (toward settlement kumbha_grama)."
+    }
+  ]
+}

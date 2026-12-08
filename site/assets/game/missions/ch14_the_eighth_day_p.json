@@ -1,0 +1,750 @@
+{
+  "schema_version": "1.0",
+  "id": "ch14_the_eighth_day_p",
+  "kind": "story",
+  "title": {
+    "key": "m.ch14_the_eighth_day_p.title",
+    "en": "The Eighth Day (Iravan's Charge)",
+    "hi": "आठवाँ दिन (इरावान का धावा)"
+  },
+  "summary": {
+    "key": "m.ch14_the_eighth_day_p.summary",
+    "en": "Day 8. Ride in the charge of Iravan, son of Arjuna and the Naga princess Ulupi, against the horse of Gandhara. When Duryodhana sends the forest chief Alambusha with drums and smoke and Iravan falls, carry the young prince back to his father's line.",
+    "hi": "आठवाँ दिन। अर्जुन और नाग राजकुमारी उलूपी के पुत्र इरावान के धावे में गांधार घुड़सेना के विरुद्ध चलो। जब दुर्योधन वन के प्रमुख अलंबुष को ढोलों और धुएँ के साथ भेजते हैं और इरावान गिरते हैं, युवा राजकुमार को उनके पिता की पंक्ति तक वापस लाओ।"
+  },
+  "chapter": 14,
+  "kingdom": "pandava",
+  "tags": [
+    "battle",
+    "day_8",
+    "cavalry",
+    "fair_war",
+    "pandava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_o_suketu",
+    "office": "senani",
+    "location": "loc_pandava_camp",
+    "blip": {
+      "icon": "story",
+      "letter": "S",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch14_the_kalinga_day.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      }
+    ],
+    "hours": {
+      "from": 4,
+      "to": 6
+    },
+    "repeatable": false
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_pandava_camp",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "warrior",
+    "loadout": [
+      "item_spear",
+      "item_shield_hide",
+      "item_sword_iron",
+      "item_helmet"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "dawn",
+  "stages": [
+    {
+      "id": "dawn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 5
+        },
+        {
+          "do": "set_weather",
+          "value": "hazy"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "captain",
+          "npc": "npc_o_suketu",
+          "model": "captain",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kshema",
+          "npc": "npc_o_kshema",
+          "model": "soldier",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "patti",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "iravan",
+          "npc": "npc_iravan",
+          "model": "warrior_young",
+          "location": "loc_naga_horse_p"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "naga_horse",
+          "npc": "npc_a_naga",
+          "model": "horseman_group",
+          "location": "loc_naga_horse_p"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_riding_horse",
+          "model": "horse_riding_bay",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_dawn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.watch",
+            "en": "Suketu gives your horsemen to Iravan, son of Arjuna.",
+            "hi": "सुकेतु तुम्हारे घुड़सवार अर्जुन-पुत्र इरावान को सौंपते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_dawn"
+          }
+        },
+        {
+          "id": "mount",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.mount",
+            "en": "Mount up and ride to the Naga horse at the edge of the line.",
+            "hi": "घोड़े पर चढ़ो और पंक्ति के किनारे नाग घुड़सेना तक जाओ।"
+          },
+          "location": "loc_naga_horse_p",
+          "radius_m": 15,
+          "params": {
+            "mount": "obj_riding_horse"
+          }
+        }
+      ],
+      "next": "charge"
+    },
+    {
+      "id": "charge",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_weather",
+          "value": "battle_dust"
+        },
+        {
+          "do": "set_time",
+          "hour": 9
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_gandhara_horse",
+          "npc": "npc_s_cavalry",
+          "model": "gandhara_rider",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_charge"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride",
+          "type": "race",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.ride",
+            "en": "The charge! Keep up with Iravan's horsemen across the open ground.",
+            "hi": "धावा! खुले मैदान में इरावान के घुड़सवारों के साथ बने रहो।"
+          },
+          "location": "loc_gandhara_horse_k",
+          "radius_m": 30,
+          "params": {
+            "mount": "obj_riding_horse",
+            "stay_with": "naga_horse",
+            "max_gap_m": 60
+          }
+        },
+        {
+          "id": "gandhara",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.gandhara",
+            "en": "Break the Gandhara horse (8). Horse fights horse.",
+            "hi": "गांधार घुड़सेना को तोड़ो (8)। घोड़ा घोड़े से लड़े।"
+          },
+          "target": "obj_gandhara_horse",
+          "count": 8,
+          "params": {
+            "rule_counter": "rule_breaks",
+            "fair_war": true,
+            "enemy_side": "gandhara",
+            "mounted": true
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_behind",
+          "when": {
+            "type": "distance_greater",
+            "entity": "naga_horse",
+            "meters": 250
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_p.f.left_behind",
+            "en": "You fell behind the charge.",
+            "hi": "तुम धावे से पीछे छूट गए।"
+          },
+          "warn_first": {
+            "key": "m.ch14_the_eighth_day_p.f.left_behind.warn",
+            "en": "Keep up with Iravan!",
+            "hi": "इरावान के साथ रहो!"
+          },
+          "warn_seconds": 20
+        }
+      ],
+      "next": "the_turn"
+    },
+    {
+      "id": "the_turn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 13
+        },
+        {
+          "do": "spawn_npc",
+          "id": "alambusha",
+          "npc": "npc_alambusha",
+          "model": "rakshasa_chief",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "alambusha_band",
+          "npc": "npc_a_rakshasa_clan",
+          "model": "rakshasa_band_x8",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ghatotkacha",
+          "npc": "npc_ghatotkacha",
+          "model": "rakshasa_chief",
+          "location": "loc_vajra_slot_p"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_iravan_bier",
+          "model": "litter_with_great_mace",
+          "location": "loc_gandhara_horse_k"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_turn"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "see",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.see",
+            "en": "Duryodhana's answer comes out of the dust.",
+            "hi": "धूल से दुर्योधन का उत्तर आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_turn"
+          }
+        },
+        {
+          "id": "body",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.body",
+            "en": "Iravan is dead. Bring his body and his horse back to the Pandava line before the field closes over it.",
+            "hi": "इरावान मर गए। रणभूमि के उन्हें ढँकने से पहले उनका शरीर और उनका घोड़ा पांडव पंक्ति तक लाओ।"
+          },
+          "target": "obj_iravan_bier",
+          "location": "loc_vajra_slot_p",
+          "radius_m": 15,
+          "params": {
+            "carry_with": "kshema"
+          }
+        },
+        {
+          "id": "smoke",
+          "type": "survive",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.smoke",
+            "en": "Alambusha's men throw smoke pots and beat drums. Keep your head; keep the bier moving.",
+            "hi": "अलंबुष के लोग धुएँ के घड़े फेंकते हैं और ढोल पीटते हैं। होश में रहो; डोली चलती रहे।"
+          },
+          "params": {
+            "seconds": 50
+          }
+        }
+      ],
+      "next": "sunset"
+    },
+    {
+      "id": "sunset",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "set_weather",
+          "value": "clear"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "searcher",
+          "npc": "npc_x_enemy_searcher",
+          "model": "soldier",
+          "location": "loc_kurukshetra_middle"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_sunset"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "conch",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.conch",
+            "en": "The sunset conch.",
+            "hi": "सूर्यास्त का शंख।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_sunset"
+          }
+        },
+        {
+          "id": "choice",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch14_the_eighth_day_p.o.choice",
+            "en": "On the field at dusk, men of both sides are looking for their dead.",
+            "hi": "साँझ को रणभूमि पर दोनों पक्षों के लोग अपने मृतकों को खोज रहे हैं।"
+          },
+          "params": {
+            "conversation": "c_dusk"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_own",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_kshema"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_enemy_searcher" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch14_the_eighth_day_p.f.hurt_own",
+        "en": "You struck a man of your own side.",
+        "hi": "तुमने अपने ही पक्ष के आदमी पर वार किया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch14_the_eighth_day_p.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_dawn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dawn.1",
+            "en": "This is Iravan, son of Arjuna and the Naga princess Ulupi. He came from the river country with his mother's people. He has asked for horsemen who do not fall off.",
+            "hi": "यह इरावान हैं, अर्जुन और नाग राजकुमारी उलूपी के पुत्र। वे अपनी माँ के लोगों के साथ नदी-देश से आए हैं। उन्होंने ऐसे घुड़सवार माँगे हैं जो गिरें नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_iravan",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dawn.2",
+            "en": "My father does not know my face well. Today he will hear my name.",
+            "hi": "मेरे पिता मेरा चेहरा ठीक से नहीं जानते। आज वे मेरा नाम सुनेंगे।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dawn.3",
+            "en": "Where do we ride, prince?",
+            "hi": "हम कहाँ चलेंगे, राजकुमार?"
+          }
+        },
+        {
+          "speaker": "npc_iravan",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dawn.4",
+            "en": "At the horse of Gandhara. The uncle of Duryodhana has sent his brothers. Let us see if they ride as well as their brother throws dice.",
+            "hi": "गांधार की घुड़सेना पर। दुर्योधन के मामा ने अपने भाइयों को भेजा है। देखें वे उतना अच्छा घोड़ा चलाते हैं जितना उनका भाई पासे फेंकता है।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dawn.5",
+            "en": "(low) I am a foot soldier. I am a foot soldier on a horse.",
+            "hi": "(धीमे) मैं पैदल सैनिक हूँ। मैं घोड़े पर बैठा पैदल सैनिक हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_charge",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_iravan",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_charge.1",
+            "en": "Naga! Naga! With me!",
+            "hi": "नाग! नाग! मेरे साथ!"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_charge.2",
+            "en": "Hold on, hold on, hold on...",
+            "hi": "थामे रहो, थामे रहो, थामे रहो..."
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_charge.3",
+            "en": "Horse against horse! Leave the men on foot!",
+            "hi": "घोड़ा घोड़े से! पैदल लोगों को छोड़ो!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_turn",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_turn.1",
+            "en": "The Gandhara princes are down, all of them! Iravan broke them!",
+            "hi": "गांधार राजकुमार गिर गए, सब के सब! इरावान ने उन्हें तोड़ दिया!"
+          }
+        },
+        {
+          "speaker": "npc_alambusha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_turn.2",
+            "en": "Son of the river woman! Duryodhana sends you his answer.",
+            "hi": "नदी की स्त्री के पुत्र! दुर्योधन तुम्हें अपना उत्तर भेजते हैं।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_turn.3",
+            "en": "(in the smoke) Drums, smoke, shapes in the dust, I cannot see him... I cannot see Iravan...",
+            "hi": "(धुएँ में) ढोल, धुआँ, धूल में आकृतियाँ, मैं उन्हें नहीं देख पा रहा... मैं इरावान को नहीं देख पा रहा..."
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_turn.4",
+            "en": "He is down. The prince is down.",
+            "hi": "वे गिर गए। राजकुमार गिर गए।"
+          }
+        },
+        {
+          "speaker": "npc_ghatotkacha",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_turn.5",
+            "en": "(far off, a roar) Alambusha! Stand, Alambusha!",
+            "hi": "(दूर से, एक गर्जना) अलंबुष! रुक, अलंबुष!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_sunset",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_sunset.1",
+            "en": "The conch. Put up your weapons.",
+            "hi": "शंख। अपने शस्त्र रख दो।"
+          }
+        },
+        {
+          "speaker": "npc_o_kshema",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_sunset.2",
+            "en": "Eight days. I have stopped counting the dead. I count the living now. It is a shorter count.",
+            "hi": "आठ दिन। मैंने मृतकों को गिनना बंद कर दिया है। अब मैं जीवितों को गिनता हूँ। यह गिनती छोटी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dusk",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_enemy_searcher",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dusk.1",
+            "en": "(a soldier of the other side, with a torch) I am looking for my brother. He wore a blue cloth on his arm. Have you... have you seen...",
+            "hi": "(दूसरे पक्ष का एक सैनिक, मशाल लिए) मैं अपने भाई को खोज रहा हूँ। उसने बाँह पर नीला कपड़ा बाँधा था। क्या आपने... क्या आपने देखा..."
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "help",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dusk.choice.help",
+            "en": "(Walk the ground with him and look.)",
+            "hi": "(उसके साथ मैदान में चलो और खोजो।)"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "mriga",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d8_dusk",
+              "value": "helped"
+            }
+          ]
+        },
+        {
+          "id": "point",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dusk.choice.point",
+            "en": "The dead from the charge are by the pools. Look there.",
+            "hi": "धावे के मृतक तालाबों के पास हैं। वहाँ देखो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch14.d8_dusk",
+              "value": "pointed"
+            }
+          ]
+        },
+        {
+          "id": "turn_away",
+          "text": {
+            "key": "d.ch14_the_eighth_day_p.c_dusk.choice.turn_away",
+            "en": "Go back to your side.",
+            "hi": "अपनी ओर लौट जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch14.d8_dusk",
+              "value": "turned_away"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean",
+      "text": {
+        "key": "m.ch14_the_eighth_day_p.medal.clean",
+        "en": "Fight the eighth day without breaking a rule of fair war.",
+        "hi": "आठवें दिन निष्पक्ष युद्ध का कोई नियम तोड़े बिना लड़ो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "rule_breaks",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "searcher",
+      "text": {
+        "key": "m.ch14_the_eighth_day_p.medal.searcher",
+        "en": "Help the man from the other side look for his brother.",
+        "hi": "दूसरे पक्ष के आदमी को उसका भाई खोजने में मदद करो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch14.d8_dusk",
+        "equals": "helped"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 12,
+    "xp": 650,
+    "skill_xp": {
+      "ashva": 50,
+      "khadga": 30,
+      "bala": 15
+    },
+    "standing": {
+      "pandava": 1,
+      "forest": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch14_the_eighth_day_p.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch14.day",
+          "value": 8
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 8: Iravan, son of Arjuna and Ulupi, leads horsemen and kills the brothers of Shakuni (Gaja, Gavaksha, Vrishabha, Charmavat, Arjava, Shuka); Duryodhana sends the rakshasa Alambusha, who kills Iravan; Ghatotkacha then attacks the Kauravas. Bhishma Parva 90-91 (Ganguli, from memory, [CHECK] names); docs/research/story.txt line 49 (D8 Iravan killed by Alambusha).",
+      "url": "https://sacred-texts.com/hin/m06/m06090.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Equals fight equals: horse against horse (Bhishma Parva 1; doc 08 B3)."
+    },
+    {
+      "kind": "design",
+      "note": "Alambusha and Ghatotkacha are shown as tall forest warriors (doc 03 Part 8 rule 1). The epic's 'illusions' are shown as drums, smoke pots and dust, never as magic. The Sainik in the charge (or the spear wall), Kshema, the bier, Shakuni's words over his brothers and the searcher at dusk are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_naga_horse_p = the Naga horse on the right edge of the Pandava line, 700 m east of settlement pandava_camp; loc_gandhara_horse_k = the Gandhara horse on the left of the Kaurava line, 700 m west of settlement kaurava_camp; loc_vajra_slot_p (see ch14_the_first_morning_p); loc_shakuni_tent = Shakuni's tent in settlement kaurava_camp; loc_kurukshetra_middle = the open ground between the armies by poi samantapanchaka."
+    }
+  ]
+}

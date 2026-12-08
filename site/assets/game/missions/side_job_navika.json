@@ -1,0 +1,662 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_navika",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_navika.title",
+    "en": "Navika: Three Loads Across",
+    "hi": "नाविक: तीन खेप पार"
+  },
+  "summary": {
+    "key": "m.side_job_navika.summary",
+    "en": "Row the small ferry across the Ganga three times: pilgrims, a potter's cart of pots, and four goats who do not want to go.",
+    "hi": "छोटी नाव को गंगा के पार तीन बार ले जाओ: तीर्थयात्री, कुम्हार की घड़ों से भरी गाड़ी, और चार बकरियाँ जो जाना नहीं चाहतीं।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "job",
+    "navika",
+    "river",
+    "rowing",
+    "repeatable",
+    "hastinapura"
+  ],
+  "giver": {
+    "npc": "npc_x_head_boatman",
+    "office": "boatman",
+    "location": "loc_hastina_ferry",
+    "blip": {
+      "icon": "job",
+      "letter": "N",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 15
+    },
+    "repeatable": true,
+    "cooldown_hours": 12,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_head_boatman",
+    "location": "loc_hastina_ferry",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "pilgrims",
+  "stages": [
+    {
+      "id": "pilgrims",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "boatman",
+          "npc": "npc_x_head_boatman",
+          "model": "porter",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ferry_boat",
+          "model": "ferry_boat_small",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pilgrims",
+          "npc": "npc_a_pilgrim",
+          "model": "pilgrim_x3",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_start"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "board",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_job_navika.o.board",
+            "en": "Hand the three pilgrims into the boat.",
+            "hi": "तीनों तीर्थयात्रियों को नाव में बिठाओ।"
+          },
+          "target": "npc_a_pilgrim",
+          "count": 3,
+          "location": "loc_hastina_ferry",
+          "radius_m": 6,
+          "params": {
+            "board": "obj_ferry_boat"
+          }
+        },
+        {
+          "id": "row",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_navika.o.row",
+            "en": "Row them to the far landing. Keep her nose into the current.",
+            "hi": "उन्हें दूसरी ओर के घाट तक ले चलो। नाव की नाक धारा की ओर रखो।"
+          },
+          "location": "loc_ganga_far_landing",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.4,
+            "drift_counter": "drift"
+          }
+        }
+      ],
+      "next": "pots"
+    },
+    {
+      "id": "pots",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "potter",
+          "npc": "npc_s_potter",
+          "model": "potter",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widow",
+          "npc": "npc_a_widow",
+          "model": "widow",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_queue"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_navika.o.back",
+            "en": "Row back empty for the potter.",
+            "hi": "कुम्हार के लिए ख़ाली नाव वापस लाओ।"
+          },
+          "location": "loc_hastina_ferry",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.4
+          }
+        },
+        {
+          "id": "who_first",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_job_navika.o.who_first",
+            "en": "Two people want the next crossing.",
+            "hi": "अगली खेप के लिए दो लोग हैं।"
+          },
+          "params": {
+            "conversation": "c_queue"
+          }
+        },
+        {
+          "id": "row_pots",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_navika.o.row_pots",
+            "en": "Row the pots across. Smoothly: every bump breaks one.",
+            "hi": "घड़ों को पार ले चलो। आराम से: हर झटका एक घड़ा तोड़ता है।"
+          },
+          "location": "loc_ganga_far_landing",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.5,
+            "fragile_counter": "pots_broken"
+          }
+        }
+      ],
+      "next": "goats"
+    },
+    {
+      "id": "goats",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_goats",
+          "model": "goat_x4",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "shepherd",
+          "npc": "npc_s_shepherd",
+          "model": "shepherd",
+          "location": "loc_hastina_ferry"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_goats"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back2",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_navika.o.back2",
+            "en": "Row back for the goats.",
+            "hi": "बकरियों के लिए वापस आओ।"
+          },
+          "location": "loc_hastina_ferry",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.4
+          }
+        },
+        {
+          "id": "goats_in",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_navika.o.goats_in",
+            "en": "Get the four goats into the boat.",
+            "hi": "चारों बकरियों को नाव में चढ़ाओ।"
+          },
+          "target": "obj_goats",
+          "count": 4
+        },
+        {
+          "id": "row_goats",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_navika.o.row_goats",
+            "en": "Row the goats across.",
+            "hi": "बकरियों को पार ले चलो।"
+          },
+          "location": "loc_ganga_far_landing",
+          "radius_m": 10,
+          "params": {
+            "vehicle": "obj_ferry_boat",
+            "rowing": true,
+            "current": 0.5,
+            "goat_jumps": true
+          }
+        },
+        {
+          "id": "swimmer",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_job_navika.o.swimmer",
+            "en": "Optional: one goat jumped! Pull her out of the water.",
+            "hi": "वैकल्पिक: एक बकरी कूद गई! उसे पानी से निकालो।"
+          },
+          "target": "obj_goat_swimming",
+          "count": 1,
+          "optional": true
+        }
+      ],
+      "next": "paid"
+    },
+    {
+      "id": "paid",
+      "objectives": [
+        {
+          "id": "pay",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_job_navika.o.pay",
+            "en": "Row back and take your pay from Ghosha.",
+            "hi": "वापस आओ और घोष से अपनी मज़दूरी लो।"
+          },
+          "target": "npc_x_head_boatman",
+          "location": "loc_hastina_ferry",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_pay"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pay"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "capsized",
+      "when": {
+        "type": "entity_destroyed",
+        "entity": "obj_ferry_boat"
+      },
+      "reason": {
+        "key": "m.side_job_navika.f.capsized",
+        "en": "The boat went over. Ghosha will be fishing pots out of the Ganga till the rains.",
+        "hi": "नाव पलट गई। घोष बरसात तक गंगा से घड़े निकालता रहेगा।"
+      }
+    },
+    {
+      "id": "hurt_passenger",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_pilgrim"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_potter"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_head_boatman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_job_navika.f.hurt_passenger",
+        "en": "You struck a passenger.",
+        "hi": "तुमने एक यात्री को मारा।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_start",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_navika.c_start.1",
+            "en": "Three loads today, and one boat. Pilgrims first; they pay in blessings and a little grain.",
+            "hi": "आज तीन खेप, और एक नाव। पहले तीर्थयात्री; वे आशीर्वाद और थोड़े अनाज में देते हैं।"
+          }
+        },
+        {
+          "speaker": "npc_a_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_navika.c_start.2",
+            "en": "Is the river kind today, boatman?",
+            "hi": "आज नदी मेहरबान है, नाविक?"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_navika.c_start.3",
+            "en": "The river is never kind. She is fair, if you row well.",
+            "hi": "नदी कभी मेहरबान नहीं होती। अच्छा चप्पू चलाओ तो न्यायी होती है।"
+          }
+        },
+        {
+          "speaker": "npc_a_pilgrim",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_navika.c_start.4",
+            "en": "We go to bathe at the gate of the Ganga, far in the north. This is only the first crossing of many.",
+            "hi": "हम उत्तर में दूर गंगा के द्वार पर स्नान करने जा रहे हैं। यह कई पारों में से पहला है।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_navika.c_start.5",
+            "en": "Then start it well. Boy, the pilgrims sit low and in the middle. Nobody stands in my boat.",
+            "hi": "तो इसे अच्छे से शुरू करो। लड़के, तीर्थयात्री नीचे और बीच में बैठें। मेरी नाव में कोई खड़ा नहीं होता।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_navika.c_start.6",
+            "en": "Low and in the middle. And the oar?",
+            "hi": "नीचे और बीच में। और चप्पू?"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_navika.c_start.7",
+            "en": "The oar stays in your hands, not in the river. You would be surprised how many forget.",
+            "hi": "चप्पू तुम्हारे हाथ में रहता है, नदी में नहीं। तुम हैरान होगे कितने लोग भूल जाते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queue",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_s_potter",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_job_navika.c_queue.1",
+            "en": "My pots must be at the east market by noon! Here, ten krishnala more if I go now.",
+            "hi": "मेरे घड़े दोपहर तक पूर्वी बाज़ार पहुँचने चाहिए! यह लो, दस कृष्णल और, अगर मैं अभी जाऊँ।"
+          }
+        },
+        {
+          "speaker": "npc_a_widow",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_navika.c_queue.2",
+            "en": "I have waited since dawn. My daughter is in her time across the river, and I have nothing to pay with but grain.",
+            "hi": "मैं भोर से इंतज़ार कर रही हूँ। नदी पार मेरी बेटी को प्रसव होने वाला है, और मेरे पास देने को अनाज के सिवा कुछ नहीं।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "widow_first",
+          "text": {
+            "key": "d.side_job_navika.c_queue.widow_first",
+            "en": "Mother, you first. The pots can wait one crossing.",
+            "hi": "माँ, पहले आप। घड़े एक खेप रुक सकते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "job.navika.widow_first",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "text": {
+            "key": "d.side_job_navika.c_queue.both",
+            "en": "Both of you. Mother sits on the cart; the pots will not mind.",
+            "hi": "दोनों। माँ गाड़ी पर बैठें; घड़ों को बुरा नहीं लगेगा।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "bala",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "job.navika.widow_first",
+              "value": true
+            },
+            {
+              "do": "set_flag",
+              "flag": "job.navika.heavy_load",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "potter_first",
+          "text": {
+            "key": "d.side_job_navika.c_queue.potter_first",
+            "en": "Ten krishnala is ten krishnala. Potter first.",
+            "hi": "दस कृष्णल दस कृष्णल हैं। पहले कुम्हार।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": 0.1
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_goats",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_shepherd",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_navika.c_goats.1",
+            "en": "They have never been in a boat. Neither have I. Good luck to all of us.",
+            "hi": "ये कभी नाव में नहीं बैठीं। न मैं। हम सबको शुभकामनाएँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pay",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_navika.c_pay.1",
+            "en": "Three loads, and the boat still floats. Two measures of grain and thirty krishnala.",
+            "hi": "तीन खेप, और नाव अब भी तैर रही है। दो माप अनाज और तीस कृष्णल।"
+          }
+        },
+        {
+          "speaker": "npc_x_head_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_navika.c_pay.2",
+            "en": "My grandfather said a ferryman learns the river the way a priest learns the verses. One crossing at a time, and never all of it.",
+            "hi": "मेरे दादा कहते थे, नाविक नदी को वैसे सीखता है जैसे पुरोहित मंत्र। एक बार में एक पार, और कभी पूरी नहीं।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_breaks",
+      "text": {
+        "key": "m.side_job_navika.medal.no_breaks",
+        "en": "Carry the pots across without breaking one.",
+        "hi": "एक भी घड़ा तोड़े बिना पार ले जाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "pots_broken",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "straight",
+      "text": {
+        "key": "m.side_job_navika.medal.straight",
+        "en": "Never drift below the landing.",
+        "hi": "कभी घाट के नीचे मत बहो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "drift",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "goat",
+      "text": {
+        "key": "m.side_job_navika.medal.goat",
+        "en": "Save the goat that jumped.",
+        "hi": "कूदी हुई बकरी को बचाओ।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "swimmer"
+      }
+    }
+  ],
+  "rewards": {
+    "grain_measures": 2,
+    "krishnala": 30,
+    "xp": 35,
+    "skill_xp": {
+      "bala": 20
+    }
+  },
+  "outcomes": [
+    {
+      "id": "kind",
+      "when": {
+        "type": "flag",
+        "flag": "job.navika.widow_first",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "city": 1
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "boatman"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Ferry work is true to the epic world: Satyavati rows a ferry on the Yamuna (Adi Parva). Pay in grain follows doc 02 B4.3 (Navika: rewards grain) and B8."
+    },
+    {
+      "kind": "design",
+      "note": "Job from doc 02 B5 (boatman office); unlock key job:navika. The head boatman Ghosha is the same extra as in side_courier_palace and side_re_flood_at_the_ferry."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastina_ferry = poi hastina_ferry; new loc_ganga_far_landing = landing on the east bank of the Ganga straight across from poi hastina_ferry."
+    }
+  ]
+}

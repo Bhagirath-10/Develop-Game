@@ -1,0 +1,451 @@
+{
+  "schema_version": "1.0",
+  "id": "ch13_kuntis_message",
+  "kind": "story",
+  "title": { "key": "m.ch13_kuntis_message.title", "en": "The Mother's Message", "hi": "माँ का संदेश" },
+  "summary": {
+    "key": "m.ch13_kuntis_message.summary",
+    "en": "Krishna's peace has failed, and he takes leave of Kunti in Vidura's house. Hear the message she sends her sons, then the question she asks only Vasanti: where does Karna pray in the morning? Find out from the old suta without saying why, walk the river path before dawn where Kanaka's men watch, and lead the veiled queen to the top of the steps.",
+    "hi": "कृष्ण की शांति विफल हो गई है, और वे विदुर के घर में कुंती से विदा लेते हैं। वह संदेश सुनो जो वे अपने पुत्रों को भेजती हैं, फिर वह प्रश्न जो वे केवल वसंती से पूछती हैं: कर्ण सुबह कहाँ पूजा करते हैं? बूढ़े सूत से बिना कारण बताए पता करो, भोर से पहले नदी का वह रास्ता चलो जहाँ कनक के आदमी नज़र रखते हैं, और घूँघट ओढ़ी रानी को सीढ़ियों के ऊपर तक ले चलो।"
+  },
+  "chapter": 13,
+  "kingdom": "kuru",
+  "tags": ["vasanti", "udyoga", "stealth", "escort", "kunti", "karna", "hastinapura"],
+
+  "giver": { "npc": "npc_kunti", "location": "loc_vidura_house", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch13_the_plot_in_the_hall.done", "equals": true } ],
+    "hours": { "from": 17, "to": 22 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_vidura_house", "radius_m": 4, "ask_to_start": true },
+
+  "player": { "start_as": "p_vasanti", "outfit": "own", "loadout": ["item_comb_of_ivory"], "keep_loadout_after": false },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "the_leave",
+
+  "stages": [
+    {
+      "id": "the_leave",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 19 },
+        { "do": "spawn_npc", "id": "kunti", "npc": "npc_kunti", "model": "queen_widow", "location": "loc_vidura_house" },
+        { "do": "spawn_npc", "id": "krishna", "npc": "npc_krishna", "model": "krishna", "location": "loc_vidura_house" },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_vidura_house" },
+        { "do": "spawn_prop", "id": "obj_lamp", "model": "oil_lamp", "location": "loc_vidura_house" },
+        { "do": "play_cutscene", "conversation": "c_leave" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_leave",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.watch_leave",
+            "en": "Wait on Kunti while Krishna takes his leave of her.",
+            "hi": "कृष्ण के विदा लेते समय कुंती की सेवा में रहो।"
+          },
+          "show_blip": false,
+          "params": { "conversation": "c_leave" }
+        }
+      ],
+      "next": "the_question"
+    },
+    {
+      "id": "the_question",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 21 } ],
+      "objectives": [
+        {
+          "id": "kunti_asks",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.kunti_asks",
+            "en": "Kunti calls you back when the guest has gone.",
+            "hi": "अतिथि के जाने के बाद कुंती तुम्हें वापस बुलाती हैं।"
+          },
+          "target": "npc_kunti",
+          "params": { "conversation": "c_question" }
+        }
+      ],
+      "next": "suta_quarter"
+    },
+    {
+      "id": "suta_quarter",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "adhiratha", "npc": "npc_adhiratha", "model": "suta_old", "location": "loc_suta_quarter" },
+        { "do": "spawn_npc", "id": "sutas", "npc": "npc_s_sarathi", "model": "suta_driver", "location": "loc_suta_quarter" },
+        { "do": "set_npc_task", "id": "sutas", "task": "sit" }
+      ],
+      "objectives": [
+        {
+          "id": "to_sutas",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.to_sutas",
+            "en": "Go to the quarter of the sutas, where Karna's father lives.",
+            "hi": "सूतों की बस्ती जाओ, जहाँ कर्ण के पिता रहते हैं।"
+          },
+          "location": "loc_suta_quarter",
+          "radius_m": 10
+        },
+        {
+          "id": "ask_adhiratha",
+          "type": "choose",
+          "hud": { "key": "m.ch13_kuntis_message.o.ask_adhiratha", "en": "Ask old Adhiratha where his son prays.", "hi": "बूढ़े अधिरथ से पूछो कि उनका पुत्र कहाँ पूजा करता है।" },
+          "target": "npc_adhiratha",
+          "params": { "conversation": "c_adhiratha" }
+        }
+      ],
+      "next": "the_path"
+    },
+    {
+      "id": "the_path",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 3 },
+        { "do": "spawn_npc", "id": "kanaka_man", "npc": "npc_s_spy", "model": "spy", "location": "loc_karna_prayer_place" },
+        { "do": "set_npc_task", "id": "kanaka_man", "task": "stand_guard" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch13_kuntis_message.1",
+            "en": "Kanaka's men watch everyone who goes near Karna in these days. A woman fetching river water is no one, as long as she is not seen creeping.",
+            "hi": "इन दिनों कनक के आदमी कर्ण के पास जाने वाले हर किसी पर नज़र रखते हैं। नदी का पानी भरने वाली स्त्री कोई नहीं है, जब तक उसे दबे पाँव चलते न देखा जाए।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "walk_path",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.walk_path",
+            "en": "Walk the path to Karna's bathing place before dawn, and see that no watcher of the prince is on it.",
+            "hi": "भोर से पहले कर्ण के स्नान-स्थान तक का रास्ता चलो, और देखो कि उस पर राजकुमार का कोई गुप्तचर न हो।"
+          },
+          "location": "loc_karna_prayer_place",
+          "radius_m": 6,
+          "params": {
+            "watchers": ["kanaka_man"],
+            "cover": ["reeds", "ghat_wall", "boats"],
+            "detect_meter_s": 1.8,
+            "seen_flag": "ch13.km_seen",
+            "half_seen_flag": "ch13.km_half_seen"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "flag", "flag": "ch13.km_seen", "equals": true },
+          "reason": {
+            "key": "m.ch13_kuntis_message.f.seen",
+            "en": "Kanaka's man saw Vidura's attendant scouting the way to Karna's bathing place.",
+            "hi": "कनक के आदमी ने विदुर की सेविका को कर्ण के स्नान-स्थान का रास्ता देखते पकड़ लिया।"
+          }
+        }
+      ],
+      "next": "the_veil"
+    },
+    {
+      "id": "the_veil",
+      "checkpoint": true,
+      "on_enter": [ { "do": "set_time", "hour": 5 }, { "do": "set_npc_task", "id": "kunti", "task": "follow_player" } ],
+      "objectives": [
+        {
+          "id": "back_home",
+          "type": "go_to",
+          "hud": { "key": "m.ch13_kuntis_message.o.back_home", "en": "Go back to Vidura's house for the queen.", "hi": "रानी के लिए विदुर के घर लौटो।" },
+          "location": "loc_vidura_house",
+          "radius_m": 5
+        },
+        {
+          "id": "lead_kunti",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch13_kuntis_message.o.lead_kunti",
+            "en": "Lead the veiled queen through the sleeping city to the river.",
+            "hi": "घूँघट ओढ़ी रानी को सोते नगर से होकर नदी तक ले चलो।"
+          },
+          "target": "npc_kunti",
+          "location": "loc_karna_prayer_place",
+          "radius_m": 15,
+          "params": { "walk_ahead": true }
+        }
+      ],
+      "next": "the_steps"
+    },
+    {
+      "id": "the_steps",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 6 },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna_bathing", "location": "loc_karna_prayer_place" },
+        { "do": "set_npc_task", "id": "karna", "task": "pray_at_fire" },
+        { "do": "play_dialogue", "conversation": "c_sun" }
+      ],
+      "objectives": [
+        {
+          "id": "at_the_steps",
+          "type": "choose",
+          "hud": { "key": "m.ch13_kuntis_message.o.at_the_steps", "en": "At the top of the steps Kunti stops.", "hi": "सीढ़ियों के ऊपर कुंती रुक जाती हैं।" },
+          "target": "npc_kunti",
+          "params": { "conversation": "c_steps" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_kunti" },
+          { "type": "npc_hurt_by_player", "npc": "npc_krishna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
+          { "type": "npc_hurt_by_player", "npc": "npc_adhiratha" },
+          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_sarathi" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_spy" }
+        ]
+      },
+      "reason": {
+        "key": "m.ch13_kuntis_message.f.hurt_people",
+        "en": "Vidura's attendant struck someone, and the whole quarter woke.",
+        "hi": "विदुर की सेविका ने किसी पर हाथ उठाया, और पूरी बस्ती जाग गई।"
+      }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch13_kuntis_message.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_leave",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_leave.1",
+            "en": "The Kurus would not listen, aunt. I go back to your sons tomorrow. What shall I tell them from you?",
+            "hi": "कुरुओं ने नहीं सुना, बुआ। कल मैं तुम्हारे पुत्रों के पास लौटता हूँ। उनसे तुम्हारी ओर से क्या कहूँ?"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_leave.2",
+            "en": "Tell Yudhishthira that his dharma is not growing old in recitation. Tell him the story of Vidula, who shamed her beaten son until he rose and fought again. Tell Arjuna and Bhima that the time has come for which a kshatriya woman bears sons.",
+            "hi": "युधिष्ठिर से कहना कि उसका धर्म पाठ करते-करते बूढ़ा होना नहीं है। उसे विदुला की कथा सुनाना, जिसने अपने हारे हुए पुत्र को तब तक लज्जित किया जब तक वह उठकर फिर नहीं लड़ा। अर्जुन और भीम से कहना कि वह समय आ गया है जिसके लिए क्षत्रिय स्त्री पुत्रों को जन्म देती है।"
+          }
+        },
+        {
+          "speaker": "npc_kunti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_leave.3",
+            "en": "And tell Draupadi that she has been the best of them all.",
+            "hi": "और द्रौपदी से कहना कि वह उन सबमें सबसे श्रेष्ठ रही है।"
+          }
+        },
+        {
+          "speaker": "npc_krishna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_leave.4",
+            "en": "I will tell them every word. And tomorrow I will speak once more, to one man, on the road out of the city.",
+            "hi": "मैं उन्हें हर शब्द कहूँगा। और कल मैं एक बार फिर बात करूँगा, एक आदमी से, नगर से बाहर के रास्ते पर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_question",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_question.1",
+            "en": "Vasanti. You know the city at night better than anyone in this house. There is someone I must see, alone, before the armies march. Where does Karna of Anga pray in the morning?",
+            "hi": "वसंती। इस घर में रात के नगर को तुमसे अच्छा कोई नहीं जानता। सेनाओं के कूच से पहले मुझे किसी से अकेले में मिलना है। अंग के कर्ण सुबह कहाँ पूजा करते हैं?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_question.ask",
+            "en": "I will find out, mother, and no one will know who asked.",
+            "hi": "मैं पता करूँगी, माँ, और किसी को पता नहीं चलेगा कि किसने पूछा।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_promise", "value": "quiet" } ]
+        },
+        {
+          "id": "why",
+          "text": { "key": "d.ch13_kuntis_message.c_question.why", "en": "Karna, mother? Of all the men in Hastinapura?", "hi": "कर्ण, माँ? हस्तिनापुर के सब लोगों में से?" },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_promise", "value": "asked_why" }, { "do": "add_skill_xp", "skill": "vak", "amount": 5 } ]
+        }
+      ]
+    },
+    {
+      "id": "c_adhiratha",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_adhiratha",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_adhiratha.1",
+            "en": "Vidura's girl, at the sutas' fire after dark. What does the minister's house want with my son, now of all days?",
+            "hi": "विदुर की लड़की, अँधेरे के बाद सूतों की आग पर। मंत्री के घर को अब, इन्हीं दिनों में, मेरे बेटे से क्या काम?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "flowers",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_adhiratha.flowers",
+            "en": "Nothing, father. The household wants to send flowers for the sun, and I do not know where he bathes.",
+            "hi": "कुछ नहीं, बाबा। घर के लोग सूर्य के लिए फूल भेजना चाहते हैं, और मुझे नहीं पता वे कहाँ नहाते हैं।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "lied" }, { "do": "add_skill_xp", "skill": "vak", "amount": 10 } ]
+        },
+        {
+          "id": "coin",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_adhiratha.coin",
+            "en": "(Put a silver piece by his fire.) Only the place, father. Nothing more.",
+            "hi": "(उसकी आग के पास चाँदी का एक टुकड़ा रखो।) बस जगह, बाबा। और कुछ नहीं।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "paid" }, { "do": "add_nishka", "amount": -1 }, { "do": "add_dharma", "amount": -1 } ]
+        },
+        {
+          "id": "truth",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_adhiratha.truth",
+            "en": "A lady who once loved your son wants to bless him before the war, father. She will not harm him. On my life.",
+            "hi": "एक स्त्री, जिसने कभी आपके बेटे से प्रेम किया था, युद्ध से पहले उसे आशीर्वाद देना चाहती है, बाबा। वे उसे कोई हानि नहीं पहुँचाएँगी। मेरी जान की सौगंध।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [
+            { "do": "set_flag", "flag": "ch13.km_adhiratha", "value": "truth" },
+            { "do": "set_flag", "flag": "ch13.km_told_truth", "value": true },
+            { "do": "add_dharma", "amount": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_sun",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_sun.1",
+            "en": "(At the water, facing east.) Om, to the friend of all, to the one who shines...",
+            "hi": "(जल में, पूर्व की ओर मुख किए) ॐ, सबके मित्र को, जो प्रकाशित है..."
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_steps",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_kunti",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_steps.1",
+            "en": "He prays until the sun is hot on his back. That is what they say. I will wait in his shadow until he turns. Go back now, child.",
+            "hi": "वे तब तक पूजा करते हैं जब तक उनकी पीठ पर धूप गरम न हो जाए। यही कहते हैं। मैं उनकी छाया में प्रतीक्षा करूँगी जब तक वे मुड़ें नहीं। अब लौट जाओ, बच्ची।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_steps.go",
+            "en": "(Bow, and go back up the path without looking round.)",
+            "hi": "(प्रणाम करो, और बिना मुड़े रास्ते पर ऊपर लौट जाओ।)"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_left", "value": "at_once" } ]
+        },
+        {
+          "id": "wait_top",
+          "text": {
+            "key": "d.ch13_kuntis_message.c_steps.wait_top",
+            "en": "I will wait at the top of the path, mother. No one will come down it.",
+            "hi": "मैं रास्ते के ऊपर प्रतीक्षा करूँगी, माँ। कोई नीचे नहीं आएगा।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch13.km_left", "value": "kept_watch" }, { "do": "add_dharma", "amount": 1 } ]
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch13_kuntis_message.medal.ghost",
+        "en": "Walk the path to the river without a watcher's eye even half on you.",
+        "hi": "किसी गुप्तचर की आधी नज़र भी पड़े बिना नदी तक का रास्ता चलो।"
+      },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch13.km_half_seen", "equals": true } ] }
+    },
+    {
+      "id": "true_word",
+      "text": { "key": "m.ch13_kuntis_message.medal.true_word", "en": "Tell old Adhiratha the truth.", "hi": "बूढ़े अधिरथ को सच बताओ।" },
+      "check": { "type": "flag", "flag": "ch13.km_told_truth", "equals": true }
+    }
+  ],
+
+  "rewards": { "nishka": 4, "xp": 300, "skill_xp": { "gudha": 45, "vak": 30 }, "standing": { "kuru": 1 } },
+
+  "outcomes": [
+    {
+      "id": "truth",
+      "when": { "type": "flag", "flag": "ch13.km_told_truth", "equals": true },
+      "actions": [ { "do": "set_flag", "flag": "ch13_kuntis_message.done", "value": true }, { "do": "set_flag", "flag": "npc.adhiratha.trusts_vasanti", "value": true } ]
+    },
+    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch13_kuntis_message.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "When Krishna's embassy fails he takes leave of Kunti in Vidura's house; she sends her sons a message, tells the story of Vidula and her son, says that the time has come for which a kshatriya woman bears sons, and praises Draupadi. Krishna then speaks to Karna on the road out of the city. Afterwards Kunti, troubled, goes to Karna at the Ganga while he prays to the sun, and waits in his shade until he turns. Udyoga Parva (Ganguli about 130-146; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti carrying Kunti's question, the visit to Adhiratha, the scouting of the path and leading the veiled queen to the river are our own design: the epic says only that Kunti went to Karna. It runs alongside ch13_the_mother_at_the_river (Bhanu, the same two days seen from the bank) and ends at the top of the steps, the moment where Bhanu sees the veiled lady come down. Inserted after ch13_the_plot_in_the_hall (doc 16 item 5, hero balance)."
+    }
+  ]
+}

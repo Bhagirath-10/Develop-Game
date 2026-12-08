@@ -1,0 +1,1160 @@
+{
+ "started": "2026-12-08T08:03:53.361Z",
+ "runs": {
+  "desktop": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "Shift held jogs, a second tap held sprints, bala drains",
+     "ok": true,
+     "detail": {
+      "run": "run",
+      "mode": "sprint",
+      "bala": 95.2,
+      "speed": 6.6
+     }
+    },
+    {
+     "name": "bala fills again at rest",
+     "ok": true,
+     "detail": {
+      "before": 95.2,
+      "after": 100
+     }
+    },
+    {
+     "name": "sneak on (crouch_walk)",
+     "ok": true,
+     "detail": {
+      "crouch": true,
+      "clip": "crouch_walk"
+     }
+    },
+    {
+     "name": "sneaking lowers detection: a guard 25 m away sees the hero standing, not crouched",
+     "ok": true,
+     "detail": {
+      "crouched": 0,
+      "standing": 0.33
+     }
+    },
+    {
+     "name": "jump: the hero leaves the ground",
+     "ok": true,
+     "detail": {
+      "y0": 4.63,
+      "y": 5.15,
+      "counts": {
+       "jump": 1,
+       "vault": 0,
+       "climb": 0,
+       "dodge": 0,
+       "strike": 0,
+       "shot": 0
+      }
+     }
+    },
+    {
+     "name": "the rope fence stops a walk and is vaulted with jump (prompt \"Vault\")",
+     "ok": true,
+     "detail": {
+      "prompt": "vault",
+      "blocked": "wall",
+      "side0": 1,
+      "side1": -1,
+      "counts": {
+       "jump": 1,
+       "vault": 1,
+       "climb": 0,
+       "dodge": 0,
+       "strike": 0,
+       "shot": 0
+      }
+     }
+    },
+    {
+     "name": "deep water: he swims, slower, the weapon put away",
+     "ok": true,
+     "detail": {
+      "swim": true,
+      "drawn": false,
+      "speed": 1,
+      "y": -0.6
+     }
+    },
+    {
+     "name": "draw: the copper sword in the hand",
+     "ok": true,
+     "detail": {
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "Q locks on the foe",
+     "ok": true,
+     "detail": "Test bandit"
+    },
+    {
+     "name": "light strike: the foe loses health (systems.js damage)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "id": "test_bandit_1",
+       "hp": 100,
+       "down": false,
+       "dist": 1.6
+      },
+      "after": {
+       "id": "test_bandit_1",
+       "hp": 80,
+       "down": false,
+       "dist": 1.5
+      }
+     }
+    },
+    {
+     "name": "heavy strike (hold)",
+     "ok": true,
+     "detail": [
+      "hurt",
+      "hit test_bandit_1 20 hp 80",
+      "hurt"
+     ]
+    },
+    {
+     "name": "block (and parry): the foe's blow is taken on the guard",
+     "ok": true,
+     "detail": {
+      "blocking": true,
+      "log": [
+       "parry"
+      ]
+     }
+    },
+    {
+     "name": "Space with a weapon drawn: dodge-roll (bala 15)",
+     "ok": true,
+     "detail": {
+      "counts": {
+       "jump": 1,
+       "vault": 1,
+       "climb": 0,
+       "dodge": 1,
+       "strike": 0,
+       "shot": 0
+      },
+      "bala": [
+       82,
+       67
+      ]
+     }
+    },
+    {
+     "name": "kick (F / the kick button)",
+     "ok": true,
+     "detail": {
+      "attack": "kick",
+      "log": [
+       "parry",
+       "hit test_bandit_1 34 hp 46"
+      ]
+     }
+    },
+    {
+     "name": "weapon wheel: open with time at 20%, the bow taken",
+     "ok": true,
+     "detail": {
+      "wheel": true,
+      "timeScale": 0.2,
+      "selected": "bow"
+     }
+    },
+    {
+     "name": "bow: right mouse aims, E is dhyana (time 0.3, a mark), the release shoots the marks",
+     "ok": true,
+     "detail": {
+      "focus": true,
+      "timeScale": 0.3,
+      "marks": 1,
+      "shots": 1,
+      "dhyana": 91.8
+     }
+    },
+    {
+     "name": "whistle: the horse comes to the hero",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 2.7,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "the spear is taken from the horse (the bow goes onto it)",
+     "ok": true,
+     "detail": {
+      "selected": "spear",
+      "back": "spear",
+      "horse": [
+       "mace",
+       "bow"
+      ]
+     }
+    },
+    {
+     "name": "mount (F / the context button)",
+     "ok": true,
+     "detail": {
+      "riding": true,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "ridden",
+       "dist": 0,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "ride: three times faster = a canter (7 m/s)",
+     "ok": true,
+     "detail": {
+      "riding": true,
+      "driving": false,
+      "gait": 3,
+      "horse": {
+       "state": "ridden",
+       "dist": 0,
+       "speed": 5.3,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "slow to a stand and get off",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 1.1,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "hold the whistle: the chariot is brought",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 17.9,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": {
+       "state": "waiting",
+       "dist": 3.2,
+       "speed": 0,
+       "vehicle": "chariot"
+      }
+     }
+    },
+    {
+     "name": "take the reins and drive (the mission is told: PlayerVehicleChanged)",
+     "ok": true,
+     "detail": {
+      "mount": {
+       "riding": false,
+       "driving": true,
+       "gait": 2,
+       "horse": {
+        "state": "waiting",
+        "dist": 20.6,
+        "speed": 0,
+        "stamina": 100
+       },
+       "chariot": {
+        "state": "driven",
+        "dist": 0,
+        "speed": 2.6,
+        "vehicle": "chariot"
+       }
+      },
+      "vehicle": "chariot"
+     }
+    },
+    {
+     "name": "step down (the mission's vehicle let go)",
+     "ok": true,
+     "detail": {
+      "driving": false,
+      "vehicle": null
+     }
+    },
+    {
+     "name": "a mission that puts the player on a vehicle (drive_chariot) puts him on the chariot",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": true,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 22.5,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": {
+       "state": "driven",
+       "dist": 0,
+       "speed": 0,
+       "vehicle": "test_chariot"
+      }
+     }
+    },
+    {
+     "name": "the talk menu with Bhanu: talk, namaskara, the way, news, alms, help, intimidate",
+     "ok": true,
+     "detail": [
+      "m_talk",
+      "m_greet",
+      "m_directions",
+      "m_news",
+      "m_alms",
+      "m_help",
+      "m_intimidate",
+      "m_leave"
+     ]
+    },
+    {
+     "name": "namaskara: folded hands, an answer, Dharma up (doc 12 C12.3)",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       0,
+       1
+      ],
+      "line": "Namaskara, young warrior."
+     }
+    },
+    {
+     "name": "ask the way: metres and a direction",
+     "ok": true,
+     "detail": "The Armoury of the school is 60 metres to the north-east."
+    },
+    {
+     "name": "give alms (food from the satchel): Dharma up",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       1,
+       3
+      ],
+      "line": "You are kind. Blessings on your house."
+     }
+    },
+    {
+     "name": "intimidate: Dharma down, the person steps back",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       3,
+       2
+      ],
+      "line": "Peace! I want no trouble."
+     }
+    },
+    {
+     "name": "eat a meal of odana from the satchel: one meal less, prana +40",
+     "ok": true,
+     "detail": {
+      "before": 57,
+      "after": 100,
+      "toast": "Eaten: Meal of odana",
+      "meals": [
+       2,
+       1
+      ]
+     }
+    },
+    {
+     "name": "quick-use slot (1 / the quick button): an apupa cake eaten",
+     "ok": true,
+     "detail": {
+      "apupa": [
+       2,
+       1
+      ],
+      "hp": [
+       100,
+       100
+      ]
+     }
+    },
+    {
+     "name": "pick up a stone (F / context)",
+     "ok": true,
+     "detail": [
+      "picked stone"
+     ]
+    },
+    {
+     "name": "throw it where the camera looks: it lands and makes a noise",
+     "ok": true,
+     "detail": [
+      "picked stone",
+      "threw stone",
+      "landed stone "
+     ]
+    },
+    {
+     "name": "drop it (G / Drop)",
+     "ok": true,
+     "detail": [
+      "picked stone",
+      "threw stone",
+      "landed stone ",
+      "picked pot",
+      "dropped pot"
+     ]
+    },
+    {
+     "name": "performance: the hero controls cost little JS a frame",
+     "ok": true,
+     "detail": {
+      "start": {
+       "tier": "low",
+       "calls": 456,
+       "js": 5081.01,
+       "jsMax": 23062.7
+      },
+      "end": {
+       "tier": "low",
+       "calls": 492,
+       "js": 12.99,
+       "jsMax": 28
+      },
+      "heroMs": 0.18
+     }
+    },
+    {
+     "name": "the Controls page of the pause menu lists the bindings (keyboard, gamepad, touch)",
+     "ok": true,
+     "detail": {
+      "screen": "controls",
+      "rows": 39,
+      "lit": "Keyboard and mouse"
+     }
+    },
+    {
+     "name": "the Controls page in Hindi",
+     "ok": true,
+     "detail": "कहीं भी"
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/controls/desktop_play.png",
+     "note": "desktop in play: the bars under the map, the prompt"
+    },
+    {
+     "file": "out/controls/desktop_swim.png",
+     "note": "swimming in the Ganga by the bathing steps"
+    },
+    {
+     "file": "out/controls/desktop_fight.png",
+     "note": "a fight: the lock-on ring over the foe, the sword drawn"
+    },
+    {
+     "file": "out/controls/desktop_wheel.png",
+     "note": "the weapon wheel (Tab held, the mouse picks)"
+    },
+    {
+     "file": "out/controls/desktop_dhyana.png",
+     "note": "dhyana: the world slows, the foe marked"
+    },
+    {
+     "file": "out/controls/desktop_horse.png",
+     "note": "on horseback at a canter (gaits on the Faster / Slower pad)"
+    },
+    {
+     "file": "out/controls/desktop_chariot.png",
+     "note": "driving the two-horse chariot"
+    },
+    {
+     "file": "out/controls/desktop_talk.png",
+     "note": "the talk menu (keys 1-8, G namaskara, T intimidate)"
+    },
+    {
+     "file": "out/controls/desktop_satchel.png",
+     "note": "the satchel (C held)"
+    },
+    {
+     "file": "out/controls/desktop_controls.png",
+     "note": "the Controls page (pause menu)"
+    },
+    {
+     "file": "out/controls/desktop_controls_hi.png",
+     "note": "the Controls page in Hindi"
+    }
+   ],
+   "perf": {
+    "start": {
+     "tier": "low",
+     "calls": 456,
+     "js": 5081.01,
+     "jsMax": 23062.7
+    },
+    "end": {
+     "tier": "low",
+     "calls": 492,
+     "js": 12.99,
+     "jsMax": 28
+    },
+    "heroMs": 0.18
+   },
+   "seconds": 2443
+  },
+  "phone": {
+   "checks": [
+    {
+     "name": "page loaded",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "name": "phone: the touch layout is on (stick, buttons), the RUN button is gone",
+     "ok": true,
+     "detail": [
+      {
+       "n": "attack",
+       "w": 88
+      },
+      {
+       "n": "second",
+       "w": 64
+      },
+      {
+       "n": "third",
+       "w": 58
+      },
+      {
+       "n": "weapon",
+       "w": 52
+      },
+      {
+       "n": "satchel",
+       "w": 52
+      },
+      {
+       "n": "quick",
+       "w": 46
+      },
+      {
+       "n": "whistle",
+       "w": 52
+      }
+     ]
+    },
+    {
+     "name": "phone: every touch button is at least 44 px",
+     "ok": true,
+     "detail": [
+      {
+       "n": "attack",
+       "w": 88
+      },
+      {
+       "n": "second",
+       "w": 64
+      },
+      {
+       "n": "third",
+       "w": 58
+      },
+      {
+       "n": "weapon",
+       "w": 52
+      },
+      {
+       "n": "satchel",
+       "w": 52
+      },
+      {
+       "n": "quick",
+       "w": 46
+      },
+      {
+       "n": "whistle",
+       "w": 52
+      }
+     ]
+    },
+    {
+     "name": "phone: the stick walks, past its ring it sprints and bala drains",
+     "ok": true,
+     "detail": {
+      "walk": "walk",
+      "mode": "sprint",
+      "bala": 96.8,
+      "speed": 6.6
+     }
+    },
+    {
+     "name": "bala fills again at rest",
+     "ok": true,
+     "detail": {
+      "before": 92.9,
+      "after": 100
+     }
+    },
+    {
+     "name": "sneak on (crouch_walk)",
+     "ok": true,
+     "detail": {
+      "crouch": true,
+      "clip": "crouch_walk"
+     }
+    },
+    {
+     "name": "sneaking lowers detection: a guard 25 m away sees the hero standing, not crouched",
+     "ok": true,
+     "detail": {
+      "crouched": 0,
+      "standing": 0.33
+     }
+    },
+    {
+     "name": "jump: the hero leaves the ground",
+     "ok": true,
+     "detail": {
+      "y0": 4.63,
+      "y": 5,
+      "counts": {
+       "jump": 1,
+       "vault": 0,
+       "climb": 0,
+       "dodge": 0,
+       "strike": 0,
+       "shot": 0
+      }
+     }
+    },
+    {
+     "name": "the rope fence stops a walk and is vaulted with jump (prompt \"Vault\")",
+     "ok": true,
+     "detail": {
+      "prompt": "vault",
+      "blocked": "",
+      "side0": 1,
+      "side1": -1,
+      "counts": {
+       "jump": 1,
+       "vault": 1,
+       "climb": 0,
+       "dodge": 0,
+       "strike": 0,
+       "shot": 0
+      }
+     }
+    },
+    {
+     "name": "deep water: he swims, slower, the weapon put away",
+     "ok": true,
+     "detail": {
+      "swim": true,
+      "drawn": false,
+      "speed": 0,
+      "y": -0.58
+     }
+    },
+    {
+     "name": "draw: the copper sword in the hand",
+     "ok": true,
+     "detail": {
+      "drawn": true,
+      "weapon": "sword"
+     }
+    },
+    {
+     "name": "phone: the lock is on by itself in a fight",
+     "ok": true,
+     "detail": "Test bandit"
+    },
+    {
+     "name": "light strike: the foe loses health (systems.js damage)",
+     "ok": true,
+     "detail": {
+      "before": {
+       "id": "test_bandit_1",
+       "hp": 100,
+       "down": false,
+       "dist": 1.6
+      },
+      "after": {
+       "id": "test_bandit_1",
+       "hp": 80,
+       "down": false,
+       "dist": 1.5
+      }
+     }
+    },
+    {
+     "name": "heavy strike (hold)",
+     "ok": true,
+     "detail": [
+      "hurt",
+      "hit test_bandit_1 20 hp 80",
+      "hurt",
+      "hurt",
+      "hit test_bandit_1 34 hp 46"
+     ]
+    },
+    {
+     "name": "block (and parry): the foe's blow is taken on the guard",
+     "ok": true,
+     "detail": {
+      "blocking": true,
+      "log": [
+       "blocked"
+      ]
+     }
+    },
+    {
+     "name": "swipe on the right side: dodge-roll (bala 15)",
+     "ok": true,
+     "detail": {
+      "counts": {
+       "jump": 1,
+       "vault": 1,
+       "climb": 0,
+       "dodge": 1,
+       "strike": 0,
+       "shot": 0
+      },
+      "bala": [
+       98.5,
+       85
+      ]
+     }
+    },
+    {
+     "name": "kick (F / the kick button)",
+     "ok": true,
+     "detail": {
+      "attack": "kick",
+      "log": [
+       "blocked",
+       "hurt",
+       "hit test_bandit_1 6 hp 40"
+      ]
+     }
+    },
+    {
+     "name": "weapon wheel: open with time at 20%, the bow taken",
+     "ok": true,
+     "detail": {
+      "wheel": true,
+      "timeScale": 0.2,
+      "selected": "bow"
+     }
+    },
+    {
+     "name": "dhyana on the phone: time slows, a tap marks the foe, lifting the thumb shoots the marks",
+     "ok": true,
+     "detail": {
+      "focus": true,
+      "timeScale": 0.3,
+      "marks": 1,
+      "shots": 1,
+      "dhyana": 74
+     }
+    },
+    {
+     "name": "whistle: the horse comes to the hero",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 2.6,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "the spear is taken from the horse (the bow goes onto it)",
+     "ok": true,
+     "detail": {
+      "selected": "spear",
+      "back": "spear",
+      "horse": [
+       "mace",
+       "bow"
+      ]
+     }
+    },
+    {
+     "name": "mount (F / the context button)",
+     "ok": true,
+     "detail": {
+      "riding": true,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "ridden",
+       "dist": 0,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "ride: three times faster = a canter (7 m/s)",
+     "ok": true,
+     "detail": {
+      "riding": true,
+      "driving": false,
+      "gait": 3,
+      "horse": {
+       "state": "ridden",
+       "dist": 0,
+       "speed": 5.8,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "slow to a stand and get off",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 1.1,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": null
+     }
+    },
+    {
+     "name": "hold the whistle: the chariot is brought",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": false,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 21.8,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": {
+       "state": "waiting",
+       "dist": 3.1,
+       "speed": 0,
+       "vehicle": "chariot"
+      }
+     }
+    },
+    {
+     "name": "take the reins and drive (the mission is told: PlayerVehicleChanged)",
+     "ok": true,
+     "detail": {
+      "mount": {
+       "riding": false,
+       "driving": true,
+       "gait": 2,
+       "horse": {
+        "state": "waiting",
+        "dist": 23.6,
+        "speed": 0,
+        "stamina": 100
+       },
+       "chariot": {
+        "state": "driven",
+        "dist": 0,
+        "speed": 2.8,
+        "vehicle": "chariot"
+       }
+      },
+      "vehicle": "chariot"
+     }
+    },
+    {
+     "name": "step down (the mission's vehicle let go)",
+     "ok": true,
+     "detail": {
+      "driving": false,
+      "vehicle": null
+     }
+    },
+    {
+     "name": "a mission that puts the player on a vehicle (drive_chariot) puts him on the chariot",
+     "ok": true,
+     "detail": {
+      "riding": false,
+      "driving": true,
+      "gait": 0,
+      "horse": {
+       "state": "waiting",
+       "dist": 21.7,
+       "speed": 0,
+       "stamina": 100
+      },
+      "chariot": {
+       "state": "driven",
+       "dist": 0,
+       "speed": 0,
+       "vehicle": "test_chariot"
+      }
+     }
+    },
+    {
+     "name": "the talk menu with Bhanu: talk, namaskara, the way, news, alms, help, intimidate",
+     "ok": true,
+     "detail": [
+      "m_talk",
+      "m_greet",
+      "m_directions",
+      "m_news",
+      "m_alms",
+      "m_help",
+      "m_intimidate",
+      "m_leave"
+     ]
+    },
+    {
+     "name": "namaskara: folded hands, an answer, Dharma up (doc 12 C12.3)",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       0,
+       1
+      ],
+      "line": "Namaskara. May you be well."
+     }
+    },
+    {
+     "name": "ask the way: metres and a direction",
+     "ok": true,
+     "detail": "The Armoury of the school is 60 metres to the north-east."
+    },
+    {
+     "name": "give alms (food from the satchel): Dharma up",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       1,
+       3
+      ],
+      "line": "You are kind. Blessings on your house."
+     }
+    },
+    {
+     "name": "intimidate: Dharma down, the person steps back",
+     "ok": true,
+     "detail": {
+      "dharma": [
+       3,
+       2
+      ],
+      "line": "Why do you threaten me?"
+     }
+    },
+    {
+     "name": "eat a meal of odana from the satchel: one meal less, prana +40",
+     "ok": true,
+     "detail": {
+      "before": 57,
+      "after": 100,
+      "toast": "Eaten: Meal of odana",
+      "meals": [
+       2,
+       1
+      ]
+     }
+    },
+    {
+     "name": "quick-use slot (1 / the quick button): an apupa cake eaten",
+     "ok": true,
+     "detail": {
+      "apupa": [
+       2,
+       1
+      ],
+      "hp": [
+       100,
+       100
+      ]
+     }
+    },
+    {
+     "name": "pick up a stone (F / context)",
+     "ok": true,
+     "detail": [
+      "picked stone"
+     ]
+    },
+    {
+     "name": "throw it where the camera looks: it lands and makes a noise",
+     "ok": true,
+     "detail": [
+      "picked stone",
+      "threw stone",
+      "landed stone "
+     ]
+    },
+    {
+     "name": "drop it (G / Drop)",
+     "ok": true,
+     "detail": [
+      "picked stone",
+      "threw stone",
+      "landed stone ",
+      "picked pot",
+      "dropped pot"
+     ]
+    },
+    {
+     "name": "performance: the hero controls cost little JS a frame",
+     "ok": true,
+     "detail": {
+      "start": {
+       "tier": "phone",
+       "calls": 125,
+       "js": 114.22,
+       "jsMax": 746.8
+      },
+      "end": {
+       "tier": "phone",
+       "calls": 138,
+       "js": 8.56,
+       "jsMax": 31.4
+      },
+      "heroMs": 0.22
+     }
+    },
+    {
+     "name": "phone budget with a horse and a chariot near: at most 230 draw calls",
+     "ok": true,
+     "detail": {
+      "tier": "phone",
+      "calls": 138,
+      "js": 8.56,
+      "jsMax": 31.4
+     }
+    },
+    {
+     "name": "the Controls page of the pause menu lists the bindings (keyboard, gamepad, touch)",
+     "ok": true,
+     "detail": {
+      "screen": "controls",
+      "rows": 39,
+      "lit": "Touch"
+     }
+    },
+    {
+     "name": "the Controls page in Hindi",
+     "ok": true,
+     "detail": "कहीं भी"
+    },
+    {
+     "name": "no page errors",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "errors": [],
+   "console": [],
+   "shots": [
+    {
+     "file": "out/controls/phone_play.png",
+     "note": "phone layout in play: stick, Strike / Sneak / Jump, the top bar (weapon, satchel, quick slot, whistle), the bars"
+    },
+    {
+     "file": "out/controls/phone_fight.png",
+     "note": "a fight on the phone: lock ring, Strike / Block / Kick / Roll / Target"
+    },
+    {
+     "file": "out/controls/phone_wheel.png",
+     "note": "the weapon wheel (hold the weapon button, slide to a weapon; time slows to 20%)"
+    },
+    {
+     "file": "out/controls/phone_horse.png",
+     "note": "on horseback at a canter (gaits on the Faster / Slower pad)"
+    },
+    {
+     "file": "out/controls/phone_talk.png",
+     "note": "the talk menu with a person of the town (tap a row)"
+    },
+    {
+     "file": "out/controls/phone_satchel.png",
+     "note": "the satchel: food and medicine, tap to eat"
+    },
+    {
+     "file": "out/controls/phone_controls.png",
+     "note": "the Controls page (pause menu)"
+    }
+   ],
+   "perf": {
+    "start": {
+     "tier": "phone",
+     "calls": 125,
+     "js": 114.22,
+     "jsMax": 746.8
+    },
+    "end": {
+     "tier": "phone",
+     "calls": 138,
+     "js": 8.56,
+     "jsMax": 31.4
+    },
+    "heroMs": 0.22
+   },
+   "seconds": 2561
+  }
+ },
+ "sheet": "/home/runner/work/Develop-Game/Develop-Game/preview/out/controls/controls_sheet.jpg",
+ "passed": true
+}

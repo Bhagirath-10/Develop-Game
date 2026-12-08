@@ -1,0 +1,548 @@
+{
+  "schema_version": "1.0",
+  "id": "side_job_palagala_relay",
+  "kind": "job",
+  "title": {
+    "key": "m.side_job_palagala_relay.title",
+    "en": "Palagala: The Relay Ride",
+    "hi": "पालागल: बदली की सवारी"
+  },
+  "summary": {
+    "key": "m.side_job_palagala_relay.summary",
+    "en": "Carry the palace's word to the herders' camp on the Yamuna: ride to the relay station, change horses, say the message to the herd chief, and bring his answer back to the relay before the night rider leaves.",
+    "hi": "महल का संदेश यमुना के चरवाहों के डेरे तक ले जाओ: दूत-पड़ाव तक घोड़ा दौड़ाओ, घोड़ा बदलो, ग्वालों के मुखिया को संदेश सुनाओ, और रात के सवार के निकलने से पहले उसका उत्तर पड़ाव तक वापस लाओ।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "job",
+    "palagala",
+    "courier",
+    "riding",
+    "memory",
+    "repeatable",
+    "kurujangala"
+  ],
+  "giver": {
+    "npc": "npc_s_old_chamberlain",
+    "office": "palagala",
+    "location": "loc_hastinapura_palace_gate",
+    "blip": {
+      "icon": "job",
+      "letter": "P",
+      "color": "white"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "chapter_at_least",
+        "value": 3
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 13
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 8,
+      "to": 14
+    },
+    "repeatable": true,
+    "cooldown_hours": 24,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_s_old_chamberlain",
+    "location": "loc_hastinapura_palace_gate",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 0,
+    "on_death": "wake_at_healer"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "learn",
+  "stages": [
+    {
+      "id": "learn",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "steward",
+          "npc": "npc_s_old_chamberlain",
+          "model": "minister",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "set_flag",
+          "flag": "relay.message_words",
+          "value": "the|bhagadugha|comes|at|the|full|moon|to|count|the|king's|share|drive|the|herds|to|the|yamuna|ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_message"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hear",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.hear",
+            "en": "Listen, then say the message back to the steward.",
+            "hi": "सुनो, फिर प्रबंधक को संदेश दोहराकर सुनाओ।"
+          },
+          "target": "npc_s_old_chamberlain",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "relay.message_words",
+            "show_words_s": 6,
+            "mistakes_counter": "mistakes",
+            "practice": true
+          }
+        }
+      ],
+      "next": "ride_one"
+    },
+    {
+      "id": "ride_one",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_relay_horse_1",
+          "model": "horse_riding",
+          "location": "loc_hastinapura_palace_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_relay_keeper",
+          "model": "groom",
+          "location": "loc_relay_station_kj"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_relay_horse_2",
+          "model": "horse_riding",
+          "location": "loc_relay_station_kj"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_relay",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.to_relay",
+            "en": "Ride to the relay station of Kurujangala. Spare the horse on the hills.",
+            "hi": "कुरुजांगल के दूत-पड़ाव तक घोड़ा दौड़ाओ। चढ़ाई पर घोड़े को बख़्शो।"
+          },
+          "location": "loc_relay_station_kj",
+          "radius_m": 10,
+          "params": {
+            "mount": "obj_relay_horse_1",
+            "strain_counter": "horse_strain",
+            "bareback": true
+          }
+        },
+        {
+          "id": "change",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.change",
+            "en": "Change horses with the relay keeper.",
+            "hi": "पड़ाव वाले से घोड़ा बदलो।"
+          },
+          "target": "npc_x_relay_keeper",
+          "radius_m": 4,
+          "params": {
+            "swap_mount": "obj_relay_horse_2"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "blown",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "horse_strain",
+            "value": 10
+          },
+          "reason": {
+            "key": "m.side_job_palagala_relay.f.blown",
+            "en": "You rode the horse until it broke down. The relay will not give you another.",
+            "hi": "तुमने घोड़े को इतना दौड़ाया कि वह बैठ गया। पड़ाव तुम्हें दूसरा नहीं देगा।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_relay"
+        }
+      ],
+      "next": "ride_two"
+    },
+    {
+      "id": "ride_two",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "chief",
+          "npc": "npc_x_ghosha_chief",
+          "model": "herdsman_old",
+          "location": "loc_ghosha_1"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_camp",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.to_camp",
+            "en": "Ride on to the herders' camp on the Yamuna.",
+            "hi": "आगे यमुना के चरवाहों के डेरे तक चलो।"
+          },
+          "location": "loc_ghosha_1",
+          "radius_m": 20,
+          "params": {
+            "mount": "obj_relay_horse_2",
+            "strain_counter": "horse_strain"
+          }
+        },
+        {
+          "id": "say",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.say",
+            "en": "Say the palace's message to the herd chief, word for word.",
+            "hi": "ग्वालों के मुखिया को महल का संदेश शब्दशः सुनाओ।"
+          },
+          "target": "npc_x_ghosha_chief",
+          "minigame": "recite_message",
+          "params": {
+            "message_flag": "relay.message_words",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_answer"
+        }
+      ],
+      "next": "answer"
+    },
+    {
+      "id": "answer",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "night_rider",
+          "npc": "npc_s_courier",
+          "model": "courier",
+          "location": "loc_relay_station_kj"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back_relay",
+          "type": "go_to",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.back_relay",
+            "en": "Ride back to the relay before the night rider leaves for the city.",
+            "hi": "रात का सवार शहर के लिए निकले, उससे पहले पड़ाव लौटो।"
+          },
+          "location": "loc_relay_station_kj",
+          "radius_m": 10,
+          "params": {
+            "mount": "obj_relay_horse_2",
+            "strain_counter": "horse_strain"
+          }
+        },
+        {
+          "id": "hand_over",
+          "type": "recite",
+          "hud": {
+            "key": "m.side_job_palagala_relay.o.hand_over",
+            "en": "Give the herd chief's answer to the night rider.",
+            "hi": "रात के सवार को मुखिया का उत्तर दो।"
+          },
+          "target": "npc_s_courier",
+          "minigame": "recite_message",
+          "params": {
+            "message_text": "herds|will|be|at|the|ford|the|wells|are|low|send|salt",
+            "mistakes_counter": "mistakes",
+            "show_words_s": 0
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "forgot",
+      "when": {
+        "type": "counter_at_least",
+        "counter": "mistakes",
+        "value": 3
+      },
+      "reason": {
+        "key": "m.side_job_palagala_relay.f.forgot",
+        "en": "You forgot the words. A courier who forgets is no courier.",
+        "hi": "तुम शब्द भूल गए। जो दूत भूल जाए वह दूत नहीं।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_message",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_message.1",
+            "en": "To the chief of the Yamuna herders. Listen, I say it twice and no more.",
+            "hi": "यमुना के ग्वालों के मुखिया के लिए। सुनो, मैं दो बार कहूँगा, उससे ज़्यादा नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_message.2",
+            "en": "The bhagadugha comes at the full moon to count the king's share. Drive the herds to the Yamuna ford.",
+            "hi": "पूर्णिमा को भागदुघ राजा का भाग गिनने आएँगे। झुंडों को यमुना के घाट पर ले आओ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_message.3",
+            "en": "The bhagadugha comes at the full moon...",
+            "hi": "पूर्णिमा को भागदुघ आएँगे..."
+          }
+        },
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_message.4",
+            "en": "Not to me. To the old man in the camp. Go.",
+            "hi": "मुझे नहीं। डेरे के बूढ़े को। जाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_relay",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_keeper",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_relay.1",
+            "en": "Palace rider? Take the dun; she is fresh. Leave me yours to cool. Do not gallop her down the wells road, the ground is all holes.",
+            "hi": "महल का सवार? भूरी ले लो; ताज़ा है। अपनी वाली ठंडी होने को छोड़ दो। कुओं वाली सड़क पर इसे सरपट मत दौड़ाना, ज़मीन गड्ढों से भरी है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_relay.2",
+            "en": "When does the night rider leave for the city?",
+            "hi": "रात का सवार शहर के लिए कब निकलता है?"
+          }
+        },
+        {
+          "speaker": "npc_x_relay_keeper",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_relay.3",
+            "en": "When the sun touches the far trees. Not a breath later.",
+            "hi": "जब सूरज दूर के पेड़ों को छू ले। एक साँस भी बाद नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_answer",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_ghosha_chief",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.1",
+            "en": "The king's share. Always the king's share. Very well.",
+            "hi": "राजा का भाग। हमेशा राजा का भाग। ठीक है।"
+          }
+        },
+        {
+          "speaker": "npc_x_ghosha_chief",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.2",
+            "en": "Say to the palace: the herds will be at the ford. The wells are low. Send salt.",
+            "hi": "महल से कहना: झुंड घाट पर होंगे। कुएँ कम हैं। नमक भेजो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.3",
+            "en": "The herds will be at the ford. The wells are low. Send salt.",
+            "hi": "झुंड घाट पर होंगे। कुएँ कम हैं। नमक भेजो।"
+          }
+        },
+        {
+          "speaker": "npc_x_ghosha_chief",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.4",
+            "en": "Good. A rider who listens. They are rarer than white buffalo.",
+            "hi": "अच्छा। एक सवार जो सुनता है। ये सफ़ेद भैंस से भी दुर्लभ हैं।"
+          }
+        },
+        {
+          "speaker": "npc_x_ghosha_chief",
+          "mood": "neutral",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.5",
+            "en": "Drink before you go. Your horse too. The relay keeper waters them like a miser.",
+            "hi": "जाने से पहले पानी पी लो। अपने घोड़े को भी। पड़ाव वाला उन्हें कंजूस की तरह पानी देता है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_job_palagala_relay.c_answer.6",
+            "en": "Thank you, grandfather. The night rider will not wait for my thirst.",
+            "hi": "धन्यवाद, बाबा। रात का सवार मेरी प्यास के लिए नहीं रुकेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "perfect",
+      "text": {
+        "key": "m.side_job_palagala_relay.medal.perfect",
+        "en": "Carry both messages with no mistakes.",
+        "hi": "बिना किसी ग़लती के दोनों संदेश पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "kind_rider",
+      "text": {
+        "key": "m.side_job_palagala_relay.medal.kind_rider",
+        "en": "Do not strain either horse.",
+        "hi": "किसी भी घोड़े पर ज़ोर मत डालो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "horse_strain",
+            "value": 3
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 2,
+    "xp": 45,
+    "skill_xp": {
+      "vak": 25,
+      "ashva": 25
+    }
+  },
+  "outcomes": [
+    {
+      "id": "perfect",
+      "when": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "mistakes",
+            "value": 1
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        }
+      }
+    },
+    {
+      "id": "plain",
+      "rewards": {}
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "The palagala (courier) and the bhagadugha (collector of the king's share) are court offices (ratnins) in the Shatapatha Brahmana; messages are spoken (doc 02 B5, docs/research/society.txt)."
+    },
+    {
+      "kind": "fact",
+      "note": "Riding horses in the period have no saddle or stirrups (docs/research/story.txt part 4); a relay rider covers 80 km or more a day by changing horses."
+    },
+    {
+      "kind": "design",
+      "note": "Job from doc 02 B5 (palagala office); pay 2 nishka a run (gen_boards JOBS). A riding variant of side_courier_palace. The message words, relay keeper and herd chief are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_hastinapura_palace_gate = palace gate of Hastinapura; loc_relay_station_kj = poi relay_station_kj (Kurujangala); loc_ghosha_1 = settlement ghosha_1 (Herders' camp of the Yamuna)."
+    }
+  ]
+}

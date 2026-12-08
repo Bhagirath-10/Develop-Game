@@ -1,0 +1,1244 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_the_road_of_the_women",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_the_road_of_the_women.title",
+    "en": "The Road of the Women",
+    "hi": "स्त्रियों का मार्ग"
+  },
+  "summary": {
+    "key": "m.ch16_the_road_of_the_women.summary",
+    "en": "Day 18. Shalya and Shakuni are dead, the Kaurava army is gone, and nobody can find the king. In the women's tents the guards have fled and the looters are coming. Gather the queens and their attendants, yoke the carts, settle a standoff when Yuyutsu, the brother who crossed sides, comes to take them home, and bring them up the road to Hastinapura before the gate shuts.",
+    "hi": "अठारहवाँ दिन। शल्य और शकुनि मर चुके हैं, कौरव सेना समाप्त है, और राजा किसी को नहीं मिल रहे। स्त्रियों के तंबुओं में रक्षक भाग गए हैं और लुटेरे आ रहे हैं। रानियों और उनकी सेविकाओं को एकत्र करो, गाड़ियाँ जोतो, जब पक्ष बदलने वाले भाई युयुत्सु उन्हें घर ले जाने आएँ तो टकराव सुलझाओ, और द्वार बंद होने से पहले उन्हें हस्तिनापुर के मार्ग पर ले आओ।"
+  },
+  "chapter": 16,
+  "kingdom": "kuru",
+  "tags": [
+    "shalya_parva",
+    "day_18",
+    "escort",
+    "stealth",
+    "vasanti",
+    "court"
+  ],
+  "giver": {
+    "npc": "npc_bhanumati",
+    "location": "loc_kaurava_women_quarter",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "gold"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch16_kripas_counsel.done",
+        "equals": true
+      },
+      {
+        "type": "flag",
+        "flag": "vasanti.sent_to_kaurava_camp",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 10,
+      "to": 13
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_women_quarter",
+    "radius_m": 8,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_water_skin"
+    ],
+    "keep_loadout_after": false
+  },
+  "replay": { "allowed": true},
+  "start_stage": "news",
+  "stages": [
+    {
+      "id": "news",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 12
+        },
+        {
+          "do": "set_weather",
+          "value": "dust_haze"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanumati",
+          "npc": "npc_bhanumati",
+          "model": "queen",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "chamberlain",
+          "npc": "npc_s_old_chamberlain",
+          "model": "steward",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_wounded_runner",
+          "model": "soldier_wounded",
+          "location": "loc_kaurava_women_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "at_tents",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.at_tents",
+            "en": "Midday, day 18. Go to Bhanumati's tent in the women's quarter of the Kaurava camp.",
+            "hi": "अठारहवें दिन की दोपहर। कौरव शिविर के स्त्री-भाग में भानुमती के तंबू तक जाओ।"
+          },
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 10
+        },
+        {
+          "id": "hear",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.hear",
+            "en": "A wounded runner comes in from the field.",
+            "hi": "रणभूमि से एक घायल धावक आता है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_news"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_news"
+        }
+      ],
+      "next": "gather"
+    },
+    {
+      "id": "gather",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gather"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "attendants",
+          "npc": "npc_s_queen_attendants",
+          "model": "attendant",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ox_carts",
+          "model": "ox_cart_covered",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "looters",
+          "npc": "npc_s_camp_follower",
+          "model": "townsman_rough",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_water_skins",
+          "model": "water_skin_pile",
+          "location": "loc_kaurava_women_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "women",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.women",
+            "en": "Gather the queens and their attendants from the tents (6).",
+            "hi": "तंबुओं से रानियों और उनकी सेविकाओं को एकत्र करो (6)।"
+          },
+          "target": "npc_s_queen_attendants",
+          "count": 6,
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 40,
+          "params": {
+            "social_verb": "calm"
+          }
+        },
+        {
+          "id": "carts",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.carts",
+            "en": "Get the ox carts yoked before the looters reach them (3).",
+            "hi": "लुटेरों के पहुँचने से पहले बैलगाड़ियाँ जोत दो (3)।"
+          },
+          "target": "obj_ox_carts",
+          "count": 3
+        },
+        {
+          "id": "water",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.water",
+            "en": "Load water skins for the road.",
+            "hi": "रास्ते के लिए पानी की मशकें लादो।"
+          },
+          "target": "item_water_skin",
+          "count": 4
+        },
+        {
+          "id": "looters",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.looters",
+            "en": "Optional: slip into the stores and take back the grain cart from the looters unseen.",
+            "hi": "वैकल्पिक: भंडार में चुपचाप घुसो और लुटेरों से अनाज की गाड़ी बिना देखे वापस लो।"
+          },
+          "location": "loc_kaurava_stores",
+          "radius_m": 8,
+          "optional": true,
+          "params": {
+            "seen_flag": "ch16.rw_seen_stores"
+          }
+        }
+      ],
+      "next": "yuyutsu"
+    },
+    {
+      "id": "yuyutsu",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 14
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yuyutsu",
+          "npc": "npc_yuyutsu",
+          "model": "prince_travel",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yuyutsu_riders",
+          "npc": "npc_s_cavalry",
+          "model": "horseman_group",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "camp_guard",
+          "npc": "npc_x_camp_guard_k",
+          "model": "guard",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "give_item",
+          "item": "item_gift_gold_ring"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_yuyutsu"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "stand_off",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.stand_off",
+            "en": "Yuyutsu's riders arrive. The last camp guards bar the way.",
+            "hi": "युयुत्सु के घुड़सवार आते हैं। शिविर के अंतिम रक्षक रास्ता रोकते हैं।"
+          },
+          "params": {
+            "conversation": "c_yuyutsu"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "bloodshed",
+          "when": {
+            "type": "any",
+            "of": [
+              {
+                "type": "npc_hurt_by_player",
+                "npc": "npc_x_camp_guard_k"
+              },
+              {
+                "type": "npc_dead",
+                "npc": "npc_x_camp_guard_k"
+              }
+            ]
+          },
+          "reason": {
+            "key": "m.ch16_the_road_of_the_women.f.bloodshed",
+            "en": "Blood at the women's tents. The queens will not get into the carts now.",
+            "hi": "स्त्रियों के तंबुओं पर रक्त। अब रानियाँ गाड़ियों में नहीं बैठेंगी।"
+          }
+        }
+      ],
+      "next": "road"
+    },
+    {
+      "id": "road",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 15
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_road"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "bhanumati",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.lead",
+            "en": "Lead the cart column up the road to Hastinapura beside Yuyutsu.",
+            "hi": "युयुत्सु के साथ गाड़ियों की पंक्ति को हस्तिनापुर के मार्ग पर ले चलो।"
+          },
+          "target": "obj_ox_carts",
+          "location": "loc_road_hastina_kurukshetra_mid",
+          "radius_m": 30,
+          "params": {
+            "column": true,
+            "max_spread_m": 80
+          }
+        }
+      ],
+      "next": "deserters"
+    },
+    {
+      "id": "deserters",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 16.5
+        },
+        {
+          "do": "spawn_npc",
+          "id": "deserters",
+          "npc": "npc_a_bandit",
+          "model": "bandit",
+          "location": "loc_road_hastina_kurukshetra_mid"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_deserters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "deserters",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.deserters",
+            "en": "Deserters on the road ahead.",
+            "hi": "आगे मार्ग पर भगोड़े।"
+          },
+          "params": {
+            "conversation": "c_deserters"
+          }
+        },
+        {
+          "id": "hide",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.hide",
+            "en": "If you left the road: keep the carts hidden in the trees until the deserters pass.",
+            "hi": "यदि तुमने मार्ग छोड़ा: भगोड़ों के निकलने तक गाड़ियों को पेड़ों में छिपाए रखो।"
+          },
+          "location": "loc_road_hastina_kurukshetra_mid",
+          "radius_m": 60,
+          "optional": true,
+          "done_when": {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch16.rw_deserters",
+                "equals": "hid"
+              }
+            ]
+          },
+          "params": {
+            "seen_flag": "ch16.rw_seen_road"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "cart_lost_2",
+          "when": {
+            "type": "distance_greater",
+            "entity": "obj_ox_carts",
+            "meters": 150
+          },
+          "reason": {
+            "key": "m.ch16_the_road_of_the_women.f.cart_lost_2",
+            "en": "A cart fell behind and was lost on the road.",
+            "hi": "एक गाड़ी पीछे छूट गई और मार्ग पर खो गई।"
+          },
+          "warn_first": { "key": "m.ch16_the_road_of_the_women.w.cart_lost_2", "en": "You are falling behind. Get closer.", "hi": "तुम पीछे छूट रहे हो। पास आओ।" },
+          "warn_seconds": 10
+        },
+        {
+          "id": "seen_hiding",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.rw_seen_road",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_the_road_of_the_women.f.seen_hiding",
+            "en": "The deserters found the carts in the trees.",
+            "hi": "भगोड़ों ने पेड़ों में गाड़ियाँ पा लीं।"
+          }
+        }
+      ],
+      "next": "gate"
+    },
+    {
+      "id": "gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18.5
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "doorkeeper",
+          "npc": "npc_s_doorkeeper",
+          "model": "guard",
+          "location": "loc_hastinapura_west_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vidura",
+          "npc": "npc_vidura",
+          "model": "minister",
+          "location": "loc_vidura_house"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "arrive",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.arrive",
+            "en": "Reach the gate of Hastinapura at sunset.",
+            "hi": "सूर्यास्त पर हस्तिनापुर के द्वार तक पहुँचो।"
+          },
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 20
+        },
+        {
+          "id": "fetch",
+          "type": "race",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.fetch",
+            "en": "The gatekeeper will not open. Run to Vidura's house by the water gate and bring him.",
+            "hi": "द्वारपाल नहीं खोलेगा। जल-द्वार से विदुर के घर दौड़ो और उन्हें लाओ।"
+          },
+          "location": "loc_vidura_house",
+          "radius_m": 6,
+          "time_limit_s": 150,
+          "params": {
+            "on_foot": true,
+            "route_via": "loc_hastinapura_water_gate"
+          }
+        },
+        {
+          "id": "bring",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.bring",
+            "en": "Bring Vidura to the west gate.",
+            "hi": "विदुर को पश्चिमी द्वार तक लाओ।"
+          },
+          "target": "npc_vidura",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 10
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_vidura"
+        }
+      ],
+      "next": "palace"
+    },
+    {
+      "id": "palace",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gandhari",
+          "npc": "npc_gandhari",
+          "model": "queen_blindfold",
+          "location": "loc_gandhari_quarters"
+        },
+        {
+          "do": "give_item",
+          "item": "item_clay_lamp"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gandhari"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_queen",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.to_queen",
+            "en": "Bring Bhanumati to Gandhari's quarters.",
+            "hi": "भानुमती को गांधारी के कक्ष तक लाओ।"
+          },
+          "target": "npc_bhanumati",
+          "location": "loc_gandhari_quarters",
+          "radius_m": 6
+        },
+        {
+          "id": "queen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.queen",
+            "en": "Gandhari.",
+            "hi": "गांधारी।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_gandhari"
+          }
+        },
+        {
+          "id": "lamps",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_the_road_of_the_women.o.lamps",
+            "en": "Bring water and lamps.",
+            "hi": "जल और दीपक लाओ।"
+          },
+          "target": "item_clay_lamp",
+          "count": 3
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "queen_lost",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_bhanumati"
+      },
+      "reason": {
+        "key": "m.ch16_the_road_of_the_women.f.queen_lost",
+        "en": "Bhanumati did not reach home.",
+        "hi": "भानुमती घर नहीं पहुँचीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch16_the_road_of_the_women.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_news",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_wounded_runner",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.1",
+            "en": "Shalya is dead! Yudhishthira killed him with a spear, the gentle one, the one who never gets angry!",
+            "hi": "शल्य मारे गए! युधिष्ठिर ने उन्हें भाले से मारा, वही कोमल, वही जो कभी क्रोधित नहीं होते!"
+          }
+        },
+        {
+          "speaker": "npc_x_wounded_runner",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.2",
+            "en": "Sahadeva has killed Shakuni and his son. The army is gone. Nobody can find the king.",
+            "hi": "सहदेव ने शकुनि और उनके पुत्र को मार दिया। सेना समाप्त हो गई। राजा किसी को नहीं मिल रहे।"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.3",
+            "en": "Nobody can find him? He is my husband. Somebody must know where he is!",
+            "hi": "किसी को नहीं मिल रहे? वे मेरे पति हैं। किसी को तो पता होगा कि वे कहाँ हैं!"
+          }
+        },
+        {
+          "speaker": "npc_s_old_chamberlain",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.4",
+            "en": "Lady, the guards of the women's tents have gone. Thrown down their spears and gone. The camp followers are already in the stores.",
+            "hi": "देवी, स्त्रियों के तंबुओं के रक्षक चले गए। भाले फेंककर चले गए। शिविर के अनुयायी पहले ही भंडारों में घुस गए हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.5",
+            "en": "Then we go home. Now, while it is light. Lady, give me your hand. Chamberlain, every cart that has wheels.",
+            "hi": "तो हम घर चलते हैं। अभी, जब तक उजाला है। देवी, मुझे अपना हाथ दीजिए। प्रबंधक, हर वह गाड़ी जिसके पहिए हैं।"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_news.6",
+            "en": "Home. Gandhari's palace, with a hundred empty rooms. All right. Yes. Home.",
+            "hi": "घर। गांधारी का महल, सौ खाली कक्षों वाला। ठीक है। हाँ। घर।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gather",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 25,
+      "lines": [
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gather.1",
+            "en": "My jewels are in the far tent! I cannot leave them!",
+            "hi": "मेरे गहने दूर वाले तंबू में हैं! मैं उन्हें नहीं छोड़ सकती!"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gather.2",
+            "en": "Gold is heavy and the road is long. Bring your shawl and your water. Leave the rest.",
+            "hi": "सोना भारी है और रास्ता लंबा। अपनी शॉल और पानी लाओ। बाकी छोड़ दो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_yuyutsu",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.1",
+            "en": "I am Yuyutsu, son of Dhritarashtra. Yudhishthira has given me leave to take the women of my father's house to Hastinapura.",
+            "hi": "मैं युयुत्सु हूँ, धृतराष्ट्र का पुत्र। युधिष्ठिर ने मुझे अपने पिता के घर की स्त्रियों को हस्तिनापुर ले जाने की अनुमति दी है।"
+          }
+        },
+        {
+          "speaker": "npc_x_camp_guard_k",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.2",
+            "en": "Yuyutsu! The one who crossed to the Pandavas on the first day. A traitor does not touch our queens.",
+            "hi": "युयुत्सु! वही जो पहले ही दिन पांडवों की ओर चला गया। एक विश्वासघाती हमारी रानियों को नहीं छुएगा।"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.3",
+            "en": "I crossed because I thought my brother was wrong. I am still my father's son. Who else is coming for these women tonight? You?",
+            "hi": "मैं इसलिए गया क्योंकि मुझे लगा मेरे भाई गलत हैं। मैं अब भी अपने पिता का पुत्र हूँ। आज रात इन स्त्रियों के लिए और कौन आ रहा है? तुम?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "reason",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.choice.reason",
+            "en": "He is the only prince of this house still standing who has an army behind him. Let him take us, or watch the looters do it.",
+            "hi": "वे इस घर के एकमात्र राजकुमार हैं जो अभी खड़े हैं और जिनके पीछे सेना है। उन्हें हमें ले जाने दो, या लुटेरों को यह करते देखो।"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 30
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_yuyutsu",
+              "value": "reasoned"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "queen",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.choice.queen",
+            "en": "(Ask Bhanumati to speak.) Lady, they will listen to you.",
+            "hi": "(भानुमती से बोलने को कहो।) देवी, वे आपकी सुनेंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_yuyutsu",
+              "value": "queen"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            }
+          ],
+          "then": "c_queen_speaks"
+        },
+        {
+          "id": "bribe",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_yuyutsu.choice.bribe",
+            "en": "(Press a gold ring into the guard's hand.) For your trouble. Go home to your own family.",
+            "hi": "(पहरेदार के हाथ में सोने की अँगूठी रखो।) तुम्हारे कष्ट के लिए। अपने परिवार के पास घर जाओ।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_yuyutsu",
+              "value": "bribed"
+            },
+            {
+              "do": "take_item",
+              "item": "item_gift_gold_ring"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_queen_speaks",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_queen_speaks.1",
+            "en": "I am the wife of Duryodhana. I say we go with my husband's brother. Put down that spear.",
+            "hi": "मैं दुर्योधन की पत्नी हूँ। मैं कहती हूँ हम अपने पति के भाई के साथ जाएँगे। वह भाला नीचे करो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_road.1",
+            "en": "You are the attendant my mother sent? Vidura's eyes, they say in the palace.",
+            "hi": "तुम वही सेविका हो जिसे मेरी माता ने भेजा था? महल में कहते हैं, विदुर की आँखें।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_road.2",
+            "en": "They say many things in the palace, prince.",
+            "hi": "महल में बहुत सी बातें कही जाती हैं, राजकुमार।"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_road.3",
+            "en": "And you answer none of them. Good. Keep the carts close. Deserters are on this road, men who have lost everything today.",
+            "hi": "और तुम किसी का उत्तर नहीं देतीं। अच्छा। गाड़ियाँ पास रखो। इस मार्ग पर भगोड़े हैं, ऐसे लोग जिन्होंने आज सब खो दिया।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_deserters",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_a_bandit",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.1",
+            "en": "Carts! Carts from the camp, and women with gold on their arms. The war owes us something.",
+            "hi": "गाड़ियाँ! शिविर की गाड़ियाँ, और बाँहों पर सोना पहने स्त्रियाँ। युद्ध पर हमारा कुछ कर्ज़ है।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "shame",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.choice.shame",
+            "en": "You fought for the king of Hastinapura. These are his daughters. Is this what you will tell your mothers?",
+            "hi": "तुम हस्तिनापुर के राजा के लिए लड़े। ये उनकी बेटियाँ हैं। क्या यही अपनी माताओं को बताओगे?"
+          },
+          "requires": {
+            "type": "skill_at_least",
+            "skill": "vak",
+            "value": 40
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_deserters",
+              "value": "shamed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "food",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.choice.food",
+            "en": "(Give them the grain cart.) Grain, not gold. You will need it more on the road home.",
+            "hi": "(उन्हें अनाज की गाड़ी दे दो।) अनाज, सोना नहीं। घर के रास्ते में तुम्हें इसकी अधिक ज़रूरत होगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_deserters",
+              "value": "fed"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "forest",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.choice.forest",
+            "en": "(Signal Yuyutsu: take the carts off the road into the trees, quietly.)",
+            "hi": "(युयुत्सु को संकेत करो: गाड़ियाँ चुपचाप मार्ग से हटाकर पेड़ों में ले चलो।)"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.rw_deserters",
+              "value": "hid"
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "gudha",
+              "amount": 20
+            }
+          ]
+        },
+        {
+          "id": "name_villages",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_deserters.choice.name_villages",
+            "en": "(Step out in front of the carts.) Tell me your villages, each of you. I will send word to your mothers that you are alive. Then go home to them.",
+            "hi": "(गाड़ियों के आगे आओ।) हर कोई मुझे अपना गाँव बताओ। मैं तुम्हारी माताओं को संदेश भेजूँगी कि तुम जीवित हो। फिर उनके पास घर जाओ।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [ { "do": "set_flag", "flag": "ch16.rw_deserters", "value": "sent_home" }, { "do": "set_flag", "flag": "ch16.rw_named_villages", "value": true }, { "do": "add_dharma", "amount": 4 }, { "do": "add_skill_xp", "skill": "vak", "amount": 15 } ]
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gate.1",
+            "en": "The gate is shut at sunset! Who is it? Pandavas? We open to nobody tonight!",
+            "hi": "सूर्यास्त पर द्वार बंद है! कौन है? पांडव? आज रात हम किसी के लिए नहीं खोलेंगे!"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gate.2",
+            "en": "The women of the king's house! Open!",
+            "hi": "राजा के घर की स्त्रियाँ! खोलो!"
+          }
+        },
+        {
+          "speaker": "npc_s_doorkeeper",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gate.3",
+            "en": "That is what a trick would sound like. I need someone from inside who knows your face.",
+            "hi": "चाल ऐसी ही सुनाई देगी। मुझे भीतर से कोई चाहिए जो तुम्हारा चेहरा पहचाने।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.1",
+            "en": "Open the gate. It is the king's son, and the king's daughters. I know every one of these faces.",
+            "hi": "द्वार खोलो। यह राजा का पुत्र है, और राजा की बेटियाँ। मैं इनमें से हर चेहरा पहचानता हूँ।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.2",
+            "en": "Yuyutsu. You did what none of your brothers thought to do. In the middle of the ruin, you remembered the women.",
+            "hi": "युयुत्सु। तुमने वह किया जो तुम्हारे किसी भाई ने सोचा भी नहीं। विनाश के बीच तुमने स्त्रियों को याद रखा।"
+          }
+        },
+        {
+          "speaker": "npc_yuyutsu",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.3",
+            "en": "Uncle, my brother is alive somewhere, alone. And everyone else is dead.",
+            "hi": "तात, मेरे भाई कहीं अकेले जीवित हैं। और बाकी सब मर चुके हैं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.4",
+            "en": "Then rest tonight. Tomorrow will bring what it brings.",
+            "hi": "तो आज रात विश्राम करो। कल जो लाएगा, लाएगा।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.5",
+            "en": "(to Vasanti, low) You brought them home. I knew you would. Go to the queen now; she has been standing at her window since noon.",
+            "hi": "(वसंती से, धीरे) तुम उन्हें घर ले आईं। मैं जानता था तुम लाओगी। अब महारानी के पास जाओ; वे दोपहर से अपनी खिड़की पर खड़ी हैं।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.6",
+            "en": "She cannot see the road.",
+            "hi": "वे मार्ग नहीं देख सकतीं।"
+          }
+        },
+        {
+          "speaker": "npc_vidura",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_vidura.7",
+            "en": "No. But she stands there.",
+            "hi": "नहीं। पर वे वहाँ खड़ी हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gandhari",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_gandhari",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gandhari.1",
+            "en": "Vasanti. I know your step. Is Bhanumati with you?",
+            "hi": "वसंती। मैं तुम्हारे पैरों की आहट पहचानती हूँ। क्या भानुमती तुम्हारे साथ है?"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gandhari.2",
+            "en": "I am here, mother.",
+            "hi": "मैं यहाँ हूँ, माँ।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gandhari.3",
+            "en": "Come here, child. Let me touch your face. Eighteen days, and every evening I counted names.",
+            "hi": "यहाँ आओ, बच्ची। मुझे तुम्हारा चेहरा छूने दो। अठारह दिन, और हर शाम मैंने नाम गिने।"
+          }
+        },
+        {
+          "speaker": "npc_gandhari",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_the_road_of_the_women.c_gandhari.4",
+            "en": "Vasanti. Do not tell me anything tonight. Tomorrow you will tell me everything. Tonight, bring water and lamps.",
+            "hi": "वसंती। आज रात मुझे कुछ मत बताना। कल तुम मुझे सब बताओगी। आज रात, जल और दीपक लाओ।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "no_gold",
+      "text": {
+        "key": "m.ch16_the_road_of_the_women.medal.no_gold",
+        "en": "Get through the stand-off without giving away gold.",
+        "hi": "सोना दिए बिना टकराव से निकलो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch16.rw_yuyutsu",
+            "equals": "bribed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "grain",
+      "text": {
+        "key": "m.ch16_the_road_of_the_women.medal.grain",
+        "en": "Take the grain cart back from the looters unseen.",
+        "hi": "लुटेरों से अनाज की गाड़ी बिना देखे वापस लो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "looters"
+      }
+    },
+    {
+      "id": "all_home",
+      "text": {
+        "key": "m.ch16_the_road_of_the_women.medal.all_home",
+        "en": "Every woman of the camp reaches the palace.",
+        "hi": "शिविर की हर स्त्री महल तक पहुँचे।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "women_lost",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 10,
+    "xp": 650,
+    "skill_xp": {
+      "vak": 40,
+      "gudha": 25,
+      "bala": 10
+    },
+    "standing": {
+      "kuru": 2
+    }
+  },
+  "outcomes": [
+    {
+      "id": "shamed",
+      "when": {
+        "type": "flag",
+        "flag": "ch16.rw_deserters",
+        "equals": "shamed"
+      },
+      "rewards": {
+        "dharma": 1
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_road_of_the_women.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.gandhari.trusts_vasanti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yuyutsu.knows_vasanti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.bhanumati.owes_vasanti",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_the_road_of_the_women.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.gandhari.trusts_vasanti",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yuyutsu.knows_vasanti",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Day 18: Yudhishthira kills Shalya with a dart (shakti); Sahadeva kills Uluka and Shakuni; the Kaurava army is destroyed and Duryodhana goes away alone. The old men and the guards of the royal women take the women from the camp towards Hastinapura; Yuyutsu, with Yudhishthira's leave, goes with them; they reach the city at sunset and Vidura meets and praises Yuyutsu. Shalya Parva 17 (Shalya), 28 (Shakuni), 29 (the women and Yuyutsu) (Ganguli, from memory, [CHECK] numbers and whether the gate scene is in the text).",
+      "url": "https://sacred-texts.com/hin/m09/m09029.htm"
+    },
+    {
+      "kind": "fact",
+      "note": "Yuyutsu, son of Dhritarashtra by a maid, crossed to the Pandava side before the battle (Bhishma Parva 43). Bhanumati is Duryodhana's wife (later tradition; her name is not in every version, [CHECK])."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti, the wounded runner, the looters, the camp guard, the deserters on the road, the shut gate and the run to Vidura's house, and Gandhari's words are our invention. Vasanti was sent to the camp by Vidura in ch15_word_for_the_house_of_vidura (flag vasanti.sent_to_kaurava_camp)."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_kaurava_women_quarter = the women's tents at the back of settlement kaurava_camp (region kurukshetra); loc_kaurava_stores = the store tents of kaurava_camp; loc_road_hastina_kurukshetra_mid = the middle of the road road_hastina_kurukshetra, where it passes through trees; loc_hastinapura_west_gate = the west gate of Hastinapura; loc_hastinapura_water_gate = the small water gate of Hastinapura by the river; loc_vidura_house = Vidura's house; loc_gandhari_quarters = Gandhari's quarters in the palace (settlement hastinapura)."
+    }
+  ]
+}

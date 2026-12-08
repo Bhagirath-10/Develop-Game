@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.0",
+  "id": "ch01_raising_the_arena",
+  "kind": "story",
+  "title": { "key": "m.ch01_raising_the_arena.title", "en": "Raising the Arena", "hi": "रंगभूमि का निर्माण" },
+  "summary": {
+    "key": "m.ch01_raising_the_arena.summary",
+    "en": "The king has agreed: the princes will show their skill before the city. Clear the ground Drona has chosen, hold his measuring cord, haul timber from the river and raise the posts of the pavilions. When a prince's man wants the benches moved, decide whose field it is. Then go home to your mother.",
+    "hi": "राजा मान गए हैं: राजकुमार नगर के सामने अपनी कला दिखाएँगे। द्रोण की चुनी भूमि साफ़ करो, उनकी नापने की डोरी थामो, नदी से लकड़ी लाओ और मंडपों के खंभे खड़े करो। जब एक राजकुमार का आदमी बेंचें हटवाना चाहे, तय करो कि मैदान किसका है। फिर घर अपनी माँ के पास जाओ।"
+  },
+  "chapter": 1,
+  "kingdom": "kuru",
+  "tags": ["building", "cart", "arena", "vidura", "drona", "home", "hastinapura"],
+
+  "giver": {
+    "npc": "npc_o_armoury_master",
+    "office": "acharya",
+    "location": "loc_school_armoury",
+    "blip": { "icon": "story", "letter": "A", "color": "gold" }
+  },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch01_teacher_in_the_river.done", "equals": true } ],
+    "hours": { "from": 6, "to": 12 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_school_armoury", "radius_m": 3, "ask_to_start": true },
+
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "porter",
+    "loadout": [],
+    "keep_loadout_after": true
+  },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "intro",
+
+  "stages": [
+    {
+      "id": "intro",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 7 },
+        { "do": "spawn_npc", "id": "shanku", "npc": "npc_o_armoury_master", "model": "guard", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "drona", "npc": "npc_drona", "model": "guru", "location": "loc_school_range" },
+        { "do": "spawn_npc", "id": "vidura", "npc": "npc_vidura", "model": "minister", "location": "loc_school_range" },
+        { "do": "play_cutscene", "conversation": "c_intro" }
+      ],
+      "objectives": [
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01a.o.intro", "en": "Vidura has come to the school.", "hi": "विदुर विद्यालय आए हैं।" }, "params": { "conversation": "c_intro" }, "show_blip": false }
+      ],
+      "next": "clear_ground"
+    },
+    {
+      "id": "clear_ground",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "kshema", "npc": "npc_o_kshema", "model": "porter", "location": "loc_arena" },
+        { "do": "spawn_npc", "id": "workers", "npc": "npc_a_porter", "model": "porter", "location": "loc_arena" },
+        { "do": "set_npc_task", "id": "workers", "task": "work" },
+        { "do": "spawn_prop", "id": "obj_arena_stones", "model": "field_stone_group_12", "location": "loc_arena" },
+        { "do": "spawn_prop", "id": "obj_thorn_bushes", "model": "thorn_bush_group_4", "location": "loc_arena" },
+        { "do": "show_hint", "text": { "key": "hint.ch01a.stones", "en": "Carry the stones to the heap at the edge. Big stones are slow; small ones you can carry two at a time.", "hi": "पत्थर किनारे के ढेर तक ले जाओ। बड़े पत्थर धीमे चलते हैं; छोटे दो-दो उठा सकते हो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "carry_stones", "type": "collect",
+          "hud": { "key": "m.ch01a.o.stones", "en": "Clear the stones from the arena ground (12).", "hi": "रंगभूमि की ज़मीन से पत्थर हटाओ (12)।" },
+          "target": "obj_arena_stones", "count": 12
+        },
+        {
+          "id": "pull_thorns", "type": "collect", "optional": true,
+          "hud": { "key": "m.ch01a.o.thorns", "en": "Optional: pull out the thorn bushes (4).", "hi": "वैकल्पिक: काँटेदार झाड़ियाँ उखाड़ो (4)।" },
+          "target": "obj_thorn_bushes", "count": 4
+        }
+      ],
+      "next": "measure"
+    },
+    {
+      "id": "measure",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "drona", "task": "walk_to", "location": "loc_arena_boundary" },
+        { "do": "give_item", "item": "item_measuring_cord" },
+        { "do": "play_dialogue", "conversation": "c_measure" }
+      ],
+      "objectives": [
+        {
+          "id": "hold_cord", "type": "follow",
+          "hud": { "key": "m.ch01a.o.cord", "en": "Hold the end of the measuring cord and follow the teacher around the ground.", "hi": "नापने की डोरी का सिरा थामो और गुरु के पीछे मैदान का चक्कर लगाओ।" },
+          "target": "npc_drona", "location": "loc_arena_boundary", "radius_m": 6,
+          "params": { "keep_between_m": [8, 14], "slack_counter": "slack" }
+        }
+      ],
+      "on_exit": [ { "do": "take_item", "item": "item_measuring_cord" } ],
+      "next": "the_rite"
+    },
+    {
+      "id": "the_rite",
+      "on_enter": [
+        { "do": "spawn_npc", "id": "priests", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena_fire" },
+        { "do": "spawn_prop", "id": "obj_arena_fire", "model": "fire_altar_square", "location": "loc_arena_fire" },
+        { "do": "set_npc_task", "id": "drona", "task": "pray_at_fire" },
+        { "do": "set_npc_task", "id": "priests", "task": "pray_at_fire" },
+        { "do": "set_npc_task", "id": "workers", "task": "idle" },
+        { "do": "show_hint", "text": { "key": "hint.ch01a.rite", "en": "The teacher offers into the fire to bless the ground. Stand still with the workers and keep silent.", "hi": "गुरुजी भूमि के मंगल के लिए अग्नि में आहुति दे रहे हैं। मज़दूरों के साथ शांत खड़े रहो।" } }
+      ],
+      "objectives": [
+        {
+          "id": "stand_silent", "type": "wait",
+          "hud": { "key": "m.ch01a.o.rite", "en": "Stand in silence during the offering.", "hi": "आहुति के समय शांत खड़े रहो।" },
+          "location": "loc_arena_fire", "radius_m": 25, "time_limit_s": 30
+        }
+      ],
+      "fail": [
+        {
+          "id": "disturbed",
+          "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 80 },
+          "reason": { "key": "m.ch01a.f.rite", "en": "You walked off in the middle of the offering.", "hi": "तुम आहुति के बीच में ही चले गए।" },
+          "warn_first": { "key": "m.ch01a.w.rite", "en": "Go back and stand with the workers.", "hi": "लौटकर मज़दूरों के साथ खड़े हो।" },
+          "warn_seconds": 10
+        }
+      ],
+      "on_exit": [ { "do": "set_npc_task", "id": "workers", "task": "work" } ],
+      "next": "haul_timber"
+    },
+    {
+      "id": "haul_timber",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_prop", "id": "obj_timber_cart", "model": "ox_cart_two_oxen", "location": "loc_hastina_ghat" },
+        { "do": "spawn_prop", "id": "obj_timber_raft", "model": "log_raft", "location": "loc_hastina_ghat" }
+      ],
+      "objectives": [
+        {
+          "id": "load_timber", "type": "collect",
+          "hud": { "key": "m.ch01a.o.load", "en": "Load timber from the river rafts onto the cart.", "hi": "नदी के बेड़ों से लकड़ी गाड़ी पर लादो।" },
+          "target": "item_timber_load", "count": 1, "location": "loc_hastina_ghat"
+        },
+        {
+          "id": "bring_timber", "type": "deliver",
+          "hud": { "key": "m.ch01a.o.timber", "en": "Drive the timber to the arena.", "hi": "लकड़ी रंगभूमि तक ले चलो।" },
+          "target": "item_timber_load", "location": "loc_arena", "radius_m": 15, "params": { "vehicle": "obj_timber_cart" }
+        }
+      ],
+      "on_exit": [
+        { "do": "take_item", "item": "item_timber_load" },
+        { "do": "add_counter", "counter": "loads", "amount": 1 }
+      ],
+      "next": [
+        { "if": { "type": "counter_at_least", "counter": "loads", "value": 3 }, "goto": "raise_pavilion" },
+        { "goto": "haul_timber" }
+      ]
+    },
+    {
+      "id": "raise_pavilion",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "carpenter", "npc": "npc_s_takshan", "model": "artisan", "location": "loc_arena_pavilion" },
+        { "do": "spawn_prop", "id": "obj_pavilion_post", "model": "sal_post_tall", "location": "loc_arena_pavilion" },
+        { "do": "play_dialogue", "conversation": "c_post" }
+      ],
+      "objectives": [
+        {
+          "id": "grab_ropes", "type": "collect",
+          "hud": { "key": "m.ch01a.o.ropes", "en": "The great post of the ladies' pavilion is slipping. Grab a guy rope.", "hi": "स्त्रियों के मंडप का बड़ा खंभा फिसल रहा है। एक रस्सी पकड़ो।" },
+          "target": "obj_pole_rope", "count": 1
+        },
+        {
+          "id": "hold_post", "type": "defend",
+          "hud": { "key": "m.ch01a.o.hold", "en": "Hold the rope until the carpenter has the post wedged.", "hi": "जब तक बढ़ई खंभे में फन्नी न ठोक दे, रस्सी थामे रखो।" },
+          "target": "npc_s_takshan", "time_limit_s": 25,
+          "params": { "pull_meter": true, "stamina_drain": "bala" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "post_fell",
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_s_takshan" }, { "type": "entity_destroyed", "entity": "obj_pavilion_post" } ] },
+          "reason": { "key": "m.ch01a.f.post", "en": "The post came down.", "hi": "खंभा गिर गया।" }
+        }
+      ],
+      "next": "the_seats"
+    },
+    {
+      "id": "the_seats",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "retainer", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_arena_stands" },
+        { "do": "play_dialogue", "conversation": "c_seats" }
+      ],
+      "objectives": [
+        { "id": "answer_retainer", "type": "choose", "hud": { "key": "m.ch01a.o.seats", "en": "Duryodhana's retainer wants the benches moved.", "hi": "दुर्योधन का सेवक बेंचें हटवाना चाहता है।" }, "params": { "conversation": "c_seats" } }
+      ],
+      "next": [
+        { "if": { "type": "flag", "flag": "ch01_arena.fetched_vidura", "equals": true }, "goto": "fetch_vidura" },
+        { "if": { "type": "flag", "flag": "ch01_arena.moved_benches", "equals": true }, "goto": "move_benches" },
+        { "goto": "proclaim" }
+      ]
+    },
+    {
+      "id": "fetch_vidura",
+      "on_enter": [ { "do": "set_npc_task", "id": "vidura", "task": "walk_to", "location": "loc_arena_gate" } ],
+      "objectives": [
+        {
+          "id": "find_vidura", "type": "talk_to",
+          "hud": { "key": "m.ch01a.o.vidura", "en": "Run to the arena gate and bring Vidura.", "hi": "रंगभूमि के द्वार तक दौड़ो और विदुर को बुला लाओ।" },
+          "target": "npc_vidura", "location": "loc_arena_gate", "radius_m": 4
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_vidura" } ],
+      "next": "proclaim"
+    },
+    {
+      "id": "move_benches",
+      "objectives": [
+        {
+          "id": "carry_benches", "type": "collect",
+          "hud": { "key": "m.ch01a.o.benches", "en": "Carry the benches behind the pillar, as the retainer ordered (4).", "hi": "सेवक के आदेश के अनुसार बेंचें खंभे के पीछे ले जाओ (4)।" },
+          "target": "obj_pandava_benches", "count": 4
+        }
+      ],
+      "next": "proclaim"
+    },
+    {
+      "id": "proclaim",
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_arena_gate" },
+        { "do": "play_cutscene", "conversation": "c_proclaim" }
+      ],
+      "objectives": [
+        { "id": "watch_proclaim", "type": "watch_cutscene", "hud": { "key": "m.ch01a.o.proclaim", "en": "Hear the herald.", "hi": "घोषक की बात सुनो।" }, "params": { "conversation": "c_proclaim" }, "show_blip": false }
+      ],
+      "next": "go_home"
+    },
+    {
+      "id": "go_home",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "gauri", "npc": "npc_o_gauri", "model": "village_woman", "location": "loc_kumbha_grama" },
+        { "do": "set_npc_task", "id": "gauri", "task": "work" },
+        { "do": "set_blip", "id": "npc_o_gauri" }
+      ],
+      "objectives": [
+        {
+          "id": "walk_home", "type": "go_to",
+          "hud": { "key": "m.ch01a.o.home", "en": "Go home to the potters' village.", "hi": "कुम्हारों के गाँव, अपने घर जाओ।" },
+          "location": "loc_kumbha_grama", "radius_m": 20
+        },
+        {
+          "id": "greet_mother", "type": "talk_to",
+          "hud": { "key": "m.ch01a.o.mother", "en": "Greet your mother.", "hi": "माँ को प्रणाम करो।" },
+          "target": "npc_o_gauri", "location": "loc_kumbha_grama", "radius_m": 3
+        }
+      ],
+      "on_exit": [ { "do": "play_cutscene", "conversation": "c_mother" } ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_people",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_drona" },
+          { "type": "npc_hurt_by_player", "npc": "npc_vidura" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_kshema" },
+          { "type": "npc_hurt_by_player", "npc": "npc_s_takshan" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_gauri" },
+          { "type": "npc_hurt_by_player", "npc": "npc_x_kaurava_retainer" }
+        ]
+      },
+      "reason": { "key": "m.ch01a.f.hurt", "en": "You struck someone at the works. You are sent away.", "hi": "तुमने काम पर किसी को मारा। तुम्हें निकाल दिया गया।" }
+    },
+    {
+      "id": "died",
+      "when": { "type": "player_dead" },
+      "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" }
+    }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_intro",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.intro.1", "en": "Teacher. The king has heard your request, before Bhishma, Kripa and the elders. The princes will show their skill before all the city.", "hi": "आचार्य। राजा ने भीष्म, कृप और बड़ों के सामने आपकी विनती सुन ली है। राजकुमार पूरे नगर के सामने अपनी कला दिखाएँगे।" } },
+        { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01a.intro.2", "en": "Then I need ground. Level ground, without trees or thickets, with water near.", "hi": "तब मुझे भूमि चाहिए। समतल भूमि, बिना पेड़ों और झाड़ियों के, पास में पानी हो।" } },
+        { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.intro.3", "en": "The field east of the city, toward the river. The king's carpenters will build a stage there, and a hall for the queens and the ladies of the court.", "hi": "नगर के पूरब में, नदी की ओर वाला मैदान। राजा के बढ़ई वहाँ एक मंच बनाएँगे, और रानियों तथा राजसभा की स्त्रियों के लिए एक मंडप।" } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01a.intro.4", "en": "Carpenters build. But the ground must be cleared first, by many hands, today.", "hi": "बढ़ई बनाते हैं। पर भूमि पहले साफ़ होनी चाहिए, बहुत से हाथों से, आज ही।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01a.intro.5", "en": "You heard the teacher. You, Kshema, every boy who can lift a stone. To the field.", "hi": "गुरुजी की बात सुनी। तुम, क्षेम, हर वह लड़का जो पत्थर उठा सके। मैदान की ओर।" } },
+        { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.intro.6", "en": "And remember, all of you: the field is the king's. Every bench on it is the king's gift to his people.", "hi": "और सब याद रखना: मैदान राजा का है। उस पर हर बेंच राजा की ओर से उसकी प्रजा को भेंट है।" } }
+      ]
+    },
+    {
+      "id": "c_measure",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 16,
+      "lines": [
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01a.measure.1", "en": "Keep the cord tight. A slack cord gives a crooked field, and a crooked field gives a crooked shot.", "hi": "डोरी कसी रखो। ढीली डोरी से टेढ़ा मैदान बनता है, और टेढ़े मैदान से टेढ़ा निशाना।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01a.measure.2", "en": "Teacher, why must it be so level? A warrior fights on any ground.", "hi": "गुरुदेव, इसे इतना समतल क्यों होना चाहिए? योद्धा तो किसी भी भूमि पर लड़ता है।" } },
+        { "speaker": "npc_drona", "mood": "amused", "text": { "key": "d.ch01a.measure.3", "en": "A warrior, yes. But this is a showing. The city must see the skill, not a stone that turns a chariot wheel.", "hi": "योद्धा, हाँ। पर यह प्रदर्शन है। नगर को कला दिखनी चाहिए, वह पत्थर नहीं जो रथ का पहिया मोड़ दे।" } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01a.measure.4", "en": "The day is chosen by the stars. Tomorrow I offer into the fire here. Today, the cord.", "hi": "दिन नक्षत्रों से चुना गया है। कल मैं यहाँ अग्नि में आहुति दूँगा। आज, डोरी।" } }
+      ]
+    },
+    {
+      "id": "c_post",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "lines": [
+        { "speaker": "npc_s_takshan", "mood": "urgent", "text": { "key": "d.ch01a.post.1", "en": "The post is going! Ropes, ropes! Somebody take a rope!", "hi": "खंभा गिर रहा है! रस्सी, रस्सी! कोई रस्सी पकड़ो!" } },
+        { "speaker": "npc_o_kshema", "mood": "urgent", "text": { "key": "d.ch01a.post.2", "en": "I have the north rope! Take the south one, pull!", "hi": "उत्तर वाली रस्सी मेरे पास है! दक्षिण वाली पकड़ो, खींचो!" } },
+        { "speaker": "npc_s_takshan", "mood": "urgent", "text": { "key": "d.ch01a.post.3", "en": "Hold it there! Hold! Three more blows on the wedge!", "hi": "वहीं थामो! थामे रहो! फन्नी पर तीन चोट और!" } }
+      ]
+    },
+    {
+      "id": "c_seats",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01a.seats.1", "en": "These benches stand too close to the field. They are for the friends of the sons of Pandu.", "hi": "ये बेंचें मैदान के बहुत पास हैं। ये पाण्डु-पुत्रों के मित्रों के लिए हैं।" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "stern", "text": { "key": "d.ch01a.seats.2", "en": "My prince wants them behind that pillar. Move them, boy. A nishka for your trouble.", "hi": "मेरे राजकुमार चाहते हैं कि ये उस खंभे के पीछे हों। हटाओ इन्हें, लड़के। मेहनत का एक निष्क मिलेगा।" } }
+      ],
+      "choices": [
+        {
+          "id": "fetch_vidura",
+          "text": { "key": "d.ch01a.seats.vidura", "en": "Vidura set these benches. I will ask him first.", "hi": "ये बेंचें विदुर ने लगवाई हैं। मैं पहले उनसे पूछूँगा।" },
+          "effects": [
+            { "do": "add_dharma", "amount": 5 },
+            { "do": "add_standing", "org": "kuru", "amount": 1 },
+            { "do": "set_flag", "flag": "ch01_arena.fetched_vidura", "value": true }
+          ]
+        },
+        {
+          "id": "move",
+          "text": { "key": "d.ch01a.seats.move", "en": "A nishka is a nishka. Which pillar?", "hi": "निष्क तो निष्क है। कौन-सा खंभा?" },
+          "effects": [
+            { "do": "add_nishka", "amount": 1 },
+            { "do": "add_dharma", "amount": -5 },
+            { "do": "add_standing", "org": "pandava", "amount": -1 },
+            { "do": "spawn_prop", "id": "obj_pandava_benches", "model": "bench_group_4", "location": "loc_arena_stands" },
+            { "do": "set_flag", "flag": "ch01_arena.moved_benches", "value": true }
+          ]
+        },
+        {
+          "id": "ignore",
+          "text": { "key": "d.ch01a.seats.ignore", "en": "I only carry timber. Ask the carpenters.", "hi": "मैं बस लकड़ी ढोता हूँ। बढ़इयों से पूछो।" },
+          "effects": [ { "do": "set_flag", "flag": "ch01_arena.ignored_retainer", "value": true } ]
+        }
+      ]
+    },
+    {
+      "id": "c_vidura",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.vid.1", "en": "Whose order is this, to move the king's benches?", "hi": "राजा की बेंचें हटाने का यह किसका आदेश है?" } },
+        { "speaker": "npc_x_kaurava_retainer", "mood": "afraid", "text": { "key": "d.ch01a.vid.2", "en": "The prince only wished, lord chamberlain...", "hi": "राजकुमार की बस इच्छा थी, क्षत्ता जी..." } },
+        { "speaker": "npc_vidura", "mood": "stern", "text": { "key": "d.ch01a.vid.3", "en": "Tell the prince that on this field every son of the house sits as the king's son. The benches stay.", "hi": "राजकुमार से कहना कि इस मैदान पर कुल का हर पुत्र राजा के पुत्र की तरह बैठता है। बेंचें यहीं रहेंगी।" } },
+        { "speaker": "npc_vidura", "mood": "calm", "text": { "key": "d.ch01a.vid.4", "en": "You are the boy from the armoury. You came to me instead of to your fists. Remember that way; it is longer, and it is better.", "hi": "तुम शस्त्रागार वाले लड़के हो। तुम मुट्ठी उठाने के बजाय मेरे पास आए। यह रास्ता याद रखना; यह लंबा है, और यही अच्छा है।" } }
+      ]
+    },
+    {
+      "id": "c_proclaim",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_s_herald", "mood": "proud", "text": { "key": "d.ch01a.proc.1", "en": "Hear, people of Hastinapura! By the word of the king, on the day the stars have chosen, the princes of the Kurus will show their skill in arms!", "hi": "सुनो, हस्तिनापुर के लोगो! राजा की आज्ञा से, नक्षत्रों के चुने दिन, कुरु राजकुमार शस्त्र-कला का प्रदर्शन करेंगे!" } },
+        { "speaker": "npc_s_herald", "mood": "proud", "text": { "key": "d.ch01a.proc.2", "en": "Come, all of you, to the field by the river. There is a place for every man and woman of the city!", "hi": "आओ, सब लोग, नदी के पास वाले मैदान पर। नगर के हर पुरुष और स्त्री के लिए जगह है!" } },
+        { "speaker": "npc_o_kshema", "mood": "amused", "text": { "key": "d.ch01a.proc.3", "en": "A place for every man. We built it, and we will stand at the back.", "hi": "हर आदमी के लिए जगह। बनाया हमने, और खड़े हम पीछे होंगे।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01a.proc.4", "en": "You will not stand at the back. You will stand at the gate with a staff. The master of the arena needs boys who do not run from a crowd.", "hi": "तुम पीछे नहीं खड़े होगे। तुम लाठी लेकर द्वार पर खड़े होगे। रंगभूमि के स्वामी को ऐसे लड़के चाहिए जो भीड़ से न भागें।" } },
+        { "speaker": "npc_o_armoury_master", "mood": "calm", "text": { "key": "d.ch01a.proc.5", "en": "Go home tonight. See your mother. After the showing there will be no time for mothers.", "hi": "आज रात घर जाओ। अपनी माँ से मिलो। प्रदर्शन के बाद माँओं के लिए समय नहीं रहेगा।" } }
+      ]
+    },
+    {
+      "id": "c_mother",
+      "kind": "cutscene",
+      "lines": [
+        { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch01a.mother.1", "en": "My son, home before the lamp is lit? Did the school throw you out, or did you run?", "hi": "मेरा बेटा, दीया जलने से पहले घर? विद्यालय ने निकाल दिया, या ख़ुद भाग आए?" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01a.mother.2", "en": "Neither, mother. We are building an arena. The princes will show their skill, and I will guard the gate.", "hi": "दोनों में से कोई नहीं, माँ। हम रंगभूमि बना रहे हैं। राजकुमार अपनी कला दिखाएँगे, और मैं द्वार पर पहरा दूँगा।" } },
+        { "speaker": "npc_o_gauri", "mood": "sad", "text": { "key": "d.ch01a.mother.3", "en": "Your father made pots for weddings and funerals. He never guarded anything but the kiln.", "hi": "तुम्हारे पिता ब्याह और मरनी के लिए घड़े बनाते थे। उन्होंने भट्ठे के सिवा कभी किसी चीज़ का पहरा नहीं दिया।" } },
+        { "speaker": "p_sainik", "mood": "calm", "text": { "key": "d.ch01a.mother.4", "en": "Kripa gave me five arrows. I hit the straw three times.", "hi": "कृपाचार्य ने मुझे पाँच बाण दिए। मैंने तीन बार भूसे पर निशाना लगाया।" } },
+        { "speaker": "npc_o_gauri", "mood": "amused", "text": { "key": "d.ch01a.mother.5", "en": "Three of five. Your father would say the kiln cracks two pots in five too, and we still eat.", "hi": "पाँच में तीन। तुम्हारे पिता कहते, भट्ठा भी पाँच में से दो घड़े तोड़ देता है, फिर भी हम खाते हैं।" } },
+        { "speaker": "npc_o_gauri", "mood": "calm", "text": { "key": "d.ch01a.mother.6", "en": "Sit. Eat. Tomorrow you can be a guard. Tonight you are my son.", "hi": "बैठो। खाओ। कल पहरेदार बन जाना। आज रात तुम मेरे बेटे हो।" } }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "thorough",
+      "text": { "key": "m.ch01a.medal.thorns", "en": "Also pull out every thorn bush.", "hi": "हर काँटेदार झाड़ी भी उखाड़ो।" },
+      "check": { "type": "objective_done", "objective": "pull_thorns" }
+    },
+    {
+      "id": "tight_cord",
+      "text": { "key": "m.ch01a.medal.cord", "en": "Never let the measuring cord go slack.", "hi": "नापने की डोरी को कभी ढीला मत होने दो।" },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "slack", "value": 1 } ] }
+    }
+  ],
+
+  "rewards": {
+    "nishka": 2,
+    "xp": 180,
+    "skill_xp": { "bala": 50, "vak": 10 },
+    "standing": { "city": 1 },
+    "unlocks": ["area:arena", "job:palagala"],
+    "flags": { "ch01_raising_the_arena.done": true, "ch01.done": true }
+  },
+
+  "outcomes": [
+    {
+      "id": "the_kings_field",
+      "when": { "type": "flag", "flag": "ch01_arena.fetched_vidura", "equals": true },
+      "rewards": { "standing": { "kuru": 1 } },
+      "actions": [
+        { "do": "set_flag", "flag": "ch01_raising_the_arena.done", "value": true },
+        { "do": "set_flag", "flag": "ch01.done", "value": true },
+        { "do": "set_flag", "flag": "npc.vidura.knows_sainik", "value": true }
+      ]
+    },
+    {
+      "id": "benches_moved",
+      "when": { "type": "flag", "flag": "ch01_arena.moved_benches", "equals": true },
+      "actions": [
+        { "do": "set_flag", "flag": "ch01_raising_the_arena.done", "value": true },
+        { "do": "set_flag", "flag": "ch01.done", "value": true },
+        { "do": "set_flag", "flag": "npc.kaurava_retainer.uses_sainik", "value": true }
+      ]
+    },
+    {
+      "id": "done",
+      "actions": [
+        { "do": "set_flag", "flag": "ch01_raising_the_arena.done", "value": true },
+        { "do": "set_flag", "flag": "ch01.done", "value": true }
+      ]
+    }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": ["obj_pavilion_post", "obj_arena_fire"] },
+
+  "sources": [
+    { "kind": "fact", "note": "Drona asks Dhritarashtra, before Kripa, Somadatta, Bahlika, Bhishma, Vyasa and Vidura, for leave to show the princes' skill; the king tells Vidura to make it so. Drona chooses level land without trees or thickets, with water; on a day with a favourable star he offers oblations there; the king's artisans build a stage and a hall for the ladies; the citizens build platforms. Adi Parva (Ganguli section 134/135). Dialogue is our paraphrase." },
+    { "kind": "guess", "note": "The arena lies east of the city toward the river (poi 'arena' in game/world/regions.json is placed by design)." },
+    { "kind": "design", "note": "Clearing the stones, the measuring cord, the timber from the river, the slipping post, the retainer and the benches, Vidura's words to the boy, the herald's call and the evening with Gauri are our invention. The fire rite is shown quietly and with respect; the player only stands in silence." }
+  ]
+}

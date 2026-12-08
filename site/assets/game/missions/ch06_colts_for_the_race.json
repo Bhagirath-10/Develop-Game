@@ -1,0 +1,562 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_colts_for_the_race",
+  "kind": "story",
+  "title": {
+    "key": "m.ch06_colts_for_the_race.title",
+    "en": "Colts for the Race",
+    "hi": "दौड़ के बछेड़े"
+  },
+  "summary": {
+    "key": "m.ch06_colts_for_the_race.summary",
+    "en": "Vegavat, master of the arena, has paid for two Sindhu colts, and they wait in the Gandhara stables. Bring them out past a groom who sells more than fodder, put them to the light chariot, and run them round the turning post to see whether they have the heart for next season's races.",
+    "hi": "अखाड़े के स्वामी वेगवत ने दो सिंधु बछेड़ों के दाम चुकाए हैं, और वे गांधार के अस्तबल में खड़े हैं। उन्हें एक ऐसे साईस के आगे से निकालो जो चारे से ज़्यादा कुछ बेचता है, हल्के रथ में जोतो, और मोड़ के खंभे के चारों ओर दौड़ाकर देखो कि अगले मौसम की दौड़ों के लिए उनमें दम है या नहीं।"
+  },
+  "chapter": 6,
+  "kingdom": "kuru",
+  "tags": [
+    "horses",
+    "chariot",
+    "training",
+    "arena_road",
+    "gandhara",
+    "bhanu"
+  ],
+  "giver": {
+    "npc": "npc_o_arena_master",
+    "location": "loc_arena_road_start",
+    "blip": {
+      "icon": "story",
+      "letter": "R",
+      "color": "green"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch06_measuring_the_city.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_arena_road_start",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_bhanu",
+    "outfit": "own",
+    "loadout": [
+      "item_goad"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "vegavat",
+          "npc": "npc_o_arena_master",
+          "model": "suta",
+          "location": "loc_arena_road_start"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_light_chariot",
+          "model": "chariot_two_horse_light",
+          "location": "loc_arena_road_start"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.watch_brief",
+            "en": "Hear Vegavat.",
+            "hi": "वेगवत की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "stable"
+    },
+    {
+      "id": "stable",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "groom",
+          "npc": "npc_x_gandhara_groom",
+          "model": "gandhara",
+          "location": "loc_gandhara_stable"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "colts",
+          "npc": "npc_s_ashvapala",
+          "model": "horse_riding_bay",
+          "location": "loc_gandhara_stable"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "colts",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_stable",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.to_stable",
+            "en": "Go to the Gandhara stables.",
+            "hi": "गांधार के अस्तबल जाओ।"
+          },
+          "location": "loc_gandhara_stable",
+          "radius_m": 8
+        },
+        {
+          "id": "find_groom",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.find_groom",
+            "en": "Ask for Vegavat's colts.",
+            "hi": "वेगवत के बछेड़े माँगो।"
+          },
+          "target": "npc_x_gandhara_groom",
+          "location": "loc_gandhara_stable",
+          "radius_m": 3
+        },
+        {
+          "id": "deal",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.deal",
+            "en": "Answer the groom.",
+            "hi": "साईस को उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_groom"
+          }
+        },
+        {
+          "id": "lead_colts",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.lead_colts",
+            "en": "Lead the colts to the start line of the arena road.",
+            "hi": "बछेड़ों को अखाड़े की सड़क की आरंभ-रेखा तक ले जाओ।"
+          },
+          "target": "npc_s_ashvapala",
+          "location": "loc_arena_road_start",
+          "radius_m": 8
+        }
+      ],
+      "next": "laps"
+    },
+    {
+      "id": "laps",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_lap"
+        },
+        {
+          "do": "start_timer",
+          "timer": "lap",
+          "seconds": 300
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_post",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.to_post",
+            "en": "Drive the colts round the turning post.",
+            "hi": "बछेड़ों को मोड़ के खंभे के चारों ओर दौड़ाओ।"
+          },
+          "target": "obj_light_chariot",
+          "location": "loc_arena_road_post",
+          "radius_m": 12
+        },
+        {
+          "id": "to_start",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.to_start",
+            "en": "Bring them home to the start line.",
+            "hi": "उन्हें आरंभ-रेखा तक वापस लाओ।"
+          },
+          "target": "obj_light_chariot",
+          "location": "loc_arena_road_start",
+          "radius_m": 12
+        },
+        {
+          "id": "rub_down",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.rub_down",
+            "en": "Walk them cool and rub them down.",
+            "hi": "उन्हें टहलाकर ठंडा करो और मालिश करो।"
+          },
+          "location": "loc_arena_road_start",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "brush_horse"
+          }
+        },
+        {
+          "id": "watch_end",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch06_colts_for_the_race.o.watch_end",
+            "en": "Vegavat is pleased.",
+            "hi": "वेगवत ख़ुश है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_end"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "lap"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_arena_master"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_gandhara_groom"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch06_colts_for_the_race.f.hurt",
+        "en": "A suta does not strike the people he serves.",
+        "hi": "सूत उन पर वार नहीं करता जिनकी वह सेवा करता है।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_brief.1",
+            "en": "Two Sindhu colts, Bhanu, the finest I ever paid for. They are in the Gandhara stables, and the Gandhara grooms think they own them.",
+            "hi": "दो सिंधु बछेड़े, भानु, जिनसे अच्छे के लिए मैंने कभी दाम नहीं चुकाया। वे गांधार के अस्तबल में हैं, और गांधार के साईस समझते हैं कि वे उनके हैं।"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_brief.2",
+            "en": "Bring them out, put them to my light chariot, and run them round the turning post. If they have the heart, they race for me next season.",
+            "hi": "उन्हें निकालो, मेरे हल्के रथ में जोतो, और मोड़ के खंभे के चारों ओर दौड़ाओ। अगर उनमें दम है, तो अगले मौसम वे मेरे लिए दौड़ेंगे।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_brief.3",
+            "en": "And if they have no heart?",
+            "hi": "और अगर दम न हुआ?"
+          }
+        },
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_brief.4",
+            "en": "Then they pull a milk cart and you tell nobody I paid for them.",
+            "hi": "तो वे दूध की गाड़ी खींचेंगे और तुम किसी को नहीं बताओगे कि मैंने उनके दाम चुकाए थे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_gandhara_groom",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_groom.1",
+            "en": "Vegavat's colts. Nice. A pinch of this in the water and they run like the wind of Gandhara. For a friend, cheap.",
+            "hi": "वेगवत के बछेड़े। बढ़िया। पानी में इसकी चुटकी डालो और ये गांधार की हवा जैसे दौड़ेंगे। दोस्त के लिए, सस्ता।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "refuse",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_groom.choice.refuse",
+            "en": "Keep your wind. Horses that run on powder die on powder.",
+            "hi": "अपनी हवा अपने पास रखो। जो घोड़े चूर्ण पर दौड़ते हैं, वे चूर्ण पर ही मरते हैं।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.cr_powder",
+              "value": "refuse"
+            }
+          ]
+        },
+        {
+          "id": "buy",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_groom.choice.buy",
+            "en": "Give it here. A pinch never hurt anyone.",
+            "hi": "इधर दो। एक चुटकी से किसी का कुछ नहीं बिगड़ा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.cr_powder",
+              "value": "buy"
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_groom.choice.report",
+            "en": "I'll take it, to show Vegavat what is sold in his stables.",
+            "hi": "मैं ले लेता हूँ, वेगवत को दिखाने के लिए कि उसके अस्तबल में क्या बिकता है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch06.cr_powder",
+              "value": "report"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_lap",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "p_bhanu",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_lap.1",
+            "en": "Easy, easy. The post comes up on the left. Lean, and let it go by.",
+            "hi": "धीरे, धीरे। खंभा बाईं ओर आता है। झुको, और निकल जाने दो।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_lap.2",
+            "en": "Heart, Vegavat. They have heart.",
+            "hi": "दम है, वेगवत। इनमें दम है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_arena_master",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch06_colts_for_the_race.c_end.1",
+            "en": "Ha! Did you see them take the post? Next season, Bhanu, the whole city will see it.",
+            "hi": "हा! देखा तुमने उन्होंने खंभा कैसे लिया? अगले मौसम, भानु, पूरा नगर यह देखेगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "clean",
+      "text": {
+        "key": "m.ch06_colts_for_the_race.medal.clean",
+        "en": "Refuse the groom's powder.",
+        "hi": "साईस का चूर्ण ठुकराओ।"
+      },
+      "check": {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch06.cr_powder",
+            "equals": "refuse"
+          },
+          {
+            "type": "flag",
+            "flag": "ch06.cr_powder",
+            "equals": "report"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fast_lap",
+      "text": {
+        "key": "m.ch06_colts_for_the_race.medal.fast_lap",
+        "en": "Bring the colts round the post and home quickly.",
+        "hi": "बछेड़ों को जल्दी खंभे से घुमाकर वापस लाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "lap"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 180,
+    "skill_xp": {
+      "ratha": 40,
+      "ashva": 20
+    }
+  },
+  "outcomes": [
+    {
+      "id": "doped",
+      "when": {
+        "type": "flag",
+        "flag": "ch06.cr_powder",
+        "equals": "buy"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_colts_for_the_race.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.vegavat.colts_doped",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch06_colts_for_the_race.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "guess",
+      "note": "Horses from Sindhu and the north-west were prized for chariots in the epic period (horse tribute from the north in the Sabha Parva)."
+    },
+    {
+      "kind": "design",
+      "note": "Vegavat's colts, the Gandhara groom and the trial laps are our invention."
+    }
+  ]
+}

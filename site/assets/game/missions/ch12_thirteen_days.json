@@ -1,0 +1,487 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_thirteen_days",
+  "kind": "story",
+  "title": {
+    "key": "m.ch12_thirteen_days.title",
+    "en": "Thirteen Days",
+    "hi": "तेरह दिन"
+  },
+  "summary": {
+    "key": "m.ch12_thirteen_days.summary",
+    "en": "Kichaka and his hundred and five kinsmen are dead, the city blames the gandharvas, and Queen Sudeshna is afraid of her own sairandhri. She sends Vasanti to tell Malini to leave Matsya. Get through the frightened crowd at the gate, give Malini the message, and carry her answer back: thirteen days more.",
+    "hi": "कीचक और उसके सगे मारे गए हैं, नगर गंधर्वों को दोष देता है, और रानी सुदेष्णा अपनी ही सैरंध्री से डरती है। वह वसंती को भेजती है कि मालिनी से मत्स्य छोड़ने को कहे। द्वार पर डरी भीड़ के बीच से निकलो, मालिनी को संदेश दो, और उसका उत्तर वापस लाओ: तेरह दिन और।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "palace",
+    "matsya",
+    "message",
+    "malini",
+    "fear",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_sudeshna",
+    "location": "loc_sudeshna_quarters",
+    "blip": {
+      "icon": "story",
+      "letter": "M",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_night_watch.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 12
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_sudeshna_quarters",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_comb_of_ivory"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sudeshna",
+          "npc": "npc_sudeshna",
+          "model": "queen",
+          "location": "loc_sudeshna_quarters"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.watch_brief",
+            "en": "Hear the queen.",
+            "hi": "रानी की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "gate"
+    },
+    {
+      "id": "gate",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "townswomen",
+          "npc": "npc_a_townswoman",
+          "model": "townswoman",
+          "location": "loc_virata_palace_gate"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_virata_kitchen"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "through_gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.through_gate",
+            "en": "Go out through the palace gate.",
+            "hi": "महल के द्वार से बाहर जाओ।"
+          },
+          "location": "loc_virata_palace_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "calm_women",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.calm_women",
+            "en": "Calm the frightened townswomen.",
+            "hi": "डरी हुई नगर की स्त्रियों को शांत करो।"
+          },
+          "optional": true,
+          "location": "loc_virata_palace_gate",
+          "radius_m": 5,
+          "params": {
+            "seconds": 15,
+            "activity": "calm_crowd"
+          }
+        },
+        {
+          "id": "to_kitchen",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.to_kitchen",
+            "en": "Find Malini at the royal kitchen court.",
+            "hi": "राजकीय रसोई के आँगन में मालिनी को ढूँढो।"
+          },
+          "location": "loc_virata_kitchen",
+          "radius_m": 8
+        },
+        {
+          "id": "speak_malini",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.speak_malini",
+            "en": "Give her the queen's message.",
+            "hi": "उसे रानी का संदेश दो।"
+          },
+          "target": "npc_draupadi",
+          "location": "loc_virata_kitchen",
+          "radius_m": 3
+        },
+        {
+          "id": "watch_malini",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.watch_malini",
+            "en": "Malini's answer.",
+            "hi": "मालिनी का उत्तर।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_malini"
+          }
+        }
+      ],
+      "next": "back"
+    },
+    {
+      "id": "back",
+      "objectives": [
+        {
+          "id": "to_queen",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.to_queen",
+            "en": "Take the answer back to the queen.",
+            "hi": "उत्तर रानी तक ले जाओ।"
+          },
+          "location": "loc_sudeshna_quarters",
+          "radius_m": 6
+        },
+        {
+          "id": "tell_queen",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.tell_queen",
+            "en": "Tell Sudeshna.",
+            "hi": "सुदेष्णा को बताओ।"
+          },
+          "params": {
+            "conversation": "c_queen"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sudeshna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_draupadi"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_a_townswoman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch12_thirteen_days.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_brief.1",
+            "en": "My brother is dead, and his hundred and five kinsmen with him. The city says the gandharvas did it, and the city is afraid of that woman.",
+            "hi": "मेरा भाई मर गया, और उसके एक सौ पाँच सगे भी उसके साथ। नगर कहता है गंधर्वों ने किया, और नगर उस स्त्री से डरता है।"
+          }
+        },
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_brief.2",
+            "en": "Go and tell Malini she must leave Matsya. I cannot say it to her face. Say it kindly. Say it so she goes.",
+            "hi": "जाओ और मालिनी से कहो कि उसे मत्स्य छोड़ना होगा। मैं उसके मुँह पर नहीं कह सकती। प्यार से कहना। ऐसे कहना कि वह चली जाए।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_a_townswoman",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_gate.1",
+            "en": "Is it true? Will her gandharvas come for us too? My husband only carried a torch for Kichaka's pyre.",
+            "hi": "क्या यह सच है? क्या उसके गंधर्व हमारे लिए भी आएँगे? मेरे पति ने तो बस कीचक की चिता के लिए मशाल उठाई थी।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_gate.2",
+            "en": "Nobody is coming for a torch-bearer. Go home and bar your door if it makes you sleep.",
+            "hi": "मशाल उठाने वाले के लिए कोई नहीं आ रहा। घर जाओ और अगर इससे नींद आए तो दरवाज़ा बंद कर लो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_malini",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_malini.1",
+            "en": "So the queen sends you. Tell her: let her bear with me for thirteen days more. Then the gandharvas will have done what they must, and they will thank her house for it.",
+            "hi": "तो रानी ने तुम्हें भेजा है। उनसे कहना: तेरह दिन और मुझे सह लें। फिर गंधर्व वह कर चुके होंगे जो उन्हें करना है, और इसके लिए उनके घर का आभार मानेंगे।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_malini.2",
+            "en": "Thirteen days.",
+            "hi": "तेरह दिन।"
+          }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_malini.3",
+            "en": "You can count, Vasanti. I have seen you count.",
+            "hi": "तुम गिन सकती हो, वसंती। मैंने तुम्हें गिनते देखा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_queen",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_sudeshna",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_queen.1",
+            "en": "Well? Is she going?",
+            "hi": "तो? क्या वह जा रही है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "plain",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_queen.choice.plain",
+            "en": "She asks for thirteen days, queen, and says her gandharvas will thank your house for them.",
+            "hi": "वह तेरह दिन माँगती है, रानी, और कहती है उसके गंधर्व इसके लिए आपके घर का आभार मानेंगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.td_tell",
+              "value": "plain"
+            }
+          ]
+        },
+        {
+          "id": "calm",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_queen.choice.calm",
+            "en": "Thirteen days, queen. Then she goes, and nothing will happen to anyone here who was kind to her.",
+            "hi": "तेरह दिन, रानी। फिर वह चली जाएगी, और यहाँ जो भी उसके प्रति दयालु रहा उसका कुछ नहीं बिगड़ेगा।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 15
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.td_tell",
+              "value": "calm"
+            }
+          ]
+        },
+        {
+          "id": "fear",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_queen.choice.fear",
+            "en": "Thirteen days, queen, and I would not ask her twice.",
+            "hi": "तेरह दिन, रानी, और मैं उससे दोबारा नहीं पूछूँगी।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.td_tell",
+              "value": "fear"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "calm",
+      "text": {
+        "key": "m.ch12_thirteen_days.medal.calm",
+        "en": "Calm the townswomen at the gate.",
+        "hi": "द्वार पर नगर की स्त्रियों को शांत करो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "calm_women"
+      }
+    },
+    {
+      "id": "kind_words",
+      "text": {
+        "key": "m.ch12_thirteen_days.medal.kind_words",
+        "en": "Carry the answer so that the queen is not afraid.",
+        "hi": "उत्तर ऐसे पहुँचाओ कि रानी न डरें।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch12.td_tell",
+        "equals": "calm"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 3,
+    "xp": 240,
+    "skill_xp": {
+      "vak": 30
+    },
+    "standing": {
+      "matsya": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_thirteen_days.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After Kichaka and the Upakichakas are killed, the frightened citizens ask the king to send the sairandhri away, and Queen Sudeshna asks her to leave; she asks for thirteen days more, after which the gandharvas will do the king good (Virata Parva, Ganguli sections 24-25; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "Vasanti as the queen's messenger and the crowd at the gate are our invention."
+    }
+  ]
+}

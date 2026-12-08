@@ -1,0 +1,988 @@
+{
+  "schema_version": "1.0",
+  "id": "ch12_deed_herds_scout",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch12_deed_herds_scout.title",
+    "en": "The Herds of Matsya: Scouting",
+    "hi": "मत्स्य के झुंड: टोह"
+  },
+  "summary": {
+    "key": "m.ch12_deed_herds_scout.summary",
+    "en": "Twenty cows are gone from the south herds of Matsya, and the riders who took them did not hide their tracks. Follow the trail with Nila into the hills, count the Trigarta camp from the ridge, listen at their fire, and choose how Matsya takes its herds back.",
+    "hi": "मत्स्य के दक्षिणी झुंडों से बीस गायें गायब हैं, और जो सवार उन्हें ले गए उन्होंने निशान नहीं छिपाए। नीला के साथ पहाड़ियों में निशानों का पीछा करो, चोटी से त्रिगर्तों का डेरा गिनो, उनकी आग के पास सुनो, और चुनो कि मत्स्य अपने झुंड कैसे वापस लेगा।"
+  },
+  "chapter": 12,
+  "kingdom": "matsya",
+  "tags": [
+    "deed",
+    "scout",
+    "tracking",
+    "stealth",
+    "night",
+    "matsya_hills",
+    "pandava_side",
+    "kaurava_side",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_x_gopa_dhenuka",
+    "location": "loc_matsya_ghosha_1",
+    "blip": {
+      "icon": "deed",
+      "letter": "D",
+      "color": "saffron"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch12_the_spies_return.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 15,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_matsya_ghosha_1",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "forest",
+    "loadout": [
+      "item_spear",
+      "item_water_skin",
+      "item_saktu"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": false,
+    "max_level": 0,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": { "allowed": true},
+  "start_stage": "herd_station",
+  "stages": [
+    {
+      "id": "herd_station",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 17
+        },
+        {
+          "do": "spawn_npc",
+          "id": "gopa",
+          "npc": "npc_x_gopa_dhenuka",
+          "model": "cowherd_elder",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "forest_tracker",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "herd",
+          "npc": "npc_cow",
+          "model": "herd_x40",
+          "location": "loc_matsya_ghosha_1"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ride_out",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.ride_out",
+            "en": "Ride out to the south herd station. The cowherds sent for the palace guard.",
+            "hi": "दक्षिणी गोशाला तक जाओ। ग्वालों ने महल के रक्षकों को बुलाया है।"
+          },
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 20
+        },
+        {
+          "id": "alarm",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.alarm",
+            "en": "The head cowherd is waiting at the gate of the pens.",
+            "hi": "मुख्य ग्वाला बाड़ों के द्वार पर प्रतीक्षा कर रहा है।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_alarm"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "set_npc_task",
+          "id": "nila",
+          "task": "follow_player"
+        }
+      ],
+      "next": "trail"
+    },
+    {
+      "id": "trail",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 19
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_rider_sign",
+          "model": "trail_sign_x2",
+          "location": "loc_raiders_pass"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_trail"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "read_ground",
+          "type": "minigame",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.read_ground",
+            "en": "Follow the hoof marks of the stolen cattle into the hills. Nila reads the ground with you.",
+            "hi": "चुराए गए पशुओं के खुरों के निशान पहाड़ियों तक पीछा करो। नीला तुम्हारे साथ ज़मीन पढ़ता है।"
+          },
+          "minigame": "tracking",
+          "location": "loc_raiders_pass",
+          "radius_m": 40,
+          "params": {
+            "animal": "cow",
+            "difficulty": 3,
+            "riders_among": true,
+            "lost_flag": "ch12.trail_lost"
+          }
+        },
+        {
+          "id": "horse_dung",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.horse_dung",
+            "en": "Optional: look at what the riders left behind (2).",
+            "hi": "वैकल्पिक: देखो सवार पीछे क्या छोड़ गए (2)।"
+          },
+          "target": "obj_rider_sign",
+          "count": 2,
+          "optional": true
+        }
+      ],
+      "next": "the_camp"
+    },
+    {
+      "id": "the_camp",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_night"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sentries",
+          "npc": "npc_s_samshaptaka",
+          "model": "trigarta_sentry_x6",
+          "location": "loc_trigarta_night_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "raiders",
+          "npc": "npc_s_cavalry",
+          "model": "trigarta_riders_x30",
+          "location": "loc_trigarta_night_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "stolen",
+          "npc": "npc_cow",
+          "model": "herd_penned_x60",
+          "location": "loc_trigarta_night_camp"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch12_deed_herds_scout.h_low",
+            "en": "Stay low on the ridge. Nila goes where you go.",
+            "hi": "चोटी पर झुककर चलो। नीला वहीं जाता है जहाँ तुम जाते हो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ridge",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.ridge",
+            "en": "Climb to the ridge over their camp without being seen.",
+            "hi": "बिना दिखे उनके डेरे के ऊपर की चोटी तक चढ़ो।"
+          },
+          "location": "loc_trigarta_night_camp",
+          "radius_m": 60,
+          "params": {
+            "watchers": [
+              "sentries"
+            ],
+            "detect_meter_s": 3,
+            "seen_flag": "ch12.scout_seen",
+            "approach_from": "loc_ridge_top_m",
+            "hurt_counter": "trigartas_hurt"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.scout_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_deed_herds_scout.f.seen",
+            "en": "A sentry shouts. The camp is awake, and they will move before you are home.",
+            "hi": "एक पहरेदार चिल्लाता है। डेरा जाग गया, और वे तुम्हारे घर पहुँचने से पहले चल पड़ेंगे।"
+          }
+        }
+      ],
+      "next": "count"
+    },
+    {
+      "id": "count",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_thorn_pen",
+          "model": "thorn_pen",
+          "location": "loc_trigarta_night_camp"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "sentries",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.sentries",
+            "en": "Mark the sentries from the ridge (6).",
+            "hi": "चोटी से पहरेदारों को चिह्नित करो (6)।"
+          },
+          "target": "npc_s_samshaptaka",
+          "count": 6,
+          "params": {
+            "mode": "observe",
+            "zoom": true
+          }
+        },
+        {
+          "id": "pen",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.pen",
+            "en": "Find the pen of thorn branches where they hold the cattle.",
+            "hi": "काँटेदार डालियों का वह बाड़ा खोजो जहाँ वे पशुओं को रखे हैं।"
+          },
+          "target": "obj_thorn_pen",
+          "count": 1,
+          "params": {
+            "mode": "observe"
+          }
+        },
+        {
+          "id": "overhear",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.overhear",
+            "en": "Get close enough to the fire to hear the riders talk.",
+            "hi": "आग के इतने पास जाओ कि सवारों की बातें सुन सको।"
+          },
+          "location": "loc_trigarta_night_camp",
+          "radius_m": 12,
+          "params": {
+            "stay_hidden": true,
+            "seen_flag": "ch12.scout_seen"
+          }
+        },
+        {
+          "id": "fire_talk",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.fire_talk",
+            "en": "The riders talk by the fire.",
+            "hi": "सवार आग के पास बातें करते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_fire"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen2",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.scout_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_deed_herds_scout.f.seen2",
+            "en": "A sentry shouts. The camp is awake, and they will move before you are home.",
+            "hi": "एक पहरेदार चिल्लाता है। डेरा जाग गया, और वे तुम्हारे घर पहुँचने से पहले चल पड़ेंगे।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fire"
+        }
+      ],
+      "next": "way_home"
+    },
+    {
+      "id": "way_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_way_home"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "back",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.back",
+            "en": "Get back to the herd station before the moon sets.",
+            "hi": "चाँद डूबने से पहले गोशाला लौटो।"
+          },
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 20
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          },
+          "goto": "k_runner"
+        },
+        {
+          "goto": "report"
+        }
+      ]
+    },
+    {
+      "id": "k_runner",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "runner",
+          "npc": "npc_x_bahu_runner",
+          "model": "townsman",
+          "location": "loc_banganga_ford"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_k_runner"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ford_stone",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.ford_stone",
+            "en": "Bahu's runner waits by the old boundary stone on the way home.",
+            "hi": "घर के रास्ते पुराने सीमा-पत्थर के पास बाहु का हरकारा प्रतीक्षा कर रहा है।"
+          },
+          "location": "loc_banganga_ford",
+          "radius_m": 10
+        },
+        {
+          "id": "k_choice",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.k_choice",
+            "en": "He wants to know what Matsya knows.",
+            "hi": "वह जानना चाहता है कि मत्स्य क्या जानता है।"
+          },
+          "params": {
+            "conversation": "c_k_runner"
+          }
+        }
+      ],
+      "next": "report"
+    },
+    {
+      "id": "report",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 2
+        },
+        {
+          "do": "spawn_npc",
+          "id": "tantipala",
+          "npc": "npc_sahadeva",
+          "model": "cowherd_master",
+          "location": "loc_matsya_ghosha_1"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_plan"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tantipala",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.tantipala",
+            "en": "Tell the master of the king's cattle what you saw.",
+            "hi": "राजा के पशुओं के अध्यक्ष को बताओ तुमने क्या देखा।"
+          },
+          "target": "npc_sahadeva",
+          "location": "loc_matsya_ghosha_1",
+          "radius_m": 4
+        },
+        {
+          "id": "plan",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_deed_herds_scout.o.plan",
+            "en": "Choose how Matsya will take its cattle back.",
+            "hi": "चुनो कि मत्स्य अपने पशु कैसे वापस लेगा।"
+          },
+          "params": {
+            "conversation": "c_plan"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "nila_dead",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_o_nila"
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_scout.f.nila_dead",
+        "en": "Nila is dead.",
+        "hi": "नीला मर गया।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch12_deed_herds_scout.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_alarm",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.1",
+            "en": "Twenty head gone from the far grazing at noon. The boy who was with them came back with an arrow through his cloth and none in him, thank the gods.",
+            "hi": "दोपहर को दूर की चराई से बीस पशु गए। जो लड़का उनके साथ था वह कपड़े में तीर लिए लौटा, शरीर में नहीं, देवताओं का धन्यवाद।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.2",
+            "en": "Riders?",
+            "hi": "सवार?"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.3",
+            "en": "Riders from the hills. Trigartas, the boy says, with their hair tied up like that. Susharma's men.",
+            "hi": "पहाड़ों के सवार। त्रिगर्त, लड़का कहता है, बाल वैसे बँधे हुए। सुशर्मा के आदमी।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.4",
+            "en": "Twenty cows is not a raid. Twenty cows is a man testing the fence to see if anyone comes.",
+            "hi": "बीस गायें छापा नहीं हैं। बीस गायें यह देखना है कि बाड़ा तोड़ने पर कोई आता है या नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.5",
+            "en": "Kichaka would have come. Whatever else he was, he kept the Trigartas off the herds for twenty years. Now he is ash.",
+            "hi": "कीचक आता। वह और जो भी था, बीस वर्ष उसने त्रिगर्तों को झुंडों से दूर रखा। अब वह राख है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.6",
+            "en": "Nila. You came down from the hills to sell honey, not to chase cows.",
+            "hi": "नीला। तुम पहाड़ों से शहद बेचने आए थे, गायें पकड़ने नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.7",
+            "en": "Honey keeps. Show me the hoof marks.",
+            "hi": "शहद रुक सकता है। मुझे खुरों के निशान दिखाओ।"
+          }
+        },
+        {
+          "speaker": "npc_x_gopa_dhenuka",
+          "mood": "urgent",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_alarm.8",
+            "en": "Find where they are, guard. The master of cattle, Tantipala, will be here by midnight. He knows every cow in Matsya by her name.",
+            "hi": "पता लगाओ वे कहाँ हैं, रक्षक। पशुओं के अध्यक्ष, तंतिपाल, आधी रात तक यहाँ होंगे। वे मत्स्य की हर गाय को नाम से जानते हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_trail",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_trail.1",
+            "en": "See, here the cows spread out to eat, and here a horse pushes them together again. Shod hoof, heavy man.",
+            "hi": "देखो, यहाँ गायें चरने को फैलीं, और यहाँ घोड़े ने उन्हें फिर इकट्ठा किया। भारी आदमी।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_trail.2",
+            "en": "They are not hiding the trail. They want it found, or they do not care.",
+            "hi": "वे निशान छिपा नहीं रहे। वे चाहते हैं कि मिले, या उन्हें परवाह नहीं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_fire",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_trigarta_rider",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.1",
+            "en": "Twenty cows and not a single horseman came after us. Matsya has no general now.",
+            "hi": "बीस गायें और पीछे एक भी घुड़सवार नहीं आया। मत्स्य के पास अब सेनापति नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_trigarta_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.2",
+            "en": "Keep your voice down. The king's whole host comes at first light on the seventh day of the dark fortnight. Then we take the south herds, all of them.",
+            "hi": "आवाज़ धीमी रखो। राजा की पूरी सेना कृष्ण पक्ष की सप्तमी को भोर में आएगी। तब हम दक्षिण के सारे झुंड ले लेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_trigarta_rider",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.3",
+            "en": "And the Kurus?",
+            "hi": "और कुरु?"
+          }
+        },
+        {
+          "speaker": "npc_x_trigarta_captain",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.4",
+            "en": "The Kurus come from the other side the day after, for the north herds. When Virata rides south to us, his city is empty for them.",
+            "hi": "कुरु अगले दिन दूसरी ओर से आएँगे, उत्तर के झुंडों के लिए। जब विराट हमारी ओर दक्षिण आएँगे, उनका नगर उनके लिए ख़ाली होगा।"
+          }
+        },
+        {
+          "speaker": "npc_x_trigarta_rider",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.5",
+            "en": "Duryodhana says there may be other game in Matsya besides cows.",
+            "hi": "दुर्योधन कहते हैं मत्स्य में गायों के अलावा और भी शिकार हो सकता है।"
+          }
+        },
+        {
+          "speaker": "npc_x_trigarta_captain",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.6",
+            "en": "Duryodhana can say what he likes. Susharma wants his cattle back, and twenty years of Kichaka paid back. Sleep.",
+            "hi": "दुर्योधन जो चाहें कहें। सुशर्मा को अपने पशु चाहिए, और कीचक के बीस वर्षों का बदला। सो जाओ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_fire.7",
+            "en": "(Two raids, one on each side. And the second one is not for cows at all.)",
+            "hi": "(दो छापे, दोनों ओर से एक-एक। और दूसरा गायों के लिए है ही नहीं।)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_way_home",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_way_home.1",
+            "en": "Sixty in the pen, thirty riders, and a king behind them. Your Matsya will need more than a palace guard.",
+            "hi": "बाड़े में साठ, तीस सवार, और उनके पीछे एक राजा। तुम्हारे मत्स्य को महल के एक रक्षक से अधिक चाहिए होगा।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_runner",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_bahu_runner",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_k_runner.1",
+            "en": "You were in the hills. Bahu says: does Matsya know the Trigartas are coming?",
+            "hi": "तुम पहाड़ों में थे। बाहु पूछते हैं: क्या मत्स्य जानता है कि त्रिगर्त आ रहे हैं?"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_k_runner.2",
+            "en": "(The Trigartas are Duryodhana's friends. If they hear they are expected, they will come another way.)",
+            "hi": "(त्रिगर्त दुर्योधन के मित्र हैं। अगर उन्हें पता चला कि उनकी प्रतीक्षा है, वे दूसरे रास्ते से आएँगे।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "warn",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_k_runner.choice.warn",
+            "en": "Tell him the raid is known. Let the Trigartas change their road.",
+            "hi": "उससे कहो कि छापे का पता चल गया है। त्रिगर्तों को रास्ता बदलने दो।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -4
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_warned",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_k_runner.choice.silent",
+            "en": "Tell him the hills were empty. The herds you guard have done nothing to Hastinapura.",
+            "hi": "उससे कहो कि पहाड़ियाँ ख़ाली थीं। जिन झुंडों की तुम रखवाली करते हो उन्होंने हस्तिनापुर का कुछ नहीं बिगाड़ा।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch12.k_warned",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_plan",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.1",
+            "en": "Sixty of ours in a thorn pen under the pass, and thirty riders. You counted well.",
+            "hi": "हमारी साठ गायें दर्रे के नीचे काँटों के बाड़े में, और तीस सवार। तुमने अच्छे से गिना।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.2",
+            "en": "When Susharma's host comes, it will sweep the south herds down onto the open plain and drive them for the hills. The king will ride out with every chariot he has.",
+            "hi": "जब सुशर्मा की सेना आएगी, वह दक्षिणी झुंडों को खुले मैदान में हाँककर पहाड़ों की ओर ले जाएगी। राजा अपने सारे रथ लेकर निकलेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.3",
+            "en": "Cows do not like drums. Neither do horses. In the pass, at night, a herd that is frightened goes back the way it came, over whoever is in the way.",
+            "hi": "गायों को ढोल पसंद नहीं। घोड़ों को भी नहीं। दर्रे में, रात को, डरा हुआ झुंड जिस रास्ते आया उसी से लौटता है, जो बीच में हो उसके ऊपर से।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.4",
+            "en": "That is one way. The other is the plain: let them come out into the open with the herd slowing them down, and meet them with chariots. But half the king's chariots have stood since Kichaka died, and their wheels are dry.",
+            "hi": "यह एक तरीक़ा है। दूसरा मैदान है: उन्हें झुंड के साथ खुले में आने दो, झुंड उन्हें धीमा करेगा, और रथों से मिलो। पर कीचक के मरने के बाद से राजा के आधे रथ खड़े हैं, और उनके पहिये सूखे हैं।"
+          }
+        },
+        {
+          "speaker": "npc_sahadeva",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.5",
+            "en": "Either way, the horses must be yoked before the king's stable-master is out of bed. He was Kichaka's man. Someone in the palace must see to the stable gate.",
+            "hi": "दोनों में, घोड़े राजा के अश्वपाल के बिस्तर से उठने से पहले जुत जाने चाहिए। वह कीचक का आदमी था। महल में किसी को अस्तबल के द्वार का ध्यान रखना होगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.6",
+            "en": "(Vasanti is at the palace. She will know how.)",
+            "hi": "(वासंती महल में है। उसे पता होगा कैसे।)"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "pursuit",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.choice.pursuit",
+            "en": "The plain. Mend the chariots and run them down in the open.",
+            "hi": "मैदान। रथ ठीक करो और खुले में उन्हें घेर लो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.herds_plan",
+              "value": "pursuit"
+            }
+          ]
+        },
+        {
+          "id": "stampede",
+          "text": {
+            "key": "d.ch12_deed_herds_scout.c_plan.choice.stampede",
+            "en": "The pass. Drums and torches at night, and the herd turns back on them.",
+            "hi": "दर्रा। रात को ढोल और मशालें, और झुंड उन्हीं पर लौट पड़ता है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch12.herds_plan",
+              "value": "stampede"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "never_lost",
+      "text": {
+        "key": "m.ch12_deed_herds_scout.medal.never_lost",
+        "en": "Follow the trail without losing it.",
+        "hi": "निशान को बिना खोए पीछा करो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.trail_lost",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "signs",
+      "text": {
+        "key": "m.ch12_deed_herds_scout.medal.signs",
+        "en": "Find both signs the riders left.",
+        "hi": "सवारों के छोड़े दोनों निशान खोजो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "horse_dung"
+      }
+    },
+    {
+      "id": "unheard",
+      "text": {
+        "key": "m.ch12_deed_herds_scout.medal.unheard",
+        "en": "Leave the camp with no Trigarta hurt.",
+        "hi": "बिना किसी त्रिगर्त को चोट पहुँचाए डेरे से निकलो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "trigartas_hurt",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 150,
+    "skill_xp": {
+      "gudha": 30,
+      "mriga": 25
+    },
+    "standing": {
+      "matsya": 1
+    },
+    "unlocks": [
+      "mission:ch12_prep_chariot_wheels",
+      "mission:ch12_prep_drums_and_torches",
+      "mission:ch12_prep_the_stable_gate"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "warned_kurus",
+      "when": {
+        "type": "flag",
+        "flag": "ch12.k_warned",
+        "equals": true
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_deed_herds_scout.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch12_deed_herds_scout.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After Kichaka's death Susharma, king of the Trigartas, long harried by Kichaka, proposes to Duryodhana a raid on Matsya; the Trigartas seize the cattle of Matsya on the seventh day of the dark fortnight, and the Kurus raid the northern herds on the eighth (Virata Parva, Go-harana sub-parva, sections 30-31, Ganguli; [CHECK] section numbers). Sahadeva serves Virata as Tantipala, keeper of the cattle; Nakula as Granthika, keeper of the horses."
+    },
+    {
+      "kind": "design",
+      "note": "The twenty-cow probe, the head cowherd Dhenuka, the tracking, the ridge, the fire talk, the runner and the two plans are our invention. In the epic the raid comes without a scouting night; we give the Sainik one so the deed has a plan."
+    },
+    {
+      "kind": "design",
+      "note": "Places: loc_matsya_ghosha_1 = poi matsya_ghosha_1, taken as the south herd station; loc_raiders_pass = poi raiders_pass in the Matsya hills; loc_ridge_top_m = poi ridge_top_m; loc_trigarta_night_camp = new: the raiders' camp and thorn pen in the valley just below poi raiders_pass, Matsya hills; loc_banganga_ford = poi banganga_ford."
+    }
+  ]
+}

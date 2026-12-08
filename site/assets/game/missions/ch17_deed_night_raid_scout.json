@@ -1,0 +1,1110 @@
+{
+  "schema_version": "1.0",
+  "id": "ch17_deed_night_raid_scout",
+  "kind": "deed",
+  "title": {
+    "key": "m.ch17_deed_night_raid_scout.title",
+    "en": "The Night Raid: The Last Evening",
+    "hi": "रात्रि-आक्रमण: अंतिम संध्या"
+  },
+  "summary": {
+    "key": "m.ch17_deed_night_raid_scout.summary",
+    "en": "Deed scouting. The evening of the eighteenth day. Nila finds you in the emptied field village. If you serve the sons of Pandu, walk the rounds of a camp that is asleep for the first time in eighteen days, and learn its gate, its tents, its horse lines and the old drain under the ditch. If you served the Kuru throne, hide in the scrub with the last of the beaten army, follow a chariot without lights, and be caught by Kritavarma, who sends you to look at the Pandava ditch for him.",
+    "hi": "अभियान की टोह। अठारहवें दिन की संध्या। नील तुम्हें खाली हुए मैदानी गाँव में पाता है। यदि तुम पांडुपुत्रों की सेवा करते हो, तो अठारह दिनों में पहली बार सोए शिविर का चक्कर लगाओ, और उसका फाटक, तंबू, अश्व-पंक्तियाँ और खाई के नीचे की पुरानी नाली जानो। यदि तुमने कुरु सिंहासन की सेवा की, तो हारी सेना के अंतिम लोगों के साथ झाड़ियों में छिपो, बिना दीपक के रथ का पीछा करो, और कृतवर्मा द्वारा पकड़े जाओ, जो तुम्हें अपने लिए पांडव खाई देखने भेजता है।"
+  },
+  "chapter": 17,
+  "kingdom": "kuru",
+  "tags": [
+    "deed",
+    "night_raid",
+    "scout",
+    "sainik",
+    "branching",
+    "day_18"
+  ],
+  "giver": {
+    "npc": "npc_o_nila",
+    "office": "huntsman",
+    "location": "loc_kshetra_grama",
+    "blip": {
+      "icon": "deed",
+      "color": "red"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch17_the_guest_by_night.done",
+        "equals": true
+      },
+      {
+        "type": "any",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          },
+          {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "kaurava"
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 17,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kshetra_grama",
+    "radius_m": 6,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "night",
+    "loadout": [
+      "item_spear",
+      "item_dagger",
+      "item_water_skin"
+    ],
+    "keep_loadout_after": true
+  },
+  "replay": { "allowed": true},
+  "start_stage": "sunset",
+  "stages": [
+    {
+      "id": "sunset",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 18
+        },
+        {
+          "do": "set_weather",
+          "value": "red_dusk"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "nila",
+          "npc": "npc_o_nila",
+          "model": "nishada_tracker",
+          "location": "loc_kshetra_grama"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_nila"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "meet",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.meet",
+            "en": "Meet Nila in the empty field village.",
+            "hi": "खाली मैदानी गाँव में नील से मिलो।"
+          },
+          "target": "npc_o_nila"
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "dharma.side",
+            "equals": "pandava"
+          },
+          "goto": "p_ride_out"
+        },
+        {
+          "goto": "k_scrub"
+        }
+      ]
+    },
+    {
+      "id": "p_ride_out",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "suketu",
+          "npc": "npc_o_suketu",
+          "model": "captain_panchala",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "yudhishthira",
+          "npc": "npc_yudhishthira",
+          "model": "king_travel",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhima",
+          "npc": "npc_bhima",
+          "model": "warrior_prince",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "arjuna",
+          "npc": "npc_arjuna",
+          "model": "warrior_prince",
+          "location": "loc_pandava_camp_gate"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "satyaki",
+          "npc": "npc_satyaki",
+          "model": "yadava_warrior",
+          "location": "loc_pandava_camp_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "gate",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.gate",
+            "en": "Take the gate watch as the princes ride out.",
+            "hi": "राजकुमारों के बाहर जाते समय फाटक का पहरा लो।"
+          },
+          "location": "loc_pandava_camp_gate",
+          "radius_m": 10
+        },
+        {
+          "id": "see_out",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.see_out",
+            "en": "The five brothers and Satyaki leave the camp.",
+            "hi": "पाँचों भाई और सात्यकि शिविर छोड़ते हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_ride_out"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_ride_out"
+        }
+      ],
+      "next": "p_rounds"
+    },
+    {
+      "id": "p_rounds",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 20
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "dd",
+          "npc": "npc_dhrishtadyumna",
+          "model": "prince_panchala_unarmoured",
+          "location": "loc_dhrishtadyumna_tent"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sleepers",
+          "npc": "npc_s_padati",
+          "model": "sleeping_soldiers_x30",
+          "location": "loc_pandava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "grooms",
+          "npc": "npc_s_ashvapala",
+          "model": "grooms_x6",
+          "location": "loc_pandava_horse_lines"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ditch_drain",
+          "model": "drain_choked_with_earth",
+          "location": "loc_ditch_drain"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_dd"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "dd_tent",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.dd_tent",
+            "en": "Look in at Dhrishtadyumna's tent.",
+            "hi": "धृष्टद्युम्न के तंबू में झाँको।"
+          },
+          "target": "npc_dhrishtadyumna",
+          "location": "loc_dhrishtadyumna_tent"
+        },
+        {
+          "id": "sons",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.sons",
+            "en": "Walk past the tents of the five sons of Draupadi.",
+            "hi": "द्रौपदी के पाँचों पुत्रों के तंबुओं के पास से गुज़रो।"
+          },
+          "location": "loc_draupadeya_tents",
+          "radius_m": 15
+        },
+        {
+          "id": "horses",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.horses",
+            "en": "Check the horse lines. The grooms are asleep on their feet.",
+            "hi": "अश्व-पंक्तियाँ जाँचो। साईस खड़े-खड़े सो रहे हैं।"
+          },
+          "location": "loc_pandava_horse_lines",
+          "radius_m": 20
+        },
+        {
+          "id": "thatch",
+          "type": "go_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.thatch",
+            "en": "Look at the cook lines: dry thatch, banked fires.",
+            "hi": "रसोई-पंक्तियाँ देखो: सूखा छप्पर, दबी आग।"
+          },
+          "location": "loc_pandava_cook_lines",
+          "radius_m": 15
+        },
+        {
+          "id": "drain",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.drain",
+            "en": "Find the old drain under the ditch you dug in the spring.",
+            "hi": "वसंत में खोदी खाई के नीचे की पुरानी नाली खोजो।"
+          },
+          "target": "obj_ditch_drain",
+          "count": 1,
+          "location": "loc_ditch_drain",
+          "radius_m": 25,
+          "params": {
+            "search": true,
+            "skill": "mriga"
+          }
+        }
+      ],
+      "next": "p_report"
+    },
+    {
+      "id": "p_report",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "report",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.report",
+            "en": "Report to Suketu at the gate.",
+            "hi": "फाटक पर सुकेतु को सूचना दो।"
+          },
+          "target": "npc_o_suketu",
+          "location": "loc_pandava_camp_gate"
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_p_orders"
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "k_scrub",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 21
+        },
+        {
+          "do": "set_weather",
+          "value": "clear_no_moon"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "stragglers",
+          "npc": "npc_s_padati",
+          "model": "kaurava_stragglers_x5",
+          "location": "loc_kaurava_camp"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "obj_bhanu_chariot",
+          "npc": "npc_p_bhanu",
+          "model": "suta_with_chariot",
+          "location": "loc_samantapanchaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "pickets",
+          "npc": "npc_s_padati",
+          "model": "pandava_picket_x6",
+          "location": "loc_field_middle",
+          "task": "stand_guard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "hide",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.hide",
+            "en": "Hide in the scrub with the last stragglers of the beaten army.",
+            "hi": "हारी सेना के अंतिम भटके सैनिकों के साथ झाड़ियों में छिपो।"
+          },
+          "location": "loc_raiders_banyan",
+          "radius_m": 120,
+          "params": {
+            "patrols": "pandava_pickets"
+          }
+        },
+        {
+          "id": "follow",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.follow",
+            "en": "A chariot without lights. Follow it at a distance.",
+            "hi": "बिना दीपक का एक रथ। दूरी से उसका पीछा करो।"
+          },
+          "target": "obj_bhanu_chariot",
+          "location": "loc_raiders_banyan",
+          "params": {
+            "min_distance_m": 40,
+            "max_distance_m": 150
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "seen_by_pickets",
+            "value": 3
+          },
+          "reason": {
+            "key": "m.ch17_deed_night_raid_scout.f.seen",
+            "en": "The Pandava pickets found the stragglers.",
+            "hi": "पांडव पहरेदारों ने भटके सैनिकों को खोज लिया।"
+          }
+        }
+      ],
+      "next": "k_caught"
+    },
+    {
+      "id": "k_caught",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kritavarma",
+          "npc": "npc_kritavarma",
+          "model": "yadava_warrior",
+          "location": "loc_raiders_banyan"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "sentries",
+          "npc": "npc_s_padati",
+          "model": "pandava_sentries_tired_x4",
+          "location": "loc_pandava_camp_gate",
+          "task": "stand_guard"
+        },
+        {
+          "do": "spawn_prop",
+          "id": "obj_ditch_drain",
+          "model": "drain_choked_with_earth",
+          "location": "loc_ditch_drain"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_k_caught"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "caught",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.caught",
+            "en": "A hand on your shoulder in the dark.",
+            "hi": "अँधेरे में तुम्हारे कंधे पर एक हाथ।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_k_caught"
+          }
+        },
+        {
+          "id": "to_ditch",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.to_ditch",
+            "en": "Creep across the field of the dead to the Pandava ditch.",
+            "hi": "मृतकों के मैदान से रेंगते हुए पांडव खाई तक जाओ।"
+          },
+          "location": "loc_pandava_camp_ditch",
+          "radius_m": 30,
+          "params": {
+            "patrols": "pandava_pickets",
+            "crawl": true
+          }
+        },
+        {
+          "id": "count",
+          "type": "hit_targets",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.count",
+            "en": "Count the sentries who are still awake (mark them).",
+            "hi": "जो पहरेदार अब भी जागे हैं उन्हें गिनो (चिह्नित करो)।"
+          },
+          "target": "npc_s_padati",
+          "count": 4,
+          "params": {
+            "mark_only": true
+          }
+        },
+        {
+          "id": "drain",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.drain",
+            "en": "Find a way under the ditch.",
+            "hi": "खाई के नीचे से रास्ता खोजो।"
+          },
+          "target": "obj_ditch_drain",
+          "count": 1,
+          "location": "loc_ditch_drain",
+          "radius_m": 25,
+          "params": {
+            "search": true,
+            "skill": "mriga"
+          }
+        }
+      ],
+      "next": "k_report"
+    },
+    {
+      "id": "k_report",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "back",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.back",
+            "en": "Go back to the banyan unseen.",
+            "hi": "बिना दिखे बरगद तक लौटो।"
+          },
+          "location": "loc_raiders_banyan",
+          "radius_m": 15
+        },
+        {
+          "id": "tell",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch17_deed_night_raid_scout.o.tell",
+            "en": "Kritavarma wants to know what you saw.",
+            "hi": "कृतवर्मा जानना चाहता है कि तुमने क्या देखा।"
+          },
+          "params": {
+            "conversation": "c_k_report"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_lords",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_yudhishthira"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhima"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_arjuna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_nakula"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_sahadeva"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_krishna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_satyaki"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_suketu"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_o_nila"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_dhrishtadyumna"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kripa"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_kritavarma"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_ashvatthama"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_p_bhanu"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch17_deed_night_raid_scout.f.hurt_lords",
+        "en": "You struck one of the great, or your own companion. That is not your part in this night.",
+        "hi": "तुमने किसी महान व्यक्ति या अपने ही साथी पर प्रहार किया। इस रात में यह तुम्हारा भाग नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.ch17_deed_night_raid_scout.f.died",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "kings_men": {
+    "allowed": false,
+    "clear_on_start": true
+  },
+  "dialogue": [
+    {
+      "id": "c_nila",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.1",
+            "en": "They say the war is over. My people say a war is over when the last fire is cold.",
+            "hi": "वे कहते हैं युद्ध ख़त्म हो गया। मेरे लोग कहते हैं युद्ध तब ख़त्म होता है जब अंतिम आग ठंडी हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.2",
+            "en": "Eighteen days, Nila. I have forgotten what sleep is.",
+            "hi": "अठारह दिन, नील। मैं भूल गया हूँ कि नींद क्या होती है।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.3",
+            "en": "Then do not learn it tonight. The jackals are quiet on the field. Jackals are never quiet unless something bigger is walking.",
+            "hi": "तो आज रात मत सीखो। मैदान पर सियार चुप हैं। सियार तभी चुप होते हैं जब कुछ बड़ा चल रहा हो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.4",
+            "en": "Something bigger. Three men are left on the other side. Three.",
+            "hi": "कुछ बड़ा। दूसरी ओर तीन आदमी बचे हैं। तीन।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.5",
+            "en": "One tiger is enough for a whole village, if the village is asleep.",
+            "hi": "एक बाघ पूरे गाँव के लिए काफ़ी है, यदि गाँव सो रहा हो।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_nila.6",
+            "en": "Go to your post. I will be where I can see you.",
+            "hi": "अपनी चौकी पर जाओ। मैं वहाँ रहूँगा जहाँ से तुम्हें देख सकूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_ride_out",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.1",
+            "en": "Krishna asked them to spend this night outside the camp, by the Oghavati. For good fortune, he said.",
+            "hi": "कृष्ण ने उनसे यह रात शिविर के बाहर, ओघवती के किनारे बिताने को कहा। शुभ के लिए, उन्होंने कहा।"
+          }
+        },
+        {
+          "speaker": "npc_yudhishthira",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.2",
+            "en": "Soldier. Tonight there is no enemy left to fear. Let the men sleep.",
+            "hi": "सैनिक। आज रात डरने को कोई शत्रु नहीं बचा। लोगों को सोने दो।"
+          }
+        },
+        {
+          "speaker": "npc_bhima",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.3",
+            "en": "Let them sleep a week. They have earned it.",
+            "hi": "एक सप्ताह सोने दो। उन्होंने यह कमाया है।"
+          }
+        },
+        {
+          "speaker": "npc_arjuna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.4",
+            "en": "Dhrishtadyumna commands the camp tonight. Keep his gate.",
+            "hi": "आज रात शिविर की कमान धृष्टद्युम्न के पास है। उनका फाटक संभालो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.5",
+            "en": "Yes, lord.",
+            "hi": "जी, प्रभु।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_ride_out.6",
+            "en": "Now walk the rounds. All of it. I want to know this camp as well as I know my own hand before I sleep.",
+            "hi": "अब चक्कर लगाओ। पूरा। सोने से पहले मैं यह शिविर अपने हाथ की तरह जानना चाहता हूँ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dd",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_dhrishtadyumna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_dd.1",
+            "en": "Who is that? Ah. Suketu's man. Sleep, soldier. Tonight even I will sleep.",
+            "hi": "कौन है? अच्छा। सुकेतु का आदमी। सो जाओ, सैनिक। आज रात मैं भी सोऊँगा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_dd.2",
+            "en": "Your armour, lord. Shall I bring it to the bed?",
+            "hi": "आपका कवच, प्रभु। क्या उसे शय्या के पास ले आऊँ?"
+          }
+        },
+        {
+          "speaker": "npc_dhrishtadyumna",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_dd.3",
+            "en": "Armour? For eighteen days I have slept in it. Tonight I sleep in silk, like a prince. Go.",
+            "hi": "कवच? अठारह दिन मैं उसमें सोया हूँ। आज रात मैं रेशम में सोऊँगा, राजकुमार की तरह। जाओ।"
+          }
+        }
+      ],
+      "max_distance_m": 10
+    },
+    {
+      "id": "c_p_orders",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.1",
+            "en": "The whole camp is asleep, captain. The gate has four men awake, maybe. The grooms sleep standing. There is dry thatch at the cook lines.",
+            "hi": "पूरा शिविर सो रहा है, नायक। फाटक पर शायद चार आदमी जागे हैं। साईस खड़े-खड़े सोते हैं। रसोई-पंक्तियों पर सूखा छप्पर है।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.2",
+            "en": "And the old drain under our ditch is choked with earth. If the gate is barred, no one can get to the water.",
+            "hi": "और हमारी खाई के नीचे की पुरानी नाली मिट्टी से भरी है। यदि फाटक बंद हो, तो कोई पानी तक नहीं जा सकता।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.3",
+            "en": "You see like a captain now. Good.",
+            "hi": "अब तुम नायक की तरह देखते हो। अच्छा।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.4",
+            "en": "Two things before you sleep. Clear that drain, so the grooms can water the horses without opening the gate. And find men who can keep their eyes open, and put a conch in their hands.",
+            "hi": "सोने से पहले दो काम। वह नाली साफ़ करो, ताकि साईस फाटक खोले बिना घोड़ों को पानी पिला सकें। और ऐसे आदमी खोजो जो आँखें खुली रख सकें, और उनके हाथ में शंख दो।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.5",
+            "en": "Against what, captain? There is no one left.",
+            "hi": "किसके विरुद्ध, नायक? कोई बचा ही नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_o_suketu",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_p_orders.6",
+            "en": "Against what we do not know. That is what a watch is for.",
+            "hi": "उसके विरुद्ध जिसे हम नहीं जानते। पहरा इसीलिए होता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_caught",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.1",
+            "en": "Quiet. A Kuru spear, still in a Kuru hand. Good.",
+            "hi": "चुप। कुरु भाला, अब भी कुरु हाथ में। अच्छा।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.2",
+            "en": "Lord Kritavarma. I thought... we all thought you were dead.",
+            "hi": "प्रभु कृतवर्मा। मैंने सोचा... हम सबने सोचा आप मर गए।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.3",
+            "en": "Three of us are not. The king has made Drona's son commander. Tonight the war is not over.",
+            "hi": "हम तीन नहीं मरे। राजा ने द्रोणपुत्र को सेनापति बनाया है। आज रात युद्ध ख़त्म नहीं हुआ।"
+          }
+        },
+        {
+          "speaker": "p_sainik",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.4",
+            "en": "Tonight? Lord, they are asleep. All of them.",
+            "hi": "आज रात? प्रभु, वे सो रहे हैं। सब के सब।"
+          }
+        },
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.5",
+            "en": "That is the point. Go to their ditch. Count the men who are awake. Find me every way in and every way out.",
+            "hi": "यही तो बात है। उनकी खाई तक जाओ। जागे हुए आदमियों को गिनो। मेरे लिए अंदर आने और बाहर जाने का हर रास्ता खोजो।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_caught.6",
+            "en": "(whispering) This is the tiger. You know that.",
+            "hi": "(फुसफुसाकर) यही बाघ है। तुम जानते हो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_k_report",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_report.1",
+            "en": "Well? How many awake? And how does a man get out of that camp, if he wants to?",
+            "hi": "तो? कितने जागे हैं? और कोई आदमी उस शिविर से बाहर कैसे निकल सकता है, यदि चाहे?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_report.choice.tell",
+            "en": "Four at the gate, half asleep. And an old drain under the ditch, on the stream side.",
+            "hi": "फाटक पर चार, आधे सोए। और धारा की ओर खाई के नीचे एक पुरानी नाली।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.gap_told",
+              "value": "told"
+            },
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_report.choice.keep",
+            "en": "Four at the gate, half asleep. The ditch is whole. The gate is the only way.",
+            "hi": "फाटक पर चार, आधे सोए। खाई साबुत है। फाटक ही एकमात्र रास्ता है।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch17.gap_told",
+              "value": "kept"
+            },
+            {
+              "do": "add_dharma",
+              "amount": 3
+            }
+          ],
+          "then": "c_k_kept"
+        }
+      ]
+    },
+    {
+      "id": "c_k_kept",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_kritavarma",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_kept.1",
+            "en": "Then the gate is where we stand. You did well, soldier.",
+            "hi": "तो फाटक ही वह जगह है जहाँ हम खड़े होंगे। तुमने अच्छा किया, सैनिक।"
+          }
+        },
+        {
+          "speaker": "npc_o_nila",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch17_deed_night_raid_scout.c_k_kept.2",
+            "en": "(quietly) You kept one door for them. Remember where it is.",
+            "hi": "(धीरे से) तुमने उनके लिए एक द्वार बचा रखा। याद रखना वह कहाँ है।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "all_points",
+      "text": {
+        "key": "m.ch17_deed_night_raid_scout.medal.all_points",
+        "en": "See every point of the camp (or the ditch) without wasting the dusk.",
+        "hi": "संध्या गँवाए बिना शिविर (या खाई) का हर स्थान देखो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch17.scout_slow",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost",
+      "text": {
+        "key": "m.ch17_deed_night_raid_scout.medal.ghost",
+        "en": "Never be seen by a picket.",
+        "hi": "किसी पहरेदार द्वारा कभी मत देखे जाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "seen_by_pickets",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 5,
+    "xp": 300,
+    "skill_xp": {
+      "gudha": 35,
+      "mriga": 20,
+      "vak": 5
+    },
+    "unlocks": [
+      "mission:ch17_prep_the_ditch_gap",
+      "mission:ch17_prep_the_sleeping_watch"
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "pandava",
+      "when": {
+        "type": "flag",
+        "flag": "dharma.side",
+        "equals": "pandava"
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_deed_night_raid_scout.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.gap_known",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "kaurava",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch17_deed_night_raid_scout.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.gap_known",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch17.kritavarma_took_sainik",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Shalya Parva end and Sauptika Parva (Ganguli): after the victory, on Krishna's advice the five Pandavas, with Satyaki, spend the night outside the camp (by the Oghavati) for good fortune; Dhrishtadyumna, the sons of Draupadi, Shikhandi and the Panchalas sleep in the camp, worn out. Only three warriors are left on the Kaurava side.",
+      "url": "https://sacred-texts.com/hin/m10/index.htm"
+    },
+    {
+      "kind": "design",
+      "note": "The Sainik, Nila, Suketu, the drain under the ditch (dug in ch13), the conch watch and, on the Kaurava side, Kritavarma taking the Sainik to scout are our invention. In the epic the three warriors act alone; the Sainik never enters the camp to kill and never shapes what the three great warriors do. Dhrishtadyumna sleeping without armour is a guess that fits the epic's 'worn out and asleep'."
+    },
+    {
+      "kind": "design",
+      "note": "Places, all in region kurukshetra: loc_kshetra_grama = settlement kshetra_grama (the emptied field village between the camps); loc_pandava_camp = settlement pandava_camp; loc_pandava_camp_gate = its main gate on the east side; loc_dhrishtadyumna_tent = Dhrishtadyumna's tent near the middle of pandava_camp; loc_draupadeya_tents = the tents of the five sons of Draupadi beside it; loc_pandava_horse_lines = horse lines on the north side of pandava_camp; loc_pandava_cook_lines = cook fires and thatch sheds on the south side; loc_pandava_healers = the healers' tents; loc_pandava_camp_ditch = the ditch dug in chapter 13; loc_ditch_drain = an old water drain under that ditch on the side facing poi hiranvati; loc_hiranvati = poi hiranvati; loc_pandava_gate_reeds = reed bed on the Hiranvati 150 m south of the gate; loc_oghavati_bank = the bank of the Oghavati stream about 1.5 km west of pandava_camp where the Pandavas spend the night; loc_raiders_banyan = a lone banyan about 1 km north-east of poi dvaipayana_lake; loc_kaurava_camp = settlement kaurava_camp."
+    }
+  ]
+}

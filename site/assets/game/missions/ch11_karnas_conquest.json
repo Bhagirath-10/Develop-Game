@@ -1,0 +1,514 @@
+{
+  "schema_version": "1.0",
+  "id": "ch11_karnas_conquest",
+  "kind": "story",
+  "title": { "key": "m.ch11_karnas_conquest.title", "en": "The Conquest of the Quarters", "hi": "दिग्विजय" },
+  "summary": {
+    "key": "m.ch11_karnas_conquest.summary",
+    "en": "Saved from the hill people by his enemies, Duryodhana cannot bear to sit on his throne, and Karna swears to bring the kings of the earth to bow to him. Harness the four-horse war chariot, drive Karna out on the first road of the conquest, break the line of a chief at the ford, and decide with Karna what a village owes the prince.",
+    "hi": "अपने शत्रुओं के हाथों पहाड़ी लोगों से बचाए गए दुर्योधन को अपना सिंहासन सहन नहीं होता, और कर्ण शपथ लेते हैं कि धरती के राजाओं को उसके सामने झुकाएँगे। चार घोड़ों वाला युद्ध-रथ जोतो, कर्ण को विजय के पहले रास्ते पर ले चलो, घाट पर एक सरदार की पंक्ति तोड़ो, और कर्ण के साथ तय करो कि एक गाँव पर राजकुमार का क्या बनता है।"
+  },
+  "chapter": 11,
+  "kingdom": "kuru",
+  "tags": ["chariot", "digvijaya", "battle", "karna", "bhanu", "kaurava_side"],
+
+  "giver": { "npc": "npc_karna", "location": "loc_raja_nivesana", "blip": { "icon": "story", "letter": "A", "color": "gold" } },
+
+  "availability": {
+    "requires": [ { "type": "flag", "flag": "ch11_the_womens_carts.done", "equals": true } ],
+    "hours": { "from": 6, "to": 14 },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_raja_nivesana", "radius_m": 4, "ask_to_start": true },
+
+  "player": { "start_as": "p_bhanu", "outfit": "own", "loadout": ["item_drivers_goad", "item_linchpin_kit", "item_horse_salve"], "keep_loadout_after": true },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+
+  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true},
+  "start_stage": "vow",
+
+  "stages": [
+    {
+      "id": "vow",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 8 },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_raja_nivesana" },
+        { "do": "spawn_npc", "id": "duryodhana", "npc": "npc_duryodhana", "model": "prince", "location": "loc_raja_nivesana" },
+        { "do": "spawn_npc", "id": "shakuni", "npc": "npc_shakuni", "model": "noble_gandhara", "location": "loc_raja_nivesana" },
+        { "do": "play_cutscene", "conversation": "c_vow" }
+      ],
+      "objectives": [
+        {
+          "id": "watch_vow",
+          "type": "watch_cutscene",
+          "hud": { "key": "m.ch11_karnas_conquest.o.watch_vow", "en": "Hear Karna's vow in the prince's hall.", "hi": "राजकुमार के कक्ष में कर्ण की प्रतिज्ञा सुनो।" },
+          "show_blip": false,
+          "params": { "conversation": "c_vow" }
+        }
+      ],
+      "next": "harness"
+    },
+    {
+      "id": "harness",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "krita", "npc": "npc_o_krita", "model": "suta", "location": "loc_royal_stables" },
+        { "do": "spawn_prop", "id": "obj_war_chariot", "model": "chariot_four_horse_war_anga", "location": "loc_royal_stables" },
+        { "do": "spawn_prop", "id": "obj_war_kit", "model": "war_kit_bundle", "location": "loc_royal_stables" },
+        { "do": "play_dialogue", "conversation": "c_krita" }
+      ],
+      "objectives": [
+        {
+          "id": "to_stables",
+          "type": "go_to",
+          "hud": { "key": "m.ch11_karnas_conquest.o.to_stables", "en": "Go down to the royal stables.", "hi": "राजकीय अश्वशाला जाओ।" },
+          "location": "loc_royal_stables",
+          "radius_m": 8
+        },
+        {
+          "id": "pick_team",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.pick_team",
+            "en": "Ask old Krita for the four best horses in the stable.",
+            "hi": "बूढ़े कृत से अश्वशाला के चार सबसे अच्छे घोड़े माँगो।"
+          },
+          "target": "npc_o_krita",
+          "location": "loc_royal_stables",
+          "radius_m": 3
+        },
+        {
+          "id": "collect_kit",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.collect_kit",
+            "en": "Load spare wheels, pins and arrows onto the war chariot.",
+            "hi": "युद्ध-रथ पर अतिरिक्त पहिए, कीलें और बाण लादो।"
+          },
+          "target": "obj_war_kit",
+          "location": "loc_royal_stables",
+          "radius_m": 10,
+          "count": 3
+        }
+      ],
+      "next": "the_road"
+    },
+    {
+      "id": "the_road",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 10 },
+        { "do": "play_dialogue", "conversation": "c_road" },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.ch11_karnas_conquest.1",
+            "en": "A long road wears out horses. Hold them at a steady trot and they will have a gallop left at the end.",
+            "hi": "लंबा रास्ता घोड़ों को थका देता है। उन्हें एक सधी चाल पर रखो, तो अंत में दौड़ बची रहेगी।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "drive_out",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.drive_out",
+            "en": "Drive Karna out of the west gate and down the road to the tamarisk post.",
+            "hi": "कर्ण को पश्चिमी द्वार से निकालकर झाऊ वाली चौकी तक ले चलो।"
+          },
+          "target": "obj_war_chariot",
+          "location": "loc_kj_road_tamarisk",
+          "radius_m": 12,
+          "params": { "passenger": "karna", "horse_stamina": true, "fast_travel_after_km": 4 }
+        },
+        {
+          "id": "gentle",
+          "type": "wait",
+          "hud": { "key": "m.ch11_karnas_conquest.o.gentle", "en": "Keep the horses fresh.", "hi": "घोड़ों को ताज़ा रखो।" },
+          "optional": true,
+          "params": { "horse_stamina_above": 0.5, "sets_flag_on_fail": "ch11.kc_horses_spent" }
+        }
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "spawn_npc", "id": "ford_men", "npc": "npc_x_ford_spearman", "model": "spearman_village", "location": "loc_hindon_ford" },
+        { "do": "set_npc_task", "id": "ford_men", "task": "fight_player" },
+        { "do": "spawn_npc", "id": "ford_chief", "npc": "npc_x_ford_chief", "model": "chief_chariot", "location": "loc_hindon_ford" },
+        { "do": "play_dialogue", "conversation": "c_ford" }
+      ],
+      "objectives": [
+        {
+          "id": "drive_ford",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.drive_ford",
+            "en": "The chief of the ford has drawn up his men on the far bank. Drive Karna to the water's edge.",
+            "hi": "घाट के सरदार ने अपने आदमी दूसरे किनारे पर खड़े किए हैं। कर्ण को पानी के किनारे तक ले चलो।"
+          },
+          "target": "obj_war_chariot",
+          "location": "loc_hindon_ford",
+          "radius_m": 12,
+          "params": { "passenger": "karna" }
+        },
+        {
+          "id": "break_line",
+          "type": "defeat",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.break_line",
+            "en": "Circle the ford while Karna's arrows break the chief's line.",
+            "hi": "घाट के चारों ओर रथ घुमाओ, जब तक कर्ण के बाण सरदार की पंक्ति तोड़ते हैं।"
+          },
+          "target": "npc_x_ford_spearman",
+          "count": 4,
+          "params": { "count_kills_in": "kills" }
+        },
+        {
+          "id": "the_chief",
+          "type": "defeat",
+          "hud": { "key": "m.ch11_karnas_conquest.o.the_chief", "en": "Run down the chief's chariot.", "hi": "सरदार के रथ को घेर लो।" },
+          "target": "npc_x_ford_chief"
+        }
+      ],
+      "fail": [
+        {
+          "id": "karna_unhorsed",
+          "when": { "type": "npc_dead", "npc": "npc_karna" },
+          "reason": { "key": "m.ch11_karnas_conquest.f.karna_unhorsed", "en": "Karna fell from your chariot at the ford.", "hi": "घाट पर कर्ण तुम्हारे रथ से गिर गए।" }
+        }
+      ],
+      "next": "tribute"
+    },
+    {
+      "id": "tribute",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_npc_task", "id": "ford_chief", "task": "idle" },
+        { "do": "spawn_npc", "id": "villagers", "npc": "npc_a_farmer", "model": "villager", "location": "loc_hindon_ford" },
+        { "do": "set_npc_task", "id": "villagers", "task": "sit" }
+      ],
+      "objectives": [
+        {
+          "id": "the_terms",
+          "type": "choose",
+          "hud": { "key": "m.ch11_karnas_conquest.o.the_terms", "en": "The chief comes to Karna with his hands joined.", "hi": "सरदार हाथ जोड़कर कर्ण के पास आता है।" },
+          "target": "npc_x_ford_chief",
+          "params": { "conversation": "c_terms" }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "checkpoint": true,
+      "on_enter": [
+        { "do": "set_time", "hour": 17 },
+        { "do": "spawn_npc", "id": "duryodhana2", "npc": "npc_duryodhana", "model": "prince", "location": "loc_hastinapura_west_gate" },
+        { "do": "spawn_prop", "id": "obj_tribute_cart", "model": "cart_ox_tribute", "location": "loc_hastinapura_west_gate" }
+      ],
+      "objectives": [
+        {
+          "id": "drive_home",
+          "type": "drive_chariot",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.drive_home",
+            "en": "Drive home ahead of the tribute carts and bring Karna to the prince.",
+            "hi": "भेंट की गाड़ियों से आगे चलकर कर्ण को राजकुमार के पास वापस लाओ।"
+          },
+          "target": "obj_war_chariot",
+          "location": "loc_hastinapura_west_gate",
+          "radius_m": 12,
+          "params": { "passenger": "karna", "fast_travel_after_km": 4 }
+        },
+        {
+          "id": "welcome",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch11_karnas_conquest.o.welcome",
+            "en": "Watch the prince come down the steps to Karna.",
+            "hi": "देखो, राजकुमार सीढ़ियाँ उतरकर कर्ण के पास आते हैं।"
+          },
+          "show_blip": false,
+          "params": { "conversation": "c_welcome" }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    {
+      "id": "hurt_own",
+      "when": {
+        "type": "any",
+        "of": [
+          { "type": "npc_hurt_by_player", "npc": "npc_karna" },
+          { "type": "npc_hurt_by_player", "npc": "npc_duryodhana" },
+          { "type": "npc_hurt_by_player", "npc": "npc_o_krita" },
+          { "type": "npc_hurt_by_player", "npc": "npc_a_farmer" }
+        ]
+      },
+      "reason": { "key": "m.ch11_karnas_conquest.f.hurt_own", "en": "Bhanu struck his own people.", "hi": "भानु ने अपने ही लोगों पर हाथ उठाया।" }
+    },
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.ch11_karnas_conquest.f.died", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_vow",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_vow.1",
+            "en": "My enemies saved me from the hill people, Karna. I am alive by the mercy of the sons of Pandu. How do I sit on a throne after that?",
+            "hi": "मेरे शत्रुओं ने मुझे पहाड़ी लोगों से बचाया, कर्ण। मैं पाण्डु के पुत्रों की दया से जीवित हूँ। उसके बाद मैं सिंहासन पर कैसे बैठूँ?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_vow.2",
+            "en": "Then sit on it as the lord of the whole earth. Give me your army and your blessing, and I will bring every king between the four seas to bow to you, as they bowed to Yudhishthira.",
+            "hi": "तो उस पर पूरी धरती के स्वामी बनकर बैठो। मुझे अपनी सेना और आशीर्वाद दो, और मैं चारों समुद्रों के बीच के हर राजा को तुम्हारे सामने झुका दूँगा, जैसे वे युधिष्ठिर के सामने झुके थे।"
+          }
+        },
+        {
+          "speaker": "npc_shakuni",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_vow.3",
+            "en": "And with their gold, nephew, you can make a sacrifice as great as his.",
+            "hi": "और उनके सोने से, भांजे, तुम उसके जितना बड़ा यज्ञ कर सकते हो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_vow.4",
+            "en": "(To Bhanu.) Get the war chariot ready, Bhanu. The four-horse one. We will be gone a long time.",
+            "hi": "(भानु से) युद्ध-रथ तैयार करो, भानु। चार घोड़ों वाला। हम बहुत दिन बाहर रहेंगे।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_krita",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 10,
+      "lines": [
+        {
+          "speaker": "npc_o_krita",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_krita.1",
+            "en": "Four horses for the conquest of the earth? Take the two greys and the two bays. The greys pull, the bays run. Do not let them do each other's work.",
+            "hi": "धरती जीतने के लिए चार घोड़े? दोनों सफ़ेद और दोनों लाल ले जाओ। सफ़ेद खींचते हैं, लाल दौड़ते हैं। उन्हें एक-दूसरे का काम मत करने देना।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_road",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 30,
+      "lines": [
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_road.1",
+            "en": "Drupada first, and then the kings of the north. One battle at a time, Bhanu, and a fresh team at every relay.",
+            "hi": "पहले द्रुपद, फिर उत्तर के राजा। एक बार में एक युद्ध, भानु, और हर पड़ाव पर नए घोड़े।"
+          }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "amused",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_road.2",
+            "en": "And at the end, lord, a song as long as the road. I will need new verses.",
+            "hi": "और अंत में, स्वामी, रास्ते जितना लंबा एक गीत। मुझे नए छंद चाहिए होंगे।"
+          }
+        },
+        { "speaker": "npc_karna", "mood": "calm", "text": { "key": "d.ch11_karnas_conquest.c_road.3", "en": "Then make them true ones.", "hi": "तो सच्चे बनाना।" } }
+      ]
+    },
+    {
+      "id": "c_ford",
+      "kind": "scripted",
+      "interrupt": "next_line",
+      "max_distance_m": 40,
+      "lines": [
+        {
+          "speaker": "npc_x_ford_chief",
+          "mood": "angry",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_ford.1",
+            "en": "This ford pays toll to Hastinapura already! Who sends a war chariot for a herdsman's river?",
+            "hi": "यह घाट पहले से ही हस्तिनापुर को कर देता है! चरवाहों की नदी के लिए युद्ध-रथ कौन भेजता है?"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_ford.2",
+            "en": "The prince does. Lay down your spears, and keep your village.",
+            "hi": "राजकुमार भेजते हैं। भाले डाल दो, और अपना गाँव रखो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_terms",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_ford_chief",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_terms.1",
+            "en": "Take what you want, lord of Anga. The cattle, the grain, my daughter's gold. Only leave the village standing.",
+            "hi": "जो चाहो ले लो, अंग के स्वामी। पशु, अनाज, मेरी बेटी का सोना। बस गाँव को खड़ा रहने दो।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_terms.2",
+            "en": "(To Bhanu.) You know these roads better than I do. What does a village like this owe the prince?",
+            "hi": "(भानु से) ये रास्ते तुम मुझसे अच्छे जानते हो। ऐसे गाँव पर राजकुमार का क्या बनता है?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "all",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_terms.all",
+            "en": "All of it, lord. Let the next village hear what this one paid.",
+            "hi": "सब कुछ, स्वामी। अगला गाँव सुने कि इसने क्या चुकाया।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch11.kc_terms", "value": "all" }, { "do": "add_nishka", "amount": 10 }, { "do": "add_dharma", "amount": -3 } ]
+        },
+        {
+          "id": "fair",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_terms.fair",
+            "en": "The tribute a king pays, lord: a sixth of the harvest and the chief's oath.",
+            "hi": "जो कर एक राजा देता है, स्वामी: फ़सल का छठा भाग और सरदार की शपथ।"
+          },
+          "effects": [ { "do": "set_flag", "flag": "ch11.kc_terms", "value": "fair" }, { "do": "add_nishka", "amount": 4 }, { "do": "add_dharma", "amount": 1 } ]
+        },
+        {
+          "id": "seed",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_terms.seed",
+            "en": "(Quietly.) The oath and the cattle, lord, but not the seed grain. Without seed this village pays nothing next year, to anyone.",
+            "hi": "(धीरे से) शपथ और पशु, स्वामी, पर बीज का अनाज नहीं। बिना बीज के यह गाँव अगले साल किसी को कुछ नहीं दे पाएगा।"
+          },
+          "requires": { "type": "dharma_at_least", "value": 21 },
+          "effects": [
+            { "do": "set_flag", "flag": "ch11.kc_terms", "value": "seed" },
+            { "do": "set_flag", "flag": "ch11.kc_spared_seed", "value": true },
+            { "do": "add_nishka", "amount": 2 },
+            { "do": "add_dharma", "amount": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_welcome",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_duryodhana",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_welcome.1",
+            "en": "Karna! The news ran ahead of you. The rajasuya is closed to me while Yudhishthira lives, the priests say, but there is another sacrifice, as great as his.",
+            "hi": "कर्ण! समाचार तुमसे पहले पहुँच गया। पुरोहित कहते हैं कि युधिष्ठिर के जीते-जी राजसूय मेरे लिए बंद है, पर एक और यज्ञ है, उसके जितना बड़ा।"
+          }
+        },
+        {
+          "speaker": "npc_karna",
+          "mood": "calm",
+          "text": { "key": "d.ch11_karnas_conquest.c_welcome.2", "en": "Then make it, friend. The kings will come.", "hi": "तो करो, मित्र। राजा आएँगे।" }
+        },
+        {
+          "speaker": "p_bhanu",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch11_karnas_conquest.c_welcome.3",
+            "en": "(To himself.) And when the war comes, he will hold the pass alone. The verses can wait for that.",
+            "hi": "(मन में) और जब युद्ध आएगा, वे अकेले दर्रा सँभालेंगे। छंद उसके लिए रुक सकते हैं।"
+          }
+        }
+      ]
+    }
+  ],
+
+  "medals": [
+    {
+      "id": "no_blood",
+      "text": {
+        "key": "m.ch11_karnas_conquest.medal.no_blood",
+        "en": "Break the chief's line without killing a single spearman.",
+        "hi": "एक भी भालाधारी को मारे बिना सरदार की पंक्ति तोड़ो।"
+      },
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "kills", "value": 1 } ] }
+    },
+    {
+      "id": "fresh_team",
+      "text": { "key": "m.ch11_karnas_conquest.medal.fresh_team", "en": "Bring the horses to the ford with breath to spare.", "hi": "घोड़ों को साँस बचाकर घाट तक लाओ।" },
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch11.kc_horses_spent", "equals": true } ] }
+    },
+    {
+      "id": "seed_grain",
+      "text": { "key": "m.ch11_karnas_conquest.medal.seed_grain", "en": "Leave the village its seed grain.", "hi": "गाँव का बीज का अनाज छोड़ दो।" },
+      "check": { "type": "flag", "flag": "ch11.kc_spared_seed", "equals": true }
+    }
+  ],
+
+  "rewards": { "nishka": 8, "xp": 320, "skill_xp": { "ratha": 60, "dhanus": 15 }, "standing": { "kuru": 1 } },
+
+  "outcomes": [
+    {
+      "id": "harsh",
+      "when": { "type": "flag", "flag": "ch11.kc_terms", "equals": "all" },
+      "actions": [ { "do": "set_flag", "flag": "ch11_karnas_conquest.done", "value": true }, { "do": "set_flag", "flag": "npc.karna.saw_bhanu_harsh", "value": true } ]
+    },
+    { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch11_karnas_conquest.done", "value": true } ] }
+  ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "After the Gandharva affair Karna promises Duryodhana to conquer the earth for him; he subdues Drupada and the kings of the north, east and south and returns to Hastinapura, where Duryodhana welcomes him. Because the rajasuya cannot be held while Yudhishthira lives, the priests propose the Vaishnava sacrifice instead. Vana Parva, Ghosha-yatra and Karna-digvijaya sections (Ganguli about 252-255; from memory, to be checked)."
+    },
+    {
+      "kind": "design",
+      "note": "The chief of the ford, the fight at the ford and the terms are our own design: one small scene for a campaign the epic tells in a list of kings. Bhanu drives as Karna's second driver (doc 03 chapters 11-16). Inserted after ch11_the_gandharva_grove (doc 16 item 5, hero balance). Krita is our character (roster o_krita)."
+    }
+  ]
+}

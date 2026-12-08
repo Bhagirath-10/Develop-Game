@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.0",
+  "id": "ch16_water_for_the_womens_tents",
+  "kind": "story",
+  "title": {
+    "key": "m.ch16_water_for_the_womens_tents.title",
+    "en": "Water for the Women's Tents",
+    "hi": "स्त्रियों के तंबुओं के लिए पानी"
+  },
+  "summary": {
+    "key": "m.ch16_water_for_the_womens_tents.summary",
+    "en": "The sixteenth day: Karna commands, and the water carriers of the Kaurava camp have run off to watch his army go out. Queen Bhanumati sends Vasanti with the maids to the Hiranvati and to the store tents for rice, and a young widow asks to be sent home.",
+    "hi": "सोलहवाँ दिन: कर्ण सेनापति हैं, और कौरव डेरे के पानी ढोने वाले उनकी सेना को निकलते देखने भाग गए हैं। रानी भानुमती वसंती को सेविकाओं के साथ हिरण्वती और भंडार के तंबुओं पर चावल के लिए भेजती हैं, और एक युवा विधवा घर भेजे जाने की विनती करती है।"
+  },
+  "chapter": 16,
+  "kingdom": "kuru",
+  "tags": [
+    "war",
+    "kaurava_camp",
+    "women",
+    "water",
+    "bhanumati",
+    "vasanti"
+  ],
+  "giver": {
+    "npc": "npc_bhanumati",
+    "location": "loc_kaurava_women_quarter",
+    "blip": {
+      "icon": "story",
+      "letter": "V",
+      "color": "blue"
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "ch15.done",
+        "equals": true
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 11
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_blip",
+    "location": "loc_kaurava_women_quarter",
+    "radius_m": 4,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_vasanti",
+    "outfit": "own",
+    "loadout": [
+      "item_water_jar"
+    ],
+    "keep_loadout_after": false
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1,
+    "clear_on_start": true
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "fail_mission"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "brief",
+  "stages": [
+    {
+      "id": "brief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_time",
+          "hour": 7
+        },
+        {
+          "do": "spawn_npc",
+          "id": "bhanumati",
+          "npc": "npc_bhanumati",
+          "model": "queen",
+          "location": "loc_kaurava_women_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_brief",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.watch_brief",
+            "en": "Hear Queen Bhanumati.",
+            "hi": "रानी भानुमती की बात सुनो।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_brief"
+          }
+        }
+      ],
+      "next": "river"
+    },
+    {
+      "id": "river",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "maids",
+          "npc": "npc_s_queen_attendants",
+          "model": "maid_group",
+          "location": "loc_kaurava_women_quarter"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "maids",
+          "task": "follow_player"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_river"
+        },
+        {
+          "do": "start_timer",
+          "timer": "heat",
+          "seconds": 900
+        }
+      ],
+      "objectives": [
+        {
+          "id": "lead_maids",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.lead_maids",
+            "en": "Lead the maids down to the Hiranvati.",
+            "hi": "सेविकाओं को हिरण्वती तक ले जाओ।"
+          },
+          "target": "npc_s_queen_attendants",
+          "location": "loc_hiranvati",
+          "radius_m": 10
+        },
+        {
+          "id": "fill_jars",
+          "type": "wait",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.fill_jars",
+            "en": "Fill the water jars.",
+            "hi": "पानी के घड़े भरो।"
+          },
+          "location": "loc_hiranvati",
+          "radius_m": 5,
+          "params": {
+            "seconds": 20,
+            "activity": "fill_jar"
+          }
+        },
+        {
+          "id": "back_up",
+          "type": "escort",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.back_up",
+            "en": "Bring the maids and the water back to the women's tents.",
+            "hi": "सेविकाओं और पानी को स्त्रियों के तंबुओं तक वापस लाओ।"
+          },
+          "target": "npc_s_queen_attendants",
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 10
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "heat"
+        }
+      ],
+      "next": "stores"
+    },
+    {
+      "id": "stores",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_rice",
+          "model": "rice_sacks",
+          "location": "loc_kaurava_stores"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "widow",
+          "npc": "npc_x_young_widow",
+          "model": "widow",
+          "location": "loc_kaurava_women_quarter"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "take_rice",
+          "type": "collect",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.take_rice",
+            "en": "Get rice from the store tents.",
+            "hi": "भंडार के तंबुओं से चावल लो।"
+          },
+          "target": "obj_rice",
+          "count": 2,
+          "location": "loc_kaurava_stores",
+          "radius_m": 8
+        },
+        {
+          "id": "bring_rice",
+          "type": "deliver",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.bring_rice",
+            "en": "Bring it to the women's tents.",
+            "hi": "उसे स्त्रियों के तंबुओं तक लाओ।"
+          },
+          "target": "obj_rice",
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 5
+        },
+        {
+          "id": "meet_widow",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.meet_widow",
+            "en": "Speak to the young widow who is weeping by the carts.",
+            "hi": "गाड़ियों के पास रोती युवा विधवा से बात करो।"
+          },
+          "target": "npc_x_young_widow",
+          "location": "loc_kaurava_women_quarter",
+          "radius_m": 3
+        },
+        {
+          "id": "answer_widow",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch16_water_for_the_womens_tents.o.answer_widow",
+            "en": "Answer her.",
+            "hi": "उसे उत्तर दो।"
+          },
+          "params": {
+            "conversation": "c_widow"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_friend",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_bhanumati"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_young_widow"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_s_queen_attendants"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.ch16_water_for_the_womens_tents.f.hurt",
+        "en": "A sairandhri who strikes the people she serves is no use to anyone.",
+        "hi": "जो सैरंध्री उन्हीं पर वार करे जिनकी वह सेवा करती है, वह किसी काम की नहीं।"
+      }
+    },
+    {
+      "id": "died",
+      "when": {
+        "type": "player_dead"
+      },
+      "reason": {
+        "key": "m.f.dead",
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_brief",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "stern",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_brief.1",
+            "en": "Karna commands today. The camp is so busy with his army that the water carriers have run off to watch.",
+            "hi": "आज कर्ण सेनापति हैं। डेरा उनकी सेना में इतना व्यस्त है कि पानी ढोने वाले देखने भाग गए।"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "neutral",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_brief.2",
+            "en": "Take the maids to the Hiranvati and fill every jar. And bring rice from the stores before the men eat it all.",
+            "hi": "सेविकाओं को हिरण्वती ले जाओ और हर घड़ा भरो। और भंडार से चावल लाओ, इससे पहले कि पुरुष सब खा जाएँ।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_brief.3",
+            "en": "And if the stores say no?",
+            "hi": "और अगर भंडार ना कहे?"
+          }
+        },
+        {
+          "speaker": "npc_bhanumati",
+          "mood": "proud",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_brief.4",
+            "en": "Then tell them whose wife sent you.",
+            "hi": "तो उन्हें बताना कि किसकी पत्नी ने तुम्हें भेजा है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_river",
+      "kind": "scripted",
+      "interrupt": "restart_line",
+      "lines": [
+        {
+          "speaker": "npc_s_queen_attendants",
+          "mood": "afraid",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_river.1",
+            "en": "You can hear it from here. Like the sea.",
+            "hi": "यहाँ से सुनाई देता है। समुद्र जैसा।"
+          }
+        },
+        {
+          "speaker": "p_vasanti",
+          "mood": "calm",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_river.2",
+            "en": "Then fill your jar and listen to the river instead.",
+            "hi": "तो अपना घड़ा भरो और उसकी जगह नदी को सुनो।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_widow",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_young_widow",
+          "mood": "sad",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_widow.1",
+            "en": "My husband fell on the thirteenth day, at the wheel. I have nobody here. Let me go home with the next cart. Please.",
+            "hi": "मेरे पति तेरहवें दिन चक्रव्यूह पर गिरे। यहाँ मेरा कोई नहीं। मुझे अगली गाड़ी से घर जाने दो। कृपा करो।"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "let_go",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_widow.choice.let_go",
+            "en": "Go. I will tell the queen myself.",
+            "hi": "जाओ। मैं ख़ुद रानी को बता दूँगी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch16.ww_widow",
+              "value": "let_go"
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_widow.choice.stay",
+            "en": "Stay with us till the war ends. The road is worse than the camp.",
+            "hi": "युद्ध ख़त्म होने तक हमारे साथ रहो। सड़क डेरे से बुरी है।"
+          },
+          "effects": [
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch16.ww_widow",
+              "value": "stay"
+            }
+          ]
+        },
+        {
+          "id": "ask_queen",
+          "text": {
+            "key": "d.ch16_water_for_the_womens_tents.c_widow.choice.ask_queen",
+            "en": "That is the queen's to say. Come, we will ask her together.",
+            "hi": "यह रानी तय करेंगी। आओ, हम साथ पूछेंगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "ch16.ww_widow",
+              "value": "ask_queen"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "before_heat",
+      "text": {
+        "key": "m.ch16_water_for_the_womens_tents.medal.before_heat",
+        "en": "Bring the water back before the heat of the day.",
+        "hi": "दिन की गर्मी से पहले पानी वापस ले आओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "timer_expired",
+            "timer": "heat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kind",
+      "text": {
+        "key": "m.ch16_water_for_the_womens_tents.medal.kind",
+        "en": "Let the widow go home.",
+        "hi": "विधवा को घर जाने दो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "ch16.ww_widow",
+        "equals": "let_go"
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 4,
+    "xp": 340,
+    "skill_xp": {
+      "bala": 20,
+      "vak": 20
+    },
+    "standing": {
+      "kuru": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "plain",
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch16_water_for_the_womens_tents.done",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Karna is made commander after Drona's death and leads the Kauravas on the sixteenth and seventeenth days (Karna Parva)."
+    },
+    {
+      "kind": "fact",
+      "note": "The women of the Kaurava house are in the camp until the last day, when they flee to Hastinapura (Shalya Parva, Ganguli section 29; played in ch16_the_road_of_the_women)."
+    },
+    {
+      "kind": "design",
+      "note": "The water, the rice and the young widow are our invention."
+    }
+  ]
+}

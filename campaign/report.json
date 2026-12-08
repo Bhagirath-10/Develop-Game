@@ -1,0 +1,1252 @@
+{
+  "started": "2026-12-08T07:53:25.700Z",
+  "checks": [
+    {
+      "name": "desktop: page loaded (title=1)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop: title first",
+      "ok": true
+    },
+    {
+      "name": "desktop: main menu says \"Endings found: 0 / 4\"",
+      "ok": true,
+      "detail": "Endings found: 0 / 4"
+    },
+    {
+      "name": "desktop: the cold open plays first (Kurukshetra, the eighteenth night)",
+      "ok": true,
+      "detail": {
+        "cold": {
+          "beat": 0
+        },
+        "sub": "Kurukshetra. The eighteenth night. The war is over, and the camp of the victors sleeps.",
+        "place": "KurukshetraThe eighteenth night"
+      }
+    },
+    {
+      "name": "desktop: the cold open ends on a question",
+      "ok": true,
+      "detail": "Once he only carried the bows of princes. How did he come to stand at this gate, with a spear in his hand?"
+    },
+    {
+      "name": "desktop: \"Years earlier…\" leads into chapter 1",
+      "ok": true,
+      "detail": "Years earlier…"
+    },
+    {
+      "name": "desktop: after the opening, chapter 1 begins (ch01_school_of_arms), the cold open's people are gone",
+      "ok": true,
+      "detail": {
+        "def": "ch01_school_of_arms",
+        "cold": null,
+        "npcs": [
+          "npc_o_armoury_master",
+          "npc1",
+          "npc2",
+          "npc3",
+          "npc4",
+          "npc5",
+          "npc6"
+        ]
+      }
+    },
+    {
+      "name": "desktop: the autopilot passes ch01_school_of_arms in the campaign",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "played": [
+          "ch01_school_of_arms"
+        ],
+        "why": "played 1"
+      }
+    },
+    {
+      "name": "desktop: the next story mission's giver blip appears (ch01_ekalavya, gold)",
+      "ok": true
+    },
+    {
+      "name": "desktop: a teaser card names it (\"The Dog and the Archer\")",
+      "ok": true,
+      "detail": "The Dog and the Archer"
+    },
+    {
+      "name": "desktop: the \"Next\" line points at it",
+      "ok": true,
+      "detail": "Next: The Dog and the Archer"
+    },
+    {
+      "name": "desktop: side work shows as blue blips of its own",
+      "ok": true,
+      "detail": [
+        {
+          "kind": "side",
+          "mission": "side_job_navika",
+          "color": "white"
+        },
+        {
+          "kind": "giver",
+          "mission": "ch01_ekalavya",
+          "color": "gold"
+        },
+        {
+          "kind": "side",
+          "mission": "side_job_gopa",
+          "color": "white"
+        },
+        {
+          "kind": "side",
+          "mission": "side_act_archery_contest",
+          "color": "white"
+        },
+        {
+          "kind": "side",
+          "mission": "side_courier_palace",
+          "color": "white"
+        }
+      ]
+    },
+    {
+      "name": "desktop: a random event comes up by itself near the player in free roam (cooldown passed, by its chance)",
+      "ok": true,
+      "detail": {
+        "live": {
+          "id": "side_re_runaway_bull",
+          "colour": "blue",
+          "started": false
+        },
+        "cands": [
+          {
+            "id": "side_re_runaway_bull",
+            "d": 149
+          },
+          {
+            "id": "side_re_pot_thief",
+            "d": 157
+          },
+          {
+            "id": "side_re_loose_horse",
+            "d": 352
+          },
+          {
+            "id": "side_re_stuck_wheel",
+            "d": 663
+          },
+          {
+            "id": "side_re_funeral_wood",
+            "d": 810
+          },
+          {
+            "id": "side_re_lost_child",
+            "d": 819
+          },
+          {
+            "id": "side_re_flood_at_the_ferry",
+            "d": 920
+          }
+        ]
+      }
+    },
+    {
+      "name": "desktop: it shows as a blue marker with a cue",
+      "ok": true,
+      "detail": {
+        "blips": [
+          {
+            "kind": "side",
+            "mission": "side_job_navika",
+            "color": "white"
+          },
+          {
+            "kind": "giver",
+            "mission": "ch01_ekalavya",
+            "color": "gold"
+          },
+          {
+            "kind": "side",
+            "mission": "side_job_gopa",
+            "color": "white"
+          },
+          {
+            "kind": "side",
+            "mission": "side_act_archery_contest",
+            "color": "white"
+          },
+          {
+            "kind": "side",
+            "mission": "side_courier_palace",
+            "color": "white"
+          },
+          {
+            "kind": "event",
+            "mission": "side_re_runaway_bull",
+            "color": "blue"
+          }
+        ],
+        "feed": "Someone nearby needs help — blue marker on the map"
+      }
+    },
+    {
+      "name": "desktop: walking up to it starts it",
+      "ok": true
+    },
+    {
+      "name": "desktop: the event is played to its end (side_re_runaway_bull)",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "lead 1 m to go",
+        "fails": []
+      }
+    },
+    {
+      "name": "desktop: helping moved Dharma, and the HUD said so",
+      "ok": true,
+      "detail": {
+        "before": 5,
+        "after": 8,
+        "feed": [
+          "+1 the city standing",
+          "+3 Dharma — Runaway Bull"
+        ],
+        "helped": 1
+      }
+    },
+    {
+      "name": "desktop: a blue event walked past costs 1 Dharma and is noted",
+      "ok": true,
+      "detail": {
+        "before": 8,
+        "after": 7,
+        "ignored": 1,
+        "feed": "−1 Dharma — You walked past: A Guest at the Door"
+      }
+    },
+    {
+      "name": "desktop: page loaded (title=0&events=0)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop/dharma: checkpoint chapter 10 (Dharma 45)",
+      "ok": true,
+      "detail": {
+        "chapter": 10,
+        "next": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "desktop: the great choice of chapter 10 is staged (letterbox, close camera, \"remembered\")",
+      "ok": true,
+      "detail": {
+        "big": true,
+        "title": "This choice will be remembered",
+        "n": 2
+      }
+    },
+    {
+      "name": "desktop/dharma: ch10_the_road_to_exile passed, side pandava",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "side": "pandava"
+      }
+    },
+    {
+      "name": "desktop/dharma: the side choice is kept for \"Your path\"",
+      "ok": true,
+      "detail": [
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "stop_him",
+          "dharma": 3,
+          "big": false
+        },
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "pandava",
+          "dharma": 5,
+          "big": true
+        }
+      ]
+    },
+    {
+      "name": "desktop: \"Your path\" lists the choices, the side served, the band and the road ahead",
+      "ok": true,
+      "detail": {
+        "side": "You followed the sons of Pandu into the forest.",
+        "items": 2,
+        "road": "Your road bends back toward the place where it began.",
+        "band": "Upright"
+      }
+    },
+    {
+      "name": "desktop/dharma: ch17_deed_night_raid passed, the night's choice made",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "night": "mercy",
+        "dharma": 63,
+        "choices": [
+          "c_stone: stop_him",
+          "c_choice: pandava",
+          "c_post: p_gate",
+          "c_p_prisoner: protect"
+        ]
+      }
+    },
+    {
+      "name": "desktop/dharma: the last mission picks the ending its rules give (side pandava, night mercy, Dharma 63)",
+      "ok": true,
+      "detail": {
+        "got": "dharma",
+        "want": "dharma",
+        "status": "ending"
+      }
+    },
+    {
+      "name": "desktop/dharma: the planned choices lead to the dharma ending",
+      "ok": true,
+      "detail": {
+        "got": "dharma"
+      }
+    },
+    {
+      "name": "desktop/dharma: its ending sequence plays (first card of \"The Master of Arms\")",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "dharma",
+          "step": 0,
+          "cards": 4,
+          "credits": false,
+          "found": [
+            "dharma"
+          ]
+        },
+        "card": "dharma",
+        "title": "The Master of Arms"
+      }
+    },
+    {
+      "name": "desktop/dharma: credits with \"Endings found\" counting up (0 -> 1)",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "dharma",
+          "step": 4,
+          "cards": 4,
+          "credits": true,
+          "found": [
+            "dharma"
+          ]
+        },
+        "found": "1"
+      }
+    },
+    {
+      "name": "desktop/dharma: \"Keep playing\" goes back to free roam",
+      "ok": true
+    },
+    {
+      "name": "desktop: page loaded (title=0&events=0)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop/kuru: checkpoint chapter 10 (Dharma 12)",
+      "ok": true,
+      "detail": {
+        "chapter": 10,
+        "next": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "desktop/kuru: ch10_the_road_to_exile passed, side kaurava",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "side": "kaurava"
+      }
+    },
+    {
+      "name": "desktop/kuru: the side choice is kept for \"Your path\"",
+      "ok": true,
+      "detail": [
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "stop_him",
+          "dharma": 3,
+          "big": false
+        },
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "kaurava",
+          "dharma": 0,
+          "big": true
+        }
+      ]
+    },
+    {
+      "name": "desktop/kuru: ch17_deed_night_raid passed, the night's choice made",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "night": "stood_by",
+        "dharma": 7,
+        "choices": [
+          "c_stone: stop_him",
+          "c_choice: kaurava",
+          "c_post: k_gate",
+          "c_k_gate: stand_by"
+        ]
+      }
+    },
+    {
+      "name": "desktop/kuru: the last mission picks the ending its rules give (side kaurava, night stood_by, Dharma 7)",
+      "ok": true,
+      "detail": {
+        "got": "kuru",
+        "want": "kuru",
+        "status": "ending"
+      }
+    },
+    {
+      "name": "desktop/kuru: the planned choices lead to the kuru ending",
+      "ok": true,
+      "detail": {
+        "got": "kuru"
+      }
+    },
+    {
+      "name": "desktop/kuru: its ending sequence plays (first card of \"The Last Kuru Spear\")",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "kuru",
+          "step": 0,
+          "cards": 4,
+          "credits": false,
+          "found": [
+            "dharma",
+            "kuru"
+          ]
+        },
+        "card": "kuru",
+        "title": "The Last Kuru Spear"
+      }
+    },
+    {
+      "name": "desktop/kuru: credits with \"Endings found\" counting up (1 -> 2)",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "kuru",
+          "step": 4,
+          "cards": 4,
+          "credits": true,
+          "found": [
+            "dharma",
+            "kuru"
+          ]
+        },
+        "found": "2"
+      }
+    },
+    {
+      "name": "desktop/kuru: \"Keep playing\" goes back to free roam",
+      "ok": true
+    },
+    {
+      "name": "desktop: page loaded (title=0&events=0)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop/soldier: checkpoint chapter 10 (Dharma 8)",
+      "ok": true,
+      "detail": {
+        "chapter": 10,
+        "next": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "desktop/soldier: ch10_the_road_to_exile passed, side pandava",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "side": "pandava"
+      }
+    },
+    {
+      "name": "desktop/soldier: the side choice is kept for \"Your path\"",
+      "ok": true,
+      "detail": [
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "stop_him",
+          "dharma": 3,
+          "big": false
+        },
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "pandava",
+          "dharma": 5,
+          "big": true
+        }
+      ]
+    },
+    {
+      "name": "desktop/soldier: ch17_deed_night_raid passed, the night's choice made",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "night": "stood_by",
+        "dharma": 8,
+        "choices": [
+          "c_stone: stop_him",
+          "c_choice: pandava",
+          "c_post: p_gate",
+          "c_p_prisoner: stand_by"
+        ]
+      }
+    },
+    {
+      "name": "desktop/soldier: the last mission picks the ending its rules give (side pandava, night stood_by, Dharma 8)",
+      "ok": true,
+      "detail": {
+        "got": "soldier",
+        "want": "soldier",
+        "status": "ending"
+      }
+    },
+    {
+      "name": "desktop/soldier: the planned choices lead to the soldier ending",
+      "ok": true,
+      "detail": {
+        "got": "soldier"
+      }
+    },
+    {
+      "name": "desktop/soldier: its ending sequence plays (first card of \"The Potter's Wheel\")",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "soldier",
+          "step": 0,
+          "cards": 4,
+          "credits": false,
+          "found": [
+            "dharma",
+            "kuru",
+            "soldier"
+          ]
+        },
+        "card": "soldier",
+        "title": "The Potter's Wheel"
+      }
+    },
+    {
+      "name": "desktop/soldier: credits with \"Endings found\" counting up (2 -> 3)",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "soldier",
+          "step": 4,
+          "cards": 4,
+          "credits": true,
+          "found": [
+            "dharma",
+            "kuru",
+            "soldier"
+          ]
+        },
+        "found": "3"
+      }
+    },
+    {
+      "name": "desktop/soldier: \"Keep playing\" goes back to free roam",
+      "ok": true
+    },
+    {
+      "name": "desktop: page loaded (title=0&events=0)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop/shadow: checkpoint chapter 10 (Dharma 0)",
+      "ok": true,
+      "detail": {
+        "chapter": 10,
+        "next": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "desktop/shadow: ch10_the_road_to_exile passed, side pandava",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "side": "pandava"
+      }
+    },
+    {
+      "name": "desktop/shadow: the side choice is kept for \"Your path\"",
+      "ok": true,
+      "detail": [
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "stop_him",
+          "dharma": 3,
+          "big": false
+        },
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "pandava",
+          "dharma": 5,
+          "big": true
+        }
+      ]
+    },
+    {
+      "name": "desktop/shadow: ch17_deed_night_raid passed, the night's choice made",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "night": "blood",
+        "dharma": -17,
+        "choices": [
+          "c_stone: stop_him",
+          "c_choice: pandava",
+          "c_post: p_gate",
+          "c_p_prisoner: strike"
+        ]
+      }
+    },
+    {
+      "name": "desktop/shadow: the last mission picks the ending its rules give (side pandava, night blood, Dharma -17)",
+      "ok": true,
+      "detail": {
+        "got": "shadow",
+        "want": "shadow",
+        "status": "ending"
+      }
+    },
+    {
+      "name": "desktop/shadow: the planned choices lead to the shadow ending",
+      "ok": true,
+      "detail": {
+        "got": "shadow"
+      }
+    },
+    {
+      "name": "desktop/shadow: its ending sequence plays (first card of \"The Man at the Gate\")",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "shadow",
+          "step": 0,
+          "cards": 4,
+          "credits": false,
+          "found": [
+            "dharma",
+            "kuru",
+            "soldier",
+            "shadow"
+          ]
+        },
+        "card": "shadow",
+        "title": "The Man at the Gate"
+      }
+    },
+    {
+      "name": "desktop/shadow: credits with \"Endings found\" counting up (3 -> 4)",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "shadow",
+          "step": 4,
+          "cards": 4,
+          "credits": true,
+          "found": [
+            "dharma",
+            "kuru",
+            "soldier",
+            "shadow"
+          ]
+        },
+        "found": "4"
+      }
+    },
+    {
+      "name": "desktop/shadow: \"Keep playing\" goes back to free roam",
+      "ok": true
+    },
+    {
+      "name": "desktop: all four endings reached",
+      "ok": true,
+      "detail": [
+        "dharma",
+        "kuru",
+        "soldier",
+        "shadow"
+      ]
+    },
+    {
+      "name": "desktop: page loaded (title=1)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "desktop: the main menu says \"Endings found: 4 / 4\"",
+      "ok": true,
+      "detail": "Endings found: 4 / 4"
+    },
+    {
+      "name": "desktop: the chapters screen says it too",
+      "ok": true,
+      "detail": {
+        "found": "Endings found: 4 / 4",
+        "play18": true
+      }
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone: page loaded (title=1)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone: title first",
+      "ok": true
+    },
+    {
+      "name": "phone: main menu says \"Endings found: 0 / 4\"",
+      "ok": true,
+      "detail": "Endings found: 0 / 4"
+    },
+    {
+      "name": "phone: the cold open plays first (Kurukshetra, the eighteenth night)",
+      "ok": true,
+      "detail": {
+        "cold": {
+          "beat": 0
+        },
+        "sub": "Kurukshetra. The eighteenth night. The war is over, and the camp of the victors sleeps.",
+        "place": "KurukshetraThe eighteenth night"
+      }
+    },
+    {
+      "name": "phone: the cold open ends on a question",
+      "ok": true,
+      "detail": "Once he only carried the bows of princes. How did he come to stand at this gate, with a spear in his hand?"
+    },
+    {
+      "name": "phone: \"Years earlier…\" leads into chapter 1",
+      "ok": true,
+      "detail": "Years earlier…"
+    },
+    {
+      "name": "phone: after the opening, chapter 1 begins (ch01_school_of_arms), the cold open's people are gone",
+      "ok": true,
+      "detail": {
+        "def": "ch01_school_of_arms",
+        "cold": null,
+        "npcs": [
+          "npc_o_armoury_master",
+          "npc1",
+          "npc2",
+          "npc3",
+          "npc4",
+          "npc5",
+          "npc6"
+        ]
+      }
+    },
+    {
+      "name": "phone: the autopilot passes ch01_school_of_arms in the campaign",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "played": [
+          "ch01_school_of_arms"
+        ],
+        "why": "played 1"
+      }
+    },
+    {
+      "name": "phone: the next story mission's giver blip appears (ch01_ekalavya, gold)",
+      "ok": true
+    },
+    {
+      "name": "phone: a teaser card names it (\"The Dog and the Archer\")",
+      "ok": true,
+      "detail": "The Dog and the Archer"
+    },
+    {
+      "name": "phone: the \"Next\" line points at it",
+      "ok": true,
+      "detail": "Next: The Dog and the Archer"
+    },
+    {
+      "name": "phone: side work shows as blue blips of its own",
+      "ok": true,
+      "detail": [
+        {
+          "kind": "side",
+          "mission": "side_job_navika",
+          "color": "white"
+        },
+        {
+          "kind": "giver",
+          "mission": "ch01_ekalavya",
+          "color": "gold"
+        },
+        {
+          "kind": "side",
+          "mission": "side_job_gopa",
+          "color": "white"
+        },
+        {
+          "kind": "side",
+          "mission": "side_act_archery_contest",
+          "color": "white"
+        },
+        {
+          "kind": "side",
+          "mission": "side_courier_palace",
+          "color": "white"
+        }
+      ]
+    },
+    {
+      "name": "phone: a random event comes up by itself near the player in free roam (cooldown passed, by its chance)",
+      "ok": true,
+      "detail": {
+        "live": {
+          "id": "side_re_runaway_bull",
+          "colour": "blue",
+          "started": false
+        },
+        "cands": [
+          {
+            "id": "side_re_runaway_bull",
+            "d": 149
+          },
+          {
+            "id": "side_re_pot_thief",
+            "d": 157
+          },
+          {
+            "id": "side_re_loose_horse",
+            "d": 352
+          },
+          {
+            "id": "side_re_stuck_wheel",
+            "d": 663
+          },
+          {
+            "id": "side_re_funeral_wood",
+            "d": 810
+          },
+          {
+            "id": "side_re_lost_child",
+            "d": 819
+          },
+          {
+            "id": "side_re_flood_at_the_ferry",
+            "d": 920
+          }
+        ]
+      }
+    },
+    {
+      "name": "phone: it shows as a blue marker with a cue",
+      "ok": true,
+      "detail": {
+        "blips": [
+          {
+            "kind": "side",
+            "mission": "side_job_navika",
+            "color": "white"
+          },
+          {
+            "kind": "giver",
+            "mission": "ch01_ekalavya",
+            "color": "gold"
+          },
+          {
+            "kind": "side",
+            "mission": "side_job_gopa",
+            "color": "white"
+          },
+          {
+            "kind": "side",
+            "mission": "side_act_archery_contest",
+            "color": "white"
+          },
+          {
+            "kind": "side",
+            "mission": "side_courier_palace",
+            "color": "white"
+          },
+          {
+            "kind": "event",
+            "mission": "side_re_runaway_bull",
+            "color": "blue"
+          }
+        ],
+        "feed": "Someone nearby needs help — blue marker on the map"
+      }
+    },
+    {
+      "name": "phone: walking up to it starts it",
+      "ok": true
+    },
+    {
+      "name": "phone: the event is played to its end (side_re_runaway_bull)",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "why": "lead 1 m to go",
+        "fails": []
+      }
+    },
+    {
+      "name": "phone: helping moved Dharma, and the HUD said so",
+      "ok": true,
+      "detail": {
+        "before": 5,
+        "after": 8,
+        "feed": [
+          "+1 the city standing",
+          "+3 Dharma — Runaway Bull"
+        ],
+        "helped": 1
+      }
+    },
+    {
+      "name": "phone: a blue event walked past costs 1 Dharma and is noted",
+      "ok": true,
+      "detail": {
+        "before": 8,
+        "after": 7,
+        "ignored": 1,
+        "feed": "−1 Dharma — You walked past: A Guest at the Door"
+      }
+    },
+    {
+      "name": "phone: page loaded (title=0&events=0)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "phone/dharma: checkpoint chapter 10 (Dharma 45)",
+      "ok": true,
+      "detail": {
+        "chapter": 10,
+        "next": "ch10_the_road_to_exile"
+      }
+    },
+    {
+      "name": "phone: the great choice of chapter 10 is staged (letterbox, close camera, \"remembered\")",
+      "ok": true,
+      "detail": {
+        "big": true,
+        "title": "This choice will be remembered",
+        "n": 2
+      }
+    },
+    {
+      "name": "phone/dharma: ch10_the_road_to_exile passed, side pandava",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "side": "pandava"
+      }
+    },
+    {
+      "name": "phone/dharma: the side choice is kept for \"Your path\"",
+      "ok": true,
+      "detail": [
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "stop_him",
+          "dharma": 3,
+          "big": false
+        },
+        {
+          "mission": "ch10_the_road_to_exile",
+          "choice": "pandava",
+          "dharma": 5,
+          "big": true
+        }
+      ]
+    },
+    {
+      "name": "phone: \"Your path\" lists the choices, the side served, the band and the road ahead",
+      "ok": true,
+      "detail": {
+        "side": "You followed the sons of Pandu into the forest.",
+        "items": 2,
+        "road": "Your road bends back toward the place where it began.",
+        "band": "Upright"
+      }
+    },
+    {
+      "name": "phone/dharma: ch17_deed_night_raid passed, the night's choice made",
+      "ok": true,
+      "detail": {
+        "status": "reached",
+        "why": "played 1",
+        "night": "mercy",
+        "dharma": 63,
+        "choices": [
+          "c_stone: stop_him",
+          "c_choice: pandava",
+          "c_post: p_gate",
+          "c_p_prisoner: protect"
+        ]
+      }
+    },
+    {
+      "name": "phone/dharma: the last mission picks the ending its rules give (side pandava, night mercy, Dharma 63)",
+      "ok": true,
+      "detail": {
+        "got": "dharma",
+        "want": "dharma",
+        "status": "ending"
+      }
+    },
+    {
+      "name": "phone/dharma: the planned choices lead to the dharma ending",
+      "ok": true,
+      "detail": {
+        "got": "dharma"
+      }
+    },
+    {
+      "name": "phone/dharma: its ending sequence plays (first card of \"The Master of Arms\")",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "dharma",
+          "step": 0,
+          "cards": 4,
+          "credits": false,
+          "found": [
+            "dharma"
+          ]
+        },
+        "card": "dharma",
+        "title": "The Master of Arms"
+      }
+    },
+    {
+      "name": "phone/dharma: credits with \"Endings found\" counting up (0 -> 1)",
+      "ok": true,
+      "detail": {
+        "e": {
+          "id": "dharma",
+          "step": 4,
+          "cards": 4,
+          "credits": true,
+          "found": [
+            "dharma"
+          ]
+        },
+        "found": "1"
+      }
+    },
+    {
+      "name": "phone/dharma: \"Keep playing\" goes back to free roam",
+      "ok": true
+    },
+    {
+      "name": "phone: no page errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    {
+      "file": "out/campaign/desktop_01_cold_open.png",
+      "note": "cold open: the last night of the war, the gate, the burning camp",
+      "name": "desktop",
+      "key": "01_cold_open"
+    },
+    {
+      "file": "out/campaign/desktop_02_cold_open_runner.png",
+      "note": "cold open: a man runs out of the fire, unarmed, and asks for his life",
+      "name": "desktop",
+      "key": "02_cold_open_runner"
+    },
+    {
+      "file": "out/campaign/desktop_03_cold_open_question.png",
+      "note": "cold open: close on the hero, the question",
+      "name": "desktop",
+      "key": "03_cold_open_question"
+    },
+    {
+      "file": "out/campaign/desktop_04_years_earlier.png",
+      "note": "\"Years earlier…\"",
+      "name": "desktop",
+      "key": "04_years_earlier"
+    },
+    {
+      "file": "out/campaign/desktop_05_teaser.png",
+      "note": "a mission passed: the teaser of the next story mission, the gold A and the \"Next\" line",
+      "name": "desktop",
+      "key": "05_teaser"
+    },
+    {
+      "file": "out/campaign/desktop_06_map_teaser_marker.png",
+      "note": "pause map: the next story giver (gold), side work (blue)",
+      "name": "desktop",
+      "key": "06_map_teaser_marker"
+    },
+    {
+      "file": "out/campaign/desktop_07_event_cue.png",
+      "note": "a random event (side_re_runaway_bull) comes up: the cue and its blue marker",
+      "name": "desktop",
+      "key": "07_event_cue"
+    },
+    {
+      "file": "out/campaign/desktop_08_dharma_wheel_toast.png",
+      "note": "the Dharma wheel and the consequence feed after helping",
+      "name": "desktop",
+      "key": "08_dharma_wheel_toast"
+    },
+    {
+      "file": "out/campaign/desktop_09_big_choice.png",
+      "note": "the great choice of chapter 10: follow the Pandavas, or serve the Kuru court",
+      "name": "desktop",
+      "key": "09_big_choice"
+    },
+    {
+      "file": "out/campaign/desktop_10_your_path.png",
+      "note": "\"Your path\": the Dharma band, the side served, the choices made, the road ahead",
+      "name": "desktop",
+      "key": "10_your_path"
+    },
+    {
+      "file": "out/campaign/desktop_11_ending_dharma.png",
+      "note": "ending \"The Master of Arms\": the first card",
+      "name": "desktop",
+      "key": "11_ending_dharma"
+    },
+    {
+      "file": "out/campaign/desktop_11_ending_kuru.png",
+      "note": "ending \"The Last Kuru Spear\": the first card",
+      "name": "desktop",
+      "key": "11_ending_kuru"
+    },
+    {
+      "file": "out/campaign/desktop_11_ending_soldier.png",
+      "note": "ending \"The Potter's Wheel\": the first card",
+      "name": "desktop",
+      "key": "11_ending_soldier"
+    },
+    {
+      "file": "out/campaign/desktop_11_ending_shadow.png",
+      "note": "ending \"The Man at the Gate\": the first card",
+      "name": "desktop",
+      "key": "11_ending_shadow"
+    },
+    {
+      "file": "out/campaign/desktop_12_credits.png",
+      "note": "the credits: endings found, the story the player made",
+      "name": "desktop",
+      "key": "12_credits"
+    },
+    {
+      "file": "out/campaign/desktop_13_chapters_endings.png",
+      "note": "chapters: endings found, chapters reached",
+      "name": "desktop",
+      "key": "13_chapters_endings"
+    },
+    {
+      "file": "out/campaign/phone_01_cold_open.png",
+      "note": "cold open: the last night of the war, the gate, the burning camp",
+      "name": "phone",
+      "key": "01_cold_open"
+    },
+    {
+      "file": "out/campaign/phone_02_cold_open_runner.png",
+      "note": "cold open: a man runs out of the fire, unarmed, and asks for his life",
+      "name": "phone",
+      "key": "02_cold_open_runner"
+    },
+    {
+      "file": "out/campaign/phone_03_cold_open_question.png",
+      "note": "cold open: close on the hero, the question",
+      "name": "phone",
+      "key": "03_cold_open_question"
+    },
+    {
+      "file": "out/campaign/phone_04_years_earlier.png",
+      "note": "\"Years earlier…\"",
+      "name": "phone",
+      "key": "04_years_earlier"
+    },
+    {
+      "file": "out/campaign/phone_05_teaser.png",
+      "note": "a mission passed: the teaser of the next story mission, the gold A and the \"Next\" line",
+      "name": "phone",
+      "key": "05_teaser"
+    },
+    {
+      "file": "out/campaign/phone_06_map_teaser_marker.png",
+      "note": "pause map: the next story giver (gold), side work (blue)",
+      "name": "phone",
+      "key": "06_map_teaser_marker"
+    },
+    {
+      "file": "out/campaign/phone_07_event_cue.png",
+      "note": "a random event (side_re_runaway_bull) comes up: the cue and its blue marker",
+      "name": "phone",
+      "key": "07_event_cue"
+    },
+    {
+      "file": "out/campaign/phone_08_dharma_wheel_toast.png",
+      "note": "the Dharma wheel and the consequence feed after helping",
+      "name": "phone",
+      "key": "08_dharma_wheel_toast"
+    },
+    {
+      "file": "out/campaign/phone_09_big_choice.png",
+      "note": "the great choice of chapter 10: follow the Pandavas, or serve the Kuru court",
+      "name": "phone",
+      "key": "09_big_choice"
+    },
+    {
+      "file": "out/campaign/phone_10_your_path.png",
+      "note": "\"Your path\": the Dharma band, the side served, the choices made, the road ahead",
+      "name": "phone",
+      "key": "10_your_path"
+    },
+    {
+      "file": "out/campaign/phone_11_ending_dharma.png",
+      "note": "ending \"The Master of Arms\": the first card",
+      "name": "phone",
+      "key": "11_ending_dharma"
+    }
+  ],
+  "passed": true,
+  "seconds": 626
+}
