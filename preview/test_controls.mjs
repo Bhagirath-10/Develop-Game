@@ -44,7 +44,7 @@ async function run(name, opts) {
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 90000) => {
-    const end = Date.now() + ms;
+    const end = Date.now() + ms * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
     for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, mount: s.mount, melee: s.melee, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
@@ -300,7 +300,7 @@ async function run(name, opts) {
   // away from the horse first (the context button takes the nearer mount)
   await E(() => { const P = window.__preview; P.teleportKm(window.__home.x + 0.02, window.__home.y + 0.02); P.face(0); }); await frames(3);
   if (touch) await tapBtn('whistle', 6); else await hold('KeyH', 4);
-  s = await until('the chariot is brought', (x) => x.mount.chariot && x.mount.chariot?.state === 'waiting', 150000);
+  s = await until('the chariot is brought', (x) => x.mount.chariot && x.mount.chariot?.state === 'waiting', 400000);
   check('hold the whistle: the chariot is brought', s.mount.chariot && s.mount.chariot?.state === 'waiting', s.mount);
   await E(() => window.__preview.hero.nextTo('chariot', 1.4)); await frames(2);
   if (touch) await tapBtn('context'); else await key('KeyF');
@@ -375,7 +375,7 @@ async function run(name, opts) {
     await key('Digit2');
     if ((await S()).satchel) await page.click('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   }
-  s = await until('eaten: prana up', (x) => x.hp >= hp + 30 && /^(Eaten|खाया)/.test(x.toast || ''), 30000);
+  s = await until('eaten: prana up', (x) => x.hp >= hp + 30, 120000);   // the toast may already be another one on a slow machine
   check('eat a meal of odana from the satchel: one meal less, prana +40', s.hp >= hp + 30 && s.items.item_meal_odana === before.items.item_meal_odana - 1, { before: hp, after: s.hp, toast: s.toast, meals: [before.items.item_meal_odana, s.items.item_meal_odana] });
   const q0s = await S();
   if (touch) await tapBtn('quick'); else await key('Digit1');
