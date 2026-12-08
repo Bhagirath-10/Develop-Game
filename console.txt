@@ -1,0 +1,60 @@
+12-08 08:50:27.736  3211  3612 W id.gms.unstable: Verification of byte[][] org.chromium.net.AndroidCertVerifyResult.getCertificateChainEncoded() took 132.203ms (302.56 bytecodes/s) (2248B approximate peak alloc)
+12-08 08:50:29.962   909   909 D AndroidRuntime: Shutting down VM
+12-08 08:50:29.962   909   909 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 08:50:29.962   909   909 E AndroidRuntime: Process: com.android.systemui, PID: 909
+12-08 08:50:29.962   909   909 E AndroidRuntime: java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@e7059d8
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-08 08:50:29.962   909   909 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-08 08:50:29.962   909   909 E AndroidRuntime: 	... 10 more
+12-08 08:50:30.034   548   577 I ActivityManager: Start proc 3751:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.rathayuga.preview/org.chromium.content.app.SandboxedProcessService0:0}
+12-08 08:50:30.073  3751  3751 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-08 08:50:30.126  3681  3749 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-08 08:50:30.748   548   577 I ActivityManager: Start proc 3865:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-08 08:50:32.094  3865  3976 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-08 08:50:32.897  4087  4087 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-08 08:50:32.903  4087  4087 I AndroidRuntime: Using default boot image
+12-08 08:50:32.903  4087  4087 I AndroidRuntime: Leaving lock profiling enabled
+12-08 08:50:33.039  4087  4087 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-08 08:50:33.152  4087  4087 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-08 08:50:33.226  4087  4087 D AndroidRuntime: Shutting down VM
+12-08 08:50:53.422  3681  3681 I RathayugaWeb: WARNING THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported. [https://appassets.androidplatform.net/app.js:1]
+12-08 08:51:17.526  5107  6122 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@39bac47
+12-08 08:53:07.836  7023  7023 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-08 08:53:08.162  7023  7023 I AndroidRuntime: Using default boot image
+12-08 08:53:08.162  7023  7023 I AndroidRuntime: Leaving lock profiling enabled
+12-08 08:53:08.347  7023  7023 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-08 08:53:08.459  7023  7023 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-08 08:53:08.488  7023  7023 D AndroidRuntime: Shutting down VM
+12-08 08:53:11.413  3751  3775 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-08 08:53:44.413  7178  7178 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-08 08:53:44.419  7178  7178 I AndroidRuntime: Using default boot image
+12-08 08:53:44.419  7178  7178 I AndroidRuntime: Leaving lock profiling enabled
+12-08 08:53:44.486  7178  7178 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-08 08:53:44.557  7178  7178 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-08 08:53:44.595  7178  7178 D AndroidRuntime: Shutting down VM
+12-08 08:53:44.609  7178  7191 I AndroidRuntime: NOTE: attach of thread 'binder:7178_1' failed
+12-08 08:54:02.915  7270  7270 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-08 08:54:02.919  7270  7270 I AndroidRuntime: Using default boot image
+12-08 08:54:02.919  7270  7270 I AndroidRuntime: Leaving lock profiling enabled
+12-08 08:54:02.985  7270  7270 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-08 08:54:03.028  7270  7270 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-08 08:54:03.029  7270  7270 D AndroidRuntime: Shutting down VM
+12-08 08:54:03.035  7270  7284 I AndroidRuntime: NOTE: attach of thread 'binder:7270_2' failed
+12-08 08:54:10.792  7326  7326 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-08 08:54:10.796  7326  7326 I AndroidRuntime: Using default boot image
+12-08 08:54:10.796  7326  7326 I AndroidRuntime: Leaving lock profiling enabled
+12-08 08:54:10.896  7326  7326 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-08 08:54:10.953  7326  7326 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-08 08:54:10.961  7326  7326 D AndroidRuntime: Shutting down VM
