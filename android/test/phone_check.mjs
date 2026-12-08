@@ -245,7 +245,7 @@ shot('03_looked', 'after turning the camera with a drag on the right half');
 // the hero's controls (?controls=0) the old RUN button switches to running
 const heroCtl = await ev('!!(window.__preview && window.__preview.hero)');
 if (heroCtl) {
-  const where = `(() => { const e = document.querySelector('[data-hc="crouch"]'); if (!e) return null; const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none' && s.visibility !== 'hidden' && rc.width > 0, x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio }; })()`;
+  const where = `(() => { const e = document.querySelector('#hero-ui .hc-btn[data-hc="second"].on'); if (!e) return null; const s = getComputedStyle(e); const rc = e.getBoundingClientRect(); return { shown: s.display !== 'none' && s.visibility !== 'hidden' && rc.width > 0, x: (rc.left + rc.width / 2) * devicePixelRatio, y: (rc.top + rc.height / 2) * devicePixelRatio }; })()`;
   const tapBtn = async (b) => { closeDialogs(); await inFront(); sh(`adb shell input tap ${Math.round(b.x)} ${Math.round(b.y)}`); await sleep(3000); };
   const crouched = () => ev('window.__preview.hero.state().crouch');
   let b = await ev(where); for (let k = 0; k < 10 && !(b && b.shown); k++) { await sleep(1000); b = await ev(where); }
