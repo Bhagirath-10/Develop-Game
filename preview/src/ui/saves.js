@@ -5,7 +5,9 @@
 export const FORMAT = 'rathayuga.save';
 export const FORMAT_VERSION = 1;
 export const GAME_VERSION = '0.1.0-preview';
-const PREFIX = 'rathayuga.save.';
+import { scopeKey } from './profiles.js';
+const PREFIX0 = 'rathayuga.save.';
+const pre = () => scopeKey(PREFIX0);           // the active player profile's saves (profiles.js)
 
 export const manualSlots = (n = 16) => Array.from({ length: n }, (_, i) => `manual_${String(i + 1).padStart(2, '0')}`);
 export const autoSlots = (n = 3) => Array.from({ length: n }, (_, i) => `auto_${i + 1}`);
@@ -29,20 +31,20 @@ export async function digest(text) {
 }
 
 export function readSlot(slot) {
-  try { const raw = localStorage.getItem(PREFIX + slot); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  try { const raw = localStorage.getItem(pre() + slot); return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
 export async function writeSlot(slot, save) {
   try {
-    const old = localStorage.getItem(PREFIX + slot);
-    if (old) { try { localStorage.setItem(PREFIX + slot + '.bak', old); } catch { /* the backup does not fit: keep going */ } }
-    localStorage.setItem(PREFIX + slot, JSON.stringify(save));
+    const P = pre(); const old = localStorage.getItem(P + slot);
+    if (old) { try { localStorage.setItem(P + slot + '.bak', old); } catch { /* the backup does not fit: keep going */ } }
+    localStorage.setItem(P + slot, JSON.stringify(save));
     return true;
   } catch {
     // full: try again without the picture
-    try { const s = { ...save, header: { ...save.header, thumbnail: null } }; localStorage.setItem(PREFIX + slot, JSON.stringify(s)); return true; } catch { return false; }
+    try { const s = { ...save, header: { ...save.header, thumbnail: null } }; localStorage.setItem(pre() + slot, JSON.stringify(s)); return true; } catch { return false; }
   }
 }
-export function deleteSlot(slot) { try { localStorage.removeItem(PREFIX + slot); localStorage.removeItem(PREFIX + slot + '.bak'); return true; } catch { return false; } }
+export function deleteSlot(slot) { try { const P = pre(); localStorage.removeItem(P + slot); localStorage.removeItem(P + slot + '.bak'); return true; } catch { return false; } }
 
 // is the body what the checksum says?  (only to find damaged files, C11.5; not anti-cheat)
 export async function verify(save) {

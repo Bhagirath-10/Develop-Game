@@ -1,0 +1,183 @@
+// The player's progress, shown like a level map: the Journey screen (title menu and pause) and the short "Mission
+// complete" card after each mission.  Everything comes from the game's own data: the missions and chapters of
+// ui_data.json (make_data.mjs, from game/missions) in story order, campaign.js CHAIN / SIDE, and what the save or the
+// running game says was passed (missionLog: medals, outcome), the flags (chNN.done, dharma.side), Dharma, the purse,
+// the play time and the side activities' records (activities.js).  No mission list is written here.
+import { CHAIN, SIDE, chapterFlag, bandOf } from '../game/campaign.js';
+import { pw, crestSvg } from './profile_words.js';
+import { COLORS } from './profiles.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const SIDE_KINDS = new Set([...SIDE, 'random_event']);
+// a mission only one side plays (availability: flag dharma.side equals ...)
+const sideGate = (m) => { for (const r of m.availability?.requires || []) if (r && r.type === 'flag' && r.flag === 'dharma.side') return r.equals; return null; };
+
+// ---------------------------------------------------------------- where the numbers come from
+export const emptySrc = () => ({ passed: new Map(), flag: () => undefined, dharma: 0, money: 0, playTime: 0, jobs: null, active: null, open: null });
+export function srcFromGame(g, extra = {}) {
+  if (!g) return emptySrc();
+  return { passed: new Map(g.hub.missionLog.passed), flag: (k) => g.flags.get(k), dharma: g.progress.dharma || 0, money: g.money || 0,
+    jobs: g.jobs ? g.jobs.rec : null, open: g.campaign ? g.campaign.openChain().map((m) => m.id) : null, playTime: 0, active: null, ...extra };
+}
+export function srcFromSave(save) {
+  if (!save || !save.body) return emptySrc();
+  const b = save.body, h = (b.heroes && b.heroes.p_sainik) || {}, flags = (b.world && b.world.flags) || {};
+  return { passed: new Map((b.missions?.passed || []).map(({ id, ...rec }) => [id, rec])), flag: (k) => flags[k], dharma: h.dharma || 0,
+    money: (h.purse?.nishka || 0) + (h.purse?.krishnala || 0) / 100, playTime: save.header?.play_time_s || 0,
+    jobs: b.jobs && b.jobs.rec ? b.jobs.rec : null, active: b.missions?.active?.id || null, open: null };
+}
+
+// ---------------------------------------------------------------- the state of the journey
+export function journeyState(D, src) {
+  const side = src.flag('dharma.side') ?? null;
+  const skipped = (m) => { const s = sideGate(m); return !!(s && side && s !== side); };
+  const chain = D.missions.filter((m) => CHAIN.has(m.kind) && m.chapter && !skipped(m));
+  let chapterNow = D.chapters.length;
+  for (const ch of D.chapters) if (!src.flag(chapterFlag(ch.n))) { chapterNow = ch.n; break; }
+  const complete = !!src.flag('game.complete');
+  const open = src.open ? new Set(src.open) : null;
+  const nextM = complete ? null : (src.active && chain.find((m) => m.id === src.active))
+    || (src.open && src.open.length ? D.missions.find((m) => m.id === src.open[0]) : null)
+    || chain.find((m) => !src.passed.has(m.id) && m.chapter >= chapterNow) || null;
+  let medalsGot = 0, medalsMax = 0;
+  const chapters = D.chapters.map((ch) => {
+    const missions = chain.filter((m) => m.chapter === ch.n).map((m) => {
+      const rec = src.passed.get(m.id); const got = rec && Array.isArray(rec.medals) ? rec.medals.length : 0; const max = m.medals || 0;
+      medalsMax += max; medalsGot += got;
+      const state = rec ? 'done' : nextM && m.id === nextM.id ? 'now' : open && open.has(m.id) ? 'open' : 'locked';
+      return { id: m.id, m, state, got, max };
+    });
+    const done = missions.filter((x) => x.state === 'done').length;
+    const state = src.flag(chapterFlag(ch.n)) || ch.n < chapterNow || (complete && ch.n <= chapterNow) ? 'done' : ch.n === chapterNow ? 'now' : 'locked';
+    return { n: ch.n, ch, state, missions, done, total: missions.length };
+  });
+  const storyDone = chain.filter((m) => src.passed.has(m.id)).length;
+  const sideAll = D.missions.filter((m) => SIDE_KINDS.has(m.kind));
+  const sideDone = sideAll.filter((m) => src.passed.has(m.id)).length;
+  return { chapters, chapterNow, complete, next: nextM, story: { done: storyDone, total: chain.length, pct: chain.length ? Math.round((storyDone / chain.length) * 1000) / 10 : 0 },
+    side: { done: sideDone, total: sideAll.length }, medals: { got: medalsGot, max: medalsMax }, dharma: src.dharma, band: bandOf(src.dharma || 0).id,
+    money: src.money, playTime: src.playTime, records: records(src.jobs), any: storyDone > 0 || sideDone > 0 || src.playTime > 0 };
+}
+// the side activities' best records (activities.js rec), only the ones played
+function records(rec) {
+  if (!rec) return [];
+  const out = []; const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  if (rec.archery && rec.archery.rounds) out.push(['r_archery', rec.archery.best != null ? `${rec.archery.best} / 50` : '—']);
+  if (rec.race && rec.race.races) out.push(['r_race', rec.race.best != null ? mmss(rec.race.best) : '—']);
+  if (rec.malla && rec.malla.bouts) out.push(['r_malla', `${rec.malla.wins || 0} {wins}`]);
+  if (rec.courier && rec.courier.runs) out.push(['r_courier', String(rec.courier.runs)]);
+  if (rec.bounty && rec.bounty.taken) out.push(['r_bounty', String(rec.bounty.taken)]);
+  return out;
+}
+// one short line about a mission: the first sentence of its summary, cut at a word
+export function curiosity(text, max = 64) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return '';
+  const first = t.split(/(?<=[.!?।])\s+/)[0];
+  if (first.length <= max) return first;
+  return first.slice(0, max).replace(/[\s,;:]+\S*$/, '') + '…';
+}
+export const pctText = (p) => `${p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)}%`;
+export function playText(lang, s) {
+  s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}${pw(lang, 'h')} ${m}${pw(lang, 'min')}` : `${m}${pw(lang, 'min')}`;
+}
+export const stars = (got, max) => Array.from({ length: max }, (_, i) => `<i class="${i < got ? 'on' : 'off'}">★</i>`).join('');
+export function crestBadge(p, cls = '') {
+  return `<span class="pf-badge ${cls}" style="--pc:${p ? COLORS[p.color] || COLORS.gold : COLORS.gold}">${crestSvg(p ? p.crest : 'sun')}</span>`;
+}
+
+// ---------------------------------------------------------------- the Journey screen (a panel of ui.js)
+// u: the Ui (t, tx, lang, focusEl, focusGroup); J: journeyState; profile: the active profile record
+export function buildJourney(body, res, u, J, profile) {
+  const w = (k, v) => pw(u.lang, k, v);
+  body.classList.add('jy');
+  // the totals
+  const top = el('div', 'jy-top', body);
+  if (profile) el('div', 'jy-who', top, `${crestBadge(profile)}<b data-ui="journey_name">${esc(profile.name)}</b>`);
+  const stat = (k, v, cls = '', ui = '') => el('div', 'jy-stat ' + cls, top, `<small>${esc(w(k))}</small><b${ui ? ` data-ui="${ui}"` : ''}>${v}</b>`);
+  stat('story', `<span class="jy-ring" style="--p:${J.story.pct}"></span>${esc(pctText(J.story.pct))}`, 'big', 'journey_pct');
+  stat('medals', `<span class="jy-star">★</span>${J.medals.got}<small>/${J.medals.max}</small>`);
+  stat('time', esc(playText(u.lang, J.playTime)));
+  stat('dharma', `<span class="jy-band b-${J.band}"></span>${esc(w('band_' + J.band))}`);
+  stat('purse', `${Math.floor(J.money + 1e-9)} <small>${esc(w('nishka'))}</small>`);
+  // the chapters as a path of nodes
+  const path = el('div', 'jy-path', body);
+  const nodes = J.chapters.map((c) => {
+    const b = el('button', `jy-node ${c.state}`, path, `<b${c.state === 'now' ? ` style="--p:${c.total ? Math.round((c.done / c.total) * 100) : 0}"` : ''}>${c.state === 'done' ? '✓' : c.n}</b>${c.state === 'now' ? `<small>${esc(w('now'))}</small>` : ''}`);
+    b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'journey_ch_' + c.n; b.dataset.state = c.state;
+    b.setAttribute('aria-label', `${w('chapter')} ${c.n}`);
+    return b;
+  });
+  const main = el('div', 'jy-main', body);
+  const chBox = el('section', 'jy-card jy-ch', main);
+  const aside = el('aside', 'jy-aside', main);
+  // the next goal, the side work and the records
+  const N = J.next;
+  if (N) el('div', 'jy-card jy-next', aside, `<small>${esc(w('next'))} · ${esc(w('chapter'))} ${N.chapter}</small><b data-ui="journey_next">${esc(u.tx(N.title))}</b><p>${esc(curiosity(u.tx(N.summary)))}</p>`);
+  else el('div', 'jy-card jy-next', aside, `<small>${esc(w('next'))}</small><b data-ui="journey_next">${esc(w(J.complete ? 'story_done' : 'no_progress'))}</b>`);
+  const sideBox = el('div', 'jy-card jy-sidebox', aside, `<div class="jy-kv"><span>${esc(w('side'))}</span><b data-ui="journey_side">${J.side.done} / ${J.side.total}</b></div>`);
+  if (J.records.length) {
+    el('h5', '', sideBox, esc(w('best')));
+    for (const [k, v] of J.records) el('div', 'jy-kv', sideBox, `<span>${esc(w(k))}</span><b>${esc(v.replace('{wins}', w('wins')))}</b>`);
+  }
+  let sel = Math.max(0, J.chapters.findIndex((c) => c.state === 'now'));
+  if (J.complete) sel = J.chapters.length - 1;
+  const show = (i, focus) => {
+    sel = Math.max(0, Math.min(J.chapters.length - 1, i)); const c = J.chapters[sel];
+    nodes.forEach((b, k) => b.classList.toggle('sel', k === sel));
+    chBox.innerHTML = `<header><small>${esc(w('chapter'))} ${c.n}</small><h3>${esc(u.lt(c.ch.title))}</h3><span class="jy-count">${c.done} / ${c.total}</span></header><ol class="jy-ms"></ol>`;
+    const ol = chBox.querySelector('.jy-ms');
+    for (const x of c.missions) {
+      const li = el('li', x.state, ol, `<i></i><span>${esc(x.state === 'locked' && c.state === 'locked' ? '· · ·' : u.tx(x.m.title))}</span>${x.state === 'done' ? `<em>${stars(x.got, x.max)}</em>` : x.state === 'now' ? `<em class="now">${esc(w('now'))}</em>` : ''}`);
+      li.dataset.ui = 'journey_m_' + x.id; li.dataset.state = x.state;
+    }
+    const nb = nodes[sel]; const pr = path.getBoundingClientRect(), r = nb.getBoundingClientRect();
+    if (r.left < pr.left + 20 || r.right > pr.right - 20) path.scrollLeft += r.left - pr.left - (pr.width - r.width) / 2;
+    if (focus) u.focusEl(nb, true);
+  };
+  nodes.forEach((b, i) => { b.addEventListener('click', () => show(i, true)); b.addEventListener('focus', () => { if (sel !== i) show(i); }); });
+  show(sel);
+  requestAnimationFrame(() => show(sel));            // once laid out: the path scrolled to the chapter of now
+  res.right = () => { show(sel + 1, true); return true; };
+  res.left = () => { show(sel - 1, true); return true; };
+  res.focusFirst = () => nodes[sel];
+  return { select: (n) => show(n - 1), selected: () => J.chapters[sel].n };
+}
+
+// ---------------------------------------------------------------- the "Mission complete" card (in the HUD's pass screen)
+// before / after: journeyState without and with this mission; earned: [[label, value]]
+export function missionCard(screen, o) {
+  const { lang, title, kind, got, max, earned, before, after, chapter, nextTitle, nextLine, chapterDone, onContinue } = o;
+  const w = (k) => pw(lang, k);
+  const story = CHAIN.has(kind);
+  const ch = chapter ? after.chapters.find((c) => c.n === chapter) : null;
+  const ch0 = ch ? before.chapters.find((c) => c.n === chapter) : null;
+  // the bar: the chapter for a story mission (it moves a good step), the side jobs for the others
+  const [a0, a1, tot] = ch ? [ch0.done, ch.done, ch.total] : [before.side.done, after.side.done, after.side.total];
+  const p0 = tot ? (a0 / tot) * 100 : 0, p1 = tot ? (a1 / tot) * 100 : 0;
+  screen.className = 'g-screen on pass pf-done';
+  screen.innerHTML = `<div class="pfc" data-ui="mission_card"><small class="pfc-k">${esc(w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` +
+    (max ? `<div class="pfc-stars" data-ui="card_stars">${stars(got, max)}</div>` : '') +
+    (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
+    `<div class="pfc-prog"><div class="pfc-row"><span>${esc(ch ? `${w('chapter')} ${ch.n}` : w('side'))}</span><b data-ui="card_count">${a0} / ${tot}</b></div>` +
+    `<div class="pfc-bar"><i style="width:${p0}%"></i></div>` +
+    (ch ? `<div class="pfc-nodes">${ch.missions.map((x) => `<i class="${x.state === 'done' ? (x.id === o.id ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` : '') +
+    `<div class="pfc-ch">${chapterDone ? `<b>${esc(w('chapter_done'))}</b> · ` : ''}${esc(w('story'))} <b data-ui="card_pct">${esc(pctText(story ? before.story.pct : after.story.pct))}</b></div></div>` +
+    (nextTitle ? `<div class="pfc-next" data-ui="card_next"><small>${esc(w('next'))}</small><b>${esc(nextTitle)}</b>${nextLine ? `<p>${esc(nextLine)}</p>` : ''}</div>` : '') +
+    `<div class="btns"></div></div>`;
+  const b = el('button', 'g-btn continue', screen.querySelector('.btns'), esc(w('cont'))); b.type = 'button'; b.dataset.action = 'continue'; b.dataset.ui = 'card_continue';
+  b.addEventListener('click', onContinue);
+  // the bar moves to the new value, the numbers count up with it
+  const bar = screen.querySelector('.pfc-bar i'), num = screen.querySelector('[data-ui="card_count"]'), pct = screen.querySelector('[data-ui="card_pct"]');
+  setTimeout(() => { bar.style.width = p1 + '%'; }, 350);
+  const t0 = performance.now() + 350, dur = 1300, s0 = before.story.pct, s1 = after.story.pct;
+  const tick = () => {
+    if (!num.isConnected) return;
+    const f = Math.max(0, Math.min(1, (performance.now() - t0) / dur)), e = 1 - (1 - f) ** 3;
+    num.textContent = `${Math.round(a0 + (a1 - a0) * e)} / ${tot}`;
+    if (story) pct.textContent = pctText(s0 + (s1 - s0) * e);
+    if (f < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}

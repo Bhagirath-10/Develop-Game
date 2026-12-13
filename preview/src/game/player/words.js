@@ -145,8 +145,8 @@ export const CONTROLS = [
   ]],
   ['c_talk', [
     ['m_greet', 'G', 'A', 'Tap the row'],
-    ['m_intimidate', 'T', 'X', 'Tap the row'],
-    ['m_news', '1-8', 'D-pad + A', 'Tap the row'],
+    ['m_intimidate', 'Hold T', 'Hold A', 'Hold the row'],
+    ['m_news', '1-4', 'D-pad + A', 'Tap the row'],
     ['m_leave', 'F / Esc', 'B', 'Leave'],
   ]],
 ];
@@ -165,5 +165,5 @@ export const BIND_HI = {
   'Hold left mouse, let go to shoot': 'बायाँ माउस दबाए रखें, छोड़कर चलाएँ', 'Lift the Draw thumb': 'खींचें बटन से अँगूठा उठाएँ', 'E while aiming': 'साधते समय E',
   'R3 while aiming': 'साधते समय R3', 'Dhyana · tap targets to mark': 'ध्यान · लक्ष्यों को छूकर चिह्नित करें', 'W (tap: next gait)': 'W (हर बार: अगली चाल)', 'Faster': 'तेज़ बटन',
   'Slower': 'धीमे बटन', 'Left stick': 'बायाँ स्टिक', 'Stick': 'स्टिक', 'Right / left mouse': 'दायाँ / बायाँ माउस', 'Draw': 'खींचें बटन',
-  'Shift (swims harder)': 'Shift (तेज़ तैरें)', 'Tap the row': 'पंक्ति छुएँ', 'Leave': 'जाएँ',
+  'Shift (swims harder)': 'Shift (तेज़ तैरें)', 'Tap the row': 'पंक्ति छुएँ', 'Hold the row': 'पंक्ति दबाए रखें', 'Hold T': 'T दबाए रखें', 'Hold A': 'A दबाए रखें', 'Leave': 'जाएँ',
 };

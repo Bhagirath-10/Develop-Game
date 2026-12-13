@@ -54,7 +54,7 @@ function toCloth(m, sheen) {
     const c = new THREE.MeshStandardMaterial({
       name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
       roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
-      transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest,
+      transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, envMapIntensity: m.envMapIntensity,
     });
     if (m.normalMap) c.normalScale.copy(m.normalScale);
     if (c.transparent) c.forceSinglePass = true;
@@ -64,7 +64,7 @@ function toCloth(m, sheen) {
     name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, aoMap: m.aoMap,
     roughness: Math.max(0.78, m.roughness ?? 0.9), metalness: 0, side: THREE.DoubleSide,
     sheen, sheenRoughness: 0.55, sheenColor: m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.35),
-    transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest,
+    transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, envMapIntensity: m.envMapIntensity,
   });
   if (m.normalMap) c.normalScale.copy(m.normalScale);
   return c;
@@ -95,13 +95,14 @@ function paint(root, colours) {
       const c = colours[key] || colours[name];
       if (c && m.color && m.color.r > 0.99 && m.color.g > 0.99 && m.color.b > 0.99) m.color.setRGB(c[0], c[1], c[2]);   // only paint the ones that came white
       m.envMapIntensity = 1.0;
-      if (SKIN.test(name)) { m.roughness = 0.5; m.metalness = 0; skinShading(m); return m; }
+      // skin: rough enough that the sky's reflection is a soft sheen, not a plastic gloss; cloth dull (cotton reflects little sky)
+      if (SKIN.test(name)) { m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.75; skinShading(m); return m; }
       if (METAL.test(name)) {                               // jewellery and weapons: real metal, shining with the sky
         m.metalness = 1; m.roughness = /gold|brass|bronze|copper/i.test(name) ? 0.26 : 0.34; m.envMapIntensity = 1.4;
         if (/gold/i.test(name) && m.color.r > 0.6) m.color.setRGB(1.0, 0.74, 0.34);
         return m;
       }
-      if (CLOTH.test(name)) return toCloth(m, 0.7);
+      if (CLOTH.test(name)) { m.envMapIntensity = 0.8; return toCloth(m, 0.7); }
       if (HAIR.test(name)) { m.roughness = Math.max(0.55, Math.min(0.75, m.roughness ?? 0.7)); return toCloth(m, 0.35); }
       if (/leather/i.test(name)) { m.roughness = 0.62; return m; }
       if (/wood/i.test(name)) { m.roughness = 0.7; return m; }
