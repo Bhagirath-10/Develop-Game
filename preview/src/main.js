@@ -163,7 +163,7 @@ const ui = createUi({
 });
 api.ui = ui.testApi();
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
-audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps });
+audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
 api.audio = audio.testApi();
 
 // The start area first: the tile the start is on (the school of arms), the hero and the mission; then the title (or
