@@ -106,7 +106,7 @@ export function attachEconomy(g, h) {
 export class Economy {
   constructor(g, h) {
     this.g = g; this.h = h || null;
-    this.stalls = STALLS.map((s) => ({ ...s, pos: null, yaw: 0, mesh: null, npc: null, away: false, lookT: 4, forced: null, deal: 1, haggleDay: -1, dealDay: -1, bannedDay: -1, noticeT: 0, lastLine: '' }));
+    this.stalls = STALLS.map((s) => ({ ...s, pos: null, yaw: 0, mesh: null, npc_: null, away: false, lookT: 4, forced: null, deal: 1, haggleDay: -1, dealDay: -1, bannedDay: -1, noticeT: 0, lastLine: '' }));
     this.built = false; this.centreKm = null; this.near = null; this.pending = null; this.tick = 0;
     this.shop = null; this.tab = 'buy'; this.sel = 0; this.log = []; this.crimes = []; this.rand = Math.random;
     this.kit = null; this.kitStr = null;
@@ -261,8 +261,9 @@ export class Economy {
     if (this.pending) {
       const p = this.pending; const down = CTX.some((n) => h.input.down(n)); p.held = performance.now() / 1000 - p.t0;
       if (!near || near !== p.s) this.pending = null;
-      else if (!down) { this.pending = null; if (p.held < TAP_S || p.quick) this.openShop(p.s); }
-      else if (p.held >= STEAL_S) { this.pending = null; this.steal(p.s); }
+      // a press let go within two frames is a tap however long they took (a slow computer; as input.js)
+      else if (!down) { this.pending = null; if (p.held < TAP_S || p.quick || h.input.frameNo - p.f0 <= 2) this.openShop(p.s); }
+      else if (p.held >= STEAL_S && h.input.frameNo - p.f0 > 2) { this.pending = null; this.steal(p.s); }
     }
     if (this.shop) this.render();
   }
@@ -299,7 +300,8 @@ export class Economy {
   contextPress() {
     const s = this.near; if (!s) return false;
     const h = this.h; const down = CTX.some((n) => h.input.down(n));
-    this.pending = { s, t0: performance.now() / 1000, held: 0, quick: !down };
+    this.pending = { s, t0: performance.now() / 1000, held: 0, quick: !down, f0: h.input.frameNo };
+    this.log.push('press ' + s.id);
     return true;
   }
   // keys and the gamepad while the panel is open (P = pressed this frame)
@@ -360,7 +362,7 @@ export class Economy {
     const h = this.h;
     if (this.tab === 'buy') return s.sells.map((id) => {
       const c = CAT[id]; const ok = this.chapterOk(id); const own = c.kind === 'weapon' && this.owns(id);
-      const have = c.kind === 'weapon' ? 0 : this.carried(id);
+      const have = c.kind === 'weapon' ? 0 : c.kind === 'arrows' ? h.weapons.arrows : this.carried(id);
       const note = !ok ? `${this.t('locked_ch')} ${c.ch}` : own ? this.t('owned') : [this.effect(id), have ? `${this.t('you_have')} ${have}` : ''].filter(Boolean).join(' · ');
       return { id, name: h.itemName(id), note, price: this.money(this.priceK(id, s) / 100), off: !ok || own };
     });

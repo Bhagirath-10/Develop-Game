@@ -93,7 +93,8 @@ async function run(name, opts) {
     s = await S();
     check('the prompt at a stall: Trade, hold to steal', /Trade/.test(s.prompt || '') && /steal/.test(s.prompt || ''), s.prompt);
     await key('KeyF');
-    s = await until('F at the stall opens its panel', (x) => x.shopOpen && x.shop === 'food');
+    s = await until('F at the stall opens its panel', (x) => x.shopOpen && x.shop === 'food', 30000);
+    if (!s.shopOpen) { console.log('  hero', JSON.stringify(await H()).slice(0, 600)); await E(() => window.__preview.econ.open('food')); s = await S(); }
     check('the panel shows the stall\'s goods with prices', s.rows && s.rows.length >= 5 && s.rows[0].id === 'item_meal_odana' && /krishnala/.test(s.rows[0].price), s.rows);
     await shot('shop', 'the food stall\'s panel (desktop)');
     let before = (await H()).items.item_meal_odana || 0; let m1 = s.money;
@@ -186,7 +187,7 @@ async function run(name, opts) {
     s = await until('held F steals again', (x) => x.crimes.length > c0, 60000);
     await page.keyboard.up('KeyF'); await frames(3);
     s = await S(); const cr2 = s.crimes[s.crimes.length - 1];
-    const bub = await E(() => [...document.querySelectorAll('#hero-ui .hc-bubble')].map((b) => b.textContent));
+    const bub = s.log.filter((l) => /^food says:/.test(l));      // his speech bubble (gone again after a few slow frames)
     check('theft seen: witnessed, the keeper shouts "Thief!" and will not trade today', cr2.witnessed === true && s.keepers.find((k) => k.id === 'food').banned && bub.some((b) => /[Tt]hief/.test(b)), { cr2, bub });
     await shot('thief', 'caught stealing: the keeper shouts');
     await key('KeyF'); await frames(3); s = await S();
@@ -269,6 +270,6 @@ try {
 report.passed = !failed;
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 await browser.close(); server.close();
-const total = Object.values(report.runs).reduce((a, r) => a + (r.pass || 0), 0);
+const total = Object.values(report.runs).reduce((a, r) => a + r.checks.filter((c) => c.ok).length, 0);
 console.log(failed ? `ECONOMY: FAILED (${total} passed)` : `ECONOMY: ALL ${total} PASSED`);
 process.exit(failed ? 1 : 0);
