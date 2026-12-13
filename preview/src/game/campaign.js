@@ -19,6 +19,7 @@
 // The facts it needs for missions not loaded yet (availability, place, trigger) come from ui_data.json (make_data.mjs);
 // a mission file is fetched when its blip is to be shown.  Nothing here changes a mission rule.
 import { MissionCtx, TriggerManager, evalCond, inHours, flatM } from './mission.js';
+import { scopeKey } from '../ui/profiles.js';     // endings found and chapters reached belong to the player profile
 
 const ENDINGS_KEY = 'rathayuga.endings.v1';
 const REACHED_KEY = 'rathayuga.reached.v1';
@@ -33,10 +34,10 @@ export const BANDS = [
 export const bandOf = (d) => BANDS.find((b) => d <= b.to) || BANDS[BANDS.length - 1];
 export const ENDING_IDS = ['dharma', 'kuru', 'soldier', 'shadow'];
 
-export function foundEndings() { try { const v = JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => ENDING_IDS.includes(x)) : []; } catch { return []; } }
-export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) { f.push(id); try { localStorage.setItem(ENDINGS_KEY, JSON.stringify(f)); } catch { /* no storage */ } } return f; }
-export function reachedChapter() { try { return Math.max(1, Number(localStorage.getItem(REACHED_KEY)) || 1); } catch { return 1; } }
-function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(REACHED_KEY, String(n)); } catch { /* no storage */ } }
+export function foundEndings() { try { const v = JSON.parse(localStorage.getItem(scopeKey(ENDINGS_KEY)) || '[]'); return Array.isArray(v) ? v.filter((x) => ENDING_IDS.includes(x)) : []; } catch { return []; } }
+export function addEnding(id) { const f = foundEndings(); if (!f.includes(id)) { f.push(id); try { localStorage.setItem(scopeKey(ENDINGS_KEY), JSON.stringify(f)); } catch { /* no storage */ } } return f; }
+export function reachedChapter() { try { return Math.max(1, Number(localStorage.getItem(scopeKey(REACHED_KEY))) || 1); } catch { return 1; } }
+function noteReached(n) { try { if (n > reachedChapter()) localStorage.setItem(scopeKey(REACHED_KEY), String(n)); } catch { /* no storage */ } }
 
 // The trigger manager of the campaign: the same offer / accept as mission.js TriggerManager, for the missions the
 // campaign shows.  PREVIEW: every trigger type starts at its place (a runner's message, "talk to", "after the last
