@@ -73,9 +73,15 @@ async function run(name, opts, query, plan) {
   const RANGE = drop.km;
   const go = async (label, side, mounted) => {
     step(`bows ${label}`);
+    // a fresh start of the mission each time (New game's way: at the armoury master, his lines skipped by Enter)
+    if ((await G()).stage !== 'carry_bows') {
+      await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; if (h.mount.riding) h.mount.dismount(true); if (g.passResult || g.passShown) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; }
+        if (g.runner.busy) g.runner.quit(); P.ui.skipToPlay(); if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); g.triggers.accept(g.def.id); });
+      await frames(3);
+      for (let i = 0; i < 40; i++) { const x = await G(); if (x.stage === 'carry_bows' && !x.cine && !x.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
+    }
     const setup = await E(async ([side, mounted]) => {
       const P = window.__preview, g = P.game._game, h = P.hero._h;
-      if (g.runner.ctx.stageId !== 'carry_bows') g.runner.enterStage('carry_bows');
       g.bus.emit('SkipConversation', {});
       if (h.mount.riding) h.mount.dismount(true);
       const R = g.locF0('loc_school_range');
