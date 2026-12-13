@@ -15,6 +15,7 @@ import { createUi } from './ui/ui.js';
 import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
+import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
@@ -139,6 +140,7 @@ const hud = document.getElementById('hud');
 let world, manifest, hero, npcs = [], ground = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
+let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -256,11 +258,15 @@ async function boot() {
     mark('mission');
   }
   if (P.get('controls') !== '0') {
-    ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs,
+    ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs.filter((n) => !n.away),
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (P.get('townlife') !== '0') {
+    town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
+    api.town = town.testApi();
+  }
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
@@ -521,13 +527,13 @@ function wallAhead(p, dir, dist) {
 function recentre() {
   state.ground = world.heightAt(state.pos, false);
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
 function bumpInto(p) {
   const g = game && game.bump(p); if (g) return g;
-  for (const n of npcs) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
+  for (const n of npcs) { if (n.away) continue; const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
   return treeAt(p);
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
@@ -748,8 +754,9 @@ function updatePeople(dt) {
     g.nextTurn = 4 + Math.random() * 5;
   }
   for (const n of npcs) {
-    n.breath += dt; pose(n.rig, 0, 0, n.breath);
-    if (n.busy) continue;          // talking to the hero, or in a practice bout (src/game/player)
+    if (n.away) continue;          // gone indoors for the night (src/game/townlife.js)
+    n.breath += dt; pose(n.rig, n.phase || 0, n.amount || 0, n.breath);
+    if (n.busy || n.moving) continue;          // talking to the hero, in a practice bout (src/game/player), under way (townlife.js)
     const p = n.obj.position, dh = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
     n.glanceT -= dt;
     if (n.glanceT < 0) {
@@ -797,7 +804,9 @@ function frame(now) {
   if (!frozen) {
     updateHero(dt);
     if (game) game.update(dt);
+    if (town) town.update(dt);
     updatePeople(dt);
+    if (town) town.pose();
     if (ctl) ctl.update(dt, realDt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);
