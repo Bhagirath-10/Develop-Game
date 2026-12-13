@@ -660,3 +660,6 @@ export const RECIPES = {
   ...Object.fromEntries(['na', 'tin', 'ti', 'ge', 'ka', 'dha', 'dhi'].map((k) => ['tabla_' + k, { n: 1, make: mono(() => tabla(k)) }])),
   noise: { n: 1, make: () => [white(N(2), rng(999))] },
 };
+
+// the tools above, for the recipes of synth_more.js (music of the period, shouts and cries, hooves and wheels)
+export { sr, N, TAU, between, filt, resonate, white, pink, brown, grains, decay, ad, smooth, bell, tone, voice, formants, pluck, strike, norm, tail, loop, periodic, addWrapped, stereoNorm, murmurLoop };
