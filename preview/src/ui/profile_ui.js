@@ -272,6 +272,7 @@ function injectCss() {
   .pf-del { border-color: #a5463a; color: #f0b4a8; }
   /* the journey */
   .p-body.jy { display: flex; flex-direction: column; gap: 14px; }
+  .p-body.jy > * { flex: none; }
   .jy-top { display: flex; flex-wrap: wrap; gap: 10px; }
   .jy-who, .jy-stat, .jy-card { background: rgba(14, 10, 6, 0.72); border: 1px solid var(--u-line); border-radius: 8px; }
   .jy-who { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; }
@@ -331,6 +332,7 @@ function injectCss() {
   @media (max-width: 700px) { .jy-main { grid-template-columns: 1fr; } }
   @media (max-height: 500px) { .jy-stat { padding: 6px 12px; } .jy-top { gap: 8px; } .p-body.jy { gap: 10px; } .jy-path { padding-bottom: 16px; } .pf-box { padding: 16px 20px; } .pf-box h2 { margin-bottom: 12px; } .pf-crests { margin: 12px 0 14px; } }
   /* the mission complete card (in the HUD's pass screen) */
+  body:has(.g-screen.on.pf-done) #hero-ui, body:has(.g-screen.on.pf-done) .ui-pausebtn, body:has(.g-screen.on.pf-done) #run { visibility: hidden; }   /* the card alone: no touch buttons over it */
   .g-screen.pf-done { background: radial-gradient(ellipse at center, rgba(20, 14, 6, 0.35), rgba(6, 4, 2, 0.8)); }
   .pfc { width: min(440px, 92vw); max-height: 94vh; overflow: auto; padding: 20px 24px 18px; background: rgba(14, 10, 6, 0.86); border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); text-align: center; color: var(--u-ink); font-family: var(--sans); animation: pfcin 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #game-ui.hi .pfc { font-family: var(--deva), var(--sans); }
@@ -366,7 +368,15 @@ function injectCss() {
   .pfc-next p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; font-style: italic; color: var(--u-dim); }
   .pfc .btns { margin-top: 16px; display: flex; justify-content: center; }
   .pfc .g-btn { min-width: 160px; padding: 12px 24px; font-size: 18px; }
-  @media (max-height: 500px) { .pfc { padding: 14px 20px 12px; } .pfc-earn { margin: 8px 0 10px; } .pfc-next { margin-top: 10px; padding-top: 8px; } .pfc .btns { margin-top: 10px; } .pfc .g-btn { padding: 10px 22px; } }
+  /* a phone held sideways: two columns (what was earned | the progress and the next mission), Continue below */
+  @media (max-height: 500px) {
+    .pfc { width: min(720px, 94vw); display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-items: start; padding: 14px 22px 12px; }
+    .pfc-k, .g-screen .pfc h2, .pfc-stars, .pfc-earn { grid-column: 1; }
+    .pfc-prog { grid-column: 2; grid-row: 1 / 4; margin-top: 4px; } .pfc-next { grid-column: 2; grid-row: 4 / 6; margin-top: 8px; padding-top: 8px; }
+    .pfc .btns { grid-column: 1 / -1; margin-top: 10px; }
+    .g-screen .pfc h2 { font-size: 22px; } .pfc-stars { font-size: 20px; } .pfc-earn { margin: 8px 0 0; } .pfc-earn span { font-size: 13px; padding: 4px 10px; }
+    .pfc-nodes { margin-top: 8px; } .pfc .g-btn { padding: 10px 22px; font-size: 16px; }
+  }
   `;
   document.head.appendChild(s);
 }
