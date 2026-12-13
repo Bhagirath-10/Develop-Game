@@ -46,9 +46,8 @@ export function installTaps() {
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (!under || !d.el.contains(under)) return;                         // lifted outside the control
     last = { t: performance.now() };
-    // an icon inside a button is an SVG element, which has no click(): send it a click that bubbles up instead
-    if (typeof d.target.click === 'function') d.target.click();
-    else d.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    // an icon inside a button is an SVG element, which has no click(): the control itself is clicked then
+    (typeof d.target.click === 'function' ? d.target : d.el).click();
   }, true);
   // the browser's click of that same touch, if it makes one: dropped, whatever is under the finger by now (the tap may
   // have opened another screen with another control at that place)
