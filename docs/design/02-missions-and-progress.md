@@ -260,6 +260,14 @@ Crew roles (`crew.role` in the schema): `suta_driver`, `archer`, `spearman`, `sc
 | The Naga refugee | his village burned at Khandava | hide him; guide his family; later he repays | **[EPIC]** the Khandava fire |
 | The physician | a healer collecting herbs | gather herbs in the forest; carry a patient | **[EPIC]** *bhishaj* is a known occupation |
 
+**In the game files** (`game/missions/side_w_*.json`): the singing suta, the gambler, the Nishada boy, the ascetic, the horse trader, the physician, and three strangers of the princes' youth in Hastinapura (chapters 2-9) written for the GTA wave. Each has one memorable person, a twist, a choice with two or three endings that change money, Dharma and standing, and a mix of verbs. The campaign shows every open wanderer as a blue "?" side blip in free roam (`campaign.js` `openSide`: requirements and hours); walking into it offers it. **[DESIGN]**
+
+| file | stranger | verbs | twist | the choice |
+|---|---|---|---|---|
+| `side_w_old_charioteer` | Dhruvaka, an old suta whose lord's two horses go to the Gandhara yard for a barley debt tomorrow (Bhanu) | fit the harness, drive, race one lap of the arena road, pay Ashu or fight his grooms, walk him home | the "loyal driver" turned the horses when his lord ordered a charge, and has carried it twenty years | the song at the drivers' fire: the truth (Dharma, the horses open to you later) or the legend (city standing, a nishka) |
+| `side_w_snake_catcher` | Nagadatta, a toothless snake-catcher who will not let a cobra be killed (Sainik) | catch the cobra, creep up unseen to eavesdrop, chase the culprit to the ferry | the cobra's fangs are drawn: a market charmer's snake, planted by Kumbhaka to sell pyre wood at three times the price | the keeper's justice (city standing, a nishka), a quiet penance (Dharma), or a cut of his takings (two nishka, Dharma -4, city standing -1) |
+| `side_w_midwife` | Pushkala, the midwife who "washed the jars for the blind king's hundred sons" (Sainik, at night) | escort against a birth timer, fight the pyre thieves on the burning ground, keep the hut door | the thief who ran from the pyre is the new father, paying her with a dead woman's ear-ring | the law (city standing, a nishka), pay her yourself and keep quiet (Dharma +3, a free ferry), or keep the gold (three nishka, Dharma -5) |
+
 ### B4.2 Random events
 
 **[DESIGN]** Short events near the player. **Blue** marker = help (Dharma up). **Red** marker = stop someone (Dharma up if done fairly, down if cruel). Ignored events come back later (like GTA V). About 30; examples:
@@ -751,6 +759,8 @@ Both runners (the C# `MissionRunner` and the preview's `preview/src/game/mission
 | `watch_cutscene` | the conversation `target` finished |
 
 Rules for every type:
+
+- **All objectives of a stage are open at once.** A `choose` or `watch_cutscene` starts its conversation when the stage begins (it waits only for its speaker to be within 25 m, or, with an `npc_` target, for the player to talk to that person), and a `recite` or `race` asks for its minigame at once. A talk or a choice that must come after a chase, a walk or a count goes in the next stage; the HUD shows the first open objective. A `then` conversation after a choice that should be seen before the mission ends gets its own stage with a `watch_cutscene` (branch on the choice's flag).
 
 - **`done_flag` / `found_flag`**: set to true when the objective is done.
 - **World incidents**: a world system reports what happened to an objective with `ObjectiveIncident {objectiveId, param, amount, value}`. A param with "flag" in its name sets the flag it names (to `value`, default true); any other param adds `amount` (default 1) to the counter it names. The param may also be an object with the name in `flag` / `counter`. This is how `jolt_counter`, `spill_flag`, `weapon_drawn_flag`, `sets_flag_on_fail` and the like are written.
