@@ -95,6 +95,8 @@ class Game {
     this.locs = new Map(locs.locations.map((l) => [l.id, l]));
     this.locCache = new Map(); this.moved = new Map();
     this.hud = new Hud(document.getElementById('game-ui'), { lang: this.params.get('lang') === 'hi' ? 'hi' : 'en' });
+    // a hint is shown once per save: its key is kept in the flags (saved with the world; not journaled by a retry)
+    this.hud.hintOnce = (k) => { const f = k.startsWith('hint.') ? k : 'hint.' + k; if (this.flags.get(f)) return false; this.flags.set(f, true); return true; };
     this.hud.onLang = () => this.relabel();
     // phones: tap the prompt for E, tap the subtitle for the next line
     this.hud.promptBox.addEventListener('click', () => this.interact());
@@ -454,18 +456,22 @@ class Game {
   wireCampaign() {
     const cam = this.campaign, hud = this.hud;
     const T = (o) => (o ? (hud.lang === 'hi' ? o.hi || o.en : o.en) : '');
-    const quote = (t) => { const x = this.text(t).replace(/^\([^)]*\)\s*/, '').replace(/\s+/g, ' ').trim(); return x.length > 64 ? x.slice(0, 62).replace(/\s+\S*$/, '') + '…' : x; };
-    const why = (r) => !r ? '' : r.kind === 'choice' ? `“${quote(r.text)}”` : r.kind === 'ignored' ? `${hud.t('walked_past')}: ${this.text(r.title)}` : r.kind === 'deed' ? r.text : r.title ? this.text(r.title) : '';
     hud.showDharma(true);
+    // the feed is short: "+2 Dharma", "Respect −2: Armoury master".  The same kind of change within a few seconds
+    // adds up on one line instead of stacking new ones (sum: the running total of that line).
+    const sums = new Map();
+    const sum = (key, d) => { const now = performance.now(), s = sums.get(key); const v = s && s.until > now ? s.v + d : d; sums.set(key, { v, until: now + 5000 }); return v; };
+    const sgn = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
     cam.on('Dharma', (e) => {
-      const was = bandOf(e.from), now = bandOf(e.to);
-      hud.consequence(`<b>${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)} ${hud.t('dharma')}</b>${why(e.reason) ? ` <span>— ${esc(why(e.reason))}</span>` : ''}`, e.delta > 0 ? 'good' : 'bad');
-      if (was.id !== now.id) hud.consequence(`${hud.t('band_into')} <b>${hud.t('band_' + now.id)}</b>`, e.delta > 0 ? 'good band' : 'bad band', 7);
+      const was = bandOf(e.from), now = bandOf(e.to); const v = sum('dharma', e.delta);
+      if (v) hud.consequence(`<b>${sgn(v)} ${hud.t('dharma')}</b>`, v > 0 ? 'good' : 'bad', 5, 'dharma');
+      if (was.id !== now.id) hud.consequence(`${hud.t('band_into')} <b>${hud.t('band_' + now.id)}</b>`, e.delta > 0 ? 'good band' : 'bad band', 6);
       audio.ui(e.delta > 0 ? 'objective' : 'back');
     });
     cam.on('Standing', (e) => {
-      const org = ORGS[e.org] ? T(ORGS[e.org]) : e.org;
-      hud.consequence(`<b>${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}</b> ${esc(org)} ${hud.t('standing_word')}`, e.delta > 0 ? 'info up' : 'info down', 5);
+      // an organisation (ORGS) or a person (roster id: the NAMES table), never the id itself
+      const who = ORGS[e.org] ? T(ORGS[e.org]) : hud.name(e.org); const v = sum('st:' + e.org, e.delta);
+      if (v) hud.consequence(`<b>${hud.t('respect')} ${sgn(v)}:</b> ${esc(who)}`, v > 0 ? 'info up' : 'info down', 5, 'st:' + e.org);
     });
     cam.on('Remembered', () => { hud.toast(hud.t('remembered'), 3.5); });
     cam.on('Teaser', (e) => {
@@ -486,7 +492,7 @@ class Game {
     cam.on('TimePassed', () => hud.toast(hud.t('time_passes'), 2));
     cam.on('ChapterStarted', (e) => {
       const ch = cam.data.chapters[e.chapter - 1]; if (!ch) return;
-      hud.chapterCard({ n: e.chapter, title: T(ch.title), hi: hud.lang === 'en' ? ch.title.hi : null, parva: T(ch.parva), event: T(ch.event) });
+      hud.chapterCard({ n: e.chapter, title: T(ch.title), parva: T(ch.parva), event: T(ch.event) });
     });
   }
   // per frame (cheap: the HUD writes only on a change): the wheel and the "Next" line

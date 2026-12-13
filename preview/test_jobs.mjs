@@ -152,7 +152,7 @@ try {
   s = await J();
   check('first Esc only asks (no pause menu)', s.run && (await E(() => window.__preview.ui.mode())) === 'play', { run: s.run, mode: await E(() => window.__preview.ui.mode()) });
   await key('Escape');
-  s = await until('second Esc gives the run up', (x) => !x.run && x.card && /Given up/.test(x.card.res));
+  s = await until('second Esc gives the run up', (x) => !x.run && x.card && /Gave up/.test(x.card.res));
   check('given up cleanly: no timer, no target, blips back', s.timer === null && !s.blips.some((b) => b.id === 'job:target'), s);
   await jobs('goTo', 'malla');
   await until('wrestling offered again', (x) => x.offered === 'malla');
