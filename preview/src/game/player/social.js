@@ -307,7 +307,9 @@ export class Social {
     // the person looks at the hero; the camera eases round a little so both are seen (the first moment only)
     if (m.a.kind === 'mission') m.a.ref.lookUntil = now + 1500;
     if (now - m.t0 < 1400) {
-      const want = h.state.yaw + 0.38; let d = want - h.state.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      // (in the first-person view the hero looks where the camera looks: there the camera turns to the person)
+      const p = m.a.pos(_a); const want = Math.atan2(p.x - h.state.pos.x, p.z - h.state.pos.z) + (h.view && h.view.first ? 0 : 0.38);
+      let d = want - h.state.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       h.state.camYaw += d * Math.min(1, dt * 3.5);
     }
   }

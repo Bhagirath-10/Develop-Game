@@ -52,13 +52,16 @@ const until = async (what, fn, ms = 120000) => {
 };
 const shot = async (file) => { await frames(2); await page.screenshot({ path: path.join(OUT, file + '.png') }); step('picture ' + file); };
 const key = async (k) => { await page.keyboard.press(k); await frames(2); };
-// talk to walker i: open the menu (F) and press the key of an option; the answer comes back
+// talk to walker i: open the menu (F) and pick an option (its id, or a key); the answer comes back
 const talk = async (i, keyName) => {
   await E(() => window.__preview.ui.skipToPlay());
   const who = await E((n) => window.__preview.hero.goToWalker(n), i); await frames(3);
   await key('KeyF');
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
-  await key(keyName); await frames(3);
+  // a choice by its id: the digits of More… / Ask and then its row (social.js testApi); else a key (G: greet)
+  const keys = /^m_/.test(keyName) ? await E((o) => window.__preview.hero.talk.keysFor(o), keyName) : [keyName];
+  for (const k of keys || []) await key(k);
+  await frames(3);
   const s = await H();
   return { who, line: s.line, menu: s.menu };
 };
@@ -93,7 +96,7 @@ await shot('01_crier_choice');
 
 // ------------------------------------------------------------------ 2. loved: alms, mercy, help
 step('loved: alms, a spared foe, help at a chance meeting');
-const alms = await talk(2, 'Digit5');
+const alms = await talk(2, 'm_alms');
 s = await X();
 check('alms given through the talk menu are a deed', s.deeds.some((d) => d.k === 'alms'), { alms, deeds: s.deeds.map((d) => d.k) });
 const spared = await E(() => {
@@ -108,7 +111,7 @@ s = await X();
 check('the town loves him now', s.repute.tone === 'loved', s.repute);
 const greetL = await talk(3, 'KeyG');
 check('namaskara is answered with love', /whole lane speaks well|friend of the poor|May the gods keep you, son/.test(greetL.line || ''), greetL);
-const talkL = await talk(3, 'Digit1');
+const talkL = await talk(3, 'm_talk');
 check('talk: the person speaks of his latest deed', /They say you|You are the one who/.test(talkL.line || ''), talkL);
 await shot('02_loved_talk');
 const cry2 = await E(() => window.__preview.game.echoes().cry(true));
@@ -124,7 +127,7 @@ check('the town fears him now', s.repute.tone === 'feared', s.repute);
 const cry3 = await E(() => window.__preview.game.echoes().cry(true));
 check('the crier tells the crime', !!cry3 && ['strike_person', 'down_person', 'kill_person', 'theft'].includes(cry3.deed), cry3);
 await shot('03_crier_crime');
-const refuse = await talk(0, 'Digit1');
+const refuse = await talk(0, 'm_talk');
 check(`the man he struck (${victim.name}) will not talk to him`, /will not speak|Go away|turns away/.test(refuse.line || ''), refuse);
 const greetF = await talk(3, 'KeyG');
 check('namaskara is answered with fear', /meant no offence|only leave us be|please, go your way/.test(greetF.line || ''), greetF);
@@ -143,7 +146,7 @@ await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'
 // ------------------------------------------------------------------ 4. a rumour with a map mark
 step('a rumour');
 await home();
-const news = await talk(1, 'Digit4');
+const news = await talk(1, 'm_news');
 s = await X();
 const blip = await E(() => { const b = window.__preview.game._game.hud.blips.get('echo:rumour'); return b ? { kind: b.kind, letter: b.letter, pos: b.pos } : null; });
 check('"ask for news": a rumour, and its place marked on the map', !!s.rumour && !!blip && /They say|swears|has a|count|knows|sing|Lights/.test(news.line || ''), { line: news.line, rumour: s.rumour, blip });

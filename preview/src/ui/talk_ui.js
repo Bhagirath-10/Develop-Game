@@ -4,9 +4,9 @@
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CSS = `
-#hero-ui .tk { position: fixed; right: max(16px, env(safe-area-inset-right)); top: 50%; transform: translateY(-42%); width: 220px; pointer-events: auto; display: none; z-index: 2; }
+#hero-ui .tk { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 92px; width: 220px; pointer-events: auto; display: none; z-index: 2; }
 #hero-ui .tk.on { display: block; animation: tkin 0.16s ease-out; }
-@keyframes tkin { from { opacity: 0; transform: translate(12px, -42%); } }
+@keyframes tkin { from { opacity: 0; transform: translateX(12px); } }
 .tk-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 4px 6px; }
 .tk-head b { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #e8c35a; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tk-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(12,9,6,0.55); color: #f4ead6; font: 400 20px/1 system-ui; cursor: pointer; padding: 0; }
@@ -22,7 +22,7 @@ const CSS = `
 .tk-row.bad small { position: relative; margin-left: auto; font: 600 10px/1 system-ui; letter-spacing: 0.1em; text-transform: uppercase; color: #f0a48f; }
 .tk-row .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--k, 0) * 100%); background: linear-gradient(90deg, rgba(184,51,31,0.55), rgba(226,85,58,0.75)); pointer-events: none; }
 .tk-row.nudge small { animation: tknudge 0.5s; } @keyframes tknudge { 30% { transform: scale(1.35); color: #fff; } }
-body.hero-touch #hero-ui .tk { width: 236px; transform: translateY(-36%); }
+body.hero-touch #hero-ui .tk { width: 236px; bottom: max(12px, env(safe-area-inset-bottom)); }
 body.hero-touch .tk-row { min-height: 54px; font-size: 19px; border-radius: 27px; }
 body.hero-touch .tk-row kbd { display: none; }
 `;

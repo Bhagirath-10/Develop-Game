@@ -106,6 +106,7 @@ async function run(name, opts) {
   check('the person turns to the hero', face && face.off < 0.6, face);
   check('the camera eases round a little', face && Math.abs(Math.atan2(Math.sin(face.cam - cam0.cam), Math.cos(face.cam - cam0.cam))) > 0.05, { face, cam0 });
   await shot('menu');
+  if (process.env.TALK_QUICK) { await key('Escape'); await ctx.close(); return; }
 
   // ---------------------------------------------------------------- 3. each kind of choice
   step('greet');
@@ -152,6 +153,7 @@ async function run(name, opts) {
   check('held 0.6 s: Threaten is done (Dharma down, the person steps back)', s && s.dharma < d0 && !s.menu, s && { d: [d0, s.dharma], line: s.line });
   if (!touch) {
     // a quick T (the old shortcut) is not a threat either
+    await E(() => window.__preview.hero.goToWalker(1)); await frames(3);
     await open(); const d1 = (await S()).dharma; await key('KeyT'); await frames(4); s = await S();
     check('desktop: a quick T does nothing', s.dharma === d1 && !!s.menu, { d: [d1, s.dharma] });
     await key('KeyF');
