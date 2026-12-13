@@ -216,9 +216,9 @@ function wallGrime(y0, eave, R) {
   };
 }
 function thatchAge(y0, y1, R) {
-  const tint = 0.9 + R() * 0.15, grey = 0.3 + R() * 0.3;
+  const tint = 0.92 + R() * 0.14, grey = 0.25 + R() * 0.3;
   return (x, y, z, c) => {
-    const t = smooth(y0, y1, y), k = tint * (0.62 + 0.42 * t);
+    const t = smooth(y0, y1, y), k = tint * (0.76 + 0.3 * t);
     const g = grey * (1 - t);                      // old thatch greys toward the eaves
     c.setRGB(k * (1 - 0.22 * g), k * (1 - 0.12 * g), k * (1 + 0.05 * g));
   };
@@ -258,7 +258,8 @@ export function roundHut(bins, o) {
   // cone of thatch, a little uneven, its slope sagging between the rafters, with a thick ragged eave and a knot on top
   const rr = r + 0.8, rh = r * 1.05 + 0.8, sl = Math.hypot(rr, rh), lean = (R() - 0.5) * 0.12;
   const wv = waver(R, 26, 0.045);
-  const cone = bend(new THREE.ConeGeometry(rr, rh, 26, 4, true), wv, [rh / 2, -rh / 2]);
+  // (a cylinder with a tiny top: three's ConeGeometry leaves every other triangle out when it has rows)
+  const cone = bend(new THREE.CylinderGeometry(0.03, rr, rh, 26, 4, true), wv, [rh / 2, -rh / 2]);
   { const p = cone.attributes.position;     // the slope sags a little in the middle (a straight cone looks turned on a lathe)
     for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / rh; p.setY(i, p.getY(i) - Math.sin(Math.PI * t) * 0.12 * rh * 0.25); p.setX(i, p.getX(i) + lean * (1 - t)); }
     cone.computeVertexNormals(); }

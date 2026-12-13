@@ -109,8 +109,11 @@ LEAF_MAT.onBeforeCompile = (sh) => {
     // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
     // away, so the crown is not a smooth ball against the sky
     .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      // (the pattern read again larger, sprays and gaps of one to three metres, so the cut still shows from a hundred
+      // metres, where the fine pattern is averaged away)
       { float rim = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-        if (LEAF_CUT lt < rim * 1.3 - 0.42) discard; }`);
+        float lc = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.06 + 0.37).r;
+        if (LEAF_CUT mix(lt, lc, 0.65) < rim * 1.35 - 0.32) discard; }`);
   sh.fragmentShader = sh.fragmentShader.replace('LEAF_CUT', '');
 };
 LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
@@ -118,7 +121,7 @@ LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
 const TREE_MAT_PHONE = LEAF_MAT.clone();
 TREE_MAT_PHONE.onBeforeCompile = (sh) => {
   LEAF_MAT.onBeforeCompile(sh);
-  sh.fragmentShader = sh.fragmentShader.replace('if ( lt <', 'if (vBark < 0.5 && lt <');
+  sh.fragmentShader = sh.fragmentShader.replace('if ( mix(', 'if (vBark < 0.5 && mix(');
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')

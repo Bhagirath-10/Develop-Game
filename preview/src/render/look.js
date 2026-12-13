@@ -29,13 +29,13 @@ export const TIMES = [
     name: 'afternoon', el: 38, az: 225, exposure: 0.8,
     sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
     fog: [0.72, 0.70, 0.66], fogD: 0.00065, glow: 0.55, skyHaze: 0.32, motes: 0.45,
-    grade: { sat: 1.02, vib: 0.22, contrast: 1.12, warm: [0.032, 0.012, -0.028], cool: [-0.022, -0.004, 0.03], gain: [1.03, 1.0, 0.95] },
+    grade: { sat: 1.06, vib: 0.25, contrast: 1.12, warm: [0.032, 0.012, -0.028], cool: [-0.022, -0.004, 0.03], gain: [1.03, 1.0, 0.95] },
   },
   {
     name: 'morning', el: 13, az: 100, exposure: 1.06,
     sun: [1.0, 0.72, 0.44], sunI: 3.8, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
     fog: [0.86, 0.72, 0.55], fogD: 0.00058, glow: 0.8, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.0, vib: 0.25, contrast: 1.12, warm: [0.05, 0.022, -0.035], cool: [-0.024, 0.0, 0.04], gain: [1.05, 1.0, 0.9] },
+    grade: { sat: 1.03, vib: 0.25, contrast: 1.12, warm: [0.05, 0.022, -0.035], cool: [-0.024, 0.0, 0.04], gain: [1.05, 1.0, 0.9] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.7,

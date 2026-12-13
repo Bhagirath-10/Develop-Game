@@ -145,11 +145,11 @@ export function addGroundDetail(mat, opts = {}) {
         // the fine grain of dry earth (a few decimetres: clods, crumbs, small pale stones), which the soft ground
         // photos lack; it fades into their average with distance through the mipmaps
         vec4 nC = texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13));
-        diffuseColor.rgb *= mix(0.8, 1.12, nC.b * 0.55 + nC.g * 0.45);
-        float pebble = smoothstep(0.8, 0.87, nC.b) * (1.0 - grassy) * (1.0 - pt.b);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.12, 1.06, 1.0) * 1.35, pebble * 0.7);
-        // sun-baked dust is pale and greyish, not orange
-        diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.84);
+        diffuseColor.rgb *= mix(0.8, 1.12, nC.b * 0.55 + nC.g * 0.45) * mix(0.86, 1.1, nC.r * 0.6 + nC.a * 0.4);
+        float pebble = smoothstep(0.86, 0.9, nC.b) * (1.0 - grassy) * (1.0 - pt.b);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.15, pebble * 0.45);
+        // sun-baked dust is a little greyer than the photos
+        diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
         ${paint}
       }`);
     fs = fs.replace('#include <roughnessmap_fragment>', matte);
