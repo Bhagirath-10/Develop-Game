@@ -155,7 +155,7 @@
         {
           "id": "fodder",
           "type": "collect",
-          "hud": { "key": "m.side_act_prayaschitta.o.fodder", "en": "Cut and carry fodder to the stalls.", "hi": "चारा काटकर थानों तक ले जाओ।" },
+          "hud": { "key": "m.side_act_prayaschitta.o.fodder", "en": "Cut and carry fodder to the stalls (4).", "hi": "चारा काटकर थानों तक ले जाओ (4)।" },
           "target": "obj_fodder",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,
@@ -164,7 +164,7 @@
         {
           "id": "water",
           "type": "collect",
-          "hud": { "key": "m.side_act_prayaschitta.o.water", "en": "Fill the troughs from the well.", "hi": "कुएँ से नाँदें भरो।" },
+          "hud": { "key": "m.side_act_prayaschitta.o.water", "en": "Fill the troughs from the well (3).", "hi": "कुएँ से नाँदें भरो (3)।" },
           "target": "obj_water_pot",
           "location": "loc_kuru_goshtha",
           "radius_m": 20,

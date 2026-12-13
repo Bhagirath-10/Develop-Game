@@ -39,6 +39,7 @@ export class Social {
   missionWants() {
     const g = this.h.game; if (!g) return false;
     if (g.triggers.offered || g.droppedNear()) return true;
+    if (g.jobs && g.jobs.wantsInteract()) return true;                // a side activity's spot (activities.js)
     const n = g.nearestTalkable(); if (!n) return false;
     const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
     // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
@@ -66,6 +67,7 @@ export class Social {
     if (elder) list.push('m_blessing');
     list.push('m_help', 'm_intimidate');
     if (warrior && a.sex() === 'male' && !a.sitting) list.push('m_spar');
+    if (this.h.game && this.h.game.economy && this.h.game.economy.traderOf(a)) list.unshift('m_shop');       // a market keeper (economy.js)
     list.push('m_leave');
     return list;
   }
@@ -119,7 +121,7 @@ export class Social {
         const k = day + ':' + id;
         if (this.gifts.has(k)) { this.reply(a, 'r_alms_again'); break; }
         const g = h.game; let gave = false;
-        if (g && g.money >= 0.02) { g.money -= 0.02; gave = true; }
+        if (g && (g.purse ? g.purse.can(0.02) : g.money >= 0.02)) { if (g.purse) g.purse.spend(0.02, 'alms'); else g.money -= 0.02; gave = true; }
         else { const food = ['item_fruit_jujube', 'item_apupa', 'item_saktu', 'item_meal_odana'].find((x) => h.satchel.count(x) > 0); if (food) { h.satchel.take(food, 1); gave = true; } }
         if (!gave) { h.toast(h.w('nothing_to_give'), 1.5); break; }
         this.gifts.set(k, true); h.addDharma(2, 'alms'); h.addStanding(a, 2);
@@ -132,6 +134,7 @@ export class Social {
         if (this.dharmaToday.taunt > -5) { const sub = ELDER.test(id) ? 3 : 1; this.dharmaToday.taunt -= sub; h.addDharma(-sub, 'intimidated'); }
         h.addStanding(a, -2); this.react(a, 'step_back'); this.reply(a, 'r_intimidate'); break;
       }
+      case 'm_shop': { this.close(); const e = h.game.economy, s = e.traderOf(a); if (s) e.openShop(s); return; }
       case 'm_spar': this.close(); this.reply(a, 'r_spar_yes'); h.melee.startSpar(a); return;
       case 'm_leave': break;
     }

@@ -14,6 +14,8 @@ import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh } from './render/bvh.js';
+import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
+import { timed, span } from './render/perf.js';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -170,6 +172,59 @@ function setFarTrees(group, near, cut) {
   }
 }
 
+// A geometry with fewer triangles (meshoptimizer's simplifier: it only drops corners, so the texture coordinates and
+// normals of the ones kept stay right): keep about `keep` of them, moving the surface by at most `err` of the model's size.
+async function lighter(geo, keep, err) {
+  const t0 = performance.now();
+  try { await MeshoptSimplifier.ready; } catch { return geo; }
+  if (!geo.index || geo.index.count < 3000) return geo;
+  const pos = geo.attributes.position, F = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { F[i * 3] = pos.getX(i); F[i * 3 + 1] = pos.getY(i); F[i * 3 + 2] = pos.getZ(i); }
+  const idx = new Uint32Array(geo.index.array);
+  let lod = null;
+  try { [lod] = MeshoptSimplifier.simplify(idx, F, 3, Math.floor((idx.length * keep) / 3) * 3, err, []); } catch { return geo; }
+  if (!lod || lod.length < 3 || lod.length > idx.length * 0.9) return geo;
+  const g = geo.clone();
+  g.setIndex(new THREE.BufferAttribute(pos.count > 65535 ? lod : new Uint16Array(lod), 1));
+  span('tree_lod', performance.now() - t0);
+  return g;
+}
+
+// Leaf cards thinned out: about `keep` of the cards (each a small picture of a leaf spray on two triangles), each kept one
+// made 1 / sqrt(keep) larger about its middle, so the crown keeps its size, cover and shade with fewer, larger sprays.
+function thinCards(geo, keep) {
+  const t0 = performance.now();
+  if (!geo.index) return geo;
+  const idx = geo.index.array, pos = geo.attributes.position, n = pos.count;
+  const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = (x) => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+  for (let t = 0; t < idx.length; t += 3) { const a = find(idx[t]); par[find(idx[t + 1])] = a; par[find(idx[t + 2])] = a; }
+  const k = 1 / Math.sqrt(keep), kept = new Uint8Array(n), out = [];
+  let card = 0; const chosen = new Map();
+  for (let t = 0; t < idx.length; t += 3) {
+    const r = find(idx[t]);
+    let on = chosen.get(r);
+    if (on === undefined) { on = ((card++ * 0.6180339887) % 1) < keep; chosen.set(r, on); }
+    if (on) { out.push(idx[t], idx[t + 1], idx[t + 2]); kept[idx[t]] = kept[idx[t + 1]] = kept[idx[t + 2]] = 1; }
+  }
+  if (card < 50) return geo;
+  // the middle of each kept card, then its corners pushed out from it
+  const sum = new Map();
+  for (let i = 0; i < n; i++) if (kept[i]) { const r = find(i); const c = sum.get(r) || [0, 0, 0, 0]; c[0] += pos.getX(i); c[1] += pos.getY(i); c[2] += pos.getZ(i); c[3]++; sum.set(r, c); }
+  const P = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (kept[i]) { const c = sum.get(find(i)); const cx = c[0] / c[3], cy = c[1] / c[3], cz = c[2] / c[3]; x = cx + (x - cx) * k; y = cy + (y - cy) * k; z = cz + (z - cz) * k; }
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+  }
+  const g = geo.clone();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  span('tree_lod', performance.now() - t0);
+  return g;
+}
+
 // Real tree models (pipeline/tree, exported by build_assets.py) for the trees near the walker.
 const NEAR_MAX = 120;               // most real trees of one model drawn at once
 const SHADOW_NEAR = 34;             // the phone tier: the near trees drawn into the sun shadow map (m)
@@ -189,15 +244,21 @@ class NearTrees {
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
-    this.loading = loadGLB(base + manifest.trees.glb).then((g) => {
+    this.loading = loadGLB(base + manifest.trees.glb).then(async (g) => {
       const parts = {};
       g.scene.traverse((o) => { if (o.isMesh) parts[o.userData.name || o.name] = o; });
       for (let k = 0; k < TREE_MODELS.length; k++) {
         const row = [];
         for (const part of ['trunk', 'leaves']) {
           const src = parts[`tree${k}_${part}`]; if (!src) continue;
-          const im = new THREE.InstancedMesh(src.geometry, mats[src.material.name] || mats.leaf_neem, NEAR_MAX);
+          // the phone: the trunk and its branches with about a quarter of their triangles (3k-12k each; the bark at a
+          // phone's size shows no difference), and half the leaf cards, larger (a phone's low step: less again)
+          let geo = src.geometry;
+          if (RQ.phone) geo = part === 'trunk' ? await lighter(geo, RQ.low ? 0.18 : 0.25, 0.006) : thinCards(geo, RQ.low ? 0.4 : 0.5);
+          const im = new THREE.InstancedMesh(geo, mats[src.material.name] || mats.leaf_neem, NEAR_MAX);
           im.count = 0; im.castShadow = castShadow; im.receiveShadow = true; im.frustumCulled = false;
+          // the colours from the start, so the shader made before the first update is the one it draws with
+          im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_MAX * 3).fill(1), 3);
           im.onBeforeShadow = shadowCountOn; im.onAfterShadow = shadowCountOff;
           this.group.add(im); row.push(im);
         }
@@ -246,7 +307,9 @@ const PIECE = 250, PIECE_SHORT = 100, PIECE_MIN = 30000;
 // the middle-sized ones (walls, roofs and earthworks of a smaller town, 6k-30k triangles) in quarters of the tile: the
 // quarters past the phone's view distance or behind the camera are not drawn, at the cost of a draw or two more
 const PIECE_MID = 500, PIECE_MID_MIN = 6000;
-// a fine-detail material of few triangles (a few hundred pots) in 250 m pieces, not 100 m: fewer draws for little
+// a fine-detail material of few triangles (a few hundred pots) in 250 m pieces, not 100 m: fewer draws for little;
+// one of 6000 triangles or fewer is not cut at all (one draw, at every distance: six draws of a few hundred
+// triangles each cost more than the triangles)
 const SHORT_SMALL = 8000;
 // materials of fine detail (the beams, posts and rails of the timber houses: about half the town's triangles; pots,
 // gold work, goods, cloth, the clay cows) drawn only this near on the phone tier; from farther the walls and roofs read
@@ -314,11 +377,13 @@ export async function loadTile(tile, base, opts) {
   const pause = opts.pause || (() => null);
   const group = new THREE.Group(); group.name = tile.id;
   group.userData.tile = tile;
+  const tf = performance.now();
   const [ter, st, place, groundBuf] = await Promise.all([
     loadGLB(base + tile.terrain), loadGLB(base + (tile.static_pbr || tile.static)),
     fetch(base + tile.placements).then((r) => r.json()),
     fetch(base + tile.ground).then((r) => r.arrayBuffer()),
   ]);
+  span('tile_files', performance.now() - tf);
 
   // Ground: the exported mesh as built.  PBR tiles (manifest terrain_layers): keep the glTF materials, the first
   // primitive is the opaque base layer, the others are ground layers blended over it (COLOR_0 alpha = how much shows).
@@ -361,6 +426,7 @@ export async function loadTile(tile, base, opts) {
 }
 
 const FLAT_PBR = new Set(['road', 'yard', 'crop', 'street', 'sand']);
+const WATERS = new Set(['river', 'water', 'moat']);
 async function finishTile(group, ground, st, place, opts, groundBvh) {
   const pause = opts.pause || (() => null);
   const tile = group.userData.tile;
@@ -385,7 +451,7 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
   group.add(st.scene);
   await pause();
   // a dressed place (the school of arms, src/school.js): adds trees and props to the placements, so before the trees
-  const dressed = opts.dress ? opts.dress.dress(tile, place, ground, group, opts) : null;
+  const dressed = opts.dress ? timed('tile_dress', () => opts.dress.dress(tile, place, ground, group, opts)) : null;
   await pause();
 
   // One merged copy of the solid parts, only for walking (stand on platforms and walls, bump into houses).
@@ -415,14 +481,16 @@ async function finishTile(group, ground, st, place, opts, groundBvh) {
       // only the very big ones (the town's timber and thatch): a piece is a draw of its own, and the ground layers and
       // the smaller materials cost less as one draw than as the pieces in view
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
-      if (isStatic(o, st.scene) && (tris > PIECE_MID_MIN || (tris > 500 && SHORT[o.material.name]))) big.push(o);
-      // a ground layer seen from above only: one pass (a two-sided see-through material is otherwise drawn twice)
-      if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene))) o.material.forceSinglePass = true;
+      // (a fine-detail material of few triangles stays one draw: its pieces cost more draws than its triangles)
+      if (isStatic(o, st.scene) && (tris > PIECE_MID_MIN || (tris > SHORT_SMALL && SHORT[o.material.name]))) big.push(o);
+      // a ground layer or the water, seen from above only: one pass (a two-sided see-through material is otherwise
+      // drawn twice, with two shaders)
+      if (o.material.transparent && o.material.side === THREE.DoubleSide && (o.userData.isGround || !isStatic(o, st.scene) || WATERS.has(o.material.name))) o.material.forceSinglePass = true;
     });
     for (const o of big) {
       const tris = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
       const cell = SHORT[o.material.name] ? (tris > SHORT_SMALL ? PIECE_SHORT : PIECE) : tris > PIECE_MIN ? PIECE : PIECE_MID;
-      pieces.push(...chunkMesh(o, group, cell)); await pause();
+      pieces.push(...timed('tile_pieces', () => chunkMesh(o, group, cell))); await pause();
     }
   }
   await groundBvh; await colliderBvh;
@@ -465,7 +533,8 @@ export class World {
       let p = this.loadingTiles.get(id);
       if (!p) {
         const tile = this.m.tiles.find((t) => t.id === id);
-        p = loadTile(tile, this.base, opts).then((e) => {
+        // opts.warm(group): its shaders and pictures made before it is put into the world (streaming, main.js)
+        p = loadTile(tile, this.base, opts).then(async (e) => { if (opts.warm) await opts.warm(e.group); return e; }).then((e) => {
           e.tile = tile; this.tiles.set(id, e); this.placeTile(e); this.root.add(e.group);
           if (this.phoneTier !== undefined) this.castersOf(e);
           this.cullAt = null;

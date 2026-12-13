@@ -168,7 +168,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_digging_tools.f.seen_yard",
-            "en": "You were seen in the yard. Purochana will guard his tools now."
+            "en": "You were seen in the yard. Purochana will guard his tools now.",
+            "hi": "तुम आँगन में देख लिए गए। अब पुरोचन अपने औज़ारों पर पहरा बिठाएगा।"
           }
         }
       ],
@@ -213,7 +214,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_digging_tools.f.seen_waiting",
-            "en": "The watchman saw you behind the woodpile."
+            "en": "The watchman saw you behind the woodpile.",
+            "hi": "पहरेदार ने तुम्हें लकड़ी के ढेर के पीछे देख लिया।"
           }
         }
       ],
@@ -320,7 +322,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_digging_tools.f.killed_watchman",
-        "en": "You killed the old watchman. Vidura did not send you to kill."
+        "en": "You killed the old watchman. Vidura did not send you to kill.",
+        "hi": "तुमने बूढ़े पहरेदार को मार डाला। विदुर ने तुम्हें हत्या करने नहीं भेजा था।"
       }
     },
     {
@@ -330,7 +333,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_digging_tools.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -487,7 +491,8 @@
       "id": "no_harm",
       "text": {
         "key": "m.ch04_prep_digging_tools.medal.noharm",
-        "en": "Get the tools without harming the watchman."
+        "en": "Get the tools without harming the watchman.",
+        "hi": "पहरेदार को कोई हानि पहुँचाए बिना औज़ार ले आओ।"
       },
       "check": {
         "type": "not",
@@ -504,7 +509,8 @@
       "id": "cover",
       "text": {
         "key": "m.ch04_prep_digging_tools.medal.cover",
-        "en": "Leave the broken spade in the ditch."
+        "en": "Leave the broken spade in the ditch.",
+        "hi": "टूटी कुदाल खाई में छोड़ दो।"
       },
       "check": {
         "type": "objective_done",

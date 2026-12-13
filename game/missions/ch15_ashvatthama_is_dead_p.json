@@ -241,8 +241,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_p.o.foot_guard",
-            "en": "Break the foot guard of the Malava elephant.",
-            "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो।"
+            "en": "Break the foot guard of the Malava elephant (8).",
+            "hi": "मालव हाथी के पैर-रक्षकों को तोड़ो (8)।"
           },
           "target": "npc_s_elephant_crew",
           "count": 8

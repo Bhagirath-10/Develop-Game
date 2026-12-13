@@ -142,7 +142,7 @@
       "objectives": [
         {
           "id": "beat_friends", "type": "defeat",
-          "hud": { "key": "m.ch02d.o.lane", "en": "The cheat's friends are waiting in the lane. Put them down.", "hi": "धोखेबाज़ के साथी गली में घात लगाए हैं। उन्हें गिराओ।" },
+          "hud": { "key": "m.ch02d.o.lane", "en": "The cheat's friends are waiting in the lane. Put them down (2).", "hi": "धोखेबाज़ के साथी गली में घात लगाए हैं। उन्हें गिराओ (2)।" },
           "target": "npc_x_dice_cheat_friend", "count": 2
         }
       ],

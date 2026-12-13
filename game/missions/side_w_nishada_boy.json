@@ -148,8 +148,8 @@
           "type": "hit_targets",
           "hud": {
             "key": "m.side_w_nishada_boy.o.show",
-            "en": "Show him: hit the gourds. Five arrows.",
-            "hi": "उसे दिखाओ: लौकियों पर निशाना लगाओ। पाँच बाण।"
+            "en": "Show him: hit the gourds (3). Five arrows.",
+            "hi": "उसे दिखाओ: लौकियों पर निशाना लगाओ (3)। पाँच बाण।"
           },
           "target": "obj_gourd_targets",
           "count": 3,

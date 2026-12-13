@@ -122,8 +122,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch10_the_road_to_exile.o.break_it_up",
-            "en": "Break up the fight before the king's men come with spears.",
-            "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको।"
+            "en": "Break up the fight before the king's men come with spears (5).",
+            "hi": "राजा के लोग भाले लेकर आएँ, उससे पहले लड़ाई रोको (5)।"
           },
           "target": "obj_riot",
           "count": 5,

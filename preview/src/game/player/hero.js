@@ -20,12 +20,14 @@ import { Melee } from './melee.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { Rides } from './rides.js';
 import { Satchel, Carry } from './satchel.js';
 import { Social } from './social.js';
 import { Actor, actorsNear } from './actors.js';
 import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
+import { Patra } from '../../ui/patra.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -41,12 +43,15 @@ export class HeroControl {
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
+    this.rides = new Rides(this);        // other people's horses and carts (rides.js)
     this.counts = { jump: 0, vault: 0, climb: 0, dodge: 0, strike: 0, shot: 0 };      // done since the start (the test reads them)
     this.actors = new WeakMap(); this.clips = {}; this.clipNow = null; this.gesture = null; this.throwAnim = null;
     this.localHp = 100; this.wheelOpen = false; this.satchelOpen = false; this.timeScale = 1; this.lastPrompt = null;
     this.ui = new Controls(this);
+    this.patra = new Patra(this);           // palm-leaf letters, the doota, tasks (src/ui/patra.js)
     this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
     this.bridge();
+    this.rides.init();
     if (this.game) this.game.c.heroControls = this;
     this.setupMouse();
     this.ready = true;
@@ -141,20 +146,22 @@ export class HeroControl {
     if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return false;
     this.input.device = 'kb';
     this.input.key(e, true);
-    if (this.social.menu || this.wheelOpen || this.satchelOpen) {
-      if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|Tab)/.test(e.code)) return true;
+    if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) {
+      if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|KeyA|KeyD|KeyH|Tab)/.test(e.code) && (this.shopOpen || !/^Key[ADH]/.test(e.code))) return true;
     }
     return !MOVE_KEYS.has(e.code) && /^(Space|KeyF|KeyE|KeyR|Tab|KeyC|Control|KeyQ|KeyH|KeyG|Digit[1-4]|Enter|KeyT|KeyZ)/.test(e.code);
   }
   keyUp(e) { this.input.key(e, false); }
   // Esc (ui.js): closes an open wheel or menu first
   back() {
+    if (this.shopOpen) { this.game.economy.closeShop(); return true; }          // the market's panel (economy.js)
+    if (this.patra.open) { this.patra.show(false); return true; }
     if (this.social.menu) { this.social.close(); return true; }
     if (this.wheelOpen) { this.closeWheel(null); return true; }
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
     return false;
   }
-  shift(d) { this.mount.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
+  shift(d) { this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
   ownsTouch() { return true; }
 
   // ---- the context: what the buttons mean now
@@ -173,12 +180,15 @@ export class HeroControl {
     const m = this.mount, g = this.game;
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';
+    if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
+    const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
     if (hN) return 'mount';
     if (cN) return 'board';
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
+    const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
     // a thing to pick up or a person to meet: the nearer one
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
     if (thing && person) return person.pos(_a).distanceTo(this.state.pos) < Math.hypot(thing.pos.x - this.state.pos.x, thing.pos.z - this.state.pos.z) + 0.3 ? 'talk' : 'pick_up';
@@ -193,9 +203,12 @@ export class HeroControl {
       case 'leave_chariot': return this.mount.leaveChariot();
       case 'mount': return this.mount.mount();
       case 'board': return this.mount.board();
+      case 'take_horse': case 'take_cart': return this.rides.take();
       case 'mission': return g ? g.interact() : false;
       case 'pick_up': return this.carry.pickUp();
       case 'talk': return this.social.interact(null);
+      case 'yield': return g.heat.offerYield();
+      case 'trade': return g.economy.contextPress();
       default: return false;
     }
   }
@@ -217,14 +230,16 @@ export class HeroControl {
     const K = (c) => keys.has(c);
     let f = locked ? 0 : (K('KeyW') || K('ArrowUp') ? 1 : 0) - (K('KeyS') || K('ArrowDown') ? 1 : 0) - inp.stick.y - this.c.tune.pad.y;
     let r = locked ? 0 : (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) + inp.stick.x + this.c.tune.pad.x;
-    if (this.social.menu || this.wheelOpen || this.satchelOpen) { if (this.social.menu || this.satchelOpen) { f = 0; r = 0; } }
+    if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) { if (this.social.menu || this.satchelOpen || this.shopOpen) { f = 0; r = 0; } }
+    if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
     this.ctxNow = ctx;
+    const shopWas = this.shopOpen; if (shopWas && !locked) g.economy.keys(P);      // the market's panel has the keys (economy.js)
     if (locked) { this.melee.setBlock(false); if (this.bow.aiming) this.bow.setAim(false); if (this.social.menu) this.social.close(); if (this.wheelOpen) this.closeWheel(null); }
 
     // ---- menus open: they take the keys
-    if (this.social.menu) {
+    if (shopWas) { /* economy.keys above */ } else if (this.social.menu) {
       if (P('k:ArrowUp') || P('k:KeyW') || P('p:12')) this.social.move(-1);
       if (P('k:ArrowDown') || P('k:KeyS') || P('p:13')) this.social.move(1);
       if (P('k:Enter') || P('k:Space') || P('p:0')) this.social.confirm();
@@ -239,7 +254,8 @@ export class HeroControl {
       if (P('p:12') || P('p:13')) { this.satchelSel = ((this.satchelSel || 0) + (P('p:13') ? 1 : -1) + list.length) % Math.max(1, list.length); this.ui.showSatchel(true); }
       if (P('p:0') && list.length) { this.satchel.use(list[(this.satchelSel || 0) % list.length].id); this.toggleSatchel(false); }
       for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const it = this.satchel.items()[i - 1]; if (it) { this.satchel.use(it.id); this.toggleSatchel(false); } }
-    } else if (!locked && !auto) this.actions(ctx, f, r, P, D, T, Rl);
+    } else if (this.patra.open) { if (!locked) this.patra.pad(P); }
+    else if (!locked && !auto) this.actions(ctx, f, r, P, D, T, Rl);
 
     // ---- weapon wheel (held): the direction of the mouse / right stick / finger picks
     if (this.wheelOpen) {
@@ -404,12 +420,14 @@ export class HeroControl {
     const g = this.game;
     this.melee.update(dt, this.input);
     this.bow.update(dt, real);
-    this.satchel.update(dt); this.carry.update(dt); this.social.update();
+    this.satchel.update(dt); this.carry.update(dt); this.social.update(); this.rides.update(dt);
+    if (g && g.economy) g.economy.update(dt);
     this.melee.posePeople(); this.social.pose();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }
     this.ui.update(dt, real);
+    this.patra.update(dt);
   }
 
   // ======================================================================= hooks for the automatic test (test_controls.mjs)
@@ -417,6 +435,7 @@ export class HeroControl {
     const h = this;
     const r1 = (v) => Math.round(v * 10) / 10;
     return {
+      patra: h.patra.testApi(),
       state: () => ({ ctx: h.ctxNow, mode: h.moves.mode, speed: r1(h.state.speed), bala: r1(h.moves.bala), crouch: h.moves.crouch, swim: h.moves.swim, wade: h.moves.wade, air: h.moves.air, action: h.moves.action && h.moves.action.kind,
         y: r1(h.state.pos.y * 10) / 10, hp: r1(h.hp()), dhyana: r1(h.bow.dhyana), focus: h.bow.focus, marks: h.bow.marks.length, aiming: h.bow.aiming, draw: r1(h.bow.draw), arrows: h.weapons.arrows, shots: h.bow.shots,
         weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),
@@ -484,6 +503,7 @@ export class HeroControl {
         else if (what && what.startsWith('straw') && h.game) p = h.game.sceneOf(h.game.straw[Number(what.slice(5))].pos).add(V(0, 1.25, 0));
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
+      rides: h.rides.testApi(),
       _h: h,
     };
   }

@@ -8,7 +8,9 @@ import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './sto
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
 import { loadSettings, storeSettings, applyCss, pickLanguage, defaults } from './settings.js';
 import * as SV from './saves.js';
-import { PauseMap, iconCanvas } from './map.js';
+import { PauseMap, iconCanvas, routeCanvas } from './map.js';
+import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
+import { gpsRoute, heatCircle } from './radar.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
@@ -564,7 +566,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color });
       }
       return out;
     };
@@ -577,19 +579,24 @@ class Ui {
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
     const kinds = [['you', 'you'], ['giver', 'giver'], ['side', 'side_blip'], ['event', 'event_blip'], ['event_red', 'event_blip'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
-      ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint']];
+      ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint'],
+      ...Object.keys(BLIP_KINDS).filter((k) => !['waypoint', 'objective', 'area', 'npc', 'giver', 'side', 'event'].includes(k)).map((k) => [k, () => kindLabel(k, this.lang)])];
     el('h4', 'mp-h', side, esc(this.t('legend')));
     const leg = el('div', 'mp-leg', side);
     for (const [k, label] of kinds) {
       const all = () => k === 'you' ? [player()] : k === 'waypoint' ? (this.waypoint ? [this.waypoint] : []) : [...blips(), ...places].filter((b) => b.kind === k);
       if (!all().length && k !== 'waypoint') continue;
       const b = el('button', 'mp-item', leg); b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'legend_' + k;
-      b.appendChild(iconCanvas(k, k === 'giver' ? { letter: 'A' } : {})); el('span', '', b, esc(this.t(label)));
+      b.appendChild(iconCanvas(k, k === 'giver' ? { letter: 'A' } : {})); el('span', '', b, esc(typeof label === 'function' ? label() : this.t(label)));
       b.addEventListener('click', () => {
         const list = all(); if (!list.length) return; const me = player();
         list.sort((a, c) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(c.x - me.x, c.y - me.y));
         this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
       });
+    }
+    for (const [k, on] of [['route', () => !!gpsRoute()], ['search', () => !!heatCircle()]]) {
+      if (!on()) continue;
+      const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
     }
     const tools = el('div', 'mp-tools', host);
     const tool = (id, label, fn, cls = '') => { const b = el('button', 'mp-tool ' + cls, tools, label); b.type = 'button'; b.title = this.t(id); b.dataset.ui = 'map_' + id; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); };
@@ -835,6 +842,7 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    b.on('ActivityEnded', (e) => { if (!e.abandoned) this.autosave(); });     // a side activity's record (activities.js)
     // a new chapter (campaign.js): an autosave, and the chapter's own save for the Chapters menu (doc 11 C11.1)
     if (g.campaign) g.campaign.on('ChapterStarted', (e) => {
       mem({ t: 'chapter', n: e.chapter });
@@ -1022,6 +1030,7 @@ class Ui {
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
       holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
+      saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
   }

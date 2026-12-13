@@ -32,11 +32,14 @@ export class Session {
       r.lastResult = null; r.lastCtx = null;
       g.triggers.declined.clear(); g.triggers.offered = null; g.triggers.hideAll(); g.triggers.acc = 1;
       g.cpHero = null; g.headOff = false; g.clearDropped();
+      if (g.heat) g.heat.reset();                 // the wanted level is not saved (player/heat.js)
       g.hud.clearBlip('ui:waypoint');
       // the story starts again: the first mission, no choices made, no ending playing
       g.bigChoice = null; g.endingRunning = false; g.hud.letterboxOn(false); g.hud.choices(null);
       if (g.runner.missions.ch01_school_of_arms) g.def = g.runner.missions.ch01_school_of_arms;
       if (g.campaign) g.campaign.reset();
+      if (g.jobs) g.jobs.reset();
+      if (g.patra) g.patra.reset();
       g.setHour(8);
     }
     const m = this.c.manifest();
@@ -99,6 +102,9 @@ export class Session {
       },
       // the story campaign (src/game/campaign.js): the choices made, how missions ended, chance meetings
       campaign: g && g.campaign ? g.campaign.toJson() : null,
+      // the side activities' records (src/game/activities.js)
+      jobs: g && g.jobs ? g.jobs.toJson() : null,
+      patra: g && g.patra ? g.patra.toJson() : null,          // the palm-leaf letters (src/ui/patra.js)
       ...extra.body,
     };
     return { body, position, active };
@@ -122,6 +128,8 @@ export class Session {
       for (const [k, n] of Object.entries(b.missions.fails || {})) log.fails.set(k, n);
       for (const u of b.missions.unlocks || []) log.unlocks.add(u);
       if (g.campaign) g.campaign.fromJson(b.campaign);
+      if (g.jobs) g.jobs.fromJson(b.jobs);
+      if (g.patra) g.patra.fromJson(b.patra);
     }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;

@@ -182,11 +182,13 @@
           },
           "reason": {
             "key": "m.ch03_the_new_border.f.carts_left",
-            "en": "You left the teacher's carts on the road."
+            "en": "You left the teacher's carts on the road.",
+            "hi": "तुम गुरु की गाड़ियों को रास्ते में छोड़ आए।"
           },
           "warn_first": {
             "key": "m.ch03_the_new_border.w.carts_left",
-            "en": "Go back to the carts."
+            "en": "Go back to the carts.",
+            "hi": "गाड़ियों के पास वापस जाओ।"
           },
           "warn_seconds": 15
         }
@@ -368,7 +370,8 @@
           },
           "reason": {
             "key": "m.ch03_the_new_border.f.kripi_hurt",
-            "en": "The teacher's wife was hurt on your watch."
+            "en": "The teacher's wife was hurt on your watch.",
+            "hi": "तुम्हारे पहरे में गुरु-पत्नी को चोट लगी।"
           }
         }
       ],
@@ -510,7 +513,8 @@
       },
       "reason": {
         "key": "m.ch03_the_new_border.f.hurt_household",
-        "en": "You struck the teacher's household or your own captain."
+        "en": "You struck the teacher's household or your own captain.",
+        "hi": "तुमने गुरु के परिवार या अपने ही नायक पर वार किया।"
       }
     },
     {
@@ -520,7 +524,8 @@
       },
       "reason": {
         "key": "m.ch03_the_new_border.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -762,7 +767,8 @@
       "id": "no_force",
       "text": {
         "key": "m.ch03_the_new_border.medal.ferry",
-        "en": "Win the ferry without force."
+        "en": "Win the ferry without force.",
+        "hi": "बिना बल प्रयोग के घाट जीतो।"
       },
       "check": {
         "type": "not",
@@ -779,7 +785,8 @@
       "id": "fast_ambush",
       "text": {
         "key": "m.ch03_the_new_border.medal.ambush",
-        "en": "Beat off the ambush in under 60 seconds."
+        "en": "Beat off the ambush in under 60 seconds.",
+        "hi": "60 सेकंड से कम में घात को पीछे धकेलो।"
       },
       "check": {
         "type": "not",

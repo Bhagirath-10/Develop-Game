@@ -93,6 +93,13 @@ export class NearAnimals {
     }).catch(() => null))).then(() => { this.ready = true; });
   }
 
+  // the models as their copies are drawn (for making their shaders before the first copy is shown)
+  models() {
+    const scenes = [...this.src.values()].map((s) => s.g.scene);
+    for (const sc of scenes) sc.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
+    return { traverse: (fn) => { for (const sc of scenes) sc.traverse(fn); } };
+  }
+
   take(id) {
     const pool = this.free.get(id); if (pool && pool.length) return pool.pop();
     const s = this.src.get(id); const o = cloneSkinned(s.g.scene);

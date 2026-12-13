@@ -1,0 +1,109 @@
+name: Open-world systems
+
+# The open-world systems of the game, each played in its own job by its own test (preview/test_<key>.mjs): the
+# wanted level and the watch, the living town, the market, side jobs, other people's mounts, the palm-leaf letters,
+# the radar, the deeds and rumours, the hero's extra moves, the phone speed, the play-test fixes, the music and voices.
+# The page is the one a passing "Review preview" run built and tested (its artifact preview-site), with the code
+# rebuilt from this commit, as missions.yml does.  A test file that does not exist yet is skipped.
+# Nothing secret is used: only the built-in token, to read the preview run's artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run:
+        description: 'id of a passing "Review preview" run whose tested page (artifact preview-site, kept 7 days) to use'
+        required: true
+  workflow_call:
+    inputs:
+      preview_run:
+        description: 'id of the "Review preview" run with the artifact preview-site; empty: this run'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systems-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+
+jobs:
+  test:
+    # public repositories only: no job runs in a private repository (owner's rule)
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    name: System ${{ matrix.key }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions]
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tested page (artifact preview-site of this run)
+        if: ${{ !inputs.preview_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+      - name: The tested page (artifact preview-site of the given preview run)
+        if: ${{ inputs.preview_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-site
+          path: res/site
+          run-id: ${{ inputs.preview_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - name: Packing the page - the code from this commit, the models from the preview run
+        working-directory: preview
+        run: |
+          set -e
+          npm ci
+          npm run build
+          test -f ../res/site/assets/manifest.json
+          cp site/app.js site/index.html ../res/site/
+          rm -rf ../res/site/assets/game && cp -r site/assets/game ../res/site/assets/game
+          rm -rf site && mv ../res/site site
+      - name: Playwright (Chromium)
+        working-directory: preview
+        run: |
+          set -e
+          npm install --no-save "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+      - name: Test ${{ matrix.key }}
+        id: run
+        working-directory: preview
+        env:
+          KEY: ${{ matrix.key }}
+        run: |
+          set +e
+          if [ ! -f "test_$KEY.mjs" ]; then echo "test_$KEY.mjs is not in this commit: skipped" | tee -a "$GITHUB_STEP_SUMMARY"; echo "code=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          node "test_$KEY.mjs"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "test_$KEY.mjs: exit $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: system-${{ matrix.key }}
+          path: preview/out/${{ matrix.key }}
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Result
+        if: ${{ steps.run.outputs.code != '0' }}
+        run: |
+          echo "test_${{ matrix.key }}.mjs failed (see the log above and the pictures in the artifact system-${{ matrix.key }})."
+          exit 1

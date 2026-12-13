@@ -1,0 +1,246 @@
+// The radar (the mini-map, top right; doc 11 C1) in the GTA manner: round, turning with the camera so that up is
+// where the camera looks, a north mark on its rim, the blips upright (the kinds table, src/ui/radar_kinds.js) and the
+// far ones that matter held on the rim with an arrow, red dots for foes and the king's watch, the watch's search area
+// flashing red and saffron while the hero is wanted (g.heat), and a gold GPS line to the way mark or the objective,
+// planned over the built tiles' walk grid (src/game/nav.js) a few ms at a time and planned again as the hero moves.
+// It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
+import * as THREE from 'three';
+import { Nav } from '../game/nav.js';
+import { blipSpec, drawBlip } from './radar_kinds.js';
+
+const GOLD = '#f2c14e', DARK = '#1b140d';
+const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
+const REPLAN_MS = 1500, REPLAN_M = 10;     // the route is planned again after 1.5 s of moving, or 10 m
+const ARRIVED_M = 8;
+let current = null;                         // the one radar (the pause map asks it for the route)
+
+export function gpsRoute() { return current ? current.route : null; }
+export function heatCircle() { return current ? current.heatKm() : null; }
+// plan the route to the target at once (the pause map after a new way mark; the game is paused then)
+export function gpsPlanNow(ms = 40) { if (current) current.pump(performance.now(), ms, true); }
+
+export class Radar {
+  // o: { cv, world, state, camera, manifest, base, game() -> game or null, waypoint() -> km or null, phone }
+  constructor(o) {
+    this.o = o; this.cv = o.cv; this.ctx = o.cv.getContext('2d');
+    this.cv.style.borderRadius = '50%';
+    this.imgs = {};
+    for (const t of o.manifest.tiles) { if (!t.map) continue; const im = new Image(); im.src = o.base + t.map; this.imgs[t.id] = im; }
+    this.nav = new Nav(o.world);
+    this.route = null; this.job = null; this.target = null;
+    this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
+    this.R = R_WALK; this.speed = 0; this.last = null;
+    this.heading = 0;                         // compass bearing of the camera (0 north, +pi/2 east)
+    this.foes = []; this.foesT = 0;
+    this.drawMs = []; this.planMs = 0;
+    this._dir = new THREE.Vector3();
+    current = this;
+  }
+  game() { return this.o.game ? this.o.game() : null; }
+  heroKm() { return this.o.world.toWorldKm(this.o.state.pos); }
+
+  // where the GPS goes: the way mark, else the blip of the lowest route number (the objective)
+  targetKm() {
+    const wp = this.o.waypoint && this.o.waypoint(); if (wp) return { x: wp.x, y: wp.y, kind: 'waypoint' };
+    const g = this.game(); if (!g || !g.hud) return null;
+    let best = null, rank = 1e9;
+    for (const b of g.hud.blips.values()) {
+      const r = blipSpec(b.kind).route; if (r === undefined || r >= rank) continue;
+      const p = g.blipPos(b); if (!p) continue; best = { x: p.x, y: p.y, kind: b.kind }; rank = r;
+    }
+    return best;
+  }
+  heatKm() {
+    const g = this.game(); const h = g && g.heat;
+    if (!h || !(h.level > 0) || !h.lastSeen || !g.f0ToKm) return null;
+    const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
+  }
+
+  // the route: planned again when the target moves, after 1.5 s or 10 m of the hero's moving; the plan runs a few ms
+  // a call; between plans the route's start follows the hero and the points he has passed drop off
+  pump(now, budgetMs, force = false) {
+    const me = this.heroKm(); const tg = this.targetKm(); this.target = tg;
+    if (!tg || Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 < ARRIVED_M) { this.route = null; this.job = null; this.planAt.tx = NaN; return; }
+    const P = this.planAt;
+    const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
+    // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
+    const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
+    if (this.job && moved > 50) this.job = null;
+    if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
+      this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now;
+      P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
+    }
+    if (this.job) {
+      const t0 = performance.now();
+      for (;;) {
+        const r = this.job.next();
+        if (r.done) {
+          this.job = null; this.planMs = this.nav.stats.lastMs;
+          this.route = r.value || [{ x: me.x, y: me.y }, { x: tg.x, y: tg.y }];    // no way found: straight
+          this.routeOk = !!r.value; break;
+        }
+        if (performance.now() - t0 > budgetMs) break;
+      }
+    }
+    // the route's start is the hero; points he has come near drop off
+    const rt = this.route;
+    if (rt && rt.length >= 2) {
+      rt[0] = { x: me.x, y: me.y };
+      while (rt.length > 2 && Math.hypot(rt[1].x - me.x, rt[1].y - me.y) * 1000 < 4) rt.splice(1, 1);
+      const end = rt[rt.length - 1]; if (Math.hypot(end.x - tg.x, end.y - tg.y) * 1000 > 25) rt.push({ x: tg.x, y: tg.y });
+    }
+  }
+  routeLengthM() { const r = this.route; if (!r) return 0; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y); return s * 1000; }
+
+  // foes and the watch, a few times a second (systems.foes() looks at the mission's objectives)
+  updateFoes(now) {
+    if (now - this.foesT < 300) return; this.foesT = now; this.foes.length = 0;
+    const g = this.game(); if (!g) return;
+    try {
+      if (g.sys && g.sys.foes) for (const n of g.sys.foes()) if (n.pos && n.obj && !n.gone) { const k = g.f0ToKm(n.pos); this.foes.push({ x: k.x, y: k.y, kind: 'enemy' }); }
+      const guards = g.heat && typeof g.heat.guards === 'function' ? g.heat.guards() : null;
+      if (guards) for (const n of guards) {
+        const p = n && (n.pos || (n.n && n.n.pos)); if (!p || n.gone || n.dead) continue;
+        const k = g.f0ToKm(p); this.foes.push({ x: k.x, y: k.y, kind: 'guard' });
+      }
+    } catch { /* a mission between states */ }
+  }
+
+  draw(now = performance.now()) {
+    const t0 = performance.now();
+    const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
+    const me = this.heroKm();
+    // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast
+    let dt = 0;
+    if (this.last) { dt = (now - this.last.t) / 1000; if (dt > 0.02) { const v = Math.hypot(me.x - this.last.x, me.y - this.last.y) * 1000 / dt; this.speed += (Math.min(v, 40) - this.speed) * Math.min(1, dt * 2.5); this.last = { x: me.x, y: me.y, t: now }; } else dt = 0; }
+    else this.last = { x: me.x, y: me.y, t: now };
+    const want = R_WALK + (R_FAST - R_WALK) * THREE.MathUtils.smoothstep(this.speed, 6, 14);
+    this.R += (want - this.R) * Math.min(1, dt * 1.6);
+    const k = rim / this.R;                        // pixels a metre
+    // up = where the camera looks
+    o.camera.getWorldDirection(this._dir);
+    if (Math.hypot(this._dir.x, this._dir.z) > 1e-3) this.heading = Math.atan2(this._dir.x, -this._dir.z);
+    const th = this.heading, cs = Math.cos(th), sn = Math.sin(th);
+    const mx = me.x * 1000, my = me.y * 1000;
+    // km -> canvas pixels, turned with the camera
+    const S = (xKm, yKm, out) => { const u = (xKm * 1000 - mx) * k, v = -(yKm * 1000 - my) * k; out[0] = c + u * cs + v * sn; out[1] = c - u * sn + v * cs; return out; };
+    const q = this._q || (this._q = [0, 0]);
+    this.pump(now, o.phone ? 3 : 5);
+    this.updateFoes(now);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, W);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(c, c, rim, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#3a2f22'; ctx.fillRect(0, 0, W, W);
+    // the built tiles' map pictures, turned
+    ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
+    const reach = this.R * 1.5;
+    for (const t of o.manifest.tiles) {
+      const im = this.imgs[t.id]; if (!im || !im.complete || !im.naturalWidth) continue;
+      const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
+      if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
+      ctx.drawImage(im, x, y, 1000, 1000);
+    }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(20,14,8,0.12)'; ctx.fillRect(0, 0, W, W);
+    const g = this.game();
+    // the watch's search area: red and saffron by turns, like the lamps of the night watch
+    const h = this.heatKm();
+    if (h) {
+      S(h.x, h.y, q); const r = h.r * 1000 * k; const on = Math.floor(now / 420) % 2 === 0;
+      ctx.fillStyle = on ? 'rgba(214,48,36,0.30)' : 'rgba(243,156,31,0.30)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // watchers and where they look during a stealth part
+    if (g && g.stealthWatchers) {
+      for (const w of g.stealthWatchers().keys()) {
+        const p = g.f0ToKm(w.pos); S(p.x, p.y, q);
+        ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.PI - w.yaw - th);
+        ctx.fillStyle = w.meter > 0 ? 'rgba(230,60,40,0.35)' : 'rgba(240,220,160,0.18)';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 45 * k, -Math.PI / 2 - 1.05, -Math.PI / 2 + 1.05); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e04a2f'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    // the GPS line
+    const rt = this.route;
+    if (rt && rt.length >= 2) {
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+      ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 6.5; ctx.stroke();
+    }
+    // foes and the watch: red dots (only those in view)
+    for (const f of this.foes) { S(f.x, f.y, q); if (Math.hypot(q[0] - c, q[1] - c) < rim - 4) drawBlip(ctx, f.kind, q[0], q[1], 1, f, now); }
+    ctx.restore();
+    // the rim and the north mark on it
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(27,20,13,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 1, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
+    const nx = c - Math.sin(th) * (rim - 18), ny = c - Math.cos(th) * (rim - 18);
+    ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(nx, ny, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e0ad4f'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 21px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', nx, ny + 1);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    // the blips, upright; the ones that matter held on the rim with an arrow when far
+    const edge = rim - 16;
+    const blips = g && g.hud ? g.hud.blips.values() : (o.waypoint && o.waypoint() ? [{ kind: 'waypoint', pos: o.waypoint() }] : []);
+    for (const b of blips) {
+      const p = g ? g.blipPos(b) : b.pos; if (!p) continue;
+      const spec = blipSpec(b.kind);
+      S(p.x, p.y, q); let dx = q[0] - c, dy = q[1] - c; const d = Math.hypot(dx, dy);
+      const out = d > edge;
+      if (out && !spec.edge) continue;
+      if (!out && b.kind === 'objective' && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
+      if (out) {
+        dx *= edge / d; dy *= edge / d;
+        const a = Math.atan2(dy, dx);
+        ctx.save(); ctx.translate(c + dx, c + dy); ctx.rotate(a);
+        ctx.fillStyle = b.color === 'red' ? '#e04a2f' : spec.color; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(spec.size + 11, 0); ctx.lineTo(spec.size + 2, -6.5); ctx.lineTo(spec.size + 2, 6.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+        drawBlip(ctx, b.kind, c + dx, c + dy, 0.85, b, now);
+      } else drawBlip(ctx, b.kind, q[0], q[1], 1, b, now);
+    }
+    // the hero: the arrow turned by where he faces against the camera
+    const face = Math.PI - o.state.yaw;
+    ctx.save(); ctx.translate(c, c); ctx.rotate(face - th);
+    ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = DARK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(10, 11); ctx.lineTo(0, 5.5); ctx.lineTo(-10, 11); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+    const ms = performance.now() - t0; this.drawMs.push(ms); if (this.drawMs.length > 60) this.drawMs.shift();
+  }
+
+  // the test hooks (window.__preview.radar)
+  testApi(extra = {}) {
+    const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+    return {
+      state: () => {
+        const me = this.heroKm(); const tg = this.target;
+        return { heading: this.heading, R: this.R, speed: this.speed, target: tg, hero: me, route: this.route ? this.route.map((p) => ({ x: p.x, y: p.y })) : null, routeOk: !!this.routeOk,
+          routeM: this.routeLengthM(), straightM: tg ? Math.hypot(tg.x - me.x, tg.y - me.y) * 1000 : 0, planning: !!this.job, planMs: this.planMs, drawMs: avg(this.drawMs), drawMax: this.drawMs.length ? Math.max(...this.drawMs) : 0,
+          nav: { ...this.nav.stats, grids: this.nav.grids.size }, heat: this.heatKm(), foes: this.foes.length, planAt: { ...this.planAt } };
+      },
+      blockedKm: (x, y) => this.nav.blockedKm(x, y),
+      // does the line between two km points, 1 m (and 1.6 m) over the ground, cross a tile collider?  how many times
+      segmentHits: (a, b) => {
+        const w = this.o.world, ray = this._ray || (this._ray = new THREE.Raycaster());
+        const cols = [...w.tiles.values()].map((e) => e.collider).filter(Boolean); let n = 0;
+        for (const hh of [1.0, 1.6]) {
+          const pa = w.toLocal(a.x, a.y), pb = w.toLocal(b.x, b.y); pa.y = (w.heightAt(pa, false) ?? 0) + hh; pb.y = (w.heightAt(pb, false) ?? 0) + hh;
+          const dir = pb.clone().sub(pa); const len = dir.length(); if (len < 1e-3) continue;
+          ray.set(pa, dir.normalize()); ray.far = len; n += ray.intersectObjects(cols, false).length;
+        }
+        return n;
+      },
+      // is a km point under a roof or on a wall (a collider over it higher than a step)?
+      pointInside: (p) => {
+        const w = this.o.world, ray = this._ray || (this._ray = new THREE.Raycaster());
+        const cols = [...w.tiles.values()].map((e) => e.collider).filter(Boolean);
+        const v = w.toLocal(p.x, p.y); const g = w.heightAt(v, false) ?? 0; v.y = 400;
+        ray.set(v, new THREE.Vector3(0, -1, 0)); ray.far = 500;
+        const h = ray.intersectObjects(cols, false); return h.length > 0 && h[0].point.y > g + 0.6;
+      },
+      planNow: (ms = 2000) => { this.pump(performance.now(), ms, true); return !this.job; },
+      ...extra,
+    };
+  }
+}

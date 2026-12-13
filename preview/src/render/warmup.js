@@ -1,0 +1,116 @@
+// Shaders made in small slices (main.js precompile, and each part that streams in behind the title).
+//
+// renderer.compile(scene) sends every new shader of a scene off to the GPU side at once.  Where the browser makes them
+// one after the other (software graphics such as SwiftShader in the Android emulator, many phones), the first question
+// the page then asks about any of them (three.js asks when the shader is first used) waits for ALL of them: one task
+// of tens of seconds on a slow phone, with nothing drawn and no input taken.  Here the scene is gone through one object
+// at a time: an object whose material needs a new shader has it made (with KHR_parallel_shader_compile a few side by
+// side, polled without waiting), waited for, and the page gets a frame before the next one.  The total work is the
+// same; no single task is longer than one shader.
+//
+// The objects are compiled against a small stand-in of the scene (copies of its lights, its fog and environment):
+// three.js otherwise walks the whole scene for its lights at every compile call.  The shaders are the same ones the
+// real frame asks for (three.js keys them by what they need: the numbers of lights and shadows, fog, environment ...),
+// so the real frame finds them made.  Where the frame is drawn into a picture first (the image chain of the computer
+// tiers), the compile does the same, so the shaders made are the ones the frame uses (not screen variants of them).
+import * as THREE from 'three';
+import { span } from './perf.js';
+
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+export class ShaderWarmer {
+  // renderer, scene, camera; target(): the render target the scene is drawn into (or null: the screen)
+  constructor({ renderer, scene, camera, target = () => null }) {
+    Object.assign(this, { renderer, scene, camera, target });
+    const gl = renderer.getContext();
+    this.parallel = !!gl.getExtension('KHR_parallel_shader_compile');
+    this.seen = new WeakSet();             // programs waited for
+    this.done = new Set();                 // object + material keys compiled (the object, its material, its version)
+    this.stats = { calls: 0, programs: 0, waitMs: 0, slices: 0 };
+  }
+
+  // a stand-in scene with copies of the real one's lights (as many, of the same kinds, casting shadows the same way),
+  // its fog and its environment; made again when those change
+  stage() {
+    const lights = [];
+    this.scene.traverseVisible((o) => { if (o.isLight && o.layers.test(this.camera.layers)) lights.push(o); });
+    const sc = this.scene;
+    const key = lights.map((l) => `${l.type}${l.castShadow ? 's' : ''}`).join(',') + `|${sc.fog ? sc.fog.uuid : ''}|${sc.environment ? sc.environment.uuid : ''}`;
+    if (this.stageKey !== key) {
+      const st = new THREE.Scene();
+      for (const l of lights) { const c = l.clone(false); c.castShadow = l.castShadow; st.add(c); if (c.target) st.add(c.target); }
+      this.stageScene = st; this.stageKey = key;
+    }
+    const st = this.stageScene;
+    st.fog = sc.fog; st.environment = sc.environment; st.environmentIntensity = sc.environmentIntensity;
+    return st;
+  }
+
+  // what decides an object's shader besides its material (three.js WebGLPrograms.getParameters)
+  static key(o, m) {
+    const g = o.geometry, a = g ? g.attributes : {};
+    return `${m.id}:${m.version}:${o.isInstancedMesh ? 'i' + (o.instanceColor ? 'c' : '') : ''}${o.isSkinnedMesh ? 's' : ''}${o.isBatchedMesh ? 'b' : ''}` +
+      `${o.receiveShadow ? 'r' : ''}${o.isPoints ? 'p' : o.isLine ? 'l' : o.isSprite ? 'S' : ''}:${a.color ? a.color.itemSize : 0}${a.tangent ? 't' : ''}` +
+      `${g && g.morphAttributes && g.morphAttributes.position ? 'm' + g.morphAttributes.position.length : ''}`;
+  }
+
+  // the objects under root whose shaders are not made yet, one per kind
+  todo(root) {
+    const out = [], keys = new Set();
+    root.traverse((o) => {
+      if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (!m || m.visible === false) continue;           // never drawn (the walking colliders)
+        const k = ShaderWarmer.key(o, m);
+        if (this.done.has(k) || keys.has(k)) continue;
+        keys.add(k); out.push({ o, k });
+      }
+    });
+    return out;
+  }
+
+  // makes the shaders under root; pause(): the caller's break (a frame when its time slice is used up).  One call at a
+  // time: a second waits for the first.
+  warm(root, pause) {
+    const run = (this.queue || Promise.resolve()).then(() => this.run(root, pause));
+    this.queue = run.catch(() => null);
+    return run;
+  }
+  async run(root, pause = () => null) {
+    if (!root) return;
+    const r = this.renderer, list = this.todo(root);
+    if (!list.length) return;
+    const st = this.stage();
+    const batch = this.parallel ? 3 : 1;       // made side by side where the GPU side can
+    let fresh = [];
+    for (let i = 0; i < list.length; i++) {
+      const { o, k } = list[i];
+      const n0 = r.info.programs.length, t = performance.now();
+      const rt = r.getRenderTarget(), want = this.target();
+      try {
+        if (want !== rt) r.setRenderTarget(want);
+        r.compile(o, this.camera, st);
+      } catch (e) { console.warn('compile', e); } finally { if (want !== rt) r.setRenderTarget(rt); }
+      this.done.add(k); this.stats.calls++;
+      span('shader_queue', performance.now() - t);
+      for (const p of r.info.programs.slice(n0)) if (!this.seen.has(p)) fresh.push(p);
+      if (fresh.length >= batch || (i === list.length - 1 && fresh.length)) { await this.settle(fresh); fresh = []; await pause(); }
+    }
+  }
+
+  // waits for the given programs: polled between short sleeps where the browser can tell without waiting, then asked
+  // for (three.js checks them and reads their uniforms once, here rather than in the middle of a frame)
+  async settle(list) {
+    const t = performance.now();
+    try { this.renderer.getContext().flush(); } catch { /* lost context */ }
+    if (this.parallel) {
+      for (let k = 0; k < 2000 && list.some((p) => !p.isReady()); k++) await sleep(k < 10 ? 4 : 16);
+    }
+    for (const p of list) { this.seen.add(p); try { p.getUniforms(); } catch (e) { console.warn('program', e); } }
+    const ms = performance.now() - t;
+    span('shader_wait', ms); this.stats.programs += list.length; this.stats.waitMs += ms; this.stats.slices++;
+  }
+
+  // programs made elsewhere (a frame drawn) count as waited for
+  markAll() { for (const p of this.renderer.info.programs) this.seen.add(p); }
+}

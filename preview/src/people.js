@@ -14,6 +14,7 @@ import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { gltfLoader } from './gltf.js';
 import { RQ } from './render/quality.js';
 import { track, skip, crowd } from './render/crowd.js';
+import { timed, span } from './render/perf.js';
 
 const gltf = gltfLoader();
 
@@ -56,6 +57,7 @@ function toCloth(m, sheen) {
       transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest,
     });
     if (m.normalMap) c.normalScale.copy(m.normalScale);
+    if (c.transparent) c.forceSinglePass = true;
     return c;
   }
   const c = new THREE.MeshPhysicalMaterial({
@@ -68,10 +70,25 @@ function toCloth(m, sheen) {
   return c;
 }
 
+// The phone tier (RQ.phone): the glTF's physical materials (KHR_materials_specular, sheen) as standard ones (the same
+// look at a phone's size: their specular is the standard one), and see-through two-sided parts (hair cards, the eyes'
+// cornea) drawn in one pass: each kind of material a shader less to make at load, and less work in every pixel.
+const phonePlain = new WeakMap();
+function forPhone(m) {
+  if (!RQ.phone) return m;
+  if (m.isMeshPhysicalMaterial) {
+    let c = phonePlain.get(m);
+    if (!c) { c = new THREE.MeshStandardMaterial().copy(m); phonePlain.set(m, c); }
+    m = c;
+  }
+  if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;
+  return m;
+}
+
 function paint(root, colours) {
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const list = (Array.isArray(o.material) ? o.material : [o.material]).map(forPhone);
     const out = list.map((m) => {
       const key = (m.name || '').replace(/\.\d+$/, '');
       const name = baseName(m);
@@ -309,19 +326,31 @@ function relaxForearms(root, bones) {
   }
 }
 
+// The height of the person (name tag, head, seat on a horse): the top of the bounding box, but no more than 0.3 m over
+// the base of the head bone, so a spear or a bow held up (the armoury master's spear: 2.54 m) does not count
+// (turbans and crowns stay inside the 0.3 m).
+function bodyHeight(root, bones, box) {
+  const h = box.max.y - box.min.y, head = bones['DEF-spine.006'];
+  if (!head) return h;
+  root.updateMatrixWorld(true);
+  const y = head.getWorldPosition(new THREE.Vector3()).y - box.min.y;
+  return y > 0.8 ? Math.min(h, y + 0.3) : h;
+}
+
 export async function loadCharacter(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
   const bones = {};
   root.traverse((o) => { if (o.isBone) bones[o.userData.name || o.name] = o; });   // GLTFLoader drops the dots from names; userData keeps them
-  mergeSkinned(root);
-  paint(root, colours || {});
+  timed('char_merge', () => { mergeSkinned(root); paint(root, colours || {}); });
+  const tf = performance.now();
   const far = RQ.phone ? await farBody(root) : null;
+  span('char_far_body', performance.now() - tf);
   const clips = (g.animations || []).filter((c) => c.tracks.length);
   if (clips.length) {
     hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
     const box = new THREE.Box3().setFromObject(root);
-    const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
+    const rig = { root, bones, height: bodyHeight(root, bones, box), footY: box.min.y, rest: {} };
     rig.anim = makeAnimator(root, clips, root.userData.rathayuga_clips || {});
     contactShadow(rig);
     rig.far = far; track(rig);
@@ -331,7 +360,7 @@ export async function loadCharacter(url, colours) {
   hangRigidParts(root, bones);   // 2. hang the rigid pieces on the bones
   relaxForearms(root, bones);    // 3. then let the forearms hang naturally; the bracers go with them
   const box = new THREE.Box3().setFromObject(root);
-  const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
+  const rig = { root, bones, height: bodyHeight(root, bones, box), footY: box.min.y, rest: {} };
   for (const n of ['DEF-thigh.L', 'DEF-thigh.R', 'DEF-shin.L', 'DEF-shin.R', 'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', 'DEF-spine.003', 'DEF-foot.L', 'DEF-foot.R']) {
     if (bones[n]) rig.rest[n] = bones[n].quaternion.clone();
   }

@@ -177,8 +177,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.load",
-            "en": "Take arrow bundles from the cart.",
-            "hi": "गाड़ी से बाणों के गट्ठर लो।"
+            "en": "Take arrow bundles from the cart (2).",
+            "hi": "गाड़ी से बाणों के गट्ठर लो (2)।"
           },
           "target": "item_arrow_bundles_6",
           "count": 2,
@@ -325,8 +325,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_p.o.riders",
-            "en": "Turn back the Kaurava horsemen chasing the king's chariot.",
-            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ।"
+            "en": "Turn back the Kaurava horsemen chasing the king's chariot (6).",
+            "hi": "राजा के रथ का पीछा करते कौरव घुड़सवारों को लौटाओ (6)।"
           },
           "target": "npc_s_cavalry",
           "count": 6

@@ -48,7 +48,9 @@ function addPhoto(mat, tex, repeat, gain = 1.45) {
           diffuseColor.rgb *= mix(1.0, g * photoGain, 0.85);
         }`);
   };
-  mat.customProgramCacheKey = () => `photo-${repeat}-${tex.uuid}`;
+  // the shader is the same for every picture and repeat (they are uniforms): one shader for all of them (it was one
+  // per material: a dozen shaders to make at load)
+  mat.customProgramCacheKey = () => 'photo';
   return mat;
 }
 

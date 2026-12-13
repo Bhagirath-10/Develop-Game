@@ -1,9 +1,18 @@
-// A light score in an Indian classical feel, made while it plays: the tanpura drone (a loop of its four strings,
-// synth.js), now and then a short bansuri phrase in the raga of the hour (a live oscillator with breath, slides and
-// grace notes), and a soft tabla theka (keherwa) while the player is in action (archery, stealth, a timer, a fight).
-// It sits low under everything, steps back under dialogue, cutscenes and the mission stingers (audio.js), and the
-// settings turn it off.  The scheduler runs on its own timer, a little ahead of the clock, so slow frames do not
-// break the rhythm.
+// The score: a light music of the period made while it plays, that follows what the player is doing (doc 13 C5: layers
+// that cross-fade, after RDR2), in five moods:
+//   calm     the drone, now and then a venu (bamboo flute) phrase in the raga of the hour; a temple bell at dawn and dusk
+//   explore  on the move: a soft mridanga and a vina walking on the raga's notes join in
+//   tension  sneaking, a watcher's meter rising, wanted but unseen: no flute; a low heartbeat on the dundubhi, lone vina notes
+//   chase    wanted and seen, or riding hard with foes about: the dhol drives fast, the flute in quick runs
+//   combat   foes at hand (the hero's melee.foes()): the mridanga and the dundubhi in a fighting pattern, the dhol under it
+// and stings over them: victory (the dundubhi, a dhol roll, the conch, bells), defeat (falling vina notes, two slow
+// drum strokes, then quiet), the conch for big moments (the watch in force, a fight against many).
+// Each layer is a gain node; a mood sets the layer gains with a time constant (fast into a fight, slow back to calm),
+// and a mood holds a few seconds after its reason ends, so the music does not flicker.  The drums play from one step
+// clock on a timer a little ahead of the audio clock (slow frames do not break the rhythm); a light hit is left out
+// when many voices sound (the phone).  The mood is looked at four times a second, not every frame.
+// No tabla, sitar or shehnai (doc 13 C5: they come centuries later).
+import * as THREE from 'three';
 import { SA } from './synth.js';
 
 // ragas by the hour (their notes as semitones over Sa going up and coming down, and where a phrase may rest)
@@ -13,98 +22,239 @@ const RAGAS = {
   afternoon: { name: 'Bhimpalasi', up: [0, 3, 5, 7, 10], down: [0, 2, 3, 5, 7, 9, 10], rest: [0, 5, 7] },
   evening: { name: 'Yaman', up: [-1, 2, 4, 6, 7, 9, 11], down: [0, 2, 4, 6, 7, 9, 11], rest: [0, 4, 11] },
 };
-const THEKA = [['dha', 1], ['ge', 0.55], ['na', 0.7], ['ti', 0.5], ['na', 0.75], ['ka', 0.45], ['dhi', 0.85], ['na', 0.6]];   // keherwa, 8 beats
-const BEAT = 0.29;                     // seconds a beat (a calm walking pace)
-const FLUTE_SA = SA * 2;               // the bansuri's Sa (C#4)
-const DUR = [0.32, 0.45, 0.6, 0.8, 1.1, 1.5];
+export const MOODS = ['calm', 'explore', 'tension', 'chase', 'combat'];
+const LAYERS = ['drone', 'flute', 'vina', 'soft', 'pulse', 'drive', 'battle'];
+const MIX = {
+  calm: { drone: 0.34, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0, battle: 0 },
+  explore: { drone: 0.26, flute: 0.4, vina: 0.3, soft: 0.3, pulse: 0, drive: 0, battle: 0 },
+  tension: { drone: 0.4, flute: 0, vina: 0.3, soft: 0, pulse: 0.6, drive: 0, battle: 0 },
+  chase: { drone: 0.22, flute: 0.42, vina: 0, soft: 0, pulse: 0, drive: 0.7, battle: 0 },
+  combat: { drone: 0.22, flute: 0.3, vina: 0, soft: 0, pulse: 0, drive: 0.25, battle: 0.75 },
+};
+const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.21 };     // seconds a step of the drum clock
+const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3 };       // the cross-fade into a mood (time constant)
+const HOLD = { combat: 4, chase: 6, tension: 3, explore: 3, calm: 0 };                   // seconds a mood stays after its reason ends
+const ORDER = ['combat', 'chase', 'tension', 'explore'];
+// drum patterns, a list a step: [sound, gain, offset in steps]
+const PAT = {
+  soft: [[['mrd_tha', 0.6]], 0, 0, 0, 0, 0, [['mrd_nam', 0.35]], 0, [['mrd_ta', 0.3]], 0, 0, 0, [['mrd_nam', 0.4]], 0, [['mrd_ta', 0.25]], 0],
+  pulse: [[['dundubhi', 0.75], ['mrd_tha', 0.45, 0.8]], 0, 0, [['dhol_tilli', 0.12]]],
+  drive: [[['dhol_dagga', 1]], [['dhol_tilli', 0.5]], [['dhol_tilli', 0.35]], [['dhol_dagga', 0.8]], [['dhol_tilli', 0.5]], [['dhol_dagga', 0.7]], [['dhol_tilli', 0.55]], [['dhol_tilli', 0.4], ['mrd_ta', 0.3]]],
+  battle: [[['dundubhi', 0.9], ['mrd_dhin', 0.8]], [['mrd_ta', 0.4]], [['mrd_nam', 0.6]], [['mrd_ta', 0.4]], [['mrd_tha', 0.8]], [['mrd_ta', 0.4]], [['mrd_nam', 0.6]], [['mrd_dhin', 0.7]],
+    [['dundubhi', 0.7], ['mrd_tha', 0.7]], 0, [['mrd_nam', 0.6]], [['mrd_ta', 0.5]], [['mrd_dhin', 0.8]], [['mrd_ta', 0.4]], [['mrd_nam', 0.6]], [['mrd_ta', 0.5], ['dhol_tilli', 0.4]]],
+};
+const FLUTE_SA = SA * 2;               // the venu's Sa (C#4)
+const DUR = [0.32, 0.45, 0.6, 0.8, 1.1, 1.5], DUR_FAST = [0.14, 0.19, 0.24, 0.32, 0.45];
 const any = (a) => a[Math.floor(Math.random() * a.length)];
+const _v = new THREE.Vector3();
 
 export class Music {
   constructor(s) {
     this.s = s; const ctx = s.ctx;
-    this.drone = ctx.createGain(); this.drone.gain.value = 0.34; this.drone.connect(s.musicBus);
-    this.melody = ctx.createGain(); this.melody.gain.value = 0.42; this.melody.connect(s.musicBus);
-    this.tablaG = ctx.createGain(); this.tablaG.gain.value = 0; this.tablaG.connect(s.musicBus);
+    this.bed = ctx.createGain(); this.bed.connect(s.musicBus);                      // every layer; a sting lowers it
+    this.stingG = ctx.createGain(); this.stingG.gain.value = 0.9; this.stingG.connect(s.musicBus);
+    this.L = {}; this.want = {};
+    for (const k of LAYERS) { const g = ctx.createGain(); g.gain.value = MIX.calm[k]; g.connect(this.bed); this.L[k] = g; this.want[k] = MIX.calm[k]; }
+    this.live = Object.fromEntries(LAYERS.map((k) => [k, 0]));                     // audio time a fading layer still plays until
     this.wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.22, 0.09, 0.035, 0.015]));
     this.droneSrc = null; this.nextPhrase = ctx.currentTime + 4; this.phrases = 0;
-    this.action = false; this.tablaOn = false; this.beat = 0; this.nextBeat = 0;
-    this.raga = RAGAS.afternoon;
+    this.mood = 'calm'; this.forced = null; this.reason = Object.fromEntries(ORDER.map((k) => [k, -1e9]));
+    this.stepLen = STEP.calm; this.step = 0; this.nextStep = 0; this.hits = 0; this.skipped = 0;
+    this.moveT = 0; this.fought = new Set(); this.prevHp = 100; this.quietUntil = 0; this.lastConch = -1e9;
+    this.stings = { victory: 0, defeat: 0, conch: 0 }; this.log = []; this.night = false; this.vinaNote = 0;
+    this.raga = RAGAS.afternoon; this.nextBell = ctx.currentTime + 30;
     this.timer = setInterval(() => this.schedule(), 100);
   }
   state() {
-    return { on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, tabla: this.tablaOn, phrases: this.phrases, action: this.action };
+    const r2 = (v) => Math.round(v * 100) / 100;
+    return {
+      on: this.s.vol.musicOn, playing: !!this.droneSrc && this.s.vol.musicOn && this.s.vol.music > 0, raga: this.raga.name, mood: this.mood, forced: this.forced,
+      mix: { ...this.want }, gains: Object.fromEntries(LAYERS.map((k) => [k, r2(this.L[k].gain.value)])), bed: r2(this.bed.gain.value),
+      drums: LAYERS.some((k) => k !== 'drone' && k !== 'flute' && k !== 'vina' && this.want[k] > 0), tabla: false, hits: this.hits, skipped: this.skipped,
+      phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
+    };
   }
-  // per frame: the drone once its loop is made, the raga of the hour, whether the player is in action
-  update() {
-    const s = this.s, c = s.c;
+
+  // ---------------------------------------------------------------- per frame: the drone once made; the mood four times a second
+  update(dt) {
+    const s = this.s;
     if (!this.droneSrc) {
       const b = s.buffer('tanpura');
-      if (b) { const src = s.ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(this.drone); src.start(s.ctx.currentTime + 0.05); this.droneSrc = src; }
+      if (b) { const src = s.ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(this.L.drone); src.start(s.ctx.currentTime + 0.05); this.droneSrc = src; }
     }
-    // twice a second: the raga of the hour; action = archery, a stealth part, a running timer, a fight or a race
-    const now = performance.now(); if (now < (this.lookT || 0)) return; this.lookT = now + 500;
-    this.raga = RAGAS[c.timeName()] || RAGAS.afternoon;
-    const g = c.game && c.game();
-    let act = false;
-    if (g && c.ui.mode === 'play') {
-      const ctx = g.runner && g.runner.ctx;
-      act = !!(g.arch || (g.stealths && g.stealths.size) || (ctx && ctx.timers && ctx.timers.size) || (g.sys && (g.sys.race || g.sys.activeDefeat().length)));
-    }
-    this.action = act;
+    this.lookT = (this.lookT || 0) - dt; if (this.lookT > 0) return;
+    const step = 0.25 - this.lookT; this.lookT = 0.25;
+    this.decide(step);
   }
+  // what the player is doing -> the mood
+  decide(dt) {
+    const s = this.s, c = s.c, now = performance.now() / 1000, R = this.reason;
+    const time = c.timeName(); this.raga = RAGAS[time] || RAGAS.afternoon; this.night = time === 'evening';
+    const g = c.game && c.game(), ctl = (c.ctl && c.ctl()) || (g && g.c && g.c.heroControls) || null;
+    if (c.ui.mode !== 'play' && !this.forced) return;          // paused, a menu: the mood holds
+    {
+      const st = c.state;
+      // foes at hand (fight), or about (a hard ride with foes near is a chase)
+      let near = 0, about = 0;
+      if (ctl && ctl.melee) {
+        for (const a of ctl.melee.foes()) {
+          if (a.down || a.gone) continue;
+          const d = a.pos(_v).distanceTo(ctl.state.pos);
+          if (d < 16) { near++; this.fought.add(a); }
+          if (d < 60) about++;
+        }
+      }
+      if (near) R.combat = now;
+      // a won fight: every foe of it down (or gone), the hero standing
+      const hp = ctl ? ctl.hp() : g && g.sys ? g.sys.heroHp : 100;
+      if (!near && this.fought.size && this.mood === 'combat') {
+        let all = true; for (const a of this.fought) if (!(a.down || a.gone)) { all = false; break; }
+        if (all && hp > 0) { R.combat = -1e9; this.fought.clear(); this.sting('victory'); }
+      }
+      if (this.mood !== 'combat' && !near) this.fought.clear();
+      // the hero falls
+      if (hp <= 0 && this.prevHp > 0) { this.sting('defeat'); this.quietUntil = now + 6; for (const k of ORDER) R[k] = -1e9; this.fought.clear(); }
+      this.prevHp = hp;
+      // wanted: the watch has seen him (chase), or seeks him unseen (tension)
+      const heat = s.folk ? s.folk.heatNow(g) : { level: (g && g.heat && g.heat.level) || 0, seen: !!(g && g.heat && g.heat.seen) };
+      const m = ctl && ctl.mount, mounted = !!(m && (m.riding || m.driving));
+      if ((heat.level >= 1 && heat.seen) || (mounted && m.gait >= 3 && about) || (g && g.sys && g.sys.race)) R.chase = now;
+      let meter = 0;
+      if (g && g.stealthWatchers) for (const w of g.stealthWatchers().keys()) meter = Math.max(meter, w.meter || 0);
+      const timers = g && g.runner && g.runner.ctx && g.runner.ctx.timers && g.runner.ctx.timers.size;
+      if ((ctl && ctl.moves && ctl.moves.crouch && !mounted) || meter > 0 || (heat.level >= 1 && !heat.seen) || (g && (g.arch || timers))) R.tension = now;
+      // on the move a while (on foot or riding)
+      this.moveT = st.speed > 0.6 ? Math.min(8, this.moveT + dt) : Math.max(0, this.moveT - dt * 0.6);
+      if (this.moveT > 3.5) R.explore = now;
+      this.lastHeat = heat;
+    }
+    let want = 'calm';
+    if (this.forced) want = this.forced;
+    else if (now >= this.quietUntil) for (const k of ORDER) if (now - R[k] <= HOLD[k]) { want = k; break; }
+    this.setMood(want);
+  }
+  setMood(m) {
+    if (m === this.mood) return;
+    const ctx = this.s.ctx, t = ctx.currentTime, prev = this.mood;
+    this.mood = m;
+    for (const k of LAYERS) {
+      const v = MIX[m][k] * (this.night && (k === 'drone' || k === 'flute') ? 0.8 : 1);
+      this.L[k].gain.cancelScheduledValues(t); this.L[k].gain.setTargetAtTime(v, t, v > this.want[k] ? FADE[m] : FADE[m] * 1.5);
+      this.want[k] = v;
+      this.live[k] = v > 0 ? Infinity : t + FADE[m] * 6;
+    }
+    this.log.push(prev + '>' + m); if (this.log.length > 20) this.log.shift();
+    // the conch for a big moment: the watch out in force, or a fight against many
+    const now = performance.now() / 1000, heat = this.lastHeat || { level: 0 };
+    if (now - this.lastConch > 40 && ((m === 'chase' && heat.level >= 3) || (m === 'combat' && this.fought.size >= 3))) this.sting('conch');
+    // a quicker phrase soon after the music rises
+    if ((m === 'chase' || m === 'combat') && this.nextPhrase > t + 2.5) this.nextPhrase = t + 1 + Math.random() * 1.5;
+  }
+
+  // ---------------------------------------------------------------- the clock: drums, vina, flute, bells
   schedule() {
     const s = this.s, ctx = s.ctx;
-    if (ctx.state !== 'running' || !s.vol.musicOn) { this.tablaOn = false; return; }
+    if (ctx.state !== 'running' || !s.vol.musicOn || !s.vol.music) return;
     const now = ctx.currentTime;
-    // tabla: in on the next cycle's first beat, out softly
-    if (this.action && !this.tablaOn) { this.tablaOn = true; this.beat = 0; this.nextBeat = now + 0.15; this.tablaG.gain.setTargetAtTime(0.55, now, 1.2); }
-    if (!this.action && this.tablaOn) { this.tablaOn = false; this.tablaG.gain.setTargetAtTime(0, now, 1.5); this.fadeUntil = now + 5; }
-    if (this.tablaOn || now < (this.fadeUntil || 0)) {
-      if (this.nextBeat < now) this.nextBeat = now + 0.05;
-      while (this.nextBeat < now + 0.6) {
-        const [stroke, g] = THEKA[this.beat % THEKA.length];
-        s.play('tabla_' + stroke, { node: this.tablaG, at: this.nextBeat + (Math.random() - 0.5) * 0.012, gain: g * (0.85 + 0.15 * Math.random()), prio: 0, as: 'tabla' });
-        this.nextBeat += BEAT; this.beat++;
+    if (this.nextStep < now) { this.nextStep = now + 0.05; this.step = 0; }
+    const ahead = now + 0.35, busy = s.voices.length > 13;
+    while (this.nextStep < ahead) {
+      const at = this.nextStep, k = this.step;
+      if (k % 8 === 0) this.stepLen = STEP[this.mood];          // the tempo changes on a bar
+      for (const layer of ['soft', 'pulse', 'drive', 'battle']) {
+        if (this.live[layer] < at) continue;
+        const P = PAT[layer], hit = P[k % P.length]; if (!hit) continue;
+        for (const [name, gain, off] of hit) {
+          if (busy && gain < 0.5) { this.skipped++; continue; }            // a light stroke left out when many sound
+          s.play(name, { node: this.L[layer], at: at + (off || 0) * this.stepLen + (Math.random() - 0.5) * 0.01, gain: gain * (0.88 + 0.12 * Math.random()), prio: 0, as: 'music_' + layer });
+          this.hits++;
+        }
       }
+      // the vina: walking notes on the move, a lone low note in tension
+      if (this.live.vina >= at) {
+        const every = this.mood === 'tension' ? 8 : 4;
+        if (k % every === 0 && !(busy && k % (every * 2))) this.vina(at);
+      }
+      this.nextStep += this.stepLen; this.step++;
     }
-    // a bansuri phrase now and then (more often in action), not over dialogue
+    // a temple bell at dawn and dusk, when all is calm
+    if (now > this.nextBell) {
+      const time = s.c.timeName();
+      if (this.mood === 'calm' && (time === 'morning' || time === 'evening') && !s.dialogue) s.play('ghanta', { node: this.L.drone, gain: 0.55, rate: any([0.5, 0.75, 1]), prio: 0, as: 'music_bell' });
+      this.nextBell = now + 40 + Math.random() * 50;
+    }
+    // a venu phrase now and then (more often as things heat up), not over dialogue, never in tension
     if (now > this.nextPhrase - 0.3) {
-      if (s.dialogue || s.c.ui.mode === 'loading') { this.nextPhrase = now + 3; return; }
-      const end = this.phrase(Math.max(now + 0.1, this.nextPhrase));
-      this.nextPhrase = end + (this.action ? 3 + Math.random() * 5 : 8 + Math.random() * 14);
+      if (s.dialogue || s.c.ui.mode === 'loading' || this.want.flute <= 0) { this.nextPhrase = now + 3; return; }
+      const fast = this.mood === 'chase' || this.mood === 'combat';
+      const end = this.phrase(Math.max(now + 0.1, this.nextPhrase), fast);
+      const gap = { calm: this.night ? [14, 30] : [8, 22], explore: [5, 12], chase: [2, 5], combat: [3, 7] }[this.mood] || [8, 20];
+      this.nextPhrase = end + gap[0] + Math.random() * (gap[1] - gap[0]);
     }
   }
+  vina(at) {
+    const R = this.raga, low = R.down.map((n) => n - 12).concat([0]);
+    if (this.mood === 'tension') this.vinaNote = any([-12, -12, -11, -7, -6]);
+    else {
+      let k = low.indexOf(this.vinaNote); if (k < 0) k = low.length - 1;
+      k = Math.max(0, Math.min(low.length - 1, k + any([-1, -1, 1, 1, 2, -2, 0])));
+      this.vinaNote = low[k];
+    }
+    this.s.play('vina', { node: this.L.vina, at, gain: this.mood === 'tension' ? 0.7 : 0.45 + 0.2 * Math.random(), rate: 2 ** (this.vinaNote / 12), prio: 0, as: 'music_vina' });
+    this.hits++;
+  }
+  // a sting over the music: victory, defeat, the conch
+  sting(kind) {
+    const s = this.s, ctx = s.ctx; if (!ctx || !s.vol.musicOn) { this.stings[kind] = (this.stings[kind] || 0) + 1; return; }
+    const t0 = ctx.currentTime + 0.05, o = (name, at, gain, rate) => s.play(name, { node: this.stingG, at, gain, rate, prio: 2, as: 'sting_' + kind });
+    const duck = (to, secs) => { const b = this.bed.gain; b.cancelScheduledValues(t0); b.setTargetAtTime(to, t0, 0.15); b.setTargetAtTime(1, t0 + secs, 1.2); };
+    if (kind === 'victory') {
+      duck(0.25, 3.2);
+      o('dundubhi', t0, 0.9);
+      for (let i = 0; i < 6; i++) o('dhol_tilli', t0 + 0.1 + i * 0.06, 0.35 + i * 0.08);
+      o('dhol_dagga', t0 + 0.48, 1); o('ui_start', t0 + 0.5, 0.65);
+      [1, 1.335, 1.5].forEach((r, i) => o('ghanta', t0 + 0.9 + i * 0.35, 0.5, r));
+    } else if (kind === 'defeat') {
+      duck(0.05, 6);
+      o('dundubhi', t0, 0.8); o('dundubhi', t0 + 1.5, 0.55, 0.92);
+      [0, -2, -4, -5, -9].forEach((st, i) => o('vina', t0 + 0.3 + i * 0.42, 0.7 - i * 0.07, 2 ** ((st - 12) / 12)));
+    } else if (kind === 'conch') {
+      duck(0.4, 2.5); this.lastConch = performance.now() / 1000;
+      o('ui_start', t0, 0.7, 0.94); o('dundubhi', t0, 0.7);
+    }
+    this.stings[kind] = (this.stings[kind] || 0) + 1;
+    this.log.push('sting:' + kind); if (this.log.length > 20) this.log.shift();
+  }
   // a phrase: a walk on the raga's notes, mostly by step, up then down, ending long on a resting note
-  compose() {
+  compose(fast) {
     const R = this.raga, pool = (set) => { const o = []; for (const oct of [-12, 0, 12]) for (const n of set) { const v = n + oct; if (v >= -5 && v <= 17) o.push(v); } return [...new Set(o)].sort((a, b) => a - b); };
     const up = pool(R.up), down = pool(R.down);
     let cur = any([0, 7, R.rest[1], R.rest[2]]);
-    const n = 4 + Math.floor(Math.random() * 5), notes = [];
+    const n = (fast ? 6 : 4) + Math.floor(Math.random() * 5), notes = [];
     for (let i = 0; i < n; i++) {
       const rising = i < n / 2 ? Math.random() < 0.7 : Math.random() < 0.3;
       const list = rising ? up : down; let k = 0;
       for (let j = 0; j < list.length; j++) if (Math.abs(list[j] - cur) < Math.abs(list[k] - cur)) k = j;
       k = Math.max(0, Math.min(list.length - 1, k + (rising ? 1 : -1) * (Math.random() < 0.78 ? 1 : 2)));
       cur = list[k];
-      notes.push({ s: cur, d: any(DUR), kan: Math.random() < 0.22, meend: Math.random() < 0.3 });
+      notes.push({ s: cur, d: any(fast ? DUR_FAST : DUR), kan: Math.random() < 0.22, meend: !fast && Math.random() < 0.3 });
     }
-    // rest on the nearest resting note (in the same octave)
     const rests = pool(R.rest); let best = rests[0]; for (const r of rests) if (Math.abs(r - cur) < Math.abs(best - cur)) best = r;
-    notes.push({ s: best, d: 1.8 + Math.random() * 1.2, kan: false, meend: true, last: true });
+    notes.push({ s: best, d: (fast ? 0.7 : 1.8) + Math.random() * 1.2, kan: false, meend: true, last: true });
     return notes;
   }
-  phrase(t0) {
-    const ctx = this.s.ctx, notes = this.compose(), f = (st) => FLUTE_SA * 2 ** (st / 12);
+  phrase(t0, fast = false) {
+    const ctx = this.s.ctx, notes = this.compose(fast), f = (st) => FLUTE_SA * 2 ** (st / 12);
     const osc = ctx.createOscillator(), vib = ctx.createOscillator(), vibG = ctx.createGain(), env = ctx.createGain();
     const breath = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), bg = ctx.createGain();
     osc.setPeriodicWave(this.wave); vib.frequency.value = 5.3; vibG.gain.value = 0;
     vib.connect(vibG).connect(osc.frequency);
     breath.buffer = this.s.buffer('noise'); breath.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9; bg.gain.value = 0.07;
     breath.connect(bp).connect(bg).connect(env);
-    osc.connect(env); env.connect(this.melody); env.gain.value = 0;
-    let t = t0; const loud = this.action ? 0.5 : 0.38;
+    osc.connect(env); env.connect(this.L.flute); env.gain.value = 0;
+    let t = t0; const loud = fast ? 0.5 : this.mood === 'explore' ? 0.42 : 0.38;
     osc.frequency.setValueAtTime(f(notes[0].s), t);
-    env.gain.setValueAtTime(0, t); env.gain.setTargetAtTime(loud, t, 0.09);
+    env.gain.setValueAtTime(0, t); env.gain.setTargetAtTime(loud, t, fast ? 0.04 : 0.09);
     notes.forEach((n, i) => {
       const fr = f(n.s);
       if (i > 0) {
@@ -112,11 +262,10 @@ export class Music {
         osc.frequency.setTargetAtTime(fr, t - (n.kan ? 0.03 : 0), n.meend ? 0.09 : 0.016);       // slide (meend) or step
         if (!n.meend) { env.gain.setTargetAtTime(loud * 0.55, t - 0.035, 0.012); env.gain.setTargetAtTime(loud * (0.85 + 0.25 * Math.random()), t, 0.03); }
       }
-      // a slow vibrato on the long notes only
       if (n.d > 0.9) { vibG.gain.setTargetAtTime(fr * 0.007, t + 0.35, 0.25); vibG.gain.setTargetAtTime(0, t + n.d - 0.1, 0.05); }
       t += n.d;
     });
-    env.gain.setTargetAtTime(0, t - 0.5, 0.3);
+    env.gain.setTargetAtTime(0, t - (fast ? 0.25 : 0.5), fast ? 0.15 : 0.3);
     const stop = t + 1.5;
     for (const o of [osc, vib, breath]) { o.start(t0); o.stop(stop); }
     osc.onended = () => { for (const nd of [osc, vib, vibG, env, breath, bp, bg]) nd.disconnect(); };

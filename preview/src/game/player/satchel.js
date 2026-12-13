@@ -13,6 +13,8 @@ export const FOOD = {
   item_milk: { prana: 10, bala: 10, kind: 'drink' }, item_curd: { prana: 25, bala: 10, kind: 'eat' }, item_honey: { dhyana: 25, bala: 10, kind: 'eat' },
   item_fruit_jujube: { bala: 15, kind: 'eat' }, item_water_skin: { bala: 15, kind: 'drink', uses: 5 }, item_herb_paste: { prana: 30, kind: 'salve' },
   item_bandage: { prana: 5, kind: 'salve' }, item_calm_draught: { dhyana: 60, kind: 'drink' },
+  // horse fodder from the market (economy.js): fed to the horse standing by (its stamina)
+  item_fodder_green: { horse: 20, kind: 'feed' }, item_barley_measure: { horse: 30, kind: 'feed' }, item_barley_ball: { horse: 50, kind: 'feed' },
 };
 const START = { item_meal_odana: 2, item_apupa: 2, item_saktu: 1, item_fruit_jujube: 3, item_water_skin: 1, item_herb_paste: 1, item_honey: 1 };
 const EAT_S = 1.1;
@@ -34,6 +36,7 @@ export class Satchel {
     const h = this.h, f = FOOD[id];
     if (!f || this.count(id) <= 0 || this.eating) return false;
     if (h.mount.driving) return false;
+    if (f.horse && !(h.mount.horse && h.mount.horseNear(6))) { h.say('horse_first', 1.5); return false; }
     if (id === 'item_water_skin') { if (this.waterUses <= 0) return false; this.waterUses--; } else this.take(id, 1);
     this.eating = { id, t: 0 };
     h.sound(f.kind === 'drink' ? 'drink' : 'eat');
@@ -47,8 +50,9 @@ export class Satchel {
       e.t += dt;
       if (e.t >= EAT_S) {
         const f = FOOD[e.id];
+        if (f.horse && h.mount.horse) h.mount.horse.stamina = Math.min(100, h.mount.horse.stamina + f.horse);
         if (f.prana) h.heal(f.prana); if (f.bala) h.moves.bala = Math.min(100, h.moves.bala + f.bala); if (f.dhyana) h.bow.dhyana = Math.min(100, h.bow.dhyana + f.dhyana);
-        h.toast(`${h.w(f.kind === 'drink' ? 'drank' : 'ate')}: ${this.name(e.id)}`, 1.5);
+        h.toast(`${h.w(f.kind === 'drink' ? 'drank' : f.kind === 'feed' ? 'fed' : 'ate')}: ${this.name(e.id)}`, 1.5);
         this.eating = null;
       }
     }

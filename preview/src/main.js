@@ -10,8 +10,12 @@ import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
+import { ShaderWarmer } from './render/warmup.js';
 import { createUi } from './ui/ui.js';
+import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
+import { attachEconomy } from './game/economy.js';
+import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
@@ -136,6 +140,7 @@ const hud = document.getElementById('hud');
 let world, manifest, hero, npcs = [], ground = null;
 let game = null;            // the playable mission (src/game); ?mission=0 for the plain walker
 let ctl = null;             // the hero's controls (src/game/player): moves, fights, weapons, mounts, satchel, people; ?controls=0: the plain walker
+let town = null;            // the walker's people live a day and react (src/game/townlife.js); ?townlife=0: they stand in their groups
 const groups = [];           // walker people standing together (boot)
 const state = {
   pos: new THREE.Vector3(), vy: 0, yaw: 0, camYaw: 0, camPitch: -0.28, camDist: 4.2,
@@ -149,7 +154,7 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, quality: () => api.quality(),
-  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
+  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
   // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
   setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
@@ -163,7 +168,7 @@ const ui = createUi({
 });
 api.ui = ui.testApi();
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
-audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps });
+audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
 api.audio = audio.testApi();
 
 // The start area first: the tile the start is on (the school of arms), the hero and the mission; then the title (or
@@ -238,8 +243,8 @@ async function boot() {
   }
   setupMinimap();
   updateFarLand();
-  // the shaders of what is there so far are sent off to be made now: the GPU side makes them while the mission is set up
-  if (STREAM) queueShaders(scene);
+  // the shaders of what is there so far are made now, in slices, while the mission is set up
+  const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, 'Loading the mission…');
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
@@ -253,9 +258,14 @@ async function boot() {
     mark('mission');
   }
   if (P.get('controls') !== '0') {
-    ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs,
+    ctl = new HeroControl({ state, hero, world, scene, camera, manifest, base: BASE, canvas, tune, keys, ui, look: (dx, dy) => look(dx, dy), game: () => game, walkers: () => npcs.filter((n) => !n.away),
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
+  }
+  if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (P.get('townlife') !== '0') {
+    town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
+    api.town = town.testApi();
   }
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
@@ -263,12 +273,14 @@ async function boot() {
   progress(0.97, 'Preparing the world…');
   world.updateTrees(state.pos); world.cull(camera.position);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
+  await early;
   await precompile();
   mark('compiled');
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
   sliceT = performance.now(); api.live = true;
   await ui.booted();
+  mark('booted');
   if (STREAM) {
     // the title (or play) on screen first: its first two frames drawn before the rest starts coming in
     const d0 = api.drawn, t0 = performance.now();
@@ -327,19 +339,20 @@ async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
   const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
   world.startLife(OPT);
+  // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
+  // the rest of them at once)
   for (const id of rest) {
-    try { await world.load([id], { ...OPT, life: false, pause }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
     world.nearAt = null; world.cullAt = null; updateFarLand();
-    const e = world.tiles.get(id); if (e) await warm(e.group);
   }
   mark('tiles');
   await world.lifeLoading();
+  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
   world.nearAt = null; world.updateTrees(state.pos);
-  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.group]) await warm(g);
   mark('life');
   const rigs = await npcP;
+  for (const r of rigs) if (r) await warm(r.root);
   placePeople(rigs, others, startPos, startYaw);
-  for (const n of npcs) await warm(n.obj);
   mark('people');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
   await warm(scene);                       // anything else (the mission's people that came in meanwhile)
@@ -347,23 +360,16 @@ async function loadRest(rest, others, startPos, startYaw) {
   span('stream', performance.now() - t0);
 }
 
-// Shaders: renderer.compile() only sends a new shader off to be made (the GPU side makes it on its own thread); the page
-// waits for it the first time the shader is used.  queueShaders sends them early; readyShaders then waits for one new
-// shader at a time between frames (short waits when the GPU side has made it meanwhile), so a frame never waits for
-// a pile of them at once.
-const shaderSeen = new WeakSet();
-function queueShaders(root) {
-  const t = performance.now();
-  try { renderer.compile(root, camera, scene); renderer.getContext().flush(); } catch (e) { console.warn('compile', e); }
-  span('shader_queue', performance.now() - t);
-}
-async function readyShaders() {
-  for (const p of renderer.info.programs.slice()) {
-    if (shaderSeen.has(p)) continue;
-    shaderSeen.add(p);
-    const t = performance.now(); p.getUniforms(); span('shader_wait', performance.now() - t);
-    await pause();
-  }
+// Shaders (src/render/warmup.js): made one object at a time, each waited for between frames, so no frame and no task
+// waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
+// uploaded to the GPU one at a time.
+const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null) });
+api.warmer = warmer.stats;
+// a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
+// gives one once the world is on screen)
+async function warmPause() {
+  if (performance.now() - sliceT < slice()) return;
+  await nextFrame(); sliceT = performance.now();
 }
 // pictures not yet on the GPU, one at a time
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'];
@@ -378,25 +384,23 @@ function newTextures(root) {
   });
   return list;
 }
-async function warm(root) {
+async function warm(root, brk = pause) {
   if (!root) return;
-  queueShaders(root); await pause();
-  await readyShaders();
-  for (const t of newTextures(root)) { const s = performance.now(); renderer.initTexture(t); span('texture_upload', performance.now() - s); await pause(); }
+  await warmer.warm(root, brk);
+  for (const t of newTextures(root)) { const s = performance.now(); renderer.initTexture(t); span('texture_upload', performance.now() - s); await brk(); }
 }
 
 async function precompile() {
   const t0 = performance.now();
   try {
     looks.prepare();
-    const hidden = [];
-    scene.traverse((o) => { if (!o.visible && !(o.material && o.material.visible === false)) { hidden.push(o); o.visible = true; } });
-    try { await renderer.compileAsync(scene, camera); } finally { for (const o of hidden) o.visible = false; }
+    await warm(scene, warmPause);
     // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
     updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
+    const t1 = performance.now();
     looks.render(0, state.pos, state.ground ?? state.pos.y);
-    for (const p of renderer.info.programs) shaderSeen.add(p);
-    for (const t of newTextures(scene)) renderer.initTexture(t);
+    span('first_frame', performance.now() - t1);
+    warmer.markAll();
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
 }
@@ -523,13 +527,13 @@ function wallAhead(p, dir, dist) {
 function recentre() {
   state.ground = world.heightAt(state.pos, false);
   const shift = world.recentre(state.pos);
-  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
+  if (shift) { state.pos.add(shift); camera.position.add(shift); camTarget.add(shift); for (const n of npcs) n.obj.position.add(shift); if (town) town.shift(shift); if (ground) ground.shift(shift); if (ctl) ctl.shift(shift); updateFarLand(); }
 }
 
 // people and tree trunks are solid too (trunk about 0.45 m across at the 0.62 x size scale of the tiles)
 function bumpInto(p) {
   const g = game && game.bump(p); if (g) return g;
-  for (const n of npcs) { const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
+  for (const n of npcs) { if (n.away) continue; const q = n.obj.position; if ((q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 0.55 ** 2) return n.c.short; }
   return treeAt(p);
 }
 // a tree trunk at p (scene position), widened by `pad` metres (a person's radius)
@@ -715,30 +719,12 @@ function stream(now) {
 
 // ---------------------------------------------------------------- HUD and minimap
 let mini = null;
+// the radar: round, turning with the camera, GPS line, blips (src/ui/radar.js)
 function setupMinimap() {
-  const cv = document.getElementById('minimap');
-  mini = { cv, ctx: cv.getContext('2d'), imgs: {} };
-  for (const t of manifest.tiles) {
-    if (!t.map) continue;
-    const im = new Image(); im.src = BASE + t.map; mini.imgs[t.id] = im;
-  }
+  mini = new Radar({ cv: document.getElementById('minimap'), world, state, camera, manifest, base: BASE, game: () => game, waypoint: () => ui.waypoint, phone: !!looks.T.phone });
+  api.radar = mini.testApi({ setWaypoint: (km) => ui.setWaypoint(km), setHeat: (h) => { if (game) game.heat = h ? { guards: () => [], ...h, lastSeen: h.lastSeen ? new THREE.Vector3(h.lastSeen.x, h.lastSeen.y || 0, h.lastSeen.z) : game.heroF0() } : null; } });
 }
-function drawMinimap() {
-  if (!mini) return;
-  const { cv, ctx } = mini; const W = cv.width, R = 300;     // metres from the centre to the edge
-  const km = world.toWorldKm(state.pos); const k = W / (2 * R);
-  ctx.fillStyle = '#2a2219'; ctx.fillRect(0, 0, W, W);
-  for (const t of manifest.tiles) {
-    const im = mini.imgs[t.id]; if (!im || !im.complete || !im.naturalWidth) continue;
-    const x = (t.x * 1000 - km.x * 1000) * k + W / 2, y = W / 2 - ((t.y + 1) * 1000 - km.y * 1000) * k;
-    ctx.drawImage(im, x, y, 1000 * k, 1000 * k);
-  }
-  if (game) game.drawMinimap(ctx, W, km, k);
-  ctx.save(); ctx.translate(W / 2, W / 2); ctx.rotate(-state.yaw + Math.PI);
-  ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = '#1b140d'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, 10); ctx.lineTo(0, 5); ctx.lineTo(-9, 10); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
-  ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 22px system-ui'; ctx.fillText('N', W / 2 - 7, 24);
-}
+function drawMinimap() { if (mini) mini.draw(); }
 
 let fpsCount = 0, fpsT = performance.now(), fps = 0, hudT = 0;
 function updateHud(now) {
@@ -768,8 +754,9 @@ function updatePeople(dt) {
     g.nextTurn = 4 + Math.random() * 5;
   }
   for (const n of npcs) {
-    n.breath += dt; pose(n.rig, 0, 0, n.breath);
-    if (n.busy) continue;          // talking to the hero, or in a practice bout (src/game/player)
+    if (n.away) continue;          // gone indoors for the night (src/game/townlife.js)
+    n.breath += dt; pose(n.rig, n.phase || 0, n.amount || 0, n.breath);
+    if (n.busy || n.moving) continue;          // talking to the hero, in a practice bout (src/game/player), under way (townlife.js)
     const p = n.obj.position, dh = Math.hypot(p.x - state.pos.x, p.z - state.pos.z);
     n.glanceT -= dt;
     if (n.glanceT < 0) {
@@ -817,7 +804,9 @@ function frame(now) {
   if (!frozen) {
     updateHero(dt);
     if (game) game.update(dt);
+    if (town) town.update(dt);
     updatePeople(dt);
+    if (town) town.pose();
     if (ctl) ctl.update(dt, realDt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);

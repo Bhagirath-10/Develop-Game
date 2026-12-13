@@ -200,6 +200,7 @@ export class Melee {
     this.react(a, 'flinch', 0.5); this.knock(a, 0.35);
     if (this.now() - this.civT > 8) { this.civT = this.now(); h.addDharma(-2, 'struck a person'); }
     h.social && h.social.reply(a, 'r_intimidate');
+    if (h.game) h.game.bus.emit('Crime', { kind: 'strike_person', pos: a.pos(V()), victimId: a.id });   // the watch (heat.js) if someone saw it
     this.log.push('innocent ' + a.name());
   }
 

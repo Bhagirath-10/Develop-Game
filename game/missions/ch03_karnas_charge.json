@@ -207,11 +207,13 @@
           },
           "reason": {
             "key": "m.ch03_karnas_charge.f.lost_karna",
-            "en": "You lost Karna's chariot in the dust."
+            "en": "You lost Karna's chariot in the dust.",
+            "hi": "तुमने धूल में कर्ण का रथ खो दिया।"
           },
           "warn_first": {
             "key": "m.ch03_karnas_charge.w.lost_karna",
-            "en": "Catch up with Karna."
+            "en": "Catch up with Karna.",
+            "hi": "कर्ण के पास पहुँचो।"
           },
           "warn_seconds": 12
         }
@@ -289,7 +291,8 @@
           },
           "reason": {
             "key": "m.ch03_karnas_charge.f.hurt_citizen_child",
-            "en": "You drove into a child. A suta who does that is no suta."
+            "en": "You drove into a child. A suta who does that is no suta.",
+            "hi": "तुम्हारा रथ एक बच्चे से टकरा गया। ऐसा करने वाला सूत, सूत नहीं।"
           }
         }
       ],
@@ -344,7 +347,8 @@
           },
           "reason": {
             "key": "m.ch03_karnas_charge.f.driver_died",
-            "en": "The fallen driver died before you reached him."
+            "en": "The fallen driver died before you reached him.",
+            "hi": "तुम्हारे पहुँचने से पहले गिरा हुआ सारथी मर गया।"
           }
         }
       ],
@@ -418,7 +422,8 @@
       },
       "reason": {
         "key": "m.ch03_karnas_charge.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -672,7 +677,8 @@
       "id": "before_ashu",
       "text": {
         "key": "m.ch03_karnas_charge.medal.ashu",
-        "en": "Reach the gate before Ashu."
+        "en": "Reach the gate before Ashu.",
+        "hi": "आशु से पहले फाटक तक पहुँचो।"
       },
       "check": {
         "type": "objective_done",
@@ -683,7 +689,8 @@
       "id": "no_scratch",
       "text": {
         "key": "m.ch03_karnas_charge.medal.whole",
-        "en": "Bring the chariot back with no broken spoke."
+        "en": "Bring the chariot back with no broken spoke.",
+        "hi": "रथ को बिना एक भी अरा तोड़े वापस लाओ।"
       },
       "check": {
         "type": "not",

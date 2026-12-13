@@ -217,7 +217,8 @@
           },
           "reason": {
             "key": "m.ch03_word_to_hastinapura.f.wrecked",
-            "en": "Ashu forced you off the road. The chariot is wrecked."
+            "en": "Ashu forced you off the road. The chariot is wrecked.",
+            "hi": "आशु ने तुम्हें सड़क से धकेल दिया। रथ टूट गया।"
           }
         }
       ],
@@ -339,7 +340,8 @@
       },
       "reason": {
         "key": "m.ch03_word_to_hastinapura.f.forgot",
-        "en": "You forgot the message. A suta who forgets is no suta."
+        "en": "You forgot the message. A suta who forgets is no suta.",
+        "hi": "तुम संदेश भूल गए। जो सूत भूल जाए, वह सूत नहीं।"
       }
     },
     {
@@ -349,7 +351,8 @@
       },
       "reason": {
         "key": "m.ch03_word_to_hastinapura.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -610,7 +613,8 @@
       "id": "no_mistakes",
       "text": {
         "key": "m.ch03_word_to_hastinapura.medal.perfect",
-        "en": "Say the message with no mistakes."
+        "en": "Say the message with no mistakes.",
+        "hi": "बिना एक भी भूल के संदेश सुनाओ।"
       },
       "check": {
         "type": "not",
@@ -627,7 +631,8 @@
       "id": "beat_ashu",
       "text": {
         "key": "m.ch03_word_to_hastinapura.medal.ashu",
-        "en": "Reach the palace gate before Ashu."
+        "en": "Reach the palace gate before Ashu.",
+        "hi": "आशु से पहले राजमहल के फाटक तक पहुँचो।"
       },
       "check": {
         "type": "flag",
@@ -672,7 +677,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch03_word_to_hastinapura.msg.sold",
-            "en": "A runner from Kripa: the teacher heard two stories in the market. He asks which one a suta of Anga carried."
+            "en": "A runner from Kripa: the teacher heard two stories in the market. He asks which one a suta of Anga carried.",
+            "hi": "कृप का एक धावक: गुरु ने बाज़ार में दो कहानियाँ सुनीं। वे पूछते हैं कि अंग के सूत ने कौन-सी कहानी पहुँचाई।"
           }
         }
       ]

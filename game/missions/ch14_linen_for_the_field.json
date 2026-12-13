@@ -175,13 +175,88 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.take_cloth",
-            "en": "Take the bolts of linen.",
-            "hi": "कपड़े के थान उठाओ।"
+            "en": "Take the bolts of linen (3).",
+            "hi": "कपड़े के थान उठाओ (3)।"
           },
           "target": "obj_cloth",
           "count": 3,
           "location": "loc_market_lane",
           "radius_m": 8
+        }
+      ],
+      "next": "snatch"
+    },
+    {
+      "id": "snatch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "snatcher",
+          "npc": "npc_x_cloth_snatcher",
+          "model": "beggar_thin",
+          "location": "loc_market_lane"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "snatcher",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_snatch"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_snatcher",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.catch_snatcher",
+            "en": "A thin man has snatched a bolt of the linen and run. Catch him before he sells it in the lanes.",
+            "hi": "एक दुबला आदमी लिनन का एक थान छीनकर भाग गया। गलियों में बेचने से पहले उसे पकड़ो।"
+          },
+          "target": "npc_x_cloth_snatcher",
+          "location": "loc_hastina_royal_road",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "ch14.lf_snatch_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gone",
+          "when": {
+            "type": "flag",
+            "flag": "ch14.lf_snatch_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch14_linen_for_the_field.f.gone",
+            "en": "He slipped away into the lanes with a third of the linen.",
+            "hi": "वह एक तिहाई लिनन लेकर गलियों में खिसक गया।"
+          }
+        }
+      ],
+      "next": "caught"
+    },
+    {
+      "id": "caught",
+      "objectives": [
+        {
+          "id": "hear_snatcher",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch14_linen_for_the_field.o.hear_snatcher",
+            "en": "He has the bolt in his arms and nothing else.",
+            "hi": "उसकी बाँहों में थान है, और कुछ नहीं।"
+          },
+          "params": {
+            "conversation": "c_caught"
+          }
         }
       ],
       "next": "tear"
@@ -207,7 +282,12 @@
         {
           "do": "start_timer",
           "timer": "dusk",
-          "seconds": 900
+          "seconds": 1200
+        },
+        {
+          "do": "start_timer",
+          "timer": "dusk_medal",
+          "seconds": 600
         }
       ],
       "objectives": [
@@ -279,9 +359,27 @@
         {
           "do": "stop_timer",
           "timer": "dusk"
+        },
+        {
+          "do": "stop_timer",
+          "timer": "dusk_medal"
         }
       ],
-      "next": "pass"
+      "next": "pass",
+      "fail": [
+        {
+          "id": "carts_left",
+          "when": {
+            "type": "timer_expired",
+            "timer": "dusk"
+          },
+          "reason": {
+            "key": "m.ch14_linen_for_the_field.f.carts_left",
+            "en": "Dusk came, and the carts left for Kurukshetra without the bandages.",
+            "hi": "साँझ हो गई, और गाड़ियाँ पट्टियों के बिना कुरुक्षेत्र चली गईं।"
+          }
+        }
+      ]
     }
   ],
   "global_fail": [
@@ -436,6 +534,46 @@
       ]
     },
     {
+      "id": "c_snatch",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_weaver_woman",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_snatch.1",
+            "en": "Thief! The queen's cloth! He went that way!",
+            "hi": "चोर! रानी का कपड़ा! वह उधर गया!"
+          },
+          "mood": "angry"
+        }
+      ]
+    },
+    {
+      "id": "c_caught",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_cloth_snatcher",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_caught.1",
+            "en": "Take it. Take it! They say a man with a cut can buy his life with a bandage now. I only wanted to sell it to the carts myself.",
+            "hi": "ले लो। ले लो! कहते हैं अब घाव वाला आदमी एक पट्टी से अपनी जान ख़रीद सकता है। मैं बस इसे ख़ुद गाड़ियों को बेचना चाहता था।"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "p_vasanti",
+          "text": {
+            "key": "d.ch14_linen_for_the_field.c_caught.2",
+            "en": "Two days of war, and already a thief knows the price of linen.",
+            "hi": "युद्ध के दो दिन, और चोर तक लिनन का भाव जान गया।"
+          },
+          "mood": "sad"
+        }
+      ]
+    },
+    {
       "id": "c_carts",
       "kind": "cutscene",
       "lines": [
@@ -456,15 +594,15 @@
       "id": "before_dusk",
       "text": {
         "key": "m.ch14_linen_for_the_field.medal.before_dusk",
-        "en": "Have the bandages on the carts before dusk.",
-        "hi": "साँझ से पहले पट्टियाँ गाड़ियों पर चढ़ा दो।"
+        "en": "Have the bandages on the carts with half the light to spare.",
+        "hi": "आधा उजाला बचा रहते पट्टियाँ गाड़ियों पर चढ़ा दो।"
       },
       "check": {
         "type": "not",
         "of": [
           {
             "type": "timer_expired",
-            "timer": "dusk"
+            "timer": "dusk_medal"
           }
         ]
       }
@@ -521,6 +659,10 @@
     {
       "kind": "design",
       "note": "The weaver woman and the carts are our invention."
+    },
+    {
+      "kind": "design",
+      "note": "GTA pass: a cloth snatcher in the market lane (a chase, failed if he gets away), and the carts leave at dusk (a timer that fails the stage; the medal timer is half of it)."
     }
   ]
 }

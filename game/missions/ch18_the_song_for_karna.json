@@ -111,6 +111,17 @@
       "checkpoint": true,
       "on_enter": [
         {
+          "do": "despawn",
+          "id": "ashvajit"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvajit",
+          "npc": "npc_o_ashvajit",
+          "model": "warrior",
+          "location": "loc_sabha_hall"
+        },
+        {
           "do": "spawn_npc",
           "id": "bard",
           "npc": "npc_x_hall_bard",
@@ -167,7 +178,13 @@
             "seconds": 15,
             "activity": "tune_lute"
           }
-        },
+        }
+      ],
+      "next": "song"
+    },
+    {
+      "id": "song",
+      "objectives": [
         {
           "id": "pick_song",
           "type": "choose",
@@ -179,22 +196,56 @@
           "params": {
             "conversation": "c_song"
           }
-        },
+        }
+      ],
+      "next": "sing"
+    },
+    {
+      "id": "sing",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "sing",
-          "type": "wait",
+          "type": "recite",
           "hud": {
             "key": "m.ch18_the_song_for_karna.o.sing",
-            "en": "Sing.",
-            "hi": "गाओ।"
+            "en": "Sing the opening of the song, line by line, as your father taught you.",
+            "hi": "गीत का आरंभ गाओ, पंक्ति-पंक्ति, जैसे तुम्हारे पिता ने सिखाया था।"
           },
-          "location": "loc_sabha_hall",
-          "radius_m": 5,
+          "target": "npc_x_hall_bard",
+          "minigame": "recite_message",
           "params": {
-            "seconds": 30,
-            "activity": "sing"
+            "message_text": {
+              "key": "m.ch18_the_song_for_karna.song_words",
+              "en": "Found on the river, raised by the reins, he never refused.",
+              "hi": "नदी पर मिला, रासों ने पाला, उसने कभी मना नहीं किया।"
+            },
+            "mistakes_counter": "song_slips",
+            "show_words_s": 5,
+            "practice": true
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "voice_broke",
+          "when": {
+            "type": "counter_at_least",
+            "counter": "song_slips",
+            "value": 4
+          },
+          "reason": {
+            "key": "m.ch18_the_song_for_karna.f.voice_broke",
+            "en": "Your old voice breaks in front of the king, and the hall looks away. Take a breath and begin again.",
+            "hi": "राजा के सामने तुम्हारी बूढ़ी आवाज़ टूट जाती है, और सभा नज़रें फेर लेती है। साँस लो और फिर से आरंभ करो।"
+          }
+        }
+      ],
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "objectives": [
         {
           "id": "watch_after",
           "type": "watch_cutscene",
@@ -434,6 +485,24 @@
       "check": {
         "type": "objective_done",
         "objective": "tune"
+      }
+    },
+    {
+      "id": "no_slip",
+      "text": {
+        "key": "m.ch18_the_song_for_karna.medal.no_slip",
+        "en": "Sing the opening without a slip.",
+        "hi": "बिना एक भी चूक के आरंभ गाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "counter_at_least",
+            "counter": "song_slips",
+            "value": 1
+          }
+        ]
       }
     }
   ],

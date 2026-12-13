@@ -244,8 +244,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_outside_the_wheel_k.o.footmen",
-            "en": "Turn back the footmen who follow the chariots.",
-            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ।"
+            "en": "Turn back the footmen who follow the chariots (12).",
+            "hi": "रथों के पीछे आते पैदल सैनिकों को लौटाओ (12)।"
           },
           "target": "obj_pandava_foot",
           "count": 12

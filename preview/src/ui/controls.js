@@ -114,6 +114,8 @@ export class Controls {
     this.barEls = {};
     for (const k of ['prana', 'bala', 'dhyana', 'horse']) { this.barEls[k] = el('div', 'hc-bar ' + k, this.bars, '<i></i>'); }
     this.wpnLine = el('div', 'hc-wpn', this.bars);
+    // the height of the bars (2 to 4 of them and the weapon line) for what the page puts under them (the Dharma wheel, timers)
+    if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hc-bars-h', this.bars.offsetHeight + 'px')).observe(this.bars);
     this.prompt = el('div', 'hc-prompt', this.root);
     this.ring = el('div', 'hc-ring', this.root);
     this.marks = el('div', null, this.root); this.bubbles = el('div', null, this.root);
@@ -325,7 +327,7 @@ export class Controls {
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
     let ptxt = '';
     if (ob) ptxt = `<kbd>Space</kbd>${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt)) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct === 'talk' ? 'interact' : ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct === 'talk' ? 'interact' : ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
@@ -365,8 +367,8 @@ export class Controls {
     else delete L.quick;
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
     // a menu open (talk, satchel): only the top bar stays; the menu has the screen
-    if (h.social.menu || h.satchelOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];
-    const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '');
+    if (h.social.menu || h.satchelOpen || h.shopOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];
+    const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey;
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;

@@ -130,8 +130,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_a_month_by_the_ganga.o.take_mats",
-            "en": "Fetch reed mats from the boats at the eastern steps.",
-            "hi": "पूर्वी सीढ़ियों की नावों से सरकंडे की चटाइयाँ लाओ।"
+            "en": "Fetch reed mats from the boats at the eastern steps (3).",
+            "hi": "पूर्वी सीढ़ियों की नावों से सरकंडे की चटाइयाँ लाओ (3)।"
           },
           "target": "obj_mats",
           "count": 3,

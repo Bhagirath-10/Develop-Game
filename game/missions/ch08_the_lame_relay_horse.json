@@ -230,7 +230,70 @@
             "seconds": 25,
             "activity": "salve_horse"
           }
+        }
+      ],
+      "next": "bolt"
+    },
+    {
+      "id": "bolt",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_horn"
         },
+        {
+          "do": "set_npc_task",
+          "id": "lame_horse",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_horse",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch08_the_lame_relay_horse.o.catch_horse",
+            "en": "A courier gallops in blowing his horn, and the lame horse bolts on its bad leg. Catch its halter before it breaks down for good.",
+            "hi": "एक हरकारा सींग बजाता हुआ सरपट आता है, और लँगड़ा घोड़ा अपनी ख़राब टाँग पर भाग खड़ा होता है। हमेशा के लिए टूटने से पहले उसकी लगाम पकड़ो।"
+          },
+          "target": "npc_s_ashvapala",
+          "location": "loc_doab_road_bend",
+          "radius_m": 6,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 150,
+            "lost_flag": "ch08.lr_horse_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "horse_gone",
+          "when": {
+            "type": "flag",
+            "flag": "ch08.lr_horse_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch08_the_lame_relay_horse.f.horse_gone",
+            "en": "The horse ran on its bad leg until the leg gave way. No salve will mend it now.",
+            "hi": "घोड़ा अपनी ख़राब टाँग पर तब तक दौड़ा जब तक टाँग जवाब न दे गई। अब कोई लेप उसे ठीक नहीं करेगा।"
+          }
+        }
+      ],
+      "next": "walk"
+    },
+    {
+      "id": "walk",
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "lame_horse",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
         {
           "id": "walk_horse",
           "type": "wait",
@@ -330,8 +393,8 @@
           "mood": "amused",
           "text": {
             "key": "d.ch08_the_lame_relay_horse.c_brief.1",
-            "en": "The relay master of the Doab has written to me. Me! About a horse.",
-            "hi": "दोआब की डाक-चौकी के मुखिया ने मुझे लिखा है। मुझे! एक घोड़े के बारे में।"
+            "en": "The relay master of the Doab has sent a runner to me. To me! About a horse.",
+            "hi": "दोआब के डाक-चौकी के स्वामी ने मेरे पास धावक भेजा है। मेरे पास! एक घोड़े के लिए।"
           }
         },
         {
@@ -380,6 +443,22 @@
       ]
     },
     {
+      "id": "c_horn",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_relay_master",
+          "text": {
+            "key": "d.ch08_the_lame_relay_horse.c_horn.1",
+            "en": "Not the horn, not here, you fool! Hold that horse!",
+            "hi": "सींग नहीं, यहाँ नहीं, मूर्ख! उस घोड़े को थामो!"
+          },
+          "mood": "urgent"
+        }
+      ]
+    },
+    {
       "id": "c_master",
       "kind": "choice",
       "lines": [
@@ -421,8 +500,8 @@
           "id": "prince",
           "text": {
             "key": "d.ch08_the_lame_relay_horse.c_master.choice.prince",
-            "en": "The prince pays. Write it to the treasury, and write it large.",
-            "hi": "राजकुमार देंगे। ख़ज़ाने को लिखो, और बड़े अक्षरों में लिखो।"
+            "en": "The prince pays. Send a runner to the treasury, and let him say it loudly.",
+            "hi": "राजकुमार चुकाएँगे। कोषागार को धावक भेजो, और वह ज़ोर से कहे।"
           },
           "effects": [
             {
@@ -441,8 +520,8 @@
           "id": "kanaka",
           "text": {
             "key": "d.ch08_the_lame_relay_horse.c_master.choice.kanaka",
-            "en": "Shakuni's man pushed me off the road at your station. Write to his master.",
-            "hi": "शकुनि के आदमी ने तुम्हारी चौकी पर मुझे सड़क से धकेला था। उसके स्वामी को लिखो।"
+            "en": "Shakuni's man pushed me off the road at your station. Send word to his master.",
+            "hi": "शकुनि के आदमी ने तुम्हारी चौकी पर मुझे सड़क से धकेला था। उसके स्वामी को संदेश भेजो।"
           },
           "effects": [
             {
@@ -558,6 +637,10 @@
     {
       "kind": "design",
       "note": "Follows ch08_word_from_anga. The lame horse, the relay master and who pays are our invention."
+    },
+    {
+      "kind": "fact",
+      "note": "There is no writing in the period (doc 02 B5): the relay master sends a runner, and debts are sent by word, not written."
     }
   ]
 }

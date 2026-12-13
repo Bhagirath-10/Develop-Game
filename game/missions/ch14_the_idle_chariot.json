@@ -110,8 +110,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_the_idle_chariot.o.find_princes",
-            "en": "Find the fallen sons of the king by their banners, and lift them into the chariot.",
-            "hi": "राजा के गिरे हुए पुत्रों को उनके ध्वजों से पहचानो, और उन्हें रथ में उठाओ।"
+            "en": "Find the fallen sons of the king by their banners, and lift them into the chariot (3).",
+            "hi": "राजा के गिरे हुए पुत्रों को उनके ध्वजों से पहचानो, और उन्हें रथ में उठाओ (3)।"
           },
           "target": "obj_prince_body",
           "location": "loc_kurukshetra_middle",
@@ -121,7 +121,7 @@
         {
           "id": "looters",
           "type": "defeat",
-          "hud": { "key": "m.ch14_the_idle_chariot.o.looters", "en": "Drive off the camp followers stripping the dead.", "hi": "मुर्दों को लूटने वाले छावनी के लोगों को भगाओ।" },
+          "hud": { "key": "m.ch14_the_idle_chariot.o.looters", "en": "Drive off the camp followers stripping the dead (2).", "hi": "मुर्दों को लूटने वाले छावनी के लोगों को भगाओ (2)।" },
           "target": "npc_x_field_looter",
           "count": 2,
           "params": { "count_kills_in": "kills" }

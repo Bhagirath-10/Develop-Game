@@ -146,6 +146,7 @@ export class SchoolDressing {
     const count = (k) => { this.counts[k] = (this.counts[k] || 0) + 1; };
     const extraTrees = [];            // big hand-made trees: leaves fall under them (ground life)
     const fences = [];                // the rope fences (tile metres x, y, ground z): low walls the hero vaults (src/game/player/moves.js)
+    const spots = [];                 // where the townsfolk go (src/game/townlife.js): the well, the doors of the huts and sheds
 
     for (const it of LAYOUT) {
       if (it.kind === 'fence') {
@@ -181,9 +182,9 @@ export class SchoolDressing {
         if (it.id === 'tree_platform') solids.push({ x, y, r: 2.2 });
         else if (['weapon_rack', 'archery_target', 'well', 'straw_heap', 'water_trough', 'charpai', 'fodder_trough'].includes(it.id)) solids.push({ x, y, r: it.id === 'straw_heap' ? 1.6 : 0.5 });
       } else if (it.kind === 'dummy') addSolids(dummy(bins, o));
-      else if (it.kind === 'well') addSolids(well(bins, o));
-      else if (it.kind === 'shed') addSolids(shed(bins, { ...o, rot: rot + Math.PI, w: it.w, d: it.d, h: it.h, walls: it.walls }));
-      else if (it.kind === 'hut') addSolids(roundHut(bins, { ...o, r: it.r }));
+      else if (it.kind === 'well') { addSolids(well(bins, o)); spots.push({ kind: 'well', x, y, r: 1.5 }); }
+      else if (it.kind === 'shed') { addSolids(shed(bins, { ...o, rot: rot + Math.PI, w: it.w, d: it.d, h: it.h, walls: it.walls })); spots.push({ kind: 'door', x: x + Math.sin(rot) * ((it.d || 4) / 2 + 1), y: y - Math.cos(rot) * ((it.d || 4) / 2 + 1), r: 0, face: [x, y] }); }
+      else if (it.kind === 'hut') { addSolids(roundHut(bins, { ...o, r: it.r })); spots.push({ kind: 'door', x: x + Math.sin(rot) * ((it.r || 2.5) + 1), y: y - Math.cos(rot) * ((it.r || 2.5) + 1), r: 0, face: [x, y] }); }
       else if (it.kind === 'banyan') { addSolids(banyan(bins, { ...o, r: it.r })); extraTrees.push({ x, y, r: it.r * 0.8 }); }
       else if (it.kind === 'peepal') { addSolids(peepal(bins, { ...o, r: it.r, h: it.h })); extraTrees.push({ x, y, r: it.r * 0.7 }); }
       else if (it.kind === 'palm') addSolids(datePalm(bins, { ...o, h: it.h }));
@@ -218,7 +219,7 @@ export class SchoolDressing {
     // the camera keeps out of walls and roofs (solid enough to see through badly)
     const blockers = meshes.filter((m) => ['dress_mud', 'dress_thatch', 'dress_stone'].includes(m.name));
     for (const b of blockers) b.geometry.computeBoundsTree();
-    place.dressSolids = solids; place.dressTrees = extraTrees; place.dressFences = fences;
+    place.dressSolids = solids; place.dressTrees = extraTrees; place.dressFences = fences; place.dressSpots = spots;
     this.paint(P, tile);
     return { root, solids, blockers };
   }

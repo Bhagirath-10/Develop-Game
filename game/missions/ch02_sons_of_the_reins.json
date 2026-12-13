@@ -115,11 +115,21 @@
           "params": { "rivals": ["npc_o_ashu"], "vehicle": "obj_bhanu_chariot", "place_flag": "ch02_reins.place", "ramming": true }
         }
       ],
+      "next": "scolded"
+    },
+    {
+      "id": "scolded",
+      "objectives": [
+        {
+          "id": "answer_father", "type": "choose",
+          "hud": { "key": "m.ch02r.o.scolded", "en": "Old Adhiratha is waiting at the stable gate with his goad.", "hi": "बूढ़े अधिरथ अंकुश लिए अस्तबल के द्वार पर खड़े हैं।" },
+          "params": { "conversation": "c_after_race" }
+        }
+      ],
       "next": "to_river"
     },
     {
       "id": "to_river",
-      "on_enter": [ { "do": "play_dialogue", "conversation": "c_after_race" } ],
       "objectives": [
         {
           "id": "drive_river", "type": "drive_chariot",
@@ -245,9 +255,37 @@
     },
     {
       "id": "c_after_race",
+      "kind": "choice",
+      "lines": [
+        { "speaker": "npc_adhiratha", "mood": "angry", "text": { "key": "d.ch02r.after.1", "en": "Racing the king's horses on the morning before the showing. If my legs were young I would beat you with this goad. Whose idea was it?", "hi": "प्रदर्शन से पहले की सुबह राजा के घोड़ों से दौड़! मेरे पैर जवान होते तो इसी अंकुश से पीटता। यह किसका विचार था?" } }
+      ],
+      "choices": [
+        {
+          "id": "own_fault",
+          "text": { "key": "d.ch02r.after.choice.own", "en": "Mine. Ashu dared me, but I took the reins. Beat me, not the horses.", "hi": "मेरा। आशु ने ललकारा, पर रास मैंने थामी। मुझे पीटिए, घोड़ों को नहीं।" },
+          "effects": [ { "do": "add_dharma", "amount": 1 }, { "do": "set_flag", "flag": "ch02_reins.answer", "value": "own_fault" } ],
+          "then": "c_after_own"
+        },
+        {
+          "id": "blame_ashu",
+          "text": { "key": "d.ch02r.after.choice.ashu", "en": "Shakuni's driver called the house of Adhiratha cowards in front of the grooms. Should I have let it stand?", "hi": "शकुनि के सारथी ने साईसों के सामने अधिरथ के घर को डरपोक कहा। क्या मैं उसे यूँ ही छोड़ देता?" },
+          "effects": [ { "do": "add_skill_xp", "skill": "vak", "amount": 10 }, { "do": "set_flag", "flag": "ch02_reins.answer", "value": "blame_ashu" } ],
+          "then": "c_after_ashu"
+        }
+      ]
+    },
+    {
+      "id": "c_after_own",
       "kind": "scripted",
       "lines": [
-        { "speaker": "npc_adhiratha", "mood": "neutral", "text": { "key": "d.ch02r.after.1", "en": "Racing the king's horses on the morning before the showing. If my legs were young I would beat you with this goad. Go and fetch Karna.", "hi": "प्रदर्शन से पहले की सुबह राजा के घोड़ों से दौड़! मेरे पैर जवान होते तो इसी अंकुश से पीटता। जाओ, कर्ण को लाओ।" } }
+        { "speaker": "npc_adhiratha", "mood": "calm", "text": { "key": "d.ch02r.after.own.1", "en": "Hm. A driver who owns his mistakes will own his master's too, one day. Go and fetch Karna.", "hi": "हूँ। जो सारथी अपनी भूल मान ले, वह एक दिन अपने स्वामी की भूल भी अपने सिर लेगा। जाओ, कर्ण को लाओ।" } }
+      ]
+    },
+    {
+      "id": "c_after_ashu",
+      "kind": "scripted",
+      "lines": [
+        { "speaker": "npc_adhiratha", "mood": "stern", "text": { "key": "d.ch02r.after.ashu.1", "en": "A Gandhara driver can call us anything he likes. The king's horses are not ours to defend our name with. Go and fetch Karna.", "hi": "गांधार का सारथी हमें जो चाहे कहे। राजा के घोड़े हमारा नाम बचाने के लिए नहीं हैं। जाओ, कर्ण को लाओ।" } }
       ]
     },
     {

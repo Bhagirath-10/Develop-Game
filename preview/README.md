@@ -24,7 +24,8 @@ see `docs/design/14-engine-plan.md`), and the page says so on screen.
 - The look of a modern open-world game, as far as a browser allows (see "Look and quality tiers" below): a strong warm
   sun with cascaded soft shadows and a sky-coloured fill, sky reflections on everything, ambient occlusion, height haze,
   dust in the air, bloom, filmic tone mapping with a warm colour grade, grass, pebbles and leaves on open ground,
-  dust from running feet, an over-the-shoulder camera on a spring, and people who stand about in groups and talk.
+  dust from running feet, an over-the-shoulder camera on a spring, and people who stand about in groups and talk, go on
+  errands round the town and react to what the hero does (town life, below).
 
 ## Run it on your computer
 
@@ -102,16 +103,21 @@ step, below), `?stream=0|1` (load the rest after the title, below), `?perf=1` (t
 **Loading** (`src/main.js` boot / loadRest): the title comes up as soon as the start area is in: the tile the start is
 on (the school of arms), the hero and the mission, their shaders and pictures. The rest comes in behind the title in
 small pieces between frames (at most about 12 ms at a time): the tiles round the start one by one, the real trees,
-props and animals, the walker's people, the grass round the hero, each part's shaders sent off to the GPU early and
-waited for one at a time, its pictures uploaded one at a time. Play (New game, Continue, a chapter) waits under the
+props and animals, the walker's people, the grass round the hero, each part's shaders made and its pictures uploaded
+before it is put into the world. Shaders are made one object at a time (`src/render/warmup.js`): an object whose
+material needs a new shader has it made against a small stand-in of the scene (copies of its lights, its fog and sky
+light), waited for (with `KHR_parallel_shader_compile` polled without blocking, a few side by side), then the page gets
+a frame; before, the whole start area's shaders went off at once and the first question about any of them waited for
+all (one task of 27 s in the Android emulator). The picture files the tiles share (`tiles/textures/`) are read and
+uploaded once for all tiles (`src/gltf.js`), not once per tile. Play (New game, Continue, a chapter) waits under the
 loading screen until the rest is in. Work that would hold the page up is done in workers made from Blobs inside
 `app.js` (`src/workers/`, bundled by `npm run build` into `*.gen.txt` and read in as text): unpacking the phone pack's
 meshopt models, the BVH of every tile's ground and collider (`src/render/bvh.js`) and making the sounds
 (`src/audio/audio.js`); where a worker cannot be made the work is done on the main thread as before. A browser driven
 by a test that goes straight into play (`?title=0`, `?mission=...`) loads everything before play as before.
 `window.__preview.perf.marks` has the times (ms since the page started) of the steps: `start_tiles`, `hero`,
-`mission`, `compiled`, `title` (its first frame), `play`, `tiles`, `life`, `people`, `grass`, `all`; `perf.long` the
-main thread's long tasks; `api.live` is true from the title on, `api.ready` once everything is in.
+`mission`, `compiled`, `booted` (the menus set up), `title` (its first frame), `play`, `tiles`, `life`, `people`, `grass`, `all`; `perf.long` the
+main thread's long tasks, `perf.spans` the time spent in kinds of work (shaders, texture uploads, tile pieces, the school dressing, the far bodies of people, tree LODs); `api.live` is true from the title on, `api.ready` once everything is in.
 
 **Show performance** (Settings, Display; `src/ui/perf.js`): a small box in the top right corner over every screen with
 the frame rate and the time between frames (average and worst), the main thread's JS a frame, the tier and the phone
@@ -170,6 +176,30 @@ three missions that decide the ending (the story skipped to the chapter 10, 17 a
 night's answer and the Dharma band chosen), checking the ending each gives, its sequence and "Endings found" up to
 4 / 4; then a phone (915 x 412, touch) for the cold open, the HUD, a great choice, "Your path" and an ending.
 Pictures and a contact sheet: `out/campaign/`.
+
+## Money and the market (`src/game/economy.js`, `src/ui/shop.js`)
+
+- **The purse**: `g.purse.earn(n, why)`, `spend(n, why)` (false when the purse is too light), `can(n)`; `g.money` stays the
+  store (nishka, gold by weight; 0.01 = 1 krishnala). Each change shows a toast ("+2 krishnala") and emits
+  `MoneyChanged { amount, reason, total }`. The alms of the talk menu are paid through it.
+- **The market lane** of Hastinapura (`loc_market_lane`, a balance sign on the map and the minimap, in the legend):
+  four stalls (food, healer, smith, horse trader), their keepers the roster's ambient types shown by built characters
+  as stand-ins, there while the hero is within about 120 m. At a stall `F` / the context button / `Y` opens the
+  panel: Buy and Sell (70 %, used weapons 50 %), the purse, Haggle once a keeper a day (won: -10 %, lost: +5 % and a
+  cross keeper; the chance follows the Dharma band, the standing with him and the king's men). Prices are those of
+  `game/items/items.json`, times the Dharma band (doc 02 B7), +10 % at Raja-danda 1, no trade from 2. Keys: `W S`
+  choose, `Enter` buy / sell, `A D` the tab, `H` haggle, `Esc` / `F` close; gamepad d-pad, A, LB RB, X, B; touch: tap a
+  row, tap it again. `E` on a keeper: the talk menu with Trade first.
+- **Theft**: hold the context button a second at a stall. While the keeper looks away (he turns to his goods now and
+  then; the prompt says so) nobody may see it; if he sees, he shouts "Thief!" and trades no more today. Both are a
+  `Crime { kind: 'theft' }` (witnessed when he saw it), Dharma -5.
+- What is bought goes into the satchel (food and medicine to the stack of the first bag; horse fodder is fed to the
+  horse from the satchel) or onto the hero (a better sword, the spear and mace on the horse, a shield, 20 arrows). The
+  weapons owned are kept in the flag `econ.kit`, so saves, checkpoints and New game keep or reset them.
+
+Test: `node test_economy.mjs` (`ECON_ONLY=desktop|phone`): the purse, the prices against items.json, buying, refused
+without the money, selling, haggling won and lost, weapons sold and bought, theft unseen and seen, a save and its load,
+and the panel on a phone by touch. Pictures: `out/economy/`.
 
 ## The first mission: ch01 "The School of Arms"
 
@@ -266,6 +296,17 @@ the stand-ins it needed (places not built get flat ground, people not built a bu
 `results-missions`.
 
 ```bash
+cd preview && npm run build && node test_speed.mjs      # SITE_DIR=<phone pack> for the APK's page; SPEED_UPDATE=1 new baseline
+```
+
+The speed test loads the page as a phone sees it (`?q=phone&title=1&stream=1`, a Pixel 7 held sideways, SwiftShader):
+it prints the boot marks (`window.__preview.perf.marks`), every long task of the main thread with the step it fell
+in, the shaders, textures, draws and triangles (one frame broken down by kind of object), and the frame times of 30 s
+of walking (`WALK_S`); `SPEED_PROBE=1` adds what each kind of thing costs a frame (the frame time with it hidden),
+`SPEED_SHOT=high` a desktop picture at that tier to compare the look (`out/speed/`). It fails when the time to the
+title or the worst long task is worse than `test_speed_baseline.json` by more than 25 % (`SPEED_SLACK`).
+
+```bash
 cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|phone for one run, SCREENS_SERIAL=1 one after the other
 ```
 
@@ -295,6 +336,31 @@ the horse (whistle, mount, gaits, dismount, the spear it carries), the chariot (
 the talk menu (namaskara, the way, alms, intimidate: Dharma), eating from the satchel and the quick slot, picking up,
 throwing and dropping, the Controls page in English and Hindi, and the JS time of the controls. Pictures and
 `report.json` go to `out/controls/`, with a picture sheet of the phone layout.
+
+### Town life
+
+The walker's people (`src/game/townlife.js`, lines in `townlife_words.js`) live a small day like a GTA street: now and
+then one leaves his group, walks to the well, a market stall, a shrine, a doorway, the shade platform of a tree or
+another group, stands, sits or talks there and walks back; at night most go home (in at a door of a hut or shed of the
+school, or a house front) and one or two men at arms stay out; in the morning they come out again. Paths are straight
+lines checked when the walk is planned (walls, tree trunks, solid pieces, the rope fences, no house under the feet),
+with a turn round one side point; on the way they wait for or step round the hero, each other and the mission's people.
+They react to `Commotion` and `Crime` events on `game.bus` and to a weapon drawn and pointed at them (a `Crime`
+`brandish`): the people near scream (a line over the head and a toast, English or Hindi), run away, cower, or, the men
+at arms, step up and shout; 20-40 s after the last trouble they walk back. The hero's melee blows that land make a
+`Commotion` (not those of a practice bout). Running into someone makes him stumble and complain; pushing into him at a
+walk makes him step aside. A person the hero talks to stops. The phone tier lets fewer go on errands at once.
+`?townlife=0` keeps them standing in their groups.
+
+```bash
+cd preview && npm run build && node test_crowd.mjs       # CROWD_ONLY=desktop|perf, CROWD_BASE_SITE=<the page before>
+```
+
+The town life test: errands (people move, stay on the ground, nobody inside a wall or a house), the talk menu stops a
+person under way, a Commotion (the near ones react and run away, then calm down and come back), a melee blow makes a
+Commotion, a pointed weapon makes a Crime `brandish`, running into a person, night and morning; then the phone tier's
+JS time and frame time before (`CROWD_BASE_SITE`, or `?townlife=0`) and with town life. Pictures and `report.json` go
+to `out/crowd/`.
 
 Hindi text uses two fonts that come with the page (no internet needed, also in the phone app): Noto Sans Devanagari
 (menus, HUD) and Tiro Devanagari Hindi (titles, map names), Devanagari letters only, from the npm packages
@@ -410,7 +476,13 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   simplified mesh with the colours of its materials (one draw instead of 10 to 20). Animals likewise. Cloth and hair
   are standard materials (no sheen), textures have little anisotropic filtering.
 - The shaders of the start area, its textures and one whole frame with the sun's shadow map are made under the
-  loading screen (`renderer.compileAsync`); the rest streams in after the title (Loading, above).
+  loading screen, a shader at a time (`src/render/warmup.js`); the rest streams in after the title (Loading, above).
+  Fewer shaders to make: the characters' physical materials (glTF specular, sheen) are standard ones, see-through
+  two-sided parts (hair cards, brows, the eyes, the water) are drawn in one pass (one shader, one draw, not two), and
+  the town's photo materials share one shader (their picture and repeat are uniforms).
+- Fewer triangles: the real trees' trunks with about a quarter of their triangles (meshoptimizer, 12k to 3k), their
+  leaf cards halved and each kept card made larger (the low step: 40 % of them); a fine-detail town material of 6000
+  triangles or fewer is one draw, not six pieces; people's contact shadows are not drawn past 26 m.
 - A phone starts at the phone tier and steps up to low only once, if a probe without the cap a few seconds into play
   shows 57+ frames a second; it comes back down (and stays) if low then runs under 24.
 - **Low step** (`phone-low`, `quality.js` PHONE_STEPS) for weak GPUs: no sun shadow map (the soft patch under people's
@@ -499,3 +571,4 @@ what plays where and when.
   `test_screens.mjs` — the screens test
 - `src/game/player/` — the hero's controls (above); `src/ui/controls.js`, `controls_page.js` — the touch layout and the
   Controls page; `test_controls.mjs` — the controls test
+- `src/game/townlife.js`, `townlife_words.js` — town life: errands, night and day, reactions; `test_crowd.mjs` — its test

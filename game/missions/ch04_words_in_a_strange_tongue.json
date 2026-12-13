@@ -292,7 +292,8 @@
           },
           "reason": {
             "key": "m.ch04_words_in_a_strange_tongue.f.kanaka_heard",
-            "en": "Kanaka got close enough to hear Vidura. Shakuni will know there was a warning."
+            "en": "Kanaka got close enough to hear Vidura. Shakuni will know there was a warning.",
+            "hi": "कनक विदुर की बात सुनने भर पास पहुँच गया। शकुनि जान जाएगा कि चेतावनी दी गई थी।"
           }
         }
       ],
@@ -375,11 +376,13 @@
       },
       "reason": {
         "key": "m.ch04_words_in_a_strange_tongue.f.left",
-        "en": "You left the gate while the work was not done."
+        "en": "You left the gate while the work was not done.",
+        "hi": "काम पूरा हुए बिना तुम फाटक छोड़कर चले गए।"
       },
       "warn_first": {
         "key": "m.ch04_words_in_a_strange_tongue.w.left",
-        "en": "Go back to the gate."
+        "en": "Go back to the gate.",
+        "hi": "फाटक पर वापस जाओ।"
       },
       "warn_seconds": 15
     },
@@ -390,7 +393,8 @@
       },
       "reason": {
         "key": "m.ch04_words_in_a_strange_tongue.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -729,7 +733,8 @@
       "id": "no_suspicion",
       "text": {
         "key": "m.ch04_words_in_a_strange_tongue.medal.clean",
-        "en": "Keep Kanaka away without making him suspicious."
+        "en": "Keep Kanaka away without making him suspicious.",
+        "hi": "कनक को शक हुए बिना उसे दूर रखो।"
       },
       "check": {
         "type": "not",
@@ -746,7 +751,8 @@
       "id": "words_only",
       "text": {
         "key": "m.ch04_words_in_a_strange_tongue.medal.words",
-        "en": "Hold Kanaka with talk alone."
+        "en": "Hold Kanaka with talk alone.",
+        "hi": "केवल बातों से कनक को रोके रखो।"
       },
       "check": {
         "type": "flag",

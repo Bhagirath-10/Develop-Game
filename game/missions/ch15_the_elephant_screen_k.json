@@ -212,8 +212,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_elephant_screen_k.o.axemen",
-            "en": "Stop the Pandava footmen trying to reach the legs.",
-            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको।"
+            "en": "Stop the Pandava footmen trying to reach the legs (10).",
+            "hi": "टाँगों तक पहुँचने की कोशिश करते पांडव पैदल सैनिकों को रोको (10)।"
           },
           "target": "obj_pandava_axes",
           "count": 10

@@ -75,11 +75,13 @@
       "id": "under_earth",
       "title": {
         "key": "m.ch04_deed_the_tunnel.a.under_earth",
-        "en": "Under the earth"
+        "en": "Under the earth",
+        "hi": "धरती के नीचे से"
       },
       "description": {
         "key": "m.ch04_deed_the_tunnel.a.under_earth.d",
-        "en": "A long tunnel to the thicket past the wall. Carry the last earth out unseen, then lead the family through the dark wood to the Ganga."
+        "en": "A long tunnel to the thicket past the wall. Carry the last earth out unseen, then lead the family through the dark wood to the Ganga.",
+        "hi": "दीवार के पार झाड़ियों तक लंबी सुरंग। आख़िरी मिट्टी चुपचाप बाहर ले जाओ, फिर परिवार को अँधेरे वन से होकर गंगा तक ले चलो।"
       },
       "prep_missions": [
         "ch04_prep_digging_tools",
@@ -105,11 +107,13 @@
       "id": "by_river",
       "title": {
         "key": "m.ch04_deed_the_tunnel.a.by_river",
-        "en": "By the river"
+        "en": "By the river",
+        "hi": "नदी के रास्ते"
       },
       "description": {
         "key": "m.ch04_deed_the_tunnel.a.by_river.d",
-        "en": "A short tunnel to the bank of the Hindon. The hidden boat carries the family down to the Ganga, past the river watch."
+        "en": "A short tunnel to the bank of the Hindon. The hidden boat carries the family down to the Ganga, past the river watch.",
+        "hi": "हिंडन के किनारे तक छोटी सुरंग। छिपी नाव परिवार को नदी के पहरे के पास से होकर गंगा तक ले जाती है।"
       },
       "prep_missions": [
         "ch04_prep_hide_the_boat",
@@ -317,7 +321,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.earth_seen",
-            "en": "Purochana's man saw fresh earth in the ditch."
+            "en": "Purochana's man saw fresh earth in the ditch.",
+            "hi": "पुरोचन के आदमी ने खाई में ताज़ी मिट्टी देख ली।"
           }
         }
       ],
@@ -603,7 +608,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_the_tunnel.f.family_seen",
-            "en": "Someone saw the sons of Pandu alive in the wood. The whole plan is undone."
+            "en": "Someone saw the sons of Pandu alive in the wood. The whole plan is undone.",
+            "hi": "किसी ने पाण्डु के पुत्रों को वन में जीवित देख लिया। पूरी योजना बिगड़ गई।"
           }
         }
       ],
@@ -742,7 +748,8 @@
       },
       "reason": {
         "key": "m.ch04_deed_the_tunnel.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -1103,7 +1110,8 @@
       "id": "no_alarm",
       "text": {
         "key": "m.ch04_deed_the_tunnel.medal.alarm",
-        "en": "Finish the deed without any watcher's meter filling halfway."
+        "en": "Finish the deed without any watcher's meter filling halfway.",
+        "hi": "किसी भी पहरेदार का मीटर आधा भरे बिना यह काम पूरा करो।"
       },
       "check": {
         "type": "not",
@@ -1120,7 +1128,8 @@
       "id": "before_light",
       "text": {
         "key": "m.ch04_deed_the_tunnel.medal.dawn",
-        "en": "Be back at the fire with an hour of dark to spare."
+        "en": "Be back at the fire with an hour of dark to spare.",
+        "hi": "अँधेरे का एक पहर बचा रहते आग के पास लौट आओ।"
       },
       "check": {
         "type": "not",
@@ -1136,7 +1145,8 @@
       "id": "best_crew",
       "text": {
         "key": "m.ch04_deed_the_tunnel.medal.crew",
-        "en": "Use Vidura's own miner and boatman."
+        "en": "Use Vidura's own miner and boatman.",
+        "hi": "विदुर के अपने खनिक और नाविक को ही लो।"
       },
       "check": {
         "type": "not",

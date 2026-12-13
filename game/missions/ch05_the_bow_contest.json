@@ -389,8 +389,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch05_the_bow_contest.o.break_line",
-            "en": "Fight through Drupada's guards with the butt of your spear. No one dies today.",
-            "hi": "भाले के पिछले सिरे से द्रुपद के रक्षकों से लड़ते हुए आगे बढ़ो। आज कोई नहीं मरेगा।"
+            "en": "Fight through Drupada's guards with the butt of your spear (4). No one dies today.",
+            "hi": "भाले के पिछले सिरे से द्रुपद के रक्षकों से लड़ते हुए आगे बढ़ो (4)। आज कोई नहीं मरेगा।"
           },
           "target": "obj_panchala_guards",
           "count": 4,

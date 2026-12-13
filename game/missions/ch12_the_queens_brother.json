@@ -144,8 +144,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_queens_brother.o.pick_herbs",
-            "en": "Pick bath herbs in the kitchen garden.",
-            "hi": "रसोई के बगीचे में स्नान की जड़ी-बूटियाँ तोड़ो।"
+            "en": "Pick bath herbs in the kitchen garden (3).",
+            "hi": "रसोई के बगीचे में स्नान की जड़ी-बूटियाँ तोड़ो (3)।"
           },
           "target": "obj_herbs",
           "count": 3,
@@ -169,8 +169,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch12_the_queens_brother.o.take_water",
-            "en": "Take the hot water jars.",
-            "hi": "गरम पानी के घड़े उठाओ।"
+            "en": "Take the hot water jars (2).",
+            "hi": "गरम पानी के घड़े उठाओ (2)।"
           },
           "target": "obj_water",
           "count": 2,

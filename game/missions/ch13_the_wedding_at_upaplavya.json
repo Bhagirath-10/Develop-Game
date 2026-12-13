@@ -148,8 +148,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch13_the_wedding_at_upaplavya.o.take_garlands",
-            "en": "Take the bridal garlands from the flower carts.",
-            "hi": "फूलों की गाड़ियों से विवाह की मालाएँ लो।"
+            "en": "Take the bridal garlands from the flower carts (3).",
+            "hi": "फूलों की गाड़ियों से विवाह की मालाएँ लो (3)।"
           },
           "target": "obj_garlands",
           "count": 3,

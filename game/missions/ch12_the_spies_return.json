@@ -111,8 +111,8 @@
           "type": "choose",
           "hud": {
             "key": "m.ch12_the_spies_return.o.the_boy",
-            "en": "The spies have brought a cowherd boy from Matsya, tied to a saddle.",
-            "hi": "गुप्तचर मत्स्य से एक ग्वाले लड़के को काठी से बाँधकर लाए हैं।"
+            "en": "The spies have brought a cowherd boy from Matsya, tied across a horse's back.",
+            "hi": "गुप्तचर मत्स्य से एक ग्वाले लड़के को घोड़े की पीठ पर आड़ा बाँधकर लाए हैं।"
           },
           "target": "npc_x_matsya_cowherd",
           "params": { "conversation": "c_boy" }

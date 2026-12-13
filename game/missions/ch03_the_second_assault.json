@@ -212,7 +212,8 @@
           },
           "reason": {
             "key": "m.ch03_the_second_assault.f.kshema_down",
-            "en": "Kshema fell at the gate."
+            "en": "Kshema fell at the gate.",
+            "hi": "क्षेम फाटक पर गिर पड़ा।"
           }
         }
       ],
@@ -381,7 +382,8 @@
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.hurt_princes",
-        "en": "You raised your spear against a prince or a captive king."
+        "en": "You raised your spear against a prince or a captive king.",
+        "hi": "तुमने किसी राजकुमार या बंदी राजा पर भाला उठाया।"
       }
     },
     {
@@ -393,11 +395,13 @@
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.fled",
-        "en": "You left the fight."
+        "en": "You left the fight.",
+        "hi": "तुम युद्ध छोड़कर चले गए।"
       },
       "warn_first": {
         "key": "m.ch03_the_second_assault.w.fled",
-        "en": "Go back to the levy."
+        "en": "Go back to the levy.",
+        "hi": "सेना में वापस जाओ।"
       },
       "warn_seconds": 15
     },
@@ -408,7 +412,8 @@
       },
       "reason": {
         "key": "m.ch03_the_second_assault.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -717,7 +722,8 @@
       "id": "fast_line",
       "text": {
         "key": "m.ch03_the_second_assault.medal.line",
-        "en": "Hold the line without losing a man of the levy."
+        "en": "Hold the line without losing a man of the levy.",
+        "hi": "सेना का एक भी आदमी खोए बिना पंक्ति थामे रखो।"
       },
       "check": {
         "type": "not",
@@ -734,7 +740,8 @@
       "id": "clean_war",
       "text": {
         "key": "m.ch03_the_second_assault.medal.clean",
-        "en": "Strike no driver, horse or fleeing man."
+        "en": "Strike no driver, horse or fleeing man.",
+        "hi": "किसी सारथी, घोड़े या भागते आदमी पर वार मत करो।"
       },
       "check": {
         "type": "not",

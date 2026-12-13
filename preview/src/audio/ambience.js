@@ -111,7 +111,7 @@ export class Ambience {
       wind: 0.35 + 0.3 * (1 - e.town) * (1 - 0.5 * e.trees) + 0.6 * e.high,
       leaves: e.trees * (0.5 + 0.5 * day) * (1 - 0.6 * e.high),
       river: e.water,
-      town: e.town * (0.4 + 0.6 * day) * (1 - 0.5 * e.high),
+      town: e.town * (0.4 + 0.6 * day) * (1 - 0.5 * e.high) * (this.s.folk ? this.s.folk.hush() : 1),     // quiet in a panic (voices.js: folk)
       crickets: e.night * (1 - 0.6 * e.town),
       cicadas: (e.time === 'noon' ? 1 : e.time === 'afternoon' ? 0.45 : 0) * (0.4 + 0.6 * e.trees) * (1 - 0.7 * e.town),
     };

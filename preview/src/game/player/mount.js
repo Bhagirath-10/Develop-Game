@@ -14,19 +14,19 @@ import { gltfLoader } from '../../gltf.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // gaits (m/s): a country horse gallops 44 km/h on a road (doc 09 C3); the chariot 40 km/h (C5)
 export const GAITS = ['gait_stop', 'gait_walk', 'gait_trot', 'gait_canter', 'gait_gallop'];
-const HORSE_SPEED = [0, 1.6, 3.6, 7.2, 12.2];
-const CHARIOT_SPEED = [0, 1.6, 3.6, 7.0, 11.1];
-const HORSE_STAMINA = { max: 100, gallop: 3.2, canter: 0.6, regen: 5 };
+export const HORSE_SPEED = [0, 1.6, 3.6, 7.2, 12.2];
+export const CHARIOT_SPEED = [0, 1.6, 3.6, 7.0, 11.1];
+export const HORSE_STAMINA = { max: 100, gallop: 3.2, canter: 0.6, regen: 5 };
 const WHISTLE_M = 250;                       // the horse hears the whistle this far (bond level 1, doc 09 C3)
 
 let horseSrc = null;
-function loadHorse(base, world) {
+export function loadHorse(base, world) {
   if (horseSrc) return horseSrc;
   const have = world.animals && world.animals.src && world.animals.src.get('horse');
   horseSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/horse.glb', ok, undefined, fail));
   return horseSrc;
 }
-function makeHorse(g) {
+export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
   o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
@@ -34,7 +34,7 @@ function makeHorse(g) {
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
   return { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y, length: Math.max(size.z, size.x), minZ: box.min.z, maxZ: box.max.z };
 }
-function animateHorse(H, speed, dt, grazing = false) {
+export function animateHorse(H, speed, dt, grazing = false) {
   const want = { idle: 0, walk: 0, trot: 0, graze: 0 };
   if (speed < 0.15) want[grazing && H.acts.graze ? 'graze' : 'idle'] = 1;
   else if (speed < 2.6) want.walk = 1; else want.trot = 1;
@@ -49,7 +49,8 @@ const vc = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const k of Obj
 const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1)));
 const stick = (a, b, r, hex) => { const d = b.clone().sub(a); const g = new THREE.CylinderGeometry(r, r, d.length(), 6); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1))); return vc(g, hex); };
 export const CHARIOT = { wheelR: 0.62, track: 1.5, deck: 0.74, poleTo: 2.5, yokeY: 1.22, horseZ: 1.35, horseX: 0.52 };
-function makeChariot() {
+// cart: a plain farm cart (rides.js) - no banner staff, sacks of grain on the floor
+export function makeChariot(cart = false) {
   const C = CHARIOT, WOOD = 0x6b4526, DARK = 0x3e2a18, WICKER = 0x9a7a4a, COPPER = 0xa0643a, CLOTH = 0xb5541c;
   const body = [];
   body.push(at(vc(new THREE.BoxGeometry(1.15, 0.07, 0.95), WOOD), 0, C.deck, 0));                      // the floor of the car
@@ -62,10 +63,13 @@ function makeChariot() {
   body.push(stick(V(0, C.deck - 0.02, 0.1), V(0, C.yokeY, C.poleTo), 0.045, WOOD));                     // the pole
   body.push(stick(V(-0.85, C.yokeY, C.poleTo), V(0.85, C.yokeY, C.poleTo), 0.04, WOOD));               // the yoke
   for (const x of [-0.52, 0.52]) body.push(at(vc(new THREE.TorusGeometry(0.16, 0.025, 4, 10, Math.PI), DARK), x, C.yokeY - 0.02, C.poleTo, 0, 0, Math.PI));
-  body.push(stick(V(-0.5, C.deck, -0.42), V(-0.5, C.deck + 2.6, -0.42), 0.02, DARK));                    // the banner staff (dhvaja)
-  const flag = new THREE.BufferGeometry(); flag.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, C.deck + 2.55, -0.42, -0.5, C.deck + 2.15, -0.42, 0.1, C.deck + 2.4, -0.42], 3)); flag.computeVertexNormals();
-  body.push(vc(flag, CLOTH));
-  body.push(at(vc(new THREE.SphereGeometry(0.05, 6, 4), COPPER), -0.5, C.deck + 2.62, -0.42));
+  if (cart) for (const [x, z, r] of [[-0.25, -0.2, 0.3], [0.25, -0.15, -0.2], [0, 0.18, 0.1]]) body.push(at(vc(new THREE.SphereGeometry(0.26, 7, 5).scale(1, 0.7, 1.25), 0xb8a47a), x, C.deck + 0.2, z, 0, r, 0));   // sacks
+  else {
+    body.push(stick(V(-0.5, C.deck, -0.42), V(-0.5, C.deck + 2.6, -0.42), 0.02, DARK));                    // the banner staff (dhvaja)
+    const flag = new THREE.BufferGeometry(); flag.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, C.deck + 2.55, -0.42, -0.5, C.deck + 2.15, -0.42, 0.1, C.deck + 2.4, -0.42], 3)); flag.computeVertexNormals();
+    body.push(vc(flag, CLOTH));
+    body.push(at(vc(new THREE.SphereGeometry(0.05, 6, 4), COPPER), -0.5, C.deck + 2.62, -0.42));
+  }
   const bodyMesh = new THREE.Mesh(mergeGeometries(body, false), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })); bodyMesh.castShadow = true; bodyMesh.name = 'chariot_body';
   // the wheels (one mesh turning on the axle): rim, ten spokes, hub, each side
   const wheel = [];
@@ -202,13 +206,14 @@ export class Mount {
   drive(dt, steer) {
     const h = this.h, s = h.state;
     const isHorse = this.riding; const x = isHorse ? this.horse : this.chariot;
-    const speeds = isHorse ? HORSE_SPEED : CHARIOT_SPEED;
+    // a taken horse or cart (rides.js) has its own speeds and stamina
+    const speeds = x.speeds || (isHorse ? HORSE_SPEED : CHARIOT_SPEED), ST = x.stam || HORSE_STAMINA;
     if (steer.faster) this.faster();
     if (steer.slower) this.slower();
     if (steer.hold && this.gait === 0 && steer.mag > 0.5) this.gait = 1;
     if (isHorse) {
-      if (this.gait === 4) { x.stamina -= HORSE_STAMINA.gallop * dt; if (x.stamina <= 0) { x.stamina = 0; this.gait = 3; h.say('horse_tired', 1.2); } }
-      else x.stamina = Math.min(HORSE_STAMINA.max, x.stamina + HORSE_STAMINA.regen * dt * (this.gait <= 2 ? 1 : 0.3));
+      if (this.gait === 4) { x.stamina -= ST.gallop * dt; if (x.stamina <= 0) { x.stamina = 0; this.gait = 3; h.say('horse_tired', 1.2); } }
+      else x.stamina = Math.min(ST.max, x.stamina + ST.regen * dt * (this.gait <= 2 ? 1 : 0.3));
     }
     const target = speeds[this.gait];
     x.speed += (target - x.speed) * Math.min(1, dt * (target > x.speed ? 1.6 : 2.4));
@@ -232,6 +237,8 @@ export class Mount {
     }
     const gy = h.floorAt(x.pos, x.pos.y + 0.5); if (gy !== null) x.pos.y = gy;
     s.pos.copy(x.pos); s.yaw = x.yaw; s.speed = x.speed;
+    // the body where it is now (update() placed it before this step): the rider is not a step ahead of his horse
+    const o = isHorse ? x.H.o : x.C.g; o.position.copy(x.pos); o.rotation.y = x.yaw;
   }
   // ---- every frame: called animals walk up, the bodies are placed and animated
   update(dt) {

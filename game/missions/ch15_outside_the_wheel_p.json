@@ -234,8 +234,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_outside_the_wheel_p.o.shields",
-            "en": "Pull down Sindhu shield-men.",
-            "hi": "सिंधु ढालधारियों को गिराओ।"
+            "en": "Pull down Sindhu shield-men (8).",
+            "hi": "सिंधु ढालधारियों को गिराओ (8)।"
           },
           "target": "obj_sindhu_wall",
           "count": 8

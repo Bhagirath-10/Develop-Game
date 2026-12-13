@@ -73,7 +73,9 @@
     "skip_after_fails": 3,
     "on_death": "fail_mission"
   },
-  "replay": { "allowed": true},
+  "replay": {
+    "allowed": true
+  },
   "start_stage": "to_landing",
   "stages": [
     {
@@ -192,7 +194,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_hide_the_boat.f.boat_seen",
-            "en": "Purochana's river watch saw the boat."
+            "en": "Purochana's river watch saw the boat.",
+            "hi": "पुरोचन के नदी-पहरे ने नाव देख ली।"
           }
         }
       ],
@@ -222,6 +225,33 @@
           "count": 6
         }
       ],
+      "next": "fisher"
+    },
+    {
+      "id": "fisher",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "fisher",
+          "npc": "npc_x_reed_fisher",
+          "model": "fisherman",
+          "location": "loc_reed_bed_hindon"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "answer_fisher",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_prep_hide_the_boat.o.answer_fisher",
+            "en": "A Nishada fisherman steps out of the reeds with a fish spear. He has seen the boat.",
+            "hi": "एक निषाद मछुआरा मछली का भाला लिए सरकंडों से निकलता है। उसने नाव देख ली है।"
+          },
+          "params": {
+            "conversation": "c_fisher"
+          }
+        }
+      ],
       "next": "back"
     },
     {
@@ -239,7 +269,35 @@
           "radius_m": 10
         }
       ],
-      "next": "pass"
+      "next": "pass",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "start_timer",
+          "timer": "watch_change",
+          "seconds": 300
+        }
+      ],
+      "fail": [
+        {
+          "id": "post_empty",
+          "when": {
+            "type": "timer_expired",
+            "timer": "watch_change"
+          },
+          "reason": {
+            "key": "m.ch04_prep_hide_the_boat.f.post_empty",
+            "en": "The watch changed and your post at the house was empty. Purochana's captain wants to know where a guard goes at night.",
+            "hi": "पहरा बदल गया और घर पर तुम्हारी चौकी ख़ाली थी। पुरोचन का नायक जानना चाहता है कि रात में एक रक्षक कहाँ जाता है।"
+          }
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "stop_timer",
+          "timer": "watch_change"
+        }
+      ]
     }
   ],
   "global_fail": [
@@ -251,7 +309,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_hide_the_boat.f.hurt_boatman",
-        "en": "You struck Vidura's boatman."
+        "en": "You struck Vidura's boatman.",
+        "hi": "तुमने विदुर के नाविक पर वार किया।"
       }
     },
     {
@@ -261,7 +320,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_hide_the_boat.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -326,6 +386,89 @@
           }
         }
       ]
+    },
+    {
+      "id": "c_fisher",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_reed_fisher",
+          "text": {
+            "key": "d.ch04_prep_hide_the_boat.c_fisher.1",
+            "en": "A boat with a sail, hidden in my reeds at night, by a man of the builder's guard. Either you are a thief, or something worse.",
+            "hi": "पाल वाली नाव, रात में मेरे सरकंडों में छिपाई गई, निर्माता के एक रक्षक द्वारा। या तो तुम चोर हो, या उससे भी बुरे।"
+          },
+          "mood": "stern"
+        },
+        {
+          "speaker": "npc_x_reed_fisher",
+          "text": {
+            "key": "d.ch04_prep_hide_the_boat.c_fisher.2",
+            "en": "The builder pays well, I know. My cousin and her five sons carry lac for him. They say there will be a feast at the new house, and they are all invited.",
+            "hi": "निर्माता अच्छा देता है, मैं जानता हूँ। मेरी चचेरी बहन और उसके पाँच बेटे उसके लिए लाख ढोते हैं। कहते हैं नए घर में भोज होगा, और सब बुलाए गए हैं।"
+          },
+          "mood": "calm"
+        }
+      ],
+      "choices": [
+        {
+          "id": "trust",
+          "text": {
+            "key": "d.ch04_prep_hide_the_boat.c_fisher.choice.trust",
+            "en": "No thief. Someone may have to leave this town in a hurry one night. Keep your eyes on the boat for them.",
+            "hi": "चोर नहीं। हो सकता है किसी रात किसी को इस नगर से जल्दी में निकलना पड़े। उनके लिए इस नाव पर नज़र रखना।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.fisher",
+              "value": "trusted"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "text": {
+            "key": "d.ch04_prep_hide_the_boat.c_fisher.choice.pay",
+            "en": "(Put a nishka of gold in his hand.) You saw nothing in your reeds tonight.",
+            "hi": "(उसके हाथ में एक निष्क सोना रख दो।) आज रात तुमने अपने सरकंडों में कुछ नहीं देखा।"
+          },
+          "effects": [
+            {
+              "do": "add_nishka",
+              "amount": -1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.fisher",
+              "value": "paid"
+            }
+          ]
+        },
+        {
+          "id": "threaten",
+          "text": {
+            "key": "d.ch04_prep_hide_the_boat.c_fisher.choice.threaten",
+            "en": "Say one word of this, and the river will have you.",
+            "hi": "इसका एक शब्द भी कहा, तो नदी तुम्हें ले जाएगी।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -3
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.fisher",
+              "value": "threatened"
+            }
+          ]
+        }
+      ]
     }
   ],
   "medals": [
@@ -333,7 +476,8 @@
       "id": "silent_oars",
       "text": {
         "key": "m.ch04_prep_hide_the_boat.medal.silent",
-        "en": "Pass the river watch without the noise meter going above half."
+        "en": "Pass the river watch without the noise meter going above half.",
+        "hi": "आहट का मीटर आधे से ऊपर गए बिना नदी-पहरे के पास से निकलो।"
       },
       "check": {
         "type": "not",
@@ -348,8 +492,20 @@
     },
     {
       "id": "whole_hull",
-      "text": { "key": "m.ch04_prep_hide_the_boat.medal.whole_hull", "en": "Bring Vidura's boat to the reed bed without a hole in it.", "hi": "विदुर की नाव को बिना छेद के सरकंडों तक पहुँचाओ।" },
-      "check": { "type": "not", "of": [ { "type": "entity_destroyed", "entity": "obj_vidura_boat" } ] }
+      "text": {
+        "key": "m.ch04_prep_hide_the_boat.medal.whole_hull",
+        "en": "Bring Vidura's boat to the reed bed without a hole in it.",
+        "hi": "विदुर की नाव को बिना छेद के सरकंडों तक पहुँचाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "entity_destroyed",
+            "entity": "obj_vidura_boat"
+          }
+        ]
+      }
     }
   ],
   "rewards": {
@@ -360,6 +516,26 @@
     }
   },
   "outcomes": [
+    {
+      "id": "trusted",
+      "when": {
+        "type": "flag",
+        "flag": "ch04.fisher",
+        "equals": "trusted"
+      },
+      "rewards": {
+        "standing": {
+          "forest": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_prep_hide_the_boat.done",
+          "value": true
+        }
+      ]
+    },
     {
       "id": "done",
       "actions": [
@@ -385,6 +561,10 @@
     {
       "kind": "design",
       "note": "Hiding the boat at the Hindon ford, the river watch and the password are our own invention (doc 02, B3: prep 'hide the boat'). The boatman has no name in the text, so he is not in the roster; we use the id npc_x_vidura_boatman."
+    },
+    {
+      "kind": "fact",
+      "note": "A Nishada woman and her five sons come to Purochana's feast, drink and sleep in the house, and their six bodies are found in the ashes (Adi Parva, the burning of the house of lac). The fisherman's cousin is our foreshadowing of them; the fisherman is our invention."
     }
   ]
 }

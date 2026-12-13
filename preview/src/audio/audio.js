@@ -4,7 +4,7 @@
 // again (the phone app back from the background).
 //
 //   master -> limiter -> speakers
-//     music   (tanpura, bansuri, tabla: music.js)        volume x on/off x duck under dialogue and cutscenes
+//     music   (drone, venu, vina, drums by mood: music.js) volume x on/off x duck under dialogue and cutscenes
 //     ui      (menu ticks, mission stingers)
 //     world   = sfx + ambience through a low pass        muffled and lowered while paused, silent while loading
 //     reverb  (a convolver with a generated impulse)     fed by the music and the world
@@ -12,11 +12,16 @@
 // One-shots borrow a gain + panner pair from a small pool (positional: PannerNode, equal power, inverse distance) and
 // a new AudioBufferSourceNode each; at most MAX_VOICES play at once, a low priority one gives way to a higher one.
 // The listener is the camera.  Footsteps keep time with the ground covered by the hero and by near people
-// and the ground under the foot (groundlife.js groundKind).  window.__preview.audio.state() is the test hook.
+// and the ground under the foot (groundlife.js groundKind); the horse's hooves and the chariot's wheels (hooves.js);
+// the people's shouts, screams and calls and the crowd (voices.js, on the game's Crime / Commotion / HeatChanged /
+// MoneyChanged events).  window.__preview.audio.state() is the test hook.
 import * as THREE from 'three';
-import { RECIPES, SR, impulse, tanpuraJobs, withRate } from './synth.js';
+import { SR, impulse, tanpuraJobs, withRate } from './synth.js';
+import { RECIPES } from './recipes.js';
 import { Ambience } from './ambience.js';
-import { Music } from './music.js';
+import { Music, MOODS } from './music.js';
+import { Voices } from './voices.js';
+import { Hooves } from './hooves.js';
 import { groundKind } from '../render/groundlife.js';
 import SYNTH_SRC from '../workers/synth.worker.gen.txt';
 
@@ -50,7 +55,7 @@ class Sound {
   }
 
   // ---------------------------------------------------------------- set up (main.js)
-  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds() }
+  // c: { camera, state, hero(), world(), game(), ui, timeName(), speeds(), ctl() the hero's controls, walkers() }
   init(c) {
     this.c = c;
     const go = () => this.gesture();
@@ -109,6 +114,8 @@ class Sound {
     if (document.hidden) this.suspend();
     this.ambience = new Ambience(this);
     this.music = new Music(this);
+    this.folk = new Voices(this);
+    this.hooves = new Hooves(this);
     // the buffers are made in small jobs between frames: first the short common ones (steps, bow, hits, menu,
     // tabla), then the tanpura, then the long beds and calls; a short one asked for sooner is made on the spot
     const jobs = (big) => { for (const [name, R] of Object.entries(RECIPES)) if (!!R.big === big) for (let i = 0; i < R.n; i++) this.queue.push(() => { if (!this.buffers.has(name + ':' + i)) this.buffers.set(name + ':' + i, this.make(R, i)); }); };
@@ -302,6 +309,8 @@ class Sound {
     this.dialogue = talk;
     if (!frozen && mode !== 'loading') this.footsteps();
     this.ambience.update(dt, t, frozen || mode === 'loading');
+    this.folk.update(frozen ? 0 : dt, t, frozen || mode === 'loading');
+    if (!frozen && mode !== 'loading') this.hooves.update(dt); else this.hooves.stopWheel();
     this.music.update(dt, t);
     this.cpu.ms += performance.now() - now - (this.genMs - gen0); this.cpu.frames++;     // making buffers is counted apart
   }
@@ -309,7 +318,8 @@ class Sound {
   // ---------------------------------------------------------------- footsteps
   footsteps() {
     const c = this.c, st = c.state, hero = c.hero && c.hero();
-    if (hero && hero.rig && c.ui.mode === 'play' && !st.fast) this.stepOf(hero, hero.rig, st.phase, st.speed, st.pos, true);
+    const ctl = c.ctl && c.ctl(), mounted = !!(ctl && ctl.mount && (ctl.mount.riding || ctl.mount.driving));
+    if (hero && hero.rig && c.ui.mode === 'play' && !st.fast && !mounted) this.stepOf(hero, hero.rig, st.phase, st.speed, st.pos, true);
     const g = c.game && c.game();
     if (g && g.npcs) {
       const cam = c.camera.position;
@@ -358,7 +368,19 @@ class Sound {
         volumes: { ...s.vol }, step: s.lastStep || null, counts: { ...s.counts }, last: s.last.slice(),
         hero: (() => { const c = s.c || {}, h = c.hero && c.hero(), st = c.state || {}; return { rig: !!(h && h.rig), clips: h && h.rig && h.rig.anim ? h.rig.anim.loco.length : 0, mode: c.ui && c.ui.mode, speed: st.speed, fast: !!st.fast, ticks: s.heroTicks || 0, walked_m: Math.round((s.heroDist || 0) * 10) / 10 }; })(),
         cpu_ms_per_frame: s.cpu.frames ? Math.round((s.cpu.ms / s.cpu.frames) * 1000) / 1000 : 0, make_ms: Math.round(s.genMs),
+        folk: s.folk ? s.folk.state() : null, mount: s.hooves ? s.hooves.state() : null,
       }),
+      // the score's mood by hand (null: back to the game's own), a sting, an event on the game's bus (the contracts),
+      // the work of the sound per frame from now on
+      force: (mood) => { if (!s.music || (mood && !MOODS.includes(mood))) return false; s.music.forced = mood || null; s.music.decide(0); return true; },
+      sting: (kind) => { if (s.music) s.music.sting(kind); return !!s.music; },
+      emit: (name, payload = {}) => {
+        const g = s.c && s.c.game && s.c.game(); if (!g || !g.bus) return false;
+        if (s.folk) s.folk.bind(g);
+        const p = { ...payload }; if (p.pos && !p.pos.isVector3) p.pos = new THREE.Vector3(p.pos.x, p.pos.y || 0, p.pos.z);
+        g.bus.emit(name, p); return true;
+      },
+      resetCpu: () => { s.cpu.ms = 0; s.cpu.frames = 0; },
     };
   }
 }

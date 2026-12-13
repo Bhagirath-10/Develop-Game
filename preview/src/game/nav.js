@@ -1,0 +1,234 @@
+// GPS path finding for the radar (src/ui/radar.js): a coarse walk grid made from the built tiles' own colliders, and a
+// time-sliced A* over it.  The built tiles carry no road network a route could follow (their placements name the
+// roads only, the map's roads are 1 km sketches), so the route goes over open ground and through the gates, round
+// the houses and walls the hero bumps into.
+//
+// The grid: cells of 1000 / 320 = 3.125 m (a 6.5 m town gate always keeps one whole free cell), per 1 km tile, made
+// once when a route first needs the tile: every collider triangle is sampled (0.75 m along, 1.5 m across) and a cell
+// is blocked when a sample sits between knee and head height over the ground there (a low plinth or step does not
+// block, a gate's arch overhead does not either), deep water blocks, so do the dressed places' huts and wells.
+// Everything is sliced: build() and the planner are generators the caller runs for a few ms at a time.
+import * as THREE from 'three';
+
+export const TILE_CELLS = 320;
+export const CELL = 1000 / TILE_CELLS;
+const BAND_LO = 0.6, BAND_HI = 2.0;        // a solid between these heights over the ground blocks walking
+const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
+const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
+const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
+
+// --------------------------------------------------------------- one tile's grid
+function heightGrid(tile, ground) {
+  const n = tile.grid_n, step = tile.grid_m;
+  if (!n || !step || !ground) return () => null;
+  const H = new Float32Array(n * n).fill(NaN);
+  const gp = ground.geometry.attributes.position;
+  for (let k = 0; k < gp.count; k++) {
+    const i = Math.round(gp.getX(k) / step), j = Math.round(-gp.getZ(k) / step);
+    if (i >= 0 && j >= 0 && i < n && j < n) H[j * n + i] = gp.getY(k);
+  }
+  return (x, y) => {
+    const fx = Math.min(n - 1.001, Math.max(0, x / step)), fy = Math.min(n - 1.001, Math.max(0, y / step)), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+    const h = (a, b) => H[b * n + a];
+    const r = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+    return Number.isNaN(r) ? null : r;
+  };
+}
+
+function* buildTile(e, out) {
+  const N = TILE_CELLS, blk = out.blk;
+  const hAt = heightGrid(e.tile, e.ground);
+  // deep water
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) { const h = hAt((i + 0.5) * CELL, (j + 0.5) * CELL); if (h !== null && h < DEEP_Y) blk[j * N + i] = 1; }
+    if ((j & 31) === 31) yield;
+  }
+  const mark = (x, y) => { const i = Math.floor(x / CELL), j = Math.floor(y / CELL); if (i >= 0 && j >= 0 && i < N && j < N) blk[j * N + i] = 1; };
+  // huts, wells and big trees of a dressed place (src/school.js), tile-local metres
+  for (const s of e.place?.dressSolids || []) {
+    for (let y = s.y - s.r; y <= s.y + s.r; y += CELL * 0.5) for (let x = s.x - s.r; x <= s.x + s.r; x += CELL * 0.5) if ((x - s.x) ** 2 + (y - s.y) ** 2 <= s.r * s.r) mark(x, y);
+  }
+  const col = e.collider; if (!col) return;
+  const pos = col.geometry.attributes.position.array, idx = col.geometry.index ? col.geometry.index.array : null;
+  const triCount = idx ? idx.length / 3 : pos.length / 9;
+  // the collider is made in the tile group's own frame (x east, -z north, metres from the tile's south-west corner)
+  const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let work = 0;
+  for (let t = 0; t < triCount; t++) {
+    for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; P[k].set(pos[v * 3], pos[v * 3 + 1], -pos[v * 3 + 2]); }   // (east, up, north)
+    // the longest edge is the base; slices from it up to the apex, each slice sampled along at 0.75 m
+    let a = 0; let best = -1;
+    for (let k = 0; k < 3; k++) { const d = P[k].distanceToSquared(P[(k + 1) % 3]); if (d > best) { best = d; a = k; } }
+    const A = P[a], B = P[(a + 1) % 3], C = P[(a + 2) % 3];
+    const base = Math.sqrt(best); if (base < 1e-4) continue;
+    const area2 = _c.subVectors(B, A).cross(_d.subVectors(C, A)).length();
+    const kt = Math.max(1, Math.ceil(area2 / base / 1.5));
+    for (let s = 0; s <= kt; s++) {
+      const f = s / kt;
+      const x0 = A.x + (C.x - A.x) * f, y0 = A.y + (C.y - A.y) * f, z0 = A.z + (C.z - A.z) * f;
+      const x1 = B.x + (C.x - B.x) * f, y1 = B.y + (C.y - B.y) * f, z1 = B.z + (C.z - B.z) * f;
+      const ks = Math.max(1, Math.ceil(base * (1 - f) / 0.75));
+      for (let q = 0; q <= ks; q++) {
+        const g = q / ks, x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g, n = z0 + (z1 - z0) * g;
+        const h = hAt(x, n);
+        const over = y - (h === null ? Math.min(A.y, B.y, C.y) : h);
+        if (over > BAND_LO && over < BAND_HI) mark(x, n);
+      }
+      work += ks;
+    }
+    if (work > 6000) { work = 0; yield; }
+  }
+}
+const _c = new THREE.Vector3(), _d = new THREE.Vector3();
+
+// --------------------------------------------------------------- a binary heap of cell indices by f
+class Heap {
+  constructor() { this.i = new Int32Array(4096); this.f = new Float32Array(4096); this.n = 0; }
+  clear() { this.n = 0; }
+  push(c, f) {
+    if (this.n === this.i.length) { const i = new Int32Array(this.n * 2); i.set(this.i); this.i = i; const g = new Float32Array(this.n * 2); g.set(this.f); this.f = g; }
+    let k = this.n++; const I = this.i, F = this.f;
+    while (k > 0) { const p = (k - 1) >> 1; if (F[p] <= f) break; I[k] = I[p]; F[k] = F[p]; k = p; }
+    I[k] = c; F[k] = f;
+  }
+  pop() {
+    const I = this.i, F = this.f; const top = I[0]; const lc = I[--this.n], lf = F[this.n]; let k = 0;
+    for (;;) { let c = 2 * k + 1; if (c >= this.n) break; if (c + 1 < this.n && F[c + 1] < F[c]) c++; if (F[c] >= lf) break; I[k] = I[c]; F[k] = F[c]; k = c; }
+    I[k] = lc; F[k] = lf; return top;
+  }
+}
+
+// --------------------------------------------------------------- the grids of the loaded tiles and the planner
+export class Nav {
+  constructor(world) {
+    this.world = world;
+    this.grids = new Map();           // tile id -> { blk, done, job, entry }
+    this.heap = new Heap();
+    this.stats = { plans: 0, expanded: 0, lastMs: 0, built: 0, buildMs: 0, fails: 0 };
+  }
+  grid(e) {
+    let g = this.grids.get(e.tile.id);
+    if (g && g.entry !== e) { this.grids.delete(e.tile.id); g = null; }
+    if (!g) { g = { blk: new Uint8Array(TILE_CELLS * TILE_CELLS), done: false, entry: e, job: null }; g.job = buildTile(e, g); this.grids.set(e.tile.id, g); }
+    return g;
+  }
+  // tiles no longer loaded let their grids go
+  prune() { for (const [id, g] of this.grids) if (this.world.tiles.get(id) !== g.entry) this.grids.delete(id); }
+  // is the cell (global, CELL metres from the world's 0,0 km) blocked?  Ground not built: open.
+  blockedGlobal(gx, gy) {
+    const tx = Math.floor(gx / TILE_CELLS), ty = Math.floor(gy / TILE_CELLS);
+    const e = this.world.tiles.get(tileId(tx, ty));
+    if (!e) return 0; const g = this.grids.get(e.tile.id); if (!g || !g.done) return 0;
+    return g.blk[(gy - ty * TILE_CELLS) * TILE_CELLS + (gx - tx * TILE_CELLS)];
+  }
+  blockedKm(x, y) { return this.blockedGlobal(Math.floor(x * 1000 / CELL), Math.floor(y * 1000 / CELL)); }
+
+  // A generator: plans from km point a to km point b; yields while working, returns [{x, y}, ...] in km (or null)
+  *plan(a, b) {
+    // a window round the two ends first (quick); when the way round is wider than that, the whole 1.5 km square
+    const fails = this.stats.fails;
+    let r = yield* this.search(a, b, false);
+    if (!r) { r = yield* this.search(a, b, true); this.stats.fails = fails + (r ? 0 : 1); }
+    return r;
+  }
+  *search(a, b, wide) {
+    const t0 = performance.now(); let spent = 0, mark = t0;
+    const pause = () => { spent += performance.now() - mark; };
+    const resume = () => { mark = performance.now(); };
+    // the window: the box round both ends with 100 m to spare, at most 1.5 km a side; a farther target is reached
+    // through the point on the straight line at the window's edge (the rest of the way drawn straight)
+    let tx = b.x, ty = b.y; const far = Math.hypot(b.x - a.x, b.y - a.y);
+    const reach = (MAX_SIDE * CELL - 220) / 1000;
+    if (far > reach) { tx = a.x + (b.x - a.x) * reach / far; ty = a.y + (b.y - a.y) * reach / far; }
+    const ax = Math.floor(a.x * 1000 / CELL), ay = Math.floor(a.y * 1000 / CELL), bx = Math.floor(tx * 1000 / CELL), by = Math.floor(ty * 1000 / CELL);
+    const pad = Math.round(Math.max(120, far * 1000 * 0.35) / CELL);
+    const W = wide ? MAX_SIDE : Math.min(MAX_SIDE, Math.abs(ax - bx) + 2 * pad + 1), H = wide ? MAX_SIDE : Math.min(MAX_SIDE, Math.abs(ay - by) + 2 * pad + 1);
+    const x0 = Math.round((ax + bx) / 2 - W / 2), y0 = Math.round((ay + by) / 2 - H / 2);
+    // the grids of the tiles under the window, made first (sliced)
+    for (let gy = Math.floor(y0 / TILE_CELLS); gy <= Math.floor((y0 + H) / TILE_CELLS); gy++) for (let gx = Math.floor(x0 / TILE_CELLS); gx <= Math.floor((x0 + W) / TILE_CELLS); gx++) {
+      const e = this.world.tiles.get(tileId(gx, gy)); if (!e) continue;
+      const g = this.grid(e); if (g.done) continue;
+      for (;;) { const tb = performance.now(); const r = g.job.next(); this.stats.buildMs += performance.now() - tb; if (r.done) break; pause(); yield; resume(); }
+      g.done = true; g.job = null; this.stats.built++;
+    }
+    // the window's own copy of the blocked cells
+    const n = W * H;
+    if (!this.blk || this.blk.length < n) { this.blk = new Uint8Array(n); this.gs = new Float32Array(n); this.from = new Int32Array(n); this.seen = new Uint8Array(n); }
+    const blk = this.blk, gs = this.gs, from = this.from, seen = this.seen;
+    blk.fill(0, 0, n);
+    for (let ty = Math.floor(y0 / TILE_CELLS); ty <= Math.floor((y0 + H - 1) / TILE_CELLS); ty++) for (let tx = Math.floor(x0 / TILE_CELLS); tx <= Math.floor((x0 + W - 1) / TILE_CELLS); tx++) {
+      const e = this.world.tiles.get(tileId(tx, ty)); const g = e && this.grids.get(e.tile.id); if (!g || !g.done) continue;
+      const ix0 = Math.max(x0, tx * TILE_CELLS), ix1 = Math.min(x0 + W, (tx + 1) * TILE_CELLS), iy0 = Math.max(y0, ty * TILE_CELLS), iy1 = Math.min(y0 + H, (ty + 1) * TILE_CELLS);
+      for (let y = iy0; y < iy1; y++) { const src = (y - ty * TILE_CELLS) * TILE_CELLS - tx * TILE_CELLS; blk.set(g.blk.subarray(src + ix0, src + ix1), (y - y0) * W + (ix0 - x0)); }
+    }
+    seen.fill(0, 0, n);
+    // start and goal on free cells (the nearest free one round a blocked end)
+    const free = (cx, cy) => {
+      for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        if (!blk[y * W + x]) return y * W + x;
+      }
+      return -1;
+    };
+    const s = free(ax - x0, ay - y0), goal = free(bx - x0, by - y0);
+    if (s < 0 || goal < 0) { this.stats.fails++; return null; }
+    const gxg = goal % W, gyg = (goal / W) | 0;
+    const hx = (c) => { const dx = Math.abs((c % W) - gxg), dy = Math.abs(((c / W) | 0) - gyg); return (dx + dy + (Math.SQRT2 - 2) * Math.min(dx, dy)) * 1.25; };
+    const heap = this.heap; heap.clear();
+    gs[s] = 0; from[s] = -1; seen[s] = 1; heap.push(s, hx(s));
+    const near = (x, y) => {   // a cell beside a wall costs more: the route keeps a cell off the walls where it can
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < W && v < H && blk[v * W + u]) return 1.5; }
+      return 0;
+    };
+    let found = false, count = 0;
+    while (heap.n) {
+      const c = heap.pop(); if (seen[c] === 2) continue; seen[c] = 2;
+      if (c === goal) { found = true; break; }
+      const cx = c % W, cy = (c / W) | 0;
+      for (let k = 0; k < 8; k++) {
+        const dx = DX[k], dy = DY[k], x = cx + dx, y = cy + dy;
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const q = y * W + x; if (blk[q] || seen[q] === 2) continue;
+        if (dx && dy && (blk[cy * W + x] || blk[y * W + cx])) continue;    // no cutting a corner
+        const g = gs[c] + (dx && dy ? Math.SQRT2 : 1) * (1 + near(x, y));
+        if (seen[q] === 1 && gs[q] <= g) continue;
+        seen[q] = 1; gs[q] = g; from[q] = c; heap.push(q, g + hx(q));
+      }
+      if ((++count & 1023) === 0) { if (count > (wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
+    }
+    this.stats.expanded = count;
+    if (!found) { this.stats.fails++; this.stats.lastMs = spent + performance.now() - mark; return null; }
+    const cells = []; for (let c = goal; c >= 0; c = from[c]) cells.push(c); cells.reverse();
+    // string pulling: straight runs where the line keeps a cell clear of every wall (else the grid steps)
+    const out = [cells[0]];
+    let i = 0;
+    while (i < cells.length - 1) {
+      let j = i + 1;
+      for (let k = Math.min(cells.length - 1, i + 160); k > j; k -= Math.max(1, (k - j) >> 2)) { if (this.clear(cells[i], cells[k], W, H)) { j = k; break; } }
+      // a finer look just past the coarse step
+      while (j + 1 < cells.length && this.clear(cells[i], cells[j + 1], W, H)) j++;
+      out.push(cells[j]); i = j;
+    }
+    const pts = out.map((c) => ({ x: (x0 + (c % W) + 0.5) * CELL / 1000, y: (y0 + ((c / W) | 0) + 0.5) * CELL / 1000 }));
+    pts[0] = { x: a.x, y: a.y };
+    if (tx !== b.x || ty !== b.y) pts.push({ x: b.x, y: b.y });
+    else if (!blk[(by - y0) * W + (bx - x0)]) pts[pts.length - 1] = { x: b.x, y: b.y };
+    this.stats.plans++; this.stats.lastMs = spent + performance.now() - mark;
+    return pts;
+  }
+  // the line between two cell centres passes no blocked cell nor one beside it
+  clear(c0, c1, W, H) {
+    const x0 = c0 % W, y0 = (c0 / W) | 0, x1 = c1 % W, y1 = (c1 / W) | 0;
+    const steps = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) || 1;
+    const blk = this.blk;
+    for (let k = 0; k <= steps; k++) {
+      const fx = x0 + (x1 - x0) * k / steps + 0.5, fy = y0 + (y1 - y0) * k / steps + 0.5;
+      const ix = Math.floor(fx), iy = Math.floor(fy);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = ix + dx, v = iy + dy; if (u < 0 || v < 0 || u >= W || v >= H || blk[v * W + u]) return false; }
+    }
+    return true;
+  }
+}
+const tileId = (x, y) => `t_${String(x).padStart(2, '0')}_${String(y).padStart(2, '0')}`;
+const DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1];

@@ -2,7 +2,8 @@
 // at the first gesture).  Bundled on its own by `npm run build` (synth.worker.gen.txt), started from a Blob in app.js.
 // in:  { id, name, i }   name: a RECIPES name, 'tanpura' (the drone loop) or 'impulse' (the reverb's impulse response)
 // out: { id, chans: [Float32Array ...], rate } (transferred) or { id, error }
-import { RECIPES, SR, withRate, tanpuraJobs, impulse } from '../audio/synth.js';
+import { SR, withRate, tanpuraJobs, impulse } from '../audio/synth.js';
+import { RECIPES } from '../audio/recipes.js';
 
 self.onmessage = ({ data }) => {
   const { id, name, i } = data;

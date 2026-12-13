@@ -174,8 +174,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch10_cushions_for_the_new_hall.o.load_carpets",
-            "en": "Load the carpets and cushions.",
-            "hi": "दरियाँ और गद्दियाँ लादो।"
+            "en": "Load the carpets and cushions (4).",
+            "hi": "दरियाँ और गद्दियाँ लादो (4)।"
           },
           "target": "obj_carpets",
           "count": 4,

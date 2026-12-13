@@ -375,8 +375,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.side_w_singing_suta.o.robbers",
-            "en": "Optional: drive off the robbers at the road cutting.",
-            "hi": "वैकल्पिक: सड़क के कटाव पर लुटेरों को भगाओ।"
+            "en": "Optional: drive off the robbers at the road cutting (3).",
+            "hi": "वैकल्पिक: सड़क के कटाव पर लुटेरों को भगाओ (3)।"
           },
           "target": "npc_a_bandit",
           "count": 3,

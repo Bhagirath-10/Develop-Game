@@ -9,9 +9,12 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { Activities } from './activities.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
+import { drawShopBlip } from './economy.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -36,6 +39,8 @@ const PEOPLE = {
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
   npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
+  // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
+  npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
   // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
   npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
@@ -128,6 +133,7 @@ class Game {
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
     this.sys = new MissionWorld(this); this.simT = 0;
     await this.sys.init();
+    this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     const start0 = this.runner.start.bind(this.runner);
@@ -148,6 +154,7 @@ class Game {
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
       solids: (p) => this.solidsAt(p), origin: () => this.root.position, wind: V(), onSound: (kind, p) => audio.arrowHit(kind, p) });
     this.buildRange();
+    this.jobs = this.campaignMode ? new Activities(this) : null;      // side activities of free roam (activities.js)
     // the giver stands at his place (a world NPC: his roster id is his entity id)
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
     this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
@@ -435,7 +442,7 @@ class Game {
     b.on('MissionPassed', (e) => { this.passResult = e.result; });
     b.on('MissionEnded', (e) => {
       if (this.campaign) this.campaign.onEnded(e);
-      this.stopArchery(); this.stealth = null; this.clearDropped();
+      this.stopArchery(); this.stealth = null; this.clearDropped(); this.endCine(true);   // a mission quit in a cutscene leaves no camera lock behind
       const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
@@ -693,12 +700,23 @@ class Game {
   }
   followTrail(n, hero, dt) {
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d < 2.4) return;
     if (d > 15) {
       // the player jumped ahead (test teleport, fast travel): he catches up out of sight, a few steps behind
       const back = V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw));
       this.placeNpc(n, this.onGround(this.free(hero.clone().addScaledVector(back, 2.6), 4, 0.4))); n.trailAt = this.trail.length - 1; return;
     }
+    // while the player walks he keeps at the player's side (1.3 m to the left or right, half a step back), not on the
+    // track behind him, where the camera is (his head and spear filled the view); where that way is blocked, the track
+    const sp = this.state.speed || 0;
+    if (sp > 0.4 && d < 6) {
+      const fwd = V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), right = V(fwd.z, 0, -fwd.x);
+      const side = flat(n.pos).sub(flat(hero)).dot(right) >= 0 ? 1 : -1;
+      const slot = this.onGround(hero.clone().addScaledVector(right, 1.3 * side).addScaledVector(fwd, -0.4));
+      const gap = flat(slot).distanceTo(flat(n.pos));
+      if (gap > 0.05) this.moveToward(n, slot, dt, Math.min(3.2, sp * (gap > 0.6 ? 1.5 : 1.05)));
+      if (!n.blocked) { n.trailAt = Math.max(n.trailAt ?? 0, this.trail.length - 2); return; }
+    }
+    if (d < 2.4) return;
     while ((n.trailAt ?? 0) < this.trail.length - 1) {
       const next = this.trail[n.trailAt + 1];
       if (flat(next).distanceTo(flat(hero)) < 2.0) break;
@@ -1054,6 +1072,8 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    if (this.jobs) this.jobs.tick(gdt);
+    this.heat.update(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1110,7 +1130,8 @@ class Game {
   updatePrompt() {
     const hud = this.hud; const t = this.triggers;
     if (this.inputLocked()) { hud.prompt(null); return; }
-    if (t.offered) { hud.prompt('E', `${hud.t('start')}: ${this.text(this.def.title)}`); return; }
+    if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
+    const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
@@ -1123,6 +1144,7 @@ class Game {
   }
   interact() {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
+    if (this.jobs && this.jobs.interact()) return true;
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
@@ -1174,6 +1196,7 @@ class Game {
     if (this.failInfo) { if (e.code === 'Enter' || e.code === 'KeyR') { this.retry(); return true; } return e.code !== 'Escape'; }
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
+    if (this.jobs && this.jobs.key(e)) return true;
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
@@ -1223,6 +1246,7 @@ class Game {
   }
   drawMinimap(ctx, W, km, k) {
     const half = W / 2, edge = half - 14;
+    this.heat.drawMinimap(ctx, W, km, k);
     // watchers and their view during the stealth part
     for (const w of this.stealthWatchers().keys()) {
       const p = this.f0ToKm(w.pos); const x = (p.x - km.x) * 1000 * k + half, y = half - (p.y - km.y) * 1000 * k;
@@ -1238,6 +1262,7 @@ class Game {
       x += half; y += half;
       if (b.kind === 'objective' && !out && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(x, y, Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
       ctx.lineWidth = 4; ctx.strokeStyle = '#1b140d';
+      if (b.kind === 'shop') { if (!out) drawShopBlip(ctx, x, y); continue; }      // a market (economy.js): only when on the minimap
       if (b.kind === 'giver' || b.kind === 'side') {
         // story givers gold, side work blue (doc 02 B4); the next story mission a little larger
         const next = b.kind === 'giver' && this.campaign && this.campaign.next()?.id === b.missionId;
@@ -1342,6 +1367,7 @@ class Game {
   testApi() {
     const g = this;
     return {
+      heat: g.heat.testApi(),
       state: () => {
         const r = g.runner, ctx = r.ctx;
         return {
@@ -1489,6 +1515,7 @@ class Game {
       },
       // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
+      jobs: () => (g.jobs ? g.jobs.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

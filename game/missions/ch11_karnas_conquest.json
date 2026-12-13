@@ -88,8 +88,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.collect_kit",
-            "en": "Load spare wheels, pins and arrows onto the war chariot.",
-            "hi": "युद्ध-रथ पर अतिरिक्त पहिए, कीलें और बाण लादो।"
+            "en": "Load spare wheels, pins and arrows onto the war chariot (3).",
+            "hi": "युद्ध-रथ पर अतिरिक्त पहिए, कीलें और बाण लादो (3)।"
           },
           "target": "obj_war_kit",
           "location": "loc_royal_stables",
@@ -166,8 +166,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.break_line",
-            "en": "Circle the ford while Karna's arrows break the chief's line.",
-            "hi": "घाट के चारों ओर रथ घुमाओ, जब तक कर्ण के बाण सरदार की पंक्ति तोड़ते हैं।"
+            "en": "Circle the ford while Karna's arrows break the chief's line (4).",
+            "hi": "घाट के चारों ओर रथ घुमाओ, जब तक कर्ण के बाण सरदार की पंक्ति तोड़ते हैं (4)।"
           },
           "target": "npc_x_ford_spearman",
           "count": 4,

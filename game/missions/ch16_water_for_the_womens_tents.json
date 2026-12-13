@@ -207,8 +207,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_water_for_the_womens_tents.o.take_rice",
-            "en": "Get rice from the store tents.",
-            "hi": "भंडार के तंबुओं से चावल लो।"
+            "en": "Get rice from the store tents (2).",
+            "hi": "भंडार के तंबुओं से चावल लो (2)।"
           },
           "target": "obj_rice",
           "count": 2,

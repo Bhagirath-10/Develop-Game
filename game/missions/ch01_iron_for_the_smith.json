@@ -131,7 +131,7 @@
       "objectives": [
         {
           "id": "beat_thieves", "type": "defeat",
-          "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves at the cart.", "hi": "गाड़ी के पास से चोरों को भगाओ।" },
+          "hud": { "key": "m.ch01i.o.thieves", "en": "Drive off the thieves at the cart (3).", "hi": "गाड़ी के पास से चोरों को भगाओ (3)।" },
           "target": "npc_x_iron_thief", "count": 3
         },
         {

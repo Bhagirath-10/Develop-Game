@@ -447,7 +447,8 @@
       },
       "reason": {
         "key": "m.ch04_the_cart_for_baka.f.hurt_guests",
-        "en": "You struck the people you were sent to watch over."
+        "en": "You struck the people you were sent to watch over.",
+        "hi": "तुमने उन्हीं लोगों पर वार किया जिनकी रखवाली को तुम्हें भेजा गया था।"
       }
     },
     {
@@ -459,7 +460,8 @@
       },
       "reason": {
         "key": "m.ch04_the_cart_for_baka.f.child",
-        "en": "You harmed a child. The game does not allow it."
+        "en": "You harmed a child. There is no coming back from that.",
+        "hi": "तुमने एक बच्चे को चोट पहुँचाई। इसके बाद कोई लौटना नहीं।"
       }
     },
     {
@@ -469,7 +471,8 @@
       },
       "reason": {
         "key": "m.ch04_the_cart_for_baka.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -847,7 +850,8 @@
       "id": "unseen_ridge",
       "text": {
         "key": "m.ch04_the_cart_for_baka.medal.ridge",
-        "en": "Reach the ridge without the lookout seeing you."
+        "en": "Reach the ridge without the lookout seeing you.",
+        "hi": "पहरेदार की नज़र में आए बिना टीले तक पहुँचो।"
       },
       "check": {
         "type": "not",
@@ -864,7 +868,8 @@
       "id": "fast_load",
       "text": {
         "key": "m.ch04_the_cart_for_baka.medal.load",
-        "en": "Load the cart with half the time to spare."
+        "en": "Load the cart with half the time to spare.",
+        "hi": "आधा समय बचा रहते गाड़ी लादो।"
       },
       "check": {
         "type": "not",
@@ -939,7 +944,8 @@
           "do": "send_message",
           "text": {
             "key": "m.ch04_the_cart_for_baka.msg.risk",
-            "en": "A runner from the steward: my master hears that a farmhand of Ekachakra talks too much. He is not pleased."
+            "en": "A runner from the steward: my master hears that a farmhand of Ekachakra talks too much. He is not pleased.",
+            "hi": "कारिंदे का एक धावक: मेरे स्वामी ने सुना है कि एकचक्रा का एक खेतिहर बहुत बोलता है। वे प्रसन्न नहीं हैं।"
           }
         }
       ]
