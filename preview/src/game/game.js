@@ -12,6 +12,7 @@ import { Autopilot } from './autopilot.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
+import { Echoes } from './echoes.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -160,6 +161,7 @@ class Game {
     this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
     this.listen();
     if (this.campaign) this.wireCampaign();
+    if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -1074,6 +1076,7 @@ class Game {
     this.sys.update(gdt, (this.simT += gdt));
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
+    if (this.echoes) this.echoes.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1488,6 +1491,7 @@ class Game {
         return { toward, minDist: other ? Math.round(minDist * 100) / 100 : null, underRoof: inside, through, walked: Math.round(walked * 10) / 10, endFromGoal: Math.round(end * 10) / 10 };
       },
       _game: g,
+      echoes: () => (g.echoes ? g.echoes.testApi() : null),
       // the story campaign (campaign.js): its state, chapter checkpoints, random events, travel (test_campaign.mjs)
       campaign: () => {
         const c = g.campaign; if (!c) return null;

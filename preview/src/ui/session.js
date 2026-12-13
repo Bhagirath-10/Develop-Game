@@ -40,6 +40,7 @@ export class Session {
       if (g.campaign) g.campaign.reset();
       if (g.jobs) g.jobs.reset();
       if (g.patra) g.patra.reset();
+      if (g.echoes) g.echoes.reset();
       g.setHour(8);
     }
     const m = this.c.manifest();
@@ -105,6 +106,8 @@ export class Session {
       // the side activities' records (src/game/activities.js)
       jobs: g && g.jobs ? g.jobs.toJson() : null,
       patra: g && g.patra ? g.patra.toJson() : null,          // the palm-leaf letters (src/ui/patra.js)
+      // the deeds the world remembers (src/game/echoes.js)
+      echoes: g && g.echoes ? g.echoes.toJson() : null,
       ...extra.body,
     };
     return { body, position, active };
@@ -130,6 +133,7 @@ export class Session {
       if (g.campaign) g.campaign.fromJson(b.campaign);
       if (g.jobs) g.jobs.fromJson(b.jobs);
       if (g.patra) g.patra.fromJson(b.patra);
+      if (g.echoes) g.echoes.fromJson(b.echoes);
     }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;
