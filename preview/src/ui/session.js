@@ -37,6 +37,7 @@ export class Session {
       g.bigChoice = null; g.endingRunning = false; g.hud.letterboxOn(false); g.hud.choices(null);
       if (g.runner.missions.ch01_school_of_arms) g.def = g.runner.missions.ch01_school_of_arms;
       if (g.campaign) g.campaign.reset();
+      if (g.patra) g.patra.reset();
       g.setHour(8);
     }
     const m = this.c.manifest();
@@ -99,6 +100,7 @@ export class Session {
       },
       // the story campaign (src/game/campaign.js): the choices made, how missions ended, chance meetings
       campaign: g && g.campaign ? g.campaign.toJson() : null,
+      patra: g && g.patra ? g.patra.toJson() : null,          // the palm-leaf letters (src/ui/patra.js)
       ...extra.body,
     };
     return { body, position, active };
@@ -122,6 +124,7 @@ export class Session {
       for (const [k, n] of Object.entries(b.missions.fails || {})) log.fails.set(k, n);
       for (const u of b.missions.unlocks || []) log.unlocks.add(u);
       if (g.campaign) g.campaign.fromJson(b.campaign);
+      if (g.patra) g.patra.fromJson(b.patra);
     }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;
