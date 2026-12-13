@@ -141,11 +141,12 @@ export class Heat {
     if (this.level > 0 && !frozen) {
       this.seenHold = Math.max(0, this.seenHold - dt);
       // (the moment of the crime keeps the marks solid but the last-seen place stays where it happened)
-      const eyes = this.list.some((n) => this.standing(n) && n.sees);
-      const now = eyes || this.seenHold > 0;
+      // (where a watchman saw him at his last look, not where he is now: a jump between two looks is not seen)
+      let eyes = null; for (const n of this.list) if (this.standing(n) && n.sees && n.sawAt) { eyes = n; break; }
+      const now = !!eyes || this.seenHold > 0;
       if (now) {
         if (!this.seen && eyes) this.shout('shout_there');          // a watchman spotted him again
-        if (eyes) this.lastSeen.copy(hero);
+        if (eyes) this.lastSeen.copy(eyes.sawAt);
         this.unseenT = 0;
       } else {
         if (this.seen && this.standingCount()) this.shout('shout_search');
@@ -193,10 +194,11 @@ export class Heat {
     if (q.z > 1 || q.z < -1 || Math.abs(q.x) > 1.1 || Math.abs(q.y) > 1.1) return false;
     return true;
   }
-  // a spot out of view on open ground: 35-50 m from the hero (while unseen: round the search area, still 35 m off him)
+  // a spot out of view on open ground: 35-50 m from the hero (away from the last-seen place: round it, 30-70 m off him)
   spawnSpot(hero) {
     const g = this.g; const [r0, r1] = HEAT.spawnR;
-    const centre = !this.seen && this.lastSeen && fd(this.lastSeen, hero) > 25 ? this.lastSeen : hero;
+    // (away from where he was last seen they come to that place, never straight to him: they do not know where he is)
+    const centre = this.lastSeen && fd(this.lastSeen, hero) > 25 ? this.lastSeen : hero;
     for (let k = 0; k < 14; k++) {
       const a = Math.random() * Math.PI * 2;
       const r = centre === hero ? r0 + Math.random() * (r1 - r0) : 10 + Math.random() * Math.min(40, this.searchRadius * 0.6);
@@ -263,7 +265,7 @@ export class Heat {
     if (g.inputLocked() || this.busting || this.level === 0) { n.faceTarget = null; return true; }
     if (this.parley) { this.look(n, hero); return true; }
     n.losT -= dt;
-    if (n.losT <= 0) { n.losT = 0.3 + Math.random() * 0.1; n.sees = this.sees(n, d); }
+    if (n.losT <= 0) { n.losT = 0.3 + Math.random() * 0.1; n.sees = this.sees(n, d); if (n.sees) (n.sawAt || (n.sawAt = V())).copy(hero); }
     const L = this.level; const run = HEAT.speed(L);
     if (n.sees) {
       n.mode = 'chase'; n.goal = null;
