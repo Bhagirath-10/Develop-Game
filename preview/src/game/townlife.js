@@ -414,8 +414,9 @@ export class TownLife {
 
   // ---------------------------------------------------------------- trouble
   // a weapon drawn and pointed at people near the hero: panic (Crime 'brandish', no heat)
+  // (not while he talks with someone: the menu open, or a person still answering him)
   watchWeapon(dt) {
-    const h = this.hero; if (!h || !h.weapons || !h.weapons.drawn || (h.carry && h.carry.held) || (h.social && h.social.menu) || (h.melee && h.melee.practiceOnly)) { this.aimT = 0; return; }
+    const h = this.hero; if (!h || !h.weapons || !h.weapons.drawn || (h.carry && h.carry.held) || (h.social && (h.social.menu || h.social.bubbles.size)) || (h.melee && h.melee.practiceOnly)) { this.aimT = 0; return; }
     if (this.t - this.brandT < 6) return;
     const swing = !!(h.melee && h.melee.attack);
     const s = this.state; const fwd = _a.set(Math.sin(s.yaw), 0, Math.cos(s.yaw));
