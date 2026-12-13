@@ -35,7 +35,7 @@ const W = { ...CRIME_W, win: 1, helped: 3, ignored: -2, alms: 2, spared: 3, slew
 // deeds the town talks of (the crier); the rest are only counted
 const CRY = new Set([...Object.keys(W), 'choice', 'band']);
 const MERGE = new Set(['strike_person', 'down_person', 'theft', 'alms', 'spared', 'slew', 'intimidate', 'strike_guard', 'down_guard', 'trespass']);
-const REFUSE = new Set(['m_talk', 'm_greet', 'm_directions', 'm_news', 'm_help', 'm_blessing', 'm_alms']);
+const REFUSE = new Set(['m_talk', 'm_greet', 'm_directions', 'm_news', 'm_help', 'm_blessing', 'm_alms', 'm_shop']);
 const GUARD = /guard|soldier|watch|o_bahu|o_dridha|o_kshema|o_dirghabahu/;
 const MAX_DEEDS = 80;
 const CRIER_GAP = 80;           // s of free play between two lines of the crier
@@ -148,6 +148,7 @@ export class Echoes {
   person(a) { for (const k of this.keysOf(a)) if (this.st.people[k]) return this.st.people[k]; return null; }
   // a wronged person will not deal with the hero (the talk menu; the shops may ask too)
   refuses(a) { const p = this.person(a); return !!p && p.mood === 'wronged'; }
+  refusal() { return pickR(this.w('refuse')); }
   schedule(kind, o = {}) {
     const st = this.st; if (st.pending.length >= 2 || st.pending.some((p) => p.kind === kind)) return;
     st.pending.push({ kind, deed: o.deed || null, title: o.title || null, due: Math.round(st.t + 70 + Math.random() * 60) });
@@ -288,7 +289,7 @@ export class Echoes {
       if (this.isGuard(a)) { if (d < gd) { gd = d; guard = a; } } else if (d < nd) { nd = d; near = a; }
     }
     const sus = this.suspicion();
-    if (guard && sus >= 1.25) {
+    if (guard && sus >= 1.25 && !((g.heat && g.heat.level) > 0)) {          // (while the watch hunts him, the heat module shouts)
       const line = pickR(this.w('guard.' + (sus >= 1.6 ? 'cruel' : 'crooked')));
       this.bubble(guard, line); this.barked.set(guard.id, now); this.barkT = 6;
       if (guard.kind === 'mission') { guard.ref.faceTarget = g.heroF0(); guard.ref.lookUntil = performance.now() + 4000; }

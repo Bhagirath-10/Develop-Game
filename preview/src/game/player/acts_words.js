@@ -6,35 +6,35 @@ import { W, CONTROLS, BIND_HI } from './words.js';
 
 const EN = {
   // context button and prompt
-  sit: 'Sit', stand_up: 'Stand up', pray: 'Pray', drink: 'Drink', gesture: 'Gesture', close_gestures: 'Close',
-  takedown: 'Choke out', takedown_kill: 'Choke out · strike: silent kill', silent_kill: 'Silent kill', shove: 'Shove',
-  view: 'View', first_person: 'First person view', third_person: 'Over the shoulder', look: 'Look about',
+  sit: 'Sit', stand_up: 'Stand', pray: 'Pray', drink: 'Drink', gesture: 'Gesture', close_gestures: 'Close',
+  takedown: 'Choke', takedown_kill: 'Choke · Strike: kill', silent_kill: 'Silent kill', shove: 'Shove',
+  view: 'View', first_person: 'First person', third_person: 'Third person', look: 'Look',
   // the gesture wheel
   gestures_title: 'Gestures', gestures_help: 'Let go on one', gestures_help_touch: 'Tap one',
-  g_namaste: 'Namaskara', g_salute: 'Salute', g_taunt: 'Slap the arms', g_wave: 'Wave', g_sit: 'Sit down', g_meditate: 'Meditate', g_yield: 'Yield',
+  g_namaste: 'Namaskara', g_salute: 'Salute', g_taunt: 'Taunt', g_wave: 'Wave', g_sit: 'Sit', g_meditate: 'Meditate', g_yield: 'Yield',
   // what happens
-  prayed: 'You pray at the shrine: dhyana restored', drank_water: 'You drink: prana and bala up, the water bag full',
-  knocked_out: 'knocked out', killed_silently: 'killed without a sound', cannot_takedown: 'Not now',
-  why_prayed_at_a_shrine: 'you prayed at a shrine', why_killed_a_person: 'you killed a person',
-  r_shove: ['Hey! Watch where you go!', 'Mind your step, warrior!', 'Ow! What was that for?'],
-  r_taunt: ['Ha! Save it for the arena.', 'Is that a challenge?', 'Go slap your own arms elsewhere.'],
+  prayed: 'Focus restored', drank_water: 'Health and stamina up',
+  knocked_out: 'knocked out', killed_silently: 'killed silently', cannot_takedown: 'Not now',
+  why_prayed_at_a_shrine: 'you prayed', why_killed_a_person: 'you killed a person',
+  r_shove: ['Hey! Watch it!', 'Mind your step!', 'Ow! Why?'],
+  r_taunt: ['Ha! Save it for the arena.', 'Is that a challenge?', 'Go away.'],
   r_wave: ['Svasti!', 'Hello there!'],
   // Controls page
-  c_moves: 'Deeds on foot',
+  c_moves: 'On foot: more',
 };
 const HI = {
-  sit: 'बैठें', stand_up: 'उठें', pray: 'प्रार्थना', drink: 'पिएँ', gesture: 'मुद्रा', close_gestures: 'बंद करें',
-  takedown: 'गला दबाएँ', takedown_kill: 'गला दबाएँ · वार: चुपचाप वध', silent_kill: 'चुपचाप वध', shove: 'धक्का',
-  view: 'दृश्य', first_person: 'अपनी आँखों से', third_person: 'कंधे के ऊपर से', look: 'चारों ओर देखें',
-  gestures_title: 'मुद्राएँ', gestures_help: 'जिस पर छोड़ें, वही', gestures_help_touch: 'एक छुएँ',
-  g_namaste: 'नमस्कार', g_salute: 'अभिवादन', g_taunt: 'ताल ठोकें', g_wave: 'हाथ हिलाएँ', g_sit: 'बैठ जाएँ', g_meditate: 'ध्यान लगाएँ', g_yield: 'हार मानें',
-  prayed: 'आपने देवस्थान पर प्रार्थना की: ध्यान फिर भरा', drank_water: 'आपने पानी पिया: प्राण और बल बढ़े, मशक भरी',
-  knocked_out: 'बेहोश', killed_silently: 'बिना आवाज़ मारा गया', cannot_takedown: 'अभी नहीं',
-  why_prayed_at_a_shrine: 'आपने देवस्थान पर प्रार्थना की', why_killed_a_person: 'आपने किसी की हत्या की',
-  r_shove: ['अरे! देखकर चलो!', 'सँभलकर, योद्धा!', 'आह! यह किसलिए?'],
-  r_taunt: ['हा! यह अखाड़े के लिए रखो।', 'क्या यह चुनौती है?', 'अपनी ताल कहीं और ठोको।'],
+  sit: 'बैठें', stand_up: 'उठें', pray: 'प्रार्थना', drink: 'पिएँ', gesture: 'मुद्रा', close_gestures: 'बंद',
+  takedown: 'गला दबाएँ', takedown_kill: 'गला दबाएँ · वार: वध', silent_kill: 'चुपचाप वध', shove: 'धक्का',
+  view: 'दृश्य', first_person: 'अपनी आँखों से', third_person: 'पीछे से', look: 'देखें',
+  gestures_title: 'मुद्राएँ', gestures_help: 'एक पर छोड़ें', gestures_help_touch: 'एक छुएँ',
+  g_namaste: 'नमस्कार', g_salute: 'अभिवादन', g_taunt: 'ताल ठोकें', g_wave: 'हाथ हिलाएँ', g_sit: 'बैठें', g_meditate: 'ध्यान', g_yield: 'हार मानें',
+  prayed: 'ध्यान फिर भरा', drank_water: 'प्राण और बल बढ़े',
+  knocked_out: 'बेहोश', killed_silently: 'चुपचाप मारा', cannot_takedown: 'अभी नहीं',
+  why_prayed_at_a_shrine: 'प्रार्थना की', why_killed_a_person: 'किसी की हत्या की',
+  r_shove: ['अरे! देखकर!', 'सँभलकर!', 'आह! क्यों?'],
+  r_taunt: ['हा! अखाड़े में दिखाना।', 'चुनौती है क्या?', 'जाओ यहाँ से।'],
   r_wave: ['स्वस्ति!', 'नमस्ते!'],
-  c_moves: 'पैदल के काम',
+  c_moves: 'पैदल: और',
 };
 Object.assign(W.en, EN);
 Object.assign(W.hi, HI);
