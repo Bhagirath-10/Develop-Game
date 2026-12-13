@@ -111,7 +111,7 @@ async function run(name, opts, query, plan) {
         const P = window.__preview, g = P.game._game, h = P.hero._h, r = P.radar.state();
         const me = g.f0ToKm(g.heroF0());
         // the next point of the GPS line (a player follows the line), else the drop point
-        let to = R; if (r.route && r.route.length >= 2) { to = r.route[1]; if (Math.hypot(to.x - me.x, to.y - me.y) * 1000 < 2 && r.route[2]) to = r.route[2]; }
+        let to = R; if (r.route && r.route.length >= 2) { let i = 1; while (r.route[i + 1] && Math.hypot(r.route[i].x - me.x, r.route[i].y - me.y) * 1000 < (mounted ? 5 : 2)) i++; to = r.route[i]; }
         const want = Math.atan2((to.x - me.x) * 1000, -(to.y - me.y) * 1000);
         const st = h.state; let err = 0;
         if (!mounted) { st.camYaw = want; }
@@ -124,7 +124,9 @@ async function run(name, opts, query, plan) {
       if (last.blocked) blockedN++;
       if (mounted) {
         await hold(last.err > 0.12 ? 'KeyA' : last.err < -0.12 ? 'KeyD' : null);
-        if (last.gait < 2 && Math.abs(last.err) < 0.6) { await page.keyboard.press('KeyW'); }
+        // a rider slows to a walk for a sharp turn (a trot turns wide) and trots on the straight
+        if (Math.abs(last.err) > 0.7 && last.gait > 1) await page.keyboard.press('KeyS');
+        else if (last.gait < 1 || (last.gait < 2 && Math.abs(last.err) < 0.35)) await page.keyboard.press('KeyW');
       }
       await frames(1);
     }
