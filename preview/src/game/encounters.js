@@ -256,7 +256,7 @@ export class Encounters {
       const a = way + side * THREE.MathUtils.degToRad(off);
       const p = hero.clone().add(V(Math.sin(a) * d, 0, Math.cos(a) * d));
       if (g.world.heightAt(g.sceneOf(p), false) === null) continue;            // off the built land
-      const q = g.free(p, 10, 2.4);
+      const q = g.free(p, 12, 4.5);            // room for the scene's people and props
       const dq = flatD(q, hero); if (dq < NEAR_M[0] || dq > NEAR_M[1]) continue;
       const cand = { at: q, d: dq, off: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yawTo(hero, q) - way), Math.cos(yawTo(hero, q) - way)))), inView: this.inView(q) };
       if (!cand.inView) return cand;
