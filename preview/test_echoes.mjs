@@ -60,10 +60,12 @@ const talk = async (i, opt) => {
   await key('KeyF');
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
   const menu = (await H()).menu || [];
-  const aid = await E(() => { const m = window.__preview.hero._h.social.menu; return m ? m.a.id : null; });
+  const n0 = await E(() => window.__preview.hero._h.social.log.length);
   await key('Digit' + (menu.indexOf(opt) + 1));
   await frames(3);
-  const line = await E((id) => { const b = window.__preview.hero._h.social.bubbles.get(id); return b ? b.text : null; }, aid);
+  // the talk log: "<option> <name>" then the person's "says: <answer>" (other people's remarks may come between)
+  const line = await E(([n, o]) => { const L = window.__preview.hero._h.social.log.slice(n); const i = L.findIndex((x) => x.startsWith(o + ' ')); if (i < 0) return null;
+    const sayI = L.slice(i + 1).find((x) => x.startsWith('says: ')); return sayI ? sayI.slice(6) : null; }, [n0, opt]);
   return { who, line, menu };
 };
 await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
