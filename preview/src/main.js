@@ -698,16 +698,13 @@ function setFov(f, k) {
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
 const loading = new Set();
 let streamT = 0;
-// Not before everything of the start is in (loadRest brings the tiles round the start, in pieces, their shaders made
-// before they are shown: loaded here as well they came in all at once, without breaks, and their shaders were made by
-// the next frame).  A tile loaded in play also comes in pieces, its shaders and pictures made before it is shown.
 function stream(now) {
-  if (!api.ready || now - streamT < 1000) return; streamT = now;
+  if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
   for (const t of manifest.tiles) {
     if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id)) continue;
     loading.add(t.id);
-    world.load([t.id], { ...OPT, pause, warm: (g) => warm(g) }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+    world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
   }
 }
 

@@ -108,8 +108,7 @@ material needs a new shader has it made against a small stand-in of the scene (c
 light), waited for (with `KHR_parallel_shader_compile` polled without blocking, a few side by side), then the page gets
 a frame; before, the whole start area's shaders went off at once and the first question about any of them waited for
 all (one task of 27 s in the Android emulator). The picture files the tiles share (`tiles/textures/`) are read and
-uploaded once for all tiles (`src/gltf.js`), not once per tile. The tiles that come into reach while walking load the
-same way (in pieces, their shaders made before they are shown), not before everything of the start is in. Play (New game, Continue, a chapter) waits under the
+uploaded once for all tiles (`src/gltf.js`), not once per tile. Play (New game, Continue, a chapter) waits under the
 loading screen until the rest is in. Work that would hold the page up is done in workers made from Blobs inside
 `app.js` (`src/workers/`, bundled by `npm run build` into `*.gen.txt` and read in as text): unpacking the phone pack's
 meshopt models, the BVH of every tile's ground and collider (`src/render/bvh.js`) and making the sounds
