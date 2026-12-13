@@ -1,0 +1,151 @@
+// Automatic check of other people's mounts (src/game/player/rides.js): a world horse with its keeper near the start,
+// taken with the context key (F): the keeper is pulled down and shouts, a Crime { kind: 'horse_theft' } is emitted;
+// ridden (faster than walking), left; the keeper walks to it; the hero's own horse still comes to the whistle; a
+// bullock cart taken too.  Desktop, 1280 x 720, ?q=low.
+//   node preview/test_rides.mjs            (after: npm run build)
+// Writes preview/out/rides/report.json and the pictures; exits with 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'rides');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const R = { started: new Date().toISOString(), checks: [], errors: [], console: [], shots: [] };
+let failed = false;
+const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : ''}`); };
+const server = await serve(Number(process.env.PORT || 0));
+const port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const t0 = Date.now();
+const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(240000);
+  page.on('pageerror', (e) => R.errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') R.console.push(m.text()); });
+  await page.goto(`http://127.0.0.1:${port}/?q=low`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+  const E = (fn, a) => page.evaluate(fn, a);
+  const loadErr = await E(() => window.__preview.errors.slice());
+  check('page loaded', loadErr.length === 0 && (await E(() => !!(window.__preview.hero && window.__preview.hero.rides))), loadErr);
+  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+  const S = () => E(() => { const h = window.__preview.hero; return { ...h.state(), rides: h.rides.state() }; });
+  const until = async (what, fn, ms = 90000) => {
+    const end = Date.now() + ms * (process.env.CI ? 3 : 1);
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.context, mount: s.mount, rides: s.rides }); return s; } await frames(1); }
+  };
+  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
+  const key = async (k) => { await page.keyboard.press(k); await frames(2); };
+  const hold = async (k, n = 4) => { await page.keyboard.down(k); await frames(n); await sleep(400); await frames(1); await page.keyboard.up(k); await frames(2); };
+
+  // ---------------------------------------------------------------- 1. a world horse with its keeper near the start
+  step('a world horse near the start');
+  let s = await until('a horse at a tie post near the start, its keeper there', (x) => x.rides.list.some((r) => r.role === 'tether' && r.dist < 45 && r.owner && r.owner.loaded), 120000);
+  const horse = s.rides.list.find((r) => r.role === 'tether');
+  check('a world horse (pack horse) exists near the start, with its keeper', !!horse && horse.dist < 45 && !!horse.owner, s.rides.list);
+  check('few world mounts near the hero (the cap)', s.rides.list.length <= s.rides.max && s.rides.max <= 3, { n: s.rides.list.length, max: s.rides.max });
+  const q0 = await E(() => window.__preview.quality());
+  R.perf = { start: { tier: q0.tier, calls: q0.calls } };
+  await E((id) => window.__preview.hero.rides.nextTo(id, 5), horse.id); await frames(6);
+  await shot('1_world_horse', 'a pack horse at a tie post, its keeper beside it');
+
+  // ---------------------------------------------------------------- 2. take it: the keeper is pulled down and shouts; a crime
+  step('take the horse');
+  await E((id) => window.__preview.hero.rides.nextTo(id, 1.5), horse.id); await frames(3);
+  s = await S();
+  check('the context button offers "Take the horse"', s.context === 'take_horse', { context: s.context });
+  const prompt = await E(() => [...document.querySelectorAll('.g-prompt.on, .hc-prompt.on')].map((e) => e.textContent).join(' | '));
+  check('the prompt says "Take the horse"', /Take the horse/.test(prompt), prompt);
+  const dharma0 = s.dharma;
+  await key('KeyF');
+  s = await until('riding the taken horse', (x) => x.mount.riding && x.rides.taken === horse.id, 30000);
+  check('F takes the horse: he is in its saddle', s.mount.riding && s.rides.taken === horse.id, { mount: s.mount, taken: s.rides.taken });
+  const cr = s.rides.crimes[0];
+  check('a Crime { kind: horse_theft } is emitted, seen (the keeper was there)', !!cr && cr.kind === 'horse_theft' && cr.witnessed === true && !!cr.victimId, s.rides.crimes);
+  const own = s.rides.list.find((r) => r.id === horse.id).owner;
+  check('the keeper is pulled down and shouts', !!own && ['shoved', 'chase'].includes(own.state) && /thief|horse/i.test(s.rides.bubble || ''), { owner: own, line: s.rides.bubble });
+  check('Dharma goes down for the theft', s.dharma < dharma0, { before: dharma0, after: s.dharma });
+  await shot('2_taken', 'the horse taken: the keeper pushed back, shouting');
+
+  // ---------------------------------------------------------------- 3. ride it: faster than walking (a pack horse: slower than a war horse)
+  step('ride');
+  for (let i = 0; i < 3; i++) await key('KeyW');
+  s = await until('the taken horse at a canter', (x) => x.mount.horse && x.mount.horse.speed > 4, 60000);
+  const walk = 1.39;     // manifest speeds_mps.walk
+  check('the taken horse moves much faster than walking', s.mount.horse.speed > walk * 2.5, { speed: s.mount.horse.speed, walk, gait: s.mount.gait });
+  check('a pack horse is slower than the hero\'s own horse (its canter under 7.2 m/s)', s.mount.horse.speed < 7.0, { speed: s.mount.horse.speed });
+  await shot('3_riding', 'riding the stolen pack horse at a canter');
+  for (let i = 0; i < 4; i++) await key('KeyS');
+  s = await until('the horse stops', (x) => x.mount.horse && x.mount.horse.speed < 0.3, 60000);
+  await key('KeyF');
+  s = await until('off the taken horse', (x) => !x.mount.riding && !x.rides.taken, 30000);
+  const left = s.rides.list.find((r) => r.id === horse.id);
+  check('dismount: the taken horse stays where it was left, his own horse slot is his again', !s.mount.riding && !!left && left.left && !s.rides.taken && (s.mount.horse === null || s.rides.ownHorse), { left, mount: s.mount });
+
+  // ---------------------------------------------------------------- 4. the keeper walks to it later
+  step('the keeper comes for his horse');
+  s = await until('the keeper walks to his horse', (x) => { const r = x.rides.list.find((q) => q.id === horse.id); return r && r.owner && (r.owner.state === 'fetch' || r.owner.state === 'hold'); }, 120000);
+  const k1 = s.rides.list.find((r) => r.id === horse.id);
+  check('the owner walks to the left horse (or has it back)', !!k1 && !!k1.owner && ['fetch', 'hold'].includes(k1.owner.state), k1);
+
+  // ---------------------------------------------------------------- 5. his own horse still comes to the whistle
+  step('whistle the own horse');
+  await E(() => { const h = window.__preview.hero._h; h.state.yaw = h.state.camYaw = h.state.yaw + Math.PI; }); await frames(2);
+  await key('KeyH');
+  s = await until('his own horse comes and waits', (x) => x.mount.horse && x.mount.horse.state === 'waiting' && x.rides.ownHorse, 400000);
+  check('his own horse still comes to the whistle', !!s.mount.horse && s.mount.horse.state === 'waiting' && s.rides.ownHorse, s.mount);
+  await E(() => window.__preview.hero.nextTo('horse')); await frames(3);
+  s = await S();
+  check('by his own horse the context is Mount (not take)', s.context === 'mount', { context: s.context });
+  await key('KeyF');
+  s = await until('on his own horse', (x) => x.mount.riding, 30000);
+  check('he rides his own horse again', s.mount.riding && !s.rides.taken, s.mount);
+  await key('KeyF'); s = await until('off his own horse', (x) => !x.mount.riding, 30000);
+
+  // ---------------------------------------------------------------- 6. a bullock cart: take it from the carter, drive slowly, step down
+  step('a bullock cart');
+  await E(() => { const h = window.__preview.hero._h; const p = h.state.pos.clone(); p.x += 14; p.z += 10; h.state.pos.copy(h.freeSpot(p, 15, 2)); });
+  await frames(2);
+  const cartId = await E(() => window.__preview.hero.rides.spawn('cart', 10));
+  check('a carter and his bullock cart', !!cartId, cartId);
+  if (cartId) {
+    s = await until('the carter is there', (x) => { const r = x.rides.list.find((q) => q.id === cartId); return r && r.owner && r.owner.loaded; }, 60000);
+    await E((id) => window.__preview.hero.rides.nextTo(id, 1.8), cartId); await frames(3);
+    s = await S();
+    check('the context button offers "Take the cart"', s.context === 'take_cart', { context: s.context });
+    await shot('4_cart', 'a bullock cart and its carter on the road');
+    await E((id) => window.__preview.hero.rides.nextTo(id, 1.8), cartId); await frames(2);
+    s = await S(); const cr0 = s.rides.list.find((q) => q.id === cartId);
+    check('the carter halts for the hero beside his cart', cr0 && cr0.speed < 0.6, cr0);
+    await key('KeyF');
+    s = await until('driving the cart', (x) => x.mount.driving && x.rides.taken === cartId, 30000);
+    const c2 = s.rides.crimes[s.rides.crimes.length - 1];
+    check('taking the cart: a theft (vehicle cart), the carter pulled down', s.mount.driving && c2 && c2.kind === 'theft' && c2.vehicle === 'cart', s.rides.crimes);
+    for (let i = 0; i < 4; i++) await key('KeyW');
+    s = await until('the cart rolls', (x) => x.mount.chariot && x.mount.chariot.speed > 1, 60000);
+    check('the cart is slow (oxen: under 3 m/s at its fastest)', !!s.mount.chariot && s.mount.chariot.speed > 1 && s.mount.chariot.speed < 3, s.mount.chariot);
+    await shot('5_cart_driven', 'driving the stolen bullock cart');
+    await key('KeyF');
+    s = await until('off the cart', (x) => !x.mount.driving && !x.rides.taken, 30000);
+    check('step down: the cart stays, his own chariot slot is his again', !s.mount.driving && !s.rides.taken && (!s.mount.chariot || s.mount.chariot.vehicle !== 'cart'), s.mount);
+  }
+  const q1 = await E(() => window.__preview.quality());
+  R.perf.end = { tier: q1.tier, calls: q1.calls };
+  R.errors.push(...(await E(() => window.__preview.errors.slice())));
+  check('no page errors', R.errors.length === 0, R.errors.slice(0, 5));
+  R.log = (await S()).rides.log;
+  await ctx.close();
+} catch (e) { failed = true; console.error('FAIL', e); R.crash = String(e && e.stack || e); }
+R.seconds = Math.round((Date.now() - t0) / 1000);
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(R, null, 2));
+console.log(`${R.checks.filter((c) => c.ok).length} passed, ${R.checks.filter((c) => !c.ok).length} failed, ${R.seconds} s`);
+await browser.close(); server.close();
+process.exit(failed ? 1 : 0);
