@@ -755,17 +755,17 @@
   .hc-status .g-carry { position: static; display: none; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; background: var(--hud-bg); border-radius: var(--hud-r); color: var(--hud-ink); font-size: 12px; box-sizing: border-box; }
   .hc-status .g-carry.on { display: flex; }
   .hc-status .g-carry i { display: flex; width: 20px; height: 20px; color: var(--hud-gold); }
-  .hc-status .g-carry i svg { width: 20px; height: 20px; }
+  #hero-ui .hc-status .g-carry i svg { width: 20px; height: 20px; }
   .hc-status .g-carry span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hc-status .g-carry b { font-size: 11px; color: var(--hud-dim); }
   body.hero-touch .hc-status .g-carry { width: 32px; padding: 0; justify-content: center; }
   body.hero-touch .hc-status .g-carry span, body.hero-touch .hc-status .g-carry b { display: none; }
   .hc-status .g-dharma { position: static; display: none; gap: 6px; flex-direction: row; opacity: 0.92; }
   .hc-status .g-dharma.on { display: flex; }
-  .hc-status .g-dharma .wh { width: 34px; height: 34px; }
+  #hero-ui .hc-status .g-dharma .wh { width: 34px; height: 34px; flex: none; }
   .hc-status .g-dharma .lbl { align-items: flex-start; } .hc-status .g-dharma .lbl b { font: 600 12px/1.1 var(--sans); letter-spacing: 0; }
   .hc-status .g-dharma .lbl small { display: none; }
-  body.hero-touch .hc-status .g-dharma .wh { width: 28px; height: 28px; } body.hero-touch .hc-status .g-dharma .lbl { display: none; }
+  body.hero-touch #hero-ui .hc-status .g-dharma .wh { width: 28px; height: 28px; } body.hero-touch .hc-status .g-dharma .lbl { display: none; }
   /* the feed: under the status, two lines at most */
   #game-ui .g-feed { zoom: 1; top: var(--feed-t, 62px); left: var(--hud-m, 10px); right: auto; width: var(--feed-w, 340px); align-items: flex-start; gap: 4px; }
   #game-ui .g-feed > * { zoom: var(--hud); }

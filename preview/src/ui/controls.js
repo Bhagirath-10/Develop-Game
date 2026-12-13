@@ -35,6 +35,7 @@ export const ICON = {
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
   throw: '<circle cx="8" cy="16" r="2.5"/><path d="M10 14c3-5 6-7 10-8"/>',
   more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+  meal: '<path d="M4 12h16a8 8 0 0 1-16 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',
   bundle: '<path d="M4 9l8-4 8 4-8 4zM4 9v6l8 4 8-4V9M12 13v6"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
@@ -59,7 +60,7 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 .hc-status > * { zoom: var(--hud, 1); flex: none; }
 .hc-wpn { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; white-space: nowrap; text-shadow: var(--hud-shadow); }
 .hc-wpn .ic { display: none; width: 26px; height: 26px; color: var(--hud-ink); filter: drop-shadow(0 1px 2px #000); }
-.hc-wpn .ic svg { width: 100%; height: 100%; }
+#hero-ui .hc-wpn .ic svg { width: 100%; height: 100%; }
 .hc-wpn b { font-weight: 600; color: var(--hud-ink); overflow: hidden; text-overflow: ellipsis; }
 .hc-wpn span { color: var(--hud-dim); }
 .hc-wpn span:empty { display: none; }
@@ -505,7 +506,7 @@ export class Controls {
     else if (mp && !arch) L.context = ['gprompt', null, verbOf(mp) || this.t('interact')];
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
-    if (qid) L.quick = ['quick', null, `<span style="font-size:9px">${esc(h.itemName(qid).split(' ').slice(-1)[0])}</span><span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
+    if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
     else delete L.quick;
     if (h.acts) h.acts.layout(L, ctxAct, this);          // the view button, the gesture wheel, the silent kill (acts.js)
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
@@ -534,7 +535,7 @@ export class Controls {
       if (!v) continue;
       const html = (v[1] ? svg(v[1]) : '') + (name === 'quick' ? v[2] : `<span>${esc(v[2])}</span>`) + (name === 'more' ? '<i class="dot"></i>' : '');
       if (b._html !== html) { b.innerHTML = html; b._html = html; }
-      b.setAttribute('aria-label', name === 'quick' ? this.t('quick') : v[2] || name);
+      b.setAttribute('aria-label', name === 'quick' ? `${this.t('quick')}: ${h.itemName(qid)}` : v[2] || name);
       if (name !== 'more') b.classList.toggle('lit', (name === 'second' && v[0] === 'block' && h.melee.blocking) || (name === 'second' && v[0] === 'crouch' && h.moves.crouch) || (name === 'third' && v[0] === 'dhyana' && h.bow.focus));
     }
     if (qid) h.satchel.quick[0] = qid;
