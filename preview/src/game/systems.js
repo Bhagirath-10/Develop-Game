@@ -550,6 +550,7 @@ export class MissionWorld {
   // ------------------------------------------------------------ NPC tasks (called by game.updateNpcs; true = moved here)
   npcTask(n, hero, dt) {
     if (n.down || n.dead) { n.speed = 0; return true; }
+    if (n.ai && n.ai(n, hero, dt)) return true;            // a person with a mind of his own (the town watch, player/heat.js)
     if (n.escort || n.task === 'follow_player' || this.passengerOf(n)) return this.keepNear(n, hero, dt, n.escort || this.passengerOf(n) ? 2.2 : 2.6);
     if (n.lead && n.lead.goal) return this.walkTo(n, this.g.onGround(this.g.kmToF0(n.lead.goal)), dt, n.lead.speed, n.lead.location);
     const a = n.taskArgs || {};

@@ -32,6 +32,7 @@ export class Session {
       r.lastResult = null; r.lastCtx = null;
       g.triggers.declined.clear(); g.triggers.offered = null; g.triggers.hideAll(); g.triggers.acc = 1;
       g.cpHero = null; g.headOff = false; g.clearDropped();
+      if (g.heat) g.heat.reset();                 // the wanted level is not saved (player/heat.js)
       g.hud.clearBlip('ui:waypoint');
       // the story starts again: the first mission, no choices made, no ending playing
       g.bigChoice = null; g.endingRunning = false; g.hud.letterboxOn(false); g.hud.choices(null);

@@ -9,6 +9,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
@@ -36,6 +37,8 @@ const PEOPLE = {
   npc_duryodhana: { char: 'duryodhana', fallback: { char: 'bhima', colours: { Dhoti: [0.42, 0.27, 0.02], Uttariya: [0.14, 0.01, 0.12], Sash: [0.14, 0.01, 0.12] } } },
   npc_o_armoury_master: { char: 'o_armoury_master', fallback: { char: 'bhima', colours: { Dhoti: [0.14, 0.09, 0.05], Uttariya: [0.07, 0.045, 0.025], Sash: [0.04, 0.03, 0.02] } } },
   npc_x_kaurava_retainer: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.04, 0.04, 0.045], Uttariya: [0.22, 0.015, 0.015], Sash: [0.03, 0.03, 0.03] } } },
+  // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
+  npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
   // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
   npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
@@ -128,6 +131,7 @@ class Game {
     // the generic world systems for every mission file (systems.js): stand-in places and people, tasks, fights, races ...
     this.sys = new MissionWorld(this); this.simT = 0;
     await this.sys.init();
+    this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     const start0 = this.runner.start.bind(this.runner);
@@ -1054,6 +1058,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    this.heat.update(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1223,6 +1228,7 @@ class Game {
   }
   drawMinimap(ctx, W, km, k) {
     const half = W / 2, edge = half - 14;
+    this.heat.drawMinimap(ctx, W, km, k);
     // watchers and their view during the stealth part
     for (const w of this.stealthWatchers().keys()) {
       const p = this.f0ToKm(w.pos); const x = (p.x - km.x) * 1000 * k + half, y = half - (p.y - km.y) * 1000 * k;
@@ -1342,6 +1348,7 @@ class Game {
   testApi() {
     const g = this;
     return {
+      heat: g.heat.testApi(),
       state: () => {
         const r = g.runner, ctx = r.ctx;
         return {
