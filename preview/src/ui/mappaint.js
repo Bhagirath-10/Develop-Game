@@ -36,7 +36,12 @@ export class TileMapPainter {
   // work for `budgetMs` on the pictures of the loaded tiles, the tile under the hero first
   pump(budgetMs, near) {
     const t0 = performance.now();
-    for (const e of this.w.tiles.values()) if (!this.maps.has(e.tile.id)) this.maps.set(e.tile.id, { e, cv: null, job: null, done: false, shown: false, ms: 0 });
+    if (this.w.tiles.size === this.stats.painted && this.maps.size === this.stats.painted) return false;     // all done (the usual frame)
+    for (const e of this.w.tiles.values()) {
+      const r = this.maps.get(e.tile.id);
+      // a tile loaded again (its entry is new): painted again from its new meshes
+      if (!r || r.e !== e) { if (r && r.done) this.stats.painted--; this.maps.set(e.tile.id, { e, cv: null, job: null, done: false, shown: false, ms: 0 }); }
+    }
     const open = [...this.maps.values()].filter((r) => !r.done);
     if (!open.length) return false;
     if (near) open.sort((a, b) => dist(a.e.tile, near) - dist(b.e.tile, near));
@@ -139,6 +144,11 @@ export class TileMapPainter {
   // the ground: the tile's own ground colours (brighter, a little more colour), a soft hill shade, water below the river line
   * ground(e, x, N) {
     const G = 96;
+    // the tile's ground colours (its _ground.bin, sRGB bytes on the tile's height grid; the page fetched it at load,
+    // so this comes from the cache): the PBR tiles' layer colours are not ground colours a map can use
+    let bin = null, waiting = !!(e.tile.ground && this.w.base);
+    if (waiting) fetch(this.w.base + e.tile.ground).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { bin = b ? new Uint8Array(b) : null; }, () => {}).finally(() => { waiting = false; });
+    while (waiting) yield;
     const sumC = new Float32Array(G * G * 3), sumH = new Float32Array(G * G), cnt = new Float32Array(G * G);
     const meshes = [];
     if (e.ground) meshes.push(e.ground);
@@ -157,6 +167,14 @@ export class TileMapPainter {
         const c = cy * G + cx; cnt[c]++; sumH[c] += v.y;
         if (col) { sumC[c * 3] += col.getX(i); sumC[c * 3 + 1] += col.getY(i); sumC[c * 3 + 2] += col.getZ(i); }
         else { sumC[c * 3] += base.r; sumC[c * 3 + 1] += base.g; sumC[c * 3 + 2] += base.b; }
+      }
+    }
+    if (bin && e.tile.grid_n) {
+      const n = e.tile.grid_n, step = e.tile.grid_m || 1000 / (n - 1);
+      if (bin.length >= n * n * 3) for (let cy = 0; cy < G; cy++) for (let cx = 0; cx < G; cx++) {
+        const c = cy * G + cx; const k = cnt[c] || 1;
+        const i = Math.min(n - 1, Math.round(((cx + 0.5) * 1000 / G) / step)), j = Math.min(n - 1, Math.round(((cy + 0.5) * 1000 / G) / step)), o = (j * n + i) * 3;
+        for (let q = 0; q < 3; q++) sumC[c * 3 + q] = toLinear(bin[o + q] / 255) * k;
       }
     }
     yield;
@@ -231,7 +249,7 @@ export class TileMapPainter {
         let n = 0, sr = 0, sg = 0, sb = 0, s2 = 0, road = 0, grey = 0, water = 0, roof = 0;
         for (let i = 0; i < d.length; i += 16) {
           const R = d[i], G2 = d[i + 1], B = d[i + 2]; n++; sr += R; sg += G2; sb += B; s2 += R * R + G2 * G2 + B * B;
-          if (R > 215 && G2 > 200 && B > 165 && R - B > 25 && R - B < 70) road++;
+          if (Math.abs(R - 239) < 14 && Math.abs(G2 - 226) < 14 && Math.abs(B - 194) < 16) road++;
           if (Math.abs(R - G2) < 8 && Math.abs(G2 - B) < 8) grey++;
           if (B > R + 15 && B > 120) water++;
           if (R > 150 && R - B > 60 && G2 < 150) roof++;
@@ -244,6 +262,7 @@ export class TileMapPainter {
   }
 }
 
+const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const toSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 const clamp255 = (v) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v));
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];

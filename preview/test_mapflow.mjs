@@ -28,6 +28,7 @@ const server = await serve(Number(process.env.PORT || 0));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const SLOW = process.env.CI ? 3 : 1;
+const PARTS = (process.env.MAPFLOW_PARTS || 'bows,maps,tree').split(',');      // a part alone while working on it
 
 async function run(name, opts, query, plan) {
   const R = { checks: [], errors: [], console: [], shots: [], rides: [] };
@@ -46,7 +47,7 @@ async function run(name, opts, query, plan) {
   check('page loaded', loadErr.length === 0 && (await E(() => !!(window.__preview.game && window.__preview.hero && window.__preview.radar))), loadErr);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
-  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
+  const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(700); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const G = () => E(() => window.__preview.game.state());
   const H = () => E(() => window.__preview.hero.state());
 
@@ -83,6 +84,8 @@ async function run(name, opts, query, plan) {
       return { d0: Math.round(p.distanceTo(R)), items: Object.fromEntries(g.items) };
     }, [side, mounted]);
     await frames(3);
+    // the stage starts again (its actions run first): wait until its objective runs
+    for (let i = 0; i < 60; i++) { const g = await G(); if (g.stage === 'carry_bows' && g.objective && /bows/i.test(g.objective) && g.items.item_bow_bundle) break; await E(() => window.__preview.game._game.bus.emit('SkipConversation', {})); await frames(2); }
     if (mounted) {
       // whistle (H), wait for the horse, step to it, mount (E)
       await page.keyboard.press('KeyH');
@@ -91,7 +94,7 @@ async function run(name, opts, query, plan) {
       await page.keyboard.press('KeyE'); await frames(3);
       if (!(await H()).mount.riding) { await page.keyboard.press('KeyF'); await frames(3); }
     }
-    const t1 = Date.now(); let last = null, held = null, minD = 1e9, blockedN = 0;
+    const t1 = Date.now(); let last = null, held = null, minD = 1e9, blockedN = 0, saw = false;
     const hold = async (k) => { if (held === k) return; if (held) await page.keyboard.up(held); held = k; if (k) await page.keyboard.down(k); };
     if (!mounted) await page.keyboard.down('KeyW');
     while (Date.now() - t1 < 150000 * SLOW) {
@@ -107,6 +110,7 @@ async function run(name, opts, query, plan) {
         return { stage: g.runner.ctx && g.runner.ctx.stageId, d: Math.round(Math.hypot(R.x - me.x, R.y - me.y) * 10000) / 10, err, gait: h.mount.gait, riding: h.mount.riding, blocked: st.blocked || '', items: Object.fromEntries(g.items) };
       }, [RANGE, mounted]);
       minD = Math.min(minD, last.d);
+      if (last.stage === 'carry_bows') saw = true;
       if (last.stage !== 'carry_bows') break;
       if (last.blocked) blockedN++;
       if (mounted) {
@@ -116,18 +120,20 @@ async function run(name, opts, query, plan) {
       await frames(1);
     }
     await hold(null); if (!mounted) await page.keyboard.up('KeyW');
-    const ride = { label, setup, minD, last, blockedN, s: Math.round((Date.now() - t1) / 1000) };
+    const ride = { label, setup, saw, minD, last, blockedN, s: Math.round((Date.now() - t1) / 1000) };
     R.rides.push(ride);
-    check(`ch01 bows delivered ${label}`, last.stage === 'set_target', ride);
-    return last.stage === 'set_target';
+    const ok = saw && last.stage === 'set_target' && minD <= 7.5;
+    check(`ch01 bows delivered ${label}`, ok, ride);
+    return ok;
   };
-  for (const [label, side, mounted, pic] of plan.bows) {
+  for (const [label, side, mounted, pic] of PARTS.includes('bows') ? plan.bows : []) {
     const ok = await go(label, side, mounted);
     if (pic && ok) await shot(pic, `bows delivered ${label}`);
   }
   await E(() => { const h = window.__preview.hero._h; if (h.mount.riding) h.mount.dismount(true); });
 
   // ---------------------------------------------------------------- 2. the painted maps
+  if (PARTS.includes('maps')) {
   step('maps');
   const look = await E(() => {
     const P = window.__preview, r = P.radar; r.painter.finish(20000);
@@ -163,7 +169,7 @@ async function run(name, opts, query, plan) {
   const pm = await E(() => {
     const cv = document.querySelector('.map-canvas'); if (!cv) return null; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let n = 0, road = 0, roof = 0, s1 = 0, s2 = 0;
-    for (let i = 0; i < d.length; i += 16) { const R = d[i], G2 = d[i + 1], B = d[i + 2]; n++; const m = (R + G2 + B) / 3; s1 += m; s2 += m * m; if (R > 215 && G2 > 200 && B > 165 && R - B > 25 && R - B < 70) road++; if (R > 150 && R - B > 60 && G2 < 150) roof++; }
+    for (let i = 0; i < d.length; i += 16) { const R = d[i], G2 = d[i + 1], B = d[i + 2]; n++; const m = (R + G2 + B) / 3; s1 += m; s2 += m * m; if (Math.abs(R - 239) < 14 && Math.abs(G2 - 226) < 14 && Math.abs(B - 194) < 16) road++; if (R > 150 && R - B > 60 && G2 < 150) roof++; }
     const mean = s1 / n; return { n, sd: Math.round(Math.sqrt(s2 / n - mean * mean)), road, roof };
   });
   check('the pause map shows the painted tiles (roads, roofs)', pm && pm.sd > 18 && pm.road > 20 && pm.roof > 20, pm);
@@ -172,8 +178,10 @@ async function run(name, opts, query, plan) {
   await E(() => { const m = document.querySelector('.map-canvas'); void m; }); for (let i = 0; i < 3; i++) { await page.keyboard.press('Equal'); await sleep(250); }
   await sleep(600); await shot('pause_map_zoom', 'the pause map closer');
   await E(() => window.__preview.ui.skipToPlay()); await frames(3);
+  }
 
   // ---------------------------------------------------------------- 3. a horse ridden at a tree trunk
+  if (PARTS.includes('tree')) {
   step('horse into a tree');
   const tree = await E(() => {
     const P = window.__preview, h = P.hero._h, w = h.world, me = h.state.pos;
@@ -234,6 +242,7 @@ async function run(name, opts, query, plan) {
     check('the camera stays out of the tree crown', cam.inside === 0, cam);
     await shot('horse_tree_camera', 'the trunk behind the rider: the camera in front of the crown');
     await E(() => { const h = window.__preview.hero._h; if (h.mount.riding) h.mount.dismount(true); });
+  }
   }
 
   const errs = R.errors.concat(await E(() => window.__preview.errors.slice()));
