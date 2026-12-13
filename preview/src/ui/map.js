@@ -3,6 +3,8 @@
 // player's arrow, the mission's blips and the places of the built tiles.  Zoom and pan with the mouse wheel and drag,
 // the keys (arrows / WASD, + and -, C to centre), touch (drag, pinch) or a gamepad; a click or tap sets a way mark
 // (shown on the mini-map too), a click on it takes it away.
+import { BLIP_KINDS, drawBlip } from './radar_kinds.js';
+import { gpsRoute, heatCircle, gpsPlanNow } from './radar.js';
 const BIOME = {
   riverine_farmland: '#9c9a62', city: '#a98d6b', dry_deciduous_forest: '#6f7840', sal_forest: '#506a3a', dry_grassland: '#b4a46a',
   siwalik_foothills: '#8b7c5e', terai_grassland: '#8f9f62', ravines: '#9d7b56', aravalli_scrub: '#a8885d', battlefield_plain: '#b49d6c',
@@ -39,6 +41,8 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(0, 10); ctx.bezierCurveTo(-3, 3, -8, -1, -8, -5); ctx.arc(0, -5, 8, Math.PI, 0); ctx.bezierCurveTo(8, -1, 3, 3, 0, 10); ctx.closePath(); ctx.stroke(); ctx.fill();
     ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, -5, 3, 0, Math.PI * 2); ctx.fill();
+  } else if (BLIP_KINDS[kind] && !PLACE_KINDS.has(kind)) {
+    drawBlip(ctx, kind, 0, 0, 0.8, extra);     // the radar's kinds (shops, foes, the watch, ...): src/ui/radar_kinds.js
   } else {
     // white place icons in a dark disc: tirtha = water pot, ferry = oar, landmark = banner, activity = target, story = flame, viewpoint = eye
     ctx.fillStyle = 'rgba(27,20,13,0.85)'; ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.5;
@@ -59,6 +63,15 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
     } else { ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();
+}
+const PLACE_KINDS = new Set(['tirtha', 'ferry', 'landmark', 'activity', 'story_place', 'viewpoint']);
+// the legend's swatch of the GPS line and of the watch's search area
+export function routeCanvas(kind) {
+  const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
+  const x = c.getContext('2d'); x.scale(d, d);
+  if (kind === 'route') { x.lineCap = 'round'; x.beginPath(); x.moveTo(4, 20); x.quadraticCurveTo(8, 6, 22, 6); x.strokeStyle = '#1b140d'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#f2c14e'; x.lineWidth = 3.5; x.stroke(); }
+  else { x.fillStyle = 'rgba(214,48,36,0.35)'; x.strokeStyle = '#f39c1f'; x.lineWidth = 2; x.beginPath(); x.arc(13, 13, 9, 0, Math.PI * 2); x.fill(); x.stroke(); }
+  c.className = 'ui-icon'; return c;
 }
 export function iconCanvas(kind, extra) {
   const c = document.createElement('canvas'); const d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = 26 * d;
@@ -118,7 +131,7 @@ export class PauseMap {
   click(px, py) {
     const wp = this.o.waypoint();
     if (wp) { const [x, y] = this.toScreen(wp.x, wp.y); if (Math.hypot(x - px, y - py) < 18) { this.o.onWaypoint(null); this.redraw(); return; } }
-    const km = this.toKm(px, py); this.o.onWaypoint(km); this.redraw();
+    const km = this.toKm(px, py); this.o.onWaypoint(km); gpsPlanNow(); this.redraw();
   }
   key(code) {
     const step = 60;
@@ -223,6 +236,19 @@ export class PauseMap {
         ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#f4ead6';
         ctx.strokeText(p.label, x + 14, y); ctx.fillText(p.label, x + 14, y);
       }
+    }
+    // the watch's search area and the GPS line (src/ui/radar.js)
+    const hc = heatCircle();
+    if (hc) {
+      const [x, y] = this.toScreen(hc.x, hc.y); const on = Math.floor(performance.now() / 420) % 2 === 0;
+      ctx.fillStyle = on ? 'rgba(214,48,36,0.28)' : 'rgba(243,156,31,0.28)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, Math.max(6, hc.r * s), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    const rt = gpsRoute();
+    if (rt && rt.length >= 2) {
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+      rt.forEach((p, i) => { const [x, y] = this.toScreen(p.x, p.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.strokeStyle = 'rgba(27,20,13,0.7)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 4; ctx.stroke();
     }
     // the mission's blips, the way mark, the player
     for (const b of this.o.blips()) {
