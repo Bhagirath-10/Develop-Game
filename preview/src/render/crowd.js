@@ -46,6 +46,7 @@ export function setCrowdPhone(on) {
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
     rig.root.visible = true; rig.root.matrixWorldAutoUpdate = true; rig.lod = null; rig.cast = null; setCast(rig, on ? !!rig.isHero : true); setDetail(rig, true);
+    if (rig.contact) rig.contact.visible = true;
   }
 }
 function setCast(rig, cast) {
@@ -80,6 +81,8 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = seen && !L.skipped;
     setCast(rig, !!rig.isHero);
     const dm = LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
+    // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
+    if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
     if (seen) c.drawn++; else c.hidden++;
     if (k > 1) c.slow++;
   }

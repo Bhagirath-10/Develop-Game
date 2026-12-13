@@ -42,6 +42,26 @@ const decoder = {
   },
 };
 
+// Pictures shared between files: the tiles' ground and town models all point at the same few pictures
+// (tiles/textures/*.jpg, by relative path), and each file read on its own made its own copy of each, decoded and sent
+// to the GPU again (141 textures for 51 pictures round the start).  This plugin hands every file the one texture of a
+// picture file (with the same sampler), so it is decoded and uploaded once.
+const SHARED = new Map();
+class SharedTextures {
+  constructor(parser) { this.parser = parser; this.name = 'RY_shared_textures'; }
+  loadTexture(index) {
+    const p = this.parser, json = p.json, def = json.textures[index];
+    if (def.source === undefined || (def.extensions && Object.keys(def.extensions).length)) return null;     // WebP and the like: as before
+    const img = json.images[def.source];
+    if (!img || typeof img.uri !== 'string' || img.uri.startsWith('data:')) return null;
+    let url; try { url = new URL(img.uri, new URL(p.options.path || '', location.href)).href; } catch { return null; }
+    const key = url + '|' + JSON.stringify((json.samplers || [])[def.sampler] || {});
+    let t = SHARED.get(key);
+    if (!t) { t = p.loadTextureImage(index, def.source, p.textureLoader); SHARED.set(key, t); }
+    return t;
+  }
+}
+
 export function gltfLoader() {
-  return new GLTFLoader().setMeshoptDecoder(decoder);
+  return new GLTFLoader().setMeshoptDecoder(decoder).register((parser) => new SharedTextures(parser));
 }
