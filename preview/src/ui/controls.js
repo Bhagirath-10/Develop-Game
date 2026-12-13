@@ -114,6 +114,8 @@ export class Controls {
     this.barEls = {};
     for (const k of ['prana', 'bala', 'dhyana', 'horse']) { this.barEls[k] = el('div', 'hc-bar ' + k, this.bars, '<i></i>'); }
     this.wpnLine = el('div', 'hc-wpn', this.bars);
+    // the height of the bars (2 to 4 of them and the weapon line) for what the page puts under them (the Dharma wheel, timers)
+    if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hc-bars-h', this.bars.offsetHeight + 'px')).observe(this.bars);
     this.prompt = el('div', 'hc-prompt', this.root);
     this.ring = el('div', 'hc-ring', this.root);
     this.marks = el('div', null, this.root); this.bubbles = el('div', null, this.root);

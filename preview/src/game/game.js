@@ -693,12 +693,23 @@ class Game {
   }
   followTrail(n, hero, dt) {
     const d = flat(n.pos).distanceTo(flat(hero));
-    if (d < 2.4) return;
     if (d > 15) {
       // the player jumped ahead (test teleport, fast travel): he catches up out of sight, a few steps behind
       const back = V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw));
       this.placeNpc(n, this.onGround(this.free(hero.clone().addScaledVector(back, 2.6), 4, 0.4))); n.trailAt = this.trail.length - 1; return;
     }
+    // while the player walks he keeps at the player's side (1.3 m to the left or right, half a step back), not on the
+    // track behind him, where the camera is (his head and spear filled the view); where that way is blocked, the track
+    const sp = this.state.speed || 0;
+    if (sp > 0.4 && d < 6) {
+      const fwd = V(Math.sin(this.state.yaw), 0, Math.cos(this.state.yaw)), right = V(fwd.z, 0, -fwd.x);
+      const side = flat(n.pos).sub(flat(hero)).dot(right) >= 0 ? 1 : -1;
+      const slot = this.onGround(hero.clone().addScaledVector(right, 1.3 * side).addScaledVector(fwd, -0.4));
+      const gap = flat(slot).distanceTo(flat(n.pos));
+      if (gap > 0.05) this.moveToward(n, slot, dt, Math.min(3.2, sp * (gap > 0.6 ? 1.5 : 1.05)));
+      if (!n.blocked) { n.trailAt = Math.max(n.trailAt ?? 0, this.trail.length - 2); return; }
+    }
+    if (d < 2.4) return;
     while ((n.trailAt ?? 0) < this.trail.length - 1) {
       const next = this.trail[n.trailAt + 1];
       if (flat(next).distanceTo(flat(hero)) < 2.0) break;
