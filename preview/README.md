@@ -24,7 +24,8 @@ see `docs/design/14-engine-plan.md`), and the page says so on screen.
 - The look of a modern open-world game, as far as a browser allows (see "Look and quality tiers" below): a strong warm
   sun with cascaded soft shadows and a sky-coloured fill, sky reflections on everything, ambient occlusion, height haze,
   dust in the air, bloom, filmic tone mapping with a warm colour grade, grass, pebbles and leaves on open ground,
-  dust from running feet, an over-the-shoulder camera on a spring, and people who stand about in groups and talk.
+  dust from running feet, an over-the-shoulder camera on a spring, and people who stand about in groups and talk, go on
+  errands round the town and react to what the hero does (town life, below).
 
 ## Run it on your computer
 
@@ -296,6 +297,31 @@ the talk menu (namaskara, the way, alms, intimidate: Dharma), eating from the sa
 throwing and dropping, the Controls page in English and Hindi, and the JS time of the controls. Pictures and
 `report.json` go to `out/controls/`, with a picture sheet of the phone layout.
 
+### Town life
+
+The walker's people (`src/game/townlife.js`, lines in `townlife_words.js`) live a small day like a GTA street: now and
+then one leaves his group, walks to the well, a market stall, a shrine, a doorway, the shade platform of a tree or
+another group, stands, sits or talks there and walks back; at night most go home (in at a door of a hut or shed of the
+school, or a house front) and one or two men at arms stay out; in the morning they come out again. Paths are straight
+lines checked when the walk is planned (walls, tree trunks, solid pieces, the rope fences, no house under the feet),
+with a turn round one side point; on the way they wait for or step round the hero, each other and the mission's people.
+They react to `Commotion` and `Crime` events on `game.bus` and to a weapon drawn and pointed at them (a `Crime`
+`brandish`): the people near scream (a line over the head and a toast, English or Hindi), run away, cower, or, the men
+at arms, step up and shout; 20-40 s after the last trouble they walk back. The hero's melee blows that land make a
+`Commotion` (not those of a practice bout). Running into someone makes him stumble and complain; pushing into him at a
+walk makes him step aside. A person the hero talks to stops. The phone tier lets fewer go on errands at once.
+`?townlife=0` keeps them standing in their groups.
+
+```bash
+cd preview && npm run build && node test_crowd.mjs       # CROWD_ONLY=desktop|perf, CROWD_BASE_SITE=<the page before>
+```
+
+The town life test: errands (people move, stay on the ground, nobody inside a wall or a house), the talk menu stops a
+person under way, a Commotion (the near ones react and run away, then calm down and come back), a melee blow makes a
+Commotion, a pointed weapon makes a Crime `brandish`, running into a person, night and morning; then the phone tier's
+JS time and frame time before (`CROWD_BASE_SITE`, or `?townlife=0`) and with town life. Pictures and `report.json` go
+to `out/crowd/`.
+
 Hindi text uses two fonts that come with the page (no internet needed, also in the phone app): Noto Sans Devanagari
 (menus, HUD) and Tiro Devanagari Hindi (titles, map names), Devanagari letters only, from the npm packages
 `@fontsource-variable/noto-sans-devanagari` and `@fontsource/tiro-devanagari-hindi`. `npm run build`
@@ -499,3 +525,4 @@ what plays where and when.
   `test_screens.mjs` — the screens test
 - `src/game/player/` — the hero's controls (above); `src/ui/controls.js`, `controls_page.js` — the touch layout and the
   Controls page; `test_controls.mjs` — the controls test
+- `src/game/townlife.js`, `townlife_words.js` — town life: errands, night and day, reactions; `test_crowd.mjs` — its test
