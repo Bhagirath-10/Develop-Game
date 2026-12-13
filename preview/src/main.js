@@ -11,6 +11,7 @@ import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
+import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { audio } from './audio/audio.js';
 
@@ -715,30 +716,12 @@ function stream(now) {
 
 // ---------------------------------------------------------------- HUD and minimap
 let mini = null;
+// the radar: round, turning with the camera, GPS line, blips (src/ui/radar.js)
 function setupMinimap() {
-  const cv = document.getElementById('minimap');
-  mini = { cv, ctx: cv.getContext('2d'), imgs: {} };
-  for (const t of manifest.tiles) {
-    if (!t.map) continue;
-    const im = new Image(); im.src = BASE + t.map; mini.imgs[t.id] = im;
-  }
+  mini = new Radar({ cv: document.getElementById('minimap'), world, state, camera, manifest, base: BASE, game: () => game, waypoint: () => ui.waypoint, phone: !!looks.T.phone });
+  api.radar = mini.testApi({ setWaypoint: (km) => ui.setWaypoint(km), setHeat: (h) => { if (game) game.heat = h ? { guards: () => [], ...h, lastSeen: h.lastSeen ? new THREE.Vector3(h.lastSeen.x, h.lastSeen.y || 0, h.lastSeen.z) : game.heroF0() } : null; } });
 }
-function drawMinimap() {
-  if (!mini) return;
-  const { cv, ctx } = mini; const W = cv.width, R = 300;     // metres from the centre to the edge
-  const km = world.toWorldKm(state.pos); const k = W / (2 * R);
-  ctx.fillStyle = '#2a2219'; ctx.fillRect(0, 0, W, W);
-  for (const t of manifest.tiles) {
-    const im = mini.imgs[t.id]; if (!im || !im.complete || !im.naturalWidth) continue;
-    const x = (t.x * 1000 - km.x * 1000) * k + W / 2, y = W / 2 - ((t.y + 1) * 1000 - km.y * 1000) * k;
-    ctx.drawImage(im, x, y, 1000 * k, 1000 * k);
-  }
-  if (game) game.drawMinimap(ctx, W, km, k);
-  ctx.save(); ctx.translate(W / 2, W / 2); ctx.rotate(-state.yaw + Math.PI);
-  ctx.fillStyle = '#ffd36e'; ctx.strokeStyle = '#1b140d'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, 10); ctx.lineTo(0, 5); ctx.lineTo(-9, 10); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
-  ctx.fillStyle = '#f4ead6'; ctx.font = 'bold 22px system-ui'; ctx.fillText('N', W / 2 - 7, 24);
-}
+function drawMinimap() { if (mini) mini.draw(); }
 
 let fpsCount = 0, fpsT = performance.now(), fps = 0, hudT = 0;
 function updateHud(now) {
