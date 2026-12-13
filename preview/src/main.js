@@ -332,10 +332,11 @@ async function loadRest(rest, others, startPos, startYaw) {
   world.startLife(OPT);
   // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
   // the rest of them at once)
-  for (const id of rest) {
-    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+  // (side by side: while one waits for its files or its worker, another does its share)
+  await Promise.all(rest.map(async (id) => {
+    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); return; }
     world.nearAt = null; world.cullAt = null; updateFarLand();
-  }
+  }));
   mark('tiles');
   await world.lifeLoading();
   for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
@@ -391,9 +392,35 @@ async function precompile() {
     const t1 = performance.now();
     looks.render(0, state.pos, state.ground ?? state.pos.y);
     span('first_frame', performance.now() - t1);
+    if (!ui.direct && ui.titleCam) await titleView();
     warmer.markAll();
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
+}
+
+// The title's first view sees the whole town: its first frame would send every mesh of it to the GPU at once (a task
+// of seconds with software graphics).  Drawn here under the loading screen one part at a time instead (each tile, the
+// people, the trees ...), with a frame between, so the meshes and pictures are on the GPU before the title.
+async function titleView() {
+  const t0 = performance.now();
+  const p = camera.position.clone(), q = camera.quaternion.clone();
+  ui.titleCam.update(0); camera.updateMatrixWorld();
+  world.cullAt = null; world.cull(camera.position);
+  const parts = world.root.children.concat(scene.children.filter((o) => o !== world.root));
+  const seen = parts.map((o) => o.visible);
+  try {
+    for (let i = 0; i < parts.length; i++) {
+      if (!seen[i] || parts[i].isLight) continue;
+      parts.forEach((o, k) => { o.visible = k === i || (o.isLight && seen[k]); });
+      looks.render(0, state.pos, state.ground ?? state.pos.y);
+      await warmPause();
+    }
+  } finally {
+    parts.forEach((o, k) => { o.visible = seen[k]; });
+    camera.position.copy(p); camera.quaternion.copy(q); camera.updateMatrixWorld();
+    world.cullAt = null;
+  }
+  span('title_view', performance.now() - t0);
 }
 
 // A spot on open ground near p (not inside or on top of a house, nothing solid within `room` metres around it),
