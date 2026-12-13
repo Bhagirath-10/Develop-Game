@@ -187,7 +187,11 @@ export class Hud {
     const d = el('div', 'g-feedline ' + kind, null, html);
     this.feed.prepend(d);
     while (this.feed.children.length > 4) this.feed.lastChild.remove();
-    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
+    // its time runs only while no screen (the pass screen, the fail screen) covers the game: a Dharma line of a mission's
+    // rewards is still there when the player continues
+    let left = secs * 1000 / (this.timeScale || 1);
+    const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) left -= 250; if (left > 0) { setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
+    setTimeout(tick, 250);
     this.lastConsequence = d.textContent;
   }
   // "Next: <mission> · go to the gold A · 230 m" while no mission runs
