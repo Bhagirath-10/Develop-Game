@@ -180,7 +180,7 @@ if (ONLY !== 'perf') {
   s = await until('at night most go home (in at a door)', (x) => x.people.filter((p) => p.away).length >= Math.max(1, x.people.length - 2), 100);
   if (s) {
     check('at night a few stay out (or none), the rest are indoors', s.people.filter((p) => !p.away).length <= 2, s.people.map((p) => `${p.name} ${p.mode}`));
-    await E(() => window.__preview.town.heroTo(0, 9, 0)); await shot('night', `night: ${s.people.filter((p) => !p.away).map((p) => p.name).join(', ') || 'nobody'} out`);
+    await E(() => { const T2 = window.__preview.town; const k = T2.state().people.findIndex((p) => !p.away); T2.heroTo(Math.max(0, k), 7, 0); }); await shot('night', `night: ${s.people.filter((p) => !p.away).map((p) => p.name).join(', ') || 'nobody'} out`);
   }
   await E(() => window.__preview.town.setHour(8));
   s = await until('in the morning they come out and walk back', (x) => x.people.every((p) => !p.away) && x.counts.out >= 1, 100);
