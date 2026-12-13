@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
@@ -1307,24 +1308,13 @@ class Game {
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
       m.userData.icon.rotation.y = t * 1.4;
       if (m.userData.beam) m.userData.beam.visible = dist > 6;
+      poseMarker(m, b.radius, t);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); this.markers.delete(id); }
   }
-  makeMarker(kind) {
-    const g = new THREE.Group(); g.userData.kind = kind;
-    const col = kind === 'giver' ? 0xe3a72f : kind === 'npc' || kind === 'side' || kind === 'event' ? 0x4fa3ff : kind === 'event_red' ? 0xe04a2f : 0xffd640;
-    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, fog: false, depthWrite: false });
-    mat.depthTest = false;                       // the waypoint shows through walls, like a GTA corona
-    const icon = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8), mat); icon.renderOrder = 10; g.add(icon); g.userData.icon = icon;
-    if (kind !== 'npc') {
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 60, 16, 1, true).translate(0, 30, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, fog: false, depthWrite: false, side: THREE.DoubleSide }));
-      const ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.75, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, fog: false, depthWrite: false, side: THREE.DoubleSide }));
-      ring.position.y = 0.06; g.add(beam, ring); g.userData.beam = beam;
-    }
-    return g;
-  }
+  makeMarker(kind) { return makeMarker(kind); }       // src/game/marker.js
   // The one place label shown in the mission: the name of the objective's place (game/world/locations.json) over its
   // waypoint, or of the start blip's place before the mission starts.  The walker's own labels are hidden (main.js).
   updatePlaceLabel() {

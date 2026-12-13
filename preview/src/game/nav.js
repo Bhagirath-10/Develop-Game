@@ -48,6 +48,11 @@ function* buildTile(e, out) {
   for (const s of e.place?.dressSolids || []) {
     for (let y = s.y - s.r; y <= s.y + s.r; y += CELL * 0.5) for (let x = s.x - s.r; x <= s.x + s.r; x += CELL * 0.5) if ((x - s.x) ** 2 + (y - s.y) ** 2 <= s.r * s.r) mark(x, y);
   }
+  // the school's rope fences: a horse is not jumped over them, so the route goes round their ends
+  for (const run of e.place?.dressFences || []) for (let i = 0; i < run.length - 1; i++) {
+    const [x0, y0] = run[i], [x1, y1] = run[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (CELL * 0.4));
+    for (let k = 0; k <= n; k++) mark(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n);
+  }
   const col = e.collider; if (!col) return;
   const pos = col.geometry.attributes.position.array, idx = col.geometry.index ? col.geometry.index.array : null;
   const triCount = idx ? idx.length / 3 : pos.length / 9;
