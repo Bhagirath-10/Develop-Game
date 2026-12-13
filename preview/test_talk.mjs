@@ -203,8 +203,12 @@ async function run(name, opts) {
   check('a watchman while wanted: Yield first; it opens the yield box (heat.js)', y2.none || (y2.list[0] === 'm_yield' && y2.offered === 1 && !y2.open), y2);
   await bye(g2.id);
   // a market keeper: Trade first, it opens the stall's panel (economy.js)
-  const tr = await E(() => { const P = window.__preview; return P.econ && P.econ.goTo ? P.econ.goTo('horse') : null; });
-  if (tr !== null && tr !== undefined) {
+  const km = await E(() => { const P = window.__preview; return P.econ && P.econ.marketKm ? P.econ.marketKm() : null; });
+  if (km) {
+    // to the market lane: the stalls are built and their keepers come (economy.js), then to the horse trader
+    await E((k) => { window.__preview.teleportKm(k.x + 0.02, k.y); window.__preview.face(270); }, km);
+    await until('the stalls and their keepers', () => E(() => { const st = window.__preview.econ.state(); return st.built && st.keepers.every((k) => k.keeper && k.loaded); }), 120000);
+    await E(() => window.__preview.econ.goTo('horse')); await frames(4);
     await until('the horse trader is at his stall', () => E(() => { const e = window.__preview.game._game.economy; return !!e.keeperUp(e.stalls.find((x) => x.id === 'horse')); }), 90000);
     await E(() => { const h = window.__preview.hero._h; const g = window.__preview.game._game; const s0 = g.economy.stalls.find((x) => x.id === 'horse'); const n = g.economy.keeperUp(s0); if (n) h.social.openMenu(h.actorFor('mission', n)); });
     info = await I();
