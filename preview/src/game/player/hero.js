@@ -124,7 +124,7 @@ export class HeroControl {
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); };
+    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); this.social.prompt(); };
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
@@ -247,13 +247,7 @@ export class HeroControl {
 
     // ---- menus open: they take the keys
     if (shopWas) { /* economy.keys above */ } else if (this.social.menu) {
-      if (P('k:ArrowUp') || P('k:KeyW') || P('p:12')) this.social.move(-1);
-      if (P('k:ArrowDown') || P('k:KeyS') || P('p:13')) this.social.move(1);
-      if (P('k:Enter') || P('k:Space') || P('p:0')) this.social.confirm();
-      for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const o = this.social.menu?.list[i - 1]; if (o) this.social.choose(o); }
-      if (P('k:KeyG')) this.social.choose('m_greet');
-      if (P('k:KeyT')) this.social.choose('m_intimidate');
-      if (P('k:KeyF') || P('k:KeyE') || P('p:1') || P('p:3')) this.social.close();
+      this.social.keys(P);             // the talk prompt's rows, a hostile one held (social.js)
     } else if (this.satchelOpen) {
       if (Rl('k:KeyC') || Rl('p:15') || P('k:Escape') || P('p:1')) this.toggleSatchel(false);
       // the gamepad: up / down choose, A eats
@@ -435,7 +429,7 @@ export class HeroControl {
     const g = this.game;
     this.melee.update(dt, this.input);
     this.bow.update(dt, real);
-    this.satchel.update(dt); this.carry.update(dt); this.social.update(); this.rides.update(dt);
+    this.satchel.update(dt); this.carry.update(dt); this.social.update(dt); this.rides.update(dt);
     if (g && g.economy) g.economy.update(dt);
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
@@ -520,6 +514,7 @@ export class HeroControl {
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
       rides: h.rides.testApi(),
+      talk: h.social.testApi(),
       _h: h,
     };
     // the deeds' state and places to try them (acts.js)

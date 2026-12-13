@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
+import { TalkUI } from './talk_ui.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -65,7 +66,6 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 .hc-panel { position: fixed; z-index: 2; pointer-events: auto; background: rgba(12,9,6,0.9); border: 1px solid rgba(217,164,65,0.6); border-radius: 6px; padding: 8px; display: none; }
 .hc-panel.on { display: block; animation: gfade 0.15s; }
 .hc-panel h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #d9a441; }
-.hc-talk { right: 18px; top: 50%; transform: translateY(-50%); min-width: 250px; }
 .hc-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 2px 0; padding: 4px 10px; background: rgba(40,28,16,0.8); border: 1px solid transparent; border-radius: 4px; color: #f4ead6; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .hc-row.sel, .hc-row:hover { border-color: #d9a441; background: rgba(80,50,15,0.9); }
 .hc-row kbd { min-width: 18px; text-align: center; padding: 0 5px; border-radius: 3px; background: #f4ead6; color: #1b140d; font: 700 12px/1.5 system-ui; }
@@ -119,7 +119,7 @@ export class Controls {
     this.prompt = el('div', 'hc-prompt', this.root);
     this.ring = el('div', 'hc-ring', this.root);
     this.marks = el('div', null, this.root); this.bubbles = el('div', null, this.root);
-    this.talk = el('div', 'hc-panel hc-talk', this.root);
+    this.talkUI = new TalkUI(this, this.root);            // the talk prompt (talk_ui.js)
     this.satchelEl = el('div', 'hc-panel hc-satchel', this.root);
     this.wheel = el('div', 'hc-wheel', this.root);
     this.toastEl = el('div', 'g-toast', this.root);
@@ -237,19 +237,9 @@ export class Controls {
   fresh() { return performance.now() - (this.openedAt || 0) < 400; }
   toast(text, secs = 1.5) { const d = el('div', 'g-toastline', this.toastEl, esc(text)); setTimeout(() => d.remove(), secs * 1000); }
   flash() { this.flashEl.classList.add('on'); clearTimeout(this.flashT); this.flashT = setTimeout(() => this.flashEl.classList.remove('on'), 120); }
-  showTalk(menu) {
-    const box = this.talk;
-    if (!menu) { box.classList.remove('on'); box.innerHTML = ''; return; }
-    const keys = { m_greet: 'G', m_intimidate: 'T' };
-    if (!box.classList.contains('on')) this.openedAt = performance.now();
-    box.innerHTML = `<h4>${esc(menu.a.name())}</h4>`;
-    menu.list.forEach((o, i) => {
-      const b = el('button', 'hc-row' + (i === menu.sel ? ' sel' : ''), box, `${this.isTouch ? '' : `<kbd>${keys[o] || i + 1}</kbd>`}<span>${esc(this.t(o))}</span>`);
-      b.type = 'button'; b.dataset.hc = o;
-      b.addEventListener('click', () => { if (!this.fresh()) this.h.social.choose(o); });
-    });
-    box.classList.add('on');
-  }
+  showTalk(menu) { this.talkUI.show(menu); }
+  talkHold(opt, k) { this.talkUI.hold(opt, k); }
+  talkNudge(opt) { this.talkUI.nudge(opt); }
   showSatchel(on) {
     const box = this.satchelEl, h = this.h;
     if (!on) { box.classList.remove('on'); return; }
@@ -327,7 +317,7 @@ export class Controls {
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
     let ptxt = '';
     if (ob) ptxt = `<kbd>Space</kbd>${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct === 'talk' ? 'interact' : ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
