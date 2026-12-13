@@ -64,10 +64,10 @@ async function run(name, opts) {
   await shot('badge', 'a letter came: the toast and the unread badge');
 
   if (!touch) {
-    // ---- desktop: B opens, Enter reads, the way mark, the contacts, the tasks, Esc
-    await key('b');
+    // ---- desktop: U opens, Enter reads, the way mark, the contacts, the tasks, Esc
+    await key('u');
     let s = await P();
-    check('B opens the Patra on its Messages tab', s.open && s.tab === 'msgs', { open: s.open, tab: s.tab });
+    check('U opens the Patra on its Messages tab', s.open && s.tab === 'msgs', { open: s.open, tab: s.tab });
     await shot('messages', 'the Patra: Messages, unread letters first');
     const unread0 = s.unread;
     await key('Enter');
@@ -101,7 +101,7 @@ async function run(name, opts) {
     const hz = await until2(() => window.__preview.hero.state().mount.horse);
     check('the horse is sent for and comes', !horse0 && !!hz && (hz.state === 'coming' || hz.state === 'waiting'), hz);
     // Esc closes the panel and does not pause
-    await key('b'); s = await P(); const openB = s.open;
+    await key('u'); s = await P(); const openB = s.open;
     await key('Escape'); s = await P();
     check('Esc closes the Patra (no pause menu)', openB && !s.open && (await E(() => window.__preview.ui.mode())) === 'play', { openB, open: s.open });
     // ---- a second letter, left unread, then save, quit, Continue
