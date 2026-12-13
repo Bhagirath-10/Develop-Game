@@ -20,6 +20,7 @@ import { Melee } from './melee.js';
 import { Weapons } from './weapons.js';
 import { Bow } from './bow.js';
 import { Mount } from './mount.js';
+import { Rides } from './rides.js';
 import { Satchel, Carry } from './satchel.js';
 import { Social } from './social.js';
 import { Actor, actorsNear } from './actors.js';
@@ -41,12 +42,14 @@ export class HeroControl {
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);
+    this.rides = new Rides(this);        // other people's horses and carts (rides.js)
     this.counts = { jump: 0, vault: 0, climb: 0, dodge: 0, strike: 0, shot: 0 };      // done since the start (the test reads them)
     this.actors = new WeakMap(); this.clips = {}; this.clipNow = null; this.gesture = null; this.throwAnim = null;
     this.localHp = 100; this.wheelOpen = false; this.satchelOpen = false; this.timeScale = 1; this.lastPrompt = null;
     this.ui = new Controls(this);
     this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
     this.bridge();
+    this.rides.init();
     if (this.game) this.game.c.heroControls = this;
     this.setupMouse();
     this.ready = true;
@@ -154,7 +157,7 @@ export class HeroControl {
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
     return false;
   }
-  shift(d) { this.mount.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
+  shift(d) { this.mount.shift(d); this.rides.shift(d); this.carry.shift(d); this.hero.obj.position.add(d); }
   ownsTouch() { return true; }
 
   // ---- the context: what the buttons mean now
@@ -174,6 +177,7 @@ export class HeroControl {
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';
     const hN = m.horseNear(3), cN = m.chariotNear();
+    const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
     if (hN) return 'mount';
     if (cN) return 'board';
@@ -193,6 +197,7 @@ export class HeroControl {
       case 'leave_chariot': return this.mount.leaveChariot();
       case 'mount': return this.mount.mount();
       case 'board': return this.mount.board();
+      case 'take_horse': case 'take_cart': return this.rides.take();
       case 'mission': return g ? g.interact() : false;
       case 'pick_up': return this.carry.pickUp();
       case 'talk': return this.social.interact(null);
@@ -404,7 +409,7 @@ export class HeroControl {
     const g = this.game;
     this.melee.update(dt, this.input);
     this.bow.update(dt, real);
-    this.satchel.update(dt); this.carry.update(dt); this.social.update();
+    this.satchel.update(dt); this.carry.update(dt); this.social.update(); this.rides.update(dt);
     this.melee.posePeople(); this.social.pose();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
@@ -484,6 +489,7 @@ export class HeroControl {
         else if (what && what.startsWith('straw') && h.game) p = h.game.sceneOf(h.game.straw[Number(what.slice(5))].pos).add(V(0, 1.25, 0));
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
+      rides: h.rides.testApi(),
       _h: h,
     };
   }
