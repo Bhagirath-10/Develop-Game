@@ -94,8 +94,11 @@ async function run(name, opts, query, plan) {
     for (let i = 0; i < 60; i++) { const g = await G(); if (g.stage === 'carry_bows' && g.objective && /bows/i.test(g.objective) && g.items.item_bow_bundle) break; await E(() => window.__preview.game._game.bus.emit('SkipConversation', {})); await frames(2); }
     if (mounted) {
       // whistle (H), wait for the horse, step to it, mount (E)
+      // (a tap of H: down and up in one frame; at under 3 frames a second a key held over two frames is a hold, which
+      // calls the chariot instead)
       for (let tries = 0; tries < 3 && !(await H()).mount.riding; tries++) {
-        if (!(await H()).mount.horse || (await H()).mount.horse.dist > 30) { await page.keyboard.down('KeyH'); await frames(1); await page.keyboard.up('KeyH'); await frames(1); }
+        if ((await H()).mount.driving) await E(() => window.__preview.hero._h.mount.leaveChariot());
+        if (!(await H()).mount.horse || (await H()).mount.horse.dist > 30) { await page.keyboard.press('KeyH'); await frames(1); }
         for (let i = 0; i < 200; i++) { const m = (await H()).mount; if (m.horse && m.horse.state === 'waiting') break; await frames(2); }
         await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
         await page.keyboard.press('KeyE'); await frames(3);
@@ -133,7 +136,7 @@ async function run(name, opts, query, plan) {
     await hold(null); if (!mounted) await page.keyboard.up('KeyW');
     const ride = { label, setup, saw, minD, last, blockedN, s: Math.round((Date.now() - t1) / 1000) };
     R.rides.push(ride);
-    const ok = saw && last.stage === 'set_target' && minD <= 7.5;
+    const ok = saw && last.stage === 'set_target' && minD <= 7.5 && (!mounted || last.riding);
     check(`ch01 bows delivered ${label}`, ok, ride);
     return ok;
   };
