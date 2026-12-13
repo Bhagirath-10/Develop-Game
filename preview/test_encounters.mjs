@@ -123,7 +123,8 @@ try {
     wrestler: { a: { keys: true } },
     merchant: { b: { shotAfter: '5_merchant_looted' } },
   };
-  for (const id of ids) {
+  // the fire first: its smoke is seen from the open ground of the start
+  for (const id of ['fire', ...ids.filter((x) => x !== 'fire')]) {
     if (ONLY && !ONLY.includes(id)) continue;
     for (const which of ['a', 'b']) { step(`${id} ${which}`); await runOne(id, which, (SHOTS[id] && SHOTS[id][which]) || {}); }
   }
