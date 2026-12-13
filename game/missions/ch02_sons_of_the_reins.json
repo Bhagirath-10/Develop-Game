@@ -157,7 +157,7 @@
         {
           "id": "disturbed",
           "when": { "type": "distance_less", "location": "loc_karna_prayer_place", "meters": 8 },
-          "reason": { "key": "m.ch02r.f.prayer", "en": "You drove into the water while Karna was at prayer.", "hi": "कर्ण प्रार्थना कर रहे थे और तुम रथ पानी में ले गए।" },
+          "reason": { "key": "m.ch02r.f.prayer", "en": "You disturbed Karna at prayer.", "hi": "आपने कर्ण की प्रार्थना भंग की।" },
           "warn_first": { "key": "m.ch02r.w.prayer", "en": "Too close. Draw back.", "hi": "बहुत पास। पीछे हटो।" },
           "warn_seconds": 10
         }
@@ -205,7 +205,7 @@
                     "npc": "npc_o_dyuman"
                     }
                     ] },
-      "reason": { "key": "m.ch02r.f.horses", "en": "A suta who beats his horses is no suta.", "hi": "जो सूत अपने घोड़ों को पीटे, वह सूत नहीं।" }
+      "reason": { "key": "m.ch02r.f.horses", "en": "A suta never beats his horses.", "hi": "सूत घोड़ों को कभी नहीं मारता।" }
     },
     {
       "id": "died",
@@ -246,7 +246,7 @@
       "id": "c_ashu",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_ashu", "mood": "amused", "text": { "key": "d.ch02r.ashu.1", "en": "Anga sent a boy with the king's horses? Good. I need someone to beat.", "hi": "अंग ने लड़के को राजा के घोड़ों के साथ भेजा? अच्छा। मुझे किसी को हराना है।" } },
+        { "speaker": "npc_o_ashu", "mood": "amused", "text": { "key": "d.ch02r.ashu.1", "en": "Anga sent a boy with the king's horses? Good. Someone to beat.", "hi": "अंग ने लड़का भेजा राजा के घोड़ों के साथ? अच्छा। हराने को कोई।" } },
         { "speaker": "p_bhanu", "mood": "amused", "text": { "key": "d.ch02r.ashu.2", "en": "Ashu. Does Shakuni's stable let you out without a rope now?", "hi": "आशु। क्या शकुनि का अस्तबल अब तुम्हें बिना रस्सी के बाहर छोड़ने लगा?" } },
         { "speaker": "npc_o_ashu", "mood": "proud", "text": { "key": "d.ch02r.ashu.3", "en": "Race you to the stables. Unless you are afraid.", "hi": "अश्वशाला तक दौड़। अगर डरते नहीं हो।" } },
         { "speaker": "p_bhanu", "mood": "proud", "text": { "key": "d.ch02r.ashu.4", "en": "Afraid of you? Go.", "hi": "तुमसे डर? चलो।" } }

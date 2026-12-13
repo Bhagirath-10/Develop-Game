@@ -148,7 +148,7 @@
         {
           "id": "killed_brawler",
           "when": { "type": "npc_dead", "npc": "npc_x_brawler" },
-          "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff on a day of celebration.", "hi": "उत्सव के दिन तुम्हारी लाठी से एक आदमी मर गया।" }
+          "reason": { "key": "m.ch02g.f.killed", "en": "A man died under your staff.", "hi": "आपकी लाठी से एक आदमी मर गया।" }
         }
       ],
       "on_exit": [ { "do": "play_cutscene", "conversation": "c_ashvatthama" } ],
@@ -201,7 +201,7 @@
     {
       "id": "left_post",
       "when": { "type": "distance_greater", "location": "loc_arena", "meters": 250 },
-      "reason": { "key": "m.ch02g.f.post", "en": "You left your post on the day of the showing.", "hi": "प्रदर्शन के दिन तुमने अपना स्थान छोड़ दिया।" },
+      "reason": { "key": "m.ch02g.f.post", "en": "You left your post.", "hi": "आपने अपना स्थान छोड़ा।" },
       "warn_first": { "key": "m.ch02g.w.post", "en": "Go back to the arena.", "hi": "रंगभूमि लौटो।" },
       "warn_seconds": 10
     },

@@ -260,7 +260,7 @@
       "kind": "scripted",
       "lines": [
         { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.1", "en": "This is not my pin. This one is cracked.", "hi": "यह मेरी कील नहीं। यह टूटी हुई है।" } },
-        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.2", "en": "At the post, the wheel would fly off. And it smells of Gandhara oil.", "hi": "मोड़ पर पहिया निकल जाता। और इसमें गान्धार के तेल की गंध है।" } }
+        { "speaker": "p_bhanu", "mood": "angry", "text": { "key": "d.ch02a.pin.2", "en": "The wheel would fly off at the post. It smells of Gandhara oil.", "hi": "मोड़ पर पहिया निकल जाता। इसमें गान्धार के तेल की गंध है।" } }
       ]
     },
     {

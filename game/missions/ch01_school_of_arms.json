@@ -5,7 +5,7 @@
   "title": { "key": "m.ch01_school_of_arms.title", "en": "The School of Arms", "hi": "शस्त्र-विद्यालय" },
   "summary": {
     "key": "m.ch01_school_of_arms.summary",
-    "en": "You are the new armoury boy at Drona's school. Carry the bows, hide the target, and shoot."
+    "en": "You are the new armoury boy. Carry the bows, hide the target, shoot."
   },
   "chapter": 1,
   "kingdom": "kuru",

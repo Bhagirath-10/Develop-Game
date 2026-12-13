@@ -198,7 +198,7 @@
           { "type": "npc_hurt_by_player", "npc": "npc_p_sainik" }
         ]
       },
-      "reason": { "key": "m.ch02k.f.hurt", "en": "You struck someone in the arena. The guards drag you out.", "hi": "तुमने रंगभूमि में किसी को मारा। पहरेदार तुम्हें घसीटकर बाहर ले गए।" }
+      "reason": { "key": "m.ch02k.f.hurt", "en": "You struck someone in the arena.", "hi": "आपने रंगभूमि में किसी को मारा।" }
     },
     {
       "id": "died",

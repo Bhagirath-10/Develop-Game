@@ -122,7 +122,7 @@
         {
           "id": "disturbed",
           "when": { "type": "distance_greater", "location": "loc_arena_fire", "meters": 80 },
-          "reason": { "key": "m.ch01a.f.rite", "en": "You walked off in the middle of the offering.", "hi": "तुम आहुति के बीच में ही चले गए।" },
+          "reason": { "key": "m.ch01a.f.rite", "en": "You left during the offering.", "hi": "आप यज्ञ के बीच चले गए।" },
           "warn_first": { "key": "m.ch01a.w.rite", "en": "Stand with the workers", "hi": "मज़दूरों के साथ खड़े होइए" },
           "warn_seconds": 10
         }
@@ -279,7 +279,7 @@
           { "type": "npc_hurt_by_player", "npc": "npc_x_kaurava_retainer" }
         ]
       },
-      "reason": { "key": "m.ch01a.f.hurt", "en": "You struck someone at the works. You are sent away.", "hi": "तुमने काम पर किसी को मारा। तुम्हें निकाल दिया गया।" }
+      "reason": { "key": "m.ch01a.f.hurt", "en": "You struck a worker.", "hi": "आपने एक मज़दूर को मारा।" }
     },
     {
       "id": "died",

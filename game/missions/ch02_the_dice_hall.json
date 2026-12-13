@@ -149,7 +149,7 @@
         {
           "id": "killed",
           "when": { "type": "npc_dead", "npc": "npc_x_dice_cheat_friend" },
-          "reason": { "key": "m.ch02d.f.killed", "en": "A man died in the lane over a game of nuts.", "hi": "गोटियों के एक खेल के लिए गली में एक आदमी मर गया।" }
+          "reason": { "key": "m.ch02d.f.killed", "en": "A man died in the lane.", "hi": "गली में एक आदमी मर गया।" }
         },
         {
           "id": "kshema_down",
