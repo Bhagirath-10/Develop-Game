@@ -234,8 +234,11 @@ async function run(name, opts, query, plan) {
       for (const e of w.tiles.values()) for (const t of e.place.trees || []) {
         if ((t.model ?? 0) === 7) continue; const m = M[Math.min(t.model ?? 0, 7)], s = 0.62 * (t.size || 1);
         const cx = e.group.position.x + t.pos[0], cz = e.group.position.z - t.pos[1]; if (Math.hypot(cx - c.x, cz - c.z) > 12) continue;
-        const rh = m[1] * s * 0.8, rv = m[0] * s * 0.34, cy = (t.z ?? 0) + m[0] * s * 0.66;
-        const q = ((c.x - cx) / rh) ** 2 + ((c.y - cy) / rv) ** 2 + ((c.z - cz) / rh) ** 2; worst = Math.min(worst, q); if (q < 0.9) inside++;
+        const rh = m[1] * s * 0.8, rv = m[0] * s * 0.28, cy = (t.z ?? 0) + m[0] * s * 0.68;
+        const inn = (p) => ((p.x - cx) / rh) ** 2 + ((p.y - cy) / rv) ** 2 + ((p.z - cz) / rh) ** 2;
+        // (the rider's own head in the leaves: no camera place helps there)
+        if (inn({ x: h.state.pos.x, y: h.state.pos.y + 1.55 + (h.state.camLift || 0), z: h.state.pos.z }) < 1) continue;
+        const q = inn(c); worst = Math.min(worst, q); if (q < 0.9) inside++;
       }
       return { inside, worst: Math.round(worst * 100) / 100, camDist: Math.round(Math.hypot(c.x - h.state.pos.x, c.z - h.state.pos.z) * 100) / 100 };
     });

@@ -30,7 +30,7 @@ function gridOf(e) {
     put(cells, t.pos[0], t.pos[1], 0.6, { x: t.pos[0], y: t.pos[1], r: 0.3 + 0.25 * (t.size || 1), kind: 'tree' });
     if ((t.model ?? 0) !== 7) {
       const h = m[0] * s, cr = m[1] * s * 0.8;
-      put(crowns, t.pos[0], t.pos[1], cr, { x: t.pos[0], y: t.pos[1], z: (t.z ?? 0) + h * 0.66, rh: cr, rv: h * 0.34 });
+      put(crowns, t.pos[0], t.pos[1], cr, { x: t.pos[0], y: t.pos[1], z: (t.z ?? 0) + h * 0.68, rh: cr, rv: h * 0.28 });
     }
   }
   for (const s of P.dressSolids || []) put(cells, s.x, s.y, s.r, { x: s.x, y: s.y, r: s.r, kind: 'solid' });
@@ -98,5 +98,5 @@ export function crownLimit(world, pivot, back, d) {
       }
     }
   }
-  return best < d ? Math.max(1.1, best - 0.35) : d;
+  return best < d ? Math.max(0.6, best - 0.3) : d;
 }
