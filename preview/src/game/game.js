@@ -435,7 +435,7 @@ class Game {
     b.on('MissionPassed', (e) => { this.passResult = e.result; });
     b.on('MissionEnded', (e) => {
       if (this.campaign) this.campaign.onEnded(e);
-      this.stopArchery(); this.stealth = null; this.clearDropped();
+      this.stopArchery(); this.stealth = null; this.clearDropped(); this.endCine(true);   // a mission quit in a cutscene leaves no camera lock behind
       const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
