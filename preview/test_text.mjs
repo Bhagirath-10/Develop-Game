@@ -167,6 +167,8 @@ await page.tap('[data-ui="back"]').catch(() => {}); await sleep(300);
 await E(() => window.__preview.ui.mode() === 'pause' && document.querySelector('[data-ui="resume"]')?.click()); await sleep(1500);
 const obj = await E(() => document.querySelector('.g-objective .t')?.textContent || '');
 check('the objective in Hindi', DEVA.test(obj) && words(obj) <= 8, obj);
+  const carry = await E(() => document.querySelector('.g-carry')?.textContent || '');
+  check('the carried card in Hindi', !carry || (DEVA.test(carry) && !/Carrying|Bows/.test(carry)), carry);
 seen.clear(); await collect('hindi');
 report.seen.hi = [...seen.values()];
 const idsHi = report.seen.hi.filter((x) => ID.test(x.t));

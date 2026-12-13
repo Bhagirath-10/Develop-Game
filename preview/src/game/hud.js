@@ -48,6 +48,7 @@ export class Hud {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
     if (l === 'hi') loadDevanagari();
     this.langBtn.textContent = this.t('lang'); this.langBtn.title = l === 'hi' ? 'English' : 'हिन्दी';
+    if (this._carry) this.carry(this._carry);          // the carried card in the new language
     this.onLang && this.onLang(l);
   }
 
@@ -105,6 +106,7 @@ export class Hud {
     this.lastPrompt = text || null;
   }
   carry(items) {
+    this._carry = items;
     this.carryBox.innerHTML = items.length ? `<small>${esc(this.t('carrying'))}</small>` + items.map((i) => `<div>${esc(this.item(i))}</div>`).join('') : '';
     this.carryBox.classList.toggle('on', items.length > 0);
   }

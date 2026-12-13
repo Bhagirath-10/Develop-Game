@@ -124,8 +124,8 @@ export const INTRO = [
     hi: 'भीष्म ने उन्हें एक महान शस्त्र-गुरु दिए: द्रोण।' },
   { key: 'intro.5', en: 'At Drona\'s school the princes learn the bow. Someone carries their bows.',
     hi: 'द्रोण के विद्यालय में राजकुमार धनुष सीखते हैं। धनुष कोई और ढोता है।' },
-  { key: 'intro.6', en: 'That is you. A nobody. But in this age, a man can rise.',
-    hi: 'वह तुम हो। कोई नहीं। पर इस युग में मनुष्य ऊपर उठ सकता है।' },
+  { key: 'intro.6', en: 'That is you. A nobody. But in this age, you can rise.',
+    hi: 'वह तुम हो। कोई नहीं। पर इस युग में तुम ऊपर उठ सकते हो।' },
 ];
 
 // The cold open (GTA style, in medias res): the last night of the war, the night raid of the Sauptika Parva.  Ashvatthama
