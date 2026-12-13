@@ -53,7 +53,7 @@ export class TalkUI {
         `${touch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(so.label(o))}</span>${bad ? `<small>${esc(so.label('hold'))}</small>` : ''}</button>`;
     }).join('');
     box.innerHTML = `<div class="tk-head"><b>${esc(menu.a.name())}</b><button type="button" class="tk-x" data-hc="close" aria-label="${esc(so.label('close'))}">×</button></div><div class="tk-rows">${rows}</div>`;
-    box.querySelector('.tk-x').addEventListener('click', () => { if (!this.ui.fresh()) so.close(); });
+    const x = box.querySelector('.tk-x'); x.addEventListener('pointerdown', (e) => { x._pid = e.pointerId; }); x.addEventListener('pointerup', (e) => { if (x._pid === e.pointerId && !this.ui.fresh()) so.close(); });
     for (const b of box.querySelectorAll('.tk-row')) {
       const o = b.dataset.hc;
       if (so.isHostile(o)) {
@@ -62,7 +62,13 @@ export class TalkUI {
         const up = () => so.release('ptr');
         b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
         b.addEventListener('contextmenu', (e) => e.preventDefault());
-      } else b.addEventListener('click', () => { if (!this.ui.fresh()) so.press(o, 'ptr'); });
+      } else {
+        // a press and its release on the same row picks it (a stray click of an earlier tap, landing on a row that
+        // has just appeared under the finger, picks nothing)
+        b.addEventListener('pointerdown', (e) => { b._pid = e.pointerId; });
+        b.addEventListener('pointerup', (e) => { if (b._pid !== e.pointerId) return; b._pid = null; if (!this.ui.fresh()) so.press(o, 'ptr'); });
+        b.addEventListener('pointercancel', () => { b._pid = null; });
+      }
     }
     box.classList.add('on');
   }

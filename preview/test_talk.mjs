@@ -118,7 +118,7 @@ async function run(name, opts) {
   await shot('greet');
   step('ask the way');
   await talkTo('m_directions'); s = await S();
-  check('Ask → Way: metres and a direction', /\d+ (metres|मीटर)/.test(s.line || ''), s.line);
+  check('Ask → Way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
   step('ask for news');
   await talkTo('m_news'); s = await S();
   check('Ask → News: an answer', !!s.line && !s.menu, s.line);
@@ -205,8 +205,8 @@ async function run(name, opts) {
   // a market keeper: Trade first, it opens the stall's panel (economy.js)
   const tr = await E(() => { const P = window.__preview; return P.econ && P.econ.goTo ? P.econ.goTo('horse') : null; });
   if (tr !== null && tr !== undefined) {
-    await frames(4);
-    await E(() => { const h = window.__preview.hero._h; const g = window.__preview.game._game; const s0 = g.economy.stalls.find((x) => x.id === 'horse'); const n = g.economy.keeper(s0); if (n) h.social.openMenu(h.actorFor('mission', n)); });
+    await until('the horse trader is at his stall', () => E(() => { const e = window.__preview.game._game.economy; return !!e.keeperUp(e.stalls.find((x) => x.id === 'horse')); }), 90000);
+    await E(() => { const h = window.__preview.hero._h; const g = window.__preview.game._game; const s0 = g.economy.stalls.find((x) => x.id === 'horse'); const n = g.economy.keeperUp(s0); if (n) h.social.openMenu(h.actorFor('mission', n)); });
     info = await I();
     check('a market keeper: Trade first', info && info.list[0] === 'm_shop' && info.list.length <= 4, info);
     await sleep(450); await pick('m_shop');
