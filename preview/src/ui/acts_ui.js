@@ -38,6 +38,7 @@ export class GestureWheel {
       const a = (i / list.length) * Math.PI * 2;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.dataset.hc = g;
       b.innerHTML = `${svg(g)}<span>${esc(t(g))}</span>`;
+      for (const c of b.children) c.style.pointerEvents = 'none';     // the tap lands on the button, not its icon
       b.style.left = `${150 + Math.sin(a) * 108}px`; b.style.top = `${150 - Math.cos(a) * 108}px`;
       b.addEventListener('click', () => { if (performance.now() - this.openedAt < 300) return; this.show(false); this.acts.gesture(g); });
       this.el.appendChild(b);

@@ -46,7 +46,7 @@ export function installTaps() {
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (!under || !d.el.contains(under)) return;                         // lifted outside the control
     last = { t: performance.now() };
-    d.target.click();
+    (typeof d.target.click === 'function' ? d.target : d.el).click();      // an icon (SVG) inside a button has no click()
   }, true);
   // the browser's click of that same touch, if it makes one: dropped, whatever is under the finger by now (the tap may
   // have opened another screen with another control at that place)
