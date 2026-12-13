@@ -181,7 +181,7 @@ export class SchoolDressing {
         if (it.id === 'tree_platform') solids.push({ x, y, r: 2.2 });
         else if (['weapon_rack', 'archery_target', 'well', 'straw_heap', 'water_trough', 'charpai', 'fodder_trough'].includes(it.id)) solids.push({ x, y, r: it.id === 'straw_heap' ? 1.6 : 0.5 });
       } else if (it.kind === 'dummy') addSolids(dummy(bins, o));
-      else if (it.kind === 'well') addSolids(well(bins, o));
+      else if (it.kind === 'well') { addSolids(well(bins, o)); (place.dressSpots ||= []).push({ id: 'well', pos: [x, y], z, rot }); }   // drink here (src/game/player/acts.js)
       else if (it.kind === 'shed') addSolids(shed(bins, { ...o, rot: rot + Math.PI, w: it.w, d: it.d, h: it.h, walls: it.walls }));
       else if (it.kind === 'hut') addSolids(roundHut(bins, { ...o, r: it.r }));
       else if (it.kind === 'banyan') { addSolids(banyan(bins, { ...o, r: it.r })); extraTrees.push({ x, y, r: it.r * 0.8 }); }
