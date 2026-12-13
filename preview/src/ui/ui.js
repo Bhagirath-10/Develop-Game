@@ -564,7 +564,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label });
       }
       return out;
     };
@@ -835,6 +835,7 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    b.on('ActivityEnded', (e) => { if (!e.abandoned) this.autosave(); });     // a side activity's record (activities.js)
     // a new chapter (campaign.js): an autosave, and the chapter's own save for the Chapters menu (doc 11 C11.1)
     if (g.campaign) g.campaign.on('ChapterStarted', (e) => {
       mem({ t: 'chapter', n: e.chapter });

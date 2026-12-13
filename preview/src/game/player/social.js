@@ -39,6 +39,7 @@ export class Social {
   missionWants() {
     const g = this.h.game; if (!g) return false;
     if (g.triggers.offered || g.droppedNear()) return true;
+    if (g.jobs && g.jobs.wantsInteract()) return true;                // a side activity's spot (activities.js)
     const n = g.nearestTalkable(); if (!n) return false;
     const wanted = g.talkTargets(); if (wanted.has(n.npcId) || wanted.has(n.localId)) return true;
     // any other active objective aimed at this person that talks (a choose with a conversation, a deliver ...): the mission's
