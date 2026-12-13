@@ -126,7 +126,7 @@ try {
   await shot('search', 'unseen: the staff flashes, the red search area on the minimap');
   const tLose = Date.now();
   s = await until('the watch loses him', (x) => x.level === 0, 180000);
-  check(`lost them: level 0 (unseen for ${s.lose || 18} s, twice as fast outside the search area)`, s.level === 0 && s.log.includes('lost') && !(s.hud && s.hud.on), { secs: Math.round((Date.now() - tLose) / 1000), log: s.log, hud: s.hud });
+  check(`lost them: level 0 (18 s unseen at level 1, twice as fast outside the search area)`, s.level === 0 && s.log.includes('lost') && !(s.hud && s.hud.on), { secs: Math.round((Date.now() - tLose) / 1000), log: s.log, hud: s.hud });
 
   // ---------------------------------------------------------------- 7. yield with no money: a night in the cells
   step('cells');
