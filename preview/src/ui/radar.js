@@ -135,7 +135,7 @@ export class Radar {
     ctx.save();
     ctx.beginPath(); ctx.arc(c, c, rim, 0, Math.PI * 2); ctx.clip();
     ctx.fillStyle = '#9c8d62'; ctx.fillRect(0, 0, W, W);              // land off the built tiles
-    this.painter.pump(o.phone ? 3 : 6, me);
+    if (this.painter.pump(o.phone ? 2 : 4, me)) this.painter.idle(me);        // and on in the idle time
     // the built tiles' painted maps, turned
     ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
     ctx.imageSmoothingEnabled = true;

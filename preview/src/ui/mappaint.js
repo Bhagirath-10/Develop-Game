@@ -56,6 +56,17 @@ export class TileMapPainter {
     }
     return true;
   }
+  // the painting goes on in the page's idle time as well (between frames), the tile nearest `near` first
+  idle(near) {
+    this.nearKm = near;
+    if (this.idleOn || typeof requestIdleCallback !== 'function') return;
+    this.idleOn = true;
+    const go = (dl) => {
+      const more = this.pump(Math.max(1, Math.min(12, dl.timeRemaining() - 1)), this.nearKm);
+      if (more) requestIdleCallback(go, { timeout: 1000 }); else this.idleOn = false;
+    };
+    requestIdleCallback(go, { timeout: 1000 });
+  }
   // every tile now (the tests, the pause map opened before the radar painted)
   finish(ms = 4000) { const t0 = performance.now(); while (this.pump(50) && performance.now() - t0 < ms); }
 
