@@ -642,7 +642,7 @@ class Game {
         n.nextTurn -= dt;
         if (n.nextTurn <= 0) { n.headTurn = n.headTurn ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6); n.nextTurn = n.headTurn ? 2.2 : 5 + Math.random() * 6; }
         face += n.headTurn;
-      } else if (dHero < 7) face = yawTo(n.pos, hero);
+      } else if (dHero < 7 && !this.c.heroControls?.moves.crouch) face = yawTo(n.pos, hero);     // a sneaking hero is not turned to
       else if (n.scan && !(n.speed > 0.05)) {
         n.scan.left -= dt; if (n.scan.left <= 0) { n.scan.k++; n.scan.left = n.scan.every; }
         face = this.scanYaw(n);

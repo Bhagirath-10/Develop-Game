@@ -55,10 +55,14 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 
 | | keyboard / mouse | gamepad | phone |
 |---|---|---|---|
-| walk / jog / sprint | `W A S D`; hold `Shift` jog, tap it twice and hold: sprint (bala bar) | left stick, `A` | the floating stick; past its ring: sprint |
+| walk / jog / sprint | `W A S D`; hold `Shift` jog, tap it twice and hold: sprint (bala bar; it fills half as fast when prana is under 30) | left stick, `A` | the floating stick; past its ring: sprint |
 | sneak | `Ctrl` or a tap of `C` | `L3` | Sneak |
 | jump, vault, climb | `Space` (vaults low walls and the school's rope fences, climbs low ledges) | `X` | Jump (shows Vault / Climb) |
 | talk, mount, pick up | `F` or `E` (the talk menu: talk, namaskara, the way, news, alms, help, intimidate, a practice bout) | `Y` | the context button |
+| sit, pray, drink | `F` by a cot, a stool or a tree platform (move to stand up), at a shrine (dhyana), at a well or the river (prana, bala, the water bag) | `Y` | the context button |
+| gestures | tap `B`: namaskara, hold `B`: the wheel (namaskara, salute, slap the arms, wave, sit, meditate, yield) | d-pad down, hold | the context button while standing still |
+| shove | `G`, or walk into someone | `B`, or walk into someone | walk into someone |
+| takedown | sneak up behind a man: `F` chokes him out (wakes in 2 min); a blade drawn: left mouse is a silent kill | `Y` / `RB` | the context button / Silent kill |
 | strike / heavy / block / dodge / kick / lock | left mouse / hold it / right mouse / `Space` / `F` / `Q` | `RB` / `RT` / `LB` / `B` / `Y` / `R3` | Strike / hold Strike / Block / swipe or Roll / Kick / Target (locks by itself) |
 | weapon / wheel | `R` draw or put away, hold `Tab`: the wheel (time at 20%) | d-pad left, hold | the weapon button, hold |
 | bow, dhyana | hold right mouse aim, hold left mouse draw, let go shoot; `E` dhyana | `LT` / `RT` / `R3` | hold Draw, lift to shoot; Dhyana, tap targets |
@@ -66,12 +70,13 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | satchel | `1`-`4` quick use, hold `C` the satchel | d-pad right, hold | the quick slot; hold Satchel |
 | drop / throw | `G` / left mouse | `B` / `RT` | Drop / Throw |
 | fast review travel | `` ` `` (56 km/h, flies over walls) | — | — |
-| look | drag with the mouse, wheel to zoom | right stick | drag on the right side |
-| views | `O` overview, `V` low flight, `N` next person, `Esc` back | — | — |
+| look | drag with the mouse, wheel to zoom (riding: the camera swings back behind the mount by itself) | right stick | drag on the right side |
+| first-person view | `V` | View | the view button (top bar) |
+| views | `O` overview, `Shift+V` low flight, `N` next person, `Esc` back | — | — |
 | other | `T` time of day, `L` names on/off, `H` in a scene: Hindi | — | — |
 
 All of it is in the pause menu's Controls page (English and Hindi). The hero's controls are `src/game/player/`
-(`hero.js` joins them; `moves.js`, `melee.js`, `bow.js`, `weapons.js`, `mount.js`, `satchel.js`, `social.js`,
+(`hero.js` joins them; `moves.js`, `acts.js` (sit, pray, drink, gestures, shove, takedown), `view.js`, `melee.js`, `bow.js`, `weapons.js`, `mount.js`, `satchel.js`, `social.js`,
 `body.js` the procedural motion over the clips, `input.js`, `words.js`) and `src/ui/controls.js` (the touch layout,
 wheels, menus, bars); `?controls=0` keeps the plain walker. The touch buttons follow the Settings' touch button size and
 opacity.
