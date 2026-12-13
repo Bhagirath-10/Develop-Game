@@ -1138,7 +1138,7 @@ class Game {
     if (this.inputLocked()) { hud.prompt(null); return; }
     if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
-    const ep = this.encounters && this.encounters.promptText(); if (ep) { hud.prompt('E', ep); return; }
+    const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }

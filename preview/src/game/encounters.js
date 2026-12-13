@@ -152,7 +152,7 @@ function makePlume(kind) {
   const smoke = kind === 'smoke'; const grp = new THREE.Group(); grp.name = 'enc_plume';
   const n = 8; const sprites = [];
   for (let i = 0; i < n; i++) {
-    const m = new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0 });
+    const m = new THREE.SpriteMaterial({ map: puffTexture(), color: smoke ? 0x4a4440 : 0xb8a07a, transparent: true, depthWrite: false, opacity: 0, fog: false });
     const s = new THREE.Sprite(m); s.userData.p = i / n; grp.add(s); sprites.push(s);
   }
   return { grp, sprites, smoke, h: smoke ? 26 : 7, w: smoke ? 7 : 5, k: 1 };
@@ -177,7 +177,7 @@ function makeSnake() {
 function makeFlames() {
   const grp = new THREE.Group(); const fl = [];
   for (let i = 0; i < 4; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), color: i % 2 ? 0xffa030 : 0xff6a10, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), color: i % 2 ? 0xffa030 : 0xff6a10, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85, fog: false }));
     s.position.set((i - 1.5) * 0.5, 0.9, (i % 2) * 0.4 - 0.2); s.scale.setScalar(1.6); grp.add(s); fl.push(s);
   }
   grp.userData.flames = fl; return grp;
@@ -416,8 +416,11 @@ export class Encounters {
   }
   wantsInteract() { return !!(this.near() && !this.blockedTalk()); }
   blockedTalk() { const g = this.g; return g.runner.busy || g.inputLocked(); }
+  // '' hides the mission's greeting over our people while the answers are open or a fight runs; null: none of ours
   promptText() {
-    if (this.menu || !this.wantsInteract()) return null;
+    const L = this.live; if (!L) return null;
+    if (this.menu || (L.phase === 'act' && flatD(this.g.heroF0(), L.at) < 30)) return '';
+    if (!this.wantsInteract()) return null;
     const sp = this.speaker(this.live); return `${this.w(null, 'prompt')}: ${this.g.hud.name(sp.npcId)}`;
   }
   interact() {
@@ -446,7 +449,7 @@ export class Encounters {
     if (O.do === 'now') { this.outcome(L, which, true); return true; }
     L.phase = 'act'; L.act = { do: O.do, t: 0, foes: [] };
     if (O.do === 'fight') this.startFight(L, O.foes);
-    else if (O.do === 'turn') { const sp = this.speaker(L); this.say(sp, this.w(L.id, 'ra')); }
+    else if (O.do === 'turn') { const sp = this.speaker(L); if (sp) { const km = this.g.f0ToKm(this.local(L, [0, -12])); sp.task = 'walk_to'; sp.taskArgs = { x_km: km.x, y_km: km.y }; sp.faceTarget = null; } }
     else if (O.do === 'spar') { this.startSpar(L, O.foe); this.g.hud.toast(this.w(L.id, 'ta'), 2.2); }
     return true;
   }
@@ -461,6 +464,7 @@ export class Encounters {
     const A = L.act; A.t += s; const h = this.hc;
     if (A.do === 'turn' && !A.sprung && A.t > 2.5) {
       A.sprung = true; const foes = L.people.slice(1).filter((n) => !n.gone);
+      this.say(L.people[1] || L.people[0], this.w(L.id, 'ra'));
       for (const n of foes) { n.task = 'fight_player'; n.hp = 60; n.faceTarget = null; A.foes.push(n); }
       const lead = L.people[0]; if (lead && !lead.gone) { lead.task = 'flee'; lead.faceTarget = null; }
       this.g.bus.emit('Commotion', { pos: this.g.sceneOf(L.at), radius: 20, kind: 'ambush' });
@@ -599,6 +603,9 @@ export class Encounters {
     const e = this, g = this.g;
     return {
       ids: () => SCENE_IDS.slice(),
+      def: (id) => { const S = SCENES[id]; return S ? JSON.parse(JSON.stringify({ kind: S.kind, away: S.away ?? -1, hours: S.hours, a: S.a, b: S.b, people: S.people.length })) : null; },
+      // turn the hero and the camera toward the scene (the pictures)
+      look: () => { const L = e.live; if (!L) return false; const y = yawTo(g.heroF0(), L.at); g.state.yaw = y; g.state.camYaw = y; return true; },
       state: () => {
         const L = e.live; const hero = g.heroF0();
         return {
