@@ -44,10 +44,10 @@ async function run(name, opts) {
   const S = () => E(() => window.__preview.hero.state());
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * (process.env.CI ? 3 : 1);
-    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
+    for (;;) { const s = await S(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { menu: s.menu, drawn: s.drawn, crouch: s.crouch, ctx: s.ctx, mode: s.mode, busy: s.busy, context: s.context, spot: s.spot, td: s.td, acts: s.acts, log: s.actLog, toast: s.toast }); return s; } await frames(1); }
   };
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
-  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
+  const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const cdp = touch ? await ctx.newCDPSession(page) : null;
   const vp = page.viewportSize();
@@ -208,10 +208,12 @@ async function run(name, opts) {
 
   // ---------------------------------------------------------------- 7. the stealth takedown: a choke (non-lethal)
   step('takedown');
+  // (sneaking first: the mission's people turn to a hero who walks up, not to one who sneaks)
   await home(); await E(() => { window.__crimes.length = 0; });
+  if (touch) await tapBtn('second'); else await key('ControlLeft');
+  await until('sneaking', (x) => x.crouch);
   const id1 = await E(() => window.__preview.hero.spawnBehind(1.0));
   await page.waitForFunction((id) => window.__preview.hero.npc(id)?.loaded, id1, { timeout: 120000 }).catch(() => {});
-  if (touch) await tapBtn('second'); else await key('ControlLeft');
   s = await until('behind him, sneaking: the context is the takedown', (x) => x.crouch && x.context === 'takedown');
   await shot('takedown_prompt', 'sneaking up behind a guard: the takedown prompt');
   if (touch) await tapBtn('context'); else await key('KeyF');
@@ -230,10 +232,11 @@ async function run(name, opts) {
   // ---------------------------------------------------------------- 8. the silent kill with a blade
   step('silent kill');
   await home(); await E(() => { window.__crimes.length = 0; });
-  const id2 = await E(() => window.__preview.hero.spawnBehind(1.0));
-  await page.waitForFunction((id) => window.__preview.hero.npc(id)?.loaded, id2, { timeout: 120000 }).catch(() => {});
   // sneak, then draw the sword (on the phone the melee layout has no sneak button: sneak first)
   if (touch) { await tapBtn('second'); await tapBtn('weapon'); } else { await key('ControlLeft'); await key('KeyR'); }
+  await until('sneaking with the sword drawn', (x) => x.crouch && x.drawn);
+  const id2 = await E(() => window.__preview.hero.spawnBehind(1.0));
+  await page.waitForFunction((id) => window.__preview.hero.npc(id)?.loaded, id2, { timeout: 120000 }).catch(() => {});
   s = await until('the silent kill offered', (x) => x.crouch && x.drawn && x.context === 'takedown_kill');
   const d2 = s.dharma;
   if (touch) {
