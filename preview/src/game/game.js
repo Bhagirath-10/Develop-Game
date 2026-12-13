@@ -13,6 +13,7 @@ import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
+import { Encounters } from './encounters.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -162,6 +163,7 @@ class Game {
     this.listen();
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
+    if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -1077,6 +1079,7 @@ class Game {
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
+    if (this.encounters) this.encounters.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1135,6 +1138,7 @@ class Game {
     if (this.inputLocked()) { hud.prompt(null); return; }
     if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
+    const ep = this.encounters && this.encounters.promptText(); if (ep) { hud.prompt('E', ep); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
@@ -1148,6 +1152,7 @@ class Game {
   interact() {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
     if (this.jobs && this.jobs.interact()) return true;
+    if (this.encounters && this.encounters.interact()) return true;
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
@@ -1200,6 +1205,7 @@ class Game {
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
     if (this.jobs && this.jobs.key(e)) return true;
+    if (this.encounters && this.encounters.key(e)) return true;
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
@@ -1520,6 +1526,7 @@ class Game {
       // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       jobs: () => (g.jobs ? g.jobs.testApi() : null),
+      encounters: () => (g.encounters ? g.encounters.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];
