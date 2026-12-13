@@ -13,6 +13,7 @@ import { GroundLife } from './render/groundlife.js';
 import { createUi } from './ui/ui.js';
 import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
+import { attachEconomy } from './game/economy.js';
 import { audio } from './audio/audio.js';
 
 const P = new URLSearchParams(location.search);
@@ -258,6 +259,7 @@ async function boot() {
       floorAt, wallAhead, bumpInto, treeAt, freeSpot, solidsNear, ray, heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false) });
     api.hero = ctl.testApi();
   }
+  if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
