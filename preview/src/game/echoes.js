@@ -491,7 +491,7 @@ export class Echoes {
     return 'soldier';
   }
   because(id = this.g.flags.get('ending') || this.endingFor()) {
-    const g = this.g, n = this.st.n; const L = (k, o = {}) => fill(this.w('because.' + k), o);
+    const g = this.g, n = this.st.n; const L = (k, o = {}) => fill(this.w('because.' + (o.n === 1 && EW[this.lang].because[k + '_one'] ? k + '_one' : k)), o);
     const side = g.flags.get('dharma.side'), night = g.flags.get('ch17.night_choice');
     const dh = Math.round(g.progress.dharma); const band = bandOf(dh).id;
     const bandLine = L('band', { band: g.hud.t('band_' + band), n: (dh > 0 ? '+' : '') + dh });
@@ -526,7 +526,7 @@ export class Echoes {
     return {
       state: () => ({ t: Math.round(e.st.t), deeds: e.st.deeds.map((d) => ({ k: d.k, w: d.w, c: d.c || 1, told: d.told, v: d.v || null, m: d.m || null })), n: { ...e.st.n },
         repute: e.repute(), suspicion: Math.round(e.suspicion() * 100) / 100, people: { ...e.st.people }, pending: e.st.pending.slice(), rumour: e.st.rumour, rumours: { ...e.st.rumours },
-        ambush: e.st.ambush, ret: e.ret ? { phase: e.ret.phase, kind: e.ret.p.kind } : null, line: e.lastLine, bark: e.lastBark, heard: e.heard.length,
+        ambush: e.st.ambush, ret: e.ret ? { phase: e.ret.phase, kind: e.ret.p.kind } : null, line: e.lastLine, bark: e.lastBark, heard: e.heard.length, cries: e.heard.filter((l) => l.kind === 'crier').length, lastCry: [...e.heard].reverse().find((l) => l.kind === 'crier') || null,
         sub: e.g.hud.render.sub ? { speaker: e.g.hud.render.sub.speaker, text: e.g.hud.render.sub.text } : null, ending: e.endingFor(), because: e.because(), deeds_ui: e.deedLines(6) }),
       add: (kind, o) => e.add(kind, o || {}),
       autoCry: (on) => { e.autoCry = !!on; return e.autoCry; },

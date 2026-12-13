@@ -99,6 +99,9 @@ export const EW = {
       choice: 'Because at “{title}” you said: “{what}”.', helped: 'Because you stopped to help, {n} times, when someone called.', ignored: 'Because you walked past {n} who called for help.',
       alms: 'Because you gave alms {n} times.', spared: 'Because you spared {n} beaten foes.', slew: 'Because {n} foes fell to your hand.',
       crimes: 'Because you struck or robbed the people you were sworn to guard ({n} times).', kill_person: 'Because you killed {n} of the townsfolk.',
+      helped_one: 'Because you stopped to help when someone called.', ignored_one: 'Because you walked past one who called for help.', alms_one: 'Because you gave alms.',
+      spared_one: 'Because you spared a beaten foe.', slew_one: 'Because a foe fell to your hand.', crimes_one: 'Because you struck or robbed one of the people you were sworn to guard.',
+      kill_person_one: 'Because you killed a man of the town.',
     },
   },
   hi: {

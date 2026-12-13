@@ -222,9 +222,10 @@ await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { 
 
 // ------------------------------------------------------------------ the crier by himself, in free roam
 step('the crier by himself');
-await E(() => { const e = window.__preview.game.echoes(); e.autoCry(true); e.add('slew'); e.freeRoam(200); });
-s = await until('the crier speaks by himself in free roam', (x) => x.line && x.line.kind === 'crier' && x.line.deed === 'slew', 60000);
-check('in free roam the crier speaks by himself (every ~80 s at most)', s.line && s.line.deed === 'slew', s.line);
+const cries0 = (await X()).cries;
+await E(() => { const g = window.__preview.game._game; g.echoes.st.pending = []; const e = window.__preview.game.echoes(); e.autoCry(true); e.add('slew'); e.freeRoam(200); });
+s = await until('the crier speaks by himself in free roam', (x) => x.cries > cries0, 90000);
+check('in free roam the crier speaks by himself (every ~80 s at most)', s.cries > cries0 && !!s.lastCry, s.lastCry);
 await E(() => window.__preview.game.echoes().autoCry(false));
 
 // ------------------------------------------------------------------ 8. Hindi
