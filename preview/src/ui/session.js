@@ -3,6 +3,7 @@
 // passed) and put a save back.  It works on the mission slice (src/game/game.js) from outside, through the same
 // runner calls the slice's own retry uses (MissionRunner.restoreTo, then MissionRetry and enterStage).
 import { cpToJson, cpFromJson } from './saves.js';
+import { activeProfile } from './profiles.js';
 
 const PROGRESS0 = () => ({ chapter: 1, dharma: 0, standing: {}, skill: {}, xp: 0, level: 1, grade: 'padati', kingsMen: 0 });
 export const yawToDeg = (yaw) => ((((Math.PI - yaw) * 180) / Math.PI) % 360 + 360) % 360;
@@ -108,6 +109,8 @@ export class Session {
       patra: g && g.patra ? g.patra.toJson() : null,          // the palm-leaf letters (src/ui/patra.js)
       // the deeds the world remembers (src/game/echoes.js)
       echoes: g && g.echoes ? g.echoes.toJson() : null,
+      // whose save it is (profiles.js): the player profile, so a later cloud copy knows where it belongs
+      profile: (() => { const p = activeProfile(); return p ? { id: p.id, name: p.name } : null; })(),
       ...extra.body,
     };
     return { body, position, active };

@@ -1,6 +1,8 @@
 // Player settings (doc 11 C14, C15, C16; defaults from game/ui/ui.json settings_defaults), kept on this device in
 // localStorage (a private window or a blocked store just keeps them for the session) and applied at once.
-const KEY = 'rathayuga.settings.v1';
+import { scopeKey } from './profiles.js';
+const KEY0 = 'rathayuga.settings.v1';
+const KEY = () => scopeKey(KEY0);               // the active player profile's settings (profiles.js)
 
 // what the preview's settings screen offers (a subset of ui.json, plus the graphics tier and the volumes)
 export const BASE = {
@@ -20,14 +22,14 @@ export function defaults(fromUi) {
 export function loadSettings(fromUi) {
   const d = defaults(fromUi);
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY());
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
   } catch { /* no storage: defaults */ }
   return d;
 }
 
 export function storeSettings(s) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
+  try { localStorage.setItem(KEY(), JSON.stringify(s)); return true; } catch { return false; }
 }
 
 // the language to show: the setting, else ?lang=, else the browser's language (Hindi or English)
