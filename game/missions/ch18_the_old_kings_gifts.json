@@ -120,8 +120,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_old_kings_gifts.o.load_gifts",
-            "en": "Count the gifts onto the carts: cloth, gold and the deeds for the cows.",
-            "hi": "भेंटें गाड़ियों पर गिनकर चढ़ाओ: वस्त्र, सोना और गायों के दानपत्र।"
+            "en": "Count the gifts onto the carts: cloth, gold, and the tally of the cows (3).",
+            "hi": "भेंटें गाड़ियों पर गिनकर चढ़ाओ: वस्त्र, सोना, और गायों की गिनती (3)।"
           },
           "target": "obj_gift_bundle",
           "location": "loc_raja_nivesana",

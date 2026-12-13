@@ -332,8 +332,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch05_the_kings_camp.o.beat_grooms",
-            "en": "Or push them back with your bare hands. No iron.",
-            "hi": "या खाली हाथों से उन्हें पीछे धकेलो। कोई हथियार नहीं।"
+            "en": "Or push them back with your bare hands (4). No iron.",
+            "hi": "या खाली हाथों से उन्हें पीछे धकेलो (4)। कोई हथियार नहीं।"
           },
           "target": "obj_chedi_grooms",
           "count": 4,

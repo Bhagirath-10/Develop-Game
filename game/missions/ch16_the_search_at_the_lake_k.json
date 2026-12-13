@@ -171,8 +171,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_k.o.pursuers",
-            "en": "Turn back the Pandava horsemen riding down the runners.",
-            "hi": "भागते लोगों को रौंदते पांडव घुड़सवारों को लौटाओ।"
+            "en": "Turn back the Pandava horsemen riding down the runners (6).",
+            "hi": "भागते लोगों को रौंदते पांडव घुड़सवारों को लौटाओ (6)।"
           },
           "target": "npc_s_cavalry",
           "count": 6

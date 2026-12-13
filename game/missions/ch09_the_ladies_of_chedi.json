@@ -132,8 +132,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch09_the_ladies_of_chedi.o.take_food",
-            "en": "Fetch food baskets from the cook fires.",
-            "hi": "रसोई की आग से भोजन की टोकरियाँ लाओ।"
+            "en": "Fetch food baskets from the cook fires (2).",
+            "hi": "रसोई की आग से भोजन की टोकरियाँ लाओ (2)।"
           },
           "target": "obj_food",
           "count": 2,

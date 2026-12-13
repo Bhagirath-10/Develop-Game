@@ -167,8 +167,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch05_fodder_at_kampilya.o.load_fodder",
-            "en": "Load the fodder.",
-            "hi": "चारा लादो।"
+            "en": "Load the fodder (3).",
+            "hi": "चारा लादो (3)।"
           },
           "target": "obj_fodder",
           "count": 3,

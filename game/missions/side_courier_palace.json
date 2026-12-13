@@ -111,7 +111,7 @@
         },
         {
           "id": "beat_robbers", "type": "defeat", "optional": true,
-          "hud": { "key": "m.courier.o.robbers", "en": "Drive off the robbers, or outrun them.", "hi": "लुटेरों को भगाओ, या उनसे आगे निकल जाओ।" },
+          "hud": { "key": "m.courier.o.robbers", "en": "Drive off the robbers, or outrun them (2).", "hi": "लुटेरों को भगाओ, या उनसे आगे निकल जाओ (2)।" },
           "target": "npc_a_bandit", "count": 2
         }
       ],

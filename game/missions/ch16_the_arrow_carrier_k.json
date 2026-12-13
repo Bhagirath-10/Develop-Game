@@ -184,8 +184,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.load",
-            "en": "Take arrow bundles from the cart.",
-            "hi": "गाड़ी से बाणों के गट्ठर लो।"
+            "en": "Take arrow bundles from the cart (2).",
+            "hi": "गाड़ी से बाणों के गट्ठर लो (2)।"
           },
           "target": "item_arrow_bundles_6",
           "count": 2,
@@ -214,8 +214,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_arrow_carrier_k.o.cover",
-            "en": "Drive off the Pandava skirmishers who shoot at the carriers.",
-            "hi": "वाहकों पर बाण चलाते पांडव झड़पियों को भगाओ।"
+            "en": "Drive off the Pandava skirmishers who shoot at the carriers (6).",
+            "hi": "वाहकों पर बाण चलाते पांडव झड़पियों को भगाओ (6)।"
           },
           "target": "npc_s_archer",
           "count": 6,

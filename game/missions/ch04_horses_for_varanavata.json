@@ -271,8 +271,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.cut_fodder",
-            "en": "Bring green fodder from the pasture by the old tank.",
-            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ।"
+            "en": "Bring green fodder from the pasture by the old tank (3).",
+            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ (3)।"
           },
           "target": "obj_fodder",
           "count": 3,

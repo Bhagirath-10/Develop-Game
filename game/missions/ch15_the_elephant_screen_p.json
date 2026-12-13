@@ -205,8 +205,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.drivers",
-            "en": "Shoot the Kaurava archers on the chariots, not their drivers.",
-            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं।"
+            "en": "Shoot the Kaurava archers on the chariots, not their drivers (4).",
+            "hi": "रथों पर कौरव धनुर्धरों को मारो, उनके सारथियों को नहीं (4)।"
           },
           "target": "npc_s_rathin",
           "count": 4
@@ -293,8 +293,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.torches",
-            "en": "Light torches from the fire pots behind the line.",
-            "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ।"
+            "en": "Light torches from the fire pots behind the line (3).",
+            "hi": "पंक्ति के पीछे अग्नि-पात्रों से मशालें जलाओ (3)।"
           },
           "target": "item_torch",
           "count": 3
@@ -304,8 +304,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_the_elephant_screen_p.o.foot_guard",
-            "en": "Break the foot guards of the elephant so it cannot turn on the line.",
-            "hi": "हाथी के पैर-रक्षकों को तोड़ो ताकि वह पंक्ति पर मुड़ न सके।"
+            "en": "Break the foot guards of the elephant so it cannot turn on the line (8).",
+            "hi": "हाथी के पैर-रक्षकों को तोड़ो ताकि वह पंक्ति पर मुड़ न सके (8)।"
           },
           "target": "npc_s_elephant_crew",
           "count": 8

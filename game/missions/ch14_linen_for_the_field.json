@@ -175,8 +175,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch14_linen_for_the_field.o.take_cloth",
-            "en": "Take the bolts of linen.",
-            "hi": "कपड़े के थान उठाओ।"
+            "en": "Take the bolts of linen (3).",
+            "hi": "कपड़े के थान उठाओ (3)।"
           },
           "target": "obj_cloth",
           "count": 3,

@@ -204,8 +204,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.water",
-            "en": "Load water skins for the road.",
-            "hi": "रास्ते के लिए पानी की मशकें लादो।"
+            "en": "Load water skins for the road (4).",
+            "hi": "रास्ते के लिए पानी की मशकें लादो (4)।"
           },
           "target": "item_water_skin",
           "count": 4
@@ -573,8 +573,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch16_the_road_of_the_women.o.lamps",
-            "en": "Bring water and lamps.",
-            "hi": "जल और दीपक लाओ।"
+            "en": "Bring water and lamps (3).",
+            "hi": "जल और दीपक लाओ (3)।"
           },
           "target": "item_clay_lamp",
           "count": 3

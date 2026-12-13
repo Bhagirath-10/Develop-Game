@@ -139,8 +139,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch17_fuel_for_the_pyres.o.take_fuel",
-            "en": "Take the ghee jars and sandalwood.",
-            "hi": "घी के घड़े और चंदन लो।"
+            "en": "Take the ghee jars and sandalwood (3).",
+            "hi": "घी के घड़े और चंदन लो (3)।"
           },
           "target": "obj_fuel",
           "count": 3,
