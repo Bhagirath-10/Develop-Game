@@ -192,7 +192,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_hide_the_boat.f.boat_seen",
-            "en": "Purochana's river watch saw the boat."
+            "en": "Purochana's river watch saw the boat.",
+            "hi": "पुरोचन के नदी-पहरे ने नाव देख ली।"
           }
         }
       ],
@@ -251,7 +252,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_hide_the_boat.f.hurt_boatman",
-        "en": "You struck Vidura's boatman."
+        "en": "You struck Vidura's boatman.",
+        "hi": "तुमने विदुर के नाविक पर वार किया।"
       }
     },
     {
@@ -261,7 +263,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_hide_the_boat.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -333,7 +336,8 @@
       "id": "silent_oars",
       "text": {
         "key": "m.ch04_prep_hide_the_boat.medal.silent",
-        "en": "Pass the river watch without the noise meter going above half."
+        "en": "Pass the river watch without the noise meter going above half.",
+        "hi": "आहट का मीटर आधे से ऊपर गए बिना नदी-पहरे के पास से निकलो।"
       },
       "check": {
         "type": "not",
