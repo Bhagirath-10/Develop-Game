@@ -46,13 +46,15 @@ async function open(url, viewport) {
 
 // ---------------------------------------------------------------- 1. the street on a desktop
 if (ONLY !== 'perf') {
-  const { ctx, page, errs, E, frames } = await open(`http://127.0.0.1:${port}/?q=low`, { width: 1280, height: 720 });
+  const { ctx, page, errs, E, frames } = await open(`http://127.0.0.1:${port}/?q=low`, { width: 960, height: 540 });
   const loadErr = await E(() => window.__preview.errors.slice());
   check('page loaded with town life', loadErr.length === 0 && (await E(() => !!window.__preview.town && !!window.__preview.hero)), loadErr);
   const T = () => E(() => window.__preview.town.state());
-  const until = async (what, fn, ms = 90000) => {
-    const end = Date.now() + ms * SLOW;
-    for (;;) { const s = await T(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { counts: s.counts, people: s.people.map((p) => `${p.name} ${p.mode}`), log: s.log }); return null; } await frames(1); }
+  // wait for a condition at most gs seconds of game time (a frame of software WebGL is slow: the game's dt is capped at
+  // 0.25 s, so a game second takes several real ones), and at most 15 minutes
+  const until = async (what, fn, gs = 60) => {
+    const g0 = (await T()).t; const end = Date.now() + 900000 * SLOW;
+    for (;;) { const s = await T(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (s.t - g0 > gs || Date.now() > end) { check(what, false, { counts: s.counts, people: s.people.map((p) => `${p.name} ${p.mode}`), log: s.log }); return null; } await frames(1); }
   };
   const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
   const sane = (s) => s.people.filter((p) => !p.away).every((p) => p.onGround && !p.inside);
@@ -66,22 +68,22 @@ if (ONLY !== 'perf') {
   // ---- errands: they leave their groups, walk to a place, come back
   step('errands');
   await E(() => window.__preview.town.hurry());
-  s = await until('somebody leaves his group on an errand', (x) => x.counts.trips >= 1 && x.people.some((p) => p.walking), 120000);
+  s = await until('somebody leaves his group on an errand', (x) => x.counts.trips >= 1 && x.people.some((p) => p.walking), 40);
   if (s) {
     const i = s.people.findIndex((p) => p.walking);
     await E((k) => window.__preview.town.heroTo(k, 9, 1), i);
     await frames(6);
     await shot('errand', `${s.people[i].name} on his way (${s.log.slice(-1)[0]})`);
   }
-  s = await until('the walkers move over time (somebody walks over 2 m)', (x) => x.people.some((p) => Math.hypot(p.x - start[p.name][0], p.z - start[p.name][1]) > 2), 120000);
+  s = await until('the walkers move over time (somebody walks over 2 m)', (x) => x.people.some((p) => Math.hypot(p.x - start[p.name][0], p.z - start[p.name][1]) > 2), 50);
   if (s) check('walkers move: positions change, on the ground, nobody inside a wall or a house', sane(s), s.people.map((p) => ({ n: p.name, moved: +Math.hypot(p.x - start[p.name][0], p.z - start[p.name][1]).toFixed(1), g: p.onGround, in: p.inside, mode: p.mode })));
-  s = await until('one gets there (the well, a stall, a door, another group ...)', (x) => x.counts.arrived >= 1, 150000);
+  s = await until('one gets there (the well, a stall, a door, another group ...)', (x) => x.counts.arrived >= 1, 90);
   if (s) check('at the place he stays a while (stand, sit or talk)', s.people.some((p) => p.mode === 'stay'), { log: s.log });
 
   // ---- the hero talks to one on his way: he stops
   step('talk');
   await E(() => window.__preview.town.hurry());
-  s = await until('somebody under way to talk to', (x) => x.people.some((p) => p.walking && p.why === 'trip'), 150000);
+  s = await until('somebody under way to talk to', (x) => x.people.some((p) => p.walking && p.why === 'trip'), 90);
   if (s) {
     const i = s.people.findIndex((p) => p.walking && p.why === 'trip');
     const name = await E((k) => window.__preview.town.heroTo(k, 1.4, 1), i);
@@ -123,8 +125,8 @@ if (ONLY !== 'perf') {
   check('the ones who flee run away from the danger', fled.length === 0 || further.length >= 1, fled.map((p) => ({ n: p.name, mode: p.mode, d: +Math.hypot(p.x - at.x, p.z - at.z).toFixed(1) })));
   await shot('commotion', `panic: ${s.people.map((p) => `${p.name} ${p.mode}`).join(', ')}`);
   check('in the panic everyone stays on the ground, nobody in a wall', sane(s), s.people);
-  s = await until('they calm down (20-40 s) and walk back', (x) => x.counts.back >= 1 && !x.people.some((p) => ['flee', 'cower', 'brave', 'stepping', 'afraid'].includes(p.mode)), 120000);
-  s = await until('they are back with their groups', (x) => x.people.filter((p) => p.mode === 'home').length >= Math.max(1, x.people.length - 2), 150000);
+  s = await until('they calm down (20-40 s) and walk back', (x) => x.counts.back >= 1 && !x.people.some((p) => ['flee', 'cower', 'brave', 'stepping', 'afraid'].includes(p.mode)), 70);
+  s = await until('they are back with their groups', (x) => x.people.filter((p) => p.mode === 'home').length >= Math.max(1, x.people.length - 2), 90);
   if (s) check('after the trouble: back home, on the ground, nobody in a wall', sane(s), s.people.map((p) => `${p.name} ${p.mode}`));
 
   // ---- the hero's blow on someone makes a Commotion by itself
@@ -137,11 +139,11 @@ if (ONLY !== 'perf') {
   s = await T();
   check('the hero\'s melee blow on a person makes a Commotion (the street reacts)', s.counts.commotions > c0, { before: c0, after: s.counts.commotions, log: s.log.slice(-3) });
   await E(() => window.__preview.town.calmNow());
-  await until('calm again after the blow', (x) => !x.people.some((p) => ['cower', 'brave', 'afraid'].includes(p.mode)), 120000);
+  await until('calm again after the blow', (x) => !x.people.some((p) => ['cower', 'brave', 'afraid'].includes(p.mode)), 30);
 
   // ---- a weapon drawn and pointed at people
   step('brandish');
-  s = await until('somebody standing to point at', (x) => x.people.some((p) => !p.away && !p.walking && !['flee', 'cower', 'brave', 'afraid'].includes(p.mode)), 150000);
+  s = await until('somebody standing to point at', (x) => x.people.some((p) => !p.away && !p.walking && !['flee', 'cower', 'brave', 'afraid'].includes(p.mode)), 60);
   const cr0 = s ? s.counts.crimes : 0;
   if (s) {
     const wi = s.people.findIndex((p) => !p.away && !p.walking && !['flee', 'cower', 'brave', 'afraid'].includes(p.mode));
@@ -155,11 +157,11 @@ if (ONLY !== 'perf') {
     await page.keyboard.press('KeyR'); await frames(2);
   }
   await E(() => window.__preview.town.calmNow());
-  await until('calm again after the weapon', (x) => !x.people.some((p) => ['cower', 'brave', 'afraid', 'flee', 'stepping'].includes(p.mode)), 150000);
+  await until('calm again after the weapon', (x) => !x.people.some((p) => ['cower', 'brave', 'afraid', 'flee', 'stepping'].includes(p.mode)), 30);
 
   // ---- running into someone: he stumbles and complains
   step('bump');
-  s = await until('somebody standing to run into', (x) => x.people.some((p) => !p.away && !p.walking && !p.sitting), 150000);
+  s = await until('somebody standing to run into', (x) => x.people.some((p) => !p.away && !p.walking && !p.sitting), 60);
   if (s) {
     const b0 = s.counts.bumps;
     const ri = s.people.findIndex((p) => !p.away && !p.walking && !p.sitting);
@@ -175,13 +177,13 @@ if (ONLY !== 'perf') {
   // ---- night: most go home, a few stay; morning: they come out again
   step('night');
   await E(() => window.__preview.town.setHour(22));
-  s = await until('at night most go home (in at a door)', (x) => x.people.filter((p) => p.away).length >= Math.max(1, x.people.length - 2), 180000);
+  s = await until('at night most go home (in at a door)', (x) => x.people.filter((p) => p.away).length >= Math.max(1, x.people.length - 2), 100);
   if (s) {
     check('at night a few stay out (or none), the rest are indoors', s.people.filter((p) => !p.away).length <= 2, s.people.map((p) => `${p.name} ${p.mode}`));
     await E(() => window.__preview.town.heroTo(0, 9, 0)); await shot('night', `night: ${s.people.filter((p) => !p.away).map((p) => p.name).join(', ') || 'nobody'} out`);
   }
   await E(() => window.__preview.town.setHour(8));
-  s = await until('in the morning they come out and walk back', (x) => x.people.every((p) => !p.away) && x.counts.out >= 1, 180000);
+  s = await until('in the morning they come out and walk back', (x) => x.people.every((p) => !p.away) && x.counts.out >= 1, 100);
   if (s) check('the morning: everyone out, on the ground, nobody in a wall', sane(s), s.people.map((p) => `${p.name} ${p.mode}`));
   await E(() => window.__preview.town.clearHour());
   const fin = await E(() => window.__preview.errors.slice());

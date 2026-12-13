@@ -319,7 +319,7 @@ export class TownLife {
     } else if (s.why === 'back') this.rejoinHome(n);
     else if (s.why === 'flee') { s.mode = 'afraid'; n.moving = true; this.counts.fled++; }
     else if (s.why === 'brave') { s.mode = 'brave'; n.moving = true; }
-    else if (s.why === 'home') { s.mode = 'inside'; n.away = true; n.obj.visible = false; n.moving = true; s.timer = rnd(2, 25); this.counts.home++; }
+    else if (s.why === 'home') { s.mode = 'inside'; n.away = true; n.obj.visible = false; n.moving = true; s.timer = rnd(2, 10); this.counts.home++; }
   }
   near(n, r) { return flatDist(n.obj.position, this.state.pos) < r; }
 
@@ -376,8 +376,8 @@ export class TownLife {
     this.log.push(night ? 'night: going home' : 'day: coming out');
     for (const n of this.people()) {
       const s = n.tl; if (!s) continue;
-      if (night && !s.keep) s.timer = rnd(0.5, 20);
-      if (!night && s.mode === 'inside') s.timer = rnd(0.5, 18);
+      if (night && !s.keep) s.timer = rnd(0.5, 12);
+      if (!night && s.mode === 'inside') s.timer = rnd(0.5, 10);
     }
   }
   goIndoors(n) {
@@ -386,11 +386,11 @@ export class TownLife {
     // the nearest doors (a few tried, not all: the paths are checked here, in one frame)
     let best = null;
     const doors = (this.spots || []).filter((sp) => sp.kind === 'door').map((sp) => ({ sp, q: this.spotPos(sp, V()) })).map((x) => ({ ...x, d: flatDist(x.q, from) }))
-      .filter((x) => x.d < 70).sort((a, b) => a.d - b.d).slice(0, 3);
+      .filter((x) => x.d < 55).sort((a, b) => a.d - b.d).slice(0, 3);
     for (const x of doors) { if (!this.standOk(x.q)) continue; const path = this.route(from, x.q); if (path) { best = { sp: x.sp, path }; break; } }
     this.leaveGroup(n); s.joinGroup = null;
     if (this.near(n, 14)) this.bubble(n, 'home', false);
-    if (best) { s.door = best.sp; this.setWalk(n, best.path, WALK, 'home'); s.mode = 'indoors'; return; }
+    if (best) { s.door = best.sp; this.setWalk(n, best.path, WALK * 1.1, 'home'); s.mode = 'indoors'; return; }
     // no door near: he goes in where he is, once the hero is not close by
     s.door = null;
     if (this.near(n, 20)) { s.mode = 'stay'; s.timer = 30; s.retryAt = this.t + 8; n.moving = false; return; }
@@ -448,7 +448,7 @@ export class TownLife {
       if (s.joinGroup) { const i = s.joinGroup.members.indexOf(n); if (i >= 0) s.joinGroup.members.splice(i, 1); s.joinGroup = null; }
       this.leaveGroup(n);
       if (s.role === 'brave' && braves < 2 && kind !== 'theft') { braves++; this.standUp(n, pos); braveOne = braveOne || n; continue; }
-      if ((s.role === 'elder' && d < 12) || (d < 5 && Math.random() < 0.45)) { this.cower(n); cowerer = cowerer || n; continue; }
+      if ((s.role === 'elder' && d < 7) || (d < 4 && Math.random() < 0.35)) { this.cower(n); cowerer = cowerer || n; continue; }
       this.flee(n, pos); if (s.mode === 'flee') screamer = screamer || n; else cowerer = cowerer || n;
     }
     // what is heard: one scream (and the brave man's shout), not one for each
@@ -506,7 +506,10 @@ export class TownLife {
     for (const n of this.people()) {
       const s = n.tl; if (n.away || !s || s.stumble > 0) continue;
       const q = n.obj.position; const ox = q.x - st.pos.x, oz = q.z - st.pos.z, d = Math.hypot(ox, oz);
-      if (d > 0.85) { if (n === this.pushed) this.pushT = 0; continue; }
+      // the hero's step stops at 0.55 m from a person (main.js bumpInto): at a slow frame rate a running step stops
+      // short of that, with his name in state.blocked
+      const touch = d < 0.85 || (st.blocked === n.c.short && d < 0.6 + st.speed * 0.3);
+      if (!touch) { if (n === this.pushed) this.pushT = 0; continue; }
       if (running && ox * fwd.x + oz * fwd.z > 0.2 * d) {
         // a stumble: knocked half a metre on, a cry
         s.stumble = 0.8; this.counts.bumps++;
@@ -554,7 +557,7 @@ export class TownLife {
   testApi() {
     const T = this; const w = this.world;
     return {
-      state: () => ({ hour: T.hour(), night: T.night, counts: { ...T.counts }, spots: T.spots ? T.spots.length : 0, line: T.lastLine || null, log: T.log.slice(-10),
+      state: () => ({ t: +T.t.toFixed(2), hour: T.hour(), night: T.night, counts: { ...T.counts }, spots: T.spots ? T.spots.length : 0, line: T.lastLine || null, log: T.log.slice(-10),
         people: T.people().map((n) => {
           const p = n.obj.position; const g = w.heightAt(p, false), top = w.heightAt(p, true);
           return { id: n.c.id, name: n.c.short, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), ground: g, onGround: g !== null && Math.abs(p.y - g) < 0.35,
