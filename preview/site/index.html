@@ -142,6 +142,9 @@
     .g-card h1 { font-size: 34px; } .g-screen h1 { font-size: 40px; } .g-sub { font-size: 16px; } .g-objective { font-size: 14px; }
     .g-hint { top: auto; bottom: 120px; font-size: 13px; max-width: 60vw; } .g-lang { right: 124px; } .g-timers { top: 126px; }
     .g-right { bottom: 140px; right: 10px; } .g-prompt, .g-sub { pointer-events: auto; }
+    /* with the hero's touch buttons (body.hero-touch) the right side is theirs (and the bars under the map): what the
+       hero carries and the action prompt (a tap target) go top centre, under the top row of buttons */
+    body.hero-touch .g-right { top: calc((9vh + 32px * var(--touch-scale) + 8px) / var(--hud)); bottom: auto; right: auto; left: 50%; transform: translateX(-50%); align-items: center; }
     .g-touch { display: flex; position: fixed; right: 92px; bottom: 30px; gap: 10px; pointer-events: auto; }
     .g-tbtn { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--gold); background: var(--panel); color: var(--ink); font: 600 12px system-ui; touch-action: none; }
     .g-tbtn.on, .g-tbtn.draw:active { background: var(--gold); color: #1b140d; }

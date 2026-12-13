@@ -46,6 +46,7 @@ async function run(name, opts, query) {
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const shot = async (file, note) => { try { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(600); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); } catch (e) { console.log(`  (no picture ${file}: ${String(e).slice(0, 80)})`); } };
   const G = () => E(() => window.__preview.game.state());
+  const vpW = page.viewportSize().width;
   const rect = (sel) => E((s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width) }; }, sel);
 
   // New game starts ch01 at the armoury master (ui/session.js startMission); a test driver comes straight into free roam
@@ -86,6 +87,18 @@ async function run(name, opts, query) {
     return +(g.headOf(n).y - v.y).toFixed(2);
   });
   check('the armoury master\'s name tag is close over his head (< 0.45 m over the head bone)', tag !== null && tag < 0.45, tag);
+
+  // ------------------------------------------------------------ 4. phone: what he carries and the prompt clear of the buttons
+  if (name === 'phone') {
+    const boxes = await E(() => {
+      const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, n: e.className.split(' ')[0] + (e.dataset.hc ? ':' + e.dataset.hc : '') }; };
+      const info = [...document.querySelectorAll('.g-right > .on')].map(r);
+      const ctl = [...document.querySelectorAll('#hero-ui .hc-btn.on, #hero-ui .hc-bars, .g-dharma.on, #minimap, .ui-pausebtn, .hc-stick')].map(r);
+      return { info, ctl };
+    });
+    const hits = []; for (const a of boxes.info) for (const c of boxes.ctl) if (overlap(a, c)) hits.push(`${a.n} on ${c.n}`);
+    check('phone: the carry card and the action prompt are on screen and overlap no button, the bars or the map', boxes.info.length >= 2 && hits.length === 0 && boxes.info.every((a) => a.l >= 0 && a.r <= vpW && a.t >= 0), { hits, info: boxes.info });
+  }
 
   // ------------------------------------------------------------ 2. walk and talk: he walks at the side, not in the view
   if (name === 'desktop') {
