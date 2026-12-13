@@ -1,6 +1,7 @@
-// The talk prompt on the screen (social.js): up to four big rows at the right, the person's name over them, like the
-// interaction prompts of an open-world game.  Touch: tap a row (no keys shown); a hostile row (Threaten) fills while
-// the finger holds it and acts only when full, a tap only says "Hold".  Keyboard: the rows carry their digits 1-4.
+// The talk prompt on the screen (social.js): up to four big rows at the bottom right (a 2 x 2 block on a phone), the
+// person's name over them, like the interaction prompts of an open-world game.  Touch: tap a row (no keys shown); a
+// hostile row (Threaten) fills while the finger holds it and acts only when full, a tap only says "Hold".  Keyboard:
+// the rows carry their digits 1-4.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CSS = `
@@ -11,7 +12,7 @@ const CSS = `
 .tk-head b { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #e8c35a; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tk-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(12,9,6,0.55); color: #f4ead6; font: 400 20px/1 system-ui; cursor: pointer; padding: 0; }
 .tk-row { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin: 6px 0; padding: 0 16px;
-  background: rgba(12,9,6,0.8); border: 1px solid rgba(244,234,214,0.16); border-radius: 23px; color: #f4ead6; font: 600 17px/1.1 inherit; text-align: left; cursor: pointer;
+  background: rgba(12,9,6,0.86); border: 1px solid rgba(244,234,214,0.16); border-radius: 23px; color: #f4ead6; font: 600 17px/1.1 inherit; text-align: left; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 .tk-row span { position: relative; }
 .tk-row.sel { border-color: #e8c35a; background: rgba(58,40,14,0.92); }
@@ -22,8 +23,9 @@ const CSS = `
 .tk-row.bad small { position: relative; margin-left: auto; font: 600 10px/1 system-ui; letter-spacing: 0.1em; text-transform: uppercase; color: #f0a48f; }
 .tk-row .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--k, 0) * 100%); background: linear-gradient(90deg, rgba(184,51,31,0.55), rgba(226,85,58,0.75)); pointer-events: none; }
 .tk-row.nudge small { animation: tknudge 0.5s; } @keyframes tknudge { 30% { transform: scale(1.35); color: #fff; } }
-body.hero-touch #hero-ui .tk { width: 236px; bottom: max(12px, env(safe-area-inset-bottom)); }
-body.hero-touch .tk-row { min-height: 54px; font-size: 19px; border-radius: 27px; }
+body.hero-touch #hero-ui .tk { width: 292px; bottom: max(12px, env(safe-area-inset-bottom)); }
+body.hero-touch .tk-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.hero-touch .tk-row { min-height: 56px; margin: 0; padding: 0 14px; font-size: 19px; border-radius: 28px; }
 body.hero-touch .tk-row kbd { display: none; }
 `;
 
@@ -41,14 +43,16 @@ export class TalkUI {
     const touch = this.ui.isTouch;
     const key = [menu.a.id, menu.list.join(','), menu.sel, touch, this.h.lang()].join('|');
     if (key === this.key && box.classList.contains('on')) return; this.key = key;
-    if (!box.classList.contains('on')) this.ui.openedAt = performance.now();
+    // a new page under the finger: the browser's click of the same tap (sometimes a second one) must not pick a row
+    if (!box.classList.contains('on') || this.rowsKey !== menu.list.join(',')) this.ui.openedAt = performance.now();
+    this.rowsKey = menu.list.join(',');
     const so = this.social;
     const rows = menu.list.map((o, i) => {
       const bad = so.isHostile(o), nav = o === 'm_more' || o === 'm_back';
       return `<button type="button" class="tk-row${i === menu.sel && !touch ? ' sel' : ''}${bad ? ' bad' : ''}${nav ? ' nav' : ''}" data-hc="${o}">${bad ? '<i class="fill"></i>' : ''}` +
         `${touch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(so.label(o))}</span>${bad ? `<small>${esc(so.label('hold'))}</small>` : ''}</button>`;
     }).join('');
-    box.innerHTML = `<div class="tk-head"><b>${esc(menu.a.name())}</b><button type="button" class="tk-x" data-hc="close" aria-label="${esc(so.label('close'))}">×</button></div>${rows}`;
+    box.innerHTML = `<div class="tk-head"><b>${esc(menu.a.name())}</b><button type="button" class="tk-x" data-hc="close" aria-label="${esc(so.label('close'))}">×</button></div><div class="tk-rows">${rows}</div>`;
     box.querySelector('.tk-x').addEventListener('click', () => { if (!this.ui.fresh()) so.close(); });
     for (const b of box.querySelectorAll('.tk-row')) {
       const o = b.dataset.hc;

@@ -72,7 +72,7 @@ async function run(name, opts) {
     for (const k of keys) {
       if (!touch) { await key(k); continue; }
       const info = await I(); const o = info.list[Number(k.slice(5)) - 1];
-      const p = await rect(row(o)); if (!p) { check(`row ${o} on the screen`, false); return false; } await tapAt(p); await sleep(60);
+      const p = await rect(row(o)); if (!p) { check(`row ${o} on the screen`, false); return false; } await tapAt(p); await sleep(450);
     }
     await frames(3); return true;
   };
@@ -140,14 +140,15 @@ async function run(name, opts) {
   await open();
   d0 = (await S()).dharma;
   const ks = await E(() => window.__preview.hero.talk.keysFor('m_intimidate'));
-  for (const k of ks.slice(0, -1)) { if (touch) { const i2 = await I(); await tapAt(await rect(row(i2.list[Number(k.slice(5)) - 1]))); await sleep(60); } else await key(k); }
+  for (const k of ks.slice(0, -1)) { if (touch) { const i2 = await I(); const p = await rect(row(i2.list[Number(k.slice(5)) - 1])); if (p) await tapAt(p); await sleep(450); } else await key(k); }
   await frames(2);
   check('Threaten is on the screen with a Hold sign', !!(await rect(row('m_intimidate'))) && (await E((sel) => document.querySelector(sel)?.textContent || '', row('m_intimidate'))).includes('Hold'));
   await shot('threaten_row');
-  if (touch) await tapAt(await rect(row('m_intimidate'))); else await key(ks[ks.length - 1]);
+  const pT = await rect(row('m_intimidate'));
+  if (touch) { if (pT) await tapAt(pT); } else await key(ks[ks.length - 1]);
   await frames(6); s = await S(); info = await I();
   check('a tap on Threaten does nothing (no Dharma lost, the menu stays)', s.dharma === d0 && !!info && !info.hold && !/m_intimidate/.test(s.talkLog.join('|')), { d: [d0, s.dharma], info, log: s.talkLog });
-  if (touch) await holdAt(await rect(row('m_intimidate')), 900);
+  if (touch) { await sleep(450); const p = await rect(row('m_intimidate')); if (p) await holdAt(p, 900); }
   else { const k = ks[ks.length - 1]; await page.keyboard.down(k); await frames(4); await sleep(900); await frames(4); await page.keyboard.up(k); await frames(2); }
   s = await until('the hold is done', async () => { const x = await S(); return /m_intimidate/.test(x.talkLog.join('|')) ? x : null; }, 20000);
   check('held 0.6 s: Threaten is done (Dharma down, the person steps back)', s && s.dharma < d0 && !s.menu, s && { d: [d0, s.dharma], line: s.line });

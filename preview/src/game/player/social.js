@@ -25,15 +25,27 @@ export const HOSTILE = new Set(['m_intimidate', 'm_shove', 'm_rob']);
 export const HOLD_S = 0.6;
 const NAV = new Set(['m_more', 'm_ask', 'm_back', 'm_leave']);
 const ASK = ['m_directions', 'm_news', 'm_back'];
-const MAX_WORDS = 12;                          // one short line for each answer
+const MAX_WORDS = 12;                          // an answer's line: twelve words at most
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// a long answer is cut to the sentences that fit in a line of twelve words
-export function shortLine(text) {
-  const s = String(text ?? '').replace(/\s+/g, ' ').trim(); const words = s.split(' ');
-  if (words.length <= MAX_WORDS) return s;
-  let out = '';
-  for (const p of s.split(/(?<=[.!?।])\s+/)) { const n = out ? out + ' ' + p : p; if (n.split(' ').length > MAX_WORDS) break; out = n; }
-  return out || words.slice(0, MAX_WORDS).join(' ').replace(/[,;:—-]+$/, '') + '…';
+// a long answer is split into lines of twelve words at most (by sentence, else at a comma, else in even parts),
+// shown one after the other
+export function splitLine(text) {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim(); if (!s) return [''];
+  const n = (x) => x.split(' ').length;
+  const parts = [];
+  for (const sen of s.split(/(?<=[.!?।])\s+/)) {
+    if (n(sen) <= MAX_WORDS) { parts.push(sen); continue; }
+    const w = sen.split(' '); const k = Math.ceil(w.length / MAX_WORDS); const size = Math.ceil(w.length / k);
+    for (let i = 0; i < w.length;) {
+      // end the piece at a comma near its even end, if there is one
+      let end = Math.min(w.length, i + size);
+      for (let j = end; j > i + 3 && j > end - 4; j--) if (/[,;:]$/.test(w[j - 1]) && j - i <= MAX_WORDS) { end = j; break; }
+      parts.push(w.slice(i, end).join(' ')); i = end;
+    }
+  }
+  const out = [];
+  for (const p of parts) { const L = out.length - 1; if (L >= 0 && n(out[L]) + n(p) <= MAX_WORDS) out[L] += ' ' + p; else out.push(p); }
+  return out;
 }
 // the choices of a page: four fit; more than four: three and More…; the last page has Back when there is room
 export function pagesOf(all) {
@@ -273,7 +285,12 @@ export class Social {
   reply(a, key) {
     const e = this.h.game && this.h.game.echoes && this.h.game.echoes.reply(a, key); if (e) { this.say(a, e); return; }      // coloured by the hero's deeds (echoes.js)
     const v = this.h.w(key); this.say(a, Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v); }
-  say(a, text) { text = shortLine(text); this.bubbles.set(a.id, { a, text, until: performance.now() + 3800 }); this.lastLine = text; this.log.push('says: ' + text); }
+  say(a, text) {
+    const lines = splitLine(text); const now = performance.now();
+    this.bubbles.set(a.id, { a, text: lines[0], next: lines.slice(1), until: now + this.lineMs(lines[0]) });
+    this.lastLine = lines.join(' '); for (const l of lines) this.log.push('says: ' + l);
+  }
+  lineMs(t) { return Math.max(2600, Math.min(4200, 1400 + t.length * 45)); }
   // the person answers with the body: folded hands, a blessing hand, a step back, talking
   react(a, kind) {
     this.reacting.set(a.id, { a, kind, until: performance.now() + (kind === 'talk' ? 3500 : 1800) });
@@ -291,7 +308,10 @@ export class Social {
       if (r.a.kind === 'walker' && !h.melee.spars.has(r.a.id) && !(this.menu && this.menu.a === r.a)) r.a.ref.busy = false;
       if (r.kind === 'talk' && r.a.rig && r.a.rig.anim && r.a.rig.anim.override === 'talk') h.setRigClip(r.a.rig, r.a.ref.sitting ? 'sit_cross' : null);
     }
-    for (const [id, b] of this.bubbles) if (b.until < now || b.a.gone) this.bubbles.delete(id);
+    for (const [id, b] of this.bubbles) {
+      if (b.a.gone) { this.bubbles.delete(id); continue; }
+      if (b.until < now) { if (b.next && b.next.length) { b.text = b.next.shift(); b.until = now + this.lineMs(b.text); } else this.bubbles.delete(id); }
+    }
     const m = this.menu; if (!m) return;
     // the menu closes when the person is left behind or falls
     if (m.a.pos(_a).distanceTo(h.state.pos) > 4 || m.a.down || m.a.gone) { this.close(); return; }

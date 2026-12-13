@@ -342,7 +342,7 @@ async function run(name, opts) {
       if (!touch) { if (last && held) { await page.keyboard.down(ks[i]); await frames(4); await sleep(800); await frames(4); await page.keyboard.up(ks[i]); await frames(2); } else await key(ks[i]); continue; }
       const info = await E(() => window.__preview.hero.talk.info()); const o = info.list[Number(ks[i].slice(5)) - 1];
       if (last && held) { const p = await E((x) => { const r = document.querySelector(`#hero-ui .tk-row[data-hc="${x}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, o); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); await frames(4); await sleep(800); await frames(4); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(3); }
-      else await page.tap(`#hero-ui .tk-row[data-hc="${o}"]`);
+      else { await page.tap(`#hero-ui .tk-row[data-hc="${o}"]`); await sleep(450); }
       await frames(2);
     }
   };
