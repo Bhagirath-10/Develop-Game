@@ -10,6 +10,7 @@ import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
 import { GroundLife } from './render/groundlife.js';
+import { ShaderWarmer } from './render/warmup.js';
 import { createUi } from './ui/ui.js';
 import { HeroControl } from './game/player/hero.js';
 import { audio } from './audio/audio.js';
@@ -238,8 +239,8 @@ async function boot() {
   }
   setupMinimap();
   updateFarLand();
-  // the shaders of what is there so far are sent off to be made now: the GPU side makes them while the mission is set up
-  if (STREAM) queueShaders(scene);
+  // the shaders of what is there so far are made now, in slices, while the mission is set up
+  const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
     progress(0.95, 'Loading the mission…');
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
@@ -263,12 +264,14 @@ async function boot() {
   progress(0.97, 'Preparing the world…');
   world.updateTrees(state.pos); world.cull(camera.position);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
+  await early;
   await precompile();
   mark('compiled');
   progress(1, 'Ready');
   document.getElementById('loading').style.display = 'none';
   sliceT = performance.now(); api.live = true;
   await ui.booted();
+  mark('booted');
   if (STREAM) {
     // the title (or play) on screen first: its first two frames drawn before the rest starts coming in
     const d0 = api.drawn, t0 = performance.now();
@@ -327,19 +330,20 @@ async function loadRest(rest, others, startPos, startYaw) {
   const t0 = performance.now();
   const npcP = Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours).catch((e) => { errors.push(`character ${c.id}: ${e.message || e}`); return null; })));
   world.startLife(OPT);
+  // each part's shaders and pictures are made before it is put into the world (a frame drawn in between would make
+  // the rest of them at once)
   for (const id of rest) {
-    try { await world.load([id], { ...OPT, life: false, pause }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
+    try { await world.load([id], { ...OPT, life: false, pause, warm: (g) => warm(g) }); } catch (e) { errors.push(`tile ${id}: ${e.message || e}`); continue; }
     world.nearAt = null; world.cullAt = null; updateFarLand();
-    const e = world.tiles.get(id); if (e) await warm(e.group);
   }
   mark('tiles');
   await world.lifeLoading();
+  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.models()]) await warm(g);
   world.nearAt = null; world.updateTrees(state.pos);
-  for (const g of [world.near && world.near.group, world.props && world.props.group, world.animals && world.animals.group]) await warm(g);
   mark('life');
   const rigs = await npcP;
+  for (const r of rigs) if (r) await warm(r.root);
   placePeople(rigs, others, startPos, startYaw);
-  for (const n of npcs) await warm(n.obj);
   mark('people');
   if (ground) { await ground.prepareAsync(world, state.pos, pause); ground.lazy = false; ground.at = null; await warm(ground.group); }
   await warm(scene);                       // anything else (the mission's people that came in meanwhile)
@@ -347,23 +351,16 @@ async function loadRest(rest, others, startPos, startYaw) {
   span('stream', performance.now() - t0);
 }
 
-// Shaders: renderer.compile() only sends a new shader off to be made (the GPU side makes it on its own thread); the page
-// waits for it the first time the shader is used.  queueShaders sends them early; readyShaders then waits for one new
-// shader at a time between frames (short waits when the GPU side has made it meanwhile), so a frame never waits for
-// a pile of them at once.
-const shaderSeen = new WeakSet();
-function queueShaders(root) {
-  const t = performance.now();
-  try { renderer.compile(root, camera, scene); renderer.getContext().flush(); } catch (e) { console.warn('compile', e); }
-  span('shader_queue', performance.now() - t);
-}
-async function readyShaders() {
-  for (const p of renderer.info.programs.slice()) {
-    if (shaderSeen.has(p)) continue;
-    shaderSeen.add(p);
-    const t = performance.now(); p.getUniforms(); span('shader_wait', performance.now() - t);
-    await pause();
-  }
+// Shaders (src/render/warmup.js): made one object at a time, each waited for between frames, so no frame and no task
+// waits for a pile of them at once (on a phone with software graphics, the emulator, one pile took 27 s); pictures
+// uploaded to the GPU one at a time.
+const warmer = new ShaderWarmer({ renderer, scene, camera, target: () => (looks.composer ? looks.composer.inputBuffer : null) });
+api.warmer = warmer.stats;
+// a break for a frame when the work has had its share of the time, also under the loading screen (pause() above only
+// gives one once the world is on screen)
+async function warmPause() {
+  if (performance.now() - sliceT < slice()) return;
+  await nextFrame(); sliceT = performance.now();
 }
 // pictures not yet on the GPU, one at a time
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'];
@@ -378,25 +375,23 @@ function newTextures(root) {
   });
   return list;
 }
-async function warm(root) {
+async function warm(root, brk = pause) {
   if (!root) return;
-  queueShaders(root); await pause();
-  await readyShaders();
-  for (const t of newTextures(root)) { const s = performance.now(); renderer.initTexture(t); span('texture_upload', performance.now() - s); await pause(); }
+  await warmer.warm(root, brk);
+  for (const t of newTextures(root)) { const s = performance.now(); renderer.initTexture(t); span('texture_upload', performance.now() - s); await brk(); }
 }
 
 async function precompile() {
   const t0 = performance.now();
   try {
     looks.prepare();
-    const hidden = [];
-    scene.traverse((o) => { if (!o.visible && !(o.material && o.material.visible === false)) { hidden.push(o); o.visible = true; } });
-    try { await renderer.compileAsync(scene, camera); } finally { for (const o of hidden) o.visible = false; }
+    await warm(scene, warmPause);
     // one whole frame from the hero, sun shadow map included (its depth shaders are made when it is first drawn)
     updateCamera(1 / 30); world.cullAt = null; world.cull(camera.position); renderer.shadowMap.needsUpdate = true;
+    const t1 = performance.now();
     looks.render(0, state.pos, state.ground ?? state.pos.y);
-    for (const p of renderer.info.programs) shaderSeen.add(p);
-    for (const t of newTextures(scene)) renderer.initTexture(t);
+    span('first_frame', performance.now() - t1);
+    warmer.markAll();
   } catch (e) { console.warn('precompile', e); }
   api.precompileMs = Math.round(performance.now() - t0);
 }
@@ -703,13 +698,16 @@ function setFov(f, k) {
 // ---------------------------------------------------------------- streaming: load built neighbour tiles as the hero moves
 const loading = new Set();
 let streamT = 0;
+// Not before everything of the start is in (loadRest brings the tiles round the start, in pieces, their shaders made
+// before they are shown: loaded here as well they came in all at once, without breaks, and their shaders were made by
+// the next frame).  A tile loaded in play also comes in pieces, its shaders and pictures made before it is shown.
 function stream(now) {
-  if (now - streamT < 1000) return; streamT = now;
+  if (!api.ready || now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
   for (const t of manifest.tiles) {
     if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id)) continue;
     loading.add(t.id);
-    world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
+    world.load([t.id], { ...OPT, pause, warm: (g) => warm(g) }).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
   }
 }
 

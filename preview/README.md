@@ -102,16 +102,22 @@ step, below), `?stream=0|1` (load the rest after the title, below), `?perf=1` (t
 **Loading** (`src/main.js` boot / loadRest): the title comes up as soon as the start area is in: the tile the start is
 on (the school of arms), the hero and the mission, their shaders and pictures. The rest comes in behind the title in
 small pieces between frames (at most about 12 ms at a time): the tiles round the start one by one, the real trees,
-props and animals, the walker's people, the grass round the hero, each part's shaders sent off to the GPU early and
-waited for one at a time, its pictures uploaded one at a time. Play (New game, Continue, a chapter) waits under the
+props and animals, the walker's people, the grass round the hero, each part's shaders made and its pictures uploaded
+before it is put into the world. Shaders are made one object at a time (`src/render/warmup.js`): an object whose
+material needs a new shader has it made against a small stand-in of the scene (copies of its lights, its fog and sky
+light), waited for (with `KHR_parallel_shader_compile` polled without blocking, a few side by side), then the page gets
+a frame; before, the whole start area's shaders went off at once and the first question about any of them waited for
+all (one task of 27 s in the Android emulator). The picture files the tiles share (`tiles/textures/`) are read and
+uploaded once for all tiles (`src/gltf.js`), not once per tile. The tiles that come into reach while walking load the
+same way (in pieces, their shaders made before they are shown), not before everything of the start is in. Play (New game, Continue, a chapter) waits under the
 loading screen until the rest is in. Work that would hold the page up is done in workers made from Blobs inside
 `app.js` (`src/workers/`, bundled by `npm run build` into `*.gen.txt` and read in as text): unpacking the phone pack's
 meshopt models, the BVH of every tile's ground and collider (`src/render/bvh.js`) and making the sounds
 (`src/audio/audio.js`); where a worker cannot be made the work is done on the main thread as before. A browser driven
 by a test that goes straight into play (`?title=0`, `?mission=...`) loads everything before play as before.
 `window.__preview.perf.marks` has the times (ms since the page started) of the steps: `start_tiles`, `hero`,
-`mission`, `compiled`, `title` (its first frame), `play`, `tiles`, `life`, `people`, `grass`, `all`; `perf.long` the
-main thread's long tasks; `api.live` is true from the title on, `api.ready` once everything is in.
+`mission`, `compiled`, `booted` (the menus set up), `title` (its first frame), `play`, `tiles`, `life`, `people`, `grass`, `all`; `perf.long` the
+main thread's long tasks, `perf.spans` the time spent in kinds of work (shaders, texture uploads, tile pieces, the school dressing, the far bodies of people, tree LODs); `api.live` is true from the title on, `api.ready` once everything is in.
 
 **Show performance** (Settings, Display; `src/ui/perf.js`): a small box in the top right corner over every screen with
 the frame rate and the time between frames (average and worst), the main thread's JS a frame, the tier and the phone
@@ -266,6 +272,17 @@ the stand-ins it needed (places not built get flat ground, people not built a bu
 `results-missions`.
 
 ```bash
+cd preview && npm run build && node test_speed.mjs      # SITE_DIR=<phone pack> for the APK's page; SPEED_UPDATE=1 new baseline
+```
+
+The speed test loads the page as a phone sees it (`?q=phone&title=1&stream=1`, a Pixel 7 held sideways, SwiftShader):
+it prints the boot marks (`window.__preview.perf.marks`), every long task of the main thread with the step it fell
+in, the shaders, textures, draws and triangles (one frame broken down by kind of object), and the frame times of 30 s
+of walking (`WALK_S`); `SPEED_PROBE=1` adds what each kind of thing costs a frame (the frame time with it hidden),
+`SPEED_SHOT=high` a desktop picture at that tier to compare the look (`out/speed/`). It fails when the time to the
+title or the worst long task is worse than `test_speed_baseline.json` by more than 25 % (`SPEED_SLACK`).
+
+```bash
 cd preview && npm run build && node test_screens.mjs     # SCREENS_ONLY=desktop|phone for one run, SCREENS_SERIAL=1 one after the other
 ```
 
@@ -410,7 +427,13 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   simplified mesh with the colours of its materials (one draw instead of 10 to 20). Animals likewise. Cloth and hair
   are standard materials (no sheen), textures have little anisotropic filtering.
 - The shaders of the start area, its textures and one whole frame with the sun's shadow map are made under the
-  loading screen (`renderer.compileAsync`); the rest streams in after the title (Loading, above).
+  loading screen, a shader at a time (`src/render/warmup.js`); the rest streams in after the title (Loading, above).
+  Fewer shaders to make: the characters' physical materials (glTF specular, sheen) are standard ones, see-through
+  two-sided parts (hair cards, brows, the eyes, the water) are drawn in one pass (one shader, one draw, not two), and
+  the town's photo materials share one shader (their picture and repeat are uniforms).
+- Fewer triangles: the real trees' trunks with about a quarter of their triangles (meshoptimizer, 12k to 3k), their
+  leaf cards halved and each kept card made larger (the low step: 40 % of them); a fine-detail town material of 6000
+  triangles or fewer is one draw, not six pieces; people's contact shadows are not drawn past 26 m.
 - A phone starts at the phone tier and steps up to low only once, if a probe without the cap a few seconds into play
   shows 57+ frames a second; it comes back down (and stays) if low then runs under 24.
 - **Low step** (`phone-low`, `quality.js` PHONE_STEPS) for weak GPUs: no sun shadow map (the soft patch under people's

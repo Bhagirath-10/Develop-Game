@@ -17,6 +17,7 @@ import { TIERS, phoneTier } from './quality.js';
 import { PH, PH_SHADER, phoneUniforms } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
+import { span } from './perf.js';
 
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
@@ -436,9 +437,14 @@ export class Look {
     this.bounce.color.setRGB(0.25, 0.3, 0.38); this.bounce.groundColor.setRGB(0.55, 0.42, 0.3).multiply(sc);
     this.bounce.intensity = 0.45 + 0.35 * Math.sin(el);
     // environment map: the sky (and the ground under it) for reflections and sky light
-    this.envGround.material.color.setRGB(0.36, 0.28, 0.2).multiplyScalar(0.35 + 0.65 * Math.sin(el)).multiply(sc);
-    if (this.envRT) this.envRT.dispose();
-    this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 20000);
+    // (made again only for a new time of day: a new tier keeps it; it is several draws and shaders, dear at load)
+    if (!this.envRT || this.envFor !== t) {
+      this.envGround.material.color.setRGB(0.36, 0.28, 0.2).multiplyScalar(0.35 + 0.65 * Math.sin(el)).multiply(sc);
+      if (this.envRT) this.envRT.dispose();
+      const t0 = performance.now();
+      this.envRT = this.pmrem.fromScene(this.envScene, 0, 1, 20000); this.envFor = t;
+      span('environment', performance.now() - t0);
+    }
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = t.env;
     // haze, exposure, grade
