@@ -40,6 +40,7 @@ export class Session {
       if (g.runner.missions.ch01_school_of_arms) g.def = g.runner.missions.ch01_school_of_arms;
       if (g.campaign) g.campaign.reset();
       if (g.jobs) g.jobs.reset();
+      if (g.encounters) g.encounters.reset();
       if (g.patra) g.patra.reset();
       if (g.echoes) g.echoes.reset();
       g.setHour(8);
