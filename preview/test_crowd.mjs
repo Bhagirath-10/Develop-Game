@@ -94,14 +94,14 @@ if (ONLY !== 'perf') {
     check('the talk menu opens with a person under way', !!who, { want: name, who });
     if (who === name) {
       const a = (await T()).people[i]; await frames(8); await sleep(800); await frames(2); const b = (await T()).people[i];
-      check(`${name} stops while the hero talks to him`, Math.hypot(a.x - b.x, a.z - b.z) < 0.15, { a: [a.x, a.z], b: [b.x, b.z] });
+      check(`${name} stops while the hero talks to them`, Math.hypot(a.x - b.x, a.z - b.z) < 0.15, { a: [a.x, a.z], b: [b.x, b.z] });
       await shot('talk', `the talk menu with ${name}, who stopped on his way`);
     }
     await page.keyboard.press('Escape'); await frames(2);
     if (await E(() => window.__preview.town.talkingTo())) { await page.keyboard.press('KeyF'); await frames(2); }
     await frames(4);
     s = await T();
-    check('he walks on after the talk (or is back)', s.people[i].walking || s.people[i].mode === 'stay' || s.people[i].mode === 'home', s.people[i]);
+    check('the person walks on after the talk (or is back)', s.people[i].walking || s.people[i].mode === 'stay' || s.people[i].mode === 'home', s.people[i]);
   }
 
   // ---- a Commotion: the near ones run, cower or step up; later they come back

@@ -30,6 +30,7 @@ const BRAVE = /arjuna|bhima|duryodhana|karna|yudhishthira|o_bahu|ekalavya|jayadr
 const ELDER = /bhishma|vyasa|dhritarashtra|gandhari|kunti|o_armoury_master/;
 // what a person does at each kind of place: how far from its middle he stands, and how long (s)
 const SPOT = {
+  dodge: { r: 0, stay: [4, 8] },
   well: { r: 1.6, stay: [14, 30] }, stall: { r: 1.7, stay: [16, 34] }, shrine: { r: 1.3, stay: [10, 20] },
   shade: { r: 2.8, stay: [20, 40] }, door: { r: 0, stay: [12, 28] }, rest: { r: 1.1, stay: [14, 30] }, trough: { r: 1.1, stay: [10, 20] },
   group: { r: 1.15, stay: [16, 36] },
@@ -143,6 +144,7 @@ export class TownLife {
       else { n.amount = 0; }
     }
     this.bumps(dt);
+    this.giveWay();
   }
 
   // a new person: his place in his group is his home
@@ -319,6 +321,7 @@ export class TownLife {
     } else if (s.why === 'back') this.rejoinHome(n);
     else if (s.why === 'flee') { s.mode = 'afraid'; n.moving = true; this.counts.fled++; }
     else if (s.why === 'brave') { s.mode = 'brave'; n.moving = true; }
+    else if (s.why === 'dodge') { s.mode = 'stay'; s.kind = 'dodge'; s.spot = null; n.moving = false; n.baseYaw = n.obj.rotation.y; s.timer = rnd(4, 8); }
     else if (s.why === 'home') { s.mode = 'inside'; n.away = true; n.obj.visible = false; n.moving = true; s.timer = rnd(2, 10); this.counts.home++; }
   }
   near(n, r) { return flatDist(n.obj.position, this.state.pos) < r; }
@@ -335,6 +338,10 @@ export class TownLife {
     let blocked = false;
     const toH = _b.set(hp.x - p.x, 0, hp.z - p.z); const dh = toH.length();
     if (dh < (run ? 1.3 : 1.1) && toH.dot(dir) > 0.2 * dh) blocked = true;
+    // the hero stands by him, facing him (come to talk): he waits and looks at him
+    if (!run && dh < 2 && this.state.speed < 0.3 && -(toH.x * Math.sin(this.state.yaw) + toH.z * Math.cos(this.state.yaw)) > 0.7 * dh) {
+      n.amount = 0; s.blockT = 0; n.obj.rotation.y = turnTo(n.obj.rotation.y, yawTo(p, hp), dt * 4); return;
+    }
     if (!blocked) for (const m of this.people()) {
       if (m === n || m.away) continue; const q = m.obj.position; const ox = q.x - p.x, oz = q.z - p.z, dm = Math.hypot(ox, oz);
       if (dm < 0.85 && ox * dir.x + oz * dir.z > 0.3 * dm && !(m.tl && m.tl.walking && m.tl.blockT > 0)) { blocked = true; break; }
@@ -406,18 +413,19 @@ export class TownLife {
   // ---------------------------------------------------------------- trouble
   // a weapon drawn and pointed at people near the hero: panic (Crime 'brandish', no heat)
   watchWeapon(dt) {
-    const h = this.hero; if (!h || !h.weapons || !h.weapons.drawn) { this.aimT = 0; return; }
+    const h = this.hero; if (!h || !h.weapons || !h.weapons.drawn || (h.carry && h.carry.held) || (h.social && h.social.menu) || (h.melee && h.melee.practiceOnly)) { this.aimT = 0; return; }
     if (this.t - this.brandT < 6) return;
+    const swing = !!(h.melee && h.melee.attack);
     const s = this.state; const fwd = _a.set(Math.sin(s.yaw), 0, Math.cos(s.yaw));
     let who = null;
     for (const n of this.people()) {
       if (n.away || n.busy) continue; const q = n.obj.position; const ox = q.x - s.pos.x, oz = q.z - s.pos.z, d = Math.hypot(ox, oz);
-      if (d < 3 || (d < 7 && (ox * fwd.x + oz * fwd.z) > 0.75 * d)) { who = n; break; }
+      if (d < 6 && (ox * fwd.x + oz * fwd.z) > 0.75 * d) { who = n; break; }
     }
     if (!who) { this.aimT = 0; return; }
-    // a moment pointed at them (a blade drawn in passing is not yet a threat)
+    // held pointed at them a few seconds (a blade drawn in passing is not yet a threat), or swung at them
     this.aimT = (this.aimT || 0) + dt;
-    if (this.aimT < 1.2) return;
+    if (this.aimT < 3 && !swing) return;
     this.brandT = this.t; this.aimT = 0;
     const a = h.actorFor ? h.actorFor('walker', who) : null;
     this.emit('Crime', { kind: 'brandish', pos: s.pos.clone(), victimId: a ? a.id : null, witnessed: true });
@@ -496,6 +504,31 @@ export class TownLife {
     s.danger = null; s.walking = false;
     if (this.near(n, 12)) this.bubble(n, 'calm', false);
     s.mode = 'stay'; this.goBack(n);
+  }
+
+  // ---------------------------------------------------------------- a horse or a chariot coming: people step aside
+  giveWay() {
+    const h = this.hero; const m = h && h.mount; if (!m || !(m.riding || m.driving)) return;
+    const x = m.riding ? m.horse : m.chariot; if (!x || !x.pos) return;
+    const fx = Math.sin(x.yaw), fz = Math.cos(x.yaw); const reach = 7 + Math.abs(x.speed || 0) * 1.5;
+    for (const n of this.people()) {
+      const s = n.tl; if (!s || n.away || n.busy || (s.walking && s.why === 'dodge')) continue;
+      const p = n.obj.position; const rx = p.x - x.pos.x, rz = p.z - x.pos.z;
+      const along = rx * fx + rz * fz, lat = rx * fz - rz * fx;            // ahead, and to the right (+) of the line
+      if (along < -1 || along > reach || Math.abs(lat) > 2.2) continue;
+      for (const side of lat >= 0 ? [1, -1] : [-1, 1]) {
+        const off = 3.2 - side * lat;                                        // to 3.2 m off the line on that side
+        const q = V(p.x + fz * side * off, p.y, p.z - fx * side * off);
+        if (!this.standOk(q) || !this.clear(p, q)) continue;
+        if (s.spot && s.spot.taken === n) s.spot.taken = null;
+        if (s.joinGroup) { const i = s.joinGroup.members.indexOf(n); if (i >= 0) s.joinGroup.members.splice(i, 1); s.joinGroup = null; }
+        this.leaveGroup(n); this.uncower(n);
+        this.setWalk(n, [q], RUN * 0.8, 'dodge'); s.mode = 'dodge';
+        if (this.t - s.said > 4) { s.said = this.t; this.bubble(n, 'dodge', false); }
+        this.log.push(`${n.c.short} steps out of the way`);
+        break;
+      }
+    }
   }
 
   // ---------------------------------------------------------------- the hero runs into someone
