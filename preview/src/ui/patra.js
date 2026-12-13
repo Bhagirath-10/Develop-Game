@@ -82,7 +82,7 @@ export class Patra {
     this.chip.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
     // the phone: one more button in the top bar (weapon, satchel, quick, whistle, patra)
     this.btn = el('button', 'hc-btn on pt-tbtn', ui.touch, `${LEAF_SVG}<span class="nm"></span><span class="pt-badge"></span>`); this.btn.type = 'button'; this.btn.dataset.hc = 'patra';
-    this.btn.style.left = '71%'; this.btn.style.top = '9%'; this.btn.style.setProperty('--s', '52px');
+    this.btn.style.left = '32%';   /* left of the weapon button: 71.5% is the view button (acts) */ this.btn.style.top = '9%'; this.btn.style.setProperty('--s', '52px');
     this.btn.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
     addEventListener('keydown', (e) => this.onKey(e), true);
     this.badge();

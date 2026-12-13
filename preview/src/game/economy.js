@@ -335,6 +335,7 @@ export class Economy {
     if (!this.open(s)) { this.say(s, this.t('l_closed')); return false; }
     if ((g.heat?.level || 0) >= 2) { this.say(s, this.t('l_wanted')); return false; }
     if (s.bannedDay === this.day()) { this.say(s, this.t('l_banned')); return false; }
+    if (g.echoes && g.echoes.refuses(h.actorFor('mission', n))) { this.say(s, g.echoes.refusal()); this.log.push('refused ' + s.id); return false; }      // wronged (echoes.js)
     if (h.social.menu) h.social.close();
     this.shop = s; this.tab = 'buy'; this.sel = 0; h.shopOpen = true;
     s.lastLine = this.line('l_hello_' + s.id); this.say(s, s.lastLine);
