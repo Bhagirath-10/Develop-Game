@@ -28,7 +28,7 @@ export class Voices {
     const h = g && g.heat; return { level: (h && h.level) || 0, seen: !!(h && h.seen) };
   }
   // panic 0..1: the far town bed and the near crowd go quiet with it (ambience.js reads it)
-  hush() { return Math.max(0, 1 - this.panic * 1.6); }
+  hush() { return this.panic >= 0.35 ? 0 : 1 - this.panic / 0.35; }        // silent while the panic is strong, then back by degrees
 
   // ---------------------------------------------------------------- the game's bus (bound once a game is there)
   bind(g) {
@@ -98,7 +98,7 @@ export class Voices {
   update(dt, t, still) {
     const s = this.s, c = s.c;
     this.bind(c.game && c.game());
-    this.panic = Math.max(0, this.panic - dt / 14);
+    this.panic = Math.max(0, this.panic - dt / 20);          // about 13 s of silence, then the talk comes back
     if ((this.t.sense -= dt) > 0) return;
     this.t.sense = 0.5;
     const g = c.game && c.game(), hero = this.heroPos(_p);
