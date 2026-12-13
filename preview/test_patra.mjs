@@ -108,9 +108,10 @@ async function run(name, opts) {
     await passMission('ch01_ekalavya');
     await until('the Nishada runner\'s letter comes after the hunt', (x) => x.got.some((y) => y.id === 'nishada_feather'));
     const before = await P();
-    await key('Escape');
+    await page.keyboard.press('Escape');      // the pause menu (no frames are drawn while it is up)
+    await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
-    await press('tab_save');
+    await press('save');
     const slot = await E(() => [...document.querySelectorAll('.sv-card.empty')][0]?.dataset.ui);
     await press(slot);
     await page.waitForFunction(() => window.__preview.ui.lastSave() && window.__preview.ui.lastSave().ok !== undefined, null, { timeout: 60000 });
