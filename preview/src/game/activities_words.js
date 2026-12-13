@@ -6,7 +6,7 @@ export const JW = {
     courier: 'Palace courier', malla: 'Malla-yuddha bout', archery: 'Archery contest', race: 'Horse race', bounty: 'Bandit bounty',
     courier_short: 'Courier', malla_short: 'Wrestling', archery_short: 'Archery', race_short: 'Horse race', bounty_short: 'Bounty',
     // the people
-    n_palagala: 'Palagala, keeper of messages', n_malla: 'Malla of the arena', n_archer: 'Archer of the range', n_rider: 'Suta rider', n_dasyu: 'Vrika the dasyu',
+    n_palagala: 'Palagala, keeper of messages', n_malla: 'Malla of the akhara', n_archer: 'Archer of the range', n_rider: 'Suta rider', n_dasyu: 'Vrika the dasyu',
     // prompt and wager board
     take: 'Take up', wager: 'Wager', no_wager: 'No wager (prize only)', wager_n: 'Wager {n} nishka', not_enough: '(not enough in the purse)',
     take_message: 'Take the message', leave: 'Leave', busy_mission: 'Not now: the story waits',
