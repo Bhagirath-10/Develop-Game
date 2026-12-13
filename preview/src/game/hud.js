@@ -98,9 +98,9 @@ export class Hud {
 
   // ---- screens of the glue
   prompt(keyLabel, text) {
-    // phones: the prompt itself is the button (game.js), so it shows a tap sign, not a keyboard key
-    const key = matchMedia('(pointer: coarse)').matches ? this.t('tap') : keyLabel;
-    this.promptBox.innerHTML = text ? `<kbd>${esc(key)}</kbd> ${esc(text)}` : '';
+    // phones: the prompt itself is the button (game.js): just its words, no key letter
+    const touch = matchMedia('(pointer: coarse)').matches;
+    this.promptBox.innerHTML = text ? (touch ? esc(text) : `<kbd>${esc(keyLabel)}</kbd> ${esc(text)}`) : '';
     this.promptBox.classList.toggle('on', !!text);
     this.lastPrompt = text || null;
   }
@@ -133,7 +133,7 @@ export class Hud {
     if (!list) { this.choiceBox.innerHTML = ''; this.choiceBox.classList.remove('on'); return; }
     this.choiceBox.innerHTML = big ? `<div class="g-bigtitle"><i></i><span>${esc(this.t('remembered_q'))}</span><i></i></div>` : '';
     list.forEach((c, i) => {
-      const b = el('button', 'g-choice', this.choiceBox, `<kbd>${i + 1}</kbd> ${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
+      const b = el('button', 'g-choice', this.choiceBox, matchMedia('(pointer: coarse)').matches ? esc(c.label) : `<kbd>${i + 1}</kbd> ${esc(c.label)}`); b.type = 'button'; b.dataset.choice = c.id;
       b.addEventListener('click', (e) => { e.stopPropagation(); pick(c.id); });
     });
     this.choiceBox.classList.add('on');
