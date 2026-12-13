@@ -34,10 +34,10 @@ export function kitMaterials(base, manifest) {
   const bark = tl.load(base + 'trees/bark_oak.jpg'); bark.colorSpace = THREE.SRGBColorSpace; bark.wrapS = bark.wrapT = THREE.RepeatWrapping;
   const leaf = (map, colour) => new THREE.MeshStandardMaterial({ map, color: colour, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.7, vertexColors: true });
   MATS = {
-    thatch: pbr('thatch', 0xb9a27a, { side: THREE.DoubleSide }),
+    thatch: pbr('thatch', 0xb09a74, { side: THREE.DoubleSide, vertexColors: true }),
     straw: pbr('thatch', 0xe2c98e),
-    mud: pbr('mud_plaster', 0xc9a98a),
-    plinth: pbr('ground_earth', 0x9a7a5c),
+    mud: pbr('mud_plaster', 0xc4a486, { vertexColors: true }),
+    plinth: pbr('ground_earth', 0x9a7a5c, { vertexColors: true }),
     timber: pbr('timber', 0x9a8068),
     dark: new THREE.MeshStandardMaterial({ color: 0x2a1f16, roughness: 1 }),
     stone: pbr('stone', 0xb8a690),
@@ -86,7 +86,10 @@ export class Bins {
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
     const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1);
-    if (colour) for (let i = 0; i < n; i++) { c[i * 3] = colour.r; c[i * 3 + 1] = colour.g; c[i * 3 + 2] = colour.b; }
+    if (typeof colour === 'function') {        // a colour per corner from its place (tile space): weathering, grime, shade
+      const p = g.attributes.position, out = new THREE.Color();
+      for (let i = 0; i < n; i++) { colour(p.getX(i), p.getY(i), p.getZ(i), out); c[i * 3] = out.r; c[i * 3 + 1] = out.g; c[i * 3 + 2] = out.b; }
+    } else if (colour) for (let i = 0; i < n; i++) { c[i * 3] = colour.r; c[i * 3 + 1] = colour.g; c[i * 3 + 2] = colour.b; }
     g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     if (!this.lists.has(key)) this.lists.set(key, []);
     this.lists.get(key).push(g);
@@ -166,21 +169,21 @@ function hipRoof(w, d, h, th = 0.28) {
 // A rectangular hut or open shed. o: { x, y (ground height), z, rot, w, d, h (eaves), walls: true for a hut, seed }
 // Returns the solid circles (for walking into) in model-to-tile terms: [{ x, z, r }].
 export function shed(bins, o) {
-  const R = rng(o.seed || 1), w = o.w, d = o.d, h = o.h || 2.3;
+  const R = rng(o.seed || 1), w = o.w, d = o.d, h = o.h || 2.3, grime = wallGrime(o.y, h + 0.2, R);
   const at = (x, y, z) => V(x, y, z).applyAxisAngle(UP, o.rot).add(V(o.x, o.y, o.z));
   const T = (x, y, z, sx, sy, sz) => M(at(x, y, z), o.rot, V(sx, sy, sz));
   // plinth of beaten earth
-  bins.add('plinth', new THREE.BoxGeometry(1, 1, 1), T(0, 0.05, 0, w + 0.5, 0.3, d + 0.5), { box: 2 });
+  bins.add('plinth', new THREE.BoxGeometry(1, 1, 1), T(0, 0.05, 0, w + 0.5, 0.3, d + 0.5), { box: 2 }, wallGrime(o.y - 0.3, 9, R));
   const solids = [];
   if (o.walls) {
     const t = 0.32, door = 1.0;
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(0, h / 2 + 0.2, d / 2 - t / 2, w, h, t), { box: 2.2 });           // back
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(-w / 2 + t / 2, h / 2 + 0.2, 0, t, h, d - 2 * t), { box: 2.2 });
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(w / 2 - t / 2, h / 2 + 0.2, 0, t, h, d - 2 * t), { box: 2.2 });
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(0, h / 2 + 0.2, d / 2 - t / 2, w, h, t), { box: 2.2 }, grime);           // back
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(-w / 2 + t / 2, h / 2 + 0.2, 0, t, h, d - 2 * t), { box: 2.2 }, grime);
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(w / 2 - t / 2, h / 2 + 0.2, 0, t, h, d - 2 * t), { box: 2.2 }, grime);
     const side = (w - door) / 2;
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(-w / 2 + side / 2, h / 2 + 0.2, -d / 2 + t / 2, side, h, t), { box: 2.2 });
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(w / 2 - side / 2, h / 2 + 0.2, -d / 2 + t / 2, side, h, t), { box: 2.2 });
-    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(0, h - 0.2 + 0.2, -d / 2 + t / 2, door, 0.4, t), { box: 2.2 });
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(-w / 2 + side / 2, h / 2 + 0.2, -d / 2 + t / 2, side, h, t), { box: 2.2 }, grime);
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(w / 2 - side / 2, h / 2 + 0.2, -d / 2 + t / 2, side, h, t), { box: 2.2 }, grime);
+    bins.add('mud', new THREE.BoxGeometry(1, 1, 1), T(0, h - 0.2 + 0.2, -d / 2 + t / 2, door, 0.4, t), { box: 2.2 }, grime);
     bins.add('dark', new THREE.BoxGeometry(1, 1, 1), T(0, (h - 0.4) / 2 + 0.2, -d / 2 + t * 0.7, door, h - 0.4, 0.05));      // the dark inside
     bins.add('timber', new THREE.BoxGeometry(1, 1, 1), T(0, h - 0.4 + 0.2, -d / 2 - 0.02, door + 0.3, 0.12, 0.14), { box: 1 });   // lintel
     for (let k = -2; k <= 2; k++) solids.push({ p: at((k / 2) * (w / 2 - 0.6), 0, 0), r: Math.min(w, d) / 2 + 0.2 });
@@ -197,24 +200,79 @@ export function shed(bins, o) {
   for (const s of [-1, 1]) bins.add('timber', new THREE.BoxGeometry(1, 1, 1), T(0, h + 0.2, s * (d / 2 - 0.12), w + 0.2, 0.16, 0.16), { box: 1.2 });
   // roof
   const over = 0.75, rh = o.roofH || Math.min(w, d) * 0.55 + 0.5;
-  bins.add('thatch', hipRoof(w + 2 * over, d + 2 * over, rh, 0.3), M(at(0, h + 0.32, 0), o.rot), { scale: [1, 1] });
+  bins.add('thatch', hipRoof(w + 2 * over, d + 2 * over, rh, 0.3), M(at(0, h + 0.32, 0), o.rot), { scale: [1, 1] }, thatchAge(o.y + h + 0.02, o.y + h + 0.32 + rh, R));
   return solids;
+}
+
+// Weathering as vertex colours (y0: the ground under the building, in tile space):
+// a mud wall is darker in the splash zone near the ground and in the shade under the eaves; thatch is grey and dark
+// where it is old and wet (the eaves, the lower slope), paler and straw-coloured higher up where it was patched
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function wallGrime(y0, eave, R) {
+  const tint = 0.94 + R() * 0.1;
+  return (x, y, z, c) => {
+    const u = y - y0, k = tint * (0.7 + 0.3 * smooth(0.05, 0.6, u)) * (1 - 0.22 * smooth(eave - 0.7, eave, u));
+    c.setRGB(k * 1.02, k, k * 0.96);
+  };
+}
+function thatchAge(y0, y1, R) {
+  const tint = 0.92 + R() * 0.14, grey = 0.25 + R() * 0.3;
+  return (x, y, z, c) => {
+    const t = smooth(y0, y1, y), k = tint * (0.76 + 0.3 * t);
+    const g = grey * (1 - t);                      // old thatch greys toward the eaves
+    c.setRGB(k * (1 - 0.22 * g), k * (1 - 0.12 * g), k * (1 + 0.05 * g));
+  };
+}
+// a closed ring of n corners, its radius wavering a little (hand-built: no wall or roof is a true circle);
+// shared by the top and bottom of a wall so they stay joined
+function waver(R, n, amp) { const a = []; for (let i = 0; i <= n; i++) a.push(1 + (R() - 0.5) * 2 * amp); a[n] = a[0]; return a; }
+function bend(g, w, ySpan) {      // radius of each corner times w of its column (a CylinderGeometry / ConeGeometry by angle)
+  const p = g.attributes.position, n = w.length - 1;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i); if (Math.hypot(x, z) < 1e-4) continue;
+    let a = Math.atan2(x, z); if (a < 0) a += Math.PI * 2;
+    const f = (a / (Math.PI * 2)) * n, j = Math.floor(f) % n, t = f - Math.floor(f), k = w[j] * (1 - t) + w[j + 1] * t;
+    const y = ySpan ? (p.getY(i) - ySpan[0]) / (ySpan[1] - ySpan[0]) : 1;
+    const kk = 1 + (k - 1) * y;
+    p.setX(i, x * kk); p.setZ(i, z * kk);
+  }
+  g.computeVertexNormals();
+  return g;
 }
 
 // A round hut: mud wall, conical thatch, a doorway facing `rot` (+z of the model after the turn). o: { x, y, z, r, h, rot, seed }
 export function roundHut(bins, o) {
-  const r = o.r || 2.6, h = o.h || 2.0;
+  const r = o.r || 2.6, h = o.h || 2.0, R = rng((o.seed || 5) + 101);
   const at = (x, y, z) => V(x, y, z).applyAxisAngle(UP, o.rot || 0).add(V(o.x, o.y, o.z));
-  bins.add('plinth', new THREE.CylinderGeometry(r + 0.35, r + 0.45, 0.3, 18), M(at(0, 0.05, 0)), { box: 2 });
-  bins.add('mud', new THREE.CylinderGeometry(r, r * 1.02, h, 18, 1, true), M(at(0, h / 2 + 0.2, 0)), { scale: [2 * Math.PI * r / 2.2, h / 2.2] });
-  bins.add('dark', new THREE.BoxGeometry(0.95, h - 0.35, 0.1), M(at(0, (h - 0.35) / 2 + 0.2, r - 0.02), o.rot || 0));
+  bins.add('plinth', new THREE.CylinderGeometry(r + 0.35, r + 0.45, 0.3, 18), M(at(0, 0.05, 0)), { box: 2 }, wallGrime(o.y - 0.3, 9, R));
+  // the wall leans in a little and wavers; the doorway's dark and its lintel
+  const ww = waver(R, 22, 0.025), door = ((o.rot || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  for (let i = 0; i <= 22; i++) {            // true round at the doorway, so its frame sits flush with the wall
+    let d = Math.abs((i / 22) * Math.PI * 2 - door); d = Math.min(d, Math.PI * 2 - d);
+    ww[i] = 1 + (ww[i] - 1) * smooth(0.25, 0.7, d);
+  }
+  const wall = bend(new THREE.CylinderGeometry(r * 0.98, r * 1.02, h, 22, 4, true), ww);
+  bins.add('mud', wall, M(at(0, h / 2 + 0.2, 0)), { scale: [2 * Math.PI * r / 2.2, h / 2.2] }, wallGrime(o.y, h + 0.2, R));
+  bins.add('dark', new THREE.BoxGeometry(0.95, h - 0.35, 0.16), M(at(0, (h - 0.35) / 2 + 0.2, r), o.rot || 0));
   bins.add('timber', new THREE.BoxGeometry(1.25, 0.12, 0.16), M(at(0, h - 0.15, r + 0.04), o.rot || 0), { box: 1 });
-  // cone of thatch with a thick eave and a little knot on top
-  const rr = r + 0.8, rh = r * 1.05 + 0.8, sl = Math.hypot(rr, rh);
-  bins.add('thatch', new THREE.ConeGeometry(rr, rh, 20, 1, true), M(at(0, h + 0.2 + rh / 2 - 0.05, 0)), { scale: [2 * Math.PI * rr / 1.6, sl / 1.6] });
-  bins.add('thatch', new THREE.CylinderGeometry(rr, rr, 0.28, 20, 1, true), M(at(0, h + 0.2 - 0.18, 0)), { scale: [2 * Math.PI * rr / 1.6, 0.2] });
-  bins.add('thatch', new THREE.CircleGeometry(rr, 20).rotateX(Math.PI / 2), M(at(0, h + 0.2 - 0.32, 0)), { box: 1.6 });
-  bins.add('straw', new THREE.ConeGeometry(0.22, 0.5, 8), M(at(0, h + 0.2 + rh + 0.05, 0)), { scale: [1, 1] });
+  // cone of thatch, a little uneven, its slope sagging between the rafters, with a thick ragged eave and a knot on top
+  const rr = r + 0.8, rh = r * 1.05 + 0.8, sl = Math.hypot(rr, rh), lean = (R() - 0.5) * 0.12;
+  const wv = waver(R, 26, 0.045);
+  // (a cylinder with a tiny top: three's ConeGeometry leaves every other triangle out when it has rows)
+  const cone = bend(new THREE.CylinderGeometry(0.03, rr, rh, 26, 4, true), wv, [rh / 2, -rh / 2]);
+  { const p = cone.attributes.position;     // the slope sags a little in the middle (a straight cone looks turned on a lathe)
+    for (let i = 0; i < p.count; i++) { const t = 0.5 - p.getY(i) / rh; p.setY(i, p.getY(i) - Math.sin(Math.PI * t) * 0.12 * rh * 0.25); p.setX(i, p.getX(i) + lean * (1 - t)); }
+    cone.computeVertexNormals(); }
+  const yEave = o.y + h + 0.2 - 0.32, yTop = o.y + h + 0.2 + rh;
+  bins.add('thatch', cone, M(at(0, h + 0.2 + rh / 2 - 0.05, 0)), { scale: [2 * Math.PI * rr / 1.6, sl / 1.6] }, thatchAge(yEave, yTop, R));
+  const eave = bend(new THREE.CylinderGeometry(rr, rr * 1.01, 0.3, 26, 1, true), wv);
+  { const p = eave.attributes.position;     // the cut ends of the straw hang unevenly
+    const f0 = R() * 6, f1 = R() * 6;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const a = Math.atan2(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) - 0.06 * (1 + 0.6 * Math.sin(a * 9 + f0) + 0.4 * Math.sin(a * 23 + f1))); }
+    eave.computeVertexNormals(); }
+  bins.add('thatch', eave, M(at(0, h + 0.2 - 0.18, 0)), { scale: [2 * Math.PI * rr / 1.6, 0.2] }, thatchAge(yEave + 0.3, yTop, R));
+  bins.add('thatch', bend(new THREE.CircleGeometry(rr, 26).rotateX(Math.PI / 2), wv), M(at(0, h + 0.2 - 0.32, 0)), { box: 1.6 }, (x, y, z, c) => c.setScalar(0.45));
+  bins.add('straw', new THREE.ConeGeometry(0.22, 0.5, 8), M(at(0, h + 0.2 + rh + 0.05 - 0.06, 0).add(V(lean, 0, 0))), { scale: [1, 1] });
   return [{ p: at(0, 0, 0), r: r + 0.3 }];
 }
 

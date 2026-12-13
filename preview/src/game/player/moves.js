@@ -33,7 +33,8 @@ export class Moves {
   spend(n) { if (this.bala <= 0) return false; this.bala = Math.max(0, this.bala - n); this.balaRestT = BALA.rest; return true; }
   regen(dt) {
     this.balaRestT -= dt;
-    if (this.balaRestT <= 0 && this.bala < BALA.max) this.bala = Math.min(BALA.max, this.bala + BALA.refill * dt);
+    // the breath comes back slower when he is badly hurt (prana under 30: half as fast)
+    if (this.balaRestT <= 0 && this.bala < BALA.max) this.bala = Math.min(BALA.max, this.bala + BALA.refill * (this.h.hp() < 30 ? 0.5 : 1) * dt);
     if (this.winded && this.bala > 30) this.winded = false;
   }
 

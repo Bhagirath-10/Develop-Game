@@ -92,6 +92,8 @@ export class Social {
     this.log.push(opt + ' ' + a.name());
     const day = this.dayKey(); if (this.dharmaToday.day !== day) this.dharmaToday = { greet: 0, taunt: 0, day };
     const cold = h.dharma() <= -30;            // the Cruel and Crooked bands are answered coldly (doc 12 C12.2)
+    // the deeds (echoes.js): a person the hero wronged will not talk to him
+    const refusal = h.game && h.game.echoes && h.game.echoes.onTalk(a, opt); if (refusal) { this.say(a, refusal); this.react(a, 'step_back'); this.close(); return; }
     switch (opt) {
       case 'm_talk': {
         const g = h.game; const n = g && a.kind === 'mission' ? a.ref : null;
@@ -161,7 +163,9 @@ export class Social {
     this.pointAt = { km: target.km, until: performance.now() + 8000 };
     return h.w(target.name ? 'r_dir' : 'r_dir_there').replace('{place}', target.name || '').replace('{dist}', dist).replace('{dir}', h.w(dir));
   }
-  reply(a, key) { const v = this.h.w(key); this.say(a, Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v); }
+  reply(a, key) {
+    const e = this.h.game && this.h.game.echoes && this.h.game.echoes.reply(a, key); if (e) { this.say(a, e); return; }      // coloured by the hero's deeds (echoes.js)
+    const v = this.h.w(key); this.say(a, Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v); }
   say(a, text) { this.bubbles.set(a.id, { a, text, until: performance.now() + 3800 }); this.lastLine = text; this.log.push('says: ' + text); }
   // the person answers with the body: folded hands, a blessing hand, a step back, talking
   react(a, kind) {

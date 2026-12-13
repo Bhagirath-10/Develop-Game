@@ -117,11 +117,12 @@ export class Heat {
   // did anyone else see it?  a watchman within 45 m, a person within 30 m with a clear line to it
   witnessed(pos, victimId) {
     const g = this.g;
-    for (const n of this.list) if (this.standing(n) && fd(g.sceneOf(n.pos), pos) < HEAT.seeM) return true;
+    const k = Math.min(2, (g.echoes && g.echoes.suspicion()) || 1);          // a Crooked hero with a trail of crimes is watched (echoes.js)
+    for (const n of this.list) if (this.standing(n) && fd(g.sceneOf(n.pos), pos) < HEAT.seeM * k) return true;
     const h = this.hero(); if (!h) return false;
     const at = _c.copy(pos).setY(pos.y + 1.2);
     let tries = 0;
-    for (const a of actorsNear(h, pos, HEAT.witnessM)) {
+    for (const a of actorsNear(h, pos, HEAT.witnessM * k)) {
       if (a.id === victimId || a.down || (a.kind === 'mission' && a.ref.watch)) continue;
       if (++tries > 8) break;
       if (g.lineOfSight(a.head(_a), at)) return true;

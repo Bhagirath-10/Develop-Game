@@ -136,7 +136,7 @@ try {
   step('G: drop the bows on purpose');
   await key('KeyG');
   s = await until('mission failed (dropped bows)', (x) => x.mission === 'failed' && x.fail);
-  check('fail reason: lost the bows', /lost the princes' bows/.test(s.fail.reason), s.fail);
+  check('fail reason: lost the bows', /lost the bows/.test(s.fail.reason), s.fail);
   await shot('m06_failed_dropped.png', '"Mission failed" with the reason and Retry');
   await page.click('.g-screen button[data-action="retry"]');
   s = await until('retry: back at checkpoint intro', (x) => x.mission === 'stage' && x.stage === 'intro' && !x.fail);
@@ -211,7 +211,7 @@ try {
   step('let the arrow timer run out on purpose');
   await G('tick', 152);
   s = await until('mission failed (too slow)', (x) => x.mission === 'failed');
-  check('fail reason: too slow', /arrows still on the range/.test(s.fail && s.fail.reason), s.fail);
+  check('fail reason: too slow', /Too slow/.test(s.fail && s.fail.reason), s.fail);
   await shot('m12_failed_timer.png', 'timer ran out: "Mission failed" and the checkpoint');
   await key('Enter');                                                   // Enter = retry on the fail screen
   s = await until('retry at collect_arrows', (x) => x.mission === 'stage' && x.stage === 'collect_arrows' && x.arrowsLeft === 12);
@@ -254,7 +254,7 @@ try {
   step('report to the armoury master');
   await G('teleport', 'npc_o_armoury_master', 1.2); await G('face', 'npc_o_armoury_master');
   await key('KeyE');
-  await until('talked to the master', (x) => x.objective !== 'Report to the armoury master.');
+  await until('talked to the master', (x) => x.objective !== 'Go back to the armoury master');
   step('the retainer');
   await G('teleport', 'gossip', 1.2); await G('face', 'gossip');
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);

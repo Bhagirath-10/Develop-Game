@@ -14,7 +14,7 @@ import {
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { TIERS, phoneTier } from './quality.js';
-import { PH, PH_SHADER, phoneUniforms } from './phone.js';
+import { PH, PH_SHADER, phoneUniforms, GRADE_CORE } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
 import { span } from './perf.js';
@@ -22,31 +22,32 @@ import { span } from './perf.js';
 // ---------------------------------------------------------------- time of day: the mood of each
 // el / az: sun elevation and the compass direction it shines from (225 = south-west, like the tile renders).
 // sun: colour and strength; sky: Sky shader values; fog: haze colour, density (1/m at the ground), glow toward the sun;
-// motes: dust in the air; grade: colour grade after tone mapping.
+// motes: dust in the air; grade: colour grade after tone mapping (sat: saturation, vib: vibrance, more for dull colours;
+// contrast: the strength of the S-curve; warm / cool: added to the highlights / shadows; gain per channel).
 export const TIMES = [
   {
     name: 'afternoon', el: 38, az: 225, exposure: 0.8,
     sun: [1.0, 0.86, 0.68], sunI: 5.0, env: 0.8, turbidity: 2.4, rayleigh: 2.9, mie: 0.005, mieG: 0.82,
     fog: [0.72, 0.70, 0.66], fogD: 0.00065, glow: 0.55, skyHaze: 0.32, motes: 0.45,
-    grade: { sat: 1.08, contrast: 1.07, warm: [0.035, 0.012, -0.03], cool: [-0.012, 0.0, 0.018], gain: [1.03, 1.0, 0.95] },
+    grade: { sat: 1.06, vib: 0.25, contrast: 1.12, warm: [0.032, 0.012, -0.028], cool: [-0.022, -0.004, 0.03], gain: [1.03, 1.0, 0.95] },
   },
   {
     name: 'morning', el: 13, az: 100, exposure: 1.06,
     sun: [1.0, 0.72, 0.44], sunI: 3.8, env: 0.8, turbidity: 5.5, rayleigh: 2.4, mie: 0.008, mieG: 0.86,
     fog: [0.86, 0.72, 0.55], fogD: 0.00058, glow: 0.8, skyHaze: 0.5, motes: 1.0,
-    grade: { sat: 1.05, contrast: 1.05, warm: [0.05, 0.025, -0.035], cool: [-0.01, 0.006, 0.03], gain: [1.05, 1.0, 0.9] },
+    grade: { sat: 1.03, vib: 0.25, contrast: 1.12, warm: [0.05, 0.022, -0.035], cool: [-0.024, 0.0, 0.04], gain: [1.05, 1.0, 0.9] },
   },
   {
     name: 'noon', el: 72, az: 180, exposure: 0.7,
     sun: [1.0, 0.96, 0.9], sunI: 5.2, env: 0.75, turbidity: 5.5, rayleigh: 1.3, mie: 0.005, mieG: 0.8,
     fog: [0.82, 0.8, 0.74], fogD: 0.00038, glow: 0.25, skyHaze: 0.5, motes: 0.15,
-    grade: { sat: 0.94, contrast: 1.14, warm: [0.02, 0.012, -0.012], cool: [-0.006, 0.0, 0.01], gain: [1.02, 1.0, 0.97] },
+    grade: { sat: 0.92, vib: 0.18, contrast: 1.14, warm: [0.02, 0.012, -0.012], cool: [-0.014, 0.0, 0.022], gain: [1.02, 1.0, 0.97] },
   },
   {
     name: 'evening', el: 7, az: 268, exposure: 1.38,
     sun: [1.0, 0.5, 0.24], sunI: 3.0, env: 0.85, turbidity: 7.5, rayleigh: 3.0, mie: 0.012, mieG: 0.88,
     fog: [0.84, 0.6, 0.44], fogD: 0.00068, glow: 1.8, skyHaze: 0.7, motes: 1.0,
-    grade: { sat: 1.1, contrast: 1.08, warm: [0.07, 0.022, -0.045], cool: [-0.03, 0.0, 0.045], gain: [1.06, 0.98, 0.88] },
+    grade: { sat: 1.04, vib: 0.2, contrast: 1.1, warm: [0.07, 0.022, -0.045], cool: [-0.036, 0.0, 0.052], gain: [1.06, 0.98, 0.88] },
   },
 ];
 
@@ -141,13 +142,11 @@ uniform float vignette;
 uniform float grain;
 uniform float gtime;
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + gtime) * 43758.5453); }
+uniform float vibrance;
+${GRADE_CORE}
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec3 c = pow(clamp(inputColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
-  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(l), c, saturation);
-  c += cool * (1.0 - smoothstep(0.0, 0.5, l)) + warm * smoothstep(0.35, 1.0, l);
-  c = (c - 0.5) * contrast + 0.5;
-  c *= gain;
+  c = gradeCore(c, saturation, vibrance, contrast, warm, cool, gain);
   vec2 d = uv - 0.5;
   c *= 1.0 - vignette * smoothstep(0.1, 0.75, dot(d, d) * 2.2);
   c += (gHash(uv * 1000.0) - 0.5) * grain;
@@ -159,7 +158,7 @@ class GradeEffect extends Effect {
     super('GradeEffect', GRADE, {
       blendFunction: BlendFunction.NORMAL,
       uniforms: new Map([
-        ['saturation', new THREE.Uniform(1)], ['contrast', new THREE.Uniform(1)], ['warm', new THREE.Uniform(new THREE.Vector3())],
+        ['saturation', new THREE.Uniform(1)], ['vibrance', new THREE.Uniform(0)], ['contrast', new THREE.Uniform(1)], ['warm', new THREE.Uniform(new THREE.Vector3())],
         ['cool', new THREE.Uniform(new THREE.Vector3())], ['gain', new THREE.Uniform(new THREE.Vector3(1, 1, 1))],
         ['vignette', new THREE.Uniform(0.28)], ['grain', new THREE.Uniform(0.012)], ['gtime', new THREE.Uniform(0)],
       ]),
@@ -454,7 +453,7 @@ export class Look {
     U.get('sunDir').value.copy(this.sunDir);
     U.get('sunGlow').value = t.glow; U.get('skyHaze').value = t.skyHaze; U.get('exposure').value = t.exposure;
     const G = this.grade.uniforms, g = t.grade;
-    G.get('saturation').value = g.sat; G.get('contrast').value = g.contrast;
+    G.get('saturation').value = g.sat; G.get('vibrance').value = g.vib || 0; G.get('contrast').value = g.contrast;
     G.get('warm').value.fromArray(g.warm); G.get('cool').value.fromArray(g.cool); G.get('gain').value.fromArray(g.gain);
     // the same values for the phone's haze and grade in the materials
     const fc = U.get('fogCol').value, gc = U.get('sunCol').value;
@@ -464,7 +463,7 @@ export class Look {
     Object.assign(PH.grade0, { x: g.sat, y: g.contrast });
     Object.assign(PH.grade1, { x: g.warm[0], y: g.warm[1], z: g.warm[2] });
     Object.assign(PH.grade2, { x: g.cool[0], y: g.cool[1], z: g.cool[2] });
-    Object.assign(PH.grade3, { x: g.gain[0], y: g.gain[1], z: g.gain[2] });
+    Object.assign(PH.grade3, { x: g.gain[0], y: g.gain[1], z: g.gain[2], w: g.vib || 0 });
     if (this.T.phone) this.renderer.toneMappingExposure = t.exposure;
     if (this.motes) { const mu = this.motes.material.uniforms; mu.sunDir.value.copy(this.sunDir); mu.sunCol.value.copy(sc); mu.amount.value = t.motes; }
     // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun

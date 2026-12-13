@@ -53,7 +53,7 @@ export class ShopPanel {
     const list = box.querySelector('.sh-list');
     if (!v.rows.length) el('div', 'sh-empty', list, esc(v.empty || ''));
     v.rows.forEach((r, i) => {
-      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `<kbd>${i < 9 ? i + 1 : '·'}</kbd><span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>`);
+      const b = el('button', 'hc-row sh-row' + (i === v.sel ? ' sel' : '') + (r.off ? ' off' : ''), list, `${document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches ? '' : `<kbd>${i < 9 ? i + 1 : '·'}</kbd>`}<span>${esc(r.name)}${r.note ? `<i>${esc(r.note)}</i>` : ''}</span><b>${esc(r.price)}</b>`);
       b.type = 'button'; b.dataset.hc = 'row_' + r.id;
       b.addEventListener('click', () => { if (!this.fresh()) this.on.row(i); });
     });

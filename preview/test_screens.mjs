@@ -129,9 +129,9 @@ async function run(name, opts) {
   await press('settings');
   check('settings open', (await screen()) === 'settings');
   await shot('settings', 'settings from the main menu');
-  // language: System -> English -> Hindi, applied at once to the menus and the mission HUD
-  await press('set_language'); await page.click('[data-ui="set_language"] .arr[data-d="1"]'); await sleep(200);
-  await page.click('[data-ui="set_language"] .arr[data-d="1"]'); await sleep(300);
+  // language: English (the default) -> Hindi, applied at once to the menus and the mission HUD
+  check('English is the default language', (await ui(() => window.__preview.ui.lang())) === 'en');
+  await press('set_language'); await page.click('[data-ui="set_language"] .arr[data-d="1"]'); await sleep(300);
   const lang = await ui(() => ({ ui: window.__preview.ui.lang(), hud: window.__preview.game.state().lang, title: document.querySelector('.p-title').textContent, html: document.documentElement.lang }));
   check('language Hindi applies to menus and HUD', lang.ui === 'hi' && lang.hud === 'hi' && /[ऀ-ॿ]/.test(lang.title), lang);
   // Hindi is drawn in the page's own Devanagari font (site/fonts), not a system or internet one

@@ -9,21 +9,21 @@
 //   route   the GPS goes to the blip of the lowest number when there is no way mark (objective first)
 //   label   the legend's words, English and Hindi
 export const BLIP_KINDS = {
-  waypoint: { shape: 'pin', color: '#ffffff', size: 11, edge: true, route: 0, label: { en: 'Way mark', hi: 'चिह्न' } },
+  waypoint: { shape: 'pin', color: '#ffffff', size: 11, edge: true, route: 0, label: { en: 'Mark', hi: 'चिह्न' } },
   objective: { shape: 'circle', color: '#ffd640', size: 11, edge: true, route: 1, label: { en: 'Objective', hi: 'लक्ष्य' } },
   area: { shape: 'circle', color: '#ffd640', size: 11, edge: true, route: 2, label: { en: 'Objective', hi: 'लक्ष्य' } },
   npc: { shape: 'circle', color: '#4fa3ff', size: 10, edge: true, route: 3, label: { en: 'Person', hi: 'व्यक्ति' } },
   giver: { shape: 'square', color: '#e3a72f', ink: '#1b140d', letter: '!', size: 15, edge: true, label: { en: 'Story', hi: 'कथा' } },
   side: { shape: 'square', color: '#4f8fe0', ink: '#ffffff', letter: '?', size: 12, edge: true, label: { en: 'Side work', hi: 'अन्य काम' } },
-  event: { shape: 'circle', color: '#4fa3ff', letter: '!', size: 12, edge: true, pulse: true, label: { en: 'Chance meeting', hi: 'संयोग' } },
+  event: { shape: 'circle', color: '#4fa3ff', letter: '!', size: 12, edge: true, pulse: true, label: { en: 'Chance meeting', hi: 'अचानक भेंट' } },
   enemy: { shape: 'dot', color: '#e04a2f', size: 6.5, label: { en: 'Foe', hi: 'शत्रु' } },
-  guard: { shape: 'dot', color: '#e04a2f', ring: '#f39c1f', size: 7, label: { en: 'The king’s watch', hi: 'राजा के प्रहरी' } },
+  guard: { shape: 'dot', color: '#e04a2f', ring: '#f39c1f', size: 7, label: { en: 'Guard', hi: 'प्रहरी' } },
   shop: { shape: 'disc', color: '#3f9a55', glyph: 'pot', size: 11, label: { en: 'Trader', hi: 'व्यापारी' } },
   market: { shape: 'disc', color: '#3f9a55', glyph: 'pot', size: 11, label: { en: 'Market', hi: 'हाट' } },
   smith: { shape: 'disc', color: '#7a6a5a', glyph: 'anvil', size: 11, label: { en: 'Smith', hi: 'लोहार' } },
   stable: { shape: 'disc', color: '#9b6a3a', glyph: 'wheel', size: 11, label: { en: 'Stable', hi: 'अश्वशाला' } },
-  job: { shape: 'disc', color: '#4f8fe0', glyph: 'cart', size: 11, edge: false, label: { en: 'Work for hire', hi: 'मज़दूरी' } },
-  work: { shape: 'disc', color: '#4f8fe0', glyph: 'cart', size: 11, label: { en: 'Work for hire', hi: 'मज़दूरी' } },
+  job: { shape: 'disc', color: '#4f8fe0', glyph: 'cart', size: 11, edge: false, label: { en: 'Work', hi: 'काम' } },
+  work: { shape: 'disc', color: '#4f8fe0', glyph: 'cart', size: 11, label: { en: 'Work', hi: 'काम' } },
   gamble: { shape: 'disc', color: '#8e4fb0', glyph: 'dice', size: 11, label: { en: 'Dice hall', hi: 'द्यूतशाला' } },
   temple: { shape: 'disc', color: '#d07a2a', glyph: 'flame', size: 11, label: { en: 'Shrine', hi: 'देवस्थान' } },
   inn: { shape: 'disc', color: '#8a6a40', glyph: 'roof', size: 11, label: { en: 'Rest house', hi: 'धर्मशाला' } },
@@ -36,8 +36,8 @@ export function blipSpec(kind) { return BLIP_KINDS[kind] || FALLBACK; }
 // the legend's words
 export function kindLabel(kind, lang) { const s = BLIP_KINDS[kind]; return s && s.label ? (s.label[lang] || s.label.en) : kind; }
 export const RADAR_WORDS = {
-  route: { en: 'GPS route', hi: 'मार्ग' },
-  search: { en: 'The watch searches here', hi: 'प्रहरी यहाँ खोज रहे हैं' },
+  route: { en: 'Route', hi: 'मार्ग' },
+  search: { en: 'Guards search here', hi: 'प्रहरी यहाँ खोजते हैं' },
 };
 
 const DARK = '#1b140d';

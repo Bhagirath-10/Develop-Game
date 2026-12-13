@@ -307,7 +307,7 @@ async function webpTextures(doc, max) {
 }
 
 // TEXCOORD on primitives whose material has no texture at all: nothing reads it (the water and the town's flat-coloured
-// parts get their own materials in world.js, which use the position)
+// parts get their own materials in world.js, which use the position; the tree models keep theirs, see below)
 function hasTexture(doc, mat) {
   const g = doc.getGraph();
   const own = (p) => g.listChildEdges(p).some((e) => e.getChild() instanceof Texture);
@@ -388,7 +388,9 @@ async function packGlb(src, dst, kind) {
   }
   if (root.listAnimations().length) await doc.transform(resample({ cleanup: false }));
   if (TEX[kind] && root.listTextures().length) await webpTextures(doc, TEX[kind]);
-  dropUnusedUVs(doc);
+  // (not the tree models: their bark and leaf pictures are put on by world.js, the glTF's materials have none; without
+  // their UVs every leaf card read the empty corner of the leaf picture and was cut away: bare trees on the phone)
+  if (kind !== 'tree') dropUnusedUVs(doc);
   quantizeRepeatUVs(doc);
   const buf0 = root.listBuffers()[0];
   for (const a of root.listAccessors()) if (!a.getBuffer()) a.setBuffer(buf0);

@@ -55,10 +55,14 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 
 | | keyboard / mouse | gamepad | phone |
 |---|---|---|---|
-| walk / jog / sprint | `W A S D`; hold `Shift` jog, tap it twice and hold: sprint (bala bar) | left stick, `A` | the floating stick; past its ring: sprint |
+| walk / jog / sprint | `W A S D`; hold `Shift` jog, tap it twice and hold: sprint (bala bar; it fills half as fast when prana is under 30) | left stick, `A` | the floating stick; past its ring: sprint |
 | sneak | `Ctrl` or a tap of `C` | `L3` | Sneak |
 | jump, vault, climb | `Space` (vaults low walls and the school's rope fences, climbs low ledges) | `X` | Jump (shows Vault / Climb) |
 | talk, mount, pick up | `F` or `E` (the talk menu: talk, namaskara, the way, news, alms, help, intimidate, a practice bout) | `Y` | the context button |
+| sit, pray, drink | `F` by a cot, a stool or a tree platform (move to stand up), at a shrine (dhyana), at a well or the river (prana, bala, the water bag) | `Y` | the context button |
+| gestures | tap `B`: namaskara, hold `B`: the wheel (namaskara, salute, slap the arms, wave, sit, meditate, yield) | d-pad down, hold | the context button while standing still |
+| shove | `G`, or walk into someone | `B`, or walk into someone | walk into someone |
+| takedown | sneak up behind a man: `F` chokes him out (wakes in 2 min); a blade drawn: left mouse is a silent kill | `Y` / `RB` | the context button / Silent kill |
 | strike / heavy / block / dodge / kick / lock | left mouse / hold it / right mouse / `Space` / `F` / `Q` | `RB` / `RT` / `LB` / `B` / `Y` / `R3` | Strike / hold Strike / Block / swipe or Roll / Kick / Target (locks by itself) |
 | weapon / wheel | `R` draw or put away, hold `Tab`: the wheel (time at 20%) | d-pad left, hold | the weapon button, hold |
 | bow, dhyana | hold right mouse aim, hold left mouse draw, let go shoot; `E` dhyana | `LT` / `RT` / `R3` | hold Draw, lift to shoot; Dhyana, tap targets |
@@ -66,12 +70,13 @@ Use the same `GRID_M` for neighbouring tiles, or their edges will not meet exact
 | satchel | `1`-`4` quick use, hold `C` the satchel | d-pad right, hold | the quick slot; hold Satchel |
 | drop / throw | `G` / left mouse | `B` / `RT` | Drop / Throw |
 | fast review travel | `` ` `` (56 km/h, flies over walls) | — | — |
-| look | drag with the mouse, wheel to zoom | right stick | drag on the right side |
-| views | `O` overview, `V` low flight, `N` next person, `Esc` back | — | — |
+| look | drag with the mouse, wheel to zoom (riding: the camera swings back behind the mount by itself) | right stick | drag on the right side |
+| first-person view | `V` | View | the view button (top bar) |
+| views | `O` overview, `Shift+V` low flight, `N` next person, `Esc` back | — | — |
 | other | `T` time of day, `L` names on/off, `H` in a scene: Hindi | — | — |
 
 All of it is in the pause menu's Controls page (English and Hindi). The hero's controls are `src/game/player/`
-(`hero.js` joins them; `moves.js`, `melee.js`, `bow.js`, `weapons.js`, `mount.js`, `satchel.js`, `social.js`,
+(`hero.js` joins them; `moves.js`, `acts.js` (sit, pray, drink, gestures, shove, takedown), `view.js`, `melee.js`, `bow.js`, `weapons.js`, `mount.js`, `satchel.js`, `social.js`,
 `body.js` the procedural motion over the clips, `input.js`, `words.js`) and `src/ui/controls.js` (the touch layout,
 wheels, menus, bars); `?controls=0` keeps the plain walker. The touch buttons follow the Settings' touch button size and
 opacity.
@@ -84,7 +89,7 @@ A gamepad (Gamepad API) works everywhere: sticks and d-pad, A choose, B back, LB
 The page starts on the title screen (the world circling behind it), then the main menu: New game (the opening across
 Hastinapura, hold to skip, then ch01), Continue (the newest save), Chapters, Load, Settings, Credits. `?skipintro=1`,
 `?mission=...`, `?title=0` or a browser driven by a test (`navigator.webdriver`) go straight into play as before;
-`?title=1` always shows the title. Settings and saves are kept in the browser (`localStorage`).
+`?title=1` always shows the title. Settings and saves are kept in the browser (`localStorage`), for each player (below: player profiles).
 Sound starts with the first key press, click or touch (browsers and the phone's WebView allow no sound before one).
 On a touch screen every control (buttons, menu rows, the action prompt, the subtitle) lights up as it is pressed and
 acts when the finger lifts, also while the other thumb is on the walk stick (`src/ui/tap.js`: the browser itself makes
@@ -176,6 +181,54 @@ three missions that decide the ending (the story skipped to the chapter 10, 17 a
 night's answer and the Dharma band chosen), checking the ending each gives, its sequence and "Endings found" up to
 4 / 4; then a phone (915 x 412, touch) for the cold open, the HUD, a great choice, "Your path" and an ending.
 Pictures and a contact sheet: `out/campaign/`.
+
+## Player profiles and the Journey (`src/ui/profiles.js`, `profile_ui.js`, `journey.js`)
+
+- **Who is playing?** The first time the game starts on a device it asks for a name (filled in: "Player 1") and a
+  crest (sun, lotus, bow, wheel, conch, mace; each has its own colour): one screen, two taps. A chip with the
+  player's crest and name sits on the title and the main menu; it opens **Players**: switch (tap a card), a new player
+  (up to six), Edit (rename, a new crest, Delete with a question first: the player's saves go too).
+- **Each player has their own** saves (Continue, Load, the chapter saves), settings (language, sound, sizes, quality)
+  and progress (endings found, chapters reached). One store, `localStorage`, guarded like the saves; every key of the
+  game is read through `scopeKey()` (`profiles.js`): the player's keys live under `rathayuga.p.<id>.`, and the first
+  player made on a device keeps the plain keys, so saves from before there were profiles belong to it. A save also
+  names its player (`body.profile`).
+- **Journey** (main menu and pause): the totals (story %, medals, play time, Dharma band, purse), the 18 chapters as a
+  path of nodes (done, now with a ring that fills, locked), the chosen chapter's story missions with their medals as
+  stars, the next goal with one line about it, side jobs done and the best records of the side activities. It reads
+  the running game in the pause and the newest save on the title; the chapters and missions come from
+  `ui_data.json` (the mission files) in story order, the missions only one side plays are left out once the side is
+  chosen. Nothing in it is a written list.
+- **Mission complete**: after each mission a short card takes the place of the pass screen: the medals as stars,
+  what was earned (nishka, Dharma, XP, things), the chapter's bar moving up with its mission dots, the story %, then
+  the next mission and one line about it. Continue (or Enter) goes on as before (`data-action="continue"`).
+- A browser driven by a test (`navigator.webdriver`), or a link straight into play (`?skipintro`, `?mission=`,
+  `?title=0`), gets a player "Player 1" at once, so the older tests start from the title as before; `?who=1` asks
+  anyway.
+
+**Signing in later (Google or phone), the plan.** Nothing here talks to a server and there are no keys. The record
+is made so a cloud account can be joined to it without changing anything else:
+`{ id, name, crest, color, ns, created_at, last_played_at, summary, cloud: null }`.
+
+1. A small backend (for example Firebase Auth or a game server with OAuth 2 and phone OTP) gives a stable user id.
+   The Android app signs in with the platform's account picker (Credential Manager / Google Sign-In) or an SMS code
+   and hands the page a short-lived token through the WebView bridge; the page never holds a password or a key.
+2. "Link account" on a player card writes `cloud = { provider: 'google' | 'phone', uid, linked_at, synced_at: null }`
+   into that profile only; other players on the same phone stay local.
+3. Sync is by save file: every save is already a self-checked JSON document (`format`, `header`, `checksum`, `body`,
+   doc 11 C11.5) and names its player (`body.profile`). Upload the newest autosave and the manual slots of a linked
+   player, newest `saved_at` wins, keep both on a conflict (the second as a manual slot). Settings follow the same
+   way; the summary line of the card is made again from the newest save.
+4. On a new device, "Sign in" lists the cloud players of that account; picking one makes a local profile with the
+   same `id` and `cloud`, and downloads its saves into its own key space.
+5. Privacy: only the name, crest and saves are sent; no contacts, no location. Unlinking clears `cloud` and keeps the
+   local copy.
+
+Test: `node test_profile.mjs` (about 8 minutes with software WebGL; `PROFILE_ONLY=desktop|phone`): the first launch
+asks the name (typed on the desktop, two taps on the phone), a mission finished by the test hook shows the card and
+its Journey node turns done (pause), a second player starts from nothing (in Hindi, its own setting), switching back
+brings the first player's saves, language and progress, rename and delete (its keys gone), a reload goes straight to
+the title. Pictures: `out/profile/`.
 
 ## Money and the market (`src/game/economy.js`, `src/ui/shop.js`)
 
@@ -417,8 +470,10 @@ the app's own).
   to texels so they do not shimmer). People also have a soft contact shadow under their feet.
 - **Image chain** (`postprocessing` + `n8ao`, exact versions in `package.json`): ambient occlusion (N8AO), depth of field
   in cutscenes (focused on the one the shot looks at), exponential height haze coloured like the horizon and glowing
-  toward the sun, exposure, bloom on the sky and the brightest highlights, ACES filmic tone mapping, a warm colour
-  grade per time of day (warm highlights, slightly cool shadows), vignette and fine grain, SMAA anti-aliasing.
+  toward the sun, exposure, bloom on the sky and the brightest highlights, ACES filmic tone mapping, a colour grade
+  per time of day (`phone.js` GRADE_CORE, the same on the phone: saturation with vibrance, so dull dust and leaves gain
+  colour while skin and red cloth do not glow; cool shadows and warm highlights; contrast as a filmic S-curve that rolls
+  off deep shade and the bright sky instead of clipping them), vignette and fine grain, SMAA anti-aliasing.
 - **Ground life**: instanced tufts of dry and green grass in patches, small weeds, pebbles, and dry leaves under the
   trees, on open ground only (the tile's roads, yards, fields, water and house footprints are drawn into a 1 m mask),
   swaying in the wind and growing out of the ground with distance; dust puffs from running feet; floating dust
@@ -426,8 +481,11 @@ the app's own).
 - **Ground detail** (`terrain.js`): every ground photo gets lighter dust and darker earth over tens of metres, some
   redder or greyer earth, dry grass cover in patches and damp spots, all from one small tiling noise texture, and is
   kept matte. The base photo is read a second time, larger and turned, so it does not repeat. A painted map of the
-  school of arms adds the footpaths, worn and damp patches and the packed clay of the wrestling ring. The low tier
-  reads less: one noise size, the photo once, and the noise on the base layer only.
+  school of arms adds the footpaths, worn and damp patches and the packed clay of the wrestling ring. The fine grain of
+  dry earth the soft ground photos lack (clods, crumbs and small pale stones a few decimetres across, from the same
+  noise read at 6 m) is on the base layer in every tier, and the dust is kept pale and greyish rather than orange. The
+  low tier reads less: one slow noise size, the photo once; the layers blended over the base get the slow patches only
+  (the phone's low step: nothing).
 - **Clouds** (`clouds.js`): a dome with soft drifting clouds from the same noise, lit by the sun of the hour, fading
   into the haze at the horizon.
 - **School of arms** (`src/school.js`, models in `kit.js`): the ch01 ground is dressed from the mission data. Huts,
@@ -435,11 +493,18 @@ the app's own).
   banyan with the teacher's seat, a peepal, date palms and groves of the tree models. Every piece keeps clear of the
   mission's places, the paths between them, the shooting lane and the bird tree; what does not fit is left out
   (`world.dress.skipped`). All of it is made in code from wood, thatch, straw, rope, clay, cloth and stone and merged
-  into a few meshes per material.
+  into a few meshes per material. Nothing is a true circle or a clean colour: the round huts' walls and thatch cones
+  waver, lean and sag a little, the eaves hang raggedly, and the weathering is in the vertex colours (mud walls darker
+  in the splash zone near the ground and in the shade of the eaves, thatch grey and dark toward the eaves, paler where
+  it was patched higher up).
+- **Far trees** (`world.js`): clumps of leaves with a pattern of lit sprays and dark gaps, darker underneath; toward the
+  outline of each clump the gaps are cut away, so a crown is ragged against the sky, not a smooth ball. Their greens
+  are the dusty olive of the dry season, a few yellower or browner.
 - **Camera**: over the right shoulder, a critically damped spring on the hero's head (softer up and down), pulls in
   in front of walls and eases back out, a wider view when running, a small step bob and sway.
-- **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.5), cloth and hair as
-  physical materials with sheen, jewellery and weapons as real metal (metalness 1) reflecting the sky.
+- **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.6, the sky's reflection
+  at three quarters: a soft sheen, not a plastic gloss), cloth (sky reflection at 0.8) and hair as physical materials
+  with sheen, jewellery and weapons as real metal (metalness 1) reflecting the sky.
 - **People in the walker** stand in small groups, take turns talking (the `talk` clip), shift their weight (the idle
   clip at different speeds), look at whoever talks and now and then at the player, and turn to him when he comes close;
   one sits (`sit_cross`).
@@ -569,6 +634,9 @@ what plays where and when.
   `settings.js`, `strings.js` (English and Hindi words, opening narration, tips), `make_data.mjs` (chapters, missions
   and map data for the menus, `site/assets/game/ui_data.json`), `copy_fonts.mjs` (the Hindi fonts to `site/fonts/`);
   `test_screens.mjs` — the screens test
+- `src/ui/profiles.js` (the player profiles' store, `scopeKey`), `profile_ui.js` (who is playing, the player chip,
+  Players, the mission complete card), `journey.js` (the progress model and the Journey screen), `profile_words.js`
+  (their words in English and Hindi, the crests); `test_profile.mjs` — their test
 - `src/game/player/` — the hero's controls (above); `src/ui/controls.js`, `controls_page.js` — the touch layout and the
   Controls page; `test_controls.mjs` — the controls test
 - `src/game/townlife.js`, `townlife_words.js` — town life: errands, night and day, reactions; `test_crowd.mjs` — its test

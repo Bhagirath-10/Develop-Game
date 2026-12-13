@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions]
+        key: [heat, crowd, economy, jobs, rides, patra, radar, echoes, moves, speed, playtest, sound, missions, text, hud, profile, mapflow, talk, look, encounters]
     steps:
       - uses: actions/checkout@v4
       - name: The tested page (artifact preview-site of this run)

@@ -19,12 +19,14 @@ import { loadDevanagari } from '../game/hud.js';
 import { audio } from '../audio/audio.js';
 import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
+import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
+import { PW } from './profile_words.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FIRST = 'ch01_school_of_arms';           // the story starts here (New game, chapter 1 of the Chapters menu)
-const PAUSE_TABS = ['map', 'journal', 'path', 'settings', 'save', 'load', 'controls'];
+const PAUSE_TABS = ['map', 'journal', 'path', 'journey', 'settings', 'save', 'load', 'controls'];
 const chapterSlot = (n) => `chapter_${String(n).padStart(2, '0')}`;
 
 // a chariot wheel: twelve spokes, rim studs (the emblem, the loading and the saving sign)
@@ -46,6 +48,7 @@ class Ui {
   //        quality(), tune, placeKm, loadAroundKm, timeName(), setTimeName(), look(dx, dy), errors }
   constructor(ctx) {
     this.c = ctx; this.P = ctx.params;
+    this.prof = new ProfileUi(this);          // before the settings: they are the active player's
     this.settings = loadSettings(null);
     audio.setVolumes(this.settings);
     this.lang = pickLanguage(this.settings, this.P);
@@ -76,7 +79,7 @@ class Ui {
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && !this.direct) this.pause(); });
     addEventListener('resize', () => { this.needRender = 2; });
   }
-  t(k) { return (S[this.lang] && S[this.lang][k]) || S.en[k] || k; }
+  t(k) { return (S[this.lang] && S[this.lang][k]) || S.en[k] || (PW[this.lang] && PW[this.lang][k]) || PW.en[k] || k; }
   tx(obj) { if (!obj) return ''; return textOf(obj, (key, t) => (this.lang === 'hi' ? HI[key] ?? t.hi ?? null : null)); }
   get game() { return this.c.game(); }
   lt(o) { return o ? (o[this.lang] || o.en) : ''; }
@@ -98,7 +101,8 @@ class Ui {
     document.documentElement.lang = this.lang;
     if (this.direct) { this.setMode('play'); return; }
     this.c.setTimeName('evening');
-    this.setMode('title');
+    this.prof.refreshSummary();
+    this.setMode(this.prof.needWho() ? 'who' : 'title');       // first launch: who is playing
   }
   // true: the world stands still (pause, loading)
   // (also a full panel of the main menu: it covers the world, so the world is not drawn behind it)
@@ -106,7 +110,7 @@ class Ui {
   // per frame: play time, autosave timer, the camera of the title and the opening (true: the UI placed the camera)
   update(dt) {
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
-    if (this.mode === 'title' || this.mode === 'menu') { this.titleCam.update(dt); return true; }
+    if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
     if (this.mode === 'ending') { if (this.endingCam) this.endingCam.update(dt); this.tickEnding(dt); return true; }
     if (this.mode === 'loading' || (this.mode === 'pause' && this.camHold)) return true;
@@ -138,9 +142,9 @@ class Ui {
     const was = this.mode; this.mode = m;
     document.body.classList.toggle('ui-on', m !== 'play');
     document.body.classList.toggle('ui-intro-on', m === 'intro' || m === 'ending');
-    document.body.classList.toggle('ui-title-on', m === 'title' || m === 'menu');
+    document.body.classList.toggle('ui-title-on', m === 'title' || m === 'menu' || m === 'who');
     if (m === 'play') { this.c.setView('follow'); this.c.looks.overview = false; }
-    else if (m === 'title' || m === 'menu' || m === 'intro' || m === 'ending') this.c.setView('free');
+    else if (m === 'title' || m === 'menu' || m === 'who' || m === 'intro' || m === 'ending') this.c.setView('free');
     if (m === 'pause' && was !== 'pause') this.needRender = 1;
     this.render();
   }
@@ -163,6 +167,7 @@ class Ui {
     else if (this.mode === 'pause') this.view = this.renderPauseStack();
     else if (this.mode === 'intro') this.view = this.renderIntro();
     else if (this.mode === 'ending') this.view = renderEnding(this.layer, this);
+    else if (this.mode === 'who') this.view = this.prof.renderWho(this.layer);
     this.focusGroup = this.view && this.view.group || null;
     this.focusFirst();
     this.renderHints();
@@ -185,9 +190,10 @@ class Ui {
     const v = el('div', 'ui-title', this.layer);
     const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
-      `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">Rise of a Maharathi</div><div class="t-sub2" lang="hi">रथयुग · महारथी का उदय</div></div>` +
+      `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    this.prof.chip(v);                   // who is playing: tap to switch
     return { el: v };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
@@ -211,11 +217,13 @@ class Ui {
     if (latest) add('continue', this.t('continue'), () => this.continueGame(), this.saveLine(latest.save));
     add('new_game', this.t('new_game'), () => this.newGame());
     add('chapters', this.t('chapters'), () => this.push('chapters'));
+    add('journey', this.t('journey'), () => this.push('journey'));
     add('load_game', this.t('load_game'), () => this.push('load'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('credits', this.t('credits'), () => this.push('credits'));
     const nf = foundEndings().length;
     v.querySelector('.mm-note').innerHTML = `<span class="mm-endings" data-ui="endings_found">${esc(this.t('endings_found'))}: <b>${nf} / 4</b></span>`;
+    this.prof.chip(v);
     return { el: v, group: 'main', back: () => { this.stack = []; this.setMode('title'); } };
   }
   push(id) { this.stack.push(id); this.needRender = 1; this.render(); }
@@ -252,6 +260,7 @@ class Ui {
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -310,7 +319,7 @@ class Ui {
     const q = this.c.quality();
     return [
       ['group', 's_group_lang'],
-      ['language', 'choice', [['system', 's_system'], ['en', null, 'English'], ['hi', null, 'हिन्दी']]],
+      ['language', 'choice', [['en', null, 'English'], ['hi', null, 'हिन्दी']]],
       ['subtitles', 'choice', [['on', 's_on'], ['story', 's_story'], ['off', 's_off']]],
       ['subtitle_size', 'choice', [['S', null, 'S'], ['M', null, 'M'], ['L', null, 'L'], ['XL', null, 'XL']]],
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
@@ -483,6 +492,7 @@ class Ui {
     add('map', this.t('map'), () => this.push('map'));
     add('journal', this.t('journal'), () => this.push('journal'));
     add('path', this.t('path'), () => this.push('path'));
+    add('journey', this.t('journey'), () => this.push('journey'));
     add('settings', this.t('settings'), () => this.push('settings'));
     add('save', this.t('save'), () => this.push('save'));
     add('load', this.t('load'), () => this.push('load'));
@@ -806,6 +816,7 @@ class Ui {
     };
     const save = await SV.makeSave(slot, kind, header, body);
     const ok = await SV.writeSlot(slot, save);
+    if (ok) this.prof.noteSave(save);              // the player card's progress line
     this.lastSave = { slot, ok, position: pos, mission: header.mission, checkpoint: header.checkpoint, time: body.world.time };
     setTimeout(() => this.showSaving(false), 1500);
     if (this.mode === 'pause' && this.screenId() === 'save') { const f = this.focusedKey(); this.render(); this.refocus(f); }
@@ -831,6 +842,7 @@ class Ui {
   listenGame(g) {
     const b = g.bus; const mem = (m) => { this.memory.push({ mission: g.def.id, ...m }); if (this.memory.length > 200) this.memory.shift(); };
     b.on('MissionStarted', (e) => mem({ t: 'start', mission: e.missionId }));
+    this.prof.listen(g);                 // the mission complete card
     b.on('ObjectiveCompleted', (e) => mem({ t: 'obj', id: e.objectiveId }));
     b.on('DialogueLine', (e) => mem({ t: 'line', conv: e.conversation, index: e.index, speaker: e.speaker }));
     b.on('MissionFailed', () => mem({ t: 'fail' }));
@@ -897,6 +909,7 @@ class Ui {
   onKey(e) {
     const code = e.code; const m = this.mode;
     if (m === 'boot') return;
+    if (this.prof.inputKey(e)) return;                                       // typing a player's name
     if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
     if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); return true; };
@@ -943,8 +956,9 @@ class Ui {
   focusFirst() {
     if (!this.view) return;
     const list = this.focusables(); if (!list.length) return;
-    if (this.device === 'touch' && this.mode !== 'pause') { this.focusEl(list[0], true); return; }
-    this.focusEl(list[0]);
+    const first = (this.view.focusFirst && this.view.focusFirst()) || list[0];
+    if (this.device === 'touch' && this.mode !== 'pause') { this.focusEl(first, true); return; }
+    this.focusEl(first);
   }
   focusEl(x, quiet) {
     if (!x) return;
@@ -1001,7 +1015,7 @@ class Ui {
       if (m === 'title') { if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }
       else if (m === 'intro') { if (B(0) || B(1) || B(9)) this.holdStart('pad'); else this.holdEnd('pad'); }
       else if (m === 'ending' && this.ending && this.ending.step < this.ending.cards.length) { if (pressed(0)) this.endingNext(); }
-      else if (m === 'menu' || m === 'pause' || m === 'ending') {
+      else if (m === 'menu' || m === 'pause' || m === 'ending' || m === 'who') {
         if (this.map && !this.modal) { const z = (p.buttons[7]?.value || 0) - (p.buttons[6]?.value || 0); this.map.pad(ax(0), ax(1), z); }
         if (dir('up', B(12) || (!this.map && ax(1) < -0.5))) this.move(-1, 'v');
         if (dir('down', B(13) || (!this.map && ax(1) > 0.5))) this.move(1, 'v');
@@ -1022,6 +1036,7 @@ class Ui {
   testApi() {
     const u = this;
     return {
+      profiles: u.prof.testApi(),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
       focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
@@ -1029,6 +1044,7 @@ class Ui {
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
       holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
+      saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot), playEnding: (id) => u.playEnding({ id, found: foundEndings() }),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },

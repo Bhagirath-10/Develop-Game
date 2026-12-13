@@ -112,7 +112,7 @@
     "arrival_scenes_per_hero": 60
   },
   "settings_defaults": {
-    "language": "system",
+    "language": "en",
     "subtitles": "on",
     "subtitle_size": "M",
     "subtitle_bg_opacity": 60,

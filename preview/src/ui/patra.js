@@ -78,11 +78,11 @@ export class Patra {
     const ui = h.ui;
     this.panel = el('div', 'pt-panel', ui.root); this.panel.dataset.patra = 'panel';
     // the desktop: a small leaf chip by the language button (a badge when a leaf is unread)
-    this.chip = el('button', 'pt-chip', ui.root, `${LEAF_SVG}<span class="nm"></span><kbd>B</kbd><span class="pt-badge"></span>`); this.chip.type = 'button'; this.chip.dataset.patra = 'chip';
+    this.chip = el('button', 'pt-chip', ui.root, `${LEAF_SVG}<span class="nm"></span><kbd>U</kbd><span class="pt-badge"></span>`); this.chip.type = 'button'; this.chip.dataset.patra = 'chip';
     this.chip.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
     // the phone: one more button in the top bar (weapon, satchel, quick, whistle, patra)
     this.btn = el('button', 'hc-btn on pt-tbtn', ui.touch, `${LEAF_SVG}<span class="nm"></span><span class="pt-badge"></span>`); this.btn.type = 'button'; this.btn.dataset.hc = 'patra';
-    this.btn.style.left = '71%'; this.btn.style.top = '9%'; this.btn.style.setProperty('--s', '52px');
+    this.btn.style.left = '32%';   /* left of the weapon button: 71.5% is the view button (acts) */ this.btn.style.top = '9%'; this.btn.style.setProperty('--s', '52px');
     this.btn.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
     addEventListener('keydown', (e) => this.onKey(e), true);
     this.badge();
@@ -371,12 +371,12 @@ export class Patra {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (!this.open) {
-      if (e.code === 'KeyB' && !e.repeat) { if (this.show(true)) eat(); }
+      if (e.code === 'KeyU' && !e.repeat) { if (this.show(true)) eat(); }
       return;
     }
     if (e.repeat && !/^Arrow/.test(e.code)) { eat(); return; }
     switch (e.code) {
-      case 'KeyB': this.show(false); break;
+      case 'KeyU': this.show(false); break;
       case 'ArrowUp': case 'KeyW': this.moveSel(-1); break;
       case 'ArrowDown': case 'KeyS': this.moveSel(1); break;
       case 'KeyQ': case 'ArrowLeft': case 'KeyA': case 'PageUp': this.tabStep(-1); break;

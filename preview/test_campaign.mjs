@@ -123,7 +123,7 @@ async function firstLaunch(S, name) {
   await page.waitForFunction(() => window.__preview.ui.introLine() !== null);
   await E(() => window.__preview.ui.holdIntro(true));
   const co = await E(() => ({ cold: window.__preview.ui.coldOpen(), sub: document.querySelector('.in-sub span')?.textContent, place: document.querySelector('.in-place')?.textContent }));
-  check(`${name}: the cold open plays first (Kurukshetra, the eighteenth night)`, !!co.cold && /Kurukshetra/.test(co.place || '') && /eighteenth night/i.test(co.sub || ''), co);
+  check(`${name}: the cold open plays first (Kurukshetra, the eighteenth night)`, !!co.cold && /Kurukshetra/.test(co.place || '') && /eighteenth night/i.test(co.place || '') && !!co.sub, co);
   await sleep(1200); await P.shot('01_cold_open', 'cold open: the last night of the war, the gate, the burning camp');
   // on to the runner and the face (the question)
   await E(() => window.__preview.ui.holdIntro(false));

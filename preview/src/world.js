@@ -101,24 +101,35 @@ LEAF_MAT.onBeforeCompile = (sh) => {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeafP = position; vLeafN = normal;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D leafTex;\nvarying vec3 vLeafP;\nvarying vec3 vLeafN;')
     .replace('#include <color_fragment>', `#include <color_fragment>
-      {
-        vec3 ln = normalize(vLeafN);
-        float t = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
-        diffuseColor.rgb *= (0.4 + 1.0 * t) * (0.55 + 0.45 * smoothstep(-0.6, 0.7, ln.y));
-      }`);
+      vec3 ln = normalize(vLeafN);
+      float lt = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.2).r;
+      // sprays lit, the gaps between them dark, the underside in the crown's own shade, the top a little yellower
+      diffuseColor.rgb *= (0.4 + 1.0 * lt) * (0.5 + 0.5 * smoothstep(-0.6, 0.7, ln.y));
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(1.08, 1.04, 0.86), smoothstep(0.3, 0.9, ln.y) * lt);`)
+    // a ragged edge: toward the outline of each clump (the surface seen edge-on) the darker gaps of the pattern are cut
+    // away, so the crown is not a smooth ball against the sky
+    .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      // (the pattern read again larger, sprays and gaps of one to three metres, so the cut still shows from a hundred
+      // metres, where the fine pattern is averaged away)
+      { float rim = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+        float lc = texture2D(leafTex, vec2(vLeafP.x + vLeafP.z * 0.6, vLeafP.y - vLeafP.z * 0.5) * 0.06 + 0.37).r;
+        if (LEAF_CUT mix(lt, lc, 0.65) < rim * 1.35 - 0.32) discard; }`);
+  sh.fragmentShader = sh.fragmentShader.replace('LEAF_CUT', '');
 };
 LEAF_MAT.customProgramCacheKey = () => 'far-leaves';
 // the phone's one-draw trees: the leaf material, and the trunk's colour where `bark` is 1
 const TREE_MAT_PHONE = LEAF_MAT.clone();
 TREE_MAT_PHONE.onBeforeCompile = (sh) => {
   LEAF_MAT.onBeforeCompile(sh);
+  sh.fragmentShader = sh.fragmentShader.replace('if ( mix(', 'if (vBark < 0.5 && mix(');
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bark;\nvarying float vBark;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = bark;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBark;')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.042, 0.023, 0.011), vBark);');
 };
 TREE_MAT_PHONE.customProgramCacheKey = () => 'far-trees-phone';
-const LEAF_COLOURS = { neem: [0x3d5a1e, 0x4b6a24, 0x334f1a], fig: [0x2f4f1c, 0x3b5c22, 0x45642a], bush: [0x55602a, 0x4a5a25] };
+// dusty dry-season greens: olive, some yellower or browner crowns among them, never a clean bright green
+const LEAF_COLOURS = { neem: [0x3e5222, 0x4a5a26, 0x34461c, 0x56582a], fig: [0x31471e, 0x3c5224, 0x48582a], bush: [0x5a5a2c, 0x4c5226, 0x625a30] };
 
 // Far trees of one tile: one instanced trunk + leaf-clump mesh per model.  Trees near the walker are left out here
 // and drawn by NearTrees with the real models; on the phone tier so are the trees past its view distance (the

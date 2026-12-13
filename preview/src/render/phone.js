@@ -50,6 +50,20 @@ vec3 phSkyHaze( vec3 col, vec3 rd ) {
   float amount = rd.y < 0.0 ? 1.0 : phHaze2.w * exp( - rd.y * 7.0 );
   return mix( min( col, vec3( 200.0 ) ), phScatter( rd ), clamp( amount, 0.0, 1.0 ) );
 }`;
+// The colour grade in display space (the image chain's GradeEffect and the phone's tone mapping share it):
+// saturation with vibrance (dull colours gain more than strong ones, so skin and red cloth do not glow), cool shadows
+// and warm highlights, a filmic S-curve for contrast (the contrast is in the mid-tones; deep shade and the bright sky
+// roll off softly instead of clipping), and a gain per channel.
+export const GRADE_CORE = /* glsl */ `
+vec3 gradeCore( vec3 c, float sat, float vib, float contrast, vec3 warm, vec3 cool, vec3 gain ) {
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float s = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) );
+  c = mix( vec3( l ), c, sat * ( 1.0 + vib * ( 1.0 - smoothstep( 0.0, 0.45, s ) ) ) );
+  c += cool * ( 1.0 - smoothstep( 0.0, 0.5, l ) ) + warm * smoothstep( 0.35, 1.0, l );
+  c = clamp( c, 0.0, 1.0 );
+  c = mix( c, c * c * ( 3.0 - 2.0 * c ), clamp( ( contrast - 1.0 ) * 3.0, -1.0, 1.0 ) );
+  return c * gain;
+}`;
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\n  varying float vFogDepth;\n  varying vec3 vFogDir;\n#endif\n';
 // the world offset from the camera: the view position turned back by the view matrix's rotation (row vector times it)
@@ -63,15 +77,12 @@ C.opaque_fragment = C.opaque_fragment.replace(
   'if ( any( isnan( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );\n#ifdef USE_FOG\noutgoingLight = phHazeApply( outgoingLight, vFogDir );\n#endif\ngl_FragColor = vec4( min( outgoingLight, vec3( 2000.0 ) ), diffuseColor.a );');
 // exposure (toneMappingExposure) and ACES as the image chain's, then its colour grade and vignette (GRADE below)
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `${PH_NAMES.filter((n) => /Grade/.test(n)).map((n) => `uniform vec4 ${n};`).join('\n')}
+${GRADE_CORE.replace(/gradeCore/g, 'phGradeCore')}
 vec3 CustomToneMapping( vec3 color ) {
   vec3 c = ACESFilmicToneMapping( color );
   if ( phGrade0.z < 0.5 ) return c;
   c = pow( clamp( c, 0.0, 1.0 ), vec3( 1.0 / 2.2 ) );
-  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = mix( vec3( l ), c, phGrade0.x );
-  c += phGrade2.xyz * ( 1.0 - smoothstep( 0.0, 0.5, l ) ) + phGrade1.xyz * smoothstep( 0.35, 1.0, l );
-  c = ( c - 0.5 ) * phGrade0.y + 0.5;
-  c *= phGrade3.xyz;
+  c = phGradeCore( c, phGrade0.x, phGrade3.w, phGrade0.y, phGrade1.xyz, phGrade2.xyz, phGrade3.xyz );
   vec2 vd = gl_FragCoord.xy * vec2( phGrade1.w, phGrade2.w ) - 0.5;
   c *= 1.0 - phGrade0.w * smoothstep( 0.1, 0.75, dot( vd, vd ) * 2.2 );
   return pow( clamp( c, 0.0, 1.0 ), vec3( 2.2 ) );

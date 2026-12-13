@@ -16,7 +16,7 @@ const _v = new THREE.Vector3();
 const STICK_R = 56;
 
 // period signs drawn as small SVGs (no icon font): a fist, a blade, a mace, a spear, a bow, a shield ...
-const ICON = {
+export const ICON = {
   fists: '<path d="M7 14v-4a2 2 0 0 1 4 0v-2a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5z"/>',
   sword: '<path d="M18 4l2 2-9 9-2-2zM9 13l2 2-3 3-2-2zM5 19l-1 1"/>',
   mace: '<circle cx="16" cy="8" r="4"/><path d="M13 11l-8 8"/>',
@@ -100,7 +100,7 @@ body.hero-touch .hc-bars { top: calc(126px * var(--hud, 1)); width: calc(110px *
 // the touch buttons: [name, x %, y %, size px, contexts it shows in]
 const BTN = [
   ['attack', 88, 75, 88], ['second', 75.5, 59, 64], ['third', 92.5, 54, 58], ['context', 70.5, 83, 66], ['dodge', 63, 66, 56], ['target', 79.5, 39, 50],
-  ['faster', 77.5, 58, 66], ['slower', 78.5, 80, 56], ['weapon', 40, 9, 52], ['satchel', 48, 9, 52], ['quick', 55.5, 9, 46], ['whistle', 63.5, 9, 52],
+  ['faster', 77.5, 58, 66], ['slower', 78.5, 80, 56], ['weapon', 40, 9, 52], ['satchel', 48, 9, 52], ['quick', 55.5, 9, 46], ['whistle', 63.5, 9, 52], ['view', 71.5, 9, 46],
 ];
 
 export class Controls {
@@ -244,7 +244,7 @@ export class Controls {
     if (!box.classList.contains('on')) this.openedAt = performance.now();
     box.innerHTML = `<h4>${esc(menu.a.name())}</h4>`;
     menu.list.forEach((o, i) => {
-      const b = el('button', 'hc-row' + (i === menu.sel ? ' sel' : ''), box, `<kbd>${keys[o] || i + 1}</kbd><span>${esc(this.t(o))}</span>`);
+      const b = el('button', 'hc-row' + (i === menu.sel ? ' sel' : ''), box, `${this.isTouch ? '' : `<kbd>${keys[o] || i + 1}</kbd>`}<span>${esc(this.t(o))}</span>`);
       b.type = 'button'; b.dataset.hc = o;
       b.addEventListener('click', () => { if (!this.fresh()) this.h.social.choose(o); });
     });
@@ -261,7 +261,7 @@ export class Controls {
     if (!items.length) grid.textContent = this.t('empty_bag');
     items.forEach((it, i) => {
       const q = h.satchel.quick.indexOf(it.id);
-      const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `<kbd>${i + 1}</kbd><span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
+      const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `${this.isTouch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
       b.type = 'button'; b.dataset.hc = it.id;
       b.addEventListener('click', () => { if (this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
     });
@@ -365,6 +365,7 @@ export class Controls {
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', null, `<span style="font-size:9px">${esc(h.itemName(qid).split(' ').slice(-1)[0])}</span><span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
     else delete L.quick;
+    if (h.acts) h.acts.layout(L, ctxAct, this);          // the view button, the gesture wheel, the silent kill (acts.js)
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
     // a menu open (talk, satchel): only the top bar stays; the menu has the screen
     if (h.social.menu || h.satchelOpen || h.shopOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];

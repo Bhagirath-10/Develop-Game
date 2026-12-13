@@ -110,8 +110,11 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 0.86, 0.7) * 0.85, pt.b);
         ${layer === 'grass' ? 'diffuseColor.a *= 1.0 - max(pt.r, pt.b);' : ''}`;
     if (GROUND_Q.min && layer === 'over') { sh.fragmentShader = fs.replace('#include <roughnessmap_fragment>', matte); return; }
-    if (!full && layer !== 'base') {          // low: the layers blended over the base get the painted place only
-      sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>\n      { vec3 pt = gPaint(); ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
+    if (!full && layer !== 'base') {          // low: the layers blended over the base get the slow patches and the painted place only
+      sh.fragmentShader = fs.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 pt = gPaint(); vec4 nA = texture2D(uNoise, vGAbs / 240.0);
+        diffuseColor.rgb *= mix(0.8, 1.12, nA.r * 0.6 + nA.a * 0.4) * mix(vec3(0.97, 1.0, 1.04), vec3(1.05, 0.98, 0.92), smoothstep(0.3, 0.75, nA.a));
+        ${paint} }`).replace('#include <roughnessmap_fragment>', matte);
       return;
     }
     // the noise is read once at the start of the fragment: nA over 240 m, nB over 31 m (low: nA again, one read less)
@@ -139,6 +142,14 @@ export function addGroundDetail(mat, opts = {}) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.86, 0.98, 0.5), vec3(1.12, 1.04, 0.62), n3), grassy * 0.7);
         // damp darker spots
         diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.7, 0.88, nA.b);
+        // the fine grain of dry earth (a few decimetres: clods, crumbs, small pale stones), which the soft ground
+        // photos lack; it fades into their average with distance through the mipmaps
+        vec4 nC = texture2D(uNoise, vGAbs / 6.3 + vec2(0.71, 0.13));
+        diffuseColor.rgb *= mix(0.8, 1.12, nC.b * 0.55 + nC.g * 0.45) * mix(0.86, 1.1, nC.r * 0.6 + nC.a * 0.4);
+        float pebble = smoothstep(0.86, 0.9, nC.b) * (1.0 - grassy) * (1.0 - pt.b);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.05, 1.0) * 1.15, pebble * 0.45);
+        // sun-baked dust is a little greyer than the photos
+        diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, 0.94);
         ${paint}
       }`);
     fs = fs.replace('#include <roughnessmap_fragment>', matte);

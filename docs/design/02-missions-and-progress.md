@@ -463,6 +463,14 @@ counts the endings found on the device (`preview/src/ui/story.js`). Its HUD show
 stages the great choices (and any answer worth 8 Dharma or more), and keeps the answers on a "Your path" page with an
 omen of the ending in view (`preview/src/game/campaign.js`).
 
+**The world remembers** **[DESIGN]** (`preview/src/game/echoes.js`): a deed log in the save (great choices, band
+crossings, crimes, missions won, chance meetings helped or walked past, alms, foes spared or slain). A town crier, the
+sutradhara or a passing group tells the latest deed (at most one line every ~80 s of free play); greetings and the talk
+menu change with the town's mood (feared, loved, mocked); a person the hero wronged will not talk or trade; guards warn
+and watch a Crooked or Cruel hero. Someone he helped comes back with a gift; a man he spared warns him of an ambush
+(marked on the map). "Ask for news" can give a rumour that marks a place; the person there tells it and gives a little.
+The ending screen lists "Because you…" lines: the side, the night, the band and the deeds that led there.
+
 **Never allowed:** the game does not let the player harm children. **[DESIGN]**
 
 ## B8. Money: nishka, cattle and grain

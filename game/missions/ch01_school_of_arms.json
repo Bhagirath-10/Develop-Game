@@ -5,7 +5,7 @@
   "title": { "key": "m.ch01_school_of_arms.title", "en": "The School of Arms", "hi": "शस्त्र-विद्यालय" },
   "summary": {
     "key": "m.ch01_school_of_arms.summary",
-    "en": "You are the new armoury boy at the school of Drona in Hastinapura. Carry the bows, set the target for the teacher's test without the princes seeing you, gather the spent arrows, and take your first shots."
+    "en": "You are the new armoury boy. Carry the bows, hide the target, shoot."
   },
   "chapter": 1,
   "kingdom": "kuru",
@@ -57,7 +57,7 @@
         { "do": "play_cutscene", "conversation": "c_intro" }
       ],
       "objectives": [
-        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_intro", "en": "Listen to the armoury master." }, "target": "c_intro", "show_blip": false }
+        { "id": "watch_intro", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_intro", "en": "Listen to the armoury master" }, "target": "c_intro", "show_blip": false }
       ],
       "next": "carry_bows"
     },
@@ -65,13 +65,13 @@
       "id": "carry_bows",
       "on_enter": [
         { "do": "give_item", "item": "item_bow_bundle" },
-        { "do": "show_hint", "text": { "key": "hint.carry", "en": "You cannot run while you carry a heavy load. Walk." } },
+        { "do": "show_hint", "text": { "key": "hint.carry", "en": "Walk while carrying" } },
         { "do": "play_dialogue", "conversation": "c_walk_talk" }
       ],
       "objectives": [
         {
           "id": "deliver_bows", "type": "deliver",
-          "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range." },
+          "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
           "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 4
         }
       ],
@@ -79,7 +79,7 @@
         {
           "id": "dropped_bows",
           "when": { "type": "not", "of": [ { "type": "has_item", "item": "item_bow_bundle" } ] },
-          "reason": { "key": "m.ch01.f.dropped", "en": "You lost the princes' bows." }
+          "reason": { "key": "m.ch01.f.dropped", "en": "You lost the bows." }
         }
       ],
       "on_exit": [ { "do": "take_item", "item": "item_bow_bundle" } ],
@@ -96,7 +96,7 @@
       "objectives": [
         {
           "id": "place_bird", "type": "reach_unseen",
-          "hud": { "key": "m.ch01.o.place_bird", "en": "Put the wooden bird on the high branch. Do not let the princes see you." },
+          "hud": { "key": "m.ch01.o.place_bird", "en": "Put the bird up. Stay unseen." },
           "target": "item_wooden_bird", "location": "loc_school_tree_target", "radius_m": 2,
           "params": { "watchers": ["arjuna", "yudhishthira", "duryodhana", "bhima"], "cover": ["hedge", "cart", "tree"], "detect_meter_s": 1.5 }
         }
@@ -105,7 +105,7 @@
         {
           "id": "seen",
           "when": { "type": "flag", "flag": "ch01.seen_placing", "equals": true },
-          "reason": { "key": "m.ch01.f.seen", "en": "The princes saw the target. The teacher's test is spoiled." }
+          "reason": { "key": "m.ch01.f.seen", "en": "The princes saw you." }
         }
       ],
       "on_exit": [
@@ -118,7 +118,7 @@
       "id": "the_test",
       "on_enter": [ { "do": "play_cutscene", "conversation": "c_the_test" } ],
       "objectives": [
-        { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test." }, "target": "c_the_test", "show_blip": false }
+        { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
       ],
       "next": "collect_arrows"
     },
@@ -129,12 +129,12 @@
         { "do": "spawn_prop", "id": "spent_arrows", "model": "arrow_group_12", "location": "loc_school_range" },
         { "do": "start_timer", "timer": "arrows", "seconds": 150 },
         { "do": "start_timer", "timer": "arrows_fast", "seconds": 90 },
-        { "do": "show_hint", "text": { "key": "hint.collect", "en": "Spent arrows glint in the grass. Iron heads are costly: find all of them." } }
+        { "do": "show_hint", "text": { "key": "hint.collect", "en": "Find every arrow" } }
       ],
       "objectives": [
         {
           "id": "pick_arrows", "type": "collect",
-          "hud": { "key": "m.ch01.o.pick_arrows", "en": "Gather the spent arrows (12) before the next round." },
+          "hud": { "key": "m.ch01.o.pick_arrows", "en": "Pick up the arrows (12)" },
           "target": "spent_arrows", "count": 12, "time_limit_s": 150
         }
       ],
@@ -142,7 +142,7 @@
         {
           "id": "too_slow",
           "when": { "type": "timer_expired", "timer": "arrows" },
-          "reason": { "key": "m.ch01.f.slow", "en": "The princes started shooting again with arrows still on the range." }
+          "reason": { "key": "m.ch01.f.slow", "en": "Too slow. The princes shoot again." }
         }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "arrows" }, { "do": "stop_timer", "timer": "arrows_fast" } ],
@@ -159,7 +159,7 @@
       "objectives": [
         {
           "id": "shoot_straw", "type": "hit_targets",
-          "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets. Five arrows, three hits needed." },
+          "hud": { "key": "m.ch01.o.shoot", "en": "Hit the straw targets (3 of 5)" },
           "target": "straw_targets", "count": 3, "minigame": "archery",
           "params": { "arrows": 5, "distance_m": 15, "wind": 0.1, "count_hits_in": "hits" }
         }
@@ -174,7 +174,7 @@
               { "type": "not", "of": [ { "type": "objective_done", "objective": "shoot_straw" } ] }
             ]
           },
-          "reason": { "key": "m.ch01.f.arrows", "en": "Out of arrows. Kripa sends you back to the armoury." }
+          "reason": { "key": "m.ch01.f.arrows", "en": "Out of arrows." }
         }
       ],
       "next": "report"
@@ -188,12 +188,12 @@
       "objectives": [
         {
           "id": "talk_master", "type": "talk_to",
-          "hud": { "key": "m.ch01.o.report", "en": "Report to the armoury master." },
+          "hud": { "key": "m.ch01.o.report", "en": "Go back to the armoury master" },
           "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3
         },
         {
           "id": "answer_retainer", "type": "choose",
-          "hud": { "key": "m.ch01.o.retainer", "en": "A retainer wants to know what the teacher said." },
+          "hud": { "key": "m.ch01.o.retainer", "en": "A servant asks what Drona said" },
           "target": "c_retainer"
         }
       ],
@@ -215,13 +215,13 @@
           { "type": "npc_hurt_by_player", "npc": "npc_bhima" }
         ]
       },
-      "reason": { "key": "m.f.hurt_teacher", "en": "You raised your hand against the school. The guards throw you out." }
+      "reason": { "key": "m.f.hurt_teacher", "en": "You attacked the school." }
     },
     {
       "id": "left_school",
       "when": { "type": "distance_greater", "location": "loc_hastinapura_school", "meters": 200 },
-      "reason": { "key": "m.f.left_school", "en": "You left the school during your work." },
-      "warn_first": { "key": "m.w.go_back_school", "en": "Go back to the school." },
+      "reason": { "key": "m.f.left_school", "en": "You left the school." },
+      "warn_first": { "key": "m.w.go_back_school", "en": "Go back to the school" },
       "warn_seconds": 10
     },
     {
@@ -236,10 +236,10 @@
       "id": "c_intro",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. The teacher eats at sunrise and the princes shoot after. That gives us no time." } },
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.2", "en": "Bows to the range. Strings dry, horns oiled. A wet string is a beating for you, not for me." } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. The princes shoot after sunrise." } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.2", "en": "Take the bows to the range. Keep the strings dry." } },
         { "speaker": "hero", "mood": "calm", "text": { "key": "d.ch01.intro.3", "en": "Yes, master." } },
-        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "And keep your eyes down near the princes. They are the sons of kings. You are the son of nobody." } }
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "Keep your eyes down near the princes. They are kings' sons." } }
       ]
     },
     {
@@ -248,9 +248,9 @@
       "interrupt": "restart_line",
       "max_distance_m": 12,
       "lines": [
-        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "The old teacher came here poor. Now the grandsire himself pays him. Learn from that." } },
-        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall one with the quiet face is Arjuna. The teacher loves him most. Do not tell anyone I said so." } },
-        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he asks for food, give him food." } }
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.1", "en": "Drona came here poor. Now Bhishma himself pays him." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.2", "en": "The tall quiet one is Arjuna. Drona loves him most." } },
+        { "speaker": "npc_o_armoury_master", "text": { "key": "d.ch01.walk.3", "en": "The big one is Bhima. If he wants food, feed him." } }
       ]
     },
     {
@@ -258,24 +258,24 @@
       "kind": "scripted",
       "interrupt": "restart_line",
       "lines": [
-        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.secret.1", "en": "Boy. Take this bird of wood. Put it on the high branch of that tree." } },
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.secret.2", "en": "The princes must not see it go up. A test you have seen coming is no test." } }
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.secret.1", "en": "Boy. Put this wooden bird on that high branch." } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.secret.2", "en": "The princes must not see. A known test is no test." } }
       ]
     },
     {
       "id": "c_the_test",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird on the tree. Do not shoot until I tell you. Yudhishthira, first. What do you see?" } },
-        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "I see the tree, teacher. I see you, and my brothers, and the bird." } },
+        { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.1", "en": "Aim at the bird. Wait for my word. Yudhishthira, what do you see?" } },
+        { "speaker": "npc_yudhishthira", "mood": "calm", "text": { "key": "d.ch01.test.2", "en": "The tree, teacher. You, my brothers, and the bird." } },
         { "speaker": "npc_drona", "mood": "stern", "text": { "key": "d.ch01.test.3", "en": "Stand aside. You will not hit it." } },
-        { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "One by one the others answer the same way. One by one they are sent away." } },
+        { "speaker": "narrator", "text": { "key": "d.ch01.test.4", "en": "The others answer the same. Each is sent away." } },
         { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.5", "en": "Arjuna. What do you see?" } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.6", "en": "Only the bird. Not the tree, not you." } },
-        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Describe the bird." } },
+        { "speaker": "npc_drona", "mood": "calm", "text": { "key": "d.ch01.test.7", "en": "Tell me about the bird." } },
         { "speaker": "npc_arjuna", "mood": "calm", "text": { "key": "d.ch01.test.8", "en": "I see only its head." } },
         { "speaker": "npc_drona", "mood": "proud", "text": { "key": "d.ch01.test.9", "en": "Shoot." } },
-        { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The head of the wooden bird falls into the grass. The teacher embraces his pupil." } }
+        { "speaker": "narrator", "text": { "key": "d.ch01.test.10", "en": "The bird's head falls. Drona embraces his pupil." } }
       ]
     },
     {
@@ -283,20 +283,20 @@
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [
-        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "You found every arrow? Then you have earned five of your own. Reed shafts, no iron. Do not cry if they fly crooked." } },
-        { "speaker": "npc_kripa", "mood": "calm", "text": { "key": "d.ch01.kripa.2", "en": "Feet apart. Draw to the ear, not the chest. Breathe out, then let go." } }
+        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "Every arrow found? Then five arrows are yours." } },
+        { "speaker": "npc_kripa", "mood": "calm", "text": { "key": "d.ch01.kripa.2", "en": "Feet apart. Draw to the ear. Breathe out, let go." } }
       ]
     },
     {
       "id": "c_retainer",
       "kind": "choice",
       "lines": [
-        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "You were near the teacher all morning. My prince wants to know what he whispers to the son of Pandu. A nishka for a good story." } }
+        { "speaker": "npc_x_kaurava_retainer", "mood": "neutral", "text": { "key": "d.ch01.ret.1", "en": "What does Drona tell Arjuna? Tell me, and earn a nishka." } }
       ],
       "choices": [
         {
           "id": "refuse",
-          "text": { "key": "d.ch01.ret.refuse", "en": "I carry bows. I do not carry words." },
+          "text": { "key": "d.ch01.ret.refuse", "en": "I carry bows, not words." },
           "effects": [
             { "do": "add_dharma", "amount": 5 },
             { "do": "set_flag", "flag": "ch01.refused_gossip", "value": true }
@@ -320,29 +320,29 @@
     {
       "id": "c_retainer_refused",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01.ret.r1", "en": "Then carry your bows, nobody. We will remember your face." } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "angry", "text": { "key": "d.ch01.ret.r1", "en": "Then carry your bows. We will remember your face." } } ]
     },
     {
       "id": "c_retainer_sold",
       "kind": "scripted",
-      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. There will be more gold for more stories. The prince likes boys with open ears." } } ]
+      "lines": [ { "speaker": "npc_x_kaurava_retainer", "mood": "amused", "text": { "key": "d.ch01.ret.s1", "en": "Good. More gold for more stories." } } ]
     }
   ],
 
   "medals": [
     {
       "id": "fast_arrows",
-      "text": { "key": "m.ch01.medal.fast", "en": "Gather all arrows in under 90 seconds." },
+      "text": { "key": "m.ch01.medal.fast", "en": "All arrows in 90 seconds" },
       "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "arrows_fast" } ] }
     },
     {
       "id": "five_hits",
-      "text": { "key": "m.ch01.medal.hits", "en": "Hit the straw targets with all five arrows." },
+      "text": { "key": "m.ch01.medal.hits", "en": "Hit with all five arrows" },
       "check": { "type": "counter_at_least", "counter": "hits", "value": 5 }
     },
     {
       "id": "unseen",
-      "text": { "key": "m.ch01.medal.unseen", "en": "Place the bird without any prince turning his head." },
+      "text": { "key": "m.ch01.medal.unseen", "en": "Place the bird unseen" },
       "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch01.half_seen", "equals": true } ] }
     }
   ],

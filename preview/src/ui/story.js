@@ -183,6 +183,7 @@ export function buildPath(body, ui) {
     for (const o of outs) { const m = cam.meta(o.mission); html += `<li><b>${esc(m ? T(m.title) : o.mission)}</b> <span>${esc(o.outcome.replace(/_/g, ' '))}</span></li>`; }
     html += '</ul>';
   }
+  html += deedsHtml(g);
   right.innerHTML = html;
   for (const li of right.querySelectorAll('.pth-list li')) { li.tabIndex = -1; li.dataset.f = 'p'; }
 }
@@ -196,7 +197,7 @@ export function renderEnding(layer, ui) {
   if (E.step < E.cards.length) {
     const c = E.cards[E.step];
     v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}">` +
-      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>${L === 'en' ? `<h2 lang="hi">${esc(D.title.hi)}</h2>` : ''}` : '') +
+      (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>` : '') +
       `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
       `<div class="en-dots">${E.cards.map((_, k) => `<i class="${k === E.step ? 'on' : k < E.step ? 'done' : ''}"></i>`).join('')}</div>` +
       `<button type="button" class="en-next" data-ui="ending_next" data-f="main">${esc(touch ? t('tap_next') : t('enter_next'))}</button></div>`;
@@ -215,9 +216,42 @@ export function renderEnding(layer, ui) {
     `<div class="en-found" data-found="${found.length}"><small>${esc(t('endings_found'))}</small><b>${found.length} / 4</b><div>${ENDING_IDS.map((x) => `<span class="${found.includes(x) ? 'got' : ''}${x === id ? ' now' : ''}">${found.includes(x) ? esc(T(ENDINGS[x].title)) : esc(t('ending_unknown'))}</span>`).join('')}</div></div>` +
     `<div class="en-story"><h4>${esc(t('your_story'))}</h4><p>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : '')}</p>` +
     `<p>${esc(t('p_dharma'))}: <b>${esc(g ? g.hud.t('band_' + band.id) : band.id)}</b> (${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}) · ${esc(t('p_choices'))}: ${cam ? cam.st.choices.length : 0}</p></div>` +
+    becauseHtml(g, id) +
     roll + `<div class="en-btns"><button type="button" class="ui-btn gold" data-ui="ending_keep" data-f="main">${esc(t('keep_playing'))}</button>` +
     `<button type="button" class="ui-btn" data-ui="ending_title" data-f="main">${esc(t('to_title'))}</button></div></div></div>`;
   v.querySelector('[data-ui="ending_keep"]').addEventListener('click', () => ui.endingDone(true));
   v.querySelector('[data-ui="ending_title"]').addEventListener('click', () => ui.endingDone(false));
   return { el: v, group: 'main' };
+}
+
+// ------------------------------------------------------------------ the deeds (src/game/echoes.js)
+// the ending's "Because you…": the side, the night, the Dharma and the deeds that led to this ending
+function becauseHtml(g, id) {
+  const e = g && g.echoes; if (!e) return '';
+  echoStyle();
+  const lines = e.because(id); if (!lines.length) return '';
+  return `<div class="en-because" data-ui="ending_because"><h4>${esc(e.w('because_head'))}</h4><ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+// "Your path": the deeds the town remembers, newest first
+function deedsHtml(g) {
+  const e = g && g.echoes; if (!e) return '';
+  echoStyle();
+  const list = e.deedLines(10);
+  const ch = g.hud.t('chapter');
+  return `<h4>${esc(e.w('deeds_head'))}</h4>` + (list.length ? `<ul class="pth-deeds">${list.map((d) => `<li class="${d.good ? 'up' : d.bad ? 'down' : ''}"><small>${esc(ch)} ${d.ch}</small> ${esc(d.text)}${d.times > 1 ? ` <b>×${d.times}</b>` : ''}</li>`).join('')}</ul>` : `<p class="pth-none">${esc(e.w('deeds_none'))}</p>`);
+}
+let echoStyled = false;
+function echoStyle() {
+  if (echoStyled) return; echoStyled = true;
+  const st = document.createElement('style');
+  st.textContent = `.en-because { margin: 0 auto 18px; text-align: left; max-width: 560px; }
+.en-because h4 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold, #d9a441); text-align: center; }
+.en-because ul { list-style: none; margin: 0; padding: 0; }
+.en-because li { position: relative; padding: 4px 0 4px 18px; font-size: 14px; line-height: 1.45; color: #e2d5bb; }
+.en-because li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--u-gold, #d9a441); }
+.pth-deeds { list-style: none; margin: 0 0 8px; padding: 0; }
+.pth-deeds li { padding: 3px 0 3px 10px; font-size: 13.5px; color: #e2d5bb; border-left: 2px solid rgba(217, 164, 65, 0.35); margin: 3px 0; }
+.pth-deeds li.up { border-left-color: #7fae4a; } .pth-deeds li.down { border-left-color: #b0561f; }
+.pth-deeds li small { color: var(--u-gold, #d9a441); font-size: 11px; letter-spacing: 0.06em; margin-right: 4px; } .pth-deeds li b { color: var(--u-gold2, #f0c24a); font-weight: 600; }`;
+  document.head.appendChild(st);
 }

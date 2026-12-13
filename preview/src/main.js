@@ -653,6 +653,7 @@ function updateCamera(dt) {
     camera.lookAt(p.x, p.y + face - 0.25, p.z);
     return;
   }
+  if (ctl && ctl.view.camera(camera)) { cam.inited = false; return; }     // through the hero's eyes (src/game/player/view.js)
   // the pivot (the hero's head) follows on a spring: quick sideways, softer up and down
   const want = _cp.set(state.pos.x, state.pos.y + 1.55 + (state.camLift || 0), state.pos.z);     // camLift, camFar: higher and further on a horse (src/game/player)
   if (!cam.inited || camTarget.distanceTo(want) > 6) { camTarget.copy(want); cam.vel.set(0, 0, 0); cam.inited = true; }
@@ -775,7 +776,7 @@ function updatePeople(dt) {
     turnHead(n.rig, n.head, 0);
     // someone the player walks up to turns toward him; then back to the group
     if (!n.sitting) {
-      const yawTo = dh < 2.4 ? Math.atan2(state.pos.x - p.x, state.pos.z - p.z) : n.baseYaw;
+      const yawTo = dh < 2.4 && !(ctl && ctl.moves.crouch) ? Math.atan2(state.pos.x - p.x, state.pos.z - p.z) : n.baseYaw;
       let d = yawTo - n.obj.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
       n.obj.rotation.y += d * Math.min(1, dt * 1.6);
     }
