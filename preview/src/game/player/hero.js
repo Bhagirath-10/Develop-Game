@@ -518,7 +518,7 @@ export class HeroControl {
       _h: h,
     };
     // the deeds' state and places to try them (acts.js)
-    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info() });
+    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info(), wheel: h.wheelOpen || h.acts.wheel.open });   // wheel: the weapon wheel or the gesture wheel (acts' own would hide the weapon wheel)
     return Object.assign(api, h.acts.testApi());
   }
 }
