@@ -64,7 +64,7 @@ async function run(name, opts, query) {
   const c = W / 2, rim = c - 4;
   const northBox = (h) => { const x = c - Math.sin(h) * (rim - 18), y = c - Math.cos(h) * (rim - 18); return [Math.round(x - 15), Math.round(y - 15), 30, 30]; };
   const DARK = [27, 20, 13];
-  await E(() => { const P = window.__preview; P.setView('follow'); });
+  await E(() => { const P = window.__preview; P.setView('follow'); const st = P.state(); window.__home = { x: st.x_km, y: st.y_km }; });
   await frames(4);
 
   // ---------------------------------------------------------------- 1. the radar turns with the camera
@@ -136,14 +136,18 @@ async function run(name, opts, query) {
 
   // ---------------------------------------------------------------- 4. the wanted level: the search circle
   step('heat');
+  const hot = () => E(() => {
+    const cv = document.getElementById('minimap'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i] - d[i + 1] > 70 && d[i] - d[i + 2] > 120) n++;
+    return n;
+  });
+  const hot0 = await hot();
   await E(() => window.__preview.radar.setHeat({ level: 2, searchRadius: 70 }));
   await frames(3);
   s = await RS();
   check('the radar sees the wanted level', s.heat && s.heat.level === 2 && Math.abs(s.heat.r - 0.07) < 1e-6, s.heat);
-  const red = await px([0, 0, W, W], [214, 48, 36], 60), saffron = await px([0, 0, W, W], [243, 156, 31], 50);
-  await sleep(450); await frames(2);
-  const red2 = await px([0, 0, W, W], [214, 48, 36], 60), saffron2 = await px([0, 0, W, W], [243, 156, 31], 50);
-  check('the search circle is drawn (red or saffron)', red + saffron > 2000, { red, saffron, red2, saffron2 });
+  const hot1 = await hot(); await sleep(450); await frames(2); const hot2 = await hot();
+  check('the search circle is drawn (its red or saffron rim)', Math.min(hot1, hot2) > hot0 + 600, { hot0, hot1, hot2 });
   await shot('heat', 'wanted: the watch\'s search circle, red and saffron');
   await E(() => window.__preview.radar.setHeat(null)); await frames(2);
   check('no circle once the hero is not wanted', !(await RS()).heat);
@@ -154,11 +158,13 @@ async function run(name, opts, query) {
   // riding at 15 m/s (a gallop): the hero carried north a little every frame
   await E(() => {
     const P = window.__preview; const st = P.state(); const x = st.x_km; let y = st.y_km, t = performance.now(); window.__ride = true;
-    const go = () => { if (!window.__ride) return; const now = performance.now(); y += 15 * Math.min(1, (now - t) / 1000) / 1000; t = now; P.teleportKm(x, y); requestAnimationFrame(go); };
+    // north over the open ground from the start, up to 150 m (a software-drawn frame can take seconds: by the clock)
+    let d = 0; const y0 = y;
+    const go = () => { if (!window.__ride) return; const now = performance.now(); d += 15 * (now - t) / 1000; t = now; P.teleportKm(x, y0 + Math.min(d, 150) / 1000); requestAnimationFrame(go); };
     requestAnimationFrame(go);
   });
   s = await until('the radar looks farther when the hero goes fast', (x) => x.R > R0 + 60, 60000);
-  await E(() => { window.__ride = false; }); await frames(2);
+  await E(() => { window.__ride = false; window.__preview.teleportKm(window.__home.x, window.__home.y); }); await frames(2);
   check('zoomed out at speed', s.R > R0 + 60, { R0: Math.round(R0), R: Math.round(s.R), speed: Math.round(s.speed) });
 
   // ---------------------------------------------------------------- 6. the pause map shows the route

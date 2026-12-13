@@ -15,7 +15,7 @@ export const CELL = 1000 / TILE_CELLS;
 const BAND_LO = 0.6, BAND_HI = 2.0;        // a solid between these heights over the ground blocks walking
 const DEEP_Y = 0.65 - 1.1;                 // the river is too deep below this ground height (main.js WATER_Y - DEEP)
 const MAX_SIDE = 480;                      // the planner's window: at most 480 x 480 cells (1.5 km)
-const MAX_EXPAND = 160000;                 // and at most this many cells looked at, else a straight line
+const MAX_EXPAND = 120000;                 // and at most this many cells looked at (a third in the first window), else a straight line
 
 // --------------------------------------------------------------- one tile's grid
 function heightGrid(tile, ground) {
@@ -195,7 +195,7 @@ export class Nav {
         if (seen[q] === 1 && gs[q] <= g) continue;
         seen[q] = 1; gs[q] = g; from[q] = c; heap.push(q, g + hx(q));
       }
-      if ((++count & 1023) === 0) { if (count > MAX_EXPAND) break; pause(); yield; resume(); }
+      if ((++count & 1023) === 0) { if (count > (wide ? MAX_EXPAND : MAX_EXPAND / 3)) break; pause(); yield; resume(); }
     }
     this.stats.expanded = count;
     if (!found) { this.stats.fails++; this.stats.lastMs = spent + performance.now() - mark; return null; }

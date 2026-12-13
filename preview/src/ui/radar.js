@@ -65,6 +65,8 @@ export class Radar {
     const moved = Math.hypot(me.x - P.x, me.y - P.y) * 1000, tMoved = Math.hypot(tg.x - P.tx, tg.y - P.ty) * 1000;
     // (no way found last time to the same target: try again only now and then, a failed search is the costly kind)
     const want = !(tMoved < 6) || (this.route && !this.routeOk ? now - P.t > 6000 : moved >= REPLAN_M || (now - P.t >= REPLAN_MS && moved > 1.5) || !this.route);
+    // a plan still running while the hero has gone far from where it started (a gallop, a slow phone): start again
+    if (this.job && moved > 50) this.job = null;
     if (!this.job && want && (now - P.t > 400 || !(tMoved < 6) || force)) {
       this.job = this.nav.plan({ x: me.x, y: me.y }, { x: tg.x, y: tg.y }); this.jobT = now;
       P.t = now; P.x = me.x; P.y = me.y; P.tx = tg.x; P.ty = tg.y;
@@ -110,10 +112,11 @@ export class Radar {
     const o = this.o, ctx = this.ctx, W = this.cv.width, c = W / 2, rim = c - 4;
     const me = this.heroKm();
     // speed from the hero's own steps (on foot, horse or chariot alike), smoothed; the radar looks farther when fast
-    if (this.last) { const dt = (now - this.last.t) / 1000; if (dt > 0.02) { const v = Math.hypot(me.x - this.last.x, me.y - this.last.y) * 1000 / dt; this.speed += (Math.min(v, 40) - this.speed) * Math.min(1, dt * 2.5); this.last = { x: me.x, y: me.y, t: now }; } }
+    let dt = 0;
+    if (this.last) { dt = (now - this.last.t) / 1000; if (dt > 0.02) { const v = Math.hypot(me.x - this.last.x, me.y - this.last.y) * 1000 / dt; this.speed += (Math.min(v, 40) - this.speed) * Math.min(1, dt * 2.5); this.last = { x: me.x, y: me.y, t: now }; } else dt = 0; }
     else this.last = { x: me.x, y: me.y, t: now };
     const want = R_WALK + (R_FAST - R_WALK) * THREE.MathUtils.smoothstep(this.speed, 6, 14);
-    this.R += (want - this.R) * 0.08;
+    this.R += (want - this.R) * Math.min(1, dt * 1.6);
     const k = rim / this.R;                        // pixels a metre
     // up = where the camera looks
     o.camera.getWorldDirection(this._dir);
