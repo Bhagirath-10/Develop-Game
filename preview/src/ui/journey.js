@@ -71,7 +71,7 @@ function records(rec) {
   return out;
 }
 // one short line about a mission: the first sentence of its summary, cut at a word
-export function curiosity(text, max = 78) {
+export function curiosity(text, max = 64) {
   const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return '';
   const first = t.split(/(?<=[.!?।])\s+/)[0];
   if (first.length <= max) return first;
@@ -104,7 +104,7 @@ export function buildJourney(body, res, u, J, profile) {
   // the chapters as a path of nodes
   const path = el('div', 'jy-path', body);
   const nodes = J.chapters.map((c) => {
-    const b = el('button', `jy-node ${c.state}`, path, `<b>${c.state === 'done' ? '✓' : c.n}</b>${c.state === 'now' ? `<small>${esc(w('now'))}</small>` : ''}`);
+    const b = el('button', `jy-node ${c.state}`, path, `<b${c.state === 'now' ? ` style="--p:${c.total ? Math.round((c.done / c.total) * 100) : 0}"` : ''}>${c.state === 'done' ? '✓' : c.n}</b>${c.state === 'now' ? `<small>${esc(w('now'))}</small>` : ''}`);
     b.type = 'button'; b.dataset.f = 'p'; b.dataset.ui = 'journey_ch_' + c.n; b.dataset.state = c.state;
     b.setAttribute('aria-label', `${w('chapter')} ${c.n}`);
     return b;
@@ -151,29 +151,32 @@ export function missionCard(screen, o) {
   const { lang, title, kind, got, max, earned, before, after, chapter, nextTitle, nextLine, chapterDone, onContinue } = o;
   const w = (k) => pw(lang, k);
   const story = CHAIN.has(kind);
-  const p0 = story ? before.story.pct : before.side.total ? (before.side.done / before.side.total) * 100 : 0;
-  const p1 = story ? after.story.pct : after.side.total ? (after.side.done / after.side.total) * 100 : 0;
   const ch = chapter ? after.chapters.find((c) => c.n === chapter) : null;
+  const ch0 = ch ? before.chapters.find((c) => c.n === chapter) : null;
+  // the bar: the chapter for a story mission (it moves a good step), the side jobs for the others
+  const [a0, a1, tot] = ch ? [ch0.done, ch.done, ch.total] : [before.side.done, after.side.done, after.side.total];
+  const p0 = tot ? (a0 / tot) * 100 : 0, p1 = tot ? (a1 / tot) * 100 : 0;
   screen.className = 'g-screen on pass pf-done';
   screen.innerHTML = `<div class="pfc" data-ui="mission_card"><small class="pfc-k">${esc(w(story ? 'mission_complete' : 'job_done'))}</small><h2>${esc(title)}</h2>` +
     (max ? `<div class="pfc-stars" data-ui="card_stars">${stars(got, max)}</div>` : '') +
     (earned.length ? `<div class="pfc-earn">${earned.map(([v, k]) => `<span><b>${esc(v)}</b> ${esc(k)}</span>`).join('')}</div>` : '') +
-    `<div class="pfc-prog"><div class="pfc-row"><span>${esc(w(story ? 'story' : 'side'))}</span><b data-ui="card_pct">${esc(story ? pctText(p0) : `${before.side.done} / ${before.side.total}`)}</b></div>` +
+    `<div class="pfc-prog"><div class="pfc-row"><span>${esc(ch ? `${w('chapter')} ${ch.n}` : w('side'))}</span><b data-ui="card_count">${a0} / ${tot}</b></div>` +
     `<div class="pfc-bar"><i style="width:${p0}%"></i></div>` +
-    (ch ? `<div class="pfc-nodes">${ch.missions.map((x) => `<i class="${x.state === 'done' ? (x.id === o.id ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` +
-      `<div class="pfc-ch">${esc(w('chapter'))} ${ch.n}${chapterDone ? ` · <b>${esc(w('chapter_done'))}</b>` : ` · ${ch.done} / ${ch.total}`}</div>` : '') + '</div>' +
+    (ch ? `<div class="pfc-nodes">${ch.missions.map((x) => `<i class="${x.state === 'done' ? (x.id === o.id ? 'just' : 'done') : x.state === 'now' ? 'now' : ''}"></i>`).join('')}</div>` : '') +
+    `<div class="pfc-ch">${chapterDone ? `<b>${esc(w('chapter_done'))}</b> · ` : ''}${esc(w('story'))} <b data-ui="card_pct">${esc(pctText(story ? before.story.pct : after.story.pct))}</b></div></div>` +
     (nextTitle ? `<div class="pfc-next" data-ui="card_next"><small>${esc(w('next'))}</small><b>${esc(nextTitle)}</b>${nextLine ? `<p>${esc(nextLine)}</p>` : ''}</div>` : '') +
     `<div class="btns"></div></div>`;
   const b = el('button', 'g-btn continue', screen.querySelector('.btns'), esc(w('cont'))); b.type = 'button'; b.dataset.action = 'continue'; b.dataset.ui = 'card_continue';
   b.addEventListener('click', onContinue);
-  // the bar moves to the new value, the number counts up with it
-  const bar = screen.querySelector('.pfc-bar i'), num = screen.querySelector('[data-ui="card_pct"]');
+  // the bar moves to the new value, the numbers count up with it
+  const bar = screen.querySelector('.pfc-bar i'), num = screen.querySelector('[data-ui="card_count"]'), pct = screen.querySelector('[data-ui="card_pct"]');
   setTimeout(() => { bar.style.width = p1 + '%'; }, 350);
-  const t0 = performance.now() + 350, dur = 1300;
+  const t0 = performance.now() + 350, dur = 1300, s0 = before.story.pct, s1 = after.story.pct;
   const tick = () => {
     if (!num.isConnected) return;
     const f = Math.max(0, Math.min(1, (performance.now() - t0) / dur)), e = 1 - (1 - f) ** 3;
-    num.textContent = story ? pctText(p0 + (p1 - p0) * e) : `${Math.round(before.side.done + (after.side.done - before.side.done) * e)} / ${after.side.total}`;
+    num.textContent = `${Math.round(a0 + (a1 - a0) * e)} / ${tot}`;
+    if (story) pct.textContent = pctText(s0 + (s1 - s0) * e);
     if (f < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

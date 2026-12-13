@@ -81,7 +81,7 @@ async function run(name, opts) {
     check(`${label}: the card's progress moves up`, card && card.after > card.before && card.before === 0, card && { before: card.before, after: card.after });
     check(`${label}: medals as stars and a next mission with a short line`, card && card.max >= 2 && !!card.next && card.next !== FIRST && card.nextLine.length > 0 && card.nextLine.length <= 80, card && { got: card.got, max: card.max, next: card.next, line: card.nextLine });
     const dom = await E(() => ({ stars: document.querySelectorAll('.pf-done .pfc-stars i').length, pct: document.querySelector('[data-ui="card_pct"]')?.textContent, words: document.querySelector('.pf-done .pfc')?.innerText.split(/\s+/).length }));
-    check(`${label}: few words on the card`, dom.words <= 40 && dom.stars === card.max, dom);
+    check(`${label}: few words on the card`, dom.words <= 45 && dom.stars === card.max, dom);
     return card;
   };
 
