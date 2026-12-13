@@ -176,6 +176,7 @@ export class HeroControl {
     const m = this.mount, g = this.game;
     if (m.riding) return 'dismount';
     if (m.driving) return 'leave_chariot';
+    if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
     const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
@@ -201,6 +202,7 @@ export class HeroControl {
       case 'mission': return g ? g.interact() : false;
       case 'pick_up': return this.carry.pickUp();
       case 'talk': return this.social.interact(null);
+      case 'yield': return g.heat.offerYield();
       default: return false;
     }
   }
