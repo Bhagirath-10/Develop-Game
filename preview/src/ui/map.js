@@ -241,7 +241,7 @@ export class PauseMap {
       const shown = [];
       for (const p of tm.places()) {
         const big = p.kind === 'capital' || p.kind === 'town' || p.kind === 'city';
-        if (!big && s < 700) continue;
+        if (p.kind === 'poi' || (!big && s < 700)) continue;      // (the places' own icons carry their names)
         const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
         if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
         shown.push([x, y]);
