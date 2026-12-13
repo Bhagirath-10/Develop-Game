@@ -185,7 +185,7 @@ class Ui {
     const v = el('div', 'ui-title', this.layer);
     const press = this.device === 'touch' ? this.t('tap_begin') : this.device === 'pad' ? this.t('press_a') : this.t('press_any');
     v.innerHTML = `<div class="t-vig"></div><div class="t-mid">${wheelSvg('t-wheel')}<h1 class="t-name" data-ui="title">RATHAYUGA</h1>` +
-      `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">Rise of a Maharathi</div><div class="t-sub2" lang="hi">रथयुग · महारथी का उदय</div></div>` +
+      `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
     return { el: v };
@@ -310,7 +310,7 @@ class Ui {
     const q = this.c.quality();
     return [
       ['group', 's_group_lang'],
-      ['language', 'choice', [['system', 's_system'], ['en', null, 'English'], ['hi', null, 'हिन्दी']]],
+      ['language', 'choice', [['en', null, 'English'], ['hi', null, 'हिन्दी']]],
       ['subtitles', 'choice', [['on', 's_on'], ['story', 's_story'], ['off', 's_off']]],
       ['subtitle_size', 'choice', [['S', null, 'S'], ['M', null, 'M'], ['L', null, 'L'], ['XL', null, 'XL']]],
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],

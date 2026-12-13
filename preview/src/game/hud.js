@@ -1,7 +1,7 @@
 // Mission HUD of the preview (DOM over the 3D view): objective line, subtitles with speaker names, hints,
 // timers, warnings, the start prompt and card, choices, fail and passed screens, carried item, archery panel.
 // Layout after doc 11 C1 (objective and subtitles bottom centre, prompts bottom right) in our own look.
-import { UI, NAMES, ITEMS, SKILLS } from './text.js';
+import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,7 +27,7 @@ export class Hud {
     this.reticle = el('div', 'g-reticle', root, '<i></i><b></b>');
     this.card = el('div', 'g-card', root);
     this.screen = el('div', 'g-screen', root);
-    this.langBtn = el('button', 'g-lang', root); this.langBtn.type = 'button';
+    this.langBtn = el('button', 'g-lang', root); this.langBtn.type = 'button'; this.langBtn.hidden = true;   // the language is picked in Settings only
     this.langBtn.addEventListener('click', () => this.setLang(this.lang === 'en' ? 'hi' : 'en'));
     this.touch = el('div', 'g-touch', root);
     // the story (campaign.js): the Dharma wheel, the feed of what changed and why, the "Next" line, teasers, chapter cards
@@ -71,7 +71,9 @@ export class Hud {
   }
   // a line waits while its speaker is too far away to be heard: no subtitle meanwhile
   dialoguePaused(p) { this.subBox.classList.toggle('far', p); }
-  showHint(text, secs = 6) {
+  // key: a hint with a key is shown once per save (hintOnce, set by game.js, keeps the keys in the save's flags)
+  showHint(text, secs = 5, key) {
+    if (text && key && this.hintOnce && !this.hintOnce(key)) return;
     clearTimeout(this._hintT);
     this.hintBox.textContent = text || ''; this.hintBox.classList.toggle('on', !!text);
     if (text) this._hintT = setTimeout(() => this.hintBox.classList.remove('on'), secs * 1000 / (this.timeScale || 1));
@@ -120,7 +122,7 @@ export class Hud {
   startCard(def, text, chapterName) {
     const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
     this.card.innerHTML = `<small>${def.chapter != null ? `${esc(this.t('chapter'))} ${def.chapter} · ` : ''}${esc(where)}</small>` +
-      `<h1>${esc(text(def.title))}</h1>${this.lang === 'en' && def.title.hi ? `<h2 lang="hi">${esc(def.title.hi)}</h2>` : ''}`;
+      `<h1>${esc(text(def.title))}</h1>`;
     this.card.classList.add('on');
     this.cardLeft = 4.5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
@@ -148,7 +150,7 @@ export class Hud {
     const r = def.rewards || {};
     const medals = (def.medals || []).map((m) => { const got = result.medals.includes(m.id); return `<li class="${got ? 'got' : ''}"><i></i>${esc(text(m.text))}</li>`; }).join('');
     const sx = Object.entries(r.skill_xp || {}).map(([k, v]) => `+${v} ${esc((SKILLS[k] && (SKILLS[k][this.lang] || SKILLS[k].en)) || k)}`).join(' · ');
-    const st = Object.entries(r.standing || {}).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${esc(k)}`).join(' · ');
+    const st = Object.entries(r.standing || {}).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${esc(ORGS[k] ? ORGS[k][this.lang] || ORGS[k].en : this.name(k))}`).join(' · ');
     const rows = [
       r.nishka ? `<div><span>${esc(this.t('nishka'))}</span><b>+${r.nishka}</b></div>` : '',
       r.xp ? `<div><span>${esc(this.t('xp'))}</span><b>+${r.xp}</b></div>` : '',
@@ -183,11 +185,14 @@ export class Hud {
   }
   showDharma(on) { this.dharmaBox.classList.toggle('on', !!on); }
   // one line of the feed: "+5 Dharma — you spared him" (kind: good, bad, event_blue, event_red, info)
-  consequence(html, kind = 'info', secs = 6) {
-    const d = el('div', 'g-feedline ' + kind, null, html);
+  // key: a line of the same key still on screen is rewritten in place (no stack of "+2 Dharma" lines)
+  consequence(html, kind = 'info', secs = 6, key) {
+    const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
+    if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; clearTimeout(old._t); old._t = setTimeout(() => { old.classList.add('out'); setTimeout(() => old.remove(), 600); }, secs * 1000 / (this.timeScale || 1)); this.lastConsequence = old.textContent; return; }
+    const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;
     this.feed.prepend(d);
     while (this.feed.children.length > 4) this.feed.lastChild.remove();
-    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
+    d._t = setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
     this.lastConsequence = d.textContent;
   }
   // "Next: <mission> · go to the gold A · 230 m" while no mission runs
@@ -209,7 +214,7 @@ export class Hud {
   // a new chapter: its number, name, book of the epic and what happens in it
   chapterCard(info) {
     clearTimeout(this._chapT);
-    this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1>${info.hi ? `<h2 lang="hi">${esc(info.hi)}</h2>` : ''}<p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
+    this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1><p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
     this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
     this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
   }
