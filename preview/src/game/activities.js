@@ -73,7 +73,7 @@ export class Activities {
     const hud = g.hud;
     if (!document.getElementById('g-jobs-css')) { const s = document.createElement('style'); s.id = 'g-jobs-css'; s.textContent = CSS; document.head.appendChild(s); }
     this.card = document.createElement('div'); this.card.className = 'g-jobcard'; hud.root.appendChild(this.card);
-    this.stat = document.createElement('div'); this.stat.className = 'g-jobstat'; hud.bottom.insertBefore(this.stat, hud.objBox);
+    this.stat = document.createElement('div'); this.stat.className = 'g-jobstat'; (hud.objBox.parentNode || hud.bottom).insertBefore(this.stat, hud.objBox);
     const b = g.bus;
     b.on('TargetHit', () => this.onArrow());
     b.on('MinigameResult', (e) => { if (e.objectiveId === 'job_archery') this.archeryDone(); });

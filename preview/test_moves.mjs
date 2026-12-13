@@ -54,7 +54,10 @@ async function run(name, opts) {
   const btn = async (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn[data-hc="${x}"]`); if (!b || !b.classList.contains('on')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: b.textContent }; }, n);
   const touchAt = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await frames(2); };
   const tapBtn = async (n) => {
-    let p = await btn(n); const end = Date.now() + 60000; while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
+    let p = await btn(n);
+    // the view button sits in the top bar's tray: "more" opens it (src/ui/controls.js)
+    if (!p && n === 'view') { const m = await btn('more'); if (m) { await touchAt(m); await frames(2); p = await btn(n); } }
+    const end = Date.now() + 60000; while (!p && Date.now() < end) { await frames(1); p = await btn(n); }
     if (!p) { check(`touch button ${n} shown`, false); return false; } await touchAt(p); return true;
   };
   const stick = async (dy, on = true) => {
