@@ -309,6 +309,17 @@ function relaxForearms(root, bones) {
   }
 }
 
+// The height of the person (name tag, head, seat on a horse): the top of the bounding box, but no more than 0.3 m over
+// the base of the head bone, so a spear or a bow held up (the armoury master's spear: 2.54 m) does not count
+// (turbans and crowns stay inside the 0.3 m).
+function bodyHeight(root, bones, box) {
+  const h = box.max.y - box.min.y, head = bones['DEF-spine.006'];
+  if (!head) return h;
+  root.updateMatrixWorld(true);
+  const y = head.getWorldPosition(new THREE.Vector3()).y - box.min.y;
+  return y > 0.8 ? Math.min(h, y + 0.3) : h;
+}
+
 export async function loadCharacter(url, colours) {
   const g = await new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
   const root = g.scene;
@@ -321,7 +332,7 @@ export async function loadCharacter(url, colours) {
   if (clips.length) {
     hangRigidParts(root, bones);   // any piece that is not skinned still follows its bone
     const box = new THREE.Box3().setFromObject(root);
-    const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
+    const rig = { root, bones, height: bodyHeight(root, bones, box), footY: box.min.y, rest: {} };
     rig.anim = makeAnimator(root, clips, root.userData.rathayuga_clips || {});
     contactShadow(rig);
     rig.far = far; track(rig);
@@ -331,7 +342,7 @@ export async function loadCharacter(url, colours) {
   hangRigidParts(root, bones);   // 2. hang the rigid pieces on the bones
   relaxForearms(root, bones);    // 3. then let the forearms hang naturally; the bracers go with them
   const box = new THREE.Box3().setFromObject(root);
-  const rig = { root, bones, height: box.max.y - box.min.y, footY: box.min.y, rest: {} };
+  const rig = { root, bones, height: bodyHeight(root, bones, box), footY: box.min.y, rest: {} };
   for (const n of ['DEF-thigh.L', 'DEF-thigh.R', 'DEF-shin.L', 'DEF-shin.R', 'DEF-upper_arm.L', 'DEF-upper_arm.R', 'DEF-forearm.L', 'DEF-forearm.R', 'DEF-spine.003', 'DEF-foot.L', 'DEF-foot.R']) {
     if (bones[n]) rig.rest[n] = bones[n].quaternion.clone();
   }
