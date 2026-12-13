@@ -52,18 +52,24 @@ const until = async (what, fn, ms = 120000) => {
 };
 const shot = async (file) => { await frames(2); await page.screenshot({ path: path.join(OUT, file + '.png') }); step('picture ' + file); };
 const key = async (k) => { await page.keyboard.press(k); await frames(2); };
-// talk to walker i: open the menu (F) and pick an option (its id, or a key); the answer comes back
-const talk = async (i, keyName) => {
+// talk to walker i: open the menu (F) and pick an option by its id (the digits of More… / Ask and then its row,
+// social.js testApi; a key such as G also works); the person's answer is his bubble (the street's own remarks,
+// townlife.js, go to other people's bubbles too)
+const talk = async (i, opt) => {
   await E(() => window.__preview.ui.skipToPlay());
   const who = await E((n) => window.__preview.hero.goToWalker(n), i); await frames(3);
   await key('KeyF');
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
-  // a choice by its id: the digits of More… / Ask and then its row (social.js testApi); else a key (G: greet)
-  const keys = /^m_/.test(keyName) ? await E((o) => window.__preview.hero.talk.keysFor(o), keyName) : [keyName];
+  const menu = (await H()).menu || [];
+  const n0 = await E(() => window.__preview.hero._h.social.log.length);
+  const keys = /^m_/.test(opt) ? await E((o) => window.__preview.hero.talk.keysFor(o), opt) : [opt];
   for (const k of keys || []) await key(k);
   await frames(3);
-  const s = await H();
-  return { who, line: s.line, menu: s.menu };
+  // the talk log: "<option> <name>" then the person's "says: <answer>" (other people's remarks may come between)
+  const want = opt === 'KeyG' ? 'm_greet' : opt;
+  const line = await E(([n, o]) => { const L = window.__preview.hero._h.social.log.slice(n); const i = L.findIndex((x) => x.startsWith(o + ' ')); if (i < 0) return null;
+    const sayI = L.slice(i + 1).find((x) => x.startsWith('says: ')); return sayI ? sayI.slice(6) : null; }, [n0, want]);
+  return { who, line, menu };
 };
 await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
 const home = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); }); await frames(3); };
@@ -72,7 +78,7 @@ const home = async () => { await E(() => { const P = window.__preview; P.telepor
 await E(() => window.__preview.game.echoes().autoCry(false));      // the crier speaks when the test asks (its own timing is checked at the end)
 let s = await X();
 check('a new hero: no deeds, the town is plain about him', s.deeds.length === 0 && s.repute.tone === 'plain', { deeds: s.deeds, repute: s.repute });
-const greet0 = await talk(1, 'KeyG');
+const greet0 = await talk(1, 'm_greet');
 check('namaskara answered plainly at first', /Namaskara\. May you be well\.|Svasti! Good day to you\.|Namaskara, young warrior\./.test(greet0.line || ''), greet0);
 
 // ------------------------------------------------------------------ 1. a great choice and the crier
@@ -109,7 +115,7 @@ check('a foe beaten down and left alive: "spared" in the log', spared.down && !s
 await E(() => { const P = window.__preview; const e = P.game.echoes(); e.add('helped', { title: { en: 'The Child on the Steps', hi: 'सीढ़ियों पर बच्चा' } }); e.add('alms'); e.add('alms'); });
 s = await X();
 check('the town loves him now', s.repute.tone === 'loved', s.repute);
-const greetL = await talk(3, 'KeyG');
+const greetL = await talk(3, 'm_greet');
 check('namaskara is answered with love', /whole lane speaks well|friend of the poor|May the gods keep you, son/.test(greetL.line || ''), greetL);
 const talkL = await talk(3, 'm_talk');
 check('talk: the person speaks of his latest deed', /They say you|You are the one who/.test(talkL.line || ''), talkL);
@@ -127,9 +133,13 @@ check('the town fears him now', s.repute.tone === 'feared', s.repute);
 const cry3 = await E(() => window.__preview.game.echoes().cry(true));
 check('the crier tells the crime', !!cry3 && ['strike_person', 'down_person', 'kill_person', 'theft'].includes(cry3.deed), cry3);
 await shot('03_crier_crime');
+// the same crimes raised the watch (heat.js) and frightened the street (townlife.js): both calmed for the talks
+await E(() => { const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true); if (P.town && P.town.calmNow) P.town.calmNow(); });
+for (let k = 0; k < 8; k++) await frames(2);
+await home();
 const refuse = await talk(0, 'm_talk');
 check(`the man he struck (${victim.name}) will not talk to him`, /will not speak|Go away|turns away/.test(refuse.line || ''), refuse);
-const greetF = await talk(3, 'KeyG');
+const greetF = await talk(3, 'm_greet');
 check('namaskara is answered with fear', /meant no offence|only leave us be|please, go your way/.test(greetF.line || ''), greetF);
 await shot('04_feared_greet');
 // people he passes say something (a bubble), by the town's mood
@@ -137,8 +147,16 @@ await E(() => { const e = window.__preview.game._game.echoes; e.barked.clear(); 
 s = await until('a person he passes speaks (feared)', (x) => x.bark && x.bark.kind === 'pass' && x.bark.tone === 'feared', 90000);
 check('a passer-by whispers (feared)', s.bark && s.bark.kind === 'pass', s.bark);
 // a guard warns a Crooked hero
-await E(() => { const g = window.__preview.game._game; g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); g.npcs.get(id).task = null; g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; });
+await E(() => {
+  const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true);
+  g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); const n = g.npcs.get(id); n.task = null;
+  const hero = g.heroF0(); g.placeNpc(n, g.onGround(g.free(hero.clone().add(new n.pos.constructor(Math.sin(g.state.yaw) * 3, 0, Math.cos(g.state.yaw) * 3)), 2, 0.4)));
+  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; });
+const guardDiag = () => E(() => { const P = window.__preview; const g = P.game._game; const h = P.hero._h; const n = g.npcs.get('test_guard');
+  const a = n && h.actorFor('mission', n); return { heat: g.heat ? g.heat.level : null, guard: n ? { loaded: !!n.loaded, task: n.task, down: !!n.down, gone: !!n.gone, foe: a ? h.melee.isFoe(a) : null,
+    isGuard: a ? g.echoes.isGuard(a) : null, dist: a ? Math.round(a.pos(new n.pos.constructor()).distanceTo(h.state.pos) * 10) / 10 : null } : null, menu: !!h.social.menu, barkT: g.echoes.barkT }; });
 s = await until('the guard speaks', (x) => x.bark && x.bark.kind === 'guard', 90000);
+if (!(s.bark && s.bark.kind === 'guard')) console.log('  guard diagnostics', JSON.stringify(await guardDiag()));
 check('Crooked: the watch distrusts him (suspicion > 1) and a guard warns him', s.suspicion > 1.25 && s.bark && s.bark.kind === 'guard', { suspicion: s.suspicion, bark: s.bark });
 await shot('05_guard');
 await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'); g.progress.dharma = 45; });

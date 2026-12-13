@@ -4,7 +4,7 @@ const KEY = 'rathayuga.settings.v1';
 
 // what the preview's settings screen offers (a subset of ui.json, plus the graphics tier and the volumes)
 export const BASE = {
-  language: 'system', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
+  language: 'en', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
   touch_button_opacity: 60, touch_button_scale: 100,
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
@@ -22,6 +22,7 @@ export function loadSettings(fromUi) {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
+    if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English (Hindi only when chosen)
   } catch { /* no storage: defaults */ }
   return d;
 }
@@ -30,12 +31,12 @@ export function storeSettings(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
 }
 
-// the language to show: the setting, else ?lang=, else the browser's language (Hindi or English)
+// the language to show: English, unless the player chose Hindi in Settings (or a test page asks with ?lang=hi).
+// The phone's own language is not used: a new player always starts in English.
 export function pickLanguage(s, params) {
-  if (s.language === 'en' || s.language === 'hi') return s.language;
-  const p = params && params.get('lang'); if (p === 'hi' || p === 'en') return p;
-  const n = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-  return /^hi\b/i.test(n) ? 'hi' : 'en';
+  if (s.language === 'hi') return 'hi';
+  if (params && params.get('lang') === 'hi') return 'hi';
+  return 'en';
 }
 
 const SUB_PX = { S: 17, M: 21, L: 26, XL: 32 };        // doc 11 C14: 28 / 34 / 42 / 52 px at 1080p, here at 720p-like CSS px
