@@ -313,7 +313,8 @@ export class Echoes {
   spawnReturner(p) {
     const g = this.g; const hero = g.heroF0(); const yaw = g.state.camYaw ?? g.state.yaw;
     // from behind the camera (nobody appears in view), 12 m off
-    const at = g.onGround(g.free(hero.clone().add(V(-Math.sin(yaw) * 12, 0, -Math.cos(yaw) * 12)), 5, 0.5));
+    const r = p.dist || 12;
+    const at = g.onGround(g.free(hero.clone().add(V(-Math.sin(yaw) * r, 0, -Math.cos(yaw) * r)), 5, 0.5));
     const warn = p.kind === 'warn';
     const id = g.spawnNpc({ npcId: warn ? 'npc_o_bahu' : 'npc_o_shona', model: 'world', entityId: 'echo_ret_' + (++this.seq) });
     const n = g.npcs.get(id); if (!n) return;
@@ -532,7 +533,7 @@ export class Echoes {
       crime: (kind, o = {}) => { const g = e.g; g.bus.emit('Crime', { kind, pos: g.state.pos.clone(), victimId: o.victimId ?? null, witnessed: o.witnessed }); return true; },
       cry: (force = true) => e.cry(force),
       freeRoam: (s) => { e.st.t += s; },
-      returnNow: (kind = 'gift', title = null) => { e.st.pending.unshift({ kind, title, deed: null, due: 0, force: true }); e.tickReturn(0); return !!e.ret; },
+      returnNow: (kind = 'gift', title = null, dist = 12) => { if (e.ret) { e.g.despawnNpc(e.ret.id); e.ret = null; } e.st.pending.unshift({ kind, title, deed: null, due: 0, force: true, dist }); e.tickReturn(0); return !!e.ret; },
       rumour: (id) => { const r = e.offerRumour(id); return r ? { id: r.id, text: r[e.lang], at: e.st.rumour } : null; },
       wrong: (who) => { e.mark(who, 'wronged'); return true; },
       ambush: () => e.setAmbush(),
