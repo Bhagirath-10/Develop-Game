@@ -357,6 +357,7 @@ export class TownLife {
         const via = p.clone().addScaledVector(side, 1.1).addScaledVector(dir, 0.6);
         if (this.standOk(via) && this.clear(p, via) && this.clear(via, tgt)) s.path.unshift(via);
         else if ((s.waitT = (s.waitT || 0) + 1) > 6 && s.why === 'trip') { s.waitT = 0; this.goBack(n); }
+        else if (s.waitT > 6 && s.why === 'home' && !this.near(n, 12)) { s.waitT = 0; this.arrive(n); }   // stuck on the way home: in at the nearest house
       }
       return;
     }
@@ -385,6 +386,7 @@ export class TownLife {
       const s = n.tl; if (!s) continue;
       if (night && !s.keep) s.timer = rnd(0.5, 12);
       if (!night && s.mode === 'inside') s.timer = rnd(0.5, 10);
+      if (!night && s.mode === 'indoors') this.goBack(n);          // still on the way home: back out at daybreak
     }
   }
   goIndoors(n) {
