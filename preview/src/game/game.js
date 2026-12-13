@@ -1110,7 +1110,7 @@ class Game {
   updatePrompt() {
     const hud = this.hud; const t = this.triggers;
     if (this.inputLocked()) { hud.prompt(null); return; }
-    if (t.offered) { hud.prompt('E', `${hud.t('start')}: ${this.text(this.def.title)}`); return; }
+    if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }

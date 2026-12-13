@@ -61,7 +61,7 @@ try {
     let got = [];
     for (let k = 0; k < 30; k++) { await E(() => window.__preview.game.campaign().tick(1)); got = await sideBlips(); if (got.includes(n.id)) break; await sleep(300); }
     check(`${n.id}: a side blip in free roam at ${n.hour}:00`, got.includes(n.id), got);
-    await E((h) => window.__preview.game.campaign().setHour(h), (n.hour + 12) % 24 === 20 ? 2 : (n.hour + 12) % 24);
+    await E((h) => window.__preview.game.campaign().setHour(h), (n.hour + 12) % 24);
     let gone = false;
     for (let k = 0; k < 20 && !gone; k++) { await E(() => window.__preview.game.campaign().tick(1)); gone = !(await sideBlips()).includes(n.id); if (!gone) await sleep(300); }
     check(`${n.id}: no blip outside its hours`, gone);
@@ -74,6 +74,10 @@ try {
     let offered = null;
     for (let k = 0; k < 30 && offered !== n.id; k++) { await E(() => window.__preview.game.campaign().tick(0.5)); offered = await E(() => window.__preview.game._game.triggers.offered); if (offered !== n.id) await sleep(300); }
     check(`${n.id}: offered when the player walks into it`, offered === n.id, { offered });
+    await draw(1);
+    const prompt = await E(() => window.__preview.game._game.hud.lastPrompt || '');
+    const title = await E((id) => window.__preview.game._game.text(window.__preview.game._game.triggers.missions[id].title), n.id);
+    check(`${n.id}: the start prompt names it ("${title}")`, prompt.includes(title), prompt);
     if (n.id === 'side_w_old_charioteer') await shot('side_blip_offer.png');
     const started = await E((id) => window.__preview.game._game.triggers.accept(id), n.id);
     let stage = null;
