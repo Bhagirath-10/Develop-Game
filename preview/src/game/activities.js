@@ -2,7 +2,7 @@
 // story missions, each started at its own spot (a blue "side" blip with its letter and name, a person standing there):
 //   C  courier      the palagala at the palace gate gives a sealed palm leaf to carry to a named place before the time
 //                   runs out (a timer in the HUD); the pay grows with the time to spare
-//   W  malla-yuddha a bout with the arena's wrestler for a wager, fists only (the practice bout of melee.js); he grows
+//   W  malla-yuddha a bout with the wrestler of the school yard for a wager, fists only (the practice bout of melee.js); he grows
 //                   stronger with each win
 //   A  archery      five arrows at the school's butts against the score of the range's archer, for a wager; rings count
 //   R  horse race   round the turning post of the arena road and back against a suta on his own horse, for a wager
@@ -30,7 +30,9 @@ const _v = new THREE.Vector3();
 export const KINDS = ['courier', 'malla', 'archery', 'race', 'bounty'];
 const LETTER = { courier: 'C', malla: 'W', archery: 'A', race: 'R', bounty: 'B' };
 // where each activity is taken up (game/world/locations.json); the archery spot is the school's shooting line
-const SPOT = { courier: 'loc_hastinapura_palace_gate', malla: 'loc_arena', archery: 'loc_school_range', race: 'loc_arena_road_start', bounty: 'loc_banyan_road_cutting' };
+// a spot beside its place (metres east, north): the wrestling ground in the school yard, clear of the armoury's giver
+const SPOT_OFF = { malla: [-16, 4] };
+const SPOT = { courier: 'loc_hastinapura_palace_gate', malla: 'loc_school_yard', archery: 'loc_school_range', race: 'loc_arena_road_start', bounty: 'loc_banyan_road_cutting' };
 // the people (built bodies in other clothes; linear colours of the cloth materials)
 const PEOPLE = {
   courier: { npc: 'npc_x_job_palagala', name: 'n_palagala', body: 'o_armoury_master', colours: { Dhoti: [0.75, 0.72, 0.62], Uttariya: [0.08, 0.16, 0.42], Sash: [0.08, 0.16, 0.42] } },
@@ -128,6 +130,14 @@ export class Activities {
   spotKm(kind) {
     const g = this.g;
     if (kind === 'archery') { if (!g.rangeAt) return null; return g.f0ToKm(g.rangeAt.clone().addScaledVector(g.rangePerp, -1.2)); }
+    const off = SPOT_OFF[kind];
+    if (off) {
+      if (this.spotCache && this.spotCache[kind]) return this.spotCache[kind];
+      const base = g.locF0(SPOT[kind]); if (!base) return null;
+      const km = g.f0ToKm(g.free(base.add(V(off[0], 0, -off[1])), 25, 3));
+      if (g.world.tileAt(km.x, km.y)) (this.spotCache = this.spotCache || {})[kind] = km;      // kept once its tile is there
+      return km;
+    }
     return g.location(SPOT[kind]);
   }
   spotF0(kind) { const k = this.spotKm(kind); return k ? this.g.onGround(this.g.kmToF0(k)) : null; }
@@ -165,6 +175,7 @@ export class Activities {
   // ------------------------------------------------------------ every logic step (game.step)
   tick(dt) {
     const g = this.g; this.simT += dt; this.escT = Math.max(0, this.escT - dt);
+    if (this.cardLeft > 0 && (this.cardLeft -= dt) <= 0) this.card.classList.remove('on');
     if (g.runner.busy || g.endingRunning || g.coldOpen) {
       if (this.run) this.abandon('mission_started');
       if (this.offered || this.people.size || this.blipsOn) { this.offered = null; this.clearPeople(); this.blips(false); this.closeMenu(); }
@@ -233,12 +244,15 @@ export class Activities {
 
   // ------------------------------------------------------------ prompt, interact, keys, Esc
   wantsInteract() { return !!(this.offered && !this.run && !this.blocked()); }
+  // the prompt: the offer; '' hides the mission's talk prompt over the opponent of a bout or the dasyu; null: none of ours
   promptText() {
+    if (this.run && (this.run.kind === 'malla' || (this.run.kind === 'bounty' && this.run.stage === 'fight'))) return '';
     if (this.menu || this.run || !this.wantsInteract()) return null;
     return `${this.w(this.offered === 'courier' ? 'take' : 'wager')}: ${this.w(this.offered)}`;
   }
   interact() {
     if (this.menu) { this.closeMenu(); return true; }
+    if (this.run && this.run.kind === 'malla') return true;       // no greeting in the middle of a bout
     if (!this.wantsInteract()) return false;
     this.openMenu(this.offered); return true;
   }
@@ -552,7 +566,7 @@ export class Activities {
     this.card.innerHTML = `<small>${esc(this.w(kind + '_short'))}</small><b class="t">${esc(this.w(kind))}</b><div class="res ${won ? '' : 'bad'}">${esc(info.res)}</div>` +
       rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('') + (info.nb ? `<div class="row"><span></span><b class="nb">${esc(this.w('new_best'))}</b></div>` : '');
     this.card.classList.add('on'); this.lastCard = { kind, won: !!won, res: info.res, pay: info.pay || 0, nb: !!info.nb };
-    clearTimeout(this._cardT); this._cardT = setTimeout(() => this.card.classList.remove('on'), 7000);
+    this.cardLeft = 8;                       // seconds of game time (tick), so a slow computer still shows it
   }
 
   // ------------------------------------------------------------ hooks for the automatic test (test_jobs.mjs)

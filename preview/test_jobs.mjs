@@ -215,10 +215,11 @@ try {
   await E(() => window.__preview.game.lang('en'));
   await jobs('goTo', 'archery', 6); await frames(20);
   await shot('7_spot_label', 'the archery spot: blue marker, name over it');
-  await key('KeyM'); await frames(6);
-  await E(() => { const v = window.__preview.ui.map(); return v; });
-  await shot('8_map', 'the map: the side activities with their letters');
-  await key('Escape'); await frames(4);
+  // the map (behind the pause menu the 3D view is not drawn: wait by the clock, not by frames)
+  await page.keyboard.press('KeyM'); await new Promise((r) => setTimeout(r, 2500));
+  await page.keyboard.press('Equal'); await page.keyboard.press('Equal'); await new Promise((r) => setTimeout(r, 1500));
+  { const f = path.join(OUT, '8_map.png'); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note: 'the map: the side activities with their letters' }); }
+  await page.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 1500));
 } catch (e) { failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e); }
 check('no page errors', report.errors.length === 0, report.errors);
 report.passed = !failed;
