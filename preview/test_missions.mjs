@@ -74,8 +74,9 @@ try {
     let offered = null;
     for (let k = 0; k < 30 && offered !== n.id; k++) { await E(() => window.__preview.game.campaign().tick(0.5)); offered = await E(() => window.__preview.game._game.triggers.offered); if (offered !== n.id) await sleep(300); }
     check(`${n.id}: offered when the player walks into it`, offered === n.id, { offered });
-    await draw(1);
-    const prompt = await E(() => window.__preview.game._game.hud.lastPrompt || '');
+    // the prompt is set as frames are drawn (game.updatePrompt); just after a quit the input is locked for a moment
+    let prompt = '';
+    for (let k = 0; k < 10 && !prompt; k++) { await draw(1); prompt = await E(() => window.__preview.game._game.hud.lastPrompt || ''); if (!prompt) await sleep(500); }
     const title = await E((id) => window.__preview.game._game.text(window.__preview.game._game.triggers.missions[id].title), n.id);
     check(`${n.id}: the start prompt names it ("${title}")`, prompt.includes(title), prompt);
     if (n.id === 'side_w_old_charioteer') await shot('side_blip_offer.png');
