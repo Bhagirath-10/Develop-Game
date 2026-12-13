@@ -94,11 +94,14 @@ async function run(name, opts, query, plan) {
     for (let i = 0; i < 60; i++) { const g = await G(); if (g.stage === 'carry_bows' && g.objective && /bows/i.test(g.objective) && g.items.item_bow_bundle) break; await E(() => window.__preview.game._game.bus.emit('SkipConversation', {})); await frames(2); }
     if (mounted) {
       // whistle (H), wait for the horse, step to it, mount (E)
-      await page.keyboard.press('KeyH');
-      for (let i = 0; i < 200; i++) { const m = (await H()).mount; if (m.horse && m.horse.state === 'waiting') break; await frames(2); }
-      await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
-      await page.keyboard.press('KeyE'); await frames(3);
-      if (!(await H()).mount.riding) { await page.keyboard.press('KeyF'); await frames(3); }
+      for (let tries = 0; tries < 3 && !(await H()).mount.riding; tries++) {
+        if (!(await H()).mount.horse || (await H()).mount.horse.dist > 30) { await page.keyboard.down('KeyH'); await frames(1); await page.keyboard.up('KeyH'); await frames(1); }
+        for (let i = 0; i < 200; i++) { const m = (await H()).mount; if (m.horse && m.horse.state === 'waiting') break; await frames(2); }
+        await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
+        await page.keyboard.press('KeyE'); await frames(3);
+        if (!(await H()).mount.riding) { await page.keyboard.press('KeyF'); await frames(3); }
+      }
+      const hs = await H(); if (!hs.mount.riding) R.rides.push({ label, mountFailed: hs.mount, ctx: hs.context });
     }
     const t1 = Date.now(); let last = null, held = null, minD = 1e9, blockedN = 0, saw = false;
     const hold = async (k) => { if (held === k) return; if (held) await page.keyboard.up(held); held = k; if (k) await page.keyboard.down(k); };
