@@ -58,7 +58,8 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 /* the status (top left): the weapon and what the hero does with it, what he carries, the Dharma wheel */
 .hc-status { position: fixed; top: var(--hud-m, 10px); left: var(--st-l, 10px); height: var(--row-h, 44px); max-width: var(--st-w, 40vw); display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .hc-status > * { zoom: var(--hud, 1); flex: none; }
-.hc-wpn { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; white-space: nowrap; text-shadow: var(--hud-shadow); }
+.hc-wpn { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-shadow: var(--hud-shadow); }
+.hc-wpn > * { min-width: 0; flex: none; } .hc-wpn b { flex: 0 1 auto; }
 .hc-wpn .ic { display: none; width: 26px; height: 26px; color: var(--hud-ink); filter: drop-shadow(0 1px 2px #000); }
 #hero-ui .hc-wpn .ic svg { width: 100%; height: 100%; }
 .hc-wpn b { font-weight: 600; color: var(--hud-ink); overflow: hidden; text-overflow: ellipsis; }
@@ -112,7 +113,7 @@ body.hero-touch .hc-row { min-height: 46px; }
 .hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
-.hc-btn > span:not(.q):not(.pt-badge) { max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-btn > span:not(.q):not(.pt-badge) { max-width: 90%; overflow: hidden; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
 .hc-btn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e2553a; display: none; }
 .hc-btn.badge .dot { display: block; }
@@ -217,7 +218,7 @@ export class Controls {
     set('--hud-m', M + 'px'); set('--radar', R + 'px'); set('--bars-t', (M + R + 6) + 'px');
     set('--rcol-b', (M + R + 6 + 6 * hud + 14) + 'px');
     set('--row-h', rowH + 'px'); set('--st-l', stL + 'px');
-    set('--top-t', (touch ? M + rowH + 8 : M) + 'px'); set('--top-side', side + 'px');
+    set('--top-t', (M + rowH + 8) + 'px'); set('--top-side', side + 'px');
     set('--feed-t', (M + rowH + 8) + 'px'); set('--feed-w', feedW + 'px');
     // the slots of the cluster, in px
     const S = {};
@@ -228,7 +229,7 @@ export class Controls {
     set('--zone-l', zl + 'px'); set('--zone-r', zr + 'px');
     set('--talk-w', Math.round(Math.min(W * 0.5, Math.max(260, zr - 20))) + 'px');
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
-    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.32) - stL) + 'px');
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.G = { W, H, M, R, bt, pause, u, S, railR, rowH, stick };
     this.lastKey = '';

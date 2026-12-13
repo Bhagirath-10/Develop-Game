@@ -75,7 +75,8 @@ function measure() {
   // touch targets: every control shown in the HUD, at least 44 x 44 px
   const small = [], keys = [], twice = [];
   if (touch) {
-    const ctl = [...document.querySelectorAll('#game-ui button, #hero-ui button, #game-ui [data-hc], #hero-ui [data-hc], .ui-pausebtn, .g-choice, .hc-row, .sh-row, .sh-tab')].filter(shown);
+    // (a [data-hc] that is not a button is a label for the tests, not a control: the purse, a keeper's line)
+    const ctl = [...document.querySelectorAll('#game-ui button, #hero-ui button, .ui-pausebtn, .g-choice, .hc-row, .sh-row, .sh-tab, #game-ui [role=button], #hero-ui [role=button]')].filter(shown);
     for (const e of new Set(ctl)) { const r = e.getBoundingClientRect(); if (r.width < 43.5 || r.height < 43.5) small.push(`${name(e)} ${Math.round(r.width)}x${Math.round(r.height)} "${(e.textContent || '').trim().slice(0, 16)}"`); }
     for (const e of document.querySelectorAll('#game-ui kbd, #hero-ui kbd')) if (shown(e)) keys.push(`${name(e.parentElement)}: ${e.textContent}`);
     for (const b of boxes) if (/(^|\s)(TAP|Tap|टैप)(\s|$)/.test(b.text)) keys.push(`${b.n}: "${b.text}"`);
@@ -197,8 +198,7 @@ async function run(name, opts, query, sizes) {
     await E(() => { const m = window.__preview.hero._h.mount; m.faster(); });
     await frames(3);
     await look('chariot', 'driving the chariot');
-    await E(() => { const m = window.__preview.hero._h.mount; m.gait = 0; m.leaveChariot(); });
-    await frames(3);
+    for (let i = 0; i < 20 && (await S()).mount.driving; i++) { await E(() => { const m = window.__preview.hero._h.mount; m.gait = 0; if (m.chariot) m.chariot.speed = 0; m.leaveChariot(); }); await frames(3); }
   }
   // ------------------------------------------------------------------ the talk menu
   if (want('talk')) {
