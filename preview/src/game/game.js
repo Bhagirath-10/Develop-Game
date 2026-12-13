@@ -10,6 +10,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
+import { Activities } from './activities.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 
@@ -148,6 +149,7 @@ class Game {
     this.flight = new ArrowFlight(this.root, { targets: () => this.arrowTargets().map((t) => ({ ...t, centre: t.centre.clone().sub(this.root.position) })),
       solids: (p) => this.solidsAt(p), origin: () => this.root.position, wind: V(), onSound: (kind, p) => audio.arrowHit(kind, p) });
     this.buildRange();
+    this.jobs = this.campaignMode ? new Activities(this) : null;      // side activities of free roam (activities.js)
     // the giver stands at his place (a world NPC: his roster id is his entity id)
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
     this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
@@ -1054,6 +1056,7 @@ class Game {
     this.updatePickups();
     this.updateArchery(gdt);
     this.sys.update(gdt, (this.simT += gdt));
+    if (this.jobs) this.jobs.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1111,6 +1114,7 @@ class Game {
     const hud = this.hud; const t = this.triggers;
     if (this.inputLocked()) { hud.prompt(null); return; }
     if (t.offered) { hud.prompt('E', `${hud.t('start')}: ${this.text(this.def.title)}`); return; }
+    const jp = this.jobs && this.jobs.promptText(); if (jp) { hud.prompt('E', jp); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
@@ -1123,6 +1127,7 @@ class Game {
   }
   interact() {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
+    if (this.jobs && this.jobs.interact()) return true;
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
@@ -1174,6 +1179,7 @@ class Game {
     if (this.failInfo) { if (e.code === 'Enter' || e.code === 'KeyR') { this.retry(); return true; } return e.code !== 'Escape'; }
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
+    if (this.jobs && this.jobs.key(e)) return true;
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
@@ -1489,6 +1495,7 @@ class Game {
       },
       // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
+      jobs: () => (g.jobs ? g.jobs.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

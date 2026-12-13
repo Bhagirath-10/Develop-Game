@@ -20,13 +20,13 @@ const HORSE_STAMINA = { max: 100, gallop: 3.2, canter: 0.6, regen: 5 };
 const WHISTLE_M = 250;                       // the horse hears the whistle this far (bond level 1, doc 09 C3)
 
 let horseSrc = null;
-function loadHorse(base, world) {
+export function loadHorse(base, world) {
   if (horseSrc) return horseSrc;
   const have = world.animals && world.animals.src && world.animals.src.get('horse');
   horseSrc = have ? Promise.resolve(have.g) : new Promise((ok, fail) => gltfLoader().load(base + 'animals/horse.glb', ok, undefined, fail));
   return horseSrc;
 }
-function makeHorse(g) {
+export function makeHorse(g) {
   const o = cloneSkinned(g.scene);
   o.traverse((c) => { if (c.isMesh) { if (c.name.endsWith('_LOD1')) c.visible = false; c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
   const mixer = new THREE.AnimationMixer(o); const acts = {};
@@ -34,7 +34,7 @@ function makeHorse(g) {
   const box = new THREE.Box3().setFromObject(o); const size = box.getSize(V());
   return { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y, length: Math.max(size.z, size.x), minZ: box.min.z, maxZ: box.max.z };
 }
-function animateHorse(H, speed, dt, grazing = false) {
+export function animateHorse(H, speed, dt, grazing = false) {
   const want = { idle: 0, walk: 0, trot: 0, graze: 0 };
   if (speed < 0.15) want[grazing && H.acts.graze ? 'graze' : 'idle'] = 1;
   else if (speed < 2.6) want.walk = 1; else want.trot = 1;

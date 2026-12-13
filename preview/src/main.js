@@ -149,7 +149,7 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, quality: () => api.quality(),
-  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
+  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
   // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
   setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
