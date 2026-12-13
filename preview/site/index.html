@@ -741,13 +741,13 @@
   #game-ui .g-teaser p { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   #game-ui .g-teaser em { justify-content: center; }
   /* bottom centre: subtitles and choices (desktop: clear of the prompt at the bottom right) */
-  #game-ui .g-bottom { zoom: 1; left: 50%; right: auto; transform: translateX(-50%); width: clamp(300px, calc(100vw - 680px), 720px); bottom: 4vh; gap: 6px; }
+  #game-ui .g-bottom { zoom: 1; left: 50%; right: auto; transform: translateX(-50%); width: clamp(300px, calc(100vw - 2 * min(320px, 28vw) - 64px), 720px); bottom: 4vh; gap: 6px; }
   #game-ui .g-bottom > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; }
   #game-ui .g-sub { border-radius: var(--hud-r); }
   #game-ui .g-choice { border-radius: var(--hud-r); border-color: var(--hud-line); background: var(--hud-bg2); font-size: var(--hud-fs-l); }
   #game-ui .g-choice:hover, #game-ui .g-choice.focus { border-color: var(--hud-gold); }
   /* bottom right (desktop): the prompts; the hero's prompt joins them there (controls.js) */
-  #game-ui .g-right { position: fixed; zoom: 1; right: 16px; bottom: 16px; top: auto; left: auto; transform: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(340px, 30vw); }
+  #game-ui .g-right { position: fixed; zoom: 1; right: 16px; bottom: 16px; top: auto; left: auto; transform: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(320px, 28vw); }
   #game-ui .g-right > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; }
   #game-ui .g-prompt { border-radius: var(--hud-r); background: var(--hud-bg2); font-size: var(--hud-fs-l); }
   #game-ui .g-prompt kbd, #game-ui .g-choice kbd { border-radius: 4px; }
