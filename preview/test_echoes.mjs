@@ -61,7 +61,7 @@ const talk = async (i, opt) => {
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
   const menu = (await H()).menu || [];
   const aid = await E(() => { const m = window.__preview.hero._h.social.menu; return m ? m.a.id : null; });
-  if (opt === 'm_greet') await key('KeyG'); else await key('Digit' + (menu.indexOf(opt) + 1));
+  await key('Digit' + (menu.indexOf(opt) + 1));
   await frames(3);
   const line = await E((id) => { const b = window.__preview.hero._h.social.bubbles.get(id); return b ? b.text : null; }, aid);
   return { who, line, menu };
