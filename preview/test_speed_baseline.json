@@ -1,0 +1,8 @@
+{
+ "tier": "phone",
+ "note": "node test_speed.mjs (SwiftShader, Pixel 7 landscape); SPEED_UPDATE=1 rewrites it",
+ "title_ms": 5962,
+ "worst_long_ms": 2609,
+ "all_ms": 20286,
+ "walk_fps": 2.42
+}
