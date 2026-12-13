@@ -422,8 +422,10 @@ the app's own).
   to texels so they do not shimmer). People also have a soft contact shadow under their feet.
 - **Image chain** (`postprocessing` + `n8ao`, exact versions in `package.json`): ambient occlusion (N8AO), depth of field
   in cutscenes (focused on the one the shot looks at), exponential height haze coloured like the horizon and glowing
-  toward the sun, exposure, bloom on the sky and the brightest highlights, ACES filmic tone mapping, a warm colour
-  grade per time of day (warm highlights, slightly cool shadows), vignette and fine grain, SMAA anti-aliasing.
+  toward the sun, exposure, bloom on the sky and the brightest highlights, ACES filmic tone mapping, a colour grade
+  per time of day (`phone.js` GRADE_CORE, the same on the phone: saturation with vibrance, so dull dust and leaves gain
+  colour while skin and red cloth do not glow; cool shadows and warm highlights; contrast as a filmic S-curve that rolls
+  off deep shade and the bright sky instead of clipping them), vignette and fine grain, SMAA anti-aliasing.
 - **Ground life**: instanced tufts of dry and green grass in patches, small weeds, pebbles, and dry leaves under the
   trees, on open ground only (the tile's roads, yards, fields, water and house footprints are drawn into a 1 m mask),
   swaying in the wind and growing out of the ground with distance; dust puffs from running feet; floating dust
@@ -431,8 +433,11 @@ the app's own).
 - **Ground detail** (`terrain.js`): every ground photo gets lighter dust and darker earth over tens of metres, some
   redder or greyer earth, dry grass cover in patches and damp spots, all from one small tiling noise texture, and is
   kept matte. The base photo is read a second time, larger and turned, so it does not repeat. A painted map of the
-  school of arms adds the footpaths, worn and damp patches and the packed clay of the wrestling ring. The low tier
-  reads less: one noise size, the photo once, and the noise on the base layer only.
+  school of arms adds the footpaths, worn and damp patches and the packed clay of the wrestling ring. The fine grain of
+  dry earth the soft ground photos lack (clods, crumbs and small pale stones a few decimetres across, from the same
+  noise read at 6 m) is on the base layer in every tier, and the dust is kept pale and greyish rather than orange. The
+  low tier reads less: one slow noise size, the photo once; the layers blended over the base get the slow patches only
+  (the phone's low step: nothing).
 - **Clouds** (`clouds.js`): a dome with soft drifting clouds from the same noise, lit by the sun of the hour, fading
   into the haze at the horizon.
 - **School of arms** (`src/school.js`, models in `kit.js`): the ch01 ground is dressed from the mission data. Huts,
@@ -440,11 +445,18 @@ the app's own).
   banyan with the teacher's seat, a peepal, date palms and groves of the tree models. Every piece keeps clear of the
   mission's places, the paths between them, the shooting lane and the bird tree; what does not fit is left out
   (`world.dress.skipped`). All of it is made in code from wood, thatch, straw, rope, clay, cloth and stone and merged
-  into a few meshes per material.
+  into a few meshes per material. Nothing is a true circle or a clean colour: the round huts' walls and thatch cones
+  waver, lean and sag a little, the eaves hang raggedly, and the weathering is in the vertex colours (mud walls darker
+  in the splash zone near the ground and in the shade of the eaves, thatch grey and dark toward the eaves, paler where
+  it was patched higher up).
+- **Far trees** (`world.js`): clumps of leaves with a pattern of lit sprays and dark gaps, darker underneath; toward the
+  outline of each clump the gaps are cut away, so a crown is ragged against the sky, not a smooth ball. Their greens
+  are the dusty olive of the dry season, a few yellower or browner.
 - **Camera**: over the right shoulder, a critically damped spring on the hero's head (softer up and down), pulls in
   in front of walls and eases back out, a wider view when running, a small step bob and sway.
-- **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.5), cloth and hair as
-  physical materials with sheen, jewellery and weapons as real metal (metalness 1) reflecting the sky.
+- **Characters**: skin with wrap lighting that turns red at the edge of the light (roughness 0.6, the sky's reflection
+  at three quarters: a soft sheen, not a plastic gloss), cloth (sky reflection at 0.8) and hair as physical materials
+  with sheen, jewellery and weapons as real metal (metalness 1) reflecting the sky.
 - **People in the walker** stand in small groups, take turns talking (the `talk` clip), shift their weight (the idle
   clip at different speeds), look at whoever talks and now and then at the player, and turn to him when he comes close;
   one sits (`sit_cross`).
