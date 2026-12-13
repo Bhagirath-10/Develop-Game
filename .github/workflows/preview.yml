@@ -26,6 +26,7 @@ on:
       - android/**                      # the app and its phone test are built and run here too
       - .github/workflows/preview.yml
       - .github/workflows/android.yml
+      - .github/workflows/systems.yml
   workflow_dispatch:
     inputs:
       tiles:
@@ -476,6 +477,15 @@ jobs:
     uses: ./.github/workflows/missions.yml
     permissions:
       contents: write
+      actions: read
+
+  systems:
+    # the open-world systems (systems.yml): each test_<key>.mjs in its own job, in the page this run tested
+    needs: [preview]
+    if: ${{ (github.event_name != 'schedule' && github.event.repository.visibility == 'public') || (github.event_name == 'schedule' && github.repository != '4BornGithub/Mahabharat-Game') }}
+    uses: ./.github/workflows/systems.yml
+    permissions:
+      contents: read
       actions: read
 
   android:
