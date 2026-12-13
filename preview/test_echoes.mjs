@@ -144,8 +144,16 @@ await E(() => { const e = window.__preview.game._game.echoes; e.barked.clear(); 
 s = await until('a person he passes speaks (feared)', (x) => x.bark && x.bark.kind === 'pass' && x.bark.tone === 'feared', 90000);
 check('a passer-by whispers (feared)', s.bark && s.bark.kind === 'pass', s.bark);
 // a guard warns a Crooked hero
-await E(() => { const g = window.__preview.game._game; g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); g.npcs.get(id).task = null; g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; });
+await E(() => {
+  const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true);
+  g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); const n = g.npcs.get(id); n.task = null;
+  const hero = g.heroF0(); g.placeNpc(n, g.onGround(g.free(hero.clone().add(new n.pos.constructor(Math.sin(g.state.yaw) * 3, 0, Math.cos(g.state.yaw) * 3)), 2, 0.4)));
+  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; });
+const guardDiag = () => E(() => { const P = window.__preview; const g = P.game._game; const h = P.hero._h; const n = g.npcs.get('test_guard');
+  const a = n && h.actorFor('mission', n); return { heat: g.heat ? g.heat.level : null, guard: n ? { loaded: !!n.loaded, task: n.task, down: !!n.down, gone: !!n.gone, foe: a ? h.melee.isFoe(a) : null,
+    isGuard: a ? g.echoes.isGuard(a) : null, dist: a ? Math.round(a.pos(new n.pos.constructor()).distanceTo(h.state.pos) * 10) / 10 : null } : null, menu: !!h.social.menu, barkT: g.echoes.barkT }; });
 s = await until('the guard speaks', (x) => x.bark && x.bark.kind === 'guard', 90000);
+if (!(s.bark && s.bark.kind === 'guard')) console.log('  guard diagnostics', JSON.stringify(await guardDiag()));
 check('Crooked: the watch distrusts him (suspicion > 1) and a guard warns him', s.suspicion > 1.25 && s.bark && s.bark.kind === 'guard', { suspicion: s.suspicion, bark: s.bark });
 await shot('05_guard');
 await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'); g.progress.dharma = 45; });
