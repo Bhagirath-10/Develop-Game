@@ -12,6 +12,7 @@ import { Autopilot } from './autopilot.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
+import { drawShopBlip } from './economy.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -1238,6 +1239,7 @@ class Game {
       x += half; y += half;
       if (b.kind === 'objective' && !out && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(x, y, Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }
       ctx.lineWidth = 4; ctx.strokeStyle = '#1b140d';
+      if (b.kind === 'shop') { if (!out) drawShopBlip(ctx, x, y); continue; }      // a market (economy.js): only when on the minimap
       if (b.kind === 'giver' || b.kind === 'side') {
         // story givers gold, side work blue (doc 02 B4); the next story mission a little larger
         const next = b.kind === 'giver' && this.campaign && this.campaign.next()?.id === b.missionId;

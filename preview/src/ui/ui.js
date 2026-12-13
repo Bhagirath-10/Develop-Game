@@ -564,7 +564,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : 'objective', x: p.x, y: p.y, letter: b.letter });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : b.kind === 'shop' ? 'shop' : 'objective', x: p.x, y: p.y, letter: b.letter });
       }
       return out;
     };
@@ -576,7 +576,7 @@ class Ui {
     });
     this.map.view.s = 420; this.map.centreOnPlayer();
     // legend: select a kind to jump to the nearest one
-    const kinds = [['you', 'you'], ['giver', 'giver'], ['side', 'side_blip'], ['event', 'event_blip'], ['event_red', 'event_blip'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'],
+    const kinds = [['you', 'you'], ['giver', 'giver'], ['side', 'side_blip'], ['event', 'event_blip'], ['event_red', 'event_blip'], ['objective', 'objective_blip'], ['person', 'person'], ['waypoint', 'waypoint'], ['shop', 'shop_blip'],
       ['tirtha', 'tirtha'], ['ferry', 'ferry'], ['landmark', 'landmark'], ['activity', 'activity'], ['story_place', 'story_place'], ['viewpoint', 'viewpoint']];
     el('h4', 'mp-h', side, esc(this.t('legend')));
     const leg = el('div', 'mp-leg', side);
@@ -1022,6 +1022,7 @@ class Ui {
       ending: () => (u.ending ? { id: u.ending.id, step: u.ending.step, cards: u.ending.cards.length, credits: u.ending.step >= u.ending.cards.length, found: foundEndings() } : null),
       holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
+      saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
   }

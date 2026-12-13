@@ -365,8 +365,8 @@ export class Controls {
     else delete L.quick;
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
     // a menu open (talk, satchel): only the top bar stays; the menu has the screen
-    if (h.social.menu || h.satchelOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];
-    const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '');
+    if (h.social.menu || h.satchelOpen || h.shopOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];
+    const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
     const key = JSON.stringify(L) + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey;
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;

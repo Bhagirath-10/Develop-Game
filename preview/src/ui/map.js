@@ -56,6 +56,11 @@ export function drawIcon(ctx, kind, s = 1, extra = {}) {
       ctx.beginPath(); ctx.moveTo(0, -6.5); ctx.bezierCurveTo(4.5, -2, 4.5, 5, 0, 5.5); ctx.bezierCurveTo(-4.5, 5, -4.5, -2, 0, -6.5); ctx.fill();
     } else if (kind === 'viewpoint') {
       ctx.beginPath(); ctx.ellipse(0, 0, 6, 3.4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'shop') {
+      // a market (src/game/economy.js): a balance for weighing gold, in a gold ring
+      ctx.strokeStyle = '#e3a72f'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f4ead6'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 5); ctx.moveTo(-3.5, 5.5); ctx.lineTo(3.5, 5.5); ctx.moveTo(-6, -4); ctx.lineTo(6, -4); ctx.stroke();
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 6, -4); ctx.lineTo(sx * 6 - 2.5, 1); ctx.lineTo(sx * 6 + 2.5, 1); ctx.closePath(); ctx.stroke(); }
     } else { ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();

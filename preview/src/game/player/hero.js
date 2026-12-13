@@ -141,14 +141,15 @@ export class HeroControl {
     if (e.ctrlKey && e.code !== 'ControlLeft' && e.code !== 'ControlRight') return false;
     this.input.device = 'kb';
     this.input.key(e, true);
-    if (this.social.menu || this.wheelOpen || this.satchelOpen) {
-      if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|Tab)/.test(e.code)) return true;
+    if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) {
+      if (/^(Arrow|Digit|Enter|Space|KeyG|KeyT|KeyF|KeyE|KeyW|KeyS|KeyA|KeyD|KeyH|Tab)/.test(e.code) && (this.shopOpen || !/^Key[ADH]/.test(e.code))) return true;
     }
     return !MOVE_KEYS.has(e.code) && /^(Space|KeyF|KeyE|KeyR|Tab|KeyC|Control|KeyQ|KeyH|KeyG|Digit[1-4]|Enter|KeyT|KeyZ)/.test(e.code);
   }
   keyUp(e) { this.input.key(e, false); }
   // Esc (ui.js): closes an open wheel or menu first
   back() {
+    if (this.shopOpen) { this.game.economy.closeShop(); return true; }          // the market's panel (economy.js)
     if (this.social.menu) { this.social.close(); return true; }
     if (this.wheelOpen) { this.closeWheel(null); return true; }
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
@@ -179,6 +180,7 @@ export class HeroControl {
     if (cN) return 'board';
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
+    const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
     // a thing to pick up or a person to meet: the nearer one
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
     if (thing && person) return person.pos(_a).distanceTo(this.state.pos) < Math.hypot(thing.pos.x - this.state.pos.x, thing.pos.z - this.state.pos.z) + 0.3 ? 'talk' : 'pick_up';
@@ -196,6 +198,7 @@ export class HeroControl {
       case 'mission': return g ? g.interact() : false;
       case 'pick_up': return this.carry.pickUp();
       case 'talk': return this.social.interact(null);
+      case 'trade': return g.economy.contextPress();
       default: return false;
     }
   }
@@ -217,14 +220,15 @@ export class HeroControl {
     const K = (c) => keys.has(c);
     let f = locked ? 0 : (K('KeyW') || K('ArrowUp') ? 1 : 0) - (K('KeyS') || K('ArrowDown') ? 1 : 0) - inp.stick.y - this.c.tune.pad.y;
     let r = locked ? 0 : (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) + inp.stick.x + this.c.tune.pad.x;
-    if (this.social.menu || this.wheelOpen || this.satchelOpen) { if (this.social.menu || this.satchelOpen) { f = 0; r = 0; } }
+    if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) { if (this.social.menu || this.satchelOpen || this.shopOpen) { f = 0; r = 0; } }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
     this.ctxNow = ctx;
+    const shopWas = this.shopOpen; if (shopWas && !locked) g.economy.keys(P);      // the market's panel has the keys (economy.js)
     if (locked) { this.melee.setBlock(false); if (this.bow.aiming) this.bow.setAim(false); if (this.social.menu) this.social.close(); if (this.wheelOpen) this.closeWheel(null); }
 
     // ---- menus open: they take the keys
-    if (this.social.menu) {
+    if (shopWas) { /* economy.keys above */ } else if (this.social.menu) {
       if (P('k:ArrowUp') || P('k:KeyW') || P('p:12')) this.social.move(-1);
       if (P('k:ArrowDown') || P('k:KeyS') || P('p:13')) this.social.move(1);
       if (P('k:Enter') || P('k:Space') || P('p:0')) this.social.confirm();
@@ -405,6 +409,7 @@ export class HeroControl {
     this.melee.update(dt, this.input);
     this.bow.update(dt, real);
     this.satchel.update(dt); this.carry.update(dt); this.social.update();
+    if (g && g.economy) g.economy.update(dt);
     this.melee.posePeople(); this.social.pose();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }

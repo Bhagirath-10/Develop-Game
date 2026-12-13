@@ -171,6 +171,30 @@ night's answer and the Dharma band chosen), checking the ending each gives, its 
 4 / 4; then a phone (915 x 412, touch) for the cold open, the HUD, a great choice, "Your path" and an ending.
 Pictures and a contact sheet: `out/campaign/`.
 
+## Money and the market (`src/game/economy.js`, `src/ui/shop.js`)
+
+- **The purse**: `g.purse.earn(n, why)`, `spend(n, why)` (false when the purse is too light), `can(n)`; `g.money` stays the
+  store (nishka, gold by weight; 0.01 = 1 krishnala). Each change shows a toast ("+2 krishnala") and emits
+  `MoneyChanged { amount, reason, total }`. The alms of the talk menu are paid through it.
+- **The market lane** of Hastinapura (`loc_market_lane`, a balance sign on the map and the minimap, in the legend):
+  four stalls (food, healer, smith, horse trader), their keepers the roster's ambient types shown by built characters
+  as stand-ins, there while the hero is within about 120 m. At a stall `F` / the context button / `Y` opens the
+  panel: Buy and Sell (70 %, used weapons 50 %), the purse, Haggle once a keeper a day (won: -10 %, lost: +5 % and a
+  cross keeper; the chance follows the Dharma band, the standing with him and the king's men). Prices are those of
+  `game/items/items.json`, times the Dharma band (doc 02 B7), +10 % at Raja-danda 1, no trade from 2. Keys: `W S`
+  choose, `Enter` buy / sell, `A D` the tab, `H` haggle, `Esc` / `F` close; gamepad d-pad, A, LB RB, X, B; touch: tap a
+  row, tap it again. `E` on a keeper: the talk menu with Trade first.
+- **Theft**: hold the context button a second at a stall. While the keeper looks away (he turns to his goods now and
+  then; the prompt says so) nobody may see it; if he sees, he shouts "Thief!" and trades no more today. Both are a
+  `Crime { kind: 'theft' }` (witnessed when he saw it), Dharma -5.
+- What is bought goes into the satchel (food and medicine to the stack of the first bag; horse fodder is fed to the
+  horse from the satchel) or onto the hero (a better sword, the spear and mace on the horse, a shield, 20 arrows). The
+  weapons owned are kept in the flag `econ.kit`, so saves, checkpoints and New game keep or reset them.
+
+Test: `node test_economy.mjs` (`ECON_ONLY=desktop|phone`): the purse, the prices against items.json, buying, refused
+without the money, selling, haggling won and lost, weapons sold and bought, theft unseen and seen, a save and its load,
+and the panel on a phone by touch. Pictures: `out/economy/`.
+
 ## The first mission: ch01 "The School of Arms"
 
 The page also plays the first story mission, `game/missions/ch01_school_of_arms.json`, read as it is.
