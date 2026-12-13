@@ -45,14 +45,17 @@ export function installTaps() {
     if (!d.el.isConnected || !d.target.isConnected) return;               // the press itself changed the screen
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (!under || !d.el.contains(under)) return;                         // lifted outside the control
-    last = { t: performance.now() };
-    d.target.click();
+    last = { t: performance.now(), x: e.clientX, y: e.clientY };
+    // an icon inside a button is an SVG element, which has no click(): the control itself is clicked then
+    (typeof d.target.click === 'function' ? d.target : d.el).click();
   }, true);
   // the browser's click of that same touch, if it makes one: dropped, whatever is under the finger by now (the tap may
   // have opened another screen with another control at that place)
   addEventListener('click', (e) => {
-    if (!e.isTrusted || !last || e.pointerType === 'mouse') return;
+    // (some browsers report that click as a mouse click: a click at the tap's own place this soon is the same touch)
+    if (!e.isTrusted || !last) return;
     if (performance.now() - last.t > 800) { last = null; return; }
+    if (e.pointerType === 'mouse' && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 24) return;
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
   }, true);
 }

@@ -27,6 +27,7 @@ import { Actor, actorsNear } from './actors.js';
 import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
+import { Patra } from '../../ui/patra.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -47,6 +48,7 @@ export class HeroControl {
     this.actors = new WeakMap(); this.clips = {}; this.clipNow = null; this.gesture = null; this.throwAnim = null;
     this.localHp = 100; this.wheelOpen = false; this.satchelOpen = false; this.timeScale = 1; this.lastPrompt = null;
     this.ui = new Controls(this);
+    this.patra = new Patra(this);           // palm-leaf letters, the doota, tasks (src/ui/patra.js)
     this.weapons.init(); this.satchel.init(); this.carry.init(); this.mount.init();
     this.bridge();
     this.rides.init();
@@ -153,6 +155,7 @@ export class HeroControl {
   // Esc (ui.js): closes an open wheel or menu first
   back() {
     if (this.shopOpen) { this.game.economy.closeShop(); return true; }          // the market's panel (economy.js)
+    if (this.patra.open) { this.patra.show(false); return true; }
     if (this.social.menu) { this.social.close(); return true; }
     if (this.wheelOpen) { this.closeWheel(null); return true; }
     if (this.satchelOpen) { this.satchelOpen = false; this.ui.showSatchel(false); return true; }
@@ -228,6 +231,7 @@ export class HeroControl {
     let f = locked ? 0 : (K('KeyW') || K('ArrowUp') ? 1 : 0) - (K('KeyS') || K('ArrowDown') ? 1 : 0) - inp.stick.y - this.c.tune.pad.y;
     let r = locked ? 0 : (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) + inp.stick.x + this.c.tune.pad.x;
     if (this.social.menu || this.wheelOpen || this.satchelOpen || this.shopOpen) { if (this.social.menu || this.satchelOpen || this.shopOpen) { f = 0; r = 0; } }
+    if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
     this.ctxNow = ctx;
@@ -250,7 +254,8 @@ export class HeroControl {
       if (P('p:12') || P('p:13')) { this.satchelSel = ((this.satchelSel || 0) + (P('p:13') ? 1 : -1) + list.length) % Math.max(1, list.length); this.ui.showSatchel(true); }
       if (P('p:0') && list.length) { this.satchel.use(list[(this.satchelSel || 0) % list.length].id); this.toggleSatchel(false); }
       for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const it = this.satchel.items()[i - 1]; if (it) { this.satchel.use(it.id); this.toggleSatchel(false); } }
-    } else if (!locked && !auto) this.actions(ctx, f, r, P, D, T, Rl);
+    } else if (this.patra.open) { if (!locked) this.patra.pad(P); }
+    else if (!locked && !auto) this.actions(ctx, f, r, P, D, T, Rl);
 
     // ---- weapon wheel (held): the direction of the mouse / right stick / finger picks
     if (this.wheelOpen) {
@@ -422,6 +427,7 @@ export class HeroControl {
     if (g && this.moves.noise >= 12) for (const w of g.stealthWatchers().keys()) { const d = g.sceneOf(w.pos).distanceTo(this.state.pos); if (d < this.moves.noise && !w.faceTarget) { w.faceTarget = g.heroF0(); w.lookAtNoise = performance.now() + 2500; } }
     if (g) for (const w of g.stealthWatchers().keys()) if (w.lookAtNoise && performance.now() > w.lookAtNoise) { w.faceTarget = null; w.lookAtNoise = 0; }
     this.ui.update(dt, real);
+    this.patra.update(dt);
   }
 
   // ======================================================================= hooks for the automatic test (test_controls.mjs)
@@ -429,6 +435,7 @@ export class HeroControl {
     const h = this;
     const r1 = (v) => Math.round(v * 10) / 10;
     return {
+      patra: h.patra.testApi(),
       state: () => ({ ctx: h.ctxNow, mode: h.moves.mode, speed: r1(h.state.speed), bala: r1(h.moves.bala), crouch: h.moves.crouch, swim: h.moves.swim, wade: h.moves.wade, air: h.moves.air, action: h.moves.action && h.moves.action.kind,
         y: r1(h.state.pos.y * 10) / 10, hp: r1(h.hp()), dhyana: r1(h.bow.dhyana), focus: h.bow.focus, marks: h.bow.marks.length, aiming: h.bow.aiming, draw: r1(h.bow.draw), arrows: h.weapons.arrows, shots: h.bow.shots,
         weapon: h.weapons.current, selected: h.weapons.selected, drawn: h.weapons.drawn, shield: h.weapons.shieldOn, back: h.weapons.back, horseCarries: h.weapons.horseCarries.slice(),
