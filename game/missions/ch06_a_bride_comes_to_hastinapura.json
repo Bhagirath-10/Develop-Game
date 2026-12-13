@@ -144,8 +144,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch06_a_bride_comes_to_hastinapura.o.buy_garlands",
-            "en": "Fetch the queens' garlands from the market lane.",
-            "hi": "बाज़ार की गली से रानियों की मालाएँ लाओ।"
+            "en": "Fetch the queens' garlands from the market lane (3).",
+            "hi": "बाज़ार की गली से रानियों की मालाएँ लाओ (3)।"
           },
           "target": "obj_garlands",
           "count": 3,

@@ -163,8 +163,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch15_ashvatthama_is_dead_k.o.foot",
-            "en": "Turn back the Panchala footmen.",
-            "hi": "पांचाल पैदल सैनिकों को लौटाओ।"
+            "en": "Turn back the Panchala footmen (10).",
+            "hi": "पांचाल पैदल सैनिकों को लौटाओ (10)।"
           },
           "target": "npc_s_padati",
           "count": 10

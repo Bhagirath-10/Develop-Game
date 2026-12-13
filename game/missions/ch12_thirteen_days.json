@@ -122,13 +122,6 @@
         {
           "do": "play_dialogue",
           "conversation": "c_gate"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "draupadi",
-          "npc": "npc_draupadi",
-          "model": "attendant",
-          "location": "loc_virata_kitchen"
         }
       ],
       "objectives": [
@@ -158,18 +151,79 @@
             "seconds": 15,
             "activity": "calm_crowd"
           }
+        }
+      ],
+      "next": "kitchen"
+    },
+    {
+      "id": "kitchen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "stranger",
+          "npc": "npc_x_kuru_stranger",
+          "model": "traveller",
+          "location": "loc_virata_kitchen"
         },
         {
-          "id": "to_kitchen",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch12_thirteen_days.o.to_kitchen",
-            "en": "Find Malini at the royal kitchen court.",
-            "hi": "राजकीय रसोई के आँगन में मालिनी को ढूँढो।"
-          },
-          "location": "loc_virata_kitchen",
-          "radius_m": 8
+          "do": "set_npc_task",
+          "id": "stranger",
+          "task": "stand_guard"
         },
+        {
+          "do": "spawn_npc",
+          "id": "draupadi",
+          "npc": "npc_draupadi",
+          "model": "attendant",
+          "location": "loc_virata_kitchen_garden"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_stranger"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "to_garden",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch12_thirteen_days.o.to_garden",
+            "en": "A stranger with the dust of the Kuru road on him is asking the cooks about the sairandhri. Reach Malini in the herb garden without him seeing the queen's woman go to her.",
+            "hi": "कुरु मार्ग की धूल से सना एक अजनबी रसोइयों से सैरंध्री के बारे में पूछ रहा है। रानी की स्त्री को उसके पास जाते देखे बिना बूटियों की वाटिका में मालिनी तक पहुँचो।"
+          },
+          "location": "loc_virata_kitchen_garden",
+          "radius_m": 6,
+          "params": {
+            "watchers": [
+              "stranger"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch12.td_seen",
+            "half_seen_flag": "ch12.td_half"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch12.td_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch12_thirteen_days.f.seen",
+            "en": "The stranger saw the queen's own woman walk straight to the sairandhri. Duryodhana's spies will carry that home.",
+            "hi": "अजनबी ने रानी की अपनी स्त्री को सीधे सैरंध्री के पास जाते देख लिया। दुर्योधन के गुप्तचर यह बात घर ले जाएँगे।"
+          }
+        }
+      ],
+      "next": "malini"
+    },
+    {
+      "id": "malini",
+      "objectives": [
         {
           "id": "speak_malini",
           "type": "talk_to",
@@ -179,7 +233,7 @@
             "hi": "उसे रानी का संदेश दो।"
           },
           "target": "npc_draupadi",
-          "location": "loc_virata_kitchen",
+          "location": "loc_virata_kitchen_garden",
           "radius_m": 3
         },
         {
@@ -190,7 +244,7 @@
             "en": "Malini's answer.",
             "hi": "मालिनी का उत्तर।"
           },
-          "show_blip": false,
+          "target": "npc_draupadi",
           "params": {
             "conversation": "c_malini"
           }
@@ -245,6 +299,10 @@
           {
             "type": "npc_hurt_by_player",
             "npc": "npc_a_townswoman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_kuru_stranger"
           }
         ]
       },
@@ -317,6 +375,31 @@
       ]
     },
     {
+      "id": "c_stranger",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_kuru_stranger",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_stranger.1",
+            "en": "A hundred and six men, killed in one night, with no weapon? And the sairandhri's gandharvas did it? Tell me more about these gandharvas, friend. Big men, are they?",
+            "hi": "एक ही रात में एक सौ छह आदमी, बिना शस्त्र के मारे गए? और सैरंध्री के गन्धर्वों ने मारा? इन गन्धर्वों के बारे में और बताओ, मित्र। बड़े डील-डौल वाले हैं क्या?"
+          },
+          "mood": "calm"
+        },
+        {
+          "speaker": "p_vasanti",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_stranger.2",
+            "en": "(Under her breath.) That is no trader. That is a Kuru question.",
+            "hi": "(धीमे से।) यह कोई व्यापारी नहीं। यह कुरु का प्रश्न है।"
+          },
+          "mood": "afraid"
+        }
+      ]
+    },
+    {
       "id": "c_malini",
       "kind": "cutscene",
       "lines": [
@@ -346,6 +429,15 @@
             "en": "You can count, Vasanti. I have seen you count.",
             "hi": "तुम गिन सकती हो, वसंती। मैंने तुम्हें गिनते देखा है।"
           }
+        },
+        {
+          "speaker": "npc_draupadi",
+          "text": {
+            "key": "d.ch12_thirteen_days.c_malini.4",
+            "en": "And the man at the kitchen door? Let him ask. Cooks talk of nothing but food, and he will go home with a story about ghosts.",
+            "hi": "और रसोई के द्वार वाला आदमी? उसे पूछने दो। रसोइये भोजन के सिवा कुछ नहीं बोलते, और वह भूतों की कहानी लेकर घर जाएगा।"
+          },
+          "mood": "calm"
         }
       ]
     },
@@ -446,6 +538,24 @@
         "flag": "ch12.td_tell",
         "equals": "calm"
       }
+    },
+    {
+      "id": "shadow",
+      "text": {
+        "key": "m.ch12_thirteen_days.medal.shadow",
+        "en": "Reach Malini without the stranger's meter filling halfway.",
+        "hi": "अजनबी का मीटर आधा भरे बिना मालिनी तक पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch12.td_half",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
   "rewards": {
@@ -482,6 +592,10 @@
     {
       "kind": "design",
       "note": "Vasanti as the queen's messenger and the crowd at the gate are our invention."
+    },
+    {
+      "kind": "fact",
+      "note": "After Kichaka's death Duryodhana's spies search the kingdoms for the Pandavas and bring home the news of Kichaka's killing by night, which tells Duryodhana that Bhima is in Matsya (Virata Parva, the return of the spies; see ch12_the_spies_return). The stranger at the kitchen is one of them (our invention)."
     }
   ]
 }

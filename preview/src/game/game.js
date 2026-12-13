@@ -442,7 +442,7 @@ class Game {
     b.on('MissionPassed', (e) => { this.passResult = e.result; });
     b.on('MissionEnded', (e) => {
       if (this.campaign) this.campaign.onEnded(e);
-      this.stopArchery(); this.stealth = null; this.clearDropped();
+      this.stopArchery(); this.stealth = null; this.clearDropped(); this.endCine(true);   // a mission quit in a cutscene leaves no camera lock behind
       const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
@@ -1119,7 +1119,7 @@ class Game {
   updatePrompt() {
     const hud = this.hud; const t = this.triggers;
     if (this.inputLocked()) { hud.prompt(null); return; }
-    if (t.offered) { hud.prompt('E', `${hud.t('start')}: ${this.text(this.def.title)}`); return; }
+    if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }

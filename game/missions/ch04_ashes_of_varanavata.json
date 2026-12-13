@@ -191,7 +191,8 @@
           },
           "reason": {
             "key": "m.ch04_ashes_of_varanavata.f.tunnel_found",
-            "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live."
+            "en": "Kanaka found the mouth of the tunnel. Shakuni will know the sons of Pandu live.",
+            "hi": "कनक को सुरंग का मुँह मिल गया। शकुनि जान जाएगा कि पाण्डु के पुत्र जीवित हैं।"
           }
         }
       ],
@@ -376,7 +377,8 @@
       },
       "reason": {
         "key": "m.ch04_ashes_of_varanavata.f.hurt_court",
-        "en": "You raised your hand where you should have kept still."
+        "en": "You raised your hand where you should have kept still.",
+        "hi": "जहाँ शांत रहना था, वहाँ तुमने हाथ उठाया।"
       }
     },
     {
@@ -386,7 +388,8 @@
       },
       "reason": {
         "key": "m.ch04_ashes_of_varanavata.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -757,7 +760,8 @@
       "id": "quiet",
       "text": {
         "key": "m.ch04_ashes_of_varanavata.medal.quiet",
-        "en": "Keep Kanaka away without making a scene."
+        "en": "Keep Kanaka away without making a scene.",
+        "hi": "बिना कोई हंगामा किए कनक को दूर रखो।"
       },
       "check": {
         "type": "flag",
@@ -769,7 +773,8 @@
       "id": "lost_tail",
       "text": {
         "key": "m.ch04_ashes_of_varanavata.medal.tail",
-        "en": "Lose Kanaka's rider before the city gate."
+        "en": "Lose Kanaka's rider before the city gate.",
+        "hi": "नगर-द्वार से पहले कनक के घुड़सवार से पीछा छुड़ाओ।"
       },
       "check": {
         "type": "not",

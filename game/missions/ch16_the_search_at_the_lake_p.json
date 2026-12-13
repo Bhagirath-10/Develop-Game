@@ -156,8 +156,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch16_the_search_at_the_lake_p.o.foot",
-            "en": "Turn back the Madra foot.",
-            "hi": "मद्र पैदल सेना को लौटाओ।"
+            "en": "Turn back the Madra foot (12).",
+            "hi": "मद्र पैदल सेना को लौटाओ (12)।"
           },
           "target": "npc_s_padati",
           "count": 12

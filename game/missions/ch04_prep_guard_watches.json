@@ -158,7 +158,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_guard_watches.f.spotted",
-            "en": "The captain turned and saw you following him."
+            "en": "The captain turned and saw you following him.",
+            "hi": "नायक ने मुड़कर तुम्हें पीछा करते देख लिया।"
           }
         }
       ],
@@ -233,7 +234,8 @@
           },
           "reason": {
             "key": "m.ch04_prep_guard_watches.f.seen_by_kanaka",
-            "en": "Kanaka saw the queen's sairandhri at the guards' fire."
+            "en": "Kanaka saw the queen's sairandhri at the guards' fire.",
+            "hi": "कनक ने रानी की सैरंध्री को रक्षकों की आग के पास देख लिया।"
           }
         }
       ],
@@ -283,7 +285,8 @@
       },
       "reason": {
         "key": "m.ch04_prep_guard_watches.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -399,7 +402,8 @@
       "id": "perfect",
       "text": {
         "key": "m.ch04_prep_guard_watches.medal.perfect",
-        "en": "Report the watches with no mistakes."
+        "en": "Report the watches with no mistakes.",
+        "hi": "बिना एक भी भूल के पहरों की सूचना दो।"
       },
       "check": {
         "type": "not",
@@ -416,7 +420,8 @@
       "id": "unseen",
       "text": {
         "key": "m.ch04_prep_guard_watches.medal.unseen",
-        "en": "Never let the captain's detect meter fill halfway."
+        "en": "Never let the captain's detect meter fill halfway.",
+        "hi": "नायक का पहचान-मीटर कभी आधा न भरने दो।"
       },
       "check": {
         "type": "not",

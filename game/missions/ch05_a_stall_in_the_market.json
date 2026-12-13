@@ -141,8 +141,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch05_a_stall_in_the_market.o.buy_flowers",
-            "en": "Buy jasmine and marigold from the flower boats.",
-            "hi": "फूलों की नावों से चमेली और गेंदा ख़रीदो।"
+            "en": "Buy jasmine and marigold from the flower boats (3).",
+            "hi": "फूलों की नावों से चमेली और गेंदा ख़रीदो (3)।"
           },
           "target": "obj_flowers",
           "count": 3,

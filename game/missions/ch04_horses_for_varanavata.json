@@ -172,6 +172,81 @@
           "conversation": "c_axles"
         }
       ],
+      "next": "thief"
+    },
+    {
+      "id": "thief",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "pin_groom",
+          "npc": "npc_x_pin_groom",
+          "model": "groom",
+          "location": "loc_royal_stables"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "pin_groom",
+          "task": "flee"
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_run"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_groom",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.catch_groom",
+            "en": "The groom drops his grease pot and runs for the market. Run him down before he loses you in the lanes.",
+            "hi": "साईस चिकनाई का बर्तन गिराकर बाज़ार की ओर भागता है। गलियों में खोने से पहले उसे पकड़ो।"
+          },
+          "target": "npc_x_pin_groom",
+          "location": "loc_market_lane",
+          "radius_m": 4,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "ch04.hv_groom_gone"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "gone",
+          "when": {
+            "type": "flag",
+            "flag": "ch04.hv_groom_gone",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch04_horses_for_varanavata.f.gone",
+            "en": "The groom vanished into the market with the princes' pins. Kunti's chariot will roll on soft copper.",
+            "hi": "साईस राजकुमारों के कीलों के साथ बाज़ार में ओझल हो गया। कुंती का रथ नरम ताँबे पर चलेगा।"
+          }
+        }
+      ],
+      "next": "judge"
+    },
+    {
+      "id": "judge",
+      "objectives": [
+        {
+          "id": "judge_groom",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch04_horses_for_varanavata.o.judge_groom",
+            "en": "He is on his knees in the dust, with the good pins in his waist cloth.",
+            "hi": "वह धूल में घुटनों के बल है, अच्छे कीले उसकी कमर की धोती में।"
+          },
+          "params": {
+            "conversation": "c_groom"
+          }
+        }
+      ],
       "next": "fodder"
     },
     {
@@ -196,8 +271,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch04_horses_for_varanavata.o.cut_fodder",
-            "en": "Bring green fodder from the pasture by the old tank.",
-            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ।"
+            "en": "Bring green fodder from the pasture by the old tank (3).",
+            "hi": "पुराने तालाब के पास वाले चरागाह से हरा चारा लाओ (3)।"
           },
           "target": "obj_fodder",
           "count": 3,
@@ -399,21 +474,107 @@
       "lines": [
         {
           "speaker": "p_bhanu",
-          "mood": "neutral",
           "text": {
             "key": "d.ch04_horses_for_varanavata.c_axles.1",
-            "en": "Old pins, dry hubs. Nothing a driver would not see. Nothing a prince would ever look at.",
-            "hi": "पुरानी कीलें, सूखी नाभियाँ। ऐसा कुछ नहीं जो सारथी न देखे। ऐसा कुछ नहीं जिसे कोई राजकुमार कभी देखे।"
-          }
+            "en": "These are not the new bronze pins the stable master swore to. Old copper, soft as cheese, and fresh scratches where somebody worked them in last night.",
+            "hi": "ये वे नए काँसे के कीले नहीं जिनकी स्थानपाल ने सौगंध खाई थी। पुराना ताँबा, पनीर जैसा नरम, और ताज़ी खरोंचें, जहाँ कल रात किसी ने इन्हें ठोका।"
+          },
+          "mood": "stern"
         },
         {
           "speaker": "npc_x_stable_master",
-          "mood": "neutral",
           "text": {
             "key": "d.ch04_horses_for_varanavata.c_axles.2",
-            "en": "Green fodder from the pasture would put heart in them for the road. The barns are empty.",
-            "hi": "चरागाह का हरा चारा रास्ते के लिए उनमें जान डाल देगा। कोठार ख़ाली हैं।"
-          }
+            "en": "Scratches? Then ask the groom who greased them. That one, by the water trough. Where is he going?",
+            "hi": "खरोंचें? तो उस साईस से पूछो जिसने इनमें चिकनाई डाली। वह, नाँद के पास वाला। वह कहाँ जा रहा है?"
+          },
+          "mood": "angry"
+        }
+      ]
+    },
+    {
+      "id": "c_run",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_stable_master",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_run.1",
+            "en": "Stop him! Driver, your legs are younger than mine!",
+            "hi": "रोको उसे! सारथी, तुम्हारी टाँगें मुझसे जवान हैं!"
+          },
+          "mood": "urgent"
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_pin_groom",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.1",
+            "en": "Don't, don't! Here, the pins, all eight. The builder from Varanavata buys every bronze pin and nail in the city, and he never haggles. Half the grooms in the stables are selling to him.",
+            "hi": "मत मारो, मत मारो! ये लो, कीले, आठों। वारणावत का वह निर्माता नगर का हर काँसे का कीला और कील ख़रीदता है, और कभी मोल-भाव नहीं करता। अस्तबल के आधे साईस उसे बेच रहे हैं।"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "p_bhanu",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.2",
+            "en": "(Purochana. Building in a hurry, and paying anything for it.)",
+            "hi": "(पुरोचन। जल्दी में बना रहा है, और उसके लिए कुछ भी दे रहा है।)"
+          },
+          "mood": "calm"
+        }
+      ],
+      "choices": [
+        {
+          "id": "master",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.choice.master",
+            "en": "Up. You will say it all again to the stable master.",
+            "hi": "उठो। यह सब तुम स्थानपाल के सामने फिर कहोगे।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "kuru",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_groom",
+              "value": "master"
+            }
+          ]
+        },
+        {
+          "id": "steward",
+          "text": {
+            "key": "d.ch04_horses_for_varanavata.c_groom.choice.steward",
+            "en": "Keep your skin. But you will tell Vidura's steward everything this builder buys.",
+            "hi": "अपनी खाल बचा लो। पर यह निर्माता जो कुछ ख़रीदता है, वह सब विदुर के कारिंदे को बताओगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 1
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "ch04.hv_groom",
+              "value": "steward"
+            }
+          ]
         }
       ]
     },
@@ -551,6 +712,18 @@
         "type": "objective_done",
         "objective": "groom"
       }
+    },
+    {
+      "id": "caught",
+      "text": {
+        "key": "m.ch04_horses_for_varanavata.medal.caught",
+        "en": "Run the groom down within 30 seconds.",
+        "hi": "30 सेकंड के भीतर साईस को पकड़ो।"
+      },
+      "check": {
+        "type": "objective_done",
+        "objective": "catch_groom"
+      }
     }
   ],
   "rewards": {
@@ -565,6 +738,46 @@
     }
   },
   "outcomes": [
+    {
+      "id": "told_steward",
+      "when": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch04.hv_groom",
+            "equals": "steward"
+          },
+          {
+            "type": "flag",
+            "flag": "ch04.hv_pair",
+            "equals": "steady"
+          }
+        ]
+      },
+      "rewards": {
+        "standing": {
+          "pandava": 1
+        }
+      },
+      "actions": [
+        {
+          "do": "set_flag",
+          "flag": "ch04_horses_for_varanavata.done",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "npc.yudhishthira.knows_bhanu",
+          "value": true
+        },
+        {
+          "do": "set_flag",
+          "flag": "ch04.purochana_buys_bronze",
+          "value": true
+        }
+      ]
+    },
     {
       "id": "steady",
       "when": {
@@ -616,7 +829,7 @@
     },
     {
       "kind": "design",
-      "note": "Vidura's steward asking Bhanu to check the horses, and the choice of the pair, are our invention. Nothing is found wrong with the chariots: the danger is in Varanavata, as in the epic."
+      "note": "Vidura's steward asking Bhanu to check the horses, the groom who sells the princes' bronze pins to Purochana's builders, and the choice of the pair are our invention. Nothing is sabotaged: the danger is in Varanavata, as in the epic; the builder buying bronze in a hurry is only a hint of the house."
     }
   ]
 }

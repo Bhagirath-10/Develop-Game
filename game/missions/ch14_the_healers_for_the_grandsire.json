@@ -71,7 +71,7 @@
         {
           "id": "salves",
           "type": "collect",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.salves", "en": "Take the king's own salves and bandages.", "hi": "राजा के अपने लेप और पट्टियाँ लो।" },
+          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.salves", "en": "Take the king's own salves and bandages (3).", "hi": "राजा के अपने लेप और पट्टियाँ लो (3)।" },
           "target": "item_herb_paste",
           "location": "loc_palace_store_room",
           "radius_m": 6,
@@ -80,7 +80,7 @@
         {
           "id": "bandages",
           "type": "collect",
-          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.bandages", "en": "And the clean cloth for binding.", "hi": "और बाँधने के लिए साफ़ कपड़ा भी।" },
+          "hud": { "key": "m.ch14_the_healers_for_the_grandsire.o.bandages", "en": "And the clean cloth for binding (2).", "hi": "और बाँधने के लिए साफ़ कपड़ा भी (2)।" },
           "target": "item_bandage",
           "location": "loc_palace_store_room",
           "radius_m": 6,

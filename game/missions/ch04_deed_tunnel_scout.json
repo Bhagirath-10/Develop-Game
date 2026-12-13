@@ -201,7 +201,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_tunnel_scout.f.seen_outside",
-            "en": "Purochana's men saw a guard prowling at night. The plan is spoiled."
+            "en": "Purochana's men saw a guard prowling at night. The plan is spoiled.",
+            "hi": "पुरोचन के आदमियों ने रात में एक रक्षक को चुपके घूमते देख लिया। योजना बिगड़ गई।"
           }
         }
       ],
@@ -290,7 +291,8 @@
           },
           "reason": {
             "key": "m.ch04_deed_tunnel_scout.f.seen_inside",
-            "en": "Purochana's servant saw Vasanti at the floor of the inner room."
+            "en": "Purochana's servant saw Vasanti at the floor of the inner room.",
+            "hi": "पुरोचन के सेवक ने वसंती को भीतरी कक्ष के फ़र्श पर देख लिया।"
           }
         }
       ],
@@ -345,7 +347,8 @@
       },
       "reason": {
         "key": "m.ch04_deed_tunnel_scout.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -523,7 +526,8 @@
       "id": "ghost",
       "text": {
         "key": "m.ch04_deed_tunnel_scout.medal.ghost",
-        "en": "Scout without any detect meter filling halfway."
+        "en": "Scout without any detect meter filling halfway.",
+        "hi": "किसी भी पहचान-मीटर के आधा भरे बिना टोह लो।"
       },
       "check": {
         "type": "not",

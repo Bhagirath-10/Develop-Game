@@ -172,7 +172,12 @@ export class Campaign {
       tm.missions[id] = def; this.shown.add(id);
     }
     if (this.live && this.defs.get(this.live.id)) { tm.missions[this.live.id] = this.defs.get(this.live.id); this.shown.add(this.live.id); }
-    for (const id of Object.keys(tm.missions)) if (!this.shown.has(id)) delete tm.missions[id];
+    for (const id of Object.keys(tm.missions)) {
+      if (this.shown.has(id)) continue;
+      delete tm.missions[id];
+      // its blip goes with it (side work out of its hours, a job on its cooldown): the trigger manager no longer sees it
+      if (tm.available.has(id)) { this.g.hud.clearBlip('giver:' + id); tm.available.delete(id); tm.declined.delete(id); if (tm.offered === id) { tm.offered = null; this.hub.bus.emit('MissionOfferWithdrawn', { missionId: id }); } }
+    }
   }
 
   // ---------------------------------------------------------------- each logic step (game.step)

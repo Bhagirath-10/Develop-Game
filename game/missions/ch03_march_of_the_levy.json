@@ -285,7 +285,8 @@
           },
           "reason": {
             "key": "m.ch03_march_of_the_levy.f.kshema_down",
-            "en": "Kshema fell in the dark. You did not keep your friend at your shoulder."
+            "en": "Kshema fell in the dark. You did not keep your friend at your shoulder.",
+            "hi": "क्षेम अँधेरे में गिर पड़ा। तुमने अपने मित्र को अपने कंधे के पास नहीं रखा।"
           }
         }
       ],
@@ -420,7 +421,8 @@
       },
       "reason": {
         "key": "m.ch03_march_of_the_levy.f.hurt_own",
-        "en": "You struck your own side. Bhadra sends you home in chains."
+        "en": "You struck your own side. Bhadra sends you home in chains.",
+        "hi": "तुमने अपने ही पक्ष पर वार किया। भद्र तुम्हें बेड़ियों में घर भेजता है।"
       }
     },
     {
@@ -432,11 +434,13 @@
       },
       "reason": {
         "key": "m.ch03_march_of_the_levy.f.deserted",
-        "en": "You ran from the levy. A runaway soldier is a thief of the king."
+        "en": "You ran from the levy. A runaway soldier is a thief of the king.",
+        "hi": "तुम सेना से भाग गए। भागा हुआ सैनिक राजा का चोर है।"
       },
       "warn_first": {
         "key": "m.ch03_march_of_the_levy.w.deserted",
-        "en": "Go back to the levy."
+        "en": "Go back to the levy.",
+        "hi": "सेना में वापस जाओ।"
       },
       "warn_seconds": 20
     },
@@ -447,7 +451,8 @@
       },
       "reason": {
         "key": "m.ch03_march_of_the_levy.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -758,7 +763,8 @@
       "id": "fast_defence",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.fast",
-        "en": "Drive off the scouts in under 75 seconds."
+        "en": "Drive off the scouts in under 75 seconds.",
+        "hi": "75 सेकंड से कम में भेदियों को भगाओ।"
       },
       "check": {
         "type": "not",
@@ -774,7 +780,8 @@
       "id": "one_alive",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.alive",
-        "en": "Take a scout alive."
+        "en": "Take a scout alive.",
+        "hi": "एक भेदिये को जीवित पकड़ो।"
       },
       "check": {
         "type": "counter_at_least",
@@ -786,7 +793,8 @@
       "id": "no_damage",
       "text": {
         "key": "m.ch03_march_of_the_levy.medal.carts",
-        "en": "Bring every cart to the camp with no fire damage."
+        "en": "Bring every cart to the camp with no fire damage.",
+        "hi": "हर गाड़ी को बिना आग की हानि के शिविर तक लाओ।"
       },
       "check": {
         "type": "not",

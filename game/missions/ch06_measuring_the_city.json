@@ -204,8 +204,8 @@
           "type": "defeat",
           "hud": {
             "key": "m.ch06_measuring_the_city.o.drive_off_robbers",
-            "en": "Drive the robbers off the ford.",
-            "hi": "लुटेरों को घाट से खदेड़ो।"
+            "en": "Drive the robbers off the ford (5).",
+            "hi": "लुटेरों को घाट से खदेड़ो (5)।"
           },
           "target": "obj_ford_bandits",
           "count": 5,

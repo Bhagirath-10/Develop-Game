@@ -152,8 +152,8 @@
           "type": "wait",
           "hud": {
             "key": "m.ch09_the_steward_of_the_sacrifice.o.count_pots",
-            "en": "Count the rice pots and the ghee jars.",
-            "hi": "चावल के घड़े और घी के जार गिनो।"
+            "en": "Count the rice pots and the ghee jars. One jar of ghee is missing from last night.",
+            "hi": "चावल के बर्तन और घी के घड़े गिनो। कल रात का एक घी का घड़ा कम है।"
           },
           "location": "loc_cook_lines_ip",
           "radius_m": 5,
@@ -161,7 +161,111 @@
             "seconds": 25,
             "activity": "count"
           }
+        }
+      ],
+      "next": "tail"
+    },
+    {
+      "id": "tail",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_slips"
         },
+        {
+          "do": "set_npc_task",
+          "id": "cook",
+          "task": "walk_to",
+          "location": "loc_rajasuya_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tail_cook",
+          "type": "follow",
+          "hud": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.o.tail_cook",
+            "en": "The head cook slips away with a covered jar. Follow him to see where the ghee goes, and do not let him see you.",
+            "hi": "मुख्य रसोइया एक ढका घड़ा लेकर चुपके से निकलता है। उसके पीछे जाओ और देखो कि घी कहाँ जाता है; उसे तुम्हें देखने मत देना।"
+          },
+          "target": "npc_x_head_cook",
+          "location": "loc_rajasuya_gate",
+          "radius_m": 10,
+          "params": {
+            "min_gap_m": 8,
+            "max_gap_m": 60,
+            "detect_meter_s": 2.5,
+            "seen_flag": "ch09.ss_seen",
+            "half_seen_flag": "ch09.ss_half",
+            "lost_flag": "ch09.ss_lost"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch09.ss_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.f.seen",
+            "en": "The cook turned and saw you. He pours the jar back into the vats, and you have nothing but a guess to bring Vidura.",
+            "hi": "रसोइये ने मुड़कर तुम्हें देख लिया। वह घड़ा वापस कड़ाहों में उँडेल देता है, और विदुर के पास ले जाने को तुम्हारे पास केवल अनुमान रह जाता है।"
+          }
+        },
+        {
+          "id": "lost",
+          "when": {
+            "type": "flag",
+            "flag": "ch09.ss_lost",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.f.lost",
+            "en": "You lost him among the cook fires and the crowds of the kings.",
+            "hi": "तुमने उसे रसोई की आगों और राजाओं की भीड़ में खो दिया।"
+          }
+        }
+      ],
+      "next": "jar"
+    },
+    {
+      "id": "jar",
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "village_boy",
+          "npc": "npc_x_cook_son",
+          "model": "village_boy",
+          "location": "loc_rajasuya_gate"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_gate"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_gate",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch09_the_steward_of_the_sacrifice.o.watch_gate",
+            "en": "At the kings' gate a boy with an empty cart is waiting for the jar.",
+            "hi": "राजाओं के द्वार पर एक खाली गाड़ी लिए लड़का घड़े की राह देख रहा है।"
+          },
+          "params": {
+            "conversation": "c_gate"
+          }
+        }
+      ],
+      "next": "judge"
+    },
+    {
+      "id": "judge",
+      "objectives": [
         {
           "id": "about_ghee",
           "type": "choose",
@@ -334,6 +438,54 @@
       ]
     },
     {
+      "id": "c_slips",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "p_vasanti",
+          "text": {
+            "key": "d.ch09_the_steward_of_the_sacrifice.c_slips.1",
+            "en": "Twelve jars of ghee went to the fires and eleven came back empty. And the head cook is walking off with a cloth over his arm.",
+            "hi": "बारह घड़े घी आग पर गया और ग्यारह खाली लौटे। और मुख्य रसोइया बाँह पर कपड़ा डाले चला जा रहा है।"
+          },
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "c_gate",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_cook_son",
+          "text": {
+            "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.1",
+            "en": "Father! The oxen are thin, but they will get home by the new moon. Mother says the well at home is dust to the knee now.",
+            "hi": "पिताजी! बैल दुबले हैं, पर अमावस तक घर पहुँच जाएँगे। माँ कहती है घर का कुआँ अब घुटनों तक धूल है।"
+          },
+          "mood": "sad"
+        },
+        {
+          "speaker": "npc_x_head_cook",
+          "text": {
+            "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.2",
+            "en": "Take it, and go before the gate captain comes round. Go! Somebody is standing behind me.",
+            "hi": "ले जा, और फाटक का नायक आने से पहले निकल। जा! कोई मेरे पीछे खड़ा है।"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "p_vasanti",
+          "text": {
+            "key": "d.ch09_the_steward_of_the_sacrifice.c_gate.3",
+            "en": "(The boy runs. The cook turns round, and sees the steward's woman.)",
+            "hi": "(लड़का भाग जाता है। रसोइया मुड़ता है और कारभारी की स्त्री को देखता है।)"
+          }
+        }
+      ]
+    },
+    {
       "id": "c_cook",
       "kind": "choice",
       "lines": [
@@ -342,8 +494,8 @@
           "mood": "afraid",
           "text": {
             "key": "d.ch09_the_steward_of_the_sacrifice.c_cook.1",
-            "en": "You saw. Yes, I fill a jar of ghee for my village every night. They have had no rain for two years. Who misses one jar here?",
-            "hi": "तुमने देख लिया। हाँ, मैं हर रात अपने गाँव के लिए घी का एक घड़ा भरता हूँ। दो साल से वहाँ बारिश नहीं हुई। यहाँ एक घड़ा किसे खलेगा?"
+            "en": "You saw. Yes, a jar of ghee for my village, every night. That was my son. They have had no rain for two years. Who misses one jar here?",
+            "hi": "तुमने देख लिया। हाँ, हर रात मेरे गाँव के लिए घी का एक घड़ा। वह मेरा बेटा था। दो साल से वहाँ वर्षा नहीं हुई। यहाँ एक घड़ा किसे खलेगा?"
           }
         }
       ],
@@ -458,6 +610,24 @@
         "type": "objective_done",
         "objective": "compare"
       }
+    },
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.ch09_the_steward_of_the_sacrifice.medal.unseen",
+        "en": "Follow the cook to the gate without his meter filling halfway.",
+        "hi": "रसोइये का मीटर आधा भरे बिना उसके पीछे द्वार तक जाओ।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "ch09.ss_half",
+            "equals": true
+          }
+        ]
+      }
     }
   ],
   "rewards": {
@@ -495,6 +665,10 @@
     {
       "kind": "design",
       "note": "The count, the head cook and his ghee are our invention. Counts are kept by heart, as in ch08_the_tribute_column: no writing (doc 10 B5)."
+    },
+    {
+      "kind": "design",
+      "note": "GTA pass: the ghee is found by tailing the cook unseen (a follow with a detect meter, fail when seen or lost) to the kings' gate, where his son waits with an ox cart; then the choice. loc_rajasuya_gate is the kings' gate of the sacrifice ground."
     }
   ]
 }

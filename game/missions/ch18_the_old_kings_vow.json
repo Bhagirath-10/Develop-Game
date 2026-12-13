@@ -139,8 +139,8 @@
           "type": "collect",
           "hud": {
             "key": "m.ch18_the_old_kings_vow.o.cut_kusha",
-            "en": "Cut kusha grass on the bank.",
-            "hi": "किनारे पर कुश काटो।"
+            "en": "Cut kusha grass on the bank (3).",
+            "hi": "किनारे पर कुश काटो (3)।"
           },
           "target": "obj_kusha",
           "count": 3,

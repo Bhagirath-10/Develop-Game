@@ -1,0 +1,790 @@
+{
+  "schema_version": "1.0",
+  "id": "side_w_snake_catcher",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_w_snake_catcher.title",
+    "en": "The Snake in the Pyre Wood",
+    "hi": "चिता की लकड़ी में साँप"
+  },
+  "summary": {
+    "key": "m.side_w_snake_catcher.summary",
+    "en": "A cobra has made the woodpile of the burning ground her home, a potter lies waiting for his pyre, and nobody will go near the wood. Old Nagadatta the snake-catcher wants her taken alive, and he wants a quick pair of feet. Catch her, find out who put her there, and decide what the man who profits from the dead deserves.",
+    "hi": "एक नागिन ने श्मशान के लकड़ी के ढेर को अपना घर बना लिया है, एक कुम्हार अपनी चिता की राह देख रहा है, और कोई लकड़ी के पास नहीं जाता। बूढ़ा सँपेरा नागदत्त उसे जीवित पकड़ना चाहता है, और उसे फुर्तीले पैर चाहिए। उसे पकड़ो, पता लगाओ कि उसे वहाँ किसने रखा, और तय करो कि मुर्दों से कमाने वाले को क्या मिले।"
+  },
+  "kingdom": "kuru",
+  "tags": [
+    "wanderer",
+    "snake",
+    "stealth",
+    "chase",
+    "hastinapura",
+    "sainik"
+  ],
+  "giver": {
+    "npc": "npc_x_nagadatta",
+    "office": "wanderer",
+    "location": "loc_shmashana_woodpile",
+    "blip": {
+      "icon": "wanderer",
+      "color": "white",
+      "short_range": true
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "mission_passed",
+        "mission": "ch01_school_of_arms"
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 6,
+      "to": 16
+    },
+    "repeatable": false,
+    "max_kings_men": 0
+  },
+  "trigger": {
+    "type": "enter_area",
+    "location": "loc_shmashana_woodpile",
+    "radius_m": 15,
+    "ask_to_start": true
+  },
+  "player": {
+    "start_as": "p_sainik",
+    "outfit": "own"
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 2,
+    "clear_on_start": false
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 3,
+    "on_death": "wake_at_healer"
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "nagadatta",
+          "npc": "npc_x_nagadatta",
+          "model": "snake_charmer_old",
+          "location": "loc_shmashana_woodpile"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "keeper",
+          "npc": "npc_x_shmashana_keeper",
+          "model": "shmashana_keeper",
+          "location": "loc_hastina_shmashana"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "mourners",
+          "npc": "npc_x_potters_mourners",
+          "model": "mourners_group",
+          "location": "loc_hastina_shmashana"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "watch_meet",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.watch_meet",
+            "en": "Nobody will go near the pyre wood.",
+            "hi": "चिता की लकड़ी के पास कोई नहीं जाता।"
+          },
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "catch"
+    },
+    {
+      "id": "catch",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_prop",
+          "id": "obj_cobra",
+          "model": "cobra_black",
+          "location": "loc_shmashana_woodpile"
+        },
+        {
+          "do": "show_hint",
+          "text": {
+            "key": "hint.side_w_snake_catcher.catch",
+            "en": "Behind the hood, never in front of it. Walk onto her to pin her with the forked stick.",
+            "hi": "फन के पीछे से, सामने से कभी नहीं। उस पर चलकर जाओ और दोशाखी लकड़ी से दबा दो।"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "id": "pin_cobra",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.pin_cobra",
+            "en": "Pin the cobra behind her hood with Nagadatta's forked stick and lift her into his basket.",
+            "hi": "नागदत्त की दोशाखी लकड़ी से नागिन को फन के पीछे दबाओ और उसकी टोकरी में उठा रखो।"
+          },
+          "target": "obj_cobra",
+          "count": 1
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_cutscene",
+          "conversation": "c_fangs"
+        }
+      ],
+      "next": "fangs"
+    },
+    {
+      "id": "fangs",
+      "objectives": [
+        {
+          "id": "hear_fangs",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.hear_fangs",
+            "en": "Nagadatta opens her mouth with a blade of grass.",
+            "hi": "नागदत्त घास के तिनके से उसका मुँह खोलता है।"
+          },
+          "params": {
+            "conversation": "c_fangs"
+          }
+        }
+      ],
+      "next": "listen"
+    },
+    {
+      "id": "listen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "kumbhaka",
+          "npc": "npc_x_kumbhaka",
+          "model": "merchant_fat",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "kumbhaka_boy",
+          "npc": "npc_x_kumbhaka_boy",
+          "model": "porter_boy",
+          "location": "loc_hastina_ghat"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kumbhaka",
+          "task": "stand_guard"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kumbhaka_boy",
+          "task": "work"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "creep_close",
+          "type": "reach_unseen",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.creep_close",
+            "en": "Kumbhaka sells pyre wood by the ferry hamlet. Get close enough to hear him boast, without him or his boy seeing you.",
+            "hi": "कुम्भक घाट-बस्ती के पास चिता की लकड़ी बेचता है। इतना पास पहुँचो कि उसकी डींग सुन सको, पर वह या उसका लड़का तुम्हें देख न पाए।"
+          },
+          "location": "loc_hastina_ghat",
+          "radius_m": 9,
+          "params": {
+            "watchers": [
+              "kumbhaka",
+              "kumbhaka_boy"
+            ],
+            "detect_meter_s": 2.5,
+            "seen_flag": "wan.snake.seen",
+            "half_seen_flag": "wan.snake.half"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "wan.snake.seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_snake_catcher.f.seen",
+            "en": "Kumbhaka saw the snake-catcher's helper creeping up, and shut his mouth. Now it is your word against his.",
+            "hi": "कुम्भक ने सँपेरे के साथी को दबे पाँव आते देख लिया, और मुँह बंद कर लिया। अब तुम्हारी बात उसकी बात के विरुद्ध है।"
+          }
+        }
+      ],
+      "next": "overhear"
+    },
+    {
+      "id": "overhear",
+      "objectives": [
+        {
+          "id": "hear_boast",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.hear_boast",
+            "en": "Listen.",
+            "hi": "सुनो।"
+          },
+          "params": {
+            "conversation": "c_boast"
+          }
+        }
+      ],
+      "next": "chase"
+    },
+    {
+      "id": "chase",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_confront"
+        },
+        {
+          "do": "set_npc_task",
+          "id": "kumbhaka",
+          "task": "flee"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "catch_kumbhaka",
+          "type": "follow",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.catch_kumbhaka",
+            "en": "Kumbhaka is running for the ferry. Catch him before he is on the water.",
+            "hi": "कुम्भक घाट की ओर भाग रहा है। पानी पर पहुँचने से पहले उसे पकड़ो।"
+          },
+          "target": "npc_x_kumbhaka",
+          "location": "loc_hastina_ferry",
+          "radius_m": 5,
+          "params": {
+            "catch": true,
+            "lose_distance_m": 120,
+            "lost_flag": "wan.snake.escaped"
+          }
+        }
+      ],
+      "fail": [
+        {
+          "id": "escaped",
+          "when": {
+            "type": "flag",
+            "flag": "wan.snake.escaped",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.side_w_snake_catcher.f.escaped",
+            "en": "Kumbhaka jumped onto the ferry, and the Ganga took him out of reach.",
+            "hi": "कुम्भक नाव पर कूद गया, और गंगा उसे पहुँच से बाहर ले गई।"
+          }
+        }
+      ],
+      "next": "judge"
+    },
+    {
+      "id": "judge",
+      "objectives": [
+        {
+          "id": "judge_kumbhaka",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.judge_kumbhaka",
+            "en": "Kumbhaka is on his knees in the mud of the landing.",
+            "hi": "कुम्भक घाट के कीचड़ में घुटनों के बल है।"
+          },
+          "params": {
+            "conversation": "c_judge"
+          }
+        }
+      ],
+      "next": "back"
+    },
+    {
+      "id": "back",
+      "objectives": [
+        {
+          "id": "tell_nagadatta",
+          "type": "talk_to",
+          "hud": {
+            "key": "m.side_w_snake_catcher.o.tell_nagadatta",
+            "en": "Go back to Nagadatta at the woodpile.",
+            "hi": "लकड़ी के ढेर के पास नागदत्त के पास लौटो।"
+          },
+          "target": "npc_x_nagadatta",
+          "location": "loc_shmashana_woodpile",
+          "radius_m": 3
+        }
+      ],
+      "on_exit": [
+        {
+          "do": "play_dialogue",
+          "conversation": "c_end"
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_nagadatta"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_shmashana_keeper"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_potters_mourners"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_kumbhaka_boy"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_w_snake_catcher.f.hurt_innocent",
+        "en": "You raised your hand on the burning ground, against people who had done nothing.",
+        "hi": "तुमने श्मशान में उन लोगों पर हाथ उठाया जिन्होंने कुछ नहीं किया था।"
+      }
+    },
+    {
+      "id": "killed",
+      "when": {
+        "type": "npc_dead",
+        "npc": "npc_x_kumbhaka"
+      },
+      "reason": {
+        "key": "m.side_w_snake_catcher.f.killed",
+        "en": "Kumbhaka is dead. A wood seller cheated mourners, and you made the burning ground busier still.",
+        "hi": "कुम्भक मर गया। एक लकड़ी वाले ने शोक करने वालों को ठगा, और तुमने श्मशान का काम और बढ़ा दिया।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_shmashana_keeper",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.1",
+            "en": "A black cobra in the pyre wood, and a dead potter waiting on the ground since noon. Nobody will go near the pile. Nobody!",
+            "hi": "चिता की लकड़ी में काली नागिन, और दोपहर से एक मरा कुम्हार ज़मीन पर पड़ा राह देख रहा है। ढेर के पास कोई नहीं जाता। कोई नहीं!"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.2",
+            "en": "Nobody but Nagadatta. And nobody kills her, keeper. A cobra in a woodpile is a guest who came for the rats.",
+            "hi": "नागदत्त के सिवा कोई नहीं। और उसे कोई नहीं मारेगा, रखवाले। लकड़ी के ढेर में नागिन चूहों के लिए आई मेहमान है।"
+          },
+          "mood": "amused"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.3",
+            "en": "You, soldier's boy. You have quick feet and I have old ones. Hold the forked stick behind her hood while I bring the basket.",
+            "hi": "तुम, सिपाही के लड़के। तुम्हारे पैर फुर्तीले हैं और मेरे बूढ़े। मैं टोकरी लाता हूँ, तुम दोशाखी लकड़ी उसके फन के पीछे रखो।"
+          },
+          "mood": "calm"
+        },
+        {
+          "speaker": "p_sainik",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.4",
+            "en": "Behind the hood. Not in front of it.",
+            "hi": "फन के पीछे। सामने नहीं।"
+          },
+          "mood": "calm"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.5",
+            "en": "Ah! You have done this before.",
+            "hi": "अहा! तुमने यह पहले किया है।"
+          },
+          "mood": "amused"
+        },
+        {
+          "speaker": "p_sainik",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_meet.6",
+            "en": "No. But I can count fangs.",
+            "hi": "नहीं। पर दाँत गिन सकता हूँ।"
+          },
+          "mood": "amused"
+        }
+      ]
+    },
+    {
+      "id": "c_fangs",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_fangs.1",
+            "en": "(He opens her mouth with a blade of grass.) Look. No fangs. Pulled, and the gums long healed. This is a charmer's snake, a market snake. She dances for cowries.",
+            "hi": "(वह घास के तिनके से उसका मुँह खोलता है।) देखो। विषदंत नहीं। निकाले हुए, और मसूड़े कब के भर चुके। यह सँपेरे की नागिन है, बाज़ार की। यह कौड़ियों के लिए नाचती है।"
+          },
+          "mood": "stern"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_fangs.2",
+            "en": "She did not crawl here from the forest. Somebody put her in this pile.",
+            "hi": "यह जंगल से रेंगकर यहाँ नहीं आई। किसी ने इसे इस ढेर में रखा।"
+          },
+          "mood": "stern"
+        },
+        {
+          "speaker": "npc_x_shmashana_keeper",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_fangs.3",
+            "en": "Since the morning the families have bought their pyre wood from Kumbhaka at the ferry hamlet, at three times the price. He said this pile was cursed before anyone had seen a snake.",
+            "hi": "सुबह से परिवार घाट-बस्ती में कुम्भक से तीन गुने दाम पर चिता की लकड़ी ख़रीद रहे हैं। किसी के साँप देखने से पहले ही उसने कह दिया था कि यह ढेर शापित है।"
+          },
+          "mood": "angry"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_fangs.4",
+            "en": "Then go and listen to Kumbhaka, boy. Quietly. A man who cheats the dead always boasts to the living.",
+            "hi": "तो जाओ और कुम्भक की बात सुनो, लड़के। चुपचाप। मुर्दों को ठगने वाला ज़िंदों के आगे डींग ज़रूर मारता है।"
+          },
+          "mood": "calm"
+        }
+      ]
+    },
+    {
+      "id": "c_boast",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_kumbhaka",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_boast.1",
+            "en": "Three cowries the bundle, and they thank me for it! Did that old charmer from the market come asking for his snake?",
+            "hi": "तीन कौड़ी का गट्ठर, और वे मुझे धन्यवाद देते हैं! क्या बाज़ार का वह बूढ़ा सँपेरा अपनी नागिन माँगने आया?"
+          },
+          "mood": "amused"
+        },
+        {
+          "speaker": "npc_x_kumbhaka_boy",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_boast.2",
+            "en": "He says she was his best dancer. He wants a whole nishka for her.",
+            "hi": "वह कहता है वह उसकी सबसे अच्छी नाचने वाली थी। उसके लिए पूरा एक निष्क माँगता है।"
+          },
+          "mood": "afraid"
+        },
+        {
+          "speaker": "npc_x_kumbhaka",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_boast.3",
+            "en": "Tell him she died of fright in the pyre wood. Ha! Dead men are the best customers in Hastinapura. They never haggle.",
+            "hi": "उससे कहना कि वह चिता की लकड़ी में डर से मर गई। हा! हस्तिनापुर में मुर्दे सबसे अच्छे ग्राहक हैं। कभी मोल-भाव नहीं करते।"
+          },
+          "mood": "amused"
+        }
+      ]
+    },
+    {
+      "id": "c_confront",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "p_sainik",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_confront.1",
+            "en": "They never haggle? The keeper of the burning ground will like that song.",
+            "hi": "कभी मोल-भाव नहीं करते? श्मशान के रखवाले को यह गीत पसंद आएगा।"
+          },
+          "mood": "angry"
+        },
+        {
+          "speaker": "npc_x_kumbhaka",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_confront.2",
+            "en": "The snake-catcher's dog! Out of my way!",
+            "hi": "सँपेरे का कुत्ता! हट मेरे रास्ते से!"
+          },
+          "mood": "afraid"
+        }
+      ]
+    },
+    {
+      "id": "c_judge",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_kumbhaka",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_judge.1",
+            "en": "Don't! I'll give it back! Half! All of it! Every cowrie, and the snake too!",
+            "hi": "मत मारो! लौटा दूँगा! आधा! सारा! हर कौड़ी, और नागिन भी!"
+          },
+          "mood": "afraid"
+        }
+      ],
+      "choices": [
+        {
+          "id": "keeper",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_judge.choice.keeper",
+            "en": "You will say it all to the keeper of the burning ground, in front of the families you robbed.",
+            "hi": "यह सब तुम श्मशान के रखवाले से कहोगे, उन परिवारों के सामने जिन्हें तुमने लूटा।"
+          },
+          "effects": [
+            {
+              "do": "add_standing",
+              "org": "city",
+              "amount": 1
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.snake.end",
+              "value": "keeper"
+            }
+          ]
+        },
+        {
+          "id": "pyres",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_judge.choice.pyres",
+            "en": "(Quietly.) Here is your price: free wood for every pyre on this ground until the new moon, and you buy the charmer his snake back.",
+            "hi": "(धीरे से।) तुम्हारा दंड यह है: अमावस तक इस श्मशान की हर चिता के लिए मुफ़्त लकड़ी, और तुम सँपेरे की नागिन उसे ख़रीदकर लौटाओगे।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": 2
+            },
+            {
+              "do": "add_skill_xp",
+              "skill": "vak",
+              "amount": 10
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.snake.end",
+              "value": "pyres"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_judge.choice.cut",
+            "en": "Give me half of what you made, and nobody ever found a snake in that pile.",
+            "hi": "जो कमाया उसका आधा मुझे दो, और उस ढेर में कभी किसी को साँप नहीं मिला।"
+          },
+          "effects": [
+            {
+              "do": "add_dharma",
+              "amount": -4
+            },
+            {
+              "do": "add_nishka",
+              "amount": 2
+            },
+            {
+              "do": "set_flag",
+              "flag": "wan.snake.end",
+              "value": "cut"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_end",
+      "kind": "scripted",
+      "lines": [
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_end.1",
+            "en": "The pile burns for the potter at last. She goes back to her charmer, to dance for cowries, and so do I.",
+            "hi": "आख़िरकार ढेर कुम्हार के लिए जल रहा है। यह अपने सँपेरे के पास लौटती है, कौड़ियों के लिए नाचने, और मैं भी।"
+          },
+          "mood": "calm"
+        },
+        {
+          "speaker": "npc_x_nagadatta",
+          "text": {
+            "key": "d.side_w_snake_catcher.c_end.2",
+            "en": "You have good feet and a quiet tongue, soldier's boy. If you ever find a snake in your bed, call Nagadatta. If it has two legs, call the keeper.",
+            "hi": "तुम्हारे पैर अच्छे हैं और ज़बान चुप, सिपाही के लड़के। कभी बिस्तर में साँप मिले तो नागदत्त को बुलाना। अगर उसके दो पैर हों, तो रखवाले को।"
+          },
+          "mood": "amused"
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "unseen",
+      "text": {
+        "key": "m.side_w_snake_catcher.medal.unseen",
+        "en": "Get close to Kumbhaka without any meter filling halfway.",
+        "hi": "किसी का मीटर आधा भरे बिना कुम्भक के पास पहुँचो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.snake.half",
+            "equals": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "honest",
+      "text": {
+        "key": "m.side_w_snake_catcher.medal.honest",
+        "en": "Take nothing from Kumbhaka for yourself.",
+        "hi": "कुम्भक से अपने लिए कुछ मत लो।"
+      },
+      "check": {
+        "type": "not",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "wan.snake.end",
+            "equals": "cut"
+          }
+        ]
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 110,
+    "skill_xp": {
+      "gudha": 20,
+      "bala": 10,
+      "mriga": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "keeper",
+      "when": {
+        "type": "flag",
+        "flag": "wan.snake.end",
+        "equals": "keeper"
+      },
+      "rewards": {
+        "nishka": 1,
+        "flags": {
+          "side_w_snake_catcher.done": true,
+          "wan.snake.part": 1,
+          "wan.snake.keeper_friend": true
+        }
+      }
+    },
+    {
+      "id": "pyres",
+      "when": {
+        "type": "flag",
+        "flag": "wan.snake.end",
+        "equals": "pyres"
+      },
+      "rewards": {
+        "flags": {
+          "side_w_snake_catcher.done": true,
+          "wan.snake.part": 1,
+          "wan.snake.nagadatta_friend": true
+        }
+      }
+    },
+    {
+      "id": "cut",
+      "rewards": {
+        "standing": {
+          "city": -1
+        },
+        "flags": {
+          "side_w_snake_catcher.done": true,
+          "wan.snake.part": 1,
+          "wan.snake.kumbhaka_owes": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": [
+      "nagadatta"
+    ]
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Snake-charmers and snake-catchers, and the reverence for Nagas, belong to the epic world (the Nagas of the Kuru story: Ulupi, Bhima among the Nagas, Takshaka). The dead are burned on a cremation ground outside the town with wood bought for the pyre."
+    },
+    {
+      "kind": "design",
+      "note": "Nagadatta (\"given by the Nagas\", a common old Indian name), Kumbhaka the wood seller, his boy, the keeper of the burning ground and the potter's funeral are our invention. The twist: the cobra's fangs are drawn, a market charmer's snake planted to sell wood dear."
+    },
+    {
+      "kind": "design",
+      "note": "Objectives: talk, catch (collect), stealth (reach_unseen with two watchers, fail when seen), a chase to the ferry (fail if he escapes), a three-way choice (public justice: city standing and a nishka; quiet penance: Dharma; a cut: two nishka, Dharma -4, city standing -1). Places: loc_shmashana_woodpile, loc_hastina_shmashana, loc_hastina_ghat, loc_hastina_ferry."
+    }
+  ]
+}

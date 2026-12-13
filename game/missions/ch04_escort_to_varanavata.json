@@ -417,7 +417,8 @@
           },
           "reason": {
             "key": "m.ch04_escort_to_varanavata.f.followed",
-            "en": "Purochana's man followed you to the meeting. The steward walks away."
+            "en": "Purochana's man followed you to the meeting. The steward walks away.",
+            "hi": "पुरोचन का आदमी तुम्हारे पीछे-पीछे भेंट तक आ गया। कारिंदा मुँह फेरकर चला जाता है।"
           }
         }
       ],
@@ -434,11 +435,13 @@
       },
       "reason": {
         "key": "m.ch04_escort_to_varanavata.f.left_escort",
-        "en": "You left the escort."
+        "en": "You left the escort.",
+        "hi": "तुम रक्षक-दल को छोड़कर चले गए।"
       },
       "warn_first": {
         "key": "m.ch04_escort_to_varanavata.w.left_escort",
-        "en": "Go back to the escort."
+        "en": "Go back to the escort.",
+        "hi": "रक्षक-दल के पास वापस जाओ।"
       },
       "warn_seconds": 20
     },
@@ -449,7 +452,8 @@
       },
       "reason": {
         "key": "m.ch04_escort_to_varanavata.f.died",
-        "en": "You died."
+        "en": "You died.",
+        "hi": "तुम्हारी मृत्यु हो गई।"
       }
     }
   ],
@@ -767,7 +771,8 @@
       "id": "kind_guard",
       "text": {
         "key": "m.ch04_escort_to_varanavata.medal.kind",
-        "en": "Turn five mourners home with kind words."
+        "en": "Turn five mourners home with kind words.",
+        "hi": "पाँच शोक करने वालों को मीठे शब्दों से घर लौटाओ।"
       },
       "check": {
         "type": "counter_at_least",
@@ -779,7 +784,8 @@
       "id": "quick_wheel",
       "text": {
         "key": "m.ch04_escort_to_varanavata.medal.wheel",
-        "en": "Fit the wheel in under 40 seconds."
+        "en": "Fit the wheel in under 40 seconds.",
+        "hi": "40 सेकंड से कम में पहिया लगाओ।"
       },
       "check": {
         "type": "not",
