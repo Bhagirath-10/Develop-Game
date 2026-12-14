@@ -230,6 +230,34 @@ its Journey node turns done (pause), a second player starts from nothing (in Hin
 brings the first player's saves, language and progress, rename and delete (its keys gone), a reload goes straight to
 the title. Pictures: `out/profile/`.
 
+## Short sessions: Continue, the suspend save, offline, the start and fail cards
+
+- **Continue first** (`src/ui/session_ui.js`): when the player playing has a save (each player has their own), the
+  title is darker and shows **Continue** first and focused, with where and when ("Last time Chapter 1 · School of arms
+  of Drona · 12 min ago"), and **Menu** under it. Enter or a tap continues; any other key or a tap elsewhere opens the
+  menu as before.
+- **The suspend save** (`src/ui/resume.js`, doc 11 C11.4): when the page is hidden, closed or frozen, and when the
+  Android app pauses (`MainActivity.onPause` calls `window.__rathayugaSuspend()`), the game writes the `suspend` slot
+  at once (a few ms: no picture, an FNV-1a checksum): the place, the mission and its checkpoint, the time of day,
+  money, things, the wanted level. Continue offers the newest save, so it comes back right there.
+- **Autosaves**: at checkpoints, after a mission or a side job, at a chapter start, and right after every big choice.
+- **Offline** (`src/ui/offline.js`, `src/ui/make_sw.mjs`): `npm run build` writes `site/sw.js`, a service worker with
+  a cache of the page, code, fonts and game data (named by a hash of them) and a cache of every model, texture and
+  tile the game reads (named by the asset list); a new build drops the old caches. After one load the page plays with
+  no network. Not used in the Android app (its files are in the APK) nor in a test browser unless `?sw=1`; `?sw=0`
+  turns it off.
+- **Mission start card** (`src/game/mission_card.js`): the title, one line and "About 7 min" (`est_minutes` of the
+  mission, else an estimate from its objectives; tap to close).
+- **Fail card**: why in a few words, one tip (`fail_tips` of the mission, written for chapters 1-3; else a plain tip),
+  **Retry** (the checkpoint), **Restart** (the start; when the checkpoint is a later one), **Skip** after 2 fails at
+  the same checkpoint (`retry.skip_after_fails`), Quit.
+
+Test: `node test_session.mjs` (about 4 minutes with software WebGL; `SESSION_ONLY=desktop|phone`): no Continue before a
+save; the start card with its minutes; the fail card (why, tip, Retry, Restart back to the start place, Skip after two
+fails, in Hindi on the phone); hiding the page (the phone: the app's hook) writes the suspend save in under 150 ms; a
+reload shows Continue first and focused and puts the hero back at the same spot with the same money, things, time and
+wanted level; then (desktop) the server stopped and the network cut, a reload still plays. Pictures: `out/session/`.
+
 ## Money and the market (`src/game/economy.js`, `src/ui/shop.js`)
 
 - **The purse**: `g.purse.earn(n, why)`, `spend(n, why)` (false when the purse is too light), `can(n)`; `g.money` stays the
