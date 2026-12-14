@@ -199,6 +199,7 @@ export class HeroControl {
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
     const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
+    const cu = g && g.curio ? g.curio.contextAction() : null; if (cu) return cu;      // a star stone, a ladder, a find (curio.js)
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
@@ -236,6 +237,7 @@ export class HeroControl {
       case 'talk': return this.social.interact(null);
       case 'yield': return g.heat.offerYield();
       case 'trade': return g.economy.contextPress();
+      case 'take_stone': case 'climb_up': case 'climb_down': case 'open_cache': case 'read_stone': return g.curio.contextPress();
       default: return this.acts.doContext(act);
     }
   }
@@ -452,6 +454,7 @@ export class HeroControl {
     this.bow.update(dt, real);
     this.satchel.update(dt); this.carry.update(dt); this.social.update(dt); this.rides.update(dt);
     if (g && g.economy) g.economy.update(dt);
+    if (g && g.curio) g.curio.update(dt);
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look
