@@ -339,17 +339,6 @@
       ],
       "objectives": [
         {
-          "id": "lay",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch16_the_sunken_wheel.o.lay",
-            "en": "Go to Karna. Shalya is climbing down from the great chariot.",
-            "hi": "कर्ण के पास जाओ। शल्य महारथ से उतर रहे हैं।"
-          },
-          "location": "loc_sunken_wheel_ground",
-          "radius_m": 6
-        },
-        {
           "id": "lift",
           "type": "collect",
           "hud": {
