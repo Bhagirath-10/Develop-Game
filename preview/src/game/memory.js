@@ -87,7 +87,10 @@ export class Memory {
       // to end and is spoken between the two, so it is never lost
       if (talking && !g.choice && !g.passResult) {
         const p = q.p; if (p.name && !NAMES[p.speaker]) NAMES[p.speaker] = { en: p.name.en, hi: p.name.hi || p.name.en };
-        r.dialogue.play({ id: 'payoff_' + p.id, kind: 'scripted', max_distance_m: 1e6, lines: [{ speaker: p.speaker, text: p.text }] }, r.ctx);
+        const id = 'payoff_' + p.id; const D = r.dialogue;
+        D.play({ id, kind: 'scripted', max_distance_m: 1e6, lines: [{ speaker: p.speaker, text: p.text }] }, r.ctx);
+        // next after the scene now running, before the talk the stage has queued behind it (its choice)
+        const i = (D.queue || []).findIndex((e) => e.conv.id === id); if (i > 0) D.queue.unshift(D.queue.splice(i, 1)[0]);
         q.inTalk = true;
       }
       return;
