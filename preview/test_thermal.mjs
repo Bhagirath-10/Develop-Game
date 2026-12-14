@@ -61,12 +61,13 @@ async function open(url, ctxOpt) {
 
 // mean draws, triangles and JS a frame over n samples, a frame or two apart, standing still facing north; plus the
 // textures on the GPU and their memory (each picture at the size it was uploaded: shrunk to the renderer's largest)
-async function sample(o, n = 8) {
+async function sample(o, n = 8) {   // n: an even count
   const { E, drawn } = o;
   await E(() => { window.__preview.face(0); window.__preview.setView('follow'); });
   await drawn(6);
   const rows = [];
-  for (let i = 0; i < n; i++) { await drawn(2); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; })); }
+  // (one frame apart: the phone tier's draws differ every other frame, about 30 of 200, so both kinds are in the mean)
+  for (let i = 0; i < n; i++) { await drawn(1); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; })); }
   const mean = (k) => Math.round(rows.reduce((a, c) => a + c[k], 0) / rows.length);
   const tex = await E(() => {
     const P = window.__preview, r = P.three.renderer, max = r.capabilities.maxTextureSize, seen = new Set();
