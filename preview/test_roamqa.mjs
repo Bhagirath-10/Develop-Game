@@ -20,7 +20,8 @@
 //           over the objective column at the top ("Archery contest" read through "Next: The Dog and the Archer").
 //   minigame the palace courier (side_courier_palace): the words to say back are the chamberlain's message (the data
 //           keeps them as a|b|c and they fell back to "word for word as it was given"); the box says "Say it back ·
-//           Round 1 / 11", not "recite message (preview minigame)", in Hindi too; "Old chamberlain", not "S old chamberlain".
+//           Round 1 / 11", not "recite message (preview minigame)", in Hindi too; "Old chamberlain", not "S old chamberlain"; the journal says "Side work" over it,
+//           not "Chapter undefined · Mission".
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720 and (labels) a phone held sideways (Pixel 7 landscape), ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -251,7 +252,7 @@ async function partLabels() {
 
 // ---------------------------------------------------------------- minigame: the palace courier's message is the one to say back
 async function partMinigame() {
-  const { ctx, E, frames, shot } = await openPage('minigame', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  const { ctx, page, E, frames, shot } = await openPage('minigame', { viewport: { width: 1280, height: 720 } }, '?q=low');
   await E(() => window.__preview.ui.skipToPlay());
   const started = await E(async () => { const C = window.__preview.game.campaign(); const ok = await C.start('side_courier_palace'); return ok; });
   const end = Date.now() + 120000 * SLOW; let mg = null;
@@ -265,6 +266,13 @@ async function partMinigame() {
   await E(() => window.__preview.game._game.hud.setLang('hi')); await E(() => window.__preview.game._game.sys.drawMinigame()); await frames(2);
   const hi = await E(() => document.querySelector('.g-minigame') ? document.querySelector('.g-minigame').textContent : '');
   check('the small game\'s title in Hindi when Hindi is chosen', /दोहराएँ/.test(hi) && !/Say it back|Round/.test(hi), hi);
+  await E(() => window.__preview.game._game.hud.setLang('en'));
+  // the pause menu's journal over a side mission (no chapter): "Side work", not "Chapter undefined · Mission"
+  await page.keyboard.press('Escape'); await sleep(1200);
+  if ((await E(() => window.__preview.ui.mode())) === 'pause') { await page.click('[data-ui="journal"]').catch(() => {}); await sleep(1200); }
+  const jr = await E(() => ({ screen: window.__preview.ui.screen(), ch: document.querySelector('.jr-ch') ? document.querySelector('.jr-ch').textContent : null }));
+  check('the journal of a side mission says "Side work" (not "Chapter undefined")', jr.screen === 'journal' && jr.ch && !/undefined/.test(jr.ch), jr);
+  await shot('journal', 'the journal over the palace courier');
   await ctx.close();
 }
 
