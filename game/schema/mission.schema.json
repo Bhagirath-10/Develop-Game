@@ -156,6 +156,11 @@
       "additionalProperties": { "$ref": "#/$defs/text" }
     },
 
+    "payoffs": {
+      "description": "Optional. Paid-off memories (doc 18 CE2): a big choice of an earlier mission names payoff ids (its choices' payoff_ids); when this mission enters the payoff's stage and the player made that choice, the speaker says the line, which names the earlier choice ('You bound my hand with neem, the day of the fee. I have not forgotten.'). Once per play-through. A payoff id is unique over all missions.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/payoff" }
+    },
     "kings_men": {
       "description": "How the king's men (our police) behave during the mission.",
       "type": "object",
@@ -245,6 +250,19 @@
   "$defs": {
     "mission_id": { "type": "string", "pattern": "^(ch(0[1-9]|1[0-8])|side|deed|prep|wan|job|act|re)_[a-z0-9_]+$" },
     "local_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "payoff_id": { "type": "string", "pattern": "^po_[a-z0-9_]+$" },
+    "payoff": {
+      "description": "A remembered choice paid off by name (doc 18 CE2). Shown as the speaker's line (a subtitle and a bubble over him when he is there) and a note 'Remembered'.",
+      "type": "object", "required": ["id", "stage", "speaker", "text"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/payoff_id" },
+        "stage": { "$ref": "#/$defs/local_id", "description": "The stage of this mission where it is said (after the stage's own scene, when the talk is quiet)." },
+        "speaker": { "$ref": "#/$defs/npc_id" },
+        "name": { "$ref": "#/$defs/text", "description": "The speaker's name, when the roster name is not the right one." },
+        "text": { "$ref": "#/$defs/text", "description": "One short line that names the earlier choice (max ~16 words)." },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "Small gifts only: add_nishka, give_item, add_standing (others are ignored)." }
+      }
+    },
     "npc_id": { "type": "string", "pattern": "^npc_[a-z0-9_]+$" },
     "location_id": { "type": "string", "pattern": "^loc_[a-z0-9_]+$" },
     "item_id": { "type": "string", "pattern": "^item_[a-z0-9_]+$" },
@@ -473,7 +491,19 @@
               "text": { "$ref": "#/$defs/text" },
               "requires": { "$ref": "#/$defs/condition" },
               "effects": { "type": "array", "items": { "$ref": "#/$defs/action" } },
-              "then": { "$ref": "#/$defs/local_id", "description": "Conversation to play after this choice." }
+              "then": { "$ref": "#/$defs/local_id", "description": "Conversation to play after this choice." },
+              "remember": {
+                "description": "A big choice someone will remember (doc 18 CE2; at most one per mission, rare): a palm-leaf note '<name> will remember this.' after the choice. Needs payoff_ids.",
+                "type": "object", "required": ["who"], "additionalProperties": false,
+                "properties": {
+                  "who": { "$ref": "#/$defs/npc_id" },
+                  "name": { "$ref": "#/$defs/text", "description": "The name in the note, when the roster name is not the right one (a nameless extra: 'The herdsman's son')." }
+                }
+              },
+              "payoff_ids": {
+                "description": "The payoffs (a later mission's payoffs[].id) this choice leads to. Any one of them that is played pays it off (one for each side of a branch is fine).",
+                "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/payoff_id" }
+              }
             }
           }
         }

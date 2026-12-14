@@ -228,6 +228,8 @@
       "choices": [
         {
           "id": "spare",
+          "remember": {"who": "npc_x_girivraja_villager", "name": {"key": "d.ch07_the_road_to_girivraja.c_mercy.remember", "en": "The man on the road", "hi": "मार्ग का वह आदमी"}},
+          "payoff_ids": ["po_robber_fed"],
           "text": { "key": "d.ch07_the_road_to_girivraja.c_mercy.spare", "en": "Go. And take this grain, so you do not come back to this road.", "hi": "जाओ। और यह अनाज ले जाओ, ताकि इस राह पर लौटकर न आओ।" },
           "effects": [ { "do": "add_dharma", "amount": 5 }, { "do": "set_flag", "flag": "ch07.spared_robber", "value": true } ]
         },
@@ -254,6 +256,8 @@
         },
         {
           "id": "feed_village",
+          "remember": {"who": "npc_x_girivraja_villager", "name": {"key": "d.ch07_the_road_to_girivraja.c_mercy.remember", "en": "The man on the road", "hi": "मार्ग का वह आदमी"}},
+          "payoff_ids": ["po_robber_fed"],
           "text": {
             "key": "d.ch07_the_road_to_girivraja.c_mercy.feed_village",
             "en": "Go. I will walk with you to your village, with grain from our own carts, and see who else there has not eaten.",

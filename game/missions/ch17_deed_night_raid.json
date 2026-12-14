@@ -1521,6 +1521,8 @@
       "choices": [
         {
           "id": "protect",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.protect",
             "en": "Stand in front of him. \"He was bound. What they did, we will not do.\"",
@@ -1546,6 +1548,8 @@
         },
         {
           "id": "stand_by",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_stood_by"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.stand_by",
             "en": "Turn away. You have nothing left to say to anyone.",
@@ -1575,6 +1579,8 @@
         },
         {
           "id": "strike",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_blood"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.strike",
             "en": "Take the spear yourself.",
@@ -1609,6 +1615,8 @@
         },
         {
           "id": "give_water",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_p_prisoner.choice.give_water",
             "en": "(Untie him and give him water from your own skin, in front of them all.) Who of you will strike a man I have given water?",
@@ -1802,6 +1810,8 @@
       "choices": [
         {
           "id": "refuse",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.refuse",
             "en": "Lower your spear. \"He asks for his life. The rules of war give it to him.\"",
@@ -1827,6 +1837,8 @@
         },
         {
           "id": "stand_by",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_stood_by"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.stand_by",
             "en": "Step aside, and let Kritavarma do it.",
@@ -1856,6 +1868,8 @@
         },
         {
           "id": "strike",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_blood"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_gate.choice.strike",
             "en": "Strike, as you were told.",
@@ -1890,6 +1904,8 @@
         },
         {
           "id": "shield_him",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": { "key": "d.ch17_deed_night_raid.c_k_gate.choice.shield_him", "en": "(Put your shield in front of the unarmed man, and face Kritavarma.) Then strike me first, son of Hridika.", "hi": "(निहत्थे आदमी के आगे अपनी ढाल लगाओ, और कृतवर्मा का सामना करो।) तो पहले मुझ पर वार करो, हृदिक के पुत्र।" },
           "requires": { "type": "dharma_at_least", "value": 61 },
           "effects": [ { "do": "add_dharma", "amount": 12 }, { "do": "set_flag", "flag": "ch17.night_choice", "value": "mercy" }, { "do": "set_flag", "flag": "ch17.shielded_archer", "value": true }, { "do": "add_standing", "org": "kuru", "amount": -2 } ],
@@ -1986,6 +2002,8 @@
       "choices": [
         {
           "id": "let_go",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.let_go",
             "en": "Point to the stream. \"That way. Keep low.\"",
@@ -2011,6 +2029,8 @@
         },
         {
           "id": "turn_back",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_stood_by"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.turn_back",
             "en": "Block the drain and send them back into the camp.",
@@ -2039,6 +2059,8 @@
         },
         {
           "id": "strike",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_blood"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_ditch.choice.strike",
             "en": "Strike them, as the order was.",
@@ -2098,6 +2120,8 @@
       "choices": [
         {
           "id": "pull",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_mercy"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_staked.choice.pull",
             "en": "Tear the stakes out with your own hands.",
@@ -2128,6 +2152,8 @@
         },
         {
           "id": "stand",
+          "remember": {"who": "npc_kripa"},
+          "payoff_ids": ["po_kripa_night_stood_by"],
           "text": {
             "key": "d.ch17_deed_night_raid.c_k_staked.choice.stand",
             "en": "Stand where you were told to stand.",

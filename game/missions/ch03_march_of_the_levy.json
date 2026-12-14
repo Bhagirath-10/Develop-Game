@@ -682,6 +682,8 @@
       "choices": [
         {
           "id": "spare",
+          "remember": {"who": "npc_x_kiln_herdsman", "name": {"key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा"}},
+          "payoff_ids": ["po_herdsman_spared"],
           "text": {
             "key": "d.ch03_march_of_the_levy.c_prisoner.choice.spare",
             "en": "Put down the torch. You will go to the captain, and you will live.",
@@ -701,6 +703,8 @@
         },
         {
           "id": "release",
+          "remember": {"who": "npc_x_kiln_herdsman", "name": {"key": "d.ch03_march_of_the_levy.c_prisoner.remember", "en": "The herdsman's son", "hi": "चरवाहे का बेटा"}},
+          "payoff_ids": ["po_herdsman_spared"],
           "text": {
             "key": "d.ch03_march_of_the_levy.c_prisoner.choice.release",
             "en": "Go home to your herd. Run, before the others wake.",

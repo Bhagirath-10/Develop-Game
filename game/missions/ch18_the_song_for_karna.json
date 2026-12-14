@@ -307,6 +307,9 @@
       }
     }
   ],
+  "payoffs": [
+    {"id": "po_driver_carried", "stage": "hall", "speaker": "npc_x_panchala_driver", "name": {"key": "d.ch18_the_song_for_karna.payoff.po_driver_carried.name", "en": "The Panchala driver", "hi": "पांचाल सारथी"}, "text": {"key": "d.ch18_the_song_for_karna.payoff.po_driver_carried", "en": "You lifted me onto your chariot at Kurukshetra. I came to hear you sing.", "hi": "कुरुक्षेत्र में तुमने मुझे अपने रथ पर उठाया था। मैं तुम्हारा गीत सुनने आया हूँ।"}}
+  ],
   "dialogue": [
     {
       "id": "c_brief",
