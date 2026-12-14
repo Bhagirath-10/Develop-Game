@@ -26,14 +26,14 @@ export const TALES = [
       ['She followed Death south, and would not turn back.', 'वह मृत्यु के पीछे दक्षिण चली, और नहीं लौटी।'],
       ['Yama gave her boons, and at last, her husband\'s life.', 'यम ने उसे वर दिए, और अंत में, उसके पति का जीवन।'],
     ],
-    seek: ['A wife waits at the great banyan by the Ganga. She is afraid.', 'गंगा के बड़े वट के पास एक पत्नी बैठी है। वह डरी हुई है।'],
+    seek: ['A wife waits at the great banyan on the Ganga. Go.', 'गंगा के बड़े वट के पास एक पत्नी बैठी है। जाओ।'],
   },
   {
     id: 'shakuntala', mission: 'side_tale_garland_witness', place: 'loc_sabha_hall_door',
     lines: [
       ['Hear of Shakuntala, raised by the sage Kanva.', 'सुनो शकुन्तला की कथा, जिसे ऋषि कण्व ने पाला।'],
       ['King Dushyanta came hunting. They married by the gandharva rite.', 'राजा दुष्यन्त शिकार पर आए। दोनों ने गान्धर्व विवाह किया।'],
-      ['No priest, no witness. He went home and did not send for her.', 'न पुरोहित, न साक्षी। वह घर गया और उसे नहीं बुलवाया।'],
+      ['No priest, no witness. He went home and never sent for her.', 'न पुरोहित, न साक्षी। वह घर गया और उसे नहीं बुलवाया।'],
       ['Years later she came to his court with their son.', 'बरसों बाद वह अपने बेटे के साथ उसकी सभा में आई।'],
       ['The king said: I do not know you.', 'राजा बोले: मैं तुम्हें नहीं जानता।'],
       ['A voice from the sky said: he is your son. Take him.', 'आकाश से वाणी हुई: यह तुम्हारा पुत्र है। इसे अपनाओ।'],

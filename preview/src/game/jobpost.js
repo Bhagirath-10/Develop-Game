@@ -146,7 +146,7 @@ export class JobPost {
   }
 
   // ------------------------------------------------------------ prompt, E, keys, Esc (game.js)
-  promptText() { if (this.board || !this.near) return null; return `${this.w('read')}: ${this.w('post')}`; }
+  promptText() { if (this.board) return ''; if (!this.near) return null; return `${this.w('read')}: ${this.w('post')}`; }
   interact() { if (this.board) { this.close(); return true; } if (!this.near) return false; this.open(this.near); return true; }
   key(e) {
     if (!this.board) return false;

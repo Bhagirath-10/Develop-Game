@@ -23,8 +23,8 @@ export const SPOTS = [
   { from: 16, to: 21, loc: 'loc_suta_quarter', off: [0, 5] },
 ];
 const NEAR_M = 110, FAR_M = 150, TALK_M = 3.2, AWAY_M = 12, LINE_S = 3.4;
-// his look: a built body in a suta's clothes (linear colours of the cloth materials), as the bard of encounters.js
-const BODY = { char: 'kripa', colours: { Dhoti: [0.72, 0.62, 0.38], Uttariya: [0.06, 0.28, 0.3], Sash: [0.62, 0.4, 0.05] } };
+// his look: a built body in a suta's clothes (linear colours of the cloth materials), an old man, no weapons
+const BODY = { char: 'vyasa', colours: { Dhoti: [0.72, 0.62, 0.38], Uttariya: [0.06, 0.28, 0.3], Sash: [0.62, 0.4, 0.05] } };
 const NPC = 'npc_x_tale_suta';
 
 for (const [k, v] of Object.entries(TALE_NAMES)) NAMES[k] = NAMES[k] || v;
@@ -160,7 +160,7 @@ export class Tales {
       }),
       spots: () => SPOTS.map((s) => ({ loc: s.loc, from: s.from, to: s.to })),
       spotAt: (h) => { const s = T.spotAt(h); return s ? s.loc : null; },
-      tales: () => TALES.map((t) => ({ id: t.id, mission: t.mission, place: t.place, lines: t.lines.length, words: Math.max(...t.lines.map((l) => l[0].split(/\s+/).length)) })),
+      tales: () => TALES.map((t) => ({ id: t.id, mission: t.mission, place: t.place, lines: t.lines.length, words: Math.max(...[...t.lines, t.seek].map((l) => l[0].split(/\s+/).length)) })),
       // stand by him (a step in front, facing him)
       goTo: () => {
         const s = T.spot || T.spotAt(g.hour); if (!s) return false; const at = T.spotF0(s); if (!at) return false;

@@ -18,13 +18,13 @@ any play got stuck, else **passed** if any play passed (a reply may fail a missi
 
 | result | missions |
 |---|---|
-| passed | 202 |
+| passed | 206 |
 | stuck | 0 |
 | failed | 0 |
 | exception | 0 |
-| **total** | **202** |
+| **total** | **206** |
 
-485 plays in all. Plays that did not pass: 0.
+493 plays in all. Plays that did not pass: 0.
 
 ## Mission-data problems
 
@@ -227,6 +227,10 @@ None found.
 | side_re_stuck_wheel | random_event | passed | thanks | v0 passed (outcome done) in 28 s, 3 stages — other plays: v1 passed; v2 passed |
 | side_re_sura_brawl | random_event | passed | settle | v0 passed (outcome calmed) in 16 s, 2 stages — other plays: v1 passed |
 | side_re_wounded_traveller | random_event | passed | deliver | v0 passed (outcome delivered) in 58 s, 4 stages — other plays: v1 passed; v2 passed |
+| side_tale_banyan_vow | wanderer | passed | dawn | v0 passed (outcome carried) in 44 s, 5 stages — other plays: v1 passed |
+| side_tale_churning_rope | wanderer | passed | share | v0 passed (outcome shared) in 66 s, 6 stages — other plays: v1 passed |
+| side_tale_garland_witness | wanderer | passed | court | v0 passed (outcome before_court) in 54 s, 5 stages — other plays: v1 passed |
+| side_tale_half_cloth | wanderer | passed | home | v0 passed (outcome brought_home) in 71 s, 5 stages — other plays: v1 passed |
 | side_w_ascetic | wanderer | passed | parting | v0 passed (outcome some_wise) in 114 s, 5 stages — other plays: v1 passed; v2 passed |
 | side_w_gambler | wanderer | passed | the_wife | v0 passed (outcome to_wife) in 102 s, 6 stages — other plays: v1 passed; v2 passed |
 | side_w_horse_trader | wanderer | passed | deliver | v0 passed (outcome returned) in 114 s, 5 stages — other plays: v1 passed |
@@ -371,6 +375,9 @@ Look at them when a mission behaves differently in the game.
 - **side_re_lost_child**: escort take_him: 'npc_x_lost_boy' has no walk_to task; robot led it to loc_ganga_eastern_steps (assumed it follows the player)
 - **side_re_runaway_bull**: escort lead: 'npc_bull' has no walk_to task; robot led it to loc_milk_sellers_yard (assumed it follows the player)
 - **side_re_wounded_traveller**: escort to_station: 'npc_x_wounded_courier' has no walk_to task; robot led it to loc_doab_waystation (assumed it follows the player)
+- **side_tale_banyan_vow**: escort lead: 'npc_x_tale_revati_wife' has no walk_to task; robot led it to loc_forest_stream_crossing (assumed it follows the player); escort carry_him: 'npc_x_tale_dhruva_woodcutter' has no walk_to task; robot led it to loc_pramana_banyan (assumed it follows the player); escort bring_hermit: 'npc_x_tale_hermit' has no walk_to task; robot led it to loc_forest_stream_crossing (assumed it follows the player)
+- **side_tale_garland_witness**: escort bring: 'npc_x_tale_milk_woman' has no walk_to task; robot led it to loc_sabha_hall_door (assumed it follows the player)
+- **side_tale_half_cloth**: escort bring: 'npc_x_tale_vasuka_groom' has no walk_to task; robot led it to loc_lodging_lane_well (assumed it follows the player)
 - **side_w_ascetic**: escort walk: 'npc_o_w_ascetic' has no walk_to task; robot led it to loc_hastina_steps (assumed it follows the player)
 - **side_w_gambler**: escort drive: 'obj_kitava_cows' has no walk_to task; robot led it to loc_kumbha_grama (assumed it follows the player)
 - **side_w_midwife**: escort walk_pushkala: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_shmashana (assumed it follows the player); escort walk_on: 'npc_x_pushkala' has no walk_to task; robot led it to loc_hastina_ghat (assumed it follows the player)

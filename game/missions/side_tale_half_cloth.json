@@ -139,7 +139,7 @@
           "type": "watch_cutscene",
           "hud": {
             "key": "m.side_tale_half_cloth.o.verse_dice",
-            "en": "Say the verse at the dice hall",
+            "en": "Recite at the dice hall",
             "hi": "द्यूतशाला में पंक्ति कहो"
           },
           "target": "npc_x_tale_dicer",
@@ -170,7 +170,7 @@
           "type": "choose",
           "hud": {
             "key": "m.side_tale_half_cloth.o.verse_groom",
-            "en": "Say the verse at the stables",
+            "en": "Recite at the stables",
             "hi": "अश्वशाला में पंक्ति कहो"
           },
           "target": "npc_x_tale_vasuka_groom",
