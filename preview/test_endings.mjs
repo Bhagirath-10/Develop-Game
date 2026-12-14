@@ -223,7 +223,7 @@ try {
   // chapter 8: Ekalavya again, by the hunters' fire
   st = await startAt('ch08_the_nishada_king', 'the_hunters');
   check('ch08_the_nishada_king at the hunters\' fire', st.ok && st.stage === 'the_hunters', st);
-  await E(() => window.__preview.game.teleport('ekalavya', 3));
+  await waitFor('Ekalavya is at the fire', () => E(() => window.__preview.game.teleport('ekalavya', 3)), 60000);
   const forest0 = await E(() => window.__preview.game._game.progress.standing.forest || 0);
   const paid = await waitFor('Ekalavya pays the memory off', async () => { const x = await M(); if (x.last && x.last.id === 'po_ekalavya_stay') return x; await drive({}); await sleep(400); return null; }, 120000);
   const sub = await E(() => { const s = window.__preview.game._game.hud.render.sub; return s ? { speaker: s.speaker, text: s.text } : null; });
@@ -262,7 +262,7 @@ try {
     await E((r) => { const g = window.__preview.game._game; g.progress.dharma = r.dharma; g.progress.standing.pandava = r.pa; g.progress.standing.kuru = r.ku; }, run);
     check(`${run.ending}: at the last gate (the night remembered: "${note && note.text}")`, st.ok && st.stage === 'the_departure' && note && /Kripa will remember this/.test(note.text), { st, note });
     // Kripa at the gate names the night
-    await E(() => window.__preview.game.teleport('kripa', 2, 11));
+    await waitFor(`${run.ending}: Kripa is at the gate`, () => E(() => window.__preview.game.teleport('kripa', 2, 11)), 60000);     // (spawned by the stage: may take a moment)
     // (the gate is near: the sons of Pandu leave at once; the scene is skipped as a player can, the line comes after it)
     const kp = await waitFor(`${run.ending}: Kripa names the night`, async () => {
       const x = await M(); if (x.last && x.last.id === run.pay) return x.last;
