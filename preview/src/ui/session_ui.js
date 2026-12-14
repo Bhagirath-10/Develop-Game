@@ -36,11 +36,12 @@ export function titleContinue(ui, v) {
   return { slot: latest.slot, kind: latest.kind, saved_at: h.saved_at };
 }
 
-// keys on the title with Continue: up / down move, Enter / Space press the focused one, any other key opens the menu
+// keys on the title with Continue: up / down move, Enter presses the focused one (Continue first), any other key
+// opens the menu as before
 export function titleKey(ui, code) {
   if (!ui.layer.querySelector('.t-go')) return false;
   if (['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(code)) { ui.move(code === 'ArrowUp' || code === 'KeyW' ? -1 : 1, 'v'); return true; }
-  if (['Enter', 'NumpadEnter', 'Space'].includes(code)) { ui.activate(); return true; }
+  if (code === 'Enter' || code === 'NumpadEnter') { ui.activate(); return true; }
   return false;
 }
 
@@ -55,7 +56,7 @@ function css() {
       linear-gradient(rgba(4, 2, 1, 0.6), rgba(4, 2, 1, 0.15) 30%, rgba(4, 2, 1, 0.35) 60%, rgba(4, 2, 1, 0.92)); }
   .ui-title.t-has-save .t-mid { margin-top: 15vh; }
   .ui-title.t-has-save .t-press { display: none; }
-  .t-go { position: absolute; left: 50%; bottom: 13vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(420px, 88vw); animation: urise 1s; }
+  .t-go { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 13vh; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(420px, 88vw); animation: urise 1s; }
   .t-cont { width: 100%; min-height: 64px; padding: 10px 22px; border: 1px solid #f3d08a; border-radius: 10px; background: linear-gradient(#e8b85c, #c98f2e); color: #1b1108;
             box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .t-cont span { font: 600 24px/1.1 var(--disp); letter-spacing: 0.04em; }
