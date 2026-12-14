@@ -57,12 +57,12 @@ const tapBtn = async (n) => { const p = await waitBtn(n); if (!p) { check(`touch
 // two taps of one button, quick (the second within 380 ms)
 const doubleTap = async (n) => { const p = await waitBtn(n); if (!p) return false; await Promise.all([touch('touchStart', [{ x: p.x, y: p.y, id: 9 }]), touch('touchEnd', [])]); await sleep(60); await Promise.all([touch('touchStart', [{ x: p.x, y: p.y, id: 10 }]), touch('touchEnd', [])]); await frames(2); return true; };
 const S = () => E(() => window.__preview.hero.state());
-const set = async (k, v) => { await E(([a, b]) => window.__preview.ui.profiles.setSetting(a, b), [k, v]); await frames(2); };
+const set = async (k, v) => { await E(([a, b]) => window.__preview.ui.profiles.setSetting(a, b), [k, v]); if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(300); };
 const until = async (what, get, fn, ms = 60000) => {
   const end = Date.now() + ms;
   for (;;) { const s = await get(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, s); return s; } await frames(1); }
 };
-const shot = async (file, note, clip) => { await frames(2); const f = path.join(OUT, file); await page.screenshot({ path: f, timeout: 300000, ...(clip ? { clip } : {}) }); R.shots.push({ file: path.relative(HERE, f), note }); return fs.readFileSync(f); };
+const shot = async (file, note, clip) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(500); const f = path.join(OUT, file); await page.screenshot({ path: f, timeout: 300000, ...(clip ? { clip } : {}) }); R.shots.push({ file: path.relative(HERE, f), note }); return fs.readFileSync(f); };
 const goHome = async () => { await E(() => { const P = window.__preview; P.teleportKm(window.__home.x, window.__home.y); P.face(0); P.setView('follow'); }); await frames(3); };
 // mission foes that stand still where they are put (their own mind does nothing), facing a yaw
 const foeAt = (dist, deg, face) => E(([d, a, f]) => {
