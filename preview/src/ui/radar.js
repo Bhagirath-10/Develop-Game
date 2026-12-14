@@ -197,7 +197,7 @@ export class Radar {
       // a rumour: its rough circle on the land while any of it is in view (clipped to the radar), else on the rim
       if (b.kind === 'rumour' && b.area > 0 && d < edge + b.area * k) {
         ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
-        drawRumourArea(ctx, q[0], q[1], b.area * k, null, (p.x * 1000) % 7, 22); ctx.restore(); continue;
+        drawRumourArea(ctx, q[0], q[1], b.area * k, null, (p.x * 1000) % 7, 30, 7); ctx.restore(); continue;
       }
       const out = d > edge;
       if (out && !spec.edge) continue;

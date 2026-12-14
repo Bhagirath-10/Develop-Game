@@ -90,7 +90,7 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
 
 // a rumour's rough circle, hand-drawn (doc 18 CU1): a wobbly double ink line and a light wash, its note above it; the
 // circle is in metres on the land (px: its radius on screen).  x, y: the circle's middle on screen.
-export function drawRumourArea(ctx, x, y, px, note, seed = 0, fontPx = 13) {
+export function drawRumourArea(ctx, x, y, px, note, seed = 0, fontPx = 13, lw = 3) {
   ctx.save();
   ctx.translate(x, y);
   const loop = (k, jit) => {
@@ -100,9 +100,10 @@ export function drawRumourArea(ctx, x, y, px, note, seed = 0, fontPx = 13) {
       const px2 = Math.cos(a) * px * w, py2 = Math.sin(a) * px * w; if (i) ctx.lineTo(px2, py2); else ctx.moveTo(px2, py2);
     }
   };
-  ctx.fillStyle = 'rgba(70,46,20,0.14)'; loop(0, 0); ctx.fill();
-  ctx.strokeStyle = 'rgba(58,38,20,0.9)'; ctx.lineWidth = Math.max(2, Math.min(4, px / 22)); ctx.setLineDash([]); loop(0, 0); ctx.stroke();
-  ctx.strokeStyle = 'rgba(58,38,20,0.45)'; ctx.lineWidth = Math.max(1, Math.min(2.2, px / 40)); ctx.setLineDash([px / 6, px / 14]); loop(1.7, 0.03); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(90,58,24,0.24)'; loop(0, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(244,234,214,0.55)'; ctx.lineWidth = lw + 3; ctx.setLineDash([]); loop(0, 0); ctx.stroke();      // a pale edge so the ink reads on any ground
+  ctx.strokeStyle = 'rgba(52,32,14,0.95)'; ctx.lineWidth = lw; loop(0, 0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(52,32,14,0.5)'; ctx.lineWidth = Math.max(1, lw * 0.5); ctx.setLineDash([px / 6, px / 14]); loop(1.7, 0.04); ctx.stroke(); ctx.setLineDash([]);
   if (px > 26) {
     ctx.font = `italic 600 ${fontPx}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     const ty = -px * 0.42; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(244,234,214,0.9)'; ctx.strokeText('?', 0, ty + fontPx * 0.9); ctx.fillStyle = '#3a2614'; ctx.fillText('?', 0, ty + fontPx * 0.9);

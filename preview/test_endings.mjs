@@ -126,7 +126,7 @@ try {
   const rad = await E(() => window.__preview.radar.state());
   check('the GPS does not go to a rumour', !rad.target || rad.target.kind !== 'rumour', rad.target);
   await shot('01_rumour_radar');
-  await key('KeyM');
+  await page.keyboard.press('KeyM');            // (the game's frames stop while the map is open)
   await page.waitForFunction(() => window.__preview.ui.screen() === 'map', null, { timeout: 30000 }).catch(() => {});
   await sleep(500);
   const leg = await E(() => !!document.querySelector('[data-ui="legend_rumour"]'));
@@ -248,15 +248,17 @@ try {
   for (const run of RUNS) {
     step(`the ${run.ending} ending`);
     await E(() => { const g = window.__preview.game._game; for (const f of ['ending', 'game.complete', 'ch18.done', 'ch18_the_caravan_from_dwaraka.done', 'ending.walk']) g.flags.delete(f); g.echoes.st.mem = { promised: {}, paid: {} }; });
-    st = await startAt('ch18_the_caravan_from_dwaraka', 'the_departure', { side: run.side, dharma: run.dharma });
-    // the night of chapter 17, as made (the flag, and the choice someone remembers), and the two bonds
+    // the night of chapter 17, as made before (the flag, and the choice someone remembers)
     const note = await E(async (r) => {
       const g = window.__preview.game._game, cam = g.campaign;
-      g.flags.set('ch17.night_choice', r.night[2]); g.progress.dharma = r.dharma; g.progress.standing.pandava = r.pa; g.progress.standing.kuru = r.ku;
+      g.flags.set('ch17.night_choice', r.night[2]);
       const d17 = await cam.load('ch17_deed_night_raid'); const conv = d17.dialogue.find((c) => c.id === r.night[0]); const choice = conv.choices.find((c) => c.id === r.night[1]);
       cam.choiceMade({ def: d17, conv, choice, before: { dharma: g.progress.dharma, standing: { ...g.progress.standing } }, big: true });
       return g.memory.lastNote;
     }, run);
+    st = await startAt('ch18_the_caravan_from_dwaraka', 'the_departure', { side: run.side, dharma: run.dharma });
+    // the Dharma and the two bonds the whole game left
+    await E((r) => { const g = window.__preview.game._game; g.progress.dharma = r.dharma; g.progress.standing.pandava = r.pa; g.progress.standing.kuru = r.ku; }, run);
     check(`${run.ending}: at the last gate (the night remembered: "${note && note.text}")`, st.ok && st.stage === 'the_departure' && note && /Kripa will remember this/.test(note.text), { st, note });
     // Kripa at the gate names the night
     await E(() => window.__preview.game.teleport('kripa', 2, 11));

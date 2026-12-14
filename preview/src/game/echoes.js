@@ -535,7 +535,7 @@ export class Echoes {
     const c = (k) => n[k] || 0; const crimes = this.crimes();
     const choices = (g.campaign ? g.campaign.st.choices : []).filter((x) => !x.side && !x.night && x.dharma);
     const best = choices.slice().sort((a, b) => b.dharma - a.dharma)[0]; const worst = choices.slice().sort((a, b) => a.dharma - b.dharma)[0];
-    const chLine = (x) => (x ? L('choice', { title: this.text(x.title), what: this.quote(x.text) }) : null);
+    const chLine = (x) => (x ? L('choice', { title: this.text(x.title), what: this.quote(x.text).replace(/[.।]$/, '') }) : null);
     const good = [c('helped') && L('helped', { n: c('helped') }), c('alms') && L('alms', { n: c('alms') }), c('spared') && L('spared', { n: c('spared') }), best && best.dharma > 0 && chLine(best)];
     const bad = [c('kill_person') && L('kill_person', { n: c('kill_person') }), crimes && L('crimes', { n: crimes }), c('ignored') && L('ignored', { n: c('ignored') }), worst && worst.dharma < 0 && chLine(worst)];
     // the last walk and the bonds (src/game/endings.js), after the great choices that decided the ending

@@ -151,7 +151,8 @@ export class Memory {
     this.g.hud.consequence(`<b>${esc(fill(this.w('refused'), { why }))}</b>`, 'bad', 4, 'refused');
     if (!place) return line;
     const at = fill(pickR(this.w('refuse_at')), { place });
-    return line ? `${line.replace(/\s*$/, '')} ${at.split(/(?<=[.!?।])\s+/).pop()}` : at;
+    const tail = at.split(/(?<=[.!?।])\s+/).find((x) => x.includes(place)) || at;
+    return line ? `${line.replace(/\s*$/, '')} ${tail}` : at;
   }
 
   testApi() {
