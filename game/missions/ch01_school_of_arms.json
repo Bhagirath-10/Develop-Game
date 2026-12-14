@@ -36,7 +36,16 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_school": { "key": "m.ch01_school_of_arms.tip.hurt_school", "en": "Keep your hands down in the school.", "hi": "विद्यालय में हाथ न उठाएँ।" },
+    "left_school": { "key": "m.ch01_school_of_arms.tip.left_school", "en": "Stay inside the school.", "hi": "विद्यालय के भीतर रहें।" },
+    "died": { "key": "m.ch01_school_of_arms.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "dropped_bows": { "key": "m.ch01_school_of_arms.tip.dropped_bows", "en": "Walk with the bows. Do not drop them.", "hi": "धनुष लेकर चलें। गिराएँ नहीं।" },
+    "seen": { "key": "m.ch01_school_of_arms.tip.seen", "en": "Wait until the princes look away.", "hi": "राजकुमारों के मुड़ने तक रुकें।" },
+    "too_slow": { "key": "m.ch01_school_of_arms.tip.too_slow", "en": "Run to the arrows that shine.", "hi": "चमकते तीरों की ओर दौड़ें।" },
+    "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

@@ -36,7 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_people": { "key": "m.ch01_raising_the_arena.tip.hurt_people", "en": "Never strike a worker.", "hi": "मज़दूरों पर कभी वार न करें।" },
+    "died": { "key": "m.ch01_raising_the_arena.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "disturbed": { "key": "m.ch01_raising_the_arena.tip.disturbed", "en": "Stay by the fire until it ends.", "hi": "अंत तक अग्नि के पास रहें।" },
+    "post_fell": { "key": "m.ch01_raising_the_arena.tip.post_fell", "en": "Guard the post and the carpenter.", "hi": "खंभे और बढ़ई की रक्षा करें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

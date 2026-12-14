@@ -15,6 +15,10 @@
     },
     "title": { "$ref": "#/$defs/text" },
     "summary": { "$ref": "#/$defs/text" },
+    "est_minutes": {
+      "description": "Optional. About how many minutes a first try takes (the mission start card shows 'About N min', doc 18 MS1). Left out: the game estimates it from the objectives (preview/src/game/mission_card.js OBJ_MIN). Story missions aim at 12 or less (doc 18 MS4).",
+      "type": "number", "minimum": 1, "maximum": 60
+    },
     "chapter": {
       "description": "Chapter number 1-18 (design/gen_boards.py, CH list). Leave out for side content that is not tied to a chapter.",
       "type": "integer", "minimum": 1, "maximum": 18
@@ -141,9 +145,15 @@
       "additionalProperties": false,
       "properties": {
         "from": { "enum": ["checkpoint", "start"], "default": "checkpoint" },
-        "skip_after_fails": { "type": "integer", "minimum": 0, "description": "Offer 'skip this part' after this many fails at the same checkpoint. 0 = never." },
+        "skip_after_fails": { "type": "integer", "minimum": 0, "description": "Offer 'skip this part' after this many fails at the same checkpoint (2, as in GTA, doc 18 MS3). 0 = never." },
         "on_death": { "enum": ["fail_mission", "wake_at_healer"], "default": "fail_mission" }
       }
+    },
+    "fail_tips": {
+      "description": "Optional. One short tip for the fail card per fail id of global_fail or a stage's fail (doc 18 MS3): what to do better, about 6 words. The key 'any' is the tip for a fail without its own. Left out: the game shows a plain tip by the kind of fail.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/text" }
     },
 
     "kings_men": {

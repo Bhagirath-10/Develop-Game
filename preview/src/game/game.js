@@ -18,6 +18,7 @@ import { Encounters } from './encounters.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
+import { failCard, wireMissionCard, missionCardTest } from './mission_card.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -164,6 +165,7 @@ class Game {
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
     this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
     this.listen();
+    wireMissionCard(this);              // Restart from the start, the start card closes at a tap (mission_card.js)
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
@@ -434,10 +436,8 @@ class Game {
     b.on('MissionFailed', (e) => {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
-      const acts = [['retry', hud.t('retry'), () => this.retry()]];
-      if (e.canSkip) acts.push(['skip', hud.t('skip'), () => { hud.failScreen(null); this.runner.skip(); }]);
-      acts.push(['quit', hud.t('quit'), () => { hud.failScreen(null); this.runner.quit(); }]);
-      this.failInfo = { reason: e.reason, checkpoint: e.checkpoint, failId: e.failId };
+      const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
     b.on('MissionRetry', (e) => {
@@ -1373,6 +1373,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;
         return {

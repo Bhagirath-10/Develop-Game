@@ -67,8 +67,14 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "died": { "key": "m.ch03_karnas_charge.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "lost_karna": { "key": "m.ch03_karnas_charge.tip.lost_karna", "en": "Stay right behind Karna.", "hi": "कर्ण के ठीक पीछे रहें।" },
+    "hurt_citizen_child": { "key": "m.ch03_karnas_charge.tip.hurt_citizen_child", "en": "Slow down in the streets.", "hi": "गलियों में धीरे चलाएँ।" },
+    "driver_died": { "key": "m.ch03_karnas_charge.tip.driver_died", "en": "Go to the fallen driver first.", "hi": "पहले गिरे सारथी के पास जाएँ।" }
   },
   "replay": { "allowed": true},
   "start_stage": "eager",

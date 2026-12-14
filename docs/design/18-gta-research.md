@@ -292,7 +292,7 @@ unlocks (`game/hud.js passedScreen`); a fail screen; journal memory; "Your path"
 - **Reference:** GTA VI fail panel (Retry / Restart / Quit, Skip after a fail). [src]
 - **Why:** players forgive failing when they know why and can try again at once.
 - **Our build:** big reason line ("Bhima's chariot reached the gate first"), one tip from data (`fail_tips`),
-  buttons **Retry checkpoint** (default, 72 dp) · Restart · Quit; **Skip checkpoint** after `skip_after_fails` (have: 3).
+  buttons **Retry checkpoint** (default, 72 dp) · Restart · Quit; **Skip checkpoint** after `skip_after_fails` (have: 2 since wave 3; `fail_tips` for chapters 1-3).
   Doc 16 M1: cut missions with ≥ 4 `global_fail` entries.
 
 #### MS4 · Missions shaped for phones — **P0 · M**

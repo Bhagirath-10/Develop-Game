@@ -3,7 +3,8 @@ is whole (start stage exists, every "next"/"on_fail" stage exists, every stage c
 plays exists, ids match file names and are unique, chapters are 1..18; when the roster and the regions exist, the
 characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
-never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4)."""
+never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
+est_minutes is at most 12 and longer estimates are noted (doc 18 MS4); fail_tips name the mission's own fails (MS3)."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -94,6 +95,28 @@ for f in sorted(os.listdir(mdir)):
         locs = {v for k, v in walk(m) if isinstance(v, str) and re.fullmatch(r'loc_[a-z0-9_]+', v)}
         missing = sorted(locs - locations)
         check(not missing, '%s: every loc_ id is in game/world/locations.json' % f + ('' if not missing else ' (missing: %s)' % ', '.join(missing)))
+# mission length (doc 18 MS4): the start card's "About N min" is `est_minutes` or this estimate from the objectives
+# (the table is preview/src/game/mission_card.js OBJ_MIN: change both).  A story mission says at most 12 minutes; an
+# estimate over 12 is a note for the length audit (split it, or set a checked est_minutes).
+OBJ_MIN = {'watch_cutscene': 0.6, 'talk_to': 0.4, 'choose': 0.3, 'wait': 0.5, 'recite': 0.8, 'go_to': 1.0, 'deliver': 1.2, 'collect': 1.0,
+           'escort': 1.5, 'follow': 1.5, 'defeat': 1.5, 'defend': 2.0, 'survive': 2.0, 'race': 2.0, 'drive_chariot': 1.5, 'minigame': 1.5,
+           'hit_targets': 1.5, 'reach_unseen': 1.5}
+long_story = []
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    est = m.get('est_minutes')
+    if est is None: est = max(2, round(sum(OBJ_MIN.get(o.get('type'), 1.0) for s in m.get('stages', []) for o in s.get('objectives', []))))
+    elif m.get('kind') == 'story': check(est <= 12, '%s: est_minutes %s is at most 12 for a story mission (doc 18 MS4)' % (f, est))
+    if m.get('kind') == 'story' and est > 12: long_story.append('%s %d' % (m['id'], est))
+    # fail tips name fails the mission has (doc 18 MS3)
+    tips = m.get('fail_tips') or {}
+    if tips:
+        ids = {x['id'] for x in m.get('global_fail', [])} | {x['id'] for s in m.get('stages', []) for x in s.get('fail', [])}
+        bad = sorted(k for k in tips if k != 'any' and k not in ids)
+        check(not bad, '%s: every fail_tips key is a fail of the mission' % f + ('' if not bad else ' (unknown: %s)' % ', '.join(bad)))
+if long_story: warn('mission length (doc 18 MS4): %d story missions estimated over 12 min: %s' % (len(long_story), ', '.join(long_story)))
 # hero balance (doc 16 MC4): story missions by the hero the player plays stay within 3 points of 40 / 30 / 30
 by_hero = {}
 for f in sorted(os.listdir(mdir)):

@@ -1034,6 +1034,15 @@ export class MissionRunner {
     this.enterStage(cp.stageId);
     return true;
   }
+  // the whole mission again, from its start (the fail card's Restart); the later checkpoint is forgotten
+  restart() {
+    if (this.state !== 'failed' || !this.ctx) return false;
+    const cp = this.startCp; this.cp = null;
+    this.restoreTo(cp);
+    this.hub.bus.emit('MissionRetry', { missionId: this.ctx.def.id, stageId: cp.stageId });
+    this.enterStage(cp.stageId);
+    return true;
+  }
   skip() {
     if (this.state !== 'failed' || !this.canSkip || !this.ctx) return false;
     for (const o of this.ctx.stage.objectives || []) this.ctx.doneObjectives.add(o.id);

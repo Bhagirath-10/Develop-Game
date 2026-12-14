@@ -2,6 +2,7 @@
 // timers, warnings, the start prompt and card, choices, fail and passed screens, carried item, archery panel.
 // Layout after doc 11 C1 (objective and subtitles bottom centre, prompts bottom right) in our own look.
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
+import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -136,10 +137,8 @@ export class Hud {
   letterboxOn(on) { this.letterbox.classList.toggle('on', on); this.root.classList.toggle('cine', on); }
   startCard(def, text, chapterName) {
     const where = chapterName || (def.chapter == null ? this.t('kind_' + def.kind) : this.t('school'));
-    this.card.innerHTML = `<small>${def.chapter != null ? `${esc(this.t('chapter'))} ${def.chapter} · ` : ''}${esc(where)}</small>` +
-      `<h1>${esc(text(def.title))}</h1>`;
-    this.card.classList.add('on');
-    this.cardLeft = 4.5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
+    startCard(this.card, def, text, this.lang, `${def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ` : ''}${where}`);
+    this.cardLeft = 5;           // seconds of game time (the glue counts it down, so a slow computer still shows it)
   }
   choices(list, pick, opts) {
     const big = !!(opts && opts.big);
@@ -155,11 +154,7 @@ export class Hud {
   }
   failScreen(info, actions) {
     if (!info) { this.screen.className = 'g-screen'; this.screen.innerHTML = ''; return; }
-    this.screen.className = 'g-screen on fail';
-    this.screen.innerHTML = `<div class="box"><h1>${esc(this.t('mission_failed'))}</h1><p>${esc(info.reason)}</p>` +
-      `<div class="btns"></div><small>${esc(this.t('checkpoint'))}: ${esc(info.checkpoint || '')}</small></div>`;
-    const btns = this.screen.querySelector('.btns');
-    for (const [id, label, fn] of actions) { const b = el('button', 'g-btn ' + id, btns, esc(label)); b.type = 'button'; b.dataset.action = id; b.addEventListener('click', fn); }
+    renderFail(this.screen, info, actions, this.lang);
   }
   passedScreen(result, def, text, onContinue) {
     const r = def.rewards || {};
