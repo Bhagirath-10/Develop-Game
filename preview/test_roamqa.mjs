@@ -1,0 +1,134 @@
+// Checks for the bugs found by playing the game like its owner (wave 4, "roamqa": New game, the cold open, ch01, the
+// lent horse, a long free roam on a phone held sideways and on a desktop).  Each part reproduces one bug and checks
+// its fix, with real input where the bug was in the input:
+//   mount   desktop: E by his own horse while a mission person stands within 3 m (the armoury master walking with him
+//           in ch01 "Take the bows to the range") mounts the horse; before, E opened a talk with the master (the touch
+//           context button already mounted) and the prompt said "Talk: Armoury master".  Then the bows are ridden to
+//           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
+//   banner  the review walker's "Preview, not the game" label is not shown over the game.
+// Desktop 1280 x 720, ?q=low.
+//   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
+// Writes preview/out/roamqa/report.json and pictures; exits with 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'roamqa');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SLOW = process.env.CI ? 3 : 1;
+const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner').split(',');
+const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
+let failed = false, passes = 0;
+const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
+const server = await serve(Number(process.env.PORT || 0));
+const port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const t0 = Date.now();
+const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+
+async function openPage(name, opts, query) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(240000);
+  page.on('pageerror', (e) => report.errors.push(`${name}: ${e}`));
+  page.on('console', (m) => { if (m.type() === 'error') report.errors.push(`${name} console: ${m.text()}`); });
+  await page.goto(`http://127.0.0.1:${port}/${query}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
+  const E = (fn, a) => page.evaluate(fn, a);
+  const le = await E(() => window.__preview.errors.slice());
+  check(`${name}: page loaded`, le.length === 0, le);
+  const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
+  const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(700); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
+  return { ctx, page, E, frames, shot };
+}
+
+// ---------------------------------------------------------------- mount: E by the horse, the master at hand; the bows ridden in from the west
+async function partMount() {
+  const { ctx, page, E, frames, shot } = await openPage('mount', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  const G = () => E(() => window.__preview.game.state());
+  const H = () => E(() => window.__preview.hero.state());
+  step('ch01 at the armoury master');
+  await E(() => { const P = window.__preview, g = P.game._game; P.ui.skipToPlay(); if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); P.game.face(g.def.giver.npc); g.triggers.accept(g.def.id); });
+  await frames(4);
+  for (let i = 0; i < 40; i++) { const s = await G(); if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
+  let s = await G();
+  check('ch01: "Take the bows to the range", the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
+  // the horse whistled (H tapped), it comes and waits by him; the master stands by him (within 3 m)
+  await page.keyboard.press('KeyH'); await frames(1);
+  const end = Date.now() + 120000 * SLOW;
+  while (Date.now() < end) { const m = (await H()).mount; if (m.horse && m.horse.state === 'waiting') break; await frames(2); }
+  const near = await E(() => {
+    const P = window.__preview, g = P.game._game, h = P.hero._h; const m = g.npcByMission('npc_o_armoury_master');
+    // the master at the hero's side (where he walks with him), the horse on the other side, both within reach
+    const s = h.state, right = new s.pos.constructor(-Math.cos(s.yaw), 0, Math.sin(s.yaw));
+    if (m) { const p = g.onGround(g.free(g.heroF0().addScaledVector(right, -1.3), 1.2, 0.3)); g.placeNpc(m, p); }
+    if (h.mount.horse) { const q = h.freeSpot(s.pos.clone().addScaledVector(right, 2.0), 1.2, 0.4); h.mount.horse.pos.copy(q); }
+    return { master: m ? Math.round(Math.hypot(m.pos.x - g.heroF0().x, m.pos.z - g.heroF0().z) * 10) / 10 : null, horse: h.mount.horse ? Math.round(h.mount.horse.pos.distanceTo(s.pos) * 10) / 10 : null, talkable: g.nearestTalkable() ? g.nearestTalkable().npcId : null };
+  });
+  await frames(3);
+  const before = { ...near, context: (await H()).context, prompt: (await G()).prompt };
+  check('by his horse with the armoury master within 3 m: the context is Mount, the prompt says Mount (not "Talk")', before.master !== null && before.master < 3 && before.horse < 3 && before.context === 'mount' && /Mount/.test(before.prompt || ''), before);
+  await shot('mount_prompt', 'the bows in hand, the horse and the master at hand: E Mount');
+  await page.keyboard.press('KeyE'); await frames(4);
+  let h = await H();
+  check('desktop: E mounts the horse (no talk with the master)', h.mount.riding && !h.menu, { riding: h.mount.riding, menu: h.menu, talkLog: h.talkLog });
+  // on the horse by the master: E gets off (the context button's other half)
+  await page.keyboard.press('KeyE'); await frames(4);
+  h = await H();
+  check('desktop: E on the horse gets off', !h.mount.riding && !h.menu, { riding: h.mount.riding, menu: h.menu });
+  await page.keyboard.press('KeyE'); await frames(4);
+  h = await H();
+  check('desktop: E mounts again', h.mount.riding, h.mount);
+  // the bows ridden to the range from the west: 40 m west of the drop point, facing east, keys only
+  step('the bows on horseback from the west');
+  await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; const R = g.locF0('loc_school_range'); const p = g.onGround(g.free(R.clone().add(new R.constructor(-40, 0, 0)), 6, 1.2)); const sp = g.sceneOf(p); h.mount.horse.pos.copy(sp); h.mount.horse.yaw = Math.PI / 2; h.state.pos.copy(sp); h.state.yaw = h.state.camYaw = Math.PI / 2; });
+  await frames(3);
+  const t1 = Date.now(); let last = null, held = null, minD = 1e9;
+  const hold = async (k) => { if (held === k) return; if (held) await page.keyboard.up(held); held = k; if (k) await page.keyboard.down(k); };
+  while (Date.now() - t1 < 150000 * SLOW) {
+    last = await E(() => {
+      const P = window.__preview, g = P.game._game, h = P.hero._h, R = g.locF0('loc_school_range'), me = g.heroF0();
+      const want = Math.atan2(R.x - me.x, R.z - me.z); const yaw = h.mount.horse.yaw; const err = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
+      h.state.camYaw += Math.atan2(Math.sin(yaw - h.state.camYaw), Math.cos(yaw - h.state.camYaw)) * 0.5;
+      return { stage: g.runner.ctx && g.runner.ctx.stageId, d: Math.round(Math.hypot(R.x - me.x, R.z - me.z) * 10) / 10, err, gait: h.mount.gait, riding: h.mount.riding, fromWest: me.x < R.x, blocked: h.state.blocked || '' };
+    });
+    minD = Math.min(minD, last.d);
+    if (last.stage !== 'carry_bows') break;
+    await hold(last.err > 0.12 ? 'KeyA' : last.err < -0.12 ? 'KeyD' : null);
+    if (Math.abs(last.err) > 0.7 && last.gait > 1) await page.keyboard.press('KeyS');
+    else if (last.gait < 1 || (last.gait < 2 && Math.abs(last.err) < 0.35)) await page.keyboard.press('KeyW');
+    await frames(1);
+  }
+  await hold(null);
+  check('ch01: the bows ridden in from the west are delivered on horseback (the stage finishes)', last.stage === 'set_target' && last.riding && minD <= 7.5, { last, minD, s: Math.round((Date.now() - t1) / 1000) });
+  await shot('bows_west', 'the bows delivered on horseback from the west');
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- banner: no "Preview, not the game" over the game
+async function partBanner() {
+  const { ctx, E, frames, shot } = await openPage('banner', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  await E(() => window.__preview.ui.skipToPlay()); await frames(3);
+  const b = await E(() => { const e = document.getElementById('banner'); return { game: document.body.classList.contains('game'), shown: !!e && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }), text: e ? e.textContent : null }; });
+  check('in the game the review walker\'s "Preview, not the game" label is hidden', b.game && !b.shown, b);
+  await shot('play', 'desktop in play: no preview label at the top');
+  await ctx.close();
+}
+
+try {
+  if (PARTS.includes('mount')) await partMount();
+  if (PARTS.includes('banner')) await partBanner();
+} catch (e) { failed = true; console.error(e); report.crash = String(e && e.stack || e); }
+check('no page errors', report.errors.length === 0, report.errors.slice(0, 4));
+report.passes = passes; report.failed = failed;
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+await browser.close(); server.close();
+console.log(failed ? `ROAMQA: FAILED (${passes} passed)` : `ROAMQA: ALL PASSED (${passes})`);
+process.exit(failed ? 1 : 0);
