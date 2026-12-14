@@ -125,8 +125,13 @@ async function firstLaunch(S, name) {
   const co = await E(() => ({ cold: window.__preview.ui.coldOpen(), sub: document.querySelector('.in-sub span')?.textContent, place: document.querySelector('.in-place')?.textContent }));
   check(`${name}: the cold open plays first (Kurukshetra, the eighteenth night)`, !!co.cold && /Kurukshetra/.test(co.place || '') && /eighteenth night/i.test(co.place || '') && !!co.sub, co);
   await sleep(1200); await P.shot('01_cold_open', 'cold open: the last night of the war, the gate, the burning camp');
-  // on to the runner and the face (the question)
+  // the fight at the gate (coldfight.js, played with real input in test_opening.mjs): a picture, then Skip
   await E(() => window.__preview.ui.holdIntro(false));
+  await page.waitForFunction(() => window.__preview.ui.fight().on || window.__preview.ui.introLine() >= 2, null, { timeout: 180000 });
+  const fight = await E(() => window.__preview.ui.fight());
+  check(`${name}: the cold open turns playable: the fight at the gate`, fight.on && fight.wave >= 0, fight);
+  if (fight.on) { await sleep(1500); await P.shot('01b_cold_fight', 'cold open: the hero holds the gate with a spear'); await E(() => window.__preview.ui.skipFight()); }
+  // on to the runner and the face (the question)
   await page.waitForFunction(() => window.__preview.ui.introLine() >= 2, null, { timeout: 120000 });
   await E(() => window.__preview.ui.holdIntro(true)); await sleep(2500);
   await P.shot('02_cold_open_runner', 'cold open: a man runs out of the fire, unarmed, and asks for his life');

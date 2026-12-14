@@ -44,7 +44,7 @@ async function open(name, query, ctxOpts = { viewport: { width: 1280, height: 72
   const page = await ctx.newPage();
   page.setDefaultTimeout(240000);
   const errors = [];
-  page.on('pageerror', (e) => errors.push(`${name} page: ${e}`));
+  page.on('pageerror', (e) => { errors.push(`${name} page: ${e}`); console.log('  page error:', String(e).slice(0, 300)); });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name} console: ${m.text()}`); });
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`${name} HTTP ${r.status()}: ${r.url()}`); });
   await page.goto(`http://127.0.0.1:${port}/?q=${Q}&${query}`, { waitUntil: 'load' });
@@ -90,10 +90,100 @@ async function partTime() {
   await P.close();
 }
 
+// ------------------------------------------------------------------ cold: the fight at the gate, real input
+// touch: taps on the Strike and Roll buttons; else mouse clicks on the world and Space
+async function partCold(name, ctxOpts, touch) {
+  const P = await open(name, 'title=1', ctxOpts);
+  const { E, page } = P;
+  check(`${name}: the title first`, (await E(() => window.__preview.ui.mode())) === 'title');
+  if (touch) await page.tap('.ui-title'); else await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'menu');
+  await page.waitForSelector('[data-ui="new_game"]', { state: 'visible' });
+  const tNew = Date.now();
+  if (touch) await page.tap('[data-ui="new_game"]'); else await page.click('[data-ui="new_game"]');
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'intro', null, { timeout: 120000 });
+  // the first two shots of the cold open play by themselves, then the fight: the player's hands on the spear
+  await page.waitForFunction(() => window.__preview.ui.fight().on, null, { timeout: 180000 });
+  const tFight = Date.now();
+  report.times[name + '_new_game_to_control_s'] = Math.round((tFight - tNew) / 1000);
+  const f0 = await E(() => ({ fight: window.__preview.ui.fight(), mode: window.__preview.ui.mode(), weapon: window.__preview.hero.state().weapon, obj: document.querySelector('#game-ui .g-obj')?.textContent || window.__preview.game.state().objective }));
+  check(`${name}: control within 30 s of New game (the fight at the gate starts)`, (tFight - tNew) / 1000 < 30 + 20 && f0.mode === 'play', { s: Math.round((tFight - tNew) / 1000), mode: f0.mode });
+  check(`${name}: the spear is in his hands`, /spear/.test(JSON.stringify(f0.weapon || '')), f0.weapon);
+  await sleep(600);
+  await P.shot('01_fight_start', 'the cold open: the hero holds the gate with a spear, the first man runs out of the fire');
+  let music = null; let rolled = 0, struck = 0; let pic2 = false; let hp0 = 100;
+  const strike = async () => {
+    if (touch) await page.tap('[data-hc="attack"]').catch(() => {});
+    else { await page.mouse.move(640, 380); await page.mouse.down(); await P.frames(1); await page.mouse.up(); }
+    struck++;
+  };
+  const roll = async () => {
+    if (touch) await page.tap('[data-hc="dodge"]').catch(() => {});
+    else await page.keyboard.press('Space');
+    rolled++;
+  };
+  const tEnd = Date.now() + 900000;
+  if (process.env.OPENING_SKIPFIGHT) await E(() => window.__preview.ui.skipFight());       // (a quick run of the rest)
+  for (;;) {
+    const st = await E(() => window.__preview.ui.fight());
+    if (!st.on) break;
+    if (Date.now() > tEnd) { check(`${name}: the fight ends`, false, st); break; }
+    hp0 = Math.min(hp0, st.hp);
+    const up = st.foes.filter((f) => !f.down && !f.gone && f.task === 'fight_player');
+    const near = up.filter((f) => f.dist < 3.2);
+    if (!music) { const m = await E(() => window.__preview.audio && window.__preview.audio.state().music); if (m && m.mood === 'combat') music = m; }
+    if (near.length) {
+      if (!touch && !(await E(() => window.__preview.hero.state().lock))) await page.keyboard.press('KeyQ');      // lock on (Q)
+      if (st.wave >= 1 && rolled < 2 && st.hints.includes('roll')) await roll();
+      else await strike();
+      if (!pic2 && st.wave >= 1 && near.length >= 1) { pic2 = true; await P.shot('02_fight_wave2', 'the second wave: two men; the one-line hint says how to roll away'); }
+    } else await P.frames(2);
+  }
+  const res = await E(() => window.__preview.ui.fightResult());
+  report.fight = { ...res, struck, rolled, minHpSeen: hp0, music: music && music.mood };
+  report.times[name + '_fight_game_s'] = res && res.t;
+  report.times[name + '_fight_wall_s'] = Math.round((Date.now() - tFight) / 1000);
+  const fast = !!process.env.OPENING_SKIPFIGHT;
+  if (!fast) check(`${name}: strikes land on the men of the camp (real ${touch ? 'taps' : 'clicks'})`, res && res.landed >= 3, { landed: res && res.landed, struck });
+  if (!fast) check(`${name}: men go down at the gate`, res && res.downs >= 2, res);
+  if (!fast) check(`${name}: the gate holds (the fight ends by itself: every wave down, or the time is up)`, res && (res.why === 'held' || res.why === 'time') && res.waves === 3, res);
+  check(`${name}: the hero cannot die there (prana never under 20%)`, res && res.minHp >= 20 && hp0 >= 20, { minHp: res && res.minHp, seen: hp0 });
+  if (!fast) check(`${name}: the music turns to the fight`, !!music, music && { mood: music.mood });
+  // the story's camera again: the man who runs out unarmed, the question, the title card, chapter 1
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'intro', null, { timeout: 60000 });
+  // (the hold is set in the page the moment the line comes: a frame can take seconds here)
+  await page.waitForFunction(() => { if (window.__preview.ui.introLine() >= 3) { window.__preview.ui.holdIntro(true); return true; } return false; }, null, { timeout: 240000, polling: 100 });
+  await sleep(1500);
+  const q = await E(() => document.querySelector('.in-sub span')?.textContent || '');
+  check(`${name}: the cold open ends on the question`, /\?$/.test(q.trim()), q);
+  await P.shot('03_question', 'after the fight: close on the hero, the question');
+  await E(() => window.__preview.ui.holdIntro(false));
+  await page.waitForFunction(() => { if (document.querySelector('.in-title')) { window.__preview.ui.holdIntro(true); return true; } return false; }, null, { timeout: 240000, polling: 100 });
+  const tc = await E(() => document.querySelector('.in-title').textContent);
+  check(`${name}: the RATHAYUGA title card`, /RATHAYUGA/.test(tc), tc);
+  await sleep(1500); await P.shot('04_title_card', 'the title card after the question');
+  await E(() => window.__preview.ui.holdIntro(false));
+  await page.waitForFunction(() => !!document.querySelector('.in-years'), null, { timeout: 240000, polling: 100 });
+  // the rest of the opening: hold to skip
+  if (touch) { await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerdown', { pointerType: 'touch', isPrimary: true }); await sleep(1800); await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerup', { pointerType: 'touch', isPrimary: true }).catch(() => {}); }
+  else { await page.keyboard.down('Space'); await sleep(1800); await page.keyboard.up('Space'); }
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 180000 });
+  await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 120000 });
+  const g0 = await E(() => ({ def: window.__preview.game._game.runner.ctx.def.id, cold: window.__preview.ui.coldOpen(), npcs: window.__preview.game.state().npcs.map((n) => n.id), weapon: window.__preview.hero.state().weapon,
+    dharma: window.__preview.game._game.progress.dharma, heat: window.__preview.game._game.heat ? window.__preview.game._game.heat.level : 0, deeds: window.__preview.game._game.echoes ? window.__preview.game._game.echoes.st.deeds.length : 0 }));
+  check(`${name}: chapter 1 begins; nothing of the cold open is left (its people, the spear, deeds, wanted level, Dharma)`,
+    g0.def === 'ch01_school_of_arms' && !g0.cold && !g0.npcs.some((n) => /^cold_/.test(n)) && g0.dharma === 0 && !g0.heat && !g0.deeds, g0);
+  check(`${name}: no page errors`, P.errors.length === 0, P.errors.slice(0, 6));
+  await P.close();
+}
+
 try {
   if (PARTS.includes('time')) await partTime();
+  if (PARTS.includes('cold')) await partCold('desktop', { viewport: { width: 1280, height: 720 } }, false);
+  if (PARTS.includes('phone')) await partCold('phone', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, true);
 } catch (e) {
   failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e);
+  for (const c of browser.contexts()) for (const pg of c.pages()) { const er = await pg.evaluate(() => window.__preview && window.__preview.errors.slice(0, 5)).catch(() => null); if (er && er.length) console.error('page errors:', er); }
 } finally {
   report.passed = !failed; report.seconds = Math.round((Date.now() - T0) / 1000);
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));

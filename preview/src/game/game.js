@@ -45,6 +45,8 @@ const PEOPLE = {
   // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
   npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
   // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
+  // the cold open's fight (ui coldfight.js): men of the burning camp who run at the gate (the commoner's body, dyed dark)
+  npc_x_camp_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },
   npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
@@ -401,7 +403,8 @@ class Game {
     b.on('StageStarted', (e) => {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
-      if (e.stageId === 'set_target') { const m = this.npcs.get(this.def.giver.npc); if (m) this.sendHome(m); }
+      // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
+      if (e.stageId === 'set_target') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = null; m.home = m.pos.clone(); m.faceTarget = null; } }
     });
     b.on('DialogueStarted', (e) => { if (e.kind === 'cutscene') this.startCine(e.conversation); });
     b.on('DialogueLine', (e) => this.onLine(e));
@@ -1036,7 +1039,7 @@ class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || this.coldOpen || this.endingRunning); }
+  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;

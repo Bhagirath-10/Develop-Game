@@ -544,6 +544,7 @@ export class MissionWorld {
   hurtHero(amount) {
     if (this.heroHp <= 0) return;
     this.heroHp -= amount;
+    if (this.hpFloor && this.heroHp < this.hpFloor) this.heroHp = this.hpFloor;      // the cold open's fight: he cannot fall there (ui/coldfight.js)
     if (this.heroHp <= 0) { this.heroHp = 0; this.g.bus.emit('PlayerDied', { heroId: this.g.hub.world.heroId }); }
   }
 
