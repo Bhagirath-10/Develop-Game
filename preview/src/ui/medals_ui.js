@@ -400,7 +400,7 @@ function css() {
   .nx-x { flex: none; min-height: 40px; min-width: 64px; padding: 6px 14px; border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 999px; background: none; color: var(--u-dim, #c9b48c); font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
   .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
   /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
-  @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(420px, 46vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
+  @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(400px, 42vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
     .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 15px; } .nx-o em { font-size: 11px; padding: 2px 7px; }
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
   @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
