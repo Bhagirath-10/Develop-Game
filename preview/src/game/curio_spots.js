@@ -14,7 +14,7 @@ export const STONES = [
   { at: [8.49320, 9.38860], y: 'ground', where: 'shrine', rot: 2.4 },               // Bharani: at the gate shrine
   { at: [8.50760, 9.33300], y: 'top', where: 'wall', rot: 0 },                      // Krittika (the fire): on the west wall walk, south of the ladder
   { at: [8.97270, 9.18120], y: 'ground', where: 'well', rot: 1.57 },                // Rohini: at the well of the market square
-  { at: [8.98370, 9.18120], y: 'ground', where: 'tree', rot: -1.57 },               // Mrigashira: at the foot of the square's tree platform
+  { at: [8.98540, 9.18000], y: 'ground', where: 'tree', rot: -1.57 },               // Mrigashira: at the foot of the square's tree platform
   { at: [8.98060, 9.18900], y: 'ground', where: 'shrine', rot: 1.57 },              // Ardra: at the square's shrine
   { at: [8.96970, 9.37600], y: 'ground', where: 'shrine', rot: 1.57 },              // Punarvasu: at the market shrine
   { at: [8.97270, 9.04100], y: 'ground', where: 'well', rot: 1.57 },                // Pushya: at the south well
@@ -67,7 +67,7 @@ export const CLIMBS = [
 export const ANIMALS = [
   // a stray dog by the school of arms: along the street east, then south down the market avenue to the well square
   { id: 'dog', kind: 'dog', hours: [0, 24], speed: 2.6,
-    path: [[8.76000, 9.30500], [8.80000, 9.30500], [8.85000, 9.30500], [8.90000, 9.30500], [8.95000, 9.30500], [8.96800, 9.30500], [8.96800, 9.27000], [8.96800, 9.22000], [8.97000, 9.19500], [8.97700, 9.18700]],
+    path: [[8.76000, 9.30500], [8.80000, 9.30500], [8.85000, 9.30500], [8.90000, 9.30500], [8.95000, 9.30500], [8.98500, 9.30500], [8.98500, 9.27000], [8.98500, 9.22000], [8.98200, 9.19700], [8.97700, 9.18700]],
     gift: { money: 1, items: { item_meal_odana: 1 }, rumour: true } },
   // a white crow on the south wall by the gate: out over the fields to the cremation grove
   { id: 'crow', kind: 'crow', hours: [6, 19], speed: 6,

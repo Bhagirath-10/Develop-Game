@@ -34,6 +34,14 @@ const FLAG = 'curio';
 
 registerBlipKind('view', { shape: 'disc', color: '#b07a2c', glyph: 'roof', size: 10, edge: false, label: { en: 'High place', hi: 'ऊँचा स्थान' } });
 
+// the Chronicle's Secrets card (medals_ui.js) from the flag of the game or of a save: { title, rows: [[name, value, data-ui]] }
+export function curioCard(flag, lang) {
+  let st = null; try { st = flag ? JSON.parse(flag) : null; } catch { st = null; }
+  const n = Curio.prototype.numbers.call(null, st && st.ver === 1 ? { ...fresh(), ...st } : fresh());
+  return { title: cw(lang, 'curio'), rows: [[cw(lang, 'c_stones'), `${n.stones} / ${n.stones_max}`, 'chron_stones'], [cw(lang, 'c_animals'), `${n.animals} / ${n.animals_max}`, 'chron_animals'],
+    [cw(lang, 'c_views'), `${n.views} / ${n.views_max}`, 'chron_views'], [cw(lang, 'c_secret'), cw(lang, n.secret ? 'c_yes' : 'c_no'), 'chron_secret']] };
+}
+
 export function attachCurio(g, h, opts = {}) {
   installCurioWords();
   const c = new Curio(g, h, opts); g.curio = c; return c;
@@ -444,11 +452,14 @@ export class Curio {
     for (const t of e.place.trees || []) { const r = 0.3 + 0.25 * t.size + 0.3; if ((t.pos[0] - lx) ** 2 + (t.pos[1] - ly) ** 2 < r * r) return true; }
     return false;
   }
+  // the room over a spot to the first solid above (both sides: the town's boxes have no bottom faces)
   headroom(e, p, y) {
     if (!e.collider) return 99;
+    const mat = e.collider.material, side = mat.side; mat.side = THREE.DoubleSide;
     this.ray.set(_a.set(p.x, y + 0.05, p.z), _c.set(0, 1, 0)); this.ray.far = 50;
     const hit = this.ray.intersectObject(e.collider, false)[0];
-    return hit ? +(hit.distance).toFixed(2) : 99;
+    mat.side = side;
+    return hit ? +(hit.distance + 0.05).toFixed(2) : 99;
   }
   // nothing solid along a dog's walk (knee height)
   walkClear(a, b) {
@@ -501,6 +512,9 @@ export class Curio {
       reset: () => { c.g.flags.delete(FLAG); c.str = undefined; c.sync(); c.yCache.clear(); return true; },
       setHour: (hr) => { c.g.setHour(hr); return c.glintNow(); },
       animal: (id) => { const a = c.animals.get(id); return a ? a.info() : null; },
+      // stand `back` metres behind an animal (opposite the way it faces), on the ground
+      near: (id, back = 6) => { const a = c.animals.get(id); if (!a) return false; const p = a.pos.clone().add(V(-Math.sin(a.yaw) * back, 0, -Math.cos(a.yaw) * back)); const y = c.world.heightAt(p, false); if (y === null) return false; p.y = y; c.state.pos.copy(p); c.state.yaw = c.state.camYaw = a.yaw; c.h.moves.air = false; c.h.moves.vy = 0; return true; },
+      toCache: (id) => { const a = c.animals.get(id); if (!a || !a.cache) return false; const p = a.cache.position.clone().add(V(0.9, 0, 0)); const y = c.world.heightAt(p, false); p.y = y ?? p.y; c.state.pos.copy(p); c.h.moves.air = false; c.h.moves.vy = 0; return true; },
       secretKm: () => ({ at: SECRET.at, y: c.spotY('secret', SECRET.at, 'ground') }),
       numbers: () => c.numbers(),
     };
