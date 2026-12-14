@@ -24,6 +24,7 @@ import { PLACE } from './player/words.js';
 import { EW, ECHO_NAMES, RUMOURS } from './echoes_words.js';
 import { becauseExtra } from './endings.js';
 import { MW } from './memory_words.js';
+import { splitLine } from './player/social.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _v = new THREE.Vector3();
@@ -206,7 +207,7 @@ export class Echoes {
     if (!this.wrapped && this.hc) this.wrapWatch();
     this.acc += dt; if (this.acc < 0.5) return;
     const s = this.acc; this.acc = 0;
-    if (this.subLeft > 0 && (this.subLeft -= s) <= 0) this.clearSub();
+    if (this.subLeft > 0 && (this.subLeft -= s) <= 0) { if (this.subQ && this.subQ.length) this.subPart(this.subQ.shift()); else this.clearSub(); }
     const g = this.g, r = g.runner; const mode = this.hc && this.hc.c.ui && this.hc.c.ui.mode;
     if ((mode && mode !== 'play') || r.busy || g.cine || g.passResult || g.endingRunning || g.coldOpen || g.choice || (g.campaign && g.campaign.travelling)) return;
     this.st.t += s;
@@ -263,9 +264,9 @@ export class Echoes {
   }
   speak(key, text, actor, info = {}) {
     const g = this.g; if (g.runner.dialogue && g.runner.dialogue.current) return false;
-    g.hud.showSubtitle(key, text, 0, { kind: 'echo' });
-    this.subLeft = Math.max(5, Math.min(11, text.length / 13));
-    if (actor) this.bubble(actor, text);
+    // one channel: the subtitle with the speaker's name (no bubble over him as well), in lines of twelve words at most
+    const parts = splitLine(text); this.subKey = key; this.subQ = parts.slice(1); this.subPart(parts[0], true);
+    if (actor && actor.kind === 'mission') { actor.ref.faceTarget = g.heroF0(); actor.ref.lookUntil = performance.now() + 4000; }
     this.lastLine = { speaker: key, name: g.hud.name(key), text, t: Math.round(this.st.t), ...info };
     this.heard.push(this.lastLine); if (this.heard.length > 24) this.heard.shift();
     g.bus.emit('EchoSpoken', this.lastLine);
@@ -273,7 +274,13 @@ export class Echoes {
   }
   // a bubble over the speaker's head (social.js draws them; its own last answer stays as it is)
   bubble(a, text) { if (this.hc) this.hc.social.bubbles.set(a.id, { a, text, until: performance.now() + Math.max(3800, text.length * 70) }); }
-  clearSub() { const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'echo') this.g.hud.showSubtitle(null, null); this.subLeft = 0; }
+  // the next line of an echo; a mission's talk or another subtitle that took the place ends the rest
+  subPart(t, first) {
+    const g = this.g, cur = g.hud.render.sub;
+    if (!first && ((g.runner.dialogue && g.runner.dialogue.current) || !(cur && cur.info && cur.info.kind === 'echo'))) { this.subQ = null; this.subLeft = 0; return; }
+    g.hud.showSubtitle(this.subKey, t, 0, { kind: 'echo' }); this.subLeft = Math.max(3.5, Math.min(7, 1.2 + t.length / 14));
+  }
+  clearSub() { const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'echo') this.g.hud.showSubtitle(null, null); this.subLeft = 0; this.subQ = null; }
 
   // ---------------------------------------------------------------- people near him: greetings and guards
   isGuard(a) {

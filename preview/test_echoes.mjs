@@ -255,7 +255,7 @@ await E(() => { const g = window.__preview.game._game; g.hud.setLang('hi'); g.ec
 const cryHi = await E(() => window.__preview.game.echoes().cry(true));
 await frames(3);
 const subHi = await E(() => document.querySelector('.g-sub')?.textContent || '');
-check('the crier speaks Hindi (Devanagari, the speaker named)', !!cryHi && /[ऀ-ॿ]/.test(cryHi.text) && subHi.includes(cryHi.text), { cryHi, subHi });
+check('the crier speaks Hindi (Devanagari, the speaker named; a long line comes in parts of 12 words at most)', !!cryHi && /[ऀ-ॿ]/.test(cryHi.text) && subHi.includes(cryHi.text.split(/\s+/).slice(0, 3).join(' ')), { cryHi, subHi });
 const becHi = (await X()).because;
 check('"Because you…" in Hindi', becHi.length >= 3 && becHi.every((x) => /[ऀ-ॿ]/.test(x)), becHi);
 await shot('11_crier_hindi');

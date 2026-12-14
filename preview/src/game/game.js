@@ -529,6 +529,8 @@ class Game {
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
     this.runner.tracker.hudText = '\u0000';               // the objective line is written again in the new language
+    if (this.runner.ctx && this.runner.tracker.updateHud) this.runner.tracker.updateHud();      // now (the pause menu shows it before the next step)
+    if (this.jobs) this.jobs.relabel();
     const s = this.hud.render.sub; const ctx = this.runner.ctx;
     if (s && s.info && s.info.textObj && ctx) this.hud.showSubtitle(s.speaker, ctx.text(s.info.textObj), 0, s.info);
     if (this.choice) this.showChoices();
@@ -1373,11 +1375,12 @@ class Game {
   // never sees a word of the build
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
+    const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h);
+      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
