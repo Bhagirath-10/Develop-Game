@@ -235,10 +235,12 @@ async function partFlee() {
 async function partLabels() {
   const { ctx, page, E, frames, shot } = await openPage('labels', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, '?q=low');
   await E(() => window.__preview.ui.skipToPlay()); await frames(3);
-  // 70 m from the range's job spot, facing it; the camera tilted step by step so the spot's name climbs the screen
-  const spot = await E(() => { const J = window.__preview.game.jobs(); J.goTo('archery', 70); const g = window.__preview.game._game, h = window.__preview.hero._h; const k = J.spot('archery'); const p = g.kmToF0(k); const me = g.heroF0(); h.state.yaw = h.state.camYaw = Math.atan2(p.x - me.x, p.z - me.z); return k; });
+  // a few metres from the armoury master (his name tag over his head), facing him; the camera tilted down step by step
+  // so the tag climbs the screen into the top band
+  for (let i = 0; i < 40; i++) { const st = await E(() => window.__preview.game.state()); if (st.stage === 'carry_bows' && !st.cine && !st.conversation) break; await E(() => window.__preview.game.skip()); await frames(2); }
+  const spot = await E(() => { const G = window.__preview.game; G.teleport('loc_school_armoury', 5); G.face('npc_o_armoury_master'); return G.state().npcs.filter((n) => n.dist < 20).map((n) => n.id); });
   const seen = []; let bad = null;
-  for (const pitch of [0.05, -0.1, -0.2, -0.3, -0.4, -0.5]) {
+  for (const pitch of [0.1, -0.1, -0.25, -0.4, -0.55, -0.7, -0.85]) {
     await E((v) => { window.__preview.hero._h.state.camPitch = v; }, pitch); await frames(3);
     const r = await E(() => {
       const top = [...document.querySelectorAll('#game-ui .g-top > *')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => e.getBoundingClientRect());
