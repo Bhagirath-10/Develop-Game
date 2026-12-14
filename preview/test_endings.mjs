@@ -110,6 +110,9 @@ try {
   for (const [k, v] of Object.entries(rule.got)) check(`rule: ${k} -> ${v.want}`, v.got === v.want, v);
   check('over a grid of plays every ending comes out and none is chosen more than 60 % of the time (no obvious best)', Object.values(rule.share).every((p) => p >= 5 && p <= 60), rule.share);
 
+  const QUICK = !!process.env.ENDINGS_ONLY;      // only the last stage of the last mission (a shorter run while working on it)
+  let s = null, m = null;
+  if (!QUICK) {
   // ------------------------------------------------------------------ 2. a rumour: a rough circle, not a pin
   step('a rumour circle');
   await home();
@@ -152,7 +155,7 @@ try {
   // the real Crime path keeps the place of the deed (here an unseen theft: the town does not know, the price stays)
   const p0 = await E(() => window.__preview.econ.priceK('item_spear', 'smith'));
   await E(() => window.__preview.game.echoes().crime('theft', { witnessed: false }));
-  let s = await X(); let m = await M();
+  s = await X(); m = await M();
   const th = s.deeds.filter((d) => d.k === 'theft').pop();
   check('a crime keeps where it was done (the market)', !!th && (await E(() => window.__preview.game._game.echoes.st.deeds.filter((d) => d.k === 'theft').pop().at)) === 'market', th);
   check('an unseen crime does not move the price', m.priceF === 1 && (await E(() => window.__preview.econ.priceK('item_spear', 'smith'))) === p0, m);
@@ -189,6 +192,7 @@ try {
   check(`the man he struck (${victim && victim.name}) refuses and names the market; the feed says why`, /market/.test(rf.said || '') && /Refused/.test(rf.feed || '') && /struck/.test(rf.feed || ''), rf);
   await shot('07_refused_reason');
 
+  }
   // ------------------------------------------------------------------ 4. a remembered choice, paid off by name
   step('remembered: Ekalavya');
   // start a story mission at a stage (the runner's own stage change, as test_screens.mjs), the campaign checkpoint before it
@@ -211,7 +215,9 @@ try {
     if (g.runner.dialogue.current) { g.bus.emit('SkipConversation', {}); return 'skip'; }
     return null;
   }, plan);
-  let st = await startAt('ch01_ekalavya', 'after_choice');
+  let st = null;
+  if (!QUICK) {
+  st = await startAt('ch01_ekalavya', 'after_choice');
   check('ch01_ekalavya at its last choice', st.ok && st.stage === 'after_choice', st);
   await waitFor('Ekalavya asks: stay or go', () => E(() => { const g = window.__preview.game._game; if (g.runner.dialogue.current && !g.choice) g.runner.dialogue.nextLine(); return !!g.choice; }), 60000);
   await drive({ c_after: 'stay' }); await frames(3);
@@ -234,6 +240,7 @@ try {
   await E(() => { const g = window.__preview.game._game; if (g.runner.busy) g.runner.quit(); g.hud.failScreen(null); });
   check('the memory is kept in the save (echoes json)', !!(await E(() => { const j = window.__preview.game.echoes().json(); return j.mem && j.mem.paid && j.mem.paid.po_ekalavya_stay; })));
 
+  }
   // ------------------------------------------------------------------ 5. the last stage of the last mission, four times
   const RUNS = [
     { ending: 'dharma', side: 'pandava', dharma: 45, night: ['c_p_prisoner', 'protect', 'mercy'], walk: 'road', pa: 60, ku: 70, pay: 'po_kripa_night_mercy',
@@ -269,7 +276,7 @@ try {
       await E(() => { const g = window.__preview.game._game; const c = g.runner.dialogue.current; if (c && !c.startsWith('payoff_') && !g.choice) g.bus.emit('SkipConversation', {}); });
       return null;
     }, 120000);
-    check(`${run.ending}: Kripa at the gate names the night ("${kp && kp.text}")`, !!kp && kp.speaker === 'npc_kripa' && /That night at the camp gate/.test(kp.text), kp || { mem: await M(), talk: await E(() => window.__preview.game._game.runner.dialogue.current), stage: await E(() => window.__preview.game._game.runner.ctx?.stageId) });
+    check(`${run.ending}: Kripa at the gate names the night ("${kp && kp.text}")`, !!kp && kp.speaker === 'npc_kripa' && /That night at the camp gate/.test(kp.text), kp || { mem: await M().then((x) => ({ queue: x.queue, head: x.head, quietT: x.quietT, why: x.why })), talk: await E(() => window.__preview.game._game.runner.dialogue.current), stage: await E(() => window.__preview.game._game.runner.ctx?.stageId) });
     if (run.ending === 'dharma') await shot('10_kripa_remembers');
     // the gate, the sons of Pandu leave, the last words
     await E(() => window.__preview.game.teleport('loc_hastinapura_west_gate', 2));

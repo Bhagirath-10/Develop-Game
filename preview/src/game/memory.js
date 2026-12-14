@@ -175,7 +175,8 @@ export class Memory {
   testApi() {
     const m = this;
     return {
-      state: () => ({ promised: { ...m.st.promised }, paid: { ...m.st.paid }, queue: m.queue.map((q) => q.p.id), last: m.last, lastNote: m.lastNote, log: m.log.slice(-6),
+      state: () => ({ promised: { ...m.st.promised }, paid: { ...m.st.paid }, queue: m.queue.map((q) => q.p.id), head: m.queue[0] ? { inTalk: !!m.queue[0].inTalk, wait: Math.round(m.queue[0].wait * 10) / 10 } : null, quietT: Math.round(m.quietT * 10) / 10,
+        why: { talk: m.g.runner.dialogue.current, choice: !!m.g.choice, cine: !!m.g.cine, pass: !!m.g.passResult, near: (() => { const n = m.speakerNpc(m.queue[0] ? m.queue[0].p.speaker : ''); if (!n) return null; const h = m.g.heroF0(); return Math.round(Math.hypot(n.pos.x - h.x, n.pos.z - h.z)); })() }, last: m.last, lastNote: m.lastNote, log: m.log.slice(-6),
         mood: (() => { const x = m.mood(); return x ? { kind: x.kind, k: x.d.k, at: x.d.at || null, place: x.place } : null; })(), priceF: m.priceF(), priceWhy: m.priceWhy() }),
       placeAt: (x, y) => m.placeAt({ x, y }),
       // the payoffs of a mission (its stage, its speaker): what a test drives toward
