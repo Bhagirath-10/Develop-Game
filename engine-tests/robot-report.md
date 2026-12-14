@@ -37,7 +37,7 @@ None found.
 | ch01_ekalavya | story | passed | report | v0 passed (outcome stayed_with_ekalavya) in 175 s, 12 stages — other plays: v1 passed |
 | ch01_iron_for_the_smith | story | passed | report | v0 passed (outcome full_weight) in 90 s, 9 stages — other plays: v1 passed |
 | ch01_raising_the_arena | story | passed | go_home | v0 passed (outcome the_kings_field) in 149 s, 12 stages — other plays: v1 passed; v2 passed |
-| ch01_school_of_arms | story | passed | report | v0 passed (outcome honest_boy) in 96 s, 7 stages — other plays: v1 passed |
+| ch01_school_of_arms | story | passed | report | v0 passed (outcome honest_boy) in 86 s, 6 stages — other plays: v1 passed |
 | ch01_teacher_in_the_river | story | passed | return_pot | v0 passed (outcome told_truth) in 120 s, 9 stages — other plays: v1 passed |
 | ch02_crowd_guard | story | passed | the_stranger | v0 passed (outcome gentle_guard) in 270 s, 7 stages — other plays: v1 passed |
 | ch02_karnas_challenge | story | passed | lamps | v0 passed (outcome sang) in 140 s, 7 stages — other plays: v1 passed; v2 passed |

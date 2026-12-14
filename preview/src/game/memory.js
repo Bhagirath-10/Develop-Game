@@ -3,7 +3,7 @@
 //   CE2  A big choice of the mission data with `remember` ({ who, name }) and `payoff_ids` leaves a palm-leaf note in the
 //        feed: "Ekalavya will remember this." (rare: about ten over the game).  A later mission names the payoff at one
 //        of its stages (`payoffs`: { id, stage, speaker, text, effects }): when that stage starts and the talk is quiet
-//        (the speaker near, or 25 s), the speaker says the line, which names the old choice ("You bound my hand with
+//        (the speaker within 16 m, or 25 s), the speaker says the line, which names the old choice ("You bound my hand with
 //        neem, the day of the fee. I have not forgotten."), a bubble over him, a note "Ekalavya remembers", and its
 //        small gift (standing, an item, a little gold).  Once per play-through; kept in the save (echoes.st.mem).
 //   CE3  The consequence where it bites, with the reason: the town's latest talked-of deed (echoes.js deed log, the
@@ -78,7 +78,7 @@ export class Memory {
     this.quietT += dt; q.wait += dt;
     if (this.quietT < 1.2) return;
     const n = this.speakerNpc(q.p.speaker);
-    if (n && q.wait < 25) { const h = g.heroF0(); if (Math.hypot(n.pos.x - h.x, n.pos.z - h.z) > 14) return; }
+    if (n && q.wait < 25) { const h = g.heroF0(); if (Math.hypot(n.pos.x - h.x, n.pos.z - h.z) > 16) return; }
     this.queue.shift(); this.pay(q, n);
   }
   pay(q, n) {
