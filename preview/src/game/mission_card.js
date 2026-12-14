@@ -146,14 +146,14 @@ function css() {
   .g-card.mc em i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 2px; height: 5px; background: var(--u-gold2); }
   @media (max-height: 500px) { .g-card.mc { top: 18%; padding: 10px 18px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; } }
   /* the fail card */
-  body:has(.g-screen.on.sf) #hero-ui, body:has(.g-screen.on.sf) .ui-pausebtn, body:has(.g-screen.on.sf) #run, body:has(.g-screen.on.sf) :is(.g-dharma, .g-feed, #minimap) { visibility: hidden; }
+  body:has(.g-screen.on.sf) #hero-ui, body:has(.g-screen.on.sf) .ui-pausebtn, body:has(.g-screen.on.sf) #run, body:has(.g-screen.on.sf) :is(.g-dharma, .g-feed, #minimap, .g-prompt) { visibility: hidden; }
   .g-screen.sf { background: radial-gradient(ellipse at center, rgba(40, 8, 4, 0.42), rgba(8, 3, 1, 0.84)); }
   .sfc { width: min(460px, 92vw); max-height: 94vh; overflow: auto; padding: 20px 24px 14px; background: rgba(14, 10, 6, 0.88); border: 1px solid rgba(217, 85, 58, 0.55);
          border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); text-align: center; color: var(--u-ink); font-family: var(--sans); animation: sfcin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes sfcin { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
   #game-ui.hi .sfc { font-family: var(--deva), var(--sans); }
-  .sfc-k { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #ff8c73; }
-  #game-ui.hi .sfc-k { letter-spacing: 0.04em; font-size: 14px; }
+  .g-screen .sfc-k { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: #ff8c73; }
+  #game-ui.hi .g-screen .sfc-k { letter-spacing: 0.04em; font-size: 14px; }
   .g-screen .sfc h2 { margin: 8px 0 0; font: 400 25px/1.2 var(--disp); color: #fff; }
   #game-ui.hi .sfc h2 { font-family: var(--deva); font-weight: 600; }
   .sfc-tip { display: flex; gap: 10px; align-items: baseline; justify-content: center; margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; background: rgba(224, 173, 79, 0.1);

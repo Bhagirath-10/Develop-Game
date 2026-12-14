@@ -55,7 +55,9 @@ export function deleteSlot(slot) { try { const P = pre(); localStorage.removeIte
 export async function verify(save) {
   if (!save || save.format !== FORMAT || !save.body || !save.header) return false;
   if (!save.checksum) return true;
-  const d = await digest(canonical(save.body));
+  const text = canonical(save.body);
+  if (save.checksum.body_fnv1a && !save.checksum.body_sha256) return fnv1a(text).body_fnv1a === save.checksum.body_fnv1a;   // the suspend save
+  const d = await digest(text);
   return (save.checksum.body_sha256 && d.body_sha256 === save.checksum.body_sha256) || (save.checksum.body_fnv1a && d.body_fnv1a === save.checksum.body_fnv1a) || false;
 }
 
