@@ -217,7 +217,7 @@ export class HeroControl {
   // travel offer, a side job); F and the touch button get off.
   seatAction() {
     const m = this.mount, g = this.game;
-    if (m.riding || m.driving || (!m.horseNear(3) && !m.chariotNear())) return null;
+    if (m.riding || m.driving || this.bow.aiming || (!m.horseNear(3) && !m.chariotNear())) return null;      // (E while aiming is dhyana)
     if (g && (g.triggers.offered || g.droppedNear() || this.social.missionWants() || g.travelNow())) return null;
     const act = this.contextAction();
     return act === 'mount' || act === 'board' ? act : null;
