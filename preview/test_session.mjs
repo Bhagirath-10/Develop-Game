@@ -81,7 +81,11 @@ async function run(name, opts) {
   // ------------------------------------------------------------------ the mission start card
   if (touch) await page.tap('.ui-title .t-press'); else await page.keyboard.press('Enter');
   await waitMode('menu');
+  await sleep(700);
   await press('[data-ui="chapters"]');
+  await page.waitForFunction(() => window.__preview.ui.screen() === 'chapters', null, { timeout: 30000 }).catch(() => {});
+  step('screen: ' + (await E(() => window.__preview.ui.screen())));
+  await sleep(500);
   await press(`[data-ui="play_${FIRST}"]`);
   await page.waitForFunction(() => window.__preview.game.card.start().on, null, { timeout: 180000 });
   await E(() => window.__preview.game.slow(0.02));      // hold the card on screen for the checks and its picture
@@ -112,11 +116,14 @@ async function run(name, opts) {
   await press('.g-screen.on.sf [data-action="retry"]');
   await until('retry: back at set_target', 'x.mission === "stage" && x.stage === "set_target" && !x.fail');
   check('Retry goes back to the checkpoint', (await S()).stage === 'set_target');
+  if (touch) await E(() => window.__preview.ui.profiles.setSetting('language', 'hi'));      // the phone shows the card in Hindi
   check('fail 2: the stage fails again', (await C('failNow')) === 'seen');
   await page.waitForSelector('.g-screen.on.sf [data-action="skip"]');
   F = await C('fail');
   check('fail card: Skip after 2 fails at the same checkpoint', F.actions.includes('skip') && F.info.fails === 2 && F.info.canSkip, { actions: F.actions, fails: F.info.fails });
-  await shot('fail_2_skip', 'fail card after two fails: Skip offered');
+  if (touch) check('fail card in Hindi: why, tip and buttons', /[\u0900-\u097F]/.test(F.tip) && /राजकुमारों/.test(F.tip) && /छोड़ें/.test(await E(() => document.querySelector('[data-action="skip"]').textContent)), { tip: F.tip, why: F.why });
+  await shot('fail_2_skip', 'fail card after two fails: Skip offered' + (touch ? ' (Hindi)' : ''));
+  if (touch) await E(() => window.__preview.ui.profiles.setSetting('language', 'en'));
   await press('.g-screen.on.sf [data-action="restart"]');
   await until('restart: back at the start stage', 'x.mission === "stage" && x.stage === "intro" && !x.fail');
   const back0 = await E(() => { const g = window.__preview.game._game, p = g.heroF0(); return { x: p.x, z: p.z }; });

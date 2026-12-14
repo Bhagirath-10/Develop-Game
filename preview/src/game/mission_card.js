@@ -144,7 +144,7 @@ function css() {
                   background: rgba(224, 173, 79, 0.12); font: 600 14px/1.2 var(--sans); font-style: normal; color: #fff; }
   .g-card.mc em i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--u-gold2); position: relative; }
   .g-card.mc em i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 2px; height: 5px; background: var(--u-gold2); }
-  @media (max-height: 500px) { .g-card.mc { top: 18%; padding: 10px 18px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; } }
+  @media (max-height: 500px) { .g-card.mc, .g-card.mc.on { top: 10px; transform: translate(-50%, 0); padding: 9px 18px; } .g-card.mc small { font-size: 10px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; } }
   /* the fail card */
   body:has(.g-screen.on.sf) #hero-ui, body:has(.g-screen.on.sf) .ui-pausebtn, body:has(.g-screen.on.sf) #run, body:has(.g-screen.on.sf) :is(.g-dharma, .g-feed, #minimap, .g-prompt) { visibility: hidden; }
   .g-screen.sf { background: radial-gradient(ellipse at center, rgba(40, 8, 4, 0.42), rgba(8, 3, 1, 0.84)); }
