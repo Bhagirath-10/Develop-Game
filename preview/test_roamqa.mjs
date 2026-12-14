@@ -11,7 +11,8 @@
 //           who was spared warns "Men wait for you near the arena" (it said "near arena" in 20 words; landmarks with no
 //           short name came out as the map's raw name, 'The house of lac ("Shiva")').
 //   market  the market keepers' name tags carry no build word ("Healer · stand-in"); on horseback at a stall the prompt
-//           does not offer Trade (the context button gets off there).
+//           does not offer Trade (the context button gets off there); the talk menu at a stall (Trade in it) has no
+//           stall prompt left under it.
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720, ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -164,6 +165,12 @@ async function partMarket() {
   check('the keepers\' name tags carry no build word ("stand-in")', tags.length > 0 && !tags.some((t) => /stand-in/.test(t)), { tags, standIns });
   const onFoot = await E(() => window.__preview.game._game.hud.lastPrompt);
   await shot('stall', 'at a stall: the keeper\'s name, the Trade prompt');
+  // E: the talk menu with the keeper (its first row Trade): the stall's prompt is not left under it
+  await page.keyboard.press('KeyE'); await frames(4);
+  const menu = await E(() => ({ menu: window.__preview.hero.state().menu, prompt: window.__preview.game._game.hud.lastPrompt, shown: document.querySelector('#game-ui .g-prompt.on') ? document.querySelector('#game-ui .g-prompt').textContent : null }));
+  check('the talk menu at a stall (Trade in it) hides the stall\'s prompt', menu.menu && menu.menu.includes('m_shop') && !menu.prompt && !menu.shown, menu);
+  await shot('stall_menu', 'E at a stall: the talk menu, no prompt under it');
+  await page.keyboard.press('Escape'); await frames(3);
   // the horse at the stall, the hero on it: the context is Get off, the prompt no Trade
   await E(() => { const h = window.__preview.hero._h; h.mount.whistle(); }); await frames(2);
   const end2 = Date.now() + 90000 * SLOW;
