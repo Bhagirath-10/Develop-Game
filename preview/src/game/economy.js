@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RQ } from '../render/quality.js';
+import { sightCut } from '../render/sightcut.js';
 import { bandOf } from './campaign.js';
 import { WEAPONS } from './player/weapons.js';
 import { BLOCK } from './player/melee.js';
@@ -93,7 +94,7 @@ export function makeStall(kind, cloth) {
     for (let i = 0; i < 3; i++) add(at(new THREE.CylinderGeometry(0.12, 0.12, 0.5, 7), -0.5 + i * 0.3, top + 0.12, 0.02, 0, 0, Math.PI / 2), 0x6f8a3a);
     add(at(new THREE.SphereGeometry(0.22, 8, 6), 0.55, top + 0.15, 0.02), 0xb8a070);                                                            // a barley sack
   }
-  if (!MAT) MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, name: 'market_stall' });
+  if (!MAT) MAT = sightCut(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, name: 'market_stall' }));   // the camera sees through an awning (render/sightcut.js)
   const m = new THREE.Mesh(mergeGeometries(P, false), MAT); m.name = 'stall_' + kind; m.castShadow = !RQ.phone; m.receiveShadow = true;
   return m;
 }

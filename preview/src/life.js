@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
+import { sightCut } from './render/sightcut.js';
 
 const gltf = gltfLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
@@ -32,6 +33,7 @@ export class NearProps {
       node.traverse((o) => {
         if (!o.isMesh) return;
         const m = o.material;
+        if (/^stall_|^cloth_line/.test(id)) sightCut(m);           // the follow camera sees through a stall's awning (render/sightcut.js)
         for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 4;
         const im = new THREE.InstancedMesh(o.geometry, m, CAP);
         // the bounds are made again with every update(), so a model whose copies are all behind the camera is not drawn

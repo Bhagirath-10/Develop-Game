@@ -14,6 +14,7 @@ import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh } from './render/bvh.js';
+import { sightCut } from './render/sightcut.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
 
@@ -255,6 +256,7 @@ class NearTrees {
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
+    for (const m of Object.values(mats)) sightCut(m);          // the follow camera sees through a crown it is in (render/sightcut.js)
     this.loading = loadGLB(base + manifest.trees.glb).then(async (g) => {
       const parts = {};
       g.scene.traverse((o) => { if (o.isMesh) parts[o.userData.name || o.name] = o; });
