@@ -270,7 +270,28 @@
           },
           "location": "loc_field_kaurava_front",
           "radius_m": 10
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_horse",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_horse_riding"
+          },
+          "reason": {
+            "key": "m.ch15_ashvatthama_is_dead_k.f.lost_horse",
+            "en": "Your horse went down. On foot you will never get there.",
+            "hi": "तुम्हारा घोड़ा गिर गया। पैदल तुम वहाँ कभी नहीं पहुँचोगे।"
+          }
+        }
+      ],
+      "next": "north"
+    },
+    {
+      "id": "north",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "north",
           "type": "race",
@@ -324,7 +345,7 @@
     },
     {
       "id": "ride_back",
-      "checkpoint": false,
+      "checkpoint": true,
       "objectives": [
         {
           "id": "back",

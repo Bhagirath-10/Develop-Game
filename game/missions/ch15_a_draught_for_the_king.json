@@ -169,7 +169,14 @@
           "count": 1,
           "location": "loc_bathing_court",
           "radius_m": 8
-        },
+        }
+      ],
+      "next": "bhishak"
+    },
+    {
+      "id": "bhishak",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "to_physician",
           "type": "go_to",
