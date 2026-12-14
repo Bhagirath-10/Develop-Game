@@ -170,7 +170,7 @@ async function partMarket() {
   const menu = await E(() => ({ menu: window.__preview.hero.state().menu, prompt: window.__preview.game._game.hud.lastPrompt, shown: document.querySelector('#game-ui .g-prompt.on') ? document.querySelector('#game-ui .g-prompt').textContent : null }));
   check('the talk menu at a stall (Trade in it) hides the stall\'s prompt', menu.menu && menu.menu.includes('m_shop') && !menu.prompt && !menu.shown, menu);
   await shot('stall_menu', 'E at a stall: the talk menu, no prompt under it');
-  await page.keyboard.press('Escape'); await frames(3);
+  await E(() => window.__preview.hero._h.back()); await frames(3);
   // the horse at the stall, the hero on it: the context is Get off, the prompt no Trade
   await E(() => { const h = window.__preview.hero._h; h.mount.whistle(); }); await frames(2);
   const end2 = Date.now() + 90000 * SLOW;
