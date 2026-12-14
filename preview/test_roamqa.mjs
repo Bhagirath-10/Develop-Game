@@ -3,7 +3,7 @@
 // its fix, with real input where the bug was in the input:
 //   mount   desktop: E by his own horse while a mission person stands within 3 m (the armoury master walking with him
 //           in ch01 "Take the bows to the range") mounts the horse; before, E opened a talk with the master (the touch
-//           context button already mounted) and the prompt said "Talk: Armoury master".  Then the bows are ridden to
+//           context button already mounted) and the prompt said "Talk: Armoury master"; F gets off, E mounts again.  Then the bows are ridden to
 //           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
 //           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
 //           back over every cutscene, choice and pass / fail screen on a desktop).
@@ -93,10 +93,10 @@ async function partMount() {
   await page.keyboard.press('KeyE'); await frames(4);
   let h = await H();
   check('desktop: E mounts the horse (no talk with the master)', h.mount.riding && !h.menu, { riding: h.mount.riding, menu: h.menu, talkLog: h.talkLog });
-  // on the horse by the master: E gets off (the context button's other half)
-  await page.keyboard.press('KeyE'); await frames(4);
+  // on the horse by the master: F gets off (in the saddle E stays the mission's: a talk, the travel offer)
+  await page.keyboard.press('KeyF'); await frames(4);
   h = await H();
-  check('desktop: E on the horse gets off', !h.mount.riding && !h.menu, { riding: h.mount.riding, menu: h.menu });
+  check('desktop: F on the horse gets off', !h.mount.riding && !h.menu, { riding: h.mount.riding, menu: h.menu });
   await page.keyboard.press('KeyE'); await frames(4);
   h = await H();
   check('desktop: E mounts again', h.mount.riding, h.mount);
