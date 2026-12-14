@@ -10,7 +10,7 @@ const CSS = `
 @keyframes tkin { from { opacity: 0; transform: translateX(12px); } }
 .tk-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 4px 6px; }
 .tk-head b { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #e8c35a; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tk-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(12,9,6,0.55); color: #f4ead6; font: 400 20px/1 system-ui; cursor: pointer; padding: 0; }
+.tk-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(12,9,6,0.55); color: #f4ead6; font: 400 20px/1 system-ui; cursor: pointer; padding: 0; }
 .tk-row { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin: 6px 0; padding: 0 16px;
   background: rgba(12,9,6,0.86); border: 1px solid rgba(244,234,214,0.16); border-radius: 23px; color: #f4ead6; font: 600 17px/1.1 inherit; text-align: left; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
