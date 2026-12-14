@@ -336,8 +336,8 @@ try {
     step('hindi');
     await setMode('classic');
     await E(() => window.__preview.ui.profiles.setSetting('language', 'hi')); await frames(4); await sleep(1500);
-    const f = await E(() => { const g = document.getElementById('game-ui'), h = document.getElementById('hero-ui'); const cs = getComputedStyle(g); return { hi: g.classList.contains('hi') && h.classList.contains('hi'), fs: cs.getPropertyValue('--hud-fs').trim(), lh: getComputedStyle(g.querySelector('.g-top')).lineHeight, btn: getComputedStyle(document.querySelector('#hero-ui .hc-btn')).fontSize }; });
-    check('Hindi: the HUD text a size bigger (16 px), line height 1.4, button words 12 px', f.hi && f.fs === '16px' && /^(1\.4|22\.4px)$/.test(f.lh) && f.btn === '12px', f);
+    const f = await E(() => { const g = document.getElementById('game-ui'), h = document.getElementById('hero-ui'); const cs = getComputedStyle(g); return { hi: g.classList.contains('hi') && h.classList.contains('hi'), fs: cs.getPropertyValue('--hud-fs').trim(), lh: (() => { const c = getComputedStyle(g.querySelector('.g-top')); return +(parseFloat(c.lineHeight) / parseFloat(c.fontSize)).toFixed(2); })(), btn: getComputedStyle(document.querySelector('#hero-ui .hc-btn')).fontSize }; });
+    check('Hindi: the HUD text a size bigger (16 px), line height 1.4, button words 12 px', f.hi && f.fs === '16px' && Math.abs(f.lh - 1.4) < 0.02 && f.btn === '12px', f);
     await atSizes('hindi', 'Hindi: Always on, on foot', [[640, 360], [932, 430]]);
     await E(() => window.__preview.ui.profiles.setSetting('language', 'en')); await frames(3);
     await setMode('fade');
