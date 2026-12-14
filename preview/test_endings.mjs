@@ -185,7 +185,8 @@ try {
     P.game._game.echoes.mark(a, 'wronged', { at: 'market', why: 'strike_person' }); return { id: a.id, name: a.name() }; });
   await home();
   const rf = await talk(0, 'm_talk');
-  check(`the man he struck (${victim && victim.name}) refuses and names the market; the feed says why`, /market/.test(rf.line || '') && /Refused/.test(rf.feed || '') && /struck/.test(rf.feed || ''), rf);
+  rf.said = await E(() => { const r = window.__preview.game._game.echoes.lastRefusal; return r ? r.line : null; });     // (a long answer is said in short parts)
+  check(`the man he struck (${victim && victim.name}) refuses and names the market; the feed says why`, /market/.test(rf.said || '') && /Refused/.test(rf.feed || '') && /struck/.test(rf.feed || ''), rf);
   await shot('07_refused_reason');
 
   // ------------------------------------------------------------------ 4. a remembered choice, paid off by name

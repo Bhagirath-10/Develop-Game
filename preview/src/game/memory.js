@@ -3,7 +3,8 @@
 //   CE2  A big choice of the mission data with `remember` ({ who, name }) and `payoff_ids` leaves a palm-leaf note in the
 //        feed: "Ekalavya will remember this." (rare: about ten over the game).  A later mission names the payoff at one
 //        of its stages (`payoffs`: { id, stage, speaker, text, effects }): when that stage starts and the talk is quiet
-//        (the speaker within 16 m, or 25 s), the speaker says the line, which names the old choice ("You bound my hand with
+//        (the speaker within 16 m, or 25 s) — or, when the stage's scene runs on, as the next line of its talk — the
+//        speaker says the line, which names the old choice ("You bound my hand with
 //        neem, the day of the fee. I have not forgotten."), a bubble over him, a note "Ekalavya remembers", and its
 //        small gift (standing, an item, a little gold).  Once per play-through; kept in the save (echoes.st.mem).
 //   CE3  The consequence where it bites, with the reason: the town's latest talked-of deed (echoes.js deed log, the
@@ -33,6 +34,10 @@ export class Memory {
     this.g = g; this.queue = []; this.sayLeft = 0; this.quietT = 0; this.last = null; this.lastNote = null; this.log = [];
     g.bus.on('StageStarted', (e) => this.onStage(e));
     g.bus.on('MissionEnded', () => { this.queue.length = 0; });
+    g.bus.on('DialogueStarted', (e) => {
+      const q = this.queue[0]; if (!q || !q.inTalk || e.conversation !== 'payoff_' + q.p.id) return;
+      this.queue.shift(); this.pay(q, this.speakerNpc(q.p.speaker), true);
+    });
     if (g.campaign) g.campaign.on('Chose', (e) => this.onChoice(e));
     style();
   }
@@ -73,20 +78,32 @@ export class Memory {
     const q = this.queue[0]; if (!q) return;
     const r = g.runner;
     if (!r.busy || !r.ctx || r.ctx.def.id !== q.def.id) { this.queue.shift(); return; }
-    const quiet = !(r.dialogue && r.dialogue.current) && !g.choice && !g.cine && !g.passResult;
-    if (!quiet) { this.quietT = 0; return; }
+    if (q.inTalk) return;                                     // said as the next line of the mission's own talk
+    const talking = !!(r.dialogue && r.dialogue.current);
+    const quiet = !talking && !g.choice && !g.cine && !g.passResult;
+    if (!quiet) {
+      this.quietT = 0;
+      // the stage's own scene runs on into the next one (a cutscene, then a choice): the line waits for the scene
+      // to end and is spoken between the two, so it is never lost
+      if (talking && !g.choice && !g.passResult) {
+        const p = q.p; if (p.name && !NAMES[p.speaker]) NAMES[p.speaker] = { en: p.name.en, hi: p.name.hi || p.name.en };
+        r.dialogue.play({ id: 'payoff_' + p.id, kind: 'scripted', max_distance_m: 1e6, lines: [{ speaker: p.speaker, text: p.text }] }, r.ctx);
+        q.inTalk = true;
+      }
+      return;
+    }
     this.quietT += dt; q.wait += dt;
     if (this.quietT < 1.2) return;
     const n = this.speakerNpc(q.p.speaker);
     if (n && q.wait < 25) { const h = g.heroF0(); if (Math.hypot(n.pos.x - h.x, n.pos.z - h.z) > 16) return; }
     this.queue.shift(); this.pay(q, n);
   }
-  pay(q, n) {
+  // spoken: the line is a line of the mission's talk (the dialogue shows it), else a subtitle of its own
+  pay(q, n, spoken = false) {
     const g = this.g, p = q.p; const hc = this.hc;
     if (p.name && !NAMES[p.speaker]) NAMES[p.speaker] = { en: p.name.en, hi: p.name.hi || p.name.en };
     const text = this.text(p.text); const who = this.who(p.speaker, p.name);
-    g.hud.showSubtitle(p.speaker, text, 0, { kind: 'memory' });
-    this.sayLeft = Math.max(5, Math.min(9, text.length / 12));
+    if (!spoken) { g.hud.showSubtitle(p.speaker, text, 0, { kind: 'memory' }); this.sayLeft = Math.max(5, Math.min(9, text.length / 12)); }
     if (n) { n.faceTarget = g.heroF0(); n.lookUntil = performance.now() + 6000; if (hc && g.echoes) g.echoes.bubble(hc.actorFor('mission', n), text); }
     this.note(fill(this.w('remembered'), { who }), 'leaf', 6);
     for (const a of p.effects || []) {
