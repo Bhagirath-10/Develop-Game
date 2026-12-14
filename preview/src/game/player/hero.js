@@ -218,7 +218,7 @@ export class HeroControl {
   seatAction() {
     const m = this.mount, g = this.game;
     if (m.riding || m.driving || (!m.horseNear(3) && !m.chariotNear())) return null;
-    if (g && (g.triggers.offered || g.droppedNear() || this.social.missionWants())) return null;
+    if (g && (g.triggers.offered || g.droppedNear() || this.social.missionWants() || g.travelNow())) return null;
     const act = this.contextAction();
     return act === 'mount' || act === 'board' ? act : null;
   }
