@@ -219,6 +219,7 @@ export class HeroControl {
     const m = this.mount, g = this.game;
     if (m.riding || m.driving || this.bow.aiming || (!m.horseNear(3) && !m.chariotNear())) return null;      // (E while aiming is dhyana)
     if (g && (g.triggers.offered || g.droppedNear() || this.social.missionWants() || g.travelNow())) return null;
+    if (g && g.economy && g.economy.near) return null;          // at a market stall E is the keeper's talk menu (Trade first)
     const act = this.contextAction();
     return act === 'mount' || act === 'board' ? act : null;
   }
