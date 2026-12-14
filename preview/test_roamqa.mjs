@@ -7,7 +7,9 @@
 //           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
 //           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
 //           back over every cutscene, choice and pass / fail screen on a desktop).
-//   echo    the town crier quotes the hero's answer: “I carry bows, not words”. (it said .”. twice stopped).
+//   echo    the town crier quotes the hero's answer: “I carry bows, not words”. (it said .”. twice stopped); the man
+//           who was spared warns "Men wait for you near the arena" (it said "near arena" in 20 words; landmarks with no
+//           short name came out as the map's raw name, 'The house of lac ("Shiva")').
 //   market  the market keepers' name tags carry no build word ("Healer · stand-in"); on horseback at a stall the prompt
 //           does not offer Trade (the context button gets off there).
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
@@ -135,6 +137,16 @@ async function partEcho() {
   });
   const bad = lines.filter((l) => /[.।]”[.।]|[.।]”\s*—|[.।]”,/.test(l));
   check('the crier quotes the hero\'s answer without a stop doubled after the closing mark (".”." in English, "।”।" in Hindi)', lines.length >= 4 && bad.length === 0, { bad, lines: lines.slice(0, 4) });
+  // the places the echoes name ("men wait for you near the arena"): every landmark has a short name with "the" before it,
+  // none the map's raw name ('The house of lac ("Shiva")', 'Assembly hall (dice hall of chapter 10)')
+  const pl = await E(() => {
+    const g = window.__preview.game._game, e = g.echoes; g.hud.setLang('en');
+    const names = (g.manifest.pois || []).map((p) => e.placeName({ x: p.pos_km[0], y: p.pos_km[1] }));
+    const warn = [].concat(e.w('ret.warn')).map((t) => t.replace('{place}', names[0]));
+    return { names, warn, words: warn.map((t) => t.split(/\s+/).length) };
+  });
+  check('the echoes name every landmark plainly (no brackets, no quotes) and say "near the <place>" in a short line (12 words or fewer)',
+    pl.names.length >= 10 && pl.names.every((n) => !/[()"“”]/.test(n) && n.length < 24) && pl.warn.every((t) => /near the /.test(t)) && pl.words.every((n) => n <= 12), pl);
   await ctx.close();
 }
 

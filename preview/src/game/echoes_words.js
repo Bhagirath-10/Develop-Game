@@ -86,10 +86,10 @@ export const EW = {
     ret: {
       gift: ['You helped us at “{title}”. I have not forgotten. Take this; it is little enough.', 'You are the one from “{title}”! My family eats tonight because of you. Here.'],
       gift_alms: ['You gave to me when I had nothing. Now the harvest was good: take this.'],
-      warn: ['You could have killed me, and you did not. Hear this: men wait for you near {place}. Go armed.', 'You were kind to my house. A warning, then: men with clubs wait for you near {place}.'],
+      warn: ['You spared me. Men wait for you near the {place}. Go armed.', 'You were kind to my house. Men with clubs wait near the {place}.'],
     },
     gift_toast: 'A gift: {what}', money_word: '{n} krishnala of gold',
-    ambush_toast: 'Ambush! You were warned.', ambush_mark: 'Ambush: near {place}', ambush_bark: ['There he is! Take him!', 'For the one you wronged!'], ambush_done: 'The ambush is beaten.',
+    ambush_toast: 'Ambush! You were warned.', ambush_mark: 'Ambush: near the {place}', ambush_bark: ['There he is! Take him!', 'For the one you wronged!'], ambush_done: 'The ambush is beaten.',
     rumour_mark: 'Rumour: {place}', rumour_found: 'You found what the rumour told of.',
     because_head: 'Because you…', deeds_head: 'Deeds remembered', deeds_none: 'Nothing the town talks of yet.',
     because: {
@@ -170,7 +170,7 @@ export const EW = {
     ret: {
       gift: ['“{title}” में तुमने हमारी सहायता की थी। मैं भूली नहीं। यह लो; थोड़ा ही है।', 'तुम वही हो, “{title}” वाले! आज मेरा परिवार तुम्हारे कारण खाएगा। यह लो।'],
       gift_alms: ['जब मेरे पास कुछ नहीं था, तुमने दिया। अब फ़सल अच्छी हुई: यह लो।'],
-      warn: ['तुम मुझे मार सकते थे, पर नहीं मारा। सुनो: {place} के पास लोग तुम्हारी घात में हैं। शस्त्र लेकर जाना।', 'तुमने मेरे घर पर दया की थी। तो एक चेतावनी: {place} के पास लाठियों वाले लोग तुम्हारी राह देख रहे हैं।'],
+      warn: ['तुमने मुझे छोड़ दिया था। {place} के पास लोग घात में हैं। शस्त्र लेकर जाना।', 'तुमने मेरे घर पर दया की थी। {place} के पास लाठियों वाले लोग बैठे हैं।'],
     },
     gift_toast: 'एक उपहार: {what}', money_word: '{n} कृष्णल सोना',
     ambush_toast: 'घात! तुम्हें चेताया गया था।', ambush_mark: 'घात: {place} के पास', ambush_bark: ['वह रहा! पकड़ो उसे!', 'जिसके साथ तुमने अन्याय किया, उसके लिए!'], ambush_done: 'घात विफल हुई।',
