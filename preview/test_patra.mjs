@@ -110,7 +110,12 @@ async function run(name, opts) {
     await passMission('ch01_ekalavya');
     await until('the Nishada runner\'s letter comes after the hunt', (x) => x.got.some((y) => y.id === 'nishada_feather'));
     const before = await P();
-    await page.keyboard.press('Escape');      // the pause menu (no frames are drawn while it is up)
+    // the pause menu (no frames are drawn while it is up); Esc first closes a menu that is open (a chance meeting's on
+    // the road, the opened town's, src/game/encounters.js), as a player presses it again then
+    for (let i = 0; i < 4 && (await E(() => window.__preview.ui.mode())) !== 'pause'; i++) {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+    }
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
     await press('save');
