@@ -66,7 +66,7 @@ export const ITEMS = {
 
 export const HI = {
   'm.ch01_school_of_arms.title': 'शस्त्र-विद्यालय',
-  'm.ch01_school_of_arms.summary': 'आप नए शस्त्रागार-सेवक हैं। धनुष ले जाइए, लक्ष्य छिपाइए, बाण चलाइए।',
+  'm.ch01_school_of_arms.summary': 'नया शस्त्रागार-सेवक धनुष ढोता है, लक्ष्य छिपाता है और घोड़ा पाता है।',
   'm.ch01.o.watch_intro': 'शस्त्रागार-अध्यक्ष की सुनिए',
   'hint.carry': 'बोझ के साथ चलिए',
   'm.ch01.o.deliver_bows': 'धनुष मैदान तक ले जाइए',
