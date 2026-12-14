@@ -99,7 +99,9 @@ async function run(name, opts) {
   await waitMode('title', 60000);
   if (touch) await page.tap('.ui-title .t-press'); else await page.keyboard.press('Enter');
   await waitMode('menu');
-  await press('chapters'); await press('play_' + FIRST);
+  // (a tap while the menu still slides in can miss: tried again until the chapters screen is open)
+  for (let k = 0; k < 4 && (await E(() => window.__preview.ui.screen())) !== 'chapters'; k++) { await press('chapters'); await sleep(600); }
+  await press('play_' + FIRST);
   await waitMode('play');
   step('in the mission');
 
