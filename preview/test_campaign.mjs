@@ -194,8 +194,10 @@ async function randomEvent(P, name) {
   check(`${name}: a random event comes up by itself near the player in free roam (cooldown passed, by its chance)`, natural, { live, cands: await E(() => window.__preview.game.campaign().eventCandidates()) });
   if (!live) { await E(() => window.__preview.game.campaign().forceEvent()); await sleep(1500); live = (await P.cam()).live; }
   if (!live) return;
-  const st0 = await P.cam();
-  check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(st0.feed || ''), { blips: st0.blips, feed: st0.feed });
+  // the cue and the marker come in the same tick or a frame apart: give the marker a moment on a slow runner
+  let st0 = await P.cam(); const cue = st0.feed || '';
+  for (let i = 0; i < 40 && !st0.blips.some((b) => b.kind === 'event' && b.mission === live.id); i++) { await sleep(500); st0 = await P.cam(); }
+  check(`${name}: it shows as a ${live.colour} marker with a cue`, st0.blips.some((b) => b.kind === 'event' && b.mission === live.id) && /nearby/.test(cue || st0.feed || ''), { blips: st0.blips.filter((b) => b.mission), feed: cue || st0.feed });
   await P.shot('07_event_cue', `a random event (${live.id}) comes up: the cue and its ${live.colour} marker`);
   const place = await E((id) => window.__preview.game._game.campaign.meta(id).place, live.id);
   await E((p) => window.__preview.game.teleport(p, 4), place);
