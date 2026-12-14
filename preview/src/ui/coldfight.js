@@ -60,7 +60,7 @@ export class ColdFight {
     const g = this.g, h = this.hc, s = this.cold.staged; if (!g || !h || !s) return Promise.resolve(false);
     openingCss();
     this.on = true; this.t = 0; this.wall0 = performance.now(); this.wave = -1; this.foes = []; this.hints = new Set(); this.hitsAt = 0; this.skipT = null;
-    this.minHp = 100; this.landed = 0; this.downs = 0; this.endWhy = null; this.endT = null; this.clearAt = null;
+    this.minHp = 100; this.landed = 0; this.downs = 0; this.endWhy = null; this.endT = null; this.clearAt = null; this.hintNow = null;
     // the blows that land on the men of the camp (systems.js damage: NpcHurt by the player)
     if (!this.heard) { this.heard = true; g.bus.on('NpcHurt', (e) => { if (this.on && e.byPlayer && /^cold_foe/.test(e.entityId || '')) this.landed++; }); }
     this.cold.arm();
@@ -85,7 +85,8 @@ export class ColdFight {
   say(who, text, secs) { const g = this.g; g.hud.showSubtitle(who, text, secs, { kind: 'cold' }); clearTimeout(this.subT); this.subT = setTimeout(() => { if (g.hud.render.sub && g.hud.render.sub.text === text) g.hud.showSubtitle(null); }, secs * 1000); }
   hint(k) {
     if (this.hints.has(k)) return; this.hints.add(k);
-    this.g.hud.showHint(this.w(`hint_${k}_${this.touch() ? 'touch' : 'kb'}`) || this.w('hint_' + k), 6);
+    this.g.hud.showHint(this.w(`hint_${k}_${this.touch() ? 'touch' : 'kb'}`) || this.w('hint_' + k), 8);
+    const h = this.hc; this.hintNow = { k, landed: this.landed, dodge: h ? h.counts.dodge || 0 : 0 };
     this.log.push('hint ' + k);
   }
   // ---------------------------------------------------------------- a wave: n men out of the fire, toward the gate
@@ -124,6 +125,9 @@ export class ColdFight {
     if (this.wave === 0 && near) this.hint('strike');
     if (this.wave === 1 && near) this.hint('roll');
     if (this.wave === 2 && near) this.hint('heavy');
+    // a hint goes as soon as it is done (OB4): the first blow that lands, the first roll, the first hard blow
+    const hn = this.hintNow;
+    if (hn && ((hn.k === 'strike' && this.landed > hn.landed) || (hn.k === 'roll' && (h.counts.dodge || 0) > hn.dodge) || (hn.k === 'heavy' && h.melee.attack && h.melee.attack.kind === 'heavy'))) { g.hud.showHint(null); this.hintNow = null; this.log.push('done ' + hn.k); }
     if (this.minHp <= FIGHT.floor + 0.5 && !this.hints.has('hurt')) { this.hints.add('hurt'); g.hud.showHint(this.w('hint_hurt'), 4); }
     // the next wave: two breaths after this one is down, or after its time
     if (up.length) this.clearAt = null; else if (this.clearAt == null) this.clearAt = this.t;

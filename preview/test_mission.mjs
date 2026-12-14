@@ -102,8 +102,8 @@ try {
   check('sound: the mission start stinger played', (a.counts.ui_start || 0) >= 1, a.counts);
   await shot('m03_start_card.png', 'mission start card over the intro cutscene');
   await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
-  await key('Enter'); await key('Enter');
-  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 2);
+  await key('Enter');
+  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 1);
   check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
   a = await A();
   check('sound: the music steps back under the cutscene', a.dialogue === true && a.music.on === true, { dialogue: a.dialogue, music: a.music });

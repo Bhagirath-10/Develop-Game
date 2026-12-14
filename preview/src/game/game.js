@@ -10,6 +10,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Opening } from './opening.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
@@ -169,6 +170,7 @@ class Game {
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
+    if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -1090,6 +1092,7 @@ class Game {
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
     if (this.encounters) this.encounters.tick(gdt);
+    if (this.opening) this.opening.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1526,6 +1529,7 @@ class Game {
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       jobs: () => (g.jobs ? g.jobs.testApi() : null),
       encounters: () => (g.encounters ? g.encounters.testApi() : null),
+      opening: () => (g.opening ? g.opening.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

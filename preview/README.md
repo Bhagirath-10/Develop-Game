@@ -264,11 +264,22 @@ conditions, fail checks with warnings, checkpoints and retry, timers, counters, 
 subtitle dialogue with choices); it keeps the C# rules, so what plays here is what the data says.
 
 Walk to the yellow beam near the start and press `E`. Then: carry the bows to the range with the armoury
-master, place the wooden bird in the tree without the princes seeing you, watch Drona's test, collect the
-twelve arrows before the timer runs out, shoot five arrows at the straw targets in Kripa's lesson, report
-to the armoury master and answer the retainer. Failing (dropping the bows, being seen, the timer) shows
-"Mission failed" with the reason and Retry from the last checkpoint. At the end: "Mission passed",
-medals, rewards and the outcome.
+master walking at your side, place the wooden bird in the tree without the princes seeing you, watch Drona's
+test, shoot five arrows at the straw targets in Kripa's lesson, talk to the armoury master (he stayed at the
+range) and answer the retainer. Failing (dropping the bows, being seen, out of arrows) shows "Mission failed"
+with the reason and Retry from the last checkpoint. At the end: "Mission passed", medals, rewards and the
+outcome; then the master lends his old mare (`src/game/opening.js`): take it, a quiet "Hastinapura" card, and
+the town opens (a crier's rumour on the map, side work named, the first chance meeting sooner).
+
+### The first minutes (doc 18 OB1, OB3, OB5)
+
+New game plays the cold open (the last night of the war): two shots, then the player holds the camp gate with a
+spear for about ninety seconds (`src/ui/coldfight.js`: three small waves of men from the burning camp, the real
+melee controls, one hint at a time, the prana never under 20%, hold Skip at the top right), then the unarmed man,
+the question, the RATHAYUGA title card, "Years earlier…" and chapter 1. Test: `node test_opening.mjs`
+(`OPENING_PARTS=time,cold,phone,roam`): the clock from New game to free roam (the test autopilot's honest mode
+plays ch01 as a player would: about 6 minutes), the fight with real clicks and with taps on a phone, and the
+horse and the town after ch01. Pictures: `out/opening/`.
 
 | mission keys | keyboard / mouse | phone |
 |---|---|---|
@@ -627,7 +638,9 @@ what plays where and when.
   `systems.js` — the generic mission systems (health, fights, escort, races, minigames, stand-ins); `autopilot.js` —
   the test bot; `test_all_missions.mjs` / `report_missions.mjs` — every mission, and its report
 - `src/game/campaign.js` — the story campaign (blips, chapters, random events, Dharma and choices, endings);
-  `src/ui/story.js` — the cold open, "Your path", the ending sequence; `test_campaign.mjs` — the campaign test
+  `src/ui/story.js` — the cold open, "Your path", the ending sequence; `src/ui/coldfight.js` — the cold open's
+  fight; `src/game/opening.js` — the horse and the town after ch01; `test_campaign.mjs` — the campaign test;
+  `test_opening.mjs` — the first minutes
 - `src/ui/` — the screens round the world: `ui.js` (title, opening, main menu, chapters, loading, pause, journal,
   settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
   cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),

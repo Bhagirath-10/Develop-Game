@@ -105,6 +105,8 @@ async function partCold(name, ctxOpts, touch) {
   // the first two shots of the cold open play by themselves, then the fight: the player's hands on the spear
   await page.waitForFunction(() => window.__preview.ui.fight().on, null, { timeout: 180000 });
   const tFight = Date.now();
+  // the question after the fight is held for its picture the moment it comes (a page-side watch: a frame takes seconds)
+  await E(() => { const t = setInterval(() => { const u = window.__preview.ui; if (u.introLine() >= 3 && u.mode() === 'intro') { u.holdIntro(true); clearInterval(t); } }, 40); });
   report.times[name + '_new_game_to_control_s'] = Math.round((tFight - tNew) / 1000);
   const f0 = await E(() => ({ fight: window.__preview.ui.fight(), mode: window.__preview.ui.mode(), weapon: window.__preview.hero.state().weapon, obj: document.querySelector('#game-ui .g-obj')?.textContent || window.__preview.game.state().objective }));
   check(`${name}: control within 30 s of New game (the fight at the gate starts)`, (tFight - tNew) / 1000 < 30 + 20 && f0.mode === 'play', { s: Math.round((tFight - tNew) / 1000), mode: f0.mode });
@@ -177,9 +179,59 @@ async function partCold(name, ctxOpts, touch) {
   await P.close();
 }
 
+// ------------------------------------------------------------------ roam: after ch01, the master's horse and the town
+async function partRoam() {
+  const P = await open('roam', 'title=0&events=0');
+  const { E, page } = P;
+  // the first mission played by the test autopilot in the campaign (as test_campaign.mjs does), then the pass screen
+  await E(() => { const a = window.__preview.game.autopilot({ campaign: true, simPerFrame: 2 }); a.configure({ campaign: true, count: 1, on: true }); const g = window.__preview.game._game; g.autopilot.status = 'between'; g.autopilot.played = []; });
+  const t0 = Date.now(); let a;
+  for (;;) { await sleep(1500); a = await E(() => window.__preview.game.autopilot().status()); if (['failed', 'softlock', 'done', 'reached'].includes(a.status) || Date.now() - t0 > 900000) break; }
+  await E(() => window.__preview.game.autopilot().configure({ on: false }));
+  check('roam: ch01_school_of_arms passes in the campaign', a.played[0] === 'ch01_school_of_arms' && a.status === 'reached', { status: a.status, played: a.played, why: a.why });
+  check('roam: the pass lends the master\'s horse (flag ch01.horse_lent)', await E(() => !!window.__preview.game._game.flags.get('ch01.horse_lent')));
+  await page.waitForSelector('.g-screen.pass [data-action="continue"]', { timeout: 30000 }).then(() => page.click('.g-screen.pass [data-action="continue"]')).catch(() => {});
+  // free roam: the master speaks, the horse is brought, one hint, a blip
+  await page.waitForFunction(() => { const o = window.__preview.game.opening(); return o && o.step === 'horse'; }, null, { timeout: 120000, polling: 250 }).catch(() => {});
+  let o = await E(() => window.__preview.game.opening());
+  const sub = await E(() => window.__preview.game._game.hud.render.sub);
+  check('roam: in free roam the master lends his horse (his words, the horse comes)', o && o.step === 'horse' && sub && /mare/.test(sub.text || ''), { o, sub });
+  await page.waitForFunction(() => { const o = window.__preview.game.opening(); return o.horse && o.horse.state === 'waiting' && o.horse.dist < 3; }, null, { timeout: 180000, polling: 500 }).catch(() => {});
+  o = await E(() => window.__preview.game.opening());
+  const hint = await E(() => window.__preview.game._game.hud.lastHint);
+  check('roam: the horse waits by him; "Take the horse"; a blip on the map', o.horse && o.horse.dist < 3 && o.blip && /horse/i.test(hint || ''), { horse: o.horse, blip: o.blip, hint });
+  await P.shot('01_horse', 'free roam: the master\'s old mare waits; one hint, "Take the horse"');
+  // take it: the context key (E), as a player does
+  for (let k = 0; k < 6 && !(await E(() => window.__preview.game.opening().riding)); k++) { await page.keyboard.press('KeyE'); await P.frames(3); }
+  o = await E(() => window.__preview.game.opening());
+  check('roam: E takes the horse', o.riding && o.flags.taken, o);
+  await sleep(800);
+  const card = await E(() => document.querySelector('#game-ui .g-chapter')?.textContent || '');
+  check('roam: a quiet title card at the first moment of freedom (Hastinapura)', /Hastinapura/.test(card), card);
+  await P.shot('02_free', 'on the horse: "Hastinapura · Ride where you like"');
+  // the town opens: a rumour (a crier, a place on the map), side work named, the first chance meeting sooner
+  await page.waitForFunction(() => window.__preview.game.opening().step === 'done', null, { timeout: 120000, polling: 500 }).catch(() => {});
+  await page.waitForFunction(() => !!(window.__preview.game.opening().got || {}).work, null, { timeout: 120000, polling: 500 }).catch(() => {});
+  o = await E(() => window.__preview.game.opening());
+  const town = await E(() => ({ blips: [...window.__preview.game._game.hud.blips.entries()].map(([id, b]) => ({ id, kind: b.kind })).filter((b) => /rumour|giver|side/.test(b.id + b.kind)), feed: [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent) }));
+  report.roam = { opening: o, town };
+  check('roam: the town opens with a rumour marked on the map', !!(o.got && o.got.rumour) && town.blips.some((b) => b.id === 'echo:rumour'), { got: o.got, blips: town.blips });
+  check('roam: side work is named (a blue blip near him)', !!(o.got && o.got.work) && town.blips.some((b) => b.kind === 'side'), { got: o.got, feed: town.feed });
+  check('roam: the first chance meeting comes sooner', o.got && o.got.meeting != null && o.got.meeting <= 35, o.got);
+  check('roam: the next story mission waits on the map (gold)', town.blips.some((b) => b.kind === 'giver'), town.blips);
+  await P.shot('03_town', 'the town opens: the rumour, side work, the next story mission');
+  await page.keyboard.press('KeyM');
+  await page.waitForFunction(() => window.__preview.ui.screen() === 'map', null, { timeout: 60000 }).catch(() => {});
+  await sleep(1500); await P.shot('04_map', 'the map after the first mission: the rumour (?), side work (blue), the story (gold)');
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  check('roam: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
+  await P.close();
+}
+
 try {
   if (PARTS.includes('time')) await partTime();
   if (PARTS.includes('cold')) await partCold('desktop', { viewport: { width: 1280, height: 720 } }, false);
+  if (PARTS.includes('roam')) await partRoam();
   if (PARTS.includes('phone')) await partCold('phone', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, true);
 } catch (e) {
   failed = true; console.error('FAIL', e); report.crash = String(e && e.stack || e);
