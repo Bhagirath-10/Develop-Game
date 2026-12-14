@@ -190,16 +190,16 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
-        public void AfterThreeFails_SkipIsOffered_AndMovesOn()
+        public void AfterTwoFails_SkipIsOffered_AndMovesOn()
         {
             using (var h = new SchoolOfArmsHarness())
             {
                 h.PlayTo("collect_arrows");
-                for (int i = 1; i <= 3; i++)
+                for (int i = 1; i <= 2; i++)
                 {
                     h.RunUntil(() => h.Runner.State == MissionState.Failed, 160, "fail " + i);
-                    Assert.Equal(i == 3, h.Runner.CanSkip);
-                    if (i < 3) Assert.True(h.Runner.Retry());
+                    Assert.Equal(i == 2, h.Runner.CanSkip);
+                    if (i < 2) Assert.True(h.Runner.Retry());
                 }
                 Assert.True(h.Runner.Skip());
                 Assert.Equal("practice", h.Stage);

@@ -95,7 +95,7 @@ namespace Rathayuga.Tests.Missions
             Assert.Equal(2, m.Outcomes.Count);
             Assert.Contains("bird_target", m.CleanupKeep);
             Assert.Contains("item_bow_bundle", m.ItemsUsed);
-            Assert.Equal(3, m.Retry.SkipAfterFails);
+            Assert.Equal(2, m.Retry.SkipAfterFails);
         }
 
         [Fact]
