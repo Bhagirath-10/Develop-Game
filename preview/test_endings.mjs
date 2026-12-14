@@ -263,8 +263,13 @@ try {
     check(`${run.ending}: at the last gate (the night remembered: "${note && note.text}")`, st.ok && st.stage === 'the_departure' && note && /Kripa will remember this/.test(note.text), { st, note });
     // Kripa at the gate names the night
     await E(() => window.__preview.game.teleport('kripa', 2, 11));
-    const kp = await waitFor(`${run.ending}: Kripa names the night`, async () => { const x = await M(); return x.last && x.last.id === run.pay ? x.last : null; }, 90000);
-    check(`${run.ending}: Kripa at the gate names the night ("${kp && kp.text}")`, !!kp && kp.speaker === 'npc_kripa' && /That night at the camp gate/.test(kp.text), kp);
+    // (the gate is near: the sons of Pandu leave at once; the scene is skipped as a player can, the line comes after it)
+    const kp = await waitFor(`${run.ending}: Kripa names the night`, async () => {
+      const x = await M(); if (x.last && x.last.id === run.pay) return x.last;
+      await E(() => { const g = window.__preview.game._game; const c = g.runner.dialogue.current; if (c && !c.startsWith('payoff_') && !g.choice) g.bus.emit('SkipConversation', {}); });
+      return null;
+    }, 120000);
+    check(`${run.ending}: Kripa at the gate names the night ("${kp && kp.text}")`, !!kp && kp.speaker === 'npc_kripa' && /That night at the camp gate/.test(kp.text), kp || { mem: await M(), talk: await E(() => window.__preview.game._game.runner.dialogue.current), stage: await E(() => window.__preview.game._game.runner.ctx?.stageId) });
     if (run.ending === 'dharma') await shot('10_kripa_remembers');
     // the gate, the sons of Pandu leave, the last words
     await E(() => window.__preview.game.teleport('loc_hastinapura_west_gate', 2));
