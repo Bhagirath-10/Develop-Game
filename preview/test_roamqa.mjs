@@ -15,8 +15,10 @@
 //           stall prompt left under it.
 //   flee    wanted, a watchman at his side and his own horse by him: the context button (E) gets on the horse; it
 //           offered only "Yield" there, so the horse could not be used to get away (a step away, the yield comes back).
+//   labels  phone: a name over the world (the place of the next mission, a side job's spot, a person) is not drawn
+//           over the objective column at the top ("Archery contest" read through "Next: The Dog and the Archer").
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
-// Desktop 1280 x 720, ?q=low.
+// Desktop 1280 x 720 and (labels) a phone held sideways (Pixel 7 landscape), ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
 // Writes preview/out/roamqa/report.json and pictures; exits with 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -33,7 +35,7 @@ const OUT = path.join(HERE, 'out', 'roamqa');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo,market,flee').split(',');
+const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo,market,flee,labels').split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
@@ -161,10 +163,15 @@ async function partMarket() {
   const end = Date.now() + 120000 * SLOW;
   while (Date.now() < end && !(await E(() => window.__preview.econ.state().keepers.filter((k) => k.loaded).length >= 2))) await frames(2);
   const st = await E(() => window.__preview.econ.state().keepers.find((k) => k.loaded));
-  await E((id) => window.__preview.econ.goTo(id), st.id); await frames(4);
+  await E((id) => window.__preview.econ.goTo(id), st.id);
+  // (the keepers' tags over their heads can sit in the HUD's top band from a step away, where they are not shown: the
+  // band off for this look)
+  const topT = await E(() => { const v = document.documentElement.style.getPropertyValue('--top-t'); document.documentElement.style.setProperty('--top-t', '0px'); return v; });
+  await sleep(700); await frames(4);
   const tags = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
   const standIns = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => n.standIn).length);
   check('the keepers\' name tags carry no build word ("stand-in")', tags.length > 0 && !tags.some((t) => /stand-in/.test(t)), { tags, standIns });
+  await E((v) => document.documentElement.style.setProperty('--top-t', v), topT);
   const onFoot = await E(() => window.__preview.game._game.hud.lastPrompt);
   await shot('stall', 'at a stall: the keeper\'s name, the Trade prompt');
   // E: the talk menu with the keeper (its first row Trade): the stall's prompt is not left under it
@@ -210,6 +217,28 @@ async function partFlee() {
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- labels: world names out of the HUD's top band (phone)
+async function partLabels() {
+  const { ctx, E, frames, shot } = await openPage('labels', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, '?q=low');
+  await E(() => window.__preview.ui.skipToPlay()); await frames(3);
+  // 70 m from the range's job spot, facing it; the camera tilted step by step so the spot's name climbs the screen
+  const spot = await E(() => { const J = window.__preview.game.jobs(); J.goTo('archery', 70); const g = window.__preview.game._game, h = window.__preview.hero._h; const k = J.spot('archery'); const p = g.kmToF0(k); const me = g.heroF0(); h.state.yaw = h.state.camYaw = Math.atan2(p.x - me.x, p.z - me.z); return k; });
+  const seen = []; let bad = null;
+  for (const pitch of [0.05, -0.1, -0.2, -0.3, -0.4, -0.5]) {
+    await E((v) => { window.__preview.hero._h.state.camPitch = v; }, pitch); await frames(3);
+    const r = await E(() => {
+      const top = [...document.querySelectorAll('#game-ui .g-top > *')].filter((e) => e.offsetParent && e.textContent.trim()).map((e) => e.getBoundingClientRect());
+      const labs = [...document.querySelectorAll('#labels .label')].filter((e) => e.style.display !== 'none' && e.textContent.trim()).map((e) => ({ t: e.textContent, r: e.getBoundingClientRect() }));
+      const hit = labs.filter((l) => top.some((t) => l.r.left < t.right && l.r.right > t.left && l.r.top < t.bottom && l.r.bottom > t.top));
+      return { labs: labs.map((l) => `${l.t}@${Math.round(l.r.bottom)}`), hit: hit.map((l) => l.t), top: top.map((t) => [Math.round(t.top), Math.round(t.bottom)]) };
+    });
+    seen.push({ pitch, ...r });
+    if (r.hit.length && !bad) { bad = { pitch, ...r }; await shot('overlap', 'a world label over the objective'); }
+  }
+  check('phone: no name over the world (place, side job, person) is drawn over the objective column at the top', !bad && seen.some((x) => x.labs.length), { bad, seen: seen.map((x) => ({ p: x.pitch, labs: x.labs, top: x.top })) , spot });
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- banner: no "Preview, not the game" over the game
 async function partBanner() {
   const { ctx, E, frames, shot } = await openPage('banner', { viewport: { width: 1280, height: 720 } }, '?q=low');
@@ -226,6 +255,7 @@ try {
   if (PARTS.includes('echo')) await partEcho();
   if (PARTS.includes('market')) await partMarket();
   if (PARTS.includes('flee')) await partFlee();
+  if (PARTS.includes('labels')) await partLabels();
 } catch (e) { failed = true; console.error(e); report.crash = String(e && e.stack || e); }
 check('no page errors', report.errors.length === 0, report.errors.slice(0, 4));
 report.passes = passes; report.failed = failed;

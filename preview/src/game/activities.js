@@ -20,6 +20,7 @@ import { NAMES, ORGS } from './text.js';
 import { JW } from './activities_words.js';
 import { loadHorse, makeHorse, animateHorse } from './player/mount.js';
 import { MOVES, applyPose, skipped } from './player/body.js';
+import { inTopBand } from '../ui/labelzone.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -235,7 +236,7 @@ export class Activities {
       const p = this.spotF0(kind);
       if (p) {
         const v = g.sceneOf(p).add(V(0, 4.2, 0)); const dist = flat(v).distanceTo(flat(g.state.pos)); v.project(g.camera);
-        show = dist > 3 && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+        show = dist > 3 && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && !inTopBand((-v.y * 0.5 + 0.5) * innerHeight);
         if (show) { const t = this.w(kind); if (el.textContent !== t) el.textContent = t; el.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`; el.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`; }
       }
     }
