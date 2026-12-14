@@ -25,6 +25,15 @@ export class Opening {
   // after a load: a lent horse not taken yet comes again
   fromFlags() { const f = this.g.flags; this.reset(); if (f.get('ch01.horse_lent') && !f.get('ch01.horse_taken')) this.arm(); else if (f.get('ch01.horse_taken') && !f.get('opening.town')) this.step = 'town'; }
   arm() { this.step = 'wait'; this.t = 0; this.log.push('armed'); }
+  // E (and its prompt) by the lent mare takes it, before a talk with the master who stands there too
+  wantsMount() { const h = this.hc; return this.step === 'horse' && !!h && !h.mount.riding && !h.mount.driving && h.mount.horseNear(3); }
+  wrap() {
+    const g = this.g, h = this.hc; if (this.wrapped || !h) return; this.wrapped = true;
+    const interact = g.interact.bind(g);
+    g.interact = () => (this.wantsMount() ? h.mount.mount() : interact());
+    const prompt = g.updatePrompt.bind(g);
+    g.updatePrompt = () => { prompt(); if (this.wantsMount()) g.hud.prompt('E', h.w('mount')); };
+  }
   free() {
     const g = this.g;
     return !g.runner.busy && !g.passShown && !g.passResult && !g.inputLocked() && !g.coldOpen && !(g.autopilot && g.autopilot.on) && !g.runner.dialogue.current;
@@ -37,6 +46,7 @@ export class Opening {
     for (const x of this.hooks) if (!x.done && this.tAll() >= x.at) { x.done = true; try { x.fn(); } catch (e) { g.hub.log('opening: ' + e.message); } }
     if (this.hooks.length) this.hooks = this.hooks.filter((x) => !x.done);
     if (this.step === 'wait') {
+      this.wrap();
       if (!this.free()) { this.t = 0; return; }
       if (this.t < 1) return;
       // the master's words, and his mare is brought

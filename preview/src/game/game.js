@@ -406,7 +406,14 @@ class Game {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
       // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
-      if (e.stageId === 'set_target') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = null; m.home = m.pos.clone(); m.faceTarget = null; } }
+      if (e.stageId === 'set_target') {
+        const m = this.npcs.get(this.def.giver.npc);
+        if (m) {
+          // (left behind on the way: he comes up to the range, a few steps from the hero)
+          const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
+          m.task = null; m.home = m.pos.clone(); m.faceTarget = null;
+        }
+      }
     });
     b.on('DialogueStarted', (e) => { if (e.kind === 'cutscene') this.startCine(e.conversation); });
     b.on('DialogueLine', (e) => this.onLine(e));
