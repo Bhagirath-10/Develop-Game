@@ -380,6 +380,7 @@
     },
     {
       "id": "uluka_back",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "ride_back",

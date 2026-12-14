@@ -128,19 +128,6 @@
           "params": {
             "lamp_oil": true
           }
-        },
-        {
-          "id": "wait_second",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch12_the_night_watch.o.wait_second",
-            "en": "Sit out the end of the first watch at the gate with old Danda.",
-            "hi": "पहले पहर का अंत बूढ़े दंड के साथ द्वार पर बैठकर बिताओ।"
-          },
-          "params": {
-            "seconds": 30,
-            "skip_to_hour": 1
-          }
         }
       ],
       "on_exit": [
@@ -445,7 +432,14 @@
           "count": 1,
           "location": "loc_virata_shmashana",
           "radius_m": 10
-        },
+        }
+      ],
+      "next": "other_road"
+    },
+    {
+      "id": "other_road",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "other_road",
           "type": "escort",

@@ -359,15 +359,12 @@
           "conversation": "c_bedside"
         }
       ],
-      "next": "stables"
+      "next": "balarama"
     },
     {
-      "id": "stables",
+      "id": "balarama",
+      "checkpoint": true,
       "on_enter": [
-        {
-          "do": "give_item",
-          "item": "item_water_skin"
-        },
         {
           "do": "spawn_npc",
           "id": "daruka",
@@ -378,38 +375,7 @@
         {
           "do": "play_dialogue",
           "conversation": "c_daruka"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "water",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.o.water",
-            "en": "Water the horses at the Yadava stables.",
-            "hi": "यादवों के अस्तबल में घोड़ों को पानी पिलाओ।"
-          },
-          "target": "item_water_skin",
-          "location": "loc_dwaraka_stables",
-          "radius_m": 4
         },
-        {
-          "id": "daruka",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.o.daruka",
-            "en": "Greet Daruka, Krishna's charioteer.",
-            "hi": "कृष्ण के सारथी दारुक को नमस्कार करो।"
-          },
-          "target": "npc_daruka"
-        }
-      ],
-      "next": "balarama"
-    },
-    {
-      "id": "balarama",
-      "checkpoint": true,
-      "on_enter": [
         {
           "do": "spawn_npc",
           "id": "balarama",
@@ -461,22 +427,10 @@
           "id": "kritavarma",
           "npc": "npc_kritavarma",
           "model": "warrior",
-          "location": "loc_dwaraka_assembly"
+          "location": "loc_balarama_house_dwaraka"
         }
       ],
       "objectives": [
-        {
-          "id": "drive_kv",
-          "type": "drive_chariot",
-          "hud": {
-            "key": "m.ch13_the_two_guests_at_dwaraka.o.drive_kv",
-            "en": "Drive to the assembly of the Yadavas, where Kritavarma waits.",
-            "hi": "यादवों की सभा तक चलो, जहाँ कृतवर्मा प्रतीक्षा कर रहे हैं।"
-          },
-          "target": "obj_chariot",
-          "location": "loc_dwaraka_assembly",
-          "radius_m": 12
-        },
         {
           "id": "watch_kv",
           "type": "watch_cutscene",
