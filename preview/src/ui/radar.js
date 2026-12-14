@@ -16,6 +16,8 @@ const ARRIVED_M = 8;
 let current = null;                         // the one radar (the pause map asks it for the route)
 
 export function gpsRoute() { return current ? current.route : null; }
+// where the GPS goes now ({ x, y } km or null): the HUD's compass strip (hudmode.js)
+export function gpsTarget() { return current ? current.target : null; }
 export function heatCircle() { return current ? current.heatKm() : null; }
 // plan the route to the target at once (the pause map after a new way mark; the game is paused then)
 export function gpsPlanNow(ms = 40) { if (current) current.pump(performance.now(), ms, true); }

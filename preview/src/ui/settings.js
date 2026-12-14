@@ -8,7 +8,7 @@ const KEY = () => scopeKey(KEY0);               // the active player profile's s
 export const BASE = {
   language: 'en', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
-  touch_button_opacity: 60, touch_button_scale: 100,
+  touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade',
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
   show_perf: false,
 };
@@ -55,4 +55,5 @@ export function applyCss(s) {
   b.classList.toggle('subs-off', s.subtitles === 'off');
   b.classList.toggle('subs-story', s.subtitles === 'story');
   b.classList.toggle('no-speaker', !s.speaker_names);
+  b.dataset.hudMode = ['classic', 'fade', 'compass'].includes(s.hud_mode) ? s.hud_mode : 'fade';      // src/ui/hudmode.js
 }
