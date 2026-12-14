@@ -30,11 +30,11 @@ const NEXT_WALK_M = 45, NEXT_MAX_S = 75, NEXT_WAIT_S = 25;
 export class MedalsUi {
   constructor(u) {
     this.u = u; this.rp = null; this.chron = new Chronicle();
-    this.nx = null; this.pending = null; this.picked = null; this.lastReplay = null; this.log = [];
+    this.nx = null; this.pending = null; this.picked = null; this.awaitCard = null; this.lastReplay = null; this.log = [];
     // ---- hooks on the menus' own calls (ui.js, session.js), so their code stays as it was
     const s = u.session;
     const reset = s.reset.bind(s);
-    s.reset = () => { this.rp = null; this.hideNext(); this.pending = null; reset(); this.chron.reset(); };
+    s.reset = () => { this.rp = null; this.awaitCard = null; this.hideNext(); this.pending = null; reset(); this.chron.reset(); };
     const restore = s.restore.bind(s);
     s.restore = async (save, p) => { const r = await restore(save, p); this.chron.fromJson(save && save.body && save.body.chronicle); return r; };
     const pieces = u.savePieces.bind(u);
@@ -73,16 +73,20 @@ export class MedalsUi {
     });
     // quit from the fail card (or the mission otherwise ended without a pass): straight back to the story
     g.bus.on('MissionEnded', (e) => { if (this.rp && this.rp.phase === 'running' && e.missionId === this.rp.id && !e.passed) this.finish(); });
+    // a pass: its card is waited for (closed by its button, or by Enter / Space in game.js)
+    g.bus.on('MissionPassed', (e) => { this.awaitCard = e.missionId; });
   }
   // the pass card was closed (profile_ui.js): a replay goes back to the story; else the Next card comes
   cardClosed(def) {
+    if (this.awaitCard !== def.id) return;
+    this.awaitCard = null;
     if (this.rp && this.rp.id === def.id) { this.finish(); return; }
     this.want('pass');
   }
 
   // ---------------------------------------------------------------- Replay
   async replay(id) {
-    const u = this.u;
+    const u = this.u; this.awaitCard = null;
     if (this.rp || !this.canReplay(id, null)) return false;
     if (!(u.mode === 'play' || u.mode === 'pause')) {
       // from the title's Journey: the player's latest save first, then the replay from there
@@ -99,7 +103,7 @@ export class MedalsUi {
     this.hideNext(); this.pending = null;
     return this.startRun();
   }
-  async again() { if (!this.rp) return false; this.rp.phase = 'starting'; return this.startRun(); }
+  async again() { this.awaitCard = null; if (!this.rp) return false; this.rp.phase = 'starting'; return this.startRun(); }
   async startRun() {
     const u = this.u, g = u.game, rp = this.rp, id = rp.id;
     await u.fadeOut();
@@ -173,6 +177,7 @@ export class MedalsUi {
       const h = g.c && g.c.heroControls; const m = h && h.mount;
       this.chron.step(u.c.state.pos, m && m.driving ? 'chariot' : m && m.riding ? 'ride' : 'foot');
     } else if (u.mode !== 'pause') this.chron.last = null;
+    if (this.awaitCard && !g.passShown && !g.passResult && !g.runner.busy && !g.endingRunning) this.cardClosed({ id: this.awaitCard });
     if (this.pending && !this.building) {
       this.pending.t += dt;
       if (this.pending.t > NEXT_WAIT_S) this.pending = null;
