@@ -193,6 +193,15 @@ export class HeroControl {
     if (g && g.heat && g.heat.canYield()) return 'yield';            // a watchman at hand while wanted (heat.js)
     const hN = m.horseNear(3), cN = m.chariotNear();
     const tk = this.rides.contextAction(); if (tk) return tk;     // a horse or cart that is not his (nearer than his own)
+    // a thing to pick up that is nearer (or the one he faces) wins over his own horse or chariot standing by: a pot at his
+    // feet is picked up, not the horse two steps away mounted
+    if (hN || cN) {
+      const thing = !this.carry.held ? this.carry.nearest() : null;
+      if (thing) {
+        const mp = hN && (!cN || m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos)) ? m.horse.pos : m.chariot.pos;
+        if (this.faceScore(thing.pos) < this.faceScore(mp)) return 'pick_up';
+      }
+    }
     if (hN && cN) return m.horse.pos.distanceTo(this.state.pos) <= m.chariot.pos.distanceTo(this.state.pos) ? 'mount' : 'board';
     if (hN) return 'mount';
     if (cN) return 'board';
@@ -202,15 +211,15 @@ export class HeroControl {
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
-    if (thing && person) {
-      const s = this.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
-      const score = (x, z) => { const dx = x - s.pos.x, dz = z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return d + (1 - (dx * fx + dz * fz) / d) * 0.8; };
-      const p = person.pos(_a);
-      return score(p.x, p.z) < score(thing.pos.x, thing.pos.z) + 0.3 ? 'talk' : 'pick_up';
-    }
+    if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.3 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
+  }
+  // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him
+  faceScore(p) {
+    const s = this.state, dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3;
+    return d + (1 - (dx * Math.sin(s.yaw) + dz * Math.cos(s.yaw)) / d) * 0.8;
   }
   // the context action when it is getting on his own horse or chariot and the mission wants nothing here (E's turn
   // before the mission's generic talk: bridge()).  In the saddle E stays the mission's (a talk from the saddle, the
@@ -342,6 +351,9 @@ export class HeroControl {
     s.camLift = seat ? (this.mount.riding ? 1.05 : 0.85) : this.moves.swim ? 0.35 : this.acts.camLift() ?? (this.moves.crouch ? -0.35 : 0);
     this.view.update(dt);
     s.camFar = seat ? (this.mount.riding ? 1.15 : 1.5) : 1;
+    // the context after this frame's actions (a thing picked up, a mount got on): the buttons drawn this frame mean what
+    // he can do now (a Drop tapped right after the pick-up was still Sneak until the next frame, seconds on a slow phone)
+    this.ctxNow = this.context();
     return true;
   }
 
