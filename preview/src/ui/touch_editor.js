@@ -77,7 +77,11 @@ export function openTouchEditor(o = {}) {
   const draw = () => {
     G = geo();
     bar.style.top = (G.MT + 2) + 'px'; help.style.top = (G.MT + 52) + 'px';
-    keepBox.innerHTML = G.keep.map((q) => `<i class="te-keep" style="left:${q.l}px;top:${q.t}px;width:${q.r - q.l}px;height:${q.b - q.t}px"></i>`).join('');
+    // the kept places, and the phone's notch and round corners (the safe area's edges)
+    const sa = G.sa, edges = [];
+    if (sa.l) edges.push({ l: 0, t: 0, r: sa.l, b: G.H }); if (sa.r) edges.push({ l: G.W - sa.r, t: 0, r: G.W, b: G.H });
+    if (sa.t) edges.push({ l: 0, t: 0, r: G.W, b: sa.t }); if (sa.b) edges.push({ l: 0, t: G.H - sa.b, r: G.W, b: G.H });
+    keepBox.innerHTML = G.keep.concat(edges).map((q) => `<i class="te-keep" style="left:${q.l}px;top:${q.t}px;width:${q.r - q.l}px;height:${q.b - q.t}px"></i>`).join('');
     bar.querySelector('b').textContent = t('set_' + set);
     bar.querySelector('[data-ui="te_reset"]').disabled = !isCustom(set);
     const names = SETS[set].map((b) => b[0]);
