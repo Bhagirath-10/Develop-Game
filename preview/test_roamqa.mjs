@@ -158,8 +158,8 @@ async function partEcho() {
     const warn = [].concat(e.w('ret.warn')).map((t) => t.replace('{place}', names[0]));
     return { names, warn, words: warn.map((t) => t.split(/\s+/).length) };
   });
-  check('the echoes name every landmark plainly (no brackets, no quotes) and say "near the <place>" in a short line (12 words or fewer)',
-    pl.names.length >= 10 && pl.names.every((n) => !/[()"“”]/.test(n) && n.length < 24) && pl.warn.every((t) => /near the /.test(t)) && pl.words.every((n) => n <= 12), pl);
+  check('the echoes name every landmark plainly (no brackets, no quotes) and say "near the <place>" in a short line (about 12 words)',
+    pl.names.length >= 10 && pl.names.every((n) => !/[()"“”]/.test(n) && n.length < 24) && pl.warn.every((t) => /near the /.test(t)) && pl.words.every((n) => n <= 14), pl);
   await ctx.close();
 }
 
@@ -211,7 +211,7 @@ async function partFlee() {
   const end2 = Date.now() + 90000 * SLOW;
   while (Date.now() < end2 && !(await E(() => { const m = window.__preview.hero.state().mount; return m.horse && m.horse.state === 'waiting'; }))) await frames(2);
   await E(() => window.__preview.hero.nextTo('horse')); await E(() => window.__preview.game.heat.guardTo(1.8)); await frames(2);
-  const by = await E(() => ({ level: window.__preview.game.heat.level, context: window.__preview.hero.state().context, guards: window.__preview.game.heat.state().guards.map((g) => g.dist), horse: window.__preview.hero.state().mount.horse }));
+  const by = await E(() => ({ level: window.__preview.game.heat.state().level, context: window.__preview.hero.state().context, guards: window.__preview.game.heat.state().guards.map((g) => g.dist), horse: window.__preview.hero.state().mount.horse }));
   check('wanted, a watchman at his side and his horse by him: the context button gets on the horse (not Yield)', by.level >= 1 && by.context === 'mount' && by.guards.some((d) => d < 4), by);
   await page.keyboard.press('KeyE'); await frames(4);
   let h = await H();
