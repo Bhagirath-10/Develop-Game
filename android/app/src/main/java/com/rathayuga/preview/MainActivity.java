@@ -93,6 +93,9 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // the phone's heat and battery for the page's quality (window.RathayugaDevice.state(), DeviceBridge; doc 18 MO3);
+        // only the game's own page is ever loaded (other hosts are blocked above)
+        web.addJavascriptInterface(new DeviceBridge(this), "RathayugaDevice");
         setContentView(web);
         hideBars();
         // a saved page comes back after Android closed the app in the background; with nothing to bring back, start the game
