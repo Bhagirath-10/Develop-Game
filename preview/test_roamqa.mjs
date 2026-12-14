@@ -7,6 +7,7 @@
 //           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
 //           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
 //           back over every cutscene, choice and pass / fail screen on a desktop).
+//   echo    the town crier quotes the hero's answer: “I carry bows, not words”. (it said .”. twice stopped).
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720, ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -25,7 +26,7 @@ const OUT = path.join(HERE, 'out', 'roamqa');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner').split(',');
+const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo').split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
@@ -121,6 +122,20 @@ async function partMount() {
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- echo: the crier quotes an answer without a double stop
+async function partEcho() {
+  const { ctx, E } = await openPage('echo', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  const lines = await E(() => {
+    const g = window.__preview.game._game, e = g.echoes; const out = [];
+    const what = { en: 'I carry bows, not words.', hi: 'मैं धनुष ढोता हूँ, बातें नहीं।' }, title = { en: 'The School of Arms', hi: 'शस्त्र-विद्यालय' };
+    for (const lang of ['en', 'hi']) { g.hud.setLang(lang); for (const w of [1, -1, 0]) for (let i = 0; i < 6; i++) out.push(e.cryLine({ k: 'choice', w, title, what })); out.push(e.deedText ? e.deedText({ k: 'choice', title, what }) : ''); }
+    g.hud.setLang('en'); return [...new Set(out.filter(Boolean))];
+  });
+  const bad = lines.filter((l) => /[.।]”[.।]|[.।]”\s*—|[.।]”,/.test(l));
+  check('the crier quotes the hero\'s answer without a stop doubled after the closing mark (".”." in English, "।”।" in Hindi)', lines.length >= 4 && bad.length === 0, { bad, lines: lines.slice(0, 4) });
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- banner: no "Preview, not the game" over the game
 async function partBanner() {
   const { ctx, E, frames, shot } = await openPage('banner', { viewport: { width: 1280, height: 720 } }, '?q=low');
@@ -134,6 +149,7 @@ async function partBanner() {
 try {
   if (PARTS.includes('mount')) await partMount();
   if (PARTS.includes('banner')) await partBanner();
+  if (PARTS.includes('echo')) await partEcho();
 } catch (e) { failed = true; console.error(e); report.crash = String(e && e.stack || e); }
 check('no page errors', report.errors.length === 0, report.errors.slice(0, 4));
 report.passes = passes; report.failed = failed;
