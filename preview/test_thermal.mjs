@@ -262,7 +262,7 @@ if (part('desktop')) {
   for (let k = 0; k < 4; k++) {
     await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(700);
     seen.push(await row()); const x = await Q(); tiers.push({ tier: x.tier, mode: x.mode, battery: x.battery, cap: x.cap, buffer: x.buffer });
-    if (x.mode === 'battery') { await o.drawn(2); await page.screenshot({ path: path.join(OUT, 'desktop_settings_battery.png') }); report.shots.push('out/thermal/desktop_settings_battery.png'); }
+    if (x.mode === 'battery') { await sleep(1500); await page.screenshot({ path: path.join(OUT, 'desktop_settings_battery.png') }); report.shots.push('out/thermal/desktop_settings_battery.png'); }
   }
   report.desktop_modes = { seen, tiers };
   check('the Graphics row: Auto -> High -> Balanced -> Battery (30 fps) -> Auto', seen.join('|') === 'Auto|High|Balanced|Battery (30 fps)|Auto', seen);
