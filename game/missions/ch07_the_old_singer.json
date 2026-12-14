@@ -133,17 +133,6 @@
       ],
       "objectives": [
         {
-          "id": "to_mender",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch07_the_old_singer.o.to_mender",
-            "en": "Go to the lute mender in the market lane.",
-            "hi": "बाज़ार की गली में वीणा की मरम्मत करने वाले के पास जाओ।"
-          },
-          "location": "loc_market_lane",
-          "radius_m": 8
-        },
-        {
           "id": "pay_mender",
           "type": "talk_to",
           "hud": {
