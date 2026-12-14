@@ -81,6 +81,25 @@ All of it is in the pause menu's Controls page (English and Hindi). The hero's c
 wheels, menus, bars); `?controls=0` keeps the plain walker. The touch buttons follow the Settings' touch button size and
 opacity.
 
+**HUD modes** (Settings, Display, HUD; `src/ui/hudmode.js`, doc 18 HUD1): *Fade* (the default) keeps the screen for the
+world: the bars show when they change and fade 4 s later (they stay in a fight, while badly hurt or wanted), the weapon
+line and the Dharma wheel show for 4 s when they change, the radar shows while riding, in a mission, while wanted, with a
+way mark, or for 6 s after a tap on its corner. *Always on* shows everything. *Compass* puts a thin strip at the top in
+place of the radar (the four quarters, the sun, the gold mark of the way, the story's places near). In first person the
+info steps aside but for a dot in the middle.
+
+**Touch sets and the layout editor** (`src/ui/touch_layout.js`, `touch_editor.js`, doc 18 HUD3-HUD5): the right thumb's
+buttons are a set for each state (on foot, fight, bow, sneak, horse, chariot; a new set comes in with a 150 ms fade);
+Strike and the context button are 72 px, the others 56 px, 8 px apart at the least. The context button shows a sign of
+what it will do (talk, mount, pick up, sit, pray, drink, trade, a mission) and one word. Settings, Controls, Touch layout,
+Edit opens the editor: drag a button, tap it for its size (80-140 %) and opacity (30-100 %), switch the set with the
+arrows, Reset puts the set back. A drop where the button does not fit (off the safe area, on the top row, the radar's
+column, the info at the top left, another button) goes back. The layout is kept for each player (profiles). Every
+control stays 12 px inside the phone's safe area (`env(safe-area-inset-*)`, the page has `viewport-fit=cover`); the
+HUD's Hindi text is a size bigger with line height 1.4. Tests: `node test_hudmode.mjs` (the modes' timing, the editor, a
+faked notch, Hindi, four phone sizes; `HM_PARTS=fade,classic,compass,editor,notch,hindi,sizes`) and `node test_hud.mjs`
+(no overlap in every context, in the Always on mode, and with a notch and in the Compass mode).
+
 Menus (`src/ui/`): `Esc` or `P` pause (phone: the round pause button top left; gamepad: Menu), `M` map, `J` journal;
 in the menus arrows / `W S` move, `A D` or left / right change a setting, `Enter` chooses, `Esc` goes back, `Q` / `E`
 switch the pause tabs; on the map drag or arrows pan, the wheel, pinch or `+ -` zoom, `C` centres, a click sets a way mark.
