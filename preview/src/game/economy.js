@@ -319,6 +319,7 @@ export class Economy {
   prompt() {
     const g = this.g, h = this.h, s = this.near;
     if (!s || g.inputLocked() || g.triggers.offered || g.droppedNear()) return;
+    if (h.mount.riding || h.mount.driving || h.social.menu) return;     // on horseback the context button gets off (no trade from the saddle); a talk menu open has its own Trade row
     if (h.shopOpen) { g.hud.prompt(null); return; }
     const n = this.keeper(s);
     const p = this.pending;

@@ -364,6 +364,8 @@ export class Heat {
     const g = this.g, h = this.hero();
     if (this.level <= 0 || this.busting || this.parley || g.choice || g.inputLocked()) return false;
     if (h && (h.mount.riding || h.mount.driving)) return false;
+    // by his own horse or chariot the context button gets on it (a flight from the watch, GTA style); a step away, it yields
+    if (h && (h.mount.horseNear(3) || h.mount.chariotNear())) return false;
     return !!this.nearestGuard(4);
   }
   offerYield() {
@@ -380,7 +382,8 @@ export class Heat {
   }
   updateYield() {
     const n = this.parley.guard; const hero = this.heroF0.copy(this.g.state.pos).sub(this.g.root.position);
-    if (!n || !this.standing(n) || fd(n.pos, hero) > 6 || this.level === 0 || this.g.choice) this.closeYield();
+    const h = this.hero();
+    if (!n || !this.standing(n) || fd(n.pos, hero) > 6 || this.level === 0 || this.g.choice || (h && (h.mount.riding || h.mount.driving))) this.closeYield();   // in the saddle: away, not yielding
   }
   closeYield() { if (!this.parley) return; this.parley = null; if (!this.g.choice) this.g.hud.choices(null); }
   pick(id) {

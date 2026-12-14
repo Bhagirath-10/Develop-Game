@@ -10,7 +10,7 @@ const EN = {
   takedown: 'Choke', takedown_kill: 'Choke · Strike: kill', silent_kill: 'Silent kill', shove: 'Shove',
   view: 'View', first_person: 'First person', third_person: 'Third person', look: 'Look',
   // the gesture wheel
-  gestures_title: 'Gestures', gestures_help: 'Let go on one', gestures_help_touch: 'Tap one',
+  gestures_title: 'Gestures', gestures_help: 'Let go on one', gestures_help_touch: 'Tap one', gestures_close: 'Close',
   g_namaste: 'Namaskara', g_salute: 'Salute', g_taunt: 'Taunt', g_wave: 'Wave', g_sit: 'Sit', g_meditate: 'Meditate', g_yield: 'Yield',
   // what happens
   prayed: 'Focus restored', drank_water: 'Health and stamina up',
@@ -26,7 +26,7 @@ const HI = {
   sit: 'बैठें', stand_up: 'उठें', pray: 'प्रार्थना', drink: 'पिएँ', gesture: 'मुद्रा', close_gestures: 'बंद',
   takedown: 'गला दबाएँ', takedown_kill: 'गला दबाएँ · वार: वध', silent_kill: 'चुपचाप वध', shove: 'धक्का',
   view: 'दृश्य', first_person: 'अपनी आँखों से', third_person: 'पीछे से', look: 'देखें',
-  gestures_title: 'मुद्राएँ', gestures_help: 'एक पर छोड़ें', gestures_help_touch: 'एक छुएँ',
+  gestures_title: 'मुद्राएँ', gestures_help: 'एक पर छोड़ें', gestures_help_touch: 'एक छुएँ', gestures_close: 'बंद करें',
   g_namaste: 'नमस्कार', g_salute: 'अभिवादन', g_taunt: 'ताल ठोकें', g_wave: 'हाथ हिलाएँ', g_sit: 'बैठें', g_meditate: 'ध्यान', g_yield: 'हार मानें',
   prayed: 'ध्यान फिर भरा', drank_water: 'प्राण और बल बढ़े',
   knocked_out: 'बेहोश', killed_silently: 'चुपचाप मारा', cannot_takedown: 'अभी नहीं',

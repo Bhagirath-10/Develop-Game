@@ -684,7 +684,10 @@ what plays where and when.
 - `src/game/campaign.js` — the story campaign (blips, chapters, random events, Dharma and choices, endings);
   `src/ui/story.js` — the cold open, "Your path", the ending sequence; `src/ui/coldfight.js` — the cold open's
   fight; `src/game/opening.js` — the horse and the town after ch01; `test_campaign.mjs` — the campaign test;
-  `test_opening.mjs` — the first minutes
+  `test_opening.mjs` — the first minutes; `test_roamqa.mjs` — the bugs found by playing New game to a long free roam as
+  a player does, on a phone and a desktop (E by the horse, prompts over cutscenes, the crier's quotes, build words on
+  name tags, no Trade from the saddle, a flight on horseback from the watch, names out of the HUD's top band;
+  `ROAMQA_PARTS=mount,banner,echo,market,flee,labels`, about 15 minutes with software WebGL)
 - `src/ui/` — the screens round the world: `ui.js` (title, opening, main menu, chapters, loading, pause, journal,
   settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
   cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),

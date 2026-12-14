@@ -527,7 +527,7 @@ class Ui {
       const done = r.ctx.doneObjectives;
       const objs = [];
       for (const st of def.stages) for (const o of st.objectives || []) if (o.hud && (done.has(o.id) || st.id === r.ctx.stageId)) objs.push({ o, done: done.has(o.id) });
-      now.innerHTML = `<div class="jr-ch">${esc(this.t('chapter'))} ${def.chapter} · ${esc(this.t('mission'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
+      now.innerHTML = `<div class="jr-ch">${esc(def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ${this.t('mission')}` : this.t('other_work'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
         `<ul class="jr-objs">${objs.map(({ o, done: d }) => `<li class="${d ? 'done' : 'now'}"><i></i>${esc(this.text(o.hud))}</li>`).join('')}</ul>`;
     } else now.innerHTML = `<h3>${esc(this.t('free_roam'))}</h3><p class="jr-sum">${esc(this.t(g ? 'j_no_mission' : 'j_none'))}</p>`;
     el('h4', 'jr-h', now, esc(this.t('j_log')));

@@ -49,8 +49,7 @@
   #game-ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; }
   #game-ui.hi { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", system-ui, sans-serif; }
   body.game:not(.debug) #hud { display: none; }
-  body.game #banner { font-size: 11px; padding: 4px 8px; top: 6px; }
-  body.game #banner small { display: none; }
+  body.game #banner { display: none; }   /* the review walker's label: not over the game a player plays */
   body.game #help { max-width: 400px; font-size: 11px; bottom: auto; top: 10px; left: 10px; padding: 6px 9px; }
   body:has(#game-ui.cine) #labels { display: none; }
   .g-letterbox i { position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.5s; }
