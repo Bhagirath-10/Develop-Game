@@ -170,6 +170,17 @@ const inFront = async () => {
   return pushed;
 };
 
+// 3a. first launch on a phone: "Who is playing?" (the name is filled in): a real tap on Play makes the player
+const whoMode = await ev('window.__preview.ui ? window.__preview.ui.mode() : null');
+if (whoMode === 'who') {
+  await inFront();
+  let pb = null;
+  for (let k = 0; k < 20 && !pb; k++) { pb = await ev(`(() => { const e = document.querySelector('[data-ui="who_play"]'); if (!e) return null; const r = e.getBoundingClientRect(); if (r.width < 1) return null; return { x: (r.left + r.width / 2) * devicePixelRatio, y: (r.top + r.height / 2) * devicePixelRatio }; })()`); if (!pb) await sleep(1000); }
+  if (pb) { sh(`adb shell input tap ${Math.round(pb.x)} ${Math.round(pb.y)}`); await sleep(3000); }
+  const after = await ev('window.__preview.ui.mode()');
+  check('first launch: a tap on Play on "Who is playing?" goes to the title', after === 'title', { button: !!pb, after });
+  shot('01a_who', 'first launch: who is playing');
+}
 // 3b. the title screen (preview/src/ui) answers a real tap with the main menu; then straight into play for the touch checks
 const ui0 = await ev('window.__preview.ui ? window.__preview.ui.mode() : null');
 if (ui0 === 'title') {

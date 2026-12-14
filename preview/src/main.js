@@ -893,6 +893,7 @@ function frame(now) {
   // the first frame of the title and of play (its picture drawn, or not asked for: ?draw=demand): the load times of
   // the performance readout and the tests
   if (ui.mode === 'title' || ui.mode === 'play') mark(ui.mode);
+  else if (ui.mode === 'who') mark('title');          // the first-launch "Who is playing?" screen is the first screen a player can use
   ui.afterRender(renderer.domElement);
   labels.poi = state.view !== 'npc'; labels.poiFar = state.view === 'overview' ? 4000 : 600;
   labels.update(camera, innerWidth, innerHeight);

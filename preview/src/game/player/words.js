@@ -98,7 +98,8 @@ export const ITEM = {
 export const PLACE = { school_of_arms: { en: 'school of arms', hi: 'शस्त्र-विद्यालय' }, raja_nivesana: { en: 'royal palace', hi: 'राजमहल' }, sabha_hall: { en: 'assembly hall', hi: 'सभा-भवन' },
   arena: { en: 'arena', hi: 'रंगभूमि' }, hastina_steps: { en: 'river steps', hi: 'गंगा के घाट' }, hastina_ferry: { en: 'ferry', hi: 'नाव-घाट' },
   indra_pole_ground: { en: 'festival ground', hi: 'इन्द्र-ध्वज का मैदान' }, great_banyan_kuru: { en: 'great banyan', hi: 'विशाल वटवृक्ष' }, arena_road: { en: 'arena road', hi: 'रंगभूमि का मार्ग' },
-  hastina_shmashana: { en: 'cremation ground', hi: 'श्मशान' } };
+  hastina_shmashana: { en: 'cremation ground', hi: 'श्मशान' }, lac_house: { en: 'house of lac', hi: 'लाक्षागृह' }, tunnel_mouth: { en: 'tunnel mouth', hi: 'सुरंग का मुहाना' },
+  pashupati_festival: { en: 'festival ground', hi: 'उत्सव का मैदान' }, hindon_ford: { en: 'Hindon ford', hi: 'हिंडन का घाट' }, govardhana: { en: 'Govardhana hill', hi: 'गोवर्धन पर्वत' } };
 
 // The Controls page and the doc 11 C12 bindings this preview has (action word, keyboard + mouse, gamepad, touch).
 export const CONTROLS = [

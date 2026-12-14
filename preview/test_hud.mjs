@@ -7,9 +7,12 @@
 //   - a touch target smaller than 44 px (touch),
 //   - a keyboard sign on a touch screen (a kbd box, "TAP"),
 //   - two controls for one action (touch: the mission's prompt and the context button both shown).
+// The HUD is checked in the "Always on" mode (every piece shown: the strictest); on foot it is also checked in the
+// Compass mode (the strip in place of the radar) and with a notch (the safe-area insets faked: every piece inside them).
+// test_hudmode.mjs checks the modes' timing and the touch layout editor.
 // A picture of every context and size goes to preview/out/hud/.
 //   node preview/test_hud.mjs            (after: npm run build)
-// Env: HUD_ONLY=phone|desktop, HUD_CTX=foot,melee,... (some contexts only)
+// Env: HUD_ONLY=phone|desktop, HUD_CTX=foot,notch,compass,melee,... (some contexts only), HUD_MODE=classic|fade|compass
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,9 +39,9 @@ function measure() {
   const W = innerWidth, H = innerHeight;
   const touch = document.body.classList.contains('hero-touch');
   // world-anchored marks and full-screen washes are not HUD boxes; containers are measured by their children
-  const SKIP = '.hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
+  const SKIP = '.hm-dot, .hc-safe, .hc-focus, .hc-flash, .g-vignette, .g-letterbox, .g-screen, .g-card, .g-chapter, .g-reticle, .hc-ring, .hc-mark, .hc-bubble, .label, .perf-box';
   const CONT = '#game-ui, #hero-ui, .g-bottom, .g-top, .g-right, .g-toast, .g-feed, .g-timers, .hc-touch, .g-touch, .hc-status, .hc-rail, .hc-tray, .g-choices';
-  const LEAF = '.g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
+  const LEAF = '.hm-strip, .g-objective, .g-next, .g-jobstat, .g-hint, .g-warning, .g-toastline, .g-timers > div, .g-sub, .g-choice, .g-bigtitle, .g-prompt, .hc-prompt, .g-archery, .g-carry, .g-dharma, .hc-wpn, .g-feedline, .hc-btn, .g-tbtn, .hc-panel, .hc-wheel, .g-heat, .g-lang, .pt-chip, .pt-panel, .g-teaser, .g-jobcard, .hc-stick, .hc-bars';
   const shown = (e) => {
     if (!e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
@@ -72,6 +75,10 @@ function measure() {
     if (ox > 1 && oy > 1) hits.push(`${a.n} "${a.text.slice(0, 24)}" x ${b.n} "${b.text.slice(0, 24)}" (${ox}x${oy})`);
   }
   const off = boxes.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > W + 0.5 || b.b > H + 0.5).map((b) => `${b.n} [${b.l},${b.t},${b.r},${b.b}]`);
+  // the safe area (a notch faked by the test through --safe-*): every piece inside it
+  const de = getComputedStyle(document.documentElement), ins = (k) => parseFloat(de.getPropertyValue(k)) || 0;
+  const sa = { t: ins('--safe-t'), r: ins('--safe-r'), b: ins('--safe-b'), l: ins('--safe-l') };
+  const unsafe = boxes.filter((b) => b.l < sa.l - 0.5 || b.t < sa.t - 0.5 || b.r > W - sa.r + 0.5 || b.b > H - sa.b + 0.5).map((b) => `${b.n} [${b.l},${b.t},${b.r},${b.b}]`);
   // touch targets: every control shown in the HUD, at least 44 x 44 px
   const small = [], keys = [], twice = [];
   if (touch) {
@@ -83,7 +90,7 @@ function measure() {
     const gp = document.querySelector('#game-ui .g-prompt'); const cb = document.querySelector('#hero-ui .hc-btn[data-hc="context"]');
     if (gp && shown(gp) && cb && shown(cb)) twice.push(`prompt "${gp.textContent.trim()}" and the context button "${cb.textContent.trim()}"`);
   }
-  return { W, H, touch, boxes: boxes.map(({ el, ...b }) => b), hits, off, small, keys, twice };
+  return { W, H, touch, boxes: boxes.map(({ el, ...b }) => b), hits, off, unsafe, sa, small, keys, twice };
 }
 
 async function run(name, opts, query, sizes) {
@@ -93,6 +100,8 @@ async function run(name, opts, query, sizes) {
   let pass = 0;
   const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (ok) pass++; else failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} [${name}] ${what}${!ok && detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 900) : ''}`); };
   const ctx = await browser.newContext(opts);
+  // the HUD mode of Settings (src/ui/hudmode.js): "Always on" unless asked
+  await ctx.addInitScript((m) => { try { const k = 'rathayuga.settings.v1'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.hud_mode = m; localStorage.setItem(k, JSON.stringify(s)); } catch { /* */ } }, process.env.HUD_MODE || 'classic');
   const page = await ctx.newPage();
   page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => R.errors.push(String(e)));
@@ -131,6 +140,7 @@ async function run(name, opts, query, sizes) {
       const tag = `${cname} ${w}x${h}`;
       check(`${tag}: no two HUD elements overlap`, m.hits.length === 0, m.hits);
       check(`${tag}: every HUD element on the screen`, m.off.length === 0, m.off);
+      if (m.sa.l || m.sa.r || m.sa.t || m.sa.b) check(`${tag}: every HUD element inside the safe area ${JSON.stringify(m.sa)}`, m.unsafe.length === 0, m.unsafe);
       if (touch) {
         check(`${tag}: every touch control at least 44 px`, m.small.length === 0, m.small);
         check(`${tag}: no keyboard signs on a touch screen`, m.keys.length === 0, m.keys);
@@ -155,6 +165,32 @@ async function run(name, opts, query, sizes) {
     await look('foot', 'on foot in the school', async (m, tag) => {
       if (touch) { const a = shownBtns(m).filter((n) => ACTION.includes(n)); check(`${tag}: at most 4 action buttons on foot`, a.length <= 4, a); }
     });
+  }
+  // ------------------------------------------------------------------ a notch: the safe-area insets faked (a phone held
+  // sideways with its notch on the left, round corners on the right, the home bar at the bottom)
+  if (want('notch') && touch) {
+    step('notch');
+    await home();
+    await E(() => { const r = document.documentElement.style; r.setProperty('--safe-l', '44px'); r.setProperty('--safe-r', '24px'); r.setProperty('--safe-b', '20px'); });
+    await frames(3);
+    await look('notch', 'on foot with a notch (44 px left, 24 px right, 20 px bottom)', async (m, tag) => {
+      const ok = await E(() => { const p = document.querySelector('.ui-pausebtn').getBoundingClientRect(); return p.left >= 44 + 12 - 1; });
+      check(`${tag}: the pause button clear of the notch (12 px)`, ok);
+    });
+    await E(() => { const r = document.documentElement.style; for (const k of ['--safe-l', '--safe-r', '--safe-b']) r.removeProperty(k); });
+    await frames(3);
+  }
+  // ------------------------------------------------------------------ the Compass mode: the strip in place of the radar
+  if (want('compass')) {
+    step('compass');
+    await home();
+    await E(() => window.__preview.ui.profiles.setSetting('hud_mode', 'compass'));
+    await frames(4); await sleep(700);
+    await look('compass', 'on foot in the Compass mode', async (m, tag) => {
+      check(`${tag}: the compass strip shown, the radar not`, m.boxes.some((b) => b.n.includes('hm-strip')) && !m.boxes.some((b) => b.n.includes('minimap')), m.boxes.map((b) => b.n).filter((n) => /strip|minimap/.test(n)));
+    });
+    await E((md) => window.__preview.ui.profiles.setSetting('hud_mode', md), process.env.HUD_MODE || 'classic');
+    await frames(4); await sleep(700);
   }
   // ------------------------------------------------------------------ a fight, the sword drawn
   if (want('melee')) {

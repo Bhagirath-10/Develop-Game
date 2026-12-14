@@ -22,6 +22,9 @@ import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
 import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
 import { PW } from './profile_words.js';
+import './hudmode_words.js';                                // the words of the HUD modes and the touch layout editor
+import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
+import { loadLayout } from './touch_layout.js';
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
@@ -336,6 +339,7 @@ class Ui {
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
       ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
+      ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], 'hm_note'],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
       ...this.perfRows(),
@@ -343,6 +347,7 @@ class Ui {
       ['invert_look', 'toggle'],
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
       ['touch_button_scale', 'slider', 75, 150, 5, '%'],
+      ['touch_layout', 'button', 's_touch_edit', null, null, null, 's_touch_note'],
       ['group', 's_group_sound'],
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['music', 'toggle'],
@@ -354,7 +359,7 @@ class Ui {
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
-    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', touch_layout: 's_touch_layout',
     master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf' };
   buildSettings(body, res) {
     body.classList.add('set');
@@ -385,6 +390,12 @@ class Ui {
         inp.addEventListener('pointerdown', () => this.focusEl(r));
         r.adjust = (d) => { audio.ui('tick'); this.setSetting(key, Math.min(max, Math.max(min, s[key] + d * step))); show(); };
         show();
+      } else if (type === 'button') {
+        // a page of its own (the touch layout editor, touch_editor.js)
+        ctl.innerHTML = `<button type="button" class="arr wide" data-ui="${'set_' + key + '_open'}">${esc(this.t(row[2]))}</button>`;
+        r.activate = () => { audio.ui('tick'); this.openSub(key); };
+        r.adjust = () => {};
+        ctl.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); this.focusEl(r); r.activate(); });
       } else if (type === 'toggle') {
         ctl.innerHTML = '<i></i><b></b>';
         const show = () => { r.classList.toggle('yes', !!s[key]); ctl.querySelector('b').textContent = s[key] ? this.t('s_on') : this.t('s_off'); };
@@ -410,6 +421,11 @@ class Ui {
     else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
+  }
+  // a Settings row's own page: the touch layout editor over the menu; back in Settings when it closes
+  openSub(key) {
+    if (key !== 'touch_layout' || this.editor) return;
+    this.editor = openTouchEditor({ lang: this.lang, onClose: () => { this.editor = null; } });
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
@@ -527,7 +543,7 @@ class Ui {
       const done = r.ctx.doneObjectives;
       const objs = [];
       for (const st of def.stages) for (const o of st.objectives || []) if (o.hud && (done.has(o.id) || st.id === r.ctx.stageId)) objs.push({ o, done: done.has(o.id) });
-      now.innerHTML = `<div class="jr-ch">${esc(this.t('chapter'))} ${def.chapter} · ${esc(this.t('mission'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
+      now.innerHTML = `<div class="jr-ch">${esc(def.chapter != null ? `${this.t('chapter')} ${def.chapter} · ${this.t('mission')}` : this.t('other_work'))}</div><h3>${esc(this.text(def.title))}</h3><p class="jr-sum">${esc(this.text(def.summary))}</p>` +
         `<ul class="jr-objs">${objs.map(({ o, done: d }) => `<li class="${d ? 'done' : 'now'}"><i></i>${esc(this.text(o.hud))}</li>`).join('')}</ul>`;
     } else now.innerHTML = `<h3>${esc(this.t('free_roam'))}</h3><p class="jr-sum">${esc(this.t(g ? 'j_no_mission' : 'j_none'))}</p>`;
     el('h4', 'jr-h', now, esc(this.t('j_log')));
@@ -952,6 +968,7 @@ class Ui {
   onKey(e) {
     const code = e.code; const m = this.mode;
     if (m === 'boot') return;
+    if (this.editor) { if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); this.editor.close(); } return; }      // the touch layout editor
     if (this.prof.inputKey(e)) return;                                       // typing a player's name
     if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(code)) return;     // browser keys (reload, devtools ...)
     if (this.device !== 'kb' && !e.repeat) { this.device = 'kb'; if (m !== 'play' && m !== 'intro') this.renderHintsOnly(); }
@@ -1037,6 +1054,7 @@ class Ui {
   }
 
   pollPad() {
+    if (this.editor) return;
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
@@ -1080,6 +1098,8 @@ class Ui {
     const u = this;
     return {
       profiles: u.prof.testApi(), medals: u.medals.testApi(),
+      // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
+      touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
       focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)

@@ -113,7 +113,10 @@ export class HeroControl {
   bridge() {
     const g = this.game; if (!g) return;
     const origInteract = g.interact.bind(g);
-    g.interact = () => this.social.interact(origInteract);
+    // E is the context button (as on a phone): by his horse or chariot it mounts before a talk with a mission person
+    // who stands within 3 m (the armoury master walking with him in ch01, a market keeper, an owner);
+    // what the mission wants (a start, a dropped thing, a talk it waits for) still comes first
+    g.interact = () => (this.seatAction() ? this.doContext() : this.social.interact(origInteract));
     this.origHurt = g.sys.hurtHero.bind(g.sys);
     g.sys.hurtHero = (amount) => {
       // the foe that struck: the nearest one fighting within 2.5 m
@@ -122,9 +125,10 @@ export class HeroControl {
       const dmg = this.melee.incoming(amount, att);
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
     };
-    // the mission's talk prompt is not shown over a foe (the context there is the fight)
+    // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
+    // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); this.social.prompt(); };
+    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st) g.hud.prompt('E', this.w(st)); else this.social.prompt(); };
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
@@ -207,6 +211,17 @@ export class HeroControl {
     if (thing) return 'pick_up';
     if (person) return 'talk';
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
+  }
+  // the context action when it is getting on his own horse or chariot and the mission wants nothing here (E's turn
+  // before the mission's generic talk: bridge()).  In the saddle E stays the mission's (a talk from the saddle, the
+  // travel offer, a side job); F and the touch button get off.
+  seatAction() {
+    const m = this.mount, g = this.game;
+    if (m.riding || m.driving || this.bow.aiming || (!m.horseNear(3) && !m.chariotNear())) return null;      // (E while aiming is dhyana)
+    if (g && (g.triggers.offered || g.droppedNear() || this.social.missionWants() || g.travelNow())) return null;
+    if (g && g.economy && g.economy.near) return null;          // at a market stall E is the keeper's talk menu (Trade first)
+    const act = this.contextAction();
+    return act === 'mount' || act === 'board' ? act : null;
   }
   doContext() {
     const act = this.contextAction(); const g = this.game;

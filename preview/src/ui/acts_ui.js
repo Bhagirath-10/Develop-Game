@@ -44,6 +44,14 @@ export class GestureWheel {
       this.el.appendChild(b);
       return { id: g, el: b };
     });
+    // on a phone it stays open until tapped, and the HUD (the pause and context buttons) steps aside under it: a close
+    // button, so it can be put away without making a gesture
+    if (sticky) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.dataset.hc = 'gesture_close'; x.textContent = '×'; x.setAttribute('aria-label', t('gestures_close'));
+      x.style.cssText = 'position:absolute;right:-4px;top:-4px;width:48px;height:48px;border-radius:50%;border:1px solid var(--hud-line);background:rgba(28,20,12,0.9);color:var(--hud-ink);font:400 26px/1 system-ui;cursor:pointer';
+      x.addEventListener('click', () => { if (performance.now() - this.openedAt < 300) return; this.show(false); });
+      this.el.appendChild(x);
+    }
     this.el.classList.add('on');
     h.ui.lastKey = '';
   }

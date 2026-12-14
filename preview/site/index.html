@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rathayuga Preview</title>
 <style>
   /* the Hindi text's fonts, from the page itself (copied by src/ui/copy_fonts.mjs, SIL OFL; nothing is fetched from the
@@ -49,8 +49,7 @@
   #game-ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; }
   #game-ui.hi { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", system-ui, sans-serif; }
   body.game:not(.debug) #hud { display: none; }
-  body.game #banner { font-size: 11px; padding: 4px 8px; top: 6px; }
-  body.game #banner small { display: none; }
+  body.game #banner { display: none; }   /* the review walker's label: not over the game a player plays */
   body.game #help { max-width: 400px; font-size: 11px; bottom: auto; top: 10px; left: 10px; padding: 6px 9px; }
   body:has(#game-ui.cine) #labels { display: none; }
   .g-letterbox i { position: fixed; left: 0; right: 0; height: 0; background: #000; transition: height 0.5s; }
@@ -313,6 +312,7 @@
   .set-ctl.choice b { min-width: 120px; text-align: center; font-weight: 600; color: #fff; }
   .set-ctl .arr { width: 30px; height: 30px; border: 1px solid rgba(217, 164, 65, 0.4); border-radius: 50%; background: none; color: var(--u-gold2); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 0 2px; }
   .set-ctl .arr:hover { background: rgba(224, 173, 79, 0.2); }
+  .set-ctl .arr.wide { width: auto; min-width: 96px; height: 34px; padding: 0 16px; border-radius: 17px; font-size: 14px; font-weight: 600; }
   .set-ctl.slider b, .set-ctl.toggle b { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .set-ctl input[type=range] { -webkit-appearance: none; appearance: none; width: 190px; height: 24px; background: none; cursor: pointer; margin: 0; }
   .set-ctl input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--u-gold) calc(var(--v, 0) * 100%), rgba(255, 245, 220, 0.18) 0); }
@@ -480,7 +480,7 @@
 
   /* ---- phones (landscape about 860 x 360) and other touch screens */
   @media (max-width: 640px), (pointer: coarse) {
-    .ui-pausebtn { display: flex; position: fixed; left: 10px; top: 10px; z-index: 4; width: calc(44px * var(--touch-scale)); height: calc(44px * var(--touch-scale)); gap: 6px; align-items: center; justify-content: center;
+    .ui-pausebtn { display: flex; position: fixed; left: var(--hm-l, 10px); top: var(--hm-t, 10px); z-index: 4; width: calc(44px * var(--touch-scale)); height: calc(44px * var(--touch-scale)); gap: 6px; align-items: center; justify-content: center;
                    border-radius: 50%; border: 1px solid var(--u-gold); background: rgba(28, 20, 12, 0.72); opacity: max(var(--touch-op), 0.5); padding: 0; cursor: pointer; }
     .ui-pausebtn i { display: block; width: 4px; height: 15px; border-radius: 1px; background: var(--u-ink); }
     #minimap { width: calc(110px * var(--hud)); height: calc(110px * var(--hud)); }
@@ -709,8 +709,15 @@
        top centre: one column (objective, round, timers, warning, hint, toast): nothing in it can overlap
        bottom left: the stick; bottom right: the action cluster (desktop: the prompt); bottom centre: subtitles */
   :root { --hud-bg: rgba(14, 11, 8, 0.6); --hud-bg2: rgba(14, 11, 8, 0.82); --hud-line: rgba(255, 244, 222, 0.22); --hud-r: 8px; --hud-ink: #f6eedd; --hud-dim: #c9bb9a;
-          --hud-gold: #e3ad4a; --hud-fs: 13px; --hud-fs-s: 11px; --hud-fs-l: 15px; --hud-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.55); }
-  body.game #minimap { top: var(--hud-m, 10px); right: var(--hud-m, 10px); width: var(--radar, calc(180px * var(--hud))); height: var(--radar, calc(180px * var(--hud))); border: 1px solid var(--hud-line); box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+          --hud-gold: #e3ad4a; --hud-fs: 14px; --hud-fs-s: 12px; --hud-fs-l: 15px; --hud-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.55);
+          /* the safe area of a phone with a notch or round corners (doc 18 HUD5; the page has viewport-fit=cover):
+             controls.js place() reads these and keeps every HUD piece inside them (a test sets them to fake a notch) */
+          --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+  /* Hindi: the letters with their matras are taller: a size more and more room between lines (doc 18 HUD5) */
+  #game-ui.hi, #hero-ui.hi { --hud-fs: 16px; --hud-fs-s: 13px; --hud-fs-l: 17px; }
+  #game-ui.hi .g-top, #game-ui.hi .g-feed, #game-ui.hi .g-sub, #game-ui.hi .g-choice, #hero-ui.hi .hc-panel, #hero-ui.hi .hc-status { line-height: 1.4; }
+  #game-ui.hi .g-feedline { font-size: 15px; line-height: 1.4; }
+  body.game #minimap { top: var(--hm-t, 10px); right: var(--hm-r, 10px); width: var(--radar, calc(180px * var(--hud))); height: var(--radar, calc(180px * var(--hud))); border: 1px solid var(--hud-line); box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
   .ui-pausebtn { border-color: var(--hud-line) !important; background: var(--hud-bg) !important; }
   #game-ui .g-lang { display: none; }
   body.game:not(.debug) #help { display: none; }      /* the keys are on the pause menu's Controls page, not over the play */            /* the language is a setting (Settings), not a button in play */
@@ -767,15 +774,15 @@
   .hc-status .g-dharma .lbl small { display: none; }
   body.hero-touch #hero-ui .hc-status .g-dharma .wh { width: 28px; height: 28px; } body.hero-touch .hc-status .g-dharma .lbl { display: none; }
   /* the feed: under the status, two lines at most */
-  #game-ui .g-feed { zoom: 1; top: var(--feed-t, 62px); left: var(--hud-m, 10px); right: auto; width: var(--feed-w, 340px); align-items: flex-start; gap: 4px; }
+  #game-ui .g-feed { zoom: 1; top: var(--feed-t, 62px); left: var(--hm-l, 10px); right: auto; width: var(--feed-w, 340px); align-items: flex-start; gap: 4px; }
   #game-ui .g-feed > * { zoom: var(--hud); }
-  #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 4px 10px; border: 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 12px; line-height: 1.3; text-align: left;
+  #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 4px 10px; border: 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 14px; line-height: 1.3; text-align: left;
                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  #game-ui .g-feedline.band { font-size: 12px; background: var(--hud-bg2); }
+  #game-ui .g-feedline.band { font-size: 14px; background: var(--hud-bg2); }
   /* the king's watch: under the bars */
-  #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hud-m, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
+  #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hm-r, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
   /* the desktop's Patra chip: left of the radar */
-  #hero-ui .pt-chip { top: var(--hud-m, 10px); right: calc(var(--radar, 180px) + var(--hud-m, 10px) + 12px); border-color: var(--hud-line); background: var(--hud-bg); border-radius: var(--hud-r); padding: 4px 9px 4px 5px; }
+  #hero-ui .pt-chip { top: var(--hm-t, 10px); right: calc(var(--radar, 180px) + var(--hm-r, 10px) + 12px); border-color: var(--hud-line); background: var(--hud-bg); border-radius: var(--hud-r); padding: 4px 9px 4px 5px; }
   /* a job's card: over the middle of the screen, clear of the columns */
   .g-jobcard { border-radius: var(--hud-r); }
   body.hero-touch .g-jobcard { left: 50%; right: auto; top: 50%; width: min(300px, 46vw); transform: translate(-50%, -50%); padding: 8px 12px; }
@@ -786,16 +793,16 @@
     #game-ui .g-teaser b { font-size: 15px; }
   }
   /* touch: the subtitles between the stick and the action cluster; the mission prompt is the context button */
-  body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: 8px; }
+  body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: calc(8px + var(--sa-b, 0px)); }
   body.hero-touch.hc-menu #game-ui .g-bottom { right: calc(var(--talk-w, 280px) + 20px); }
   body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
   body.hero-touch #game-ui .g-prompt { display: none !important; }
   body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }
-  body.hero-touch #game-ui .g-touch { right: 14px; bottom: 14px; gap: 12px; }
+  body.hero-touch #game-ui .g-touch { right: calc(14px + var(--sa-r, 0px)); bottom: calc(14px + var(--sa-b, 0px)); gap: 12px; }
   body.hero-touch #game-ui .g-tbtn { border-color: var(--hud-line); background: var(--hud-bg); }
   body.hero-touch #game-ui .g-tbtn.on, body.hero-touch #game-ui .g-tbtn.draw:active { background: var(--hud-gold); }
   /* touch: the talk menu takes the action cluster's corner (its buttons are put away while it is open) */
-  body.hero-touch .hc-talk { right: var(--hud-m, 10px); bottom: var(--hud-m, 10px); top: auto; transform: none; width: var(--talk-w, 280px); max-height: calc(100vh - var(--rcol-b, 160px) - 20px); }
+  body.hero-touch .hc-talk { right: var(--hm-r, 10px); bottom: var(--hm-b, 10px); top: auto; transform: none; width: var(--talk-w, 280px); max-height: calc(100vh - var(--rcol-b, 160px) - 20px); }
   body.hero-touch .hc-talk.on { grid-template-columns: 1fr 1fr; }
   body.hero-touch .hc-talk .hc-row { font-size: 13px; padding: 4px 8px; line-height: 1.15; }
 </style>

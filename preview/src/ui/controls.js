@@ -10,11 +10,12 @@ import * as THREE from 'three';
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
+import { HudMode } from './hudmode.js';
+import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const _v = new THREE.Vector3();
-const STICK_R = 56;
 
 // period signs drawn as small SVGs (no icon font): a fist, a blade, a mace, a spear, a bow, a shield ...
 export const ICON = {
@@ -38,7 +39,22 @@ export const ICON = {
   more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   meal: '<path d="M4 12h16a8 8 0 0 1-16 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',
   bundle: '<path d="M4 9l8-4 8 4-8 4zM4 9v6l8 4 8-4V9M12 13v6"/>',
+  // the context button's signs (doc 18 HUD4): what it will do now
+  talk: '<path d="M4 5h16v10H10l-5 4v-4H4z"/>',
+  mount: '<path d="M6 20l2-6-3-2 4-7 3 2 5 1 3 4-2 2-3-1-2 7"/>',
+  dismount: '<path d="M12 4v10M7 9l5 5 5-5M5 20h14"/>',
+  board: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M12 14v6M4 12h6M14 12h6"/>',
+  pick_up: '<path d="M7 13V7a1.5 1.5 0 0 1 3 0v4M10 11V5a1.5 1.5 0 0 1 3 0v6M13 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7 5 5 0 0 1-4-2l-3-4a1.5 1.5 0 0 1 2.3-2L7 15"/>',
+  mission: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8v5M12 16v.5"/>',
+  trade: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>',
+  pray: '<path d="M12 4c2 3 3 5 0 8-3-3-2-5 0-8zM5 15h14a7 4 0 0 1-14 0z"/>',
+  drink: '<path d="M8 4h8M9 4v3a6 6 0 1 0 6 0V4"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
+// the context action -> its sign (the gestures' signs are acts_ui.js's)
+const CTX_ICON = { talk: 'talk', mount: 'mount', take_horse: 'mount', dismount: 'dismount', leave_chariot: 'dismount', board: 'board', take_cart: 'board', pick_up: 'pick_up',
+  mission: 'mission', gprompt: 'mission', trade: 'trade', sit: 'g_sit', pray: 'pray', drink: 'drink', yield: 'g_yield', stand_up: 'jump', close_gestures: 'close',
+  takedown: 'fists', takedown_kill: 'sword', gesture: 'g_namaste' };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
 
 // One look for the whole play HUD (the tokens --hud-* are site/index.html's): one translucent dark panel, one corner
@@ -50,14 +66,14 @@ body.ui-on #hero-ui { visibility: hidden; }
 body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc-bars, body:has(#game-ui.cine) #hero-ui .hc-prompt, body:has(#game-ui.cine) #hero-ui .hc-status { visibility: hidden; }
 #hero-ui svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* the bars: under the radar, one thin row split like GTA's (prana | bala | dhyana), the horse's own row under it */
-.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--hud-m, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
+.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--hm-r, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
 .hc-bar { height: calc(5px * var(--hud, 1)); border-radius: 3px; background: rgba(0,0,0,0.55); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
 .hc-bar.prana { flex: 2 1 0; } .hc-bar.bala, .hc-bar.dhyana { flex: 1 1 0; } .hc-bar.horse { flex: 1 1 100%; }
 .hc-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); border-radius: 3px; transition: width 0.15s; }
 .hc-bar.prana i { background: #6fbf5a; } .hc-bar.bala i { background: #e3c25a; } .hc-bar.dhyana i { background: #6aa8f0; } .hc-bar.horse i { background: #c08a4a; }
 .hc-bar.prana.low i { background: #e2553a; } .hc-bar.low i { animation: hclow 0.6s infinite alternate; } @keyframes hclow { to { opacity: 0.45; } }
 /* the status (top left): the weapon and what the hero does with it, what he carries, the Dharma wheel */
-.hc-status { position: fixed; top: var(--hud-m, 10px); left: var(--st-l, 10px); height: var(--row-h, 44px); max-width: var(--st-w, 40vw); display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.hc-status { position: fixed; top: var(--hm-t, 10px); left: var(--st-l, 10px); height: var(--row-h, 44px); max-width: var(--st-w, 40vw); display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .hc-status > * { zoom: var(--hud, 1); flex: none; }
 .hc-wpn { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-shadow: var(--hud-shadow); }
 .hc-wpn > * { min-width: 0; flex: none; } .hc-wpn b { flex: 0 1 auto; }
@@ -109,9 +125,13 @@ body.hero-touch #hero-ui kbd, body.hero-touch #game-ui kbd { display: none !impo
 body:not(.hero-touch) .hc-wpn .ic { display: block; }
 body.hero-touch .hc-row { min-height: 46px; }
 .hc-btn { position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(14,11,8,0.5); color: var(--hud-ink);
-  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: max(var(--touch-op, 0.6), 0.72); padding: 0; box-sizing: border-box; }
+  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: var(--bo, max(var(--touch-op, 0.6), 0.72)); padding: 0; box-sizing: border-box; }
 .hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); opacity: 1; } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
 .hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
+.hc-btn[data-hc="context"] { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn[data-hc="context"] svg { width: 38%; height: 38%; }
+#hero-ui.hi .hc-btn { font-size: 12px; line-height: 1.15; } #hero-ui.hi .hc-btn small { font-size: 11px; }
+.hc-touch.swap .hc-btn.on { animation: hcswap 0.15s; } @keyframes hcswap { from { opacity: 0.2; } }
+.hc-safe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
 .hc-btn > span:not(.q):not(.pt-badge) { max-width: 90%; overflow: hidden; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
@@ -124,15 +144,14 @@ body.hero-touch .hc-row { min-height: 46px; }
 /* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
 body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
 body.hc-modal #hero-ui .hc-btn:not(.keep), body.hc-modal #game-ui .g-top, body.hc-modal #game-ui .g-feed, body.hc-modal #game-ui .g-heat, body.hc-modal #game-ui .g-right,
-body.hc-modal #game-ui .g-teaser, body.hc-modal #game-ui .g-jobcard, body.hc-modal #game-ui .g-bottom, body.hc-modal #hero-ui .pt-chip { visibility: hidden !important; }
+body.hc-modal #game-ui .g-teaser, body.hc-modal #game-ui .g-jobcard, body.hc-modal #game-ui .g-bottom, body.hc-modal #hero-ui .pt-chip, body.hc-modal #game-ui .g-minigame { visibility: hidden !important; }
 body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 `;
 
-// the touch layout: the action cluster's slots, centres in px from the bottom right corner at scale 1 (doc 11 C12.1):
-// A the big action, B left of it, C over it, D between them, X the context action (left of B), F over B (faster)
-const SLOT = { A: [62, 62, 80], B: [152, 40, 58], C: [40, 152, 58], D: [132, 132, 54], X: [242, 42, 62], F: [150, 118, 58] };
+// the touch layout: the action cluster round the right thumb is touch_layout.js's (a set of buttons for each state of
+// the hero, the player's own places from the layout editor); the top bar and its rail are placed here
 // the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
-const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'F'], ['slower', 'B'],
+const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'B'], ['slower', 'D'],
   ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
 const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
 const TRAY = ['patra', 'view'];
@@ -170,6 +189,9 @@ export class Controls {
       this.btn[name] = b;
     }
     this.trayOpen = false;
+    this.safeEl = el('div', 'hc-safe', this.root);            // reads the safe-area insets (a notch, round corners)
+    this.set = 'foot';
+    addEventListener('touchlayout', () => { this.placeKey = ''; this.lastKey = ''; });
     this.stickHome();
     this.setupTouch();
     // the browser's own click of a touch on one of these buttons (it acted on the press) is dropped: by the time it
@@ -191,6 +213,7 @@ export class Controls {
     addEventListener('resize', () => { this.placeKey = ''; this.place(); });
     this.tick = 0; this.lastKey = '';
     this.place();
+    this.hudMode = new HudMode(this);                         // Always on / Fade / Compass (hudmode.js)
   }
   t(k) { return this.h.w(k); }
 
@@ -203,36 +226,40 @@ export class Controls {
     const W = innerWidth, H = innerHeight, de = document.documentElement, cs = getComputedStyle(de);
     const hud = parseFloat(cs.getPropertyValue('--hud')) || 1, ts = parseFloat(cs.getPropertyValue('--touch-scale')) || 1;
     const touch = this.isTouch;
-    const key = [W, H, hud, ts, touch].join();
+    // the safe area (a notch, round corners: env(safe-area-inset-*) through index.html's --safe-*; doc 18 HUD5)
+    const ss = getComputedStyle(this.safeEl), px = (v) => Math.max(0, Math.round(parseFloat(v) || 0));
+    const sa = { t: px(ss.paddingTop), r: px(ss.paddingRight), b: px(ss.paddingBottom), l: px(ss.paddingLeft) };
+    const compass = document.body.classList.contains('hm-compass');
+    const key = [W, H, hud, ts, touch, sa.t, sa.r, sa.b, sa.l, compass, layoutKey()].join();
     if (key === this.placeKey) return; this.placeKey = key;
-    const M = 10;
-    const R = Math.round(touch ? Math.min(132, Math.max(92, H * 0.26)) * hud : 180 * hud);       // the radar
-    const bt = Math.max(44, Math.round(46 * Math.min(ts, 1.25)));                                 // a top-bar button
-    const pause = Math.max(44, Math.round(44 * ts));
-    const rowH = touch ? Math.max(bt, pause) : Math.round(44 * hud);
-    const u = Math.min(1.12, Math.max(0.86, H / 400)) * Math.min(Math.max(ts, 0.8), 1.25);
-    const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(340 * hud);
-    const side = Math.max(R, feedW) + M + 8;
-    const stL = touch ? M + pause + 6 + bt + 6 : M;
-    const railR = W - M - R - 8;
+    // the zones (touch_layout.js geometry: the margins inside the safe area, the radar, the rows, the cluster's scale)
+    const G = geometry({ W, H, sa, hud, ts, touch, compass });
+    const { M, ML, MR, MT, MB, R, bt, rowH, feedW, side, stL, railR, barsT, rcolB, topT, stick } = G; void MB;
     const set = (k, v) => de.style.setProperty(k, v);
-    set('--hud-m', M + 'px'); set('--radar', R + 'px'); set('--bars-t', (M + R + 6) + 'px');
-    set('--rcol-b', (M + R + 6 + 6 * hud + 14) + 'px');
+    set('--hud-m', M + 'px'); set('--hm-l', ML + 'px'); set('--hm-r', MR + 'px'); set('--hm-t', MT + 'px'); set('--hm-b', MB + 'px');
+    set('--sa-b', sa.b + 'px'); set('--sa-r', sa.r + 'px'); set('--sa-l', sa.l + 'px');
+    set('--radar', R + 'px'); set('--bars-t', barsT + 'px');
+    set('--rcol-b', rcolB + 'px');
     set('--row-h', rowH + 'px'); set('--st-l', stL + 'px');
-    set('--top-t', (M + rowH + 8) + 'px'); set('--top-side', side + 'px');
-    set('--feed-t', (M + rowH + 8) + 'px'); set('--feed-w', feedW + 'px');
-    // the slots of the cluster, in px
-    const S = {};
-    for (const [k, [x, y, s]] of Object.entries(SLOT)) S[k] = { x: W - x * u, y: H - y * u, s: Math.max(48, Math.round(s * u)) };
-    const xs = S.X; const zr = Math.round(W - (xs.x - xs.s / 2) + 10);
-    const stick = { x: W * 0.15, y: H * 0.72 };
-    const zl = Math.round(stick.x + STICK_R + 10);
+    set('--top-t', topT + 'px'); set('--top-side', side + 'px');
+    set('--cmp-t', (MT + rowH + 6) + 'px'); set('--cmp-w', Math.round(Math.max(200, Math.min(380, W - 2 * side))) + 'px');
+    set('--feed-t', (MT + rowH + 8) + 'px'); set('--feed-w', feedW + 'px');
+    this.G = G;
+    // the subtitles between the stick and the cluster: clear of every set's buttons at the bottom (the player's places too)
+    let zl = Math.round(stick.x + STICK_R + 10), zr = MR + 10;
+    if (touch) for (const sn of SET_ORDER) {
+      const P = placeSet(this.G, sn, SETS[sn].map((b) => b[0]));
+      for (const p of Object.values(P)) {
+        if (p.y + p.s / 2 < H - 150) continue;
+        if (p.x > W / 2) zr = Math.max(zr, Math.round(W - (p.x - p.s / 2) + 10)); else zl = Math.max(zl, Math.round(p.x + p.s / 2 + 10));
+      }
+    }
+    if (W - zl - zr < 180) { zl = Math.round(stick.x + STICK_R + 10); zr = Math.max(MR + 10, W - zl - 180); }
     set('--zone-l', zl + 'px'); set('--zone-r', zr + 'px');
     set('--talk-w', Math.round(Math.min(W * 0.5, Math.max(260, zr - 20))) + 'px');
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
     set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
-    this.G = { W, H, M, R, bt, pause, u, S, railR, rowH, stick };
     this.lastKey = '';
     this.stickHome();
   }
@@ -240,22 +267,24 @@ export class Controls {
   placeButtons(L) {
     const G = this.G; if (!G) return;
     const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
-    for (const [name, slot] of BTN) {
-      const b = this.btn[name]; if (!L[name]) continue;
-      if (slot === 'top') pos(b, G.M + G.pause + 6 + G.bt / 2, G.M + G.rowH / 2, G.bt);
-      else if (SLOT[slot]) { const sl = name === 'slower' ? G.S.B : name === 'target' ? G.S.D : G.S[slot]; pos(b, sl.x, sl.y, sl.s); }
+    if (L.weapon) pos(this.btn.weapon, G.ML + G.pause + 6 + G.bt / 2, G.MT + G.rowH / 2, G.bt);
+    // the action cluster: the set's places (touch_layout.js: the defaults or the player's own, pushed clear)
+    const P = placeSet(G, this.set, ACTION.filter((n) => L[n]));
+    for (const [n, p] of Object.entries(P)) {
+      const b = this.btn[n]; pos(b, p.x, p.y, p.s);
+      const o = p.o == null ? '' : String(p.o); if (b._o !== o) { b._o = o; if (o) b.style.setProperty('--bo', o); else b.style.removeProperty('--bo'); }
     }
     // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
     let x = G.railR;
     const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
     const rail = RAIL.filter((n) => L[n] && btnOf(n));
-    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.M + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.MT + G.rowH / 2, G.bt); x -= G.bt + 6; }
     // the status ends where the rail begins
     const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
     if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
     // the tray drops under "more"
     const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
-    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.M + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.MT + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
   }
   patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
@@ -335,7 +364,7 @@ export class Controls {
     };
     cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
   }
-  stickHome() { this.stickEl.style.left = (innerWidth * 0.15) + 'px'; this.stickEl.style.top = (innerHeight * 0.72) + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
+  stickHome() { const st = this.G ? this.G.stick : { x: innerWidth * 0.15, y: innerHeight * 0.72 }; this.stickEl.style.left = st.x + 'px'; this.stickEl.style.top = st.y + 'px'; this.stickEl.firstChild.style.transform = ''; this.stickEl.classList.remove('sprint'); }
   swipeDir() {
     const s = this.swipe, st = this.h.state; if (!s) return new THREE.Vector3(-Math.sin(st.yaw), 0, -Math.cos(st.yaw));
     const fwd = new THREE.Vector3(Math.sin(st.camYaw), 0, Math.cos(st.camYaw)), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
@@ -416,6 +445,7 @@ export class Controls {
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; const p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     // the rest ten times a second
     if (now - this.tick < 100) return; this.tick = now;
+    this.hudMode.update(now);
     this.place();
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
@@ -467,6 +497,9 @@ export class Controls {
     const h = this.h, c = h.ctxNow, g = h.game, w = h.weapons;
     const arch = !!(g && g.arch);
     const riding = h.mount.riding || h.mount.driving;
+    // the set of buttons for this state (touch_layout.js); a new set comes in with a short fade
+    const setNow = setOf(c, h.moves.crouch);
+    if (setNow !== this.set) { this.set = setNow; this.touch.classList.remove('swap'); void this.touch.offsetWidth; this.touch.classList.add('swap'); clearTimeout(this.swapT); this.swapT = setTimeout(() => this.touch.classList.remove('swap'), 200); }
     // [button] -> [action, icon, word] or null (hidden)
     const L = { weapon: ['weapon', w.current === 'fists' ? 'fists' : w.current, this.t('weapon')], satchel: ['satchel', 'satchel', this.t('satchel')], quick: ['quick', null, ''],
       more: ['more', 'more', ''] };
@@ -493,9 +526,10 @@ export class Controls {
     }
     // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
     const mp = g && g.hud.lastPrompt;
-    if (ctxAct === 'mission') L.context = ['context', null, verbOf(mp) || this.t('interact')];
-    else if (ctxAct) L.context = ['context', null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
-    else if (mp && !arch) L.context = ['gprompt', null, verbOf(mp) || this.t('interact')];
+    // (its sign says what it will do: doc 18 HUD4)
+    if (ctxAct === 'mission') L.context = ['context', 'mission', verbOf(mp) || this.t('interact')];
+    else if (ctxAct) L.context = ['context', CTX_ICON[ctxAct] || null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
+    else if (mp && !arch) L.context = ['gprompt', 'mission', verbOf(mp) || this.t('interact')];
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
     if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
@@ -512,7 +546,8 @@ export class Controls {
     if (L.view && !trayOn) delete L.view;
     if (pt && (badge || trayOn) && !h.wheelOpen && !(h.acts && h.acts.wheel.open)) L.patra = ['patra', null, ''];
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
-    const key = JSON.stringify(L) + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '');
+    const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +
+      (pt && pt.classList.contains('on') !== !!L.patra ? '?' + performance.now() : '');      // the Patra's own update turned its leaf on (patra.js)
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;
     this.placeButtons(L);

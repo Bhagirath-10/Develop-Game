@@ -57,7 +57,8 @@ export class Echoes {
     return get(this.lang) ?? get('en') ?? path;
   }
   text(t) { return !t ? '' : this.lang === 'hi' && t.hi ? t.hi : this.g.text(t); }
-  quote(t) { const x = this.text(t).replace(/^\([^)]*\)\s*/, '').replace(/\s+/g, ' ').trim(); return x.length > 70 ? x.slice(0, 68).replace(/\s+\S*$/, '') + '…' : x; }
+  // (its own full stop off: the line that quotes it puts its own after the closing mark, “I carry bows, not words”.)
+  quote(t) { const x = this.text(t).replace(/^\([^)]*\)\s*/, '').replace(/\s+/g, ' ').trim().replace(/\s*[.।]+$/, ''); return x.length > 70 ? x.slice(0, 68).replace(/\s+\S*$/, '') + '…' : x; }
 
   // ---------------------------------------------------------------- state (the save: toJson / fromJson)
   reset() {

@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
+import { mgw } from './minigame_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -415,7 +416,7 @@ export class MissionWorld {
     if (/recite/.test(e.minigame)) {
       let words = Array.isArray(p.words) ? p.words.map(String) : null;
       if (!words && p.message_text) words = c.text(p.message_text).split(/\s+/).filter(Boolean);
-      if (!words && p.message_flag) { const v = c.getFlag(p.message_flag); if (Array.isArray(v)) words = v.map(String); else if (typeof v === 'string' && v.includes(' ')) words = v.split(/\s+/); }
+      if (!words && p.message_flag) { const v = c.getFlag(p.message_flag); if (Array.isArray(v)) words = v.map(String); else if (typeof v === 'string' && /[|\s]/.test(v)) words = v.split(/[|\s]+/).filter(Boolean); }     // the data keeps them as a|b|c
       if (!words || !words.length) {
         words = ['word', 'for', 'word', 'as', 'it', 'was', 'given'];
         this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / message_text / message_flag): placeholder words`);
@@ -482,14 +483,16 @@ export class MissionWorld {
       el.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);min-width:320px;padding:10px 14px;background:rgba(12,9,6,0.88);border:1px solid rgba(217,164,65,0.6);border-radius:6px;color:#fff;font:15px system-ui;pointer-events:auto;text-align:center';
       (document.getElementById('game-ui') || document.body).appendChild(el);
     }
-    const title = `${mg.minigame.replace(/_/g, ' ')} <small style="color:#c9b896">(preview minigame) round ${Math.min(mg.round + 1, mg.rounds)} / ${mg.rounds}</small>`;
+    // a short title and the round in the player's language; no key numbers on a phone (src/game/minigame_words.js)
+    const lang = this.g.hud.lang, touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
+    const title = `${mgw(lang, mg.minigame)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
     if (mg.kind === 'recite') {
-      el.innerHTML = `<div>${title}</div><div style="margin:6px 0;color:#c9b896">${mg.words.slice(0, mg.round).join(' ')} …</div>` +
-        mg.options.map((w, i) => `<button type="button" data-w="${i}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${i + 1}. ${w}</button>`).join('');
+      el.innerHTML = `<div>${title}</div><div style="margin:6px 0;color:#c9b896">${mg.words.slice(0, mg.round).map((w) => String(w).replace(/_/g, ' ')).join(' ')} …</div>` +
+        mg.options.map((w, i) => `<button type="button" data-w="${i}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${touch ? '' : `${i + 1}. `}${String(w).replace(/_/g, ' ')}</button>`).join('');
       el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
     } else {
-      el.innerHTML = `<div>${title} · wins ${mg.wins} / ${mg.need}</div><div style="position:relative;height:16px;margin:8px 0;background:#3a2c1c;border-radius:3px">` +
-        `<b style="position:absolute;left:${mg.zone[0] * 100}%;width:${(mg.zone[1] - mg.zone[0]) * 100}%;top:0;bottom:0;background:#6a8a3a"></b><i style="position:absolute;top:-3px;width:4px;height:22px;background:#ffd640;left:0"></i></div><small>E / click: stop the marker in the green zone</small>`;
+      el.innerHTML = `<div>${title} · ${mgw(lang, 'wins', { n: mg.wins, of: mg.need })}</div><div style="position:relative;height:16px;margin:8px 0;background:#3a2c1c;border-radius:3px">` +
+        `<b style="position:absolute;left:${mg.zone[0] * 100}%;width:${(mg.zone[1] - mg.zone[0]) * 100}%;top:0;bottom:0;background:#6a8a3a"></b><i style="position:absolute;top:-3px;width:4px;height:22px;background:#ffd640;left:0"></i></div><small>${mgw(lang, touch ? 'help_touch' : 'help_kb')}</small>`;
       el.onclick = () => this.press();
     }
   }
