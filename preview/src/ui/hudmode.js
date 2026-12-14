@@ -95,6 +95,9 @@ export class HudMode {
       radar = mode === 'fade' && (riding || mission || heat > 0 || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
       if (first) { radar = false; bars = bars && fight; status = false; }
     }
+    // (the tests: the bars' age at the frame that hid them, and at the frame before; a slow computer's frames are seconds apart)
+    if (this.shown.bars && !bars) this.hid = { age: now - this.barsT, prev: this.barsAge }; else if (bars) this.hid = null;
+    this.barsAge = now - this.barsT;
     this.shown = { radar, bars, status };
     if (this.mm) this.mm.classList.toggle('hm-off', !radar);
     this.c.bars.classList.toggle('hm-off', !bars);
@@ -138,6 +141,7 @@ export class HudMode {
     return {
       mode: () => this.mode(), shown: () => ({ ...this.shown }), peek: () => this.peek(),
       since: () => ({ bars: performance.now() - this.barsT, status: performance.now() - this.statT }),
+      hid: () => (this.hid ? { ...this.hid } : null),
       compass: () => ({ on: getComputedStyle(this.cmp).display !== 'none', marks: [...this.cmp.querySelectorAll('i')].filter((e) => e.style.display !== 'none').map((e) => e.className + (e.textContent ? ':' + e.textContent : '')) }),
     };
   }

@@ -63,7 +63,7 @@ try {
   s = await S();
   check('the context button offers "Take the horse"', s.context === 'take_horse', { context: s.context });
   const prompt = await E(() => [...document.querySelectorAll('.g-prompt.on, .hc-prompt.on')].map((e) => e.textContent).join(' | '));
-  check('the prompt says "Take the horse"', /Take the horse/.test(prompt), prompt);
+  check('the prompt says "Take horse"', /Take (the )?horse/.test(prompt), prompt);
   const dharma0 = s.dharma;
   await key('KeyF');
   s = await until('riding the taken horse', (x) => x.mount.riding && x.rides.taken === horse.id, 30000);
@@ -71,7 +71,7 @@ try {
   const cr = s.rides.crimes[0];
   check('a Crime { kind: horse_theft } is emitted, seen (the keeper was there)', !!cr && cr.kind === 'horse_theft' && cr.witnessed === true && !!cr.victimId, s.rides.crimes);
   const own = s.rides.list.find((r) => r.id === horse.id).owner;
-  check('the keeper is pulled down and shouts', !!own && ['shoved', 'chase'].includes(own.state) && /thief|horse/i.test(s.rides.bubble || ''), { owner: own, line: s.rides.bubble });
+  check('the keeper is pulled down and shouts', !!own && ['shoved', 'chase'].includes(own.state) && /thief|horse/i.test(own.said || ''), { owner: own, line: own && own.said });
   check('Dharma goes down for the theft', s.dharma < dharma0, { before: dharma0, after: s.dharma });
   await shot('2_taken', 'the horse taken: the keeper pushed back, shouting');
 

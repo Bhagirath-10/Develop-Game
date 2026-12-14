@@ -81,8 +81,8 @@ try {
   check('HeatChanged sent on the bus', await emit('HeatChanged', { level: 2, seen: true }));
   a = await until('chase when wanted and seen', (x) => x.music.mood === 'chase', 20000);
   check('mood: chase (wanted level 2, seen)', a.music.mood === 'chase' && a.music.mix.drive > 0.5 && a.music.mix.battle === 0, { mood: a.music.mood, mix: a.music.mix });
-  await frames(4); await sleep(1500);
-  a = await A();
+  // the layers move with a time constant of the sound's own clock: waited for (a slow runner's frames are seconds apart)
+  a = await until('chase: the dhol up, the battle layer fading', (x) => x.music.gains.drive > 0.3 && x.music.gains.battle < 0.4 && (x.counts.music_drive || 0) > 0, 20000);
   check('chase: the dhol drives (layer up), the battle layer fading out', a.music.gains.drive > 0.3 && a.music.gains.battle < 0.4 && (a.counts.music_drive || 0) > 0, { gains: a.music.gains, drive: a.counts.music_drive });
   check('the watch shouts "Halt!" when the heat rises and he is seen', (a.counts.shout_halt || 0) > halts0, { halts: a.counts.shout_halt, folk: a.folk.n });
   await page.screenshot({ path: path.join(OUT, 'chase.png') });
@@ -98,7 +98,7 @@ try {
   await emit('HeatChanged', { level: 0, seen: false });
   a = await until('calm again once the heat is gone', (x) => x.music.mood === 'calm', 30000);
   await frames(4); await sleep(3000);
-  a = await A();
+  a = await until('calm again: the drums faded out', (x) => x.music.mood === 'calm' && x.music.gains.drive < 0.2 && x.music.gains.battle < 0.1 && x.music.gains.pulse < 0.25, 30000);
   check('mood: calm again, the drums faded out', a.music.mood === 'calm' && a.music.gains.drive < 0.2 && a.music.gains.battle < 0.1 && a.music.gains.pulse < 0.25, { mood: a.music.mood, gains: a.music.gains, log: a.music.log });
   const seq = a.music.log.filter((x) => !x.startsWith('sting'));
   let at = -1; const order = ['calm>combat', '>chase', '>calm'].every((want) => { const j = seq.findIndex((x, i) => i > at && x.endsWith(want)); if (j < 0) return false; at = j; return true; });
@@ -112,7 +112,8 @@ try {
   await emit('Commotion', { pos: 'hero', radius: 25, kind: 'fight' });
   await emit('MoneyChanged', { amount: 0.05, reason: 'test', total: 1.05 });
   await frames(4); await sleep(1200);
-  a = await A();
+  // the crowd is looked at twice a second (voices.js): waited for, while the panic is still strong
+  a = await until('Commotion: the crowd hushed', (x) => x.folk.panic > 0.5 && (x.folk.crowd === 0 || !x.folk.crowdOn || x.folk.crowd < 0.01), 20000);
   check('Crime (a witnessed theft): the watch shouts', (a.counts.shout_halt || 0) > (c0.counts.shout_halt || 0), { halts: a.counts.shout_halt, folk: a.folk.n });
   check('Commotion: panic, the crowd hushed', a.folk.panic > 0.5 && a.folk.n.commotion >= 1 && (a.folk.crowd === 0 || !a.folk.crowdOn || a.folk.crowd < 0.01), a.folk);
   const screamed = (a.counts.scream || 0) > (c0.counts.scream || 0);
