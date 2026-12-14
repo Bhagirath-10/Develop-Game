@@ -250,7 +250,7 @@ if (part('desktop')) {
   check('desktop starts as before: the low tier from the URL, Auto, no cap, no overlay', q.tier === 'low' && q.mode === 'auto' && !q.battery && q.cap === 0, { tier: q.tier, mode: q.mode, cap: q.cap });
   const deskNow = await shotDesk(o, 'desktop_low.png');
   // the pause Settings: the Graphics row
-  await page.mouse.click(640, 360); await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 8000 }).catch(() => {});
   if ((await E(() => window.__preview.ui.mode())) !== 'pause') await E(() => { const b = document.querySelector('.ui-pausebtn'); if (b) b.click(); });
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 }).catch(() => {});
