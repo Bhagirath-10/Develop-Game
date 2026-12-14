@@ -63,6 +63,7 @@ export class Curio {
     this.origin = { ...this.world.origin };
     // the animals stay home under a test driver (as the random events do) unless ?curio=1 or the test turns them on
     this.animalsOn = !navigator.webdriver || (g.params && g.params.get && g.params.get('curio') === '1');
+    this.pace = 1;                    // the animals' speed factor (a test hook)
     this.makeStones();
     g.bus.on('MissionStarted', () => this.dropAnimals());
   }
@@ -517,10 +518,11 @@ export class Curio {
       grant: (list) => { for (const i of list) if (!c.found(i)) c.take(i); return c.count(); },
       reset: () => { c.g.flags.delete(FLAG); c.str = undefined; c.sync(); c.yCache.clear(); return true; },
       setHour: (hr) => { c.g.setHour(hr); return c.glintNow(); },
+      pace: (v = 1) => { c.pace = v; return v; },
       animalsOn: (v = true) => { c.animalsOn = !!v; return c.animalsOn; },
       animal: (id) => { const a = c.animals.get(id); return a ? a.info() : null; },
       // stand `back` metres behind an animal (opposite the way it faces), on the ground
-      near: (id, back = 6) => { const a = c.animals.get(id); if (!a) return false; const p = a.pos.clone().add(V(-Math.sin(a.yaw) * back, 0, -Math.cos(a.yaw) * back)); const y = c.world.heightAt(p, false); if (y === null) return false; p.y = y; c.state.pos.copy(p); c.state.yaw = c.state.camYaw = a.yaw; c.h.moves.air = false; c.h.moves.vy = 0; return true; },
+      near: (id, back = 6, side = 0) => { const a = c.animals.get(id); if (!a) return false; const p = a.pos.clone().add(V(-Math.sin(a.yaw) * back - Math.cos(a.yaw) * side, 0, -Math.cos(a.yaw) * back + Math.sin(a.yaw) * side)); const y = c.world.heightAt(p, false); if (y === null) return false; p.y = y; c.state.pos.copy(p); c.state.yaw = c.state.camYaw = a.yaw; c.h.moves.air = false; c.h.moves.vy = 0; return true; },
       toCache: (id) => { const a = c.animals.get(id); if (!a || !a.cache) return false; const p = a.cache.position.clone().add(V(0.9, 0, 0)); const y = c.world.heightAt(p, false); p.y = y ?? p.y; c.state.pos.copy(p); c.h.moves.air = false; c.h.moves.vy = 0; return true; },
       secretKm: () => ({ at: SECRET.at, y: c.spotY('secret', SECRET.at, 'ground') }),
       numbers: () => c.numbers(),
@@ -549,7 +551,7 @@ class Animal {
     return this.c.local(pt, y);
   }
   km() { return this.c.world.toWorldKm(this.pos); }
-  info() { return { id: this.def.id, kind: this.def.kind, phase: this.phase, i: this.i, n: this.def.path.length, x: +this.pos.x.toFixed(2), y: +this.pos.y.toFixed(2), z: +this.pos.z.toFixed(2), cache: !!this.cache, opened: this.opened }; }
+  info() { return { id: this.def.id, kind: this.def.kind, phase: this.phase, i: this.i, n: this.def.path.length, x: +this.pos.x.toFixed(2), y: +this.pos.y.toFixed(2), z: +this.pos.z.toFixed(2), cache: !!this.cache, opened: this.opened, model: this.fly ? 'bird' : this.obj.userData.mixer ? 'built' : 'stand-in', meshes: (() => { let n = 0; this.obj.traverseVisible((o) => { if (o.isMesh) n++; }); return n; })() }; }
   // the logic step (0.25 s): notice the hero, lead on, wait, get lost
   step(s) {
     const c = this.c, me = c.state.pos; const d = Math.hypot(me.x - this.pos.x, me.z - this.pos.z);
@@ -573,7 +575,7 @@ class Animal {
   go(k) {
     const p = this.pointAt(k); if (!p) return;
     this.i = k; this.from.copy(this.pos); this.to.copy(p);
-    const L = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); this.dur = Math.max(0.6, L / this.def.speed); this.t = 0;
+    const L = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); this.dur = Math.max(0.6 / this.c.pace, L / (this.def.speed * this.c.pace)); this.t = 0;
     this.yaw = Math.atan2(p.x - this.pos.x, p.z - this.pos.z); this.arc = this.fly ? Math.min(8, 1.5 + L * 0.12) : 0;
   }
   arrive() {
@@ -603,7 +605,7 @@ class Animal {
     let dy = this.yaw - this.obj.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.obj.rotation.y += dy * Math.min(1, dt * 8);
     if (this.fly) {
       this.flap += dt * (moving ? 18 : 2);
-      const w = this.obj.userData.wings; const a = moving ? Math.sin(this.flap) * 0.9 : 0.05 * Math.sin(this.flap);
+      const w = this.obj.userData.wings; const a = moving ? Math.sin(this.flap) * 0.9 : 1.2 + 0.05 * Math.sin(this.flap);          // perched: folded down along the body
       if (w) { w[0].rotation.z = a; w[1].rotation.z = -a; }
       this.obj.rotation.x = moving ? -0.12 : 0;
     } else if (this.obj.userData.mixer) {

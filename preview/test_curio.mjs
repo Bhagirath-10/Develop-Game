@@ -62,7 +62,7 @@ async function run(name, opts) {
     const end = Date.now() + ms * SLOW;
     for (;;) { if (poll) await poll(); const s = await C(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { near: s.near, animals: s.animals, pan: s.pan, log: s.log.slice(-6) }); return null; } await frames(1); }
   };
-  const shot = async (file, note) => { await frames(2); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
+  const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(1500); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); R.shots.push({ file: path.relative(HERE, f), note }); step(path.basename(f)); };
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const cdp = touch ? await ctx.newCDPSession(page) : null;
   const tapCtx = async () => {
@@ -79,7 +79,8 @@ async function run(name, opts) {
   const lines = () => E(() => window.__lines.slice());
   // free roam: no mission running (a test browser starts at the first mission's giver)
   await E(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; });
-  await E(() => { window.__preview.curio.reset(); window.__preview.curio.animalsOn(true); });
+  // (the animals run 6x faster: software WebGL makes a few frames a second)
+  await E(() => { window.__preview.curio.reset(); window.__preview.curio.animalsOn(true); window.__preview.curio.pace(6); });
   const stand = (km, y) => E(([k, yy]) => window.__preview.curio.standAt(k, yy), [km, y ?? null]);
   const refresh = () => E(() => window.__preview.curio.refresh());
 
@@ -205,7 +206,10 @@ async function run(name, opts) {
       s = await until(`${id}: noticed, it leads`, (x) => { const a = x.animals.find((b) => b.id === id); return a && a.phase === 'lead'; }, 20000);
       const L = await lines();
       check(`${id}: its toast when it is first seen`, L.some((t) => /white crow|stray dog|kingfisher|कौआ|कुत्ता|किलकिला/i.test(t)), L.slice(-3));
-      if (id === 'dog') { await frames(6); await shot('dog_leads', 'the stray dog leads (its walk clip), the hero behind'); }
+      const an = (await C()).animals.find((a) => a.id === id);
+      check(`${id}: drawn (${an && an.model} model, visible meshes)`, an && an.meshes > 0, an);
+      await E((x) => window.__preview.curio.near(x, 4.5, 2.2), id); await E((x) => { const a = window.__preview.curio.animal(x); return a; }, id);
+      await frames(3); await shot(`${id}_leads`, `the ${id} leads, the hero behind it`);
       // follow: stand a few metres behind it (each time it waits at a point it goes on)
       s = await until(`${id}: followed to the end, the find is there`, (x) => { const a = x.animals.find((b) => b.id === id); return a && a.cache; }, 240000, async () => { await E((x) => window.__preview.curio.near(x, 6), id); });
       if (id === 'crow') await shot('crow_end', 'the white crow at the cremation grove, the clay pot it found');
