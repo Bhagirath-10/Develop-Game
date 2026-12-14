@@ -546,7 +546,8 @@ export class Controls {
     if (L.view && !trayOn) delete L.view;
     if (pt && (badge || trayOn) && !h.wheelOpen && !(h.acts && h.acts.wheel.open)) L.patra = ['patra', null, ''];
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
-    const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '');
+    const key = JSON.stringify(L) + this.set + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '') +
+      (pt && pt.classList.contains('on') !== !!L.patra ? '?' + performance.now() : '');      // the Patra's own update turned its leaf on (patra.js)
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;
     this.placeButtons(L);

@@ -88,6 +88,8 @@ const frames = async (k) => { const f0 = await E(() => window.__preview.frames);
 const cdp = await ctx.newCDPSession(page);
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
 const tapAt = async (p) => { await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await touch('touchEnd', []); await frames(2); };
+// a tap on a menu or the editor (the game is paused: no frames)
+const tapUi = async (p) => { await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await touch('touchEnd', []); await sleep(300); };
 const drag = async (a, b, n = 6) => { await touch('touchStart', [{ x: a.x, y: a.y, id: 8 }]); for (let i = 1; i <= n; i++) { await touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n, id: 8 }]); await sleep(30); } await touch('touchEnd', []); await sleep(150); };
 const centre = (sel) => E((s) => { const e = document.querySelector(s); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, sel);
 const tapSel = async (sel) => { await page.waitForSelector(sel, { state: 'visible', timeout: 60000 }); await page.locator(sel).scrollIntoViewIfNeeded(); await page.tap(sel); await sleep(250); };
@@ -221,7 +223,7 @@ try {
     await setMode('fade');
     await goHome();
     const a0 = await btnBox('attack');
-    const pb = await centre('.ui-pausebtn'); await tapAt(pb);
+    const pb = await centre('.ui-pausebtn'); await tapUi(pb);
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 });
     await tapSel('[data-ui="settings"]');
     await tapSel('[data-ui="set_touch_layout_open"]');
@@ -236,7 +238,7 @@ try {
     let L = await E(() => window.__preview.ui.touchLayout());
     check('editor: Strike dragged to a new place (kept)', Math.abs(st.places.attack.x - to.x) < 3 && Math.abs(st.places.attack.y - to.y) < 3 && !!L.sets.foot && !!L.sets.foot.attack, { place: st.places.attack, to, rec: L.sets.foot });
     // tap it: its size and opacity
-    await tapAt(st.places.attack);
+    await tapUi(st.places.attack);
     check('editor: a tap chooses the button (its size and opacity)', (await E(() => window.__preview.ui.touchEditor().sel)) === 'attack' && !!(await centre('#te .te-panel.on')));
     await page.locator('[data-ui="te_size"]').fill('120'); await sleep(150);
     await page.locator('[data-ui="te_opacity"]').fill('50'); await sleep(150);
@@ -281,7 +283,7 @@ try {
     const a5 = await btnBox('attack');
     check('back to the first player: his layout comes back', !!a5 && Math.abs(a5.x - a1.x) < 4 && Math.abs(a5.y - a1.y) < 4, { a1, a5 });
     // Reset
-    await tapAt(await centre('.ui-pausebtn'));
+    await tapUi(await centre('.ui-pausebtn'));
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 });
     await tapSel('[data-ui="settings"]');
     await tapSel('[data-ui="set_touch_layout_open"]');
@@ -308,7 +310,7 @@ try {
     const pb = await centre('.ui-pausebtn');
     check('notch: the pause button 12 px clear of the notch', pb && pb.x - pb.w / 2 >= 44 + 12 - 1, pb);
     // the editor refuses a drop in the notch
-    await tapAt(pb);
+    await tapUi(pb);
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 });
     await tapSel('[data-ui="settings"]');
     await tapSel('[data-ui="set_touch_layout_open"]');
