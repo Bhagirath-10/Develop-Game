@@ -48,7 +48,9 @@ export class Hud {
     this.setLang(this.lang);
   }
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (id || '').replace(/^npc_(o_|x_)?/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }
+  // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
+  // "Old chamberlain", not "S old chamberlain")
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (id || '').replace(/^npc_([a-z]_)?/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }
   item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');

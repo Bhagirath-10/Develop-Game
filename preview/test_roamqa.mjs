@@ -18,6 +18,9 @@
 //           a yield box left open closes when he gets on the horse.
 //   labels  phone: a name over the world (the place of the next mission, a side job's spot, a person) is not drawn
 //           over the objective column at the top ("Archery contest" read through "Next: The Dog and the Archer").
+//   minigame the palace courier (side_courier_palace): the words to say back are the chamberlain's message (the data
+//           keeps them as a|b|c and they fell back to "word for word as it was given"); the box says "Say it back ·
+//           Round 1 / 11", not "recite message (preview minigame)", in Hindi too; "Old chamberlain", not "S old chamberlain".
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720 and (labels) a phone held sideways (Pixel 7 landscape), ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -36,7 +39,7 @@ const OUT = path.join(HERE, 'out', 'roamqa');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo,market,flee,labels').split(',');
+const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo,market,flee,labels,minigame').split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
@@ -246,6 +249,25 @@ async function partLabels() {
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- minigame: the palace courier's message is the one to say back
+async function partMinigame() {
+  const { ctx, E, frames, shot } = await openPage('minigame', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  await E(() => window.__preview.ui.skipToPlay());
+  const started = await E(async () => { const C = window.__preview.game.campaign(); const ok = await C.start('side_courier_palace'); return ok; });
+  const end = Date.now() + 120000 * SLOW; let mg = null;
+  while (Date.now() < end) { mg = await E(() => { const m = window.__preview.game._game.sys.mg; const el = document.querySelector('.g-minigame'); return m && el ? { words: m.words.slice(), options: m.options.slice(), text: el.textContent } : null; }); if (mg) break; await frames(2); }
+  const gaps = await E(() => Object.keys(window.__preview.game.gaps().systems || {}).filter((k) => /recite/.test(k)));
+  const name = await E(() => window.__preview.game._game.hud.name('npc_s_old_chamberlain'));
+  check('the palace courier: the words to say back are the chamberlain\'s message (not placeholder words), shown plainly',
+    !!started && mg && mg.words.join(' ').includes('twenty') && mg.words.includes('boats') && !gaps.length && !/preview|_|undefined/.test(mg.text) && /Say it back/.test(mg.text), { started, mg, gaps });
+  check('a roster name without its group letter ("Old chamberlain", not "S old chamberlain")', name === 'Old chamberlain', name);
+  await shot('recite', 'say the message back: the real words, a short title');
+  await E(() => window.__preview.game._game.hud.setLang('hi')); await E(() => window.__preview.game._game.sys.drawMinigame()); await frames(2);
+  const hi = await E(() => document.querySelector('.g-minigame') ? document.querySelector('.g-minigame').textContent : '');
+  check('the small game\'s title in Hindi when Hindi is chosen', /दोहराएँ/.test(hi) && !/Say it back|Round/.test(hi), hi);
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- banner: no "Preview, not the game" over the game
 async function partBanner() {
   const { ctx, E, frames, shot } = await openPage('banner', { viewport: { width: 1280, height: 720 } }, '?q=low');
@@ -263,6 +285,7 @@ try {
   if (PARTS.includes('market')) await partMarket();
   if (PARTS.includes('flee')) await partFlee();
   if (PARTS.includes('labels')) await partLabels();
+  if (PARTS.includes('minigame')) await partMinigame();
 } catch (e) { failed = true; console.error(e); report.crash = String(e && e.stack || e); }
 check('no page errors', report.errors.length === 0, report.errors.slice(0, 4));
 report.passes = passes; report.failed = failed;
