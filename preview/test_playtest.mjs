@@ -4,6 +4,7 @@
 // Env: PLAYTEST_ONLY=desktop|phone
 // Writes preview/out/playtest/report.json and pictures; exits with 1 on a failed check or a page error.
 //  1. HUD: the Dharma wheel (and its feed, the timers) sat on top of the hero's bars under the map (both at 196 px);
+//     (the wheel is in the status at the top left now: test_hud.mjs checks every HUD box for overlaps)
 //     at another HUD scale it was further off (its own zoom scaled its top a second time).
 //  2. Walk and talk (ch01 "Take the bows to the range"): the armoury master followed on the player's track, right
 //     between the camera and the hero, his head and spear filling the middle of the screen the whole walk.
@@ -71,7 +72,8 @@ async function run(name, opts, query) {
       const btns = await E(() => [...document.querySelectorAll('#hero-ui .hc-btn.on, .ui-pausebtn')].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, n: b.dataset.hc || 'pause' }; }));
       check(`phone HUD ${hud * 100} %: the Dharma wheel overlaps neither the bars, the map nor a button`, shown && !overlap(dh, bars) && !overlap(dh, map) && !btns.some((b) => overlap(dh, b)), { dh, bars, map });
     } else {
-      check(`HUD ${hud * 100} %: the Dharma wheel is under the hero's bars, not on them`, shown && !overlap(dh, bars) && dh.t >= bars.b && dh.t - bars.b < 24 * hud && dh.t >= map.b, { map, bars, dharma: dh });
+      // the wheel is in the status (top left, src/ui/controls.js); the bars under the map (top right)
+      check(`HUD ${hud * 100} %: the Dharma wheel is on neither the hero's bars nor the map`, shown && !overlap(dh, bars) && !overlap(dh, map) && bars.t >= map.b, { map, bars, dharma: dh });
       check(`HUD ${hud * 100} %: the feed starts under the Dharma wheel`, feed && feed.t >= dh.b, { dharma: dh, feed });
     }
     if (hud === 1) await shot('hud', 'the bars under the map, the Dharma wheel under them');
@@ -92,12 +94,13 @@ async function run(name, opts, query) {
   if (name === 'phone') {
     const boxes = await E(() => {
       const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, n: e.className.split(' ')[0] + (e.dataset.hc ? ':' + e.dataset.hc : '') }; };
-      const info = [...document.querySelectorAll('.g-right > .on')].map(r);
-      const ctl = [...document.querySelectorAll('#hero-ui .hc-btn.on, #hero-ui .hc-bars, .g-dharma.on, #minimap, .ui-pausebtn, .hc-stick')].map(r);
+      // what he carries is a chip in the status (top left); the mission's prompt is the context button (test_hud.mjs checks every context)
+      const info = [...document.querySelectorAll('.hc-status .g-carry.on, #hero-ui .hc-btn.on[data-hc="context"]')].map(r);
+      const ctl = [...document.querySelectorAll('#hero-ui .hc-btn.on:not([data-hc="context"]), #hero-ui .hc-bars, .g-dharma.on, #minimap, .ui-pausebtn, .hc-stick')].map(r);
       return { info, ctl };
     });
     const hits = []; for (const a of boxes.info) for (const c of boxes.ctl) if (overlap(a, c)) hits.push(`${a.n} on ${c.n}`);
-    check('phone: the carry card and the action prompt are on screen and overlap no button, the bars or the map', boxes.info.length >= 2 && hits.length === 0 && boxes.info.every((a) => a.l >= 0 && a.r <= vpW && a.t >= 0), { hits, info: boxes.info });
+    check('phone: the carry chip (and the context button, when there is one) are on screen and overlap no button, the bars or the map', boxes.info.length >= 1 && hits.length === 0 && boxes.info.every((a) => a.l >= 0 && a.r <= vpW && a.t >= 0), { hits, info: boxes.info });
   }
 
   // ------------------------------------------------------------ 2. walk and talk: he walks at the side, not in the view

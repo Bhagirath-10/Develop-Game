@@ -81,7 +81,7 @@ const LAYOUT = [
 ];
 
 // footpaths (worn earth) between the places, as lines of points
-const PATHS = [
+export const PATHS = [
   { w: 2.2, pts: [[-20, -20], [-9, -3], [0, 12], [14, 15.5], [26, 16]] },
   { w: 2.0, pts: [[26, 16], [0, 4], [-30, -6], [-60, -15], [-87, -20]] },
   { w: 3.2, a: 0.5, pts: [[-90, -20], [-128, -21], [-165, -20]] },

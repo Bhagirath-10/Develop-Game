@@ -5,6 +5,7 @@
 // (shown on the mini-map too), a click on it takes it away.
 import { BLIP_KINDS, drawBlip } from './radar_kinds.js';
 import { gpsRoute, heatCircle, gpsPlanNow } from './radar.js';
+import { tileMaps } from './mappaint.js';
 const BIOME = {
   riverine_farmland: '#9c9a62', city: '#a98d6b', dry_deciduous_forest: '#6f7840', sal_forest: '#506a3a', dry_grassland: '#b4a46a',
   siwalik_foothills: '#8b7c5e', terai_grassland: '#8f9f62', ravines: '#9d7b56', aravalli_scrub: '#a8885d', battlefield_plain: '#b49d6c',
@@ -93,7 +94,8 @@ export class PauseMap {
     this.view = { x: 8.7, y: 9.3, s: 220 };
     this.labels = true; this.imgs = new Map(); this.pointers = new Map(); this.dirty = true;
     this.base = this.paintBase();
-    for (const t of opts.manifest.tiles) if (t.map) { const im = new Image(); im.onload = () => this.redraw(); im.src = opts.base + t.map; this.imgs.set(t.id, { t, im }); }
+    // the built tiles: their painted maps (src/ui/mappaint.js; the radar paints them, the rest are finished now)
+    const tm = tileMaps(); if (tm) tm.finish(1500);
     const cv = this.cv;
     cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() }); this.moved = this.pointers.size > 1; });
     cv.addEventListener('pointermove', (e) => {
@@ -189,13 +191,13 @@ export class PauseMap {
     // base
     const [bx, by] = this.toScreen(0, H);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(this.base, bx, by, 16 * s, H * s);
-    // built tiles: their own pictures
-    for (const { t, im } of this.imgs.values()) {
-      if (!im.complete || !im.naturalWidth) continue;
+    // built tiles: their painted maps
+    const tm = tileMaps();
+    if (tm) for (const e of tm.w.tiles.values()) {
+      const t = e.tile; const im = tm.get(t.id); if (!im) continue;
       const [x, y] = this.toScreen(t.x, t.y + 1); const z = s;
       if (x > w || y > h || x + z < 0 || y + z < 0) continue;
-      ctx.globalAlpha = s < 90 ? 0.75 : 1; ctx.drawImage(im, x, y, z, z); ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(255,220,150,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, z - 1, z - 1);
+      ctx.drawImage(im, x, y, z, z);
     }
     // land the story has not opened yet: hatched, with "Not yet"
     const chapter = this.o.chapter(); const lang = this.o.lang();
@@ -231,6 +233,23 @@ export class PauseMap {
         const p = r.points[Math.floor(r.points.length / 2)]; const [cx, cy] = this.toScreen(p[0], p[1]);
         ctx.font = `italic 11px ${serif}`; ctx.fillStyle = '#20504a'; ctx.strokeStyle = 'rgba(244,234,214,0.6)'; ctx.lineWidth = 3;
         const nm = r.name[lang] || r.name.en; ctx.strokeText(nm, cx + 14, cy); ctx.fillText(nm, cx + 14, cy);
+      }
+    }
+    // the names of the towns and places of the built tiles (src/ui/mappaint.js), bold over the land
+    if (this.labels && tm && s >= 150) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const shown = [];
+      for (const p of tm.places()) {
+        const big = p.kind === 'capital' || p.kind === 'town' || p.kind === 'city';
+        if (p.kind === 'poi' || (!big && s < 700)) continue;      // (the places' own icons carry their names)
+        const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
+        if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
+        shown.push([x, y]);
+        const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
+        ctx.font = `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
+        ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
+        const nm = big ? p.name.toUpperCase() : p.name;
+        ctx.strokeText(nm, x, y - (big ? 0 : 16)); ctx.fillText(nm, x, y - (big ? 0 : 16));
       }
     }
     // places of the built tiles

@@ -1,5 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
@@ -685,6 +686,7 @@ function updateCamera(dt) {
       if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
     }
   }
+  if (!state.fast) d = crownLimit(world, pivot, back, d);          // out of the tree crowns (src/game/player/mountcollide.js)
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)
