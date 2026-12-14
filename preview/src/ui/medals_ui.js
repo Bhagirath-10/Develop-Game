@@ -147,7 +147,8 @@ export class MedalsUi {
       u.setWaypoint(rp.waypoint || null);
       return r;
     });
-    setTimeout(() => { u.restoring = false; }, 200);
+    // the story as it was, with the new medals: saved once now that it is back (an autosave, as after a pass)
+    setTimeout(() => { u.restoring = false; u.autosave(); }, 200);
     this.lastReplay.restored = true;
     this.log.push({ t: 'back', id: rp.id });
     if (!save.body.missions.active) this.want('replay');
