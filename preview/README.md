@@ -480,7 +480,8 @@ Hindi text uses two fonts that come with the page (no internet needed, also in t
 
 ## Phone pack (the Android app)
 
-The Android app (`android/`, `.github/workflows/android.yml`) carries the whole page inside its APK. The desktop page's
+The Android app (`android/`, `.github/workflows/android.yml`) carries the page inside its APK (since MO4 only the first
+pack, the rest is downloaded once: below). The desktop page's
 models are about 415 MB (each character about 12 MB: some 200k triangles, float geometry, PNG textures), which made
 an APK of about 300 MB. `mobile_pack.mjs` makes a phone copy of a built page; the workflow packs that copy, the
 desktop page keeps the full models:
