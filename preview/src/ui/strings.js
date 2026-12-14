@@ -43,7 +43,7 @@ export const S = {
     j_started: 'Started', j_passed: 'Done', j_failed: 'Failed', j_checkpoint: 'Checkpoint', j_objective_now: 'Now',
     // settings
     s_language: 'Language', s_system: 'System', s_subtitles: 'Subtitles', s_on: 'On', s_off: 'Off', s_story: 'Story only', s_sub_size: 'Subtitle size',
-    s_sub_bg: 'Subtitle shade', s_speaker: 'Speaker names', s_quality: 'Graphics', s_auto: 'Auto', s_phone: 'Phone', s_low: 'Low', s_medium: 'Medium', s_high: 'High',
+    s_sub_bg: 'Subtitle shade', s_speaker: 'Speaker names', s_quality: 'Graphics', s_auto: 'Auto', s_phone: 'Phone', s_low: 'Low', s_medium: 'Medium', s_high: 'High', s_balanced: 'Balanced', s_battery: 'Battery (30 fps)', s_warm: 'warm',
     s_hud: 'HUD size', s_shake: 'Camera shake', s_invert: 'Invert look', s_touch_op: 'Button opacity', s_touch_scale: 'Button size',
     s_master: 'Volume', s_music: 'Music volume', s_sfx: 'Effects volume', s_difficulty: 'Difficulty', d_katha: 'Easy', d_yoddha: 'Normal', d_maharathi: 'Hard',
     s_group_lang: 'Language', s_group_display: 'Display', s_group_controls: 'Controls', s_group_sound: 'Sound', s_group_game: 'Game',
@@ -94,7 +94,7 @@ export const S = {
     j_no_mission: 'अभी कोई मिशन नहीं। सुनहरे अक्षर तक जाइए।', j_heard: 'सुना', j_done: 'पूरा',
     j_started: 'शुरू', j_passed: 'पूरा', j_failed: 'विफल', j_checkpoint: 'चेकपॉइंट', j_objective_now: 'अभी',
     s_language: 'भाषा', s_system: 'सिस्टम', s_subtitles: 'उपशीर्षक', s_on: 'चालू', s_off: 'बंद', s_story: 'केवल कथा', s_sub_size: 'उपशीर्षक का आकार',
-    s_sub_bg: 'उपशीर्षक की छाया', s_speaker: 'बोलने वाले का नाम', s_quality: 'ग्राफ़िक्स', s_auto: 'स्वतः', s_phone: 'फ़ोन', s_low: 'कम', s_medium: 'मध्यम', s_high: 'ऊँची',
+    s_sub_bg: 'उपशीर्षक की छाया', s_speaker: 'बोलने वाले का नाम', s_quality: 'ग्राफ़िक्स', s_auto: 'स्वतः', s_phone: 'फ़ोन', s_low: 'कम', s_medium: 'मध्यम', s_high: 'ऊँची', s_balanced: 'संतुलित', s_battery: 'बैटरी (30 fps)', s_warm: 'गरम',
     s_hud: 'HUD का आकार', s_shake: 'कैमरा हिलना', s_invert: 'देखना उलटें', s_touch_op: 'बटन की पारदर्शिता', s_touch_scale: 'बटन का आकार',
     s_master: 'आवाज़', s_music: 'संगीत की आवाज़', s_sfx: 'प्रभावों की आवाज़', s_difficulty: 'कठिनाई', d_katha: 'आसान', d_yoddha: 'सामान्य', d_maharathi: 'कठिन',
     s_group_lang: 'भाषा', s_group_display: 'दृश्य', s_group_controls: 'नियंत्रण', s_group_sound: 'ध्वनि', s_group_game: 'खेल',

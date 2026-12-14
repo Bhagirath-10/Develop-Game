@@ -333,7 +333,7 @@ class Ui {
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
-      ['quality', 'choice', [['auto', 's_auto'], ['phone', 's_phone'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
+      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
       ...this.perfRows(),
@@ -415,11 +415,12 @@ class Ui {
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
+  // Graphics: Auto / High / Balanced / Battery (30 fps) (main.js setQualityMode; doc 18 MO3)
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
-    if (q === 'auto') { if (!boot) this.c.setAutoQuality(true); return; }
-    this.c.setAutoQuality(false); this.c.setQuality(q);
+    if (q === 'auto' && boot) return;
+    this.c.setQualityMode(q);
   }
 
   // ---------------------------------------------------------------- saves
