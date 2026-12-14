@@ -14,7 +14,8 @@
 //           does not offer Trade (the context button gets off there); the talk menu at a stall (Trade in it) has no
 //           stall prompt left under it.
 //   flee    wanted, a watchman at his side and his own horse by him: the context button (E) gets on the horse; it
-//           offered only "Yield" there, so the horse could not be used to get away (a step away, the yield comes back).
+//           offered only "Yield" there, so the horse could not be used to get away (a step away, the yield comes back);
+//           a yield box left open closes when he gets on the horse.
 //   labels  phone: a name over the world (the place of the next mission, a side job's spot, a person) is not drawn
 //           over the objective column at the top ("Archery contest" read through "Next: The Dog and the Archer").
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
@@ -209,6 +210,12 @@ async function partFlee() {
   let h = await H();
   check('E gets him on the horse with the watch at hand (a flight is possible)', h.mount.riding && !(await E(() => window.__preview.game.heat.state().parley)), { riding: h.mount.riding, parley: await E(() => window.__preview.game.heat.state().parley) });
   await shot('flee', 'on the horse with the watch at his side');
+  // a yield box opened on foot goes away when he gets on the horse (it stayed on screen in the saddle)
+  await E(() => { const h = window.__preview.hero._h, H = window.__preview.game.heat._h; h.mount.dismount(true); const can = H.canYield; H.canYield = () => true; H.offerYield(); H.canYield = can; });
+  const opened = await E(() => window.__preview.game.heat.state().parley);
+  await E(() => window.__preview.hero._h.mount.mount()); await frames(3);
+  const after = await E(() => ({ parley: window.__preview.game.heat.state().parley, choices: !!document.querySelector('#game-ui .g-choices.on') }));
+  check('the yield box closes when he gets on the horse', !!opened && !after.parley && !after.choices, { opened, ...after });
   // off the horse and away from it: the yield is offered by the watchman again
   await E(() => { const h = window.__preview.hero._h; h.mount.dismount(true); const p = h.state.pos; const x = h.mount.horse; const away = p.clone().sub(x.pos).setY(0).normalize(); h.state.pos.copy(h.freeSpot(p.clone().addScaledVector(away, 6), 2, 0.3)); });
   await E(() => window.__preview.game.heat.guardTo(1.8)); await frames(3);

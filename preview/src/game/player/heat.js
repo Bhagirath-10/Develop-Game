@@ -382,7 +382,8 @@ export class Heat {
   }
   updateYield() {
     const n = this.parley.guard; const hero = this.heroF0.copy(this.g.state.pos).sub(this.g.root.position);
-    if (!n || !this.standing(n) || fd(n.pos, hero) > 6 || this.level === 0 || this.g.choice) this.closeYield();
+    const h = this.hero();
+    if (!n || !this.standing(n) || fd(n.pos, hero) > 6 || this.level === 0 || this.g.choice || (h && (h.mount.riding || h.mount.driving))) this.closeYield();   // in the saddle: away, not yielding
   }
   closeYield() { if (!this.parley) return; this.parley = null; if (!this.g.choice) this.g.hud.choices(null); }
   pick(id) {
