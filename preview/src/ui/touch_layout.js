@@ -129,7 +129,9 @@ export function geometry(o) {
   const room = H - sa.b - CLUSTER_TOP * u - GAP - 60 - (M + sa.t);
   const R = Math.round(touch ? Math.min(Math.min(132, Math.max(92, H * 0.26)) * hud, Math.max(72, room)) : 180 * hud);
   const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(340 * hud);
-  const side = Math.max(R, feedW) + M + 8 + Math.max(sa.l, sa.r);
+  // the top column (objective, hints, the new-mission card) between the sides: on a touch screen also clear of the
+  // context button's column (on a 640 px phone the card under the objective came down onto it)
+  const side = Math.max(Math.max(R, feedW) + M + 8, touch ? Math.round((SLOT.X[0] + SLOT.X[2] / 2) * u) + GAP : 0) + Math.max(sa.l, sa.r);
   const stL = touch ? ML + pause + 6 + bt + 6 : ML;
   const railR = compass ? W - MR : W - MR - R - 8;
   const barsT = compass ? MT + rowH + 6 : MT + R + 6;
