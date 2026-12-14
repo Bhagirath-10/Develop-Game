@@ -4,7 +4,8 @@ plays exists, ids match file names and are unique, chapters are 1..18; when the 
 characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
-length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3)."""
+length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3);
+a remembered choice names payoffs that a later mission defines at one of its stages, and every payoff is named (CE2)."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -144,6 +145,32 @@ for f in sorted(os.listdir(mdir)):
         ids = {x['id'] for x in m.get('global_fail', [])} | {x['id'] for s in m.get('stages', []) for x in s.get('fail', [])}
         bad = sorted(k for k in tips if k != 'any' and k not in ids)
         check(not bad, '%s: every fail_tips key is a fail of the mission' % f + ('' if not bad else ' (unknown: %s)' % ', '.join(bad)))
+# remembered choices and their payoffs (doc 18 CE2): a choice someone will remember names at least one payoff; every
+# payoff id is defined once, by a mission of the same or a later chapter, at one of its stages; every payoff is named
+remembers = []; payoffs = {}
+for f in sorted(os.listdir(mdir)):
+    if not f.endswith('.json'): continue
+    try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
+    except Exception: continue
+    sids = {s['id'] for s in m.get('stages', [])}
+    for p in m.get('payoffs', []):
+        check(p['id'] not in payoffs, '%s: payoff %s is defined once' % (f, p['id']))
+        check(p['stage'] in sids, '%s: payoff %s is said at a stage of the mission (%s)' % (f, p['id'], p['stage']))
+        check(bool(p['text'].get('hi')), '%s: payoff %s has its Hindi line' % (f, p['id']))
+        payoffs[p['id']] = (m['id'], m.get('chapter') or 0)
+    for c in m.get('dialogue', []):
+        for ch in c.get('choices', []):
+            if 'remember' in ch or 'payoff_ids' in ch: remembers.append((m['id'], m.get('chapter') or 0, c['id'], ch))
+named = set()
+for mid, chn, conv, ch in remembers:
+    ids = ch.get('payoff_ids') or []
+    check('remember' in ch and len(ids) >= 1, '%s %s.%s: a remembered choice names at least one payoff' % (mid, conv, ch['id']))
+    for i in ids:
+        named.add(i)
+        check(i in payoffs, '%s %s.%s: payoff %s exists' % (mid, conv, ch['id'], i))
+        if i in payoffs: check(payoffs[i][1] >= chn and payoffs[i][0] != mid, '%s %s.%s: payoff %s comes later (%s)' % (mid, conv, ch['id'], i, payoffs[i][0]))
+check(not (set(payoffs) - named), 'every payoff is named by a remembered choice' + ('' if not (set(payoffs) - named) else ' (not named: %s)' % ', '.join(sorted(set(payoffs) - named))))
+check(6 <= len(payoffs) <= 12, 'remembered choices are rare: %d payoffs over the game (doc 18 CE2)' % len(payoffs))
 # hero balance (doc 16 MC4): story missions by the hero the player plays stay within 3 points of 40 / 30 / 30
 by_hero = {}
 for f in sorted(os.listdir(mdir)):

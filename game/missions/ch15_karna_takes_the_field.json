@@ -768,6 +768,8 @@
       "choices": [
         {
           "id": "carry",
+          "remember": {"who": "npc_x_panchala_driver", "name": {"key": "d.ch15_karna_takes_the_field.c_driver.remember", "en": "The Panchala driver", "hi": "पांचाल सारथी"}},
+          "payoff_ids": ["po_driver_carried"],
           "text": {
             "key": "d.ch15_karna_takes_the_field.c_driver.choice.carry",
             "en": "(Lift him onto the reserve chariot.) Drivers are not struck. Take him to his own line.",
@@ -844,6 +846,8 @@
         },
         {
           "id": "carry_both",
+          "remember": {"who": "npc_x_panchala_driver", "name": {"key": "d.ch15_karna_takes_the_field.c_driver.remember", "en": "The Panchala driver", "hi": "पांचाल सारथी"}},
+          "payoff_ids": ["po_driver_carried"],
           "text": {
             "key": "d.ch15_karna_takes_the_field.c_driver.choice.carry_both",
             "en": "(Lift him onto the reserve chariot, and tie his horses behind it.) Drivers are not struck, and a driver's horses are not spoil.",

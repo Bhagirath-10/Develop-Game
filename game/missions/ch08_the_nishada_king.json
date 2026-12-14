@@ -277,6 +277,10 @@
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 
+  "payoffs": [
+    {"id": "po_ekalavya_stay", "stage": "the_hunters", "speaker": "npc_ekalavya", "text": {"key": "d.ch08_the_nishada_king.payoff.po_ekalavya_stay", "en": "You bound my hand with neem, the day of the fee. I have not forgotten.", "hi": "गुरु-दक्षिणा के दिन तुमने नीम से मेरा हाथ बाँधा था। मैं भूला नहीं।"}, "effects": [{"do": "add_standing", "org": "forest", "amount": 2}]},
+    {"id": "po_ekalavya_go", "stage": "the_hunters", "speaker": "npc_ekalavya", "text": {"key": "d.ch08_the_nishada_king.payoff.po_ekalavya_go", "en": "You walked after your teacher that day and left me bleeding. I know your face.", "hi": "उस दिन तुम गुरु के पीछे चले गए और मुझे लहू में छोड़ गए। मैं तुम्हारा चेहरा जानता हूँ।"}}
+  ],
   "dialogue": [
     {
       "id": "c_sahadeva",

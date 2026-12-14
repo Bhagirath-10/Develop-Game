@@ -603,7 +603,7 @@ class Ui {
       if (g) for (const [id, b] of g.hud.blips) {
         if (id === 'ui:waypoint') continue;
         const p = g.blipPos(b); if (!p) continue;
-        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color });
+        out.push({ kind: b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind === 'npc' ? 'person' : BLIP_KINDS[b.kind] && b.kind !== 'area' && b.kind !== 'waypoint' ? b.kind : 'objective', x: p.x, y: p.y, letter: b.letter, label: b.label, color: b.color, area: b.area, seen: b.seen, note: b.note });
       }
       return out;
     };
@@ -817,7 +817,7 @@ class Ui {
     this.c.setTimeName(E.time);
     const c = this.c;
     this.endingCam = new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
-    this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags), t: 0 };
+    this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags, g), t: 0 };
     this.stack = []; this.setMode('ending'); this.fadeIn();
     audio.ui('passed');
   }

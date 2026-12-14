@@ -11,6 +11,7 @@ const CSS = `
 .hc-shop h4 small { margin-left: 8px; color: #c9b896; letter-spacing: 0.04em; text-transform: none; font-weight: 400; }
 .hc-shop .sh-top { display: flex; align-items: baseline; gap: 10px; margin: 0 34px 6px 0; font-size: 13px; color: #c9b896; }
 .hc-shop .sh-top b { color: #f3d08a; font-weight: 600; } .hc-shop .sh-deal { margin-left: auto; color: #9fd38a; } .hc-shop .sh-deal.bad { color: #ff9a7a; }
+.hc-shop .sh-why { margin: -2px 0 6px; font-size: 13px; color: #9fd38a; } .hc-shop .sh-why.bad { color: #ff9a7a; }
 .hc-shop .sh-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
 .hc-shop .sh-tab { flex: 1; min-height: 40px; border-radius: 4px; border: 1px solid rgba(217,164,65,0.45); background: rgba(40,28,16,0.8); color: #f4ead6; font: inherit; font-size: 15px; cursor: pointer; }
 .hc-shop .sh-tab.sel { background: #d9a441; color: #1b140d; border-color: #d9a441; } .hc-shop .sh-tab:disabled { opacity: 0.4; cursor: default; }
@@ -36,14 +37,16 @@ export class ShopPanel {
   // the click a touch makes of the tap that opened the panel must not buy the row under the finger
   fresh() { return performance.now() - this.openedAt < 350; }
   hide() { this.box.classList.remove('on'); this.box.innerHTML = ''; this.key = ''; }
-  // v: { title, place, purseLabel, purse, deal: {text, bad} | null, tabs: [{id, label, sel, off}], rows: [{id, name, note, price, off}], sel, empty, line, help }
+  // v: { title, place, purseLabel, purse, deal: {text, bad} | null, tabs: [{id, label, sel, off}], rows: [{id, name, note, price, off}], sel, empty, line, help,
+  //    why: {text, bad} | null (the price moved by what the town saw, with the reason: src/game/memory.js) }
   show(v) {
     const key = JSON.stringify(v); if (key === this.key && this.open) return; this.key = key;
     const box = this.box;
     if (!this.open) this.openedAt = performance.now();
     const list0 = box.querySelector('.sh-list'); const scroll = list0 ? list0.scrollTop : 0;
     box.innerHTML = `<h4>${esc(v.title)}<small>${esc(v.place || '')}</small></h4><button type="button" class="hc-close" data-hc="shop_close">×</button>` +
-      `<div class="sh-top"><span>${esc(v.purseLabel)}: <b data-hc="purse">${esc(v.purse)}</b></span>${v.deal ? `<span class="sh-deal${v.deal.bad ? ' bad' : ''}">${esc(v.deal.text)}</span>` : ''}</div><div class="sh-tabs"></div><div class="sh-list"></div>` +
+      `<div class="sh-top"><span>${esc(v.purseLabel)}: <b data-hc="purse">${esc(v.purse)}</b></span>${v.deal ? `<span class="sh-deal${v.deal.bad ? ' bad' : ''}">${esc(v.deal.text)}</span>` : ''}</div>` +
+      (v.why ? `<div class="sh-why${v.why.bad ? ' bad' : ''}" data-hc="shop_why">${esc(v.why.text)}</div>` : '') + `<div class="sh-tabs"></div><div class="sh-list"></div>` +
       `<div class="sh-line" data-hc="shop_line">${esc(v.line || '')}</div><div class="sh-help">${esc(v.help || '')}</div>`;
     const tabs = box.querySelector('.sh-tabs');
     for (const t of v.tabs) {

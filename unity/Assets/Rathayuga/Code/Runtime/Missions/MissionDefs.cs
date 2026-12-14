@@ -38,6 +38,8 @@ namespace Rathayuga.Missions
         public readonly List<MedalDef> Medals = new List<MedalDef>();
         public JObject Rewards;
         public readonly List<OutcomeDef> Outcomes = new List<OutcomeDef>();
+        /// <summary>Remembered choices of earlier missions paid off here, by name (doc 18 CE2; may be empty).</summary>
+        public readonly List<PayoffDef> Payoffs = new List<PayoffDef>();
         /// <summary>Approach ids of a deed (may be empty).</summary>
         public readonly List<string> Approaches = new List<string>();
         /// <summary>Crew roles of a deed (may be empty).</summary>
@@ -266,6 +268,20 @@ namespace Rathayuga.Missions
         public JObject Requires;
         public JArray Effects = new JArray();
         public string Then;
+        /// <summary>Who will remember this choice (an npc_ id), or null (doc 18 CE2).</summary>
+        public string RememberWho;
+        /// <summary>The payoffs (a later mission's Payoffs ids) this choice leads to.</summary>
+        public readonly List<string> PayoffIds = new List<string>();
+    }
+
+    /// <summary>A remembered choice paid off by name at a stage of a later mission (doc 18 CE2).</summary>
+    public sealed class PayoffDef
+    {
+        public string Id;
+        public string Stage;
+        public string Speaker;
+        public JObject Text;
+        public JArray Effects = new JArray();
     }
 
     public sealed class MedalDef
@@ -448,6 +464,15 @@ namespace Rathayuga.Missions
                 }
             }
 
+            if (o["payoffs"] is JArray po)
+            {
+                foreach (JToken x in po)
+                {
+                    if (!(x is JObject pay)) continue;
+                    m.Payoffs.Add(new PayoffDef { Id = Str(pay, "id"), Stage = Str(pay, "stage"), Speaker = Str(pay, "speaker"), Text = pay["text"] as JObject, Effects = pay["effects"] as JArray ?? new JArray() });
+                }
+            }
+
             if (o["approaches"] is JArray ap)
             {
                 foreach (JToken x in ap) if (x is JObject a && Str(a, "id") != null) m.Approaches.Add(Str(a, "id"));
@@ -570,14 +595,17 @@ namespace Rathayuga.Missions
                 foreach (JToken ch in choices)
                 {
                     if (!(ch is JObject co)) continue;
-                    c.Choices.Add(new ChoiceDef
+                    var cd = new ChoiceDef
                     {
                         Id = Str(co, "id"),
                         Text = co["text"] as JObject,
                         Requires = co["requires"] as JObject,
                         Effects = co["effects"] as JArray ?? new JArray(),
                         Then = Str(co, "then"),
-                    });
+                        RememberWho = co["remember"] is JObject rw ? Str(rw, "who") : null,
+                    };
+                    if (co["payoff_ids"] is JArray pi) foreach (JToken t in pi) if (t.Type == JTokenType.String) cd.PayoffIds.Add((string)t);
+                    c.Choices.Add(cd);
                 }
             }
             return c;
