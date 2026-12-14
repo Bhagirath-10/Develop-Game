@@ -11,7 +11,7 @@ import { SETS, SET_ORDER, K_MIN, K_MAX, O_MIN, O_MAX, geometry, placeSet, recOf,
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
 const CSS = `
-#te { position: fixed; inset: 0; z-index: 9; background: radial-gradient(ellipse at 60% 60%, rgba(40, 30, 18, 0.94), rgba(8, 6, 4, 0.97)); font-family: var(--sans, system-ui, sans-serif); color: var(--hud-ink, #f6eedd); touch-action: none; user-select: none; -webkit-user-select: none; }
+#te { position: fixed; inset: 0; z-index: 9; background: radial-gradient(ellipse at 60% 60%, rgba(40, 30, 18, 0.985), rgba(8, 6, 4, 0.99)); font-family: var(--sans, system-ui, sans-serif); color: var(--hud-ink, #f6eedd); touch-action: none; user-select: none; -webkit-user-select: none; }
 #te.hi { font-family: var(--deva, "Noto Sans Devanagari", sans-serif); }
 #te .te-keep { position: absolute; background: repeating-linear-gradient(45deg, rgba(255,244,222,0.07) 0 6px, transparent 6px 14px); border: 1px dashed rgba(255,244,222,0.18); box-sizing: border-box; pointer-events: none; }
 #te .te-bar { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 0 6px; }
