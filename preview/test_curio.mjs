@@ -79,7 +79,7 @@ async function run(name, opts) {
   const lines = () => E(() => window.__lines.slice());
   // free roam: no mission running (a test browser starts at the first mission's giver)
   await E(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; });
-  await E(() => window.__preview.curio.reset());
+  await E(() => { window.__preview.curio.reset(); window.__preview.curio.animalsOn(true); });
   const stand = (km, y) => E(([k, yy]) => window.__preview.curio.standAt(k, yy), [km, y ?? null]);
   const refresh = () => E(() => window.__preview.curio.refresh());
 
@@ -142,6 +142,12 @@ async function run(name, opts) {
       check('nine found: the first nine\'s gift (+2 nishka, 2 honey, 2 salves)', s.st.g.includes(0) && Math.abs(after.money - before.money - 2) < 1e-6 && after.honey === before.honey + 2 && after.paste === before.paste + 2, { before, after, g: s.st.g });
       check('nine found: a feed line says so', (await lines()).some((t) => /first nine stars: all found/.test(t)), (await lines()).slice(-3));
       void m0;
+      // in Hindi: the stone's name and the count
+      await E(() => window.__preview.game._game.hud.setLang('hi'));
+      await E(() => window.__preview.curio.grant([9]));
+      const LH = await lines();
+      check('in Hindi: "मघा · 10/27"', LH.some((t) => /मघा · 10\/27/.test(t)), LH.slice(-2));
+      await E(() => window.__preview.game._game.hud.setLang('en'));
     }
   }
 

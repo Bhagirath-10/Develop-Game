@@ -25,6 +25,7 @@ import { STONES, GROUP_GIFT, CLIMBS, ANIMALS, SECRET } from './curio_spots.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _e = new THREE.Euler();
 const DOWN = V(0, -1, 0);
+const PLAIN = new THREE.Color(1, 1, 1), MOON = new THREE.Color(1.7, 1.7, 1.85);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const SHOW_M = 160;          // stones drawn within this of the hero
@@ -60,6 +61,8 @@ export class Curio {
     this.ladders = new Map();         // climb id -> mesh
     this.group = new THREE.Group(); this.group.name = 'curio'; this.world.root.add(this.group);
     this.origin = { ...this.world.origin };
+    // the animals stay home under a test driver (as the random events do) unless ?curio=1 or the test turns them on
+    this.animalsOn = !navigator.webdriver || (g.params && g.params.get && g.params.get('curio') === '1');
     this.makeStones();
     g.bus.on('MissionStarted', () => this.dropAnimals());
   }
@@ -114,6 +117,7 @@ export class Curio {
     const geo = stoneGeometry();
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.15, name: 'curio_stone' });
     this.inst = new THREE.InstancedMesh(geo, mat, STONES.length + 1);
+    for (let k = 0; k <= STONES.length; k++) this.inst.setColorAt(k, PLAIN);
     this.inst.count = 0; this.inst.frustumCulled = false; this.inst.castShadow = !RQ.phone; this.inst.receiveShadow = true; this.inst.name = 'star_stones';
     this.group.add(this.inst);
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((STONES.length + 1) * 3), 3));
@@ -138,9 +142,10 @@ export class Curio {
       const big = s.i === 27 ? 2.6 : 1;
       _q.setFromEuler(_e.set(0, s.rot, 0)); _s.set(big, big, big);
       this.inst.setMatrixAt(k, _m.compose(s.pos, _q, _s));
+      this.inst.setColorAt(k, s.i === 27 ? MOON : PLAIN);         // the Moon's stone: pale, three times the size
       pa.setXYZ(k, s.pos.x, s.pos.y + 0.3 * big, s.pos.z);
     });
-    this.inst.count = this.shown.length; this.inst.instanceMatrix.needsUpdate = true;
+    this.inst.count = this.shown.length; this.inst.instanceMatrix.needsUpdate = true; if (this.inst.instanceColor) this.inst.instanceColor.needsUpdate = true;
     pa.needsUpdate = true; this.glint.geometry.setDrawRange(0, this.shown.length);
   }
   // the glint: at dusk strong, at night faint, by day none (a slow twinkle)
@@ -185,7 +190,7 @@ export class Curio {
     const s = this.acc; this.acc = 0;
     this.sync();
     this.placeStones(); this.placeLadders();
-    const free = !(g.runner.state === 'stage') && !g.inputLocked() && !(h.c.ui && h.c.ui.mode !== 'play');
+    const free = this.animalsOn && !(g.runner.state === 'stage') && !g.inputLocked() && !(h.c.ui && h.c.ui.mode !== 'play');
     this.tickAnimals(s, free);
     this.near = this.findNear();
   }
@@ -208,6 +213,7 @@ export class Curio {
   contextAction() { return this.near ? this.near.act : null; }
   contextPress() {
     const n = this.near; if (!n) return false;
+    this.near = null;                 // (found again at the next step)
     if (n.act === 'take_stone') return this.take(n.i);
     if (n.act === 'climb_up') return this.climb(n.climb, true);
     if (n.act === 'climb_down') return this.climb(n.climb, false);
@@ -511,6 +517,7 @@ export class Curio {
       grant: (list) => { for (const i of list) if (!c.found(i)) c.take(i); return c.count(); },
       reset: () => { c.g.flags.delete(FLAG); c.str = undefined; c.sync(); c.yCache.clear(); return true; },
       setHour: (hr) => { c.g.setHour(hr); return c.glintNow(); },
+      animalsOn: (v = true) => { c.animalsOn = !!v; return c.animalsOn; },
       animal: (id) => { const a = c.animals.get(id); return a ? a.info() : null; },
       // stand `back` metres behind an animal (opposite the way it faces), on the ground
       near: (id, back = 6) => { const a = c.animals.get(id); if (!a) return false; const p = a.pos.clone().add(V(-Math.sin(a.yaw) * back, 0, -Math.cos(a.yaw) * back)); const y = c.world.heightAt(p, false); if (y === null) return false; p.y = y; c.state.pos.copy(p); c.state.yaw = c.state.camYaw = a.yaw; c.h.moves.air = false; c.h.moves.vy = 0; return true; },
