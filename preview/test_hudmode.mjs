@@ -269,6 +269,7 @@ try {
     // a reload keeps it; per player: the first player owns the plain keys, a second one has the defaults
     await boot();
     await E((m) => { window.__hm = new Function(`return (${m})()`); }, measure.toString());
+    await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });
     const a2 = await btnBox('attack');
     check('after a reload: Strike still where it was put', !!a2 && Math.abs(a2.x - a1.x) < 4 && Math.abs(a2.y - a1.y) < 4 && a2.s === a1.s, { a1, a2 });
     // the player whose layout it is: the one playing now (the page may have made one), else the first one made now
