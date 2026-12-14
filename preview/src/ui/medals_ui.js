@@ -295,7 +295,7 @@ export class MedalsUi {
       [w('tries'), String(numbers.missions_tried || 0)], [w('replays'), String(numbers.replays || 0), 'chron_replays']]);
     const md = el('section', 'cr-card cr-md', grid, `<h4>${esc(w('medals'))}</h4><div class="cr-coins">` +
       ['gold', 'silver', 'copper'].map((t) => `<div class="cr-coin" data-ui="chron_${t}">${coinSvg(t)}<b>${tiers[t]}</b><small>${esc(w(t))}</small></div>`).join('') +
-      `</div><div class="cr-kv"><span>${esc(w('medal'))}</span><b data-ui="chron_medals">${J.medals.got} / ${J.medals.max}</b></div>`);
+      `</div><div class="cr-kv"><span>${esc(w('medals'))}</span><b data-ui="chron_medals">${J.medals.got} / ${J.medals.max}</b></div>`);
     void md;
     card('cr-r', w('road'), [[w('on_foot'), esc(km(numbers.foot_m || 0)), 'chron_foot'], [w('ridden'), esc(km(numbers.ride_m || 0)), 'chron_ride'], [w('by_chariot'), esc(km(numbers.chariot_m || 0))], [w('time'), esc(playText(this.lang, J.playTime || (inGame ? u.playTime : 0)))]]);
     card('cr-f', w('foes'), [[w('spared'), String(numbers.spared || 0), 'chron_spared'], [w('slain'), String(numbers.slain || 0), 'chron_slain'], [w('fled'), String(numbers.fled || 0)]]);
@@ -395,7 +395,7 @@ function css() {
   @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, 10%); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* the Chronicle */
   .p-body.cr { overflow: auto; }
-  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 960px; }
+  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 960px; align-items: start; }
   .cr-card { padding: 12px 16px; border: 1px solid var(--u-line); border-radius: 8px; background: rgba(14, 10, 6, 0.72); }
   .cr-card h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold); }
   .ui-layer.hi .cr-card h4 { letter-spacing: 0.04em; font-size: 13px; }
