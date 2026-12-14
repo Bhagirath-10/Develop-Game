@@ -1365,7 +1365,8 @@ class Game {
     el.style.display = show ? 'block' : 'none';
     this.placeLabelName = name; this.placeLabelShown = show;
   }
-  // names over the mission's people close by, the stand-in note, and the stealth eye
+  // names over the mission's people close by, the stealth eye, and (in the debug view, I) the stand-in note: a player
+  // never sees a word of the build
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
     for (const n of this.npcs.values()) {
@@ -1375,7 +1376,7 @@ class Game {
       const show = !this.cine && !this.failInfo && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
-      const html = `${this.hud.name(n.npcId)}${n.standIn ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
+      const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
       if (el.innerHTML !== html) el.innerHTML = html;
       el.style.left = `${(p.x * 0.5 + 0.5) * w}px`; el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
     }

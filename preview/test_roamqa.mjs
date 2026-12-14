@@ -8,6 +8,8 @@
 //           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
 //           back over every cutscene, choice and pass / fail screen on a desktop).
 //   echo    the town crier quotes the hero's answer: “I carry bows, not words”. (it said .”. twice stopped).
+//   market  the market keepers' name tags carry no build word ("Healer · stand-in"); on horseback at a stall the prompt
+//           does not offer Trade (the context button gets off there).
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720, ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -26,7 +28,7 @@ const OUT = path.join(HERE, 'out', 'roamqa');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLOW = process.env.CI ? 3 : 1;
-const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo').split(',');
+const PARTS = (process.env.ROAMQA_PARTS || 'mount,banner,echo,market').split(',');
 const report = { started: new Date().toISOString(), checks: [], shots: [], errors: [] };
 let failed = false, passes = 0;
 const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : ''}`); };
@@ -136,6 +138,31 @@ async function partEcho() {
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- market: no build words over the keepers; no Trade from the saddle
+async function partMarket() {
+  const { ctx, page, E, frames, shot } = await openPage('market', { viewport: { width: 1280, height: 720 } }, '?q=low');
+  await E(() => window.__preview.ui.skipToPlay());
+  await E(() => { const km = window.__preview.econ.marketKm(); const g = window.__preview.game._game; g.placeHero(g.onGround(g.free(g.kmToF0(km), 8, 1))); });
+  const end = Date.now() + 120000 * SLOW;
+  while (Date.now() < end && !(await E(() => window.__preview.econ.state().keepers.filter((k) => k.loaded).length >= 2))) await frames(2);
+  const st = await E(() => window.__preview.econ.state().keepers.find((k) => k.loaded));
+  await E((id) => window.__preview.econ.goTo(id), st.id); await frames(4);
+  const tags = await E(() => [...document.querySelectorAll('#labels .g-tag')].filter((e) => e.style.display !== 'none').map((e) => e.textContent));
+  const standIns = await E(() => [...window.__preview.game._game.npcs.values()].filter((n) => n.standIn).length);
+  check('the keepers\' name tags carry no build word ("stand-in")', tags.length > 0 && !tags.some((t) => /stand-in/.test(t)), { tags, standIns });
+  const onFoot = await E(() => window.__preview.game._game.hud.lastPrompt);
+  await shot('stall', 'at a stall: the keeper\'s name, the Trade prompt');
+  // the horse at the stall, the hero on it: the context is Get off, the prompt no Trade
+  await E(() => { const h = window.__preview.hero._h; h.mount.whistle(); }); await frames(2);
+  const end2 = Date.now() + 90000 * SLOW;
+  while (Date.now() < end2 && !(await E(() => { const m = window.__preview.hero.state().mount; return m.horse && m.horse.state === 'waiting'; }))) await frames(2);
+  await E(() => { const h = window.__preview.hero._h; h.mount.horse.pos.copy(h.state.pos); h.mount.mount(); }); await frames(4);
+  const riding = await E(() => ({ riding: window.__preview.hero.state().mount.riding, context: window.__preview.hero.state().context, prompt: window.__preview.game._game.hud.lastPrompt, near: window.__preview.econ.state().near }));
+  check('at a stall on horseback no "Trade" prompt (the context button gets off there)', /Trade/.test(onFoot || '') && riding.riding && riding.context === 'dismount' && !/Trade/.test(riding.prompt || ''), { onFoot, ...riding });
+  await shot('stall_horse', 'at a stall on horseback: no Trade prompt');
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- banner: no "Preview, not the game" over the game
 async function partBanner() {
   const { ctx, E, frames, shot } = await openPage('banner', { viewport: { width: 1280, height: 720 } }, '?q=low');
@@ -150,6 +177,7 @@ try {
   if (PARTS.includes('mount')) await partMount();
   if (PARTS.includes('banner')) await partBanner();
   if (PARTS.includes('echo')) await partEcho();
+  if (PARTS.includes('market')) await partMarket();
 } catch (e) { failed = true; console.error(e); report.crash = String(e && e.stack || e); }
 check('no page errors', report.errors.length === 0, report.errors.slice(0, 4));
 report.passes = passes; report.failed = failed;
