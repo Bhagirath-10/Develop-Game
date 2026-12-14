@@ -56,7 +56,7 @@ if (PHONE !== SITE) {
 const isPhonePack = !!JSON.parse(fs.readFileSync(path.join(phone, 'assets/manifest.json'), 'utf8')).phone_pack;
 
 // the release (asset host): HTTP Range; drops the first connection of each pack half way; offline: refuses
-const host = { online: false, requests: [], ranges: [], dropped: new Set(), refused: 0, bps: 6e6 };
+const host = { online: false, requests: [], ranges: [], dropped: new Set(), refused: 0, bps: 1.2e6 };
 const hostServer = http.createServer((req, res) => {
   if (!host.online) { host.refused++; req.socket.destroy(); return; }
   const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
@@ -79,7 +79,7 @@ const hostServer = http.createServer((req, res) => {
     if (sent + chunk.length > drop) { res.write(chunk.subarray(0, drop - sent)); s.destroy(); setTimeout(() => req.socket.destroy(), 50); return; }
     sent += chunk.length;
     if (!res.write(chunk)) s.pause();
-    const ahead = sent / host.bps * 1000 - (Date.now() - t0);      // a few MB a second, like a phone on Wi-Fi
+    const ahead = sent / host.bps * 1000 - (Date.now() - t0);      // about 1 MB a second, like a phone on a fair network
     if (ahead > 0) { s.pause(); setTimeout(() => s.resume(), ahead); }
   });
   res.on('drain', () => s.resume());
@@ -231,9 +231,11 @@ try {
   // ------------------------------------------------------------------ B. the network comes, play goes on
   log('B: the network comes');
   host.online = true; fs.writeFileSync(FLAG, '1');
-  const pos0 = await E(() => window.__preview.state());
-  await page.keyboard.down('KeyW');
-  let sawGetting = null, movedWhile = false, pauseShot = false, framesWhile = 0;
+  // the hero walks about while it downloads (a key at a time: one way may be blocked by a person or a wall)
+  const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD']; let k = 0, held = 'KeyW';
+  let last = await E(() => window.__preview.state());
+  await page.keyboard.down(held);
+  let sawGetting = null, movedWhile = false, pauseShot = false, framesWhile = 0, walked = 0;
   const f0 = await E(() => window.__preview.frames);
   t0 = Date.now();
   for (;;) {
@@ -241,9 +243,13 @@ try {
     c = await C(P);
     const p = c.packs.find((x) => x.state === 'downloading');
     if (p && !sawGetting) sawGetting = { id: p.id, got: p.got, bytes: p.bytes, fraction: +c.fraction.toFixed(2) };
-    if (!movedWhile && !c.ready) { const s = await E(() => window.__preview.state()); movedWhile = Math.hypot(s.x_km - pos0.x_km, s.y_km - pos0.y_km) * 1000 > 2; }
-    if (!pauseShot && c.fraction > 0.15 && !c.ready) {
-      pauseShot = true; await page.keyboard.up('KeyW');
+    if (!c.ready) {
+      const s = await E(() => window.__preview.state()); const d = Math.hypot(s.x_km - last.x_km, s.y_km - last.y_km) * 1000;
+      walked += d; last = s; movedWhile = walked > 2;
+      if (d < 0.3) { await page.keyboard.up(held); held = KEYS[++k % 4]; await page.keyboard.down(held); }
+    }
+    if (!pauseShot && c.got > 0 && !c.ready) {
+      pauseShot = true; await page.keyboard.up(held);
       await page.keyboard.press('Escape'); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 }).catch(() => {});
       await sleep(900);
       const chip = await E(() => { const b = document.querySelector('.ct-chip'); return b && { on: b.classList.contains('on'), text: b.textContent }; });
@@ -251,16 +257,17 @@ try {
       check('B: the pause screen shows the chip with how far the download is', chip && chip.on && /\d+%/.test(chip.text), chip);
       await P.shot('04_pause_downloading', 'the network came: the pause screen\'s chip shows the download', true);
       await page.keyboard.press('Escape'); await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 60000 }).catch(() => {});
-      await page.keyboard.down('KeyW');
+      last = await E(() => window.__preview.state());
+      await page.keyboard.down(held);
     }
     if (c.ready || Date.now() - t0 > 600000) break;
   }
-  await page.keyboard.up('KeyW');
+  await page.keyboard.up(held);
   framesWhile = (await E(() => window.__preview.frames)) - f0;
   check('B: both packs come in (downloaded, checked by SHA-256, unpacked)', c.ready && jst.done && c.packs.every((p) => p.state === 'ready'), { packs: c.packs, java: jst.lines.slice(-4) });
-  check('B: the page saw the download going (state "downloading")', !!sawGetting, sawGetting);
+  check('B: the page saw the download going (state "downloading")', !!sawGetting || c.packs.every((p) => p.seen.includes('downloading')), { sample: sawGetting, seen: c.packs.map((p) => p.id + ': ' + p.seen.join(' > ')) });
   check('B: a connection dropped half way was resumed with a Range request', host.dropped.size >= 1 && host.ranges.length >= 1 && host.ranges.every((r) => r.start > 0), { dropped: [...host.dropped], ranges: host.ranges });
-  check('B: play went on while it downloaded (frames, the hero walked)', framesWhile > 5 && movedWhile, { frames: framesWhile, moved: movedWhile });
+  check('B: play went on while it downloaded (frames, the hero walked)', framesWhile > 5 && movedWhile, { frames: framesWhile, walked_m: +walked.toFixed(1) });
   // the world fills in: the big tiles near the hero (stream()), every prop and animal model, the near trees
   await page.waitForFunction((later) => { const w = window.__preview.content().world; return later.every((t) => w.tiles.includes(t)) && w.trees; }, laterTiles.filter((t) => sp.tiles.find((x) => x.id === t)), { timeout: 300000, polling: 1000 }).catch(() => {});
   await sleep(3000);

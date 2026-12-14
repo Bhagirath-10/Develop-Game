@@ -16,7 +16,7 @@ const CSS = `
 .ct-chip i { position: relative; width: 46px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 .ct-chip i b { position: absolute; left: 0; top: 0; bottom: 0; background: #e3a72f; border-radius: 2px; }
 .ct-chip.wait i b { background: rgba(239, 227, 200, 0.45); }
-.ct-chip.done i { display: none; }
+.ct-chip.done i, .ct-chip.wait.none i { display: none; }
 `;
 const MENUS = new Set(['title', 'menu', 'pause', 'who']);
 
@@ -44,10 +44,10 @@ export function contentChip(ui, content) {
     const kind = c.ready ? 'done' : !c.online && !moving ? 'wait' : 'get';
     const pct = Math.min(99, Math.floor(c.fraction * 100));
     const text = c.ready ? w.done : kind === 'wait' ? w.wait : w.get.replace('{n}', pct);
-    const key = kind + text + lang;
+    const key = kind + text + lang + !c.got;
     if (key !== shown) {
       shown = key; label.textContent = text;
-      box.className = 'ct-chip on ' + kind + (lang === 'hi' ? ' hi' : '');
+      box.className = 'ct-chip on ' + kind + (c.got ? '' : ' none') + (lang === 'hi' ? ' hi' : '');
     }
     bar.style.width = `${Math.round(c.fraction * 100)}%`;
   };

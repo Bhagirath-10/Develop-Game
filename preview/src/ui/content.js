@@ -33,7 +33,7 @@ function poll() {
   for (const q of s.packs) {
     const p = st.packs.get(q.id); if (!p) continue;
     const was = p.state;
-    p.state = String(q.state || 'waiting'); p.got = Number(q.got) || 0; p.bytes = Number(q.bytes) || p.bytes; p.error = q.error || null;
+    p.state = String(q.state || 'waiting'); if (!p.seen.includes(p.state)) p.seen.push(p.state); p.got = Number(q.got) || 0; p.bytes = Number(q.bytes) || p.bytes; p.error = q.error || null;
     if (p.state === 'ready' && was !== 'ready') arrive(q.id);
   }
   if ([...st.packs.values()].every((p) => p.state === 'ready')) { clearInterval(st.timer); st.timer = 0; }
@@ -54,7 +54,7 @@ export const content = {
     try { list = await fetch(base + manifest.content).then((r) => (r.ok ? r.json() : null)); } catch { list = null; }
     if (!list || !list.rest) return;
     st.split = true;
-    for (const p of list.packs || []) st.packs.set(p.id, { id: p.id, state: 'waiting', got: 0, bytes: p.bytes || 0, files: p.files || 0 });
+    for (const p of list.packs || []) st.packs.set(p.id, { id: p.id, state: 'waiting', seen: [], got: 0, bytes: p.bytes || 0, files: p.files || 0 });
     for (const [r, id] of Object.entries(list.rest)) st.rest.set(r, id);
     st.bridge = typeof window.RathayugaContent === 'object' && !!window.RathayugaContent && typeof window.RathayugaContent.state === 'function';
     if (st.bridge) { poll(); if ([...st.packs.values()].some((p) => p.state !== 'ready')) st.timer = setInterval(poll, 1000); }
@@ -97,7 +97,7 @@ export const content = {
   // fn(packId) when a pack comes in
   onArrive(fn) { st.on.push(fn); },
   state() {
-    const packs = [...st.packs.values()].map((p) => ({ ...p }));
+    const packs = [...st.packs.values()].map((p) => ({ ...p, seen: p.seen.slice() }));
     const bytes = packs.reduce((s, p) => s + p.bytes, 0), got = packs.reduce((s, p) => s + (p.state === 'ready' ? p.bytes : Math.min(p.got, p.bytes)), 0);
     return { split: st.split, bridge: st.bridge, online: st.online, packs, ready: st.split ? packs.every((p) => p.state === 'ready') : true,
       fraction: bytes ? got / bytes : 1, bytes, got, waiting: [...st.waits.entries()].map(([id, l]) => [id, l.length]), rest: st.rest.size,
