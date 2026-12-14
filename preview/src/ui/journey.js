@@ -140,7 +140,7 @@ export function buildJourney(body, res, u, J, profile) {
       const li = el('li', x.state, ol, `<i></i><span>${esc(x.state === 'locked' && c.state === 'locked' ? '· · ·' : u.tx(x.m.title))}</span>${done ? `${coinSvg(x.tier)}<em>${stars(x.got, x.max)}</em>` : x.state === 'now' ? `<em class="now">${esc(w('now'))}</em>` : ''}`);
       li.dataset.ui = 'journey_m_' + x.id; li.dataset.state = x.state; if (done) li.dataset.tier = x.tier;
       // a story mission passed (not skipped by a chapter jump) whose file allows it: Replay (medals only, the story stays)
-      if (done && x.m.replay && !x.jump && u.medals) {
+      if (done && x.m.replay && !x.jump && u.medals && !u.medals.replaying()) {
         const rb = el('button', 'jy-rp', li, esc(mw(u.lang, 'replay'))); rb.type = 'button'; rb.dataset.f = 'p'; rb.dataset.ui = 'replay_' + x.id;
         rb.addEventListener('click', () => u.medals.replay(x.id));
       }
