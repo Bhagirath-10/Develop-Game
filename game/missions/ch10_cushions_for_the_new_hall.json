@@ -230,7 +230,14 @@
           "target": "obj_carpets",
           "location": "loc_dice_board_sabha",
           "radius_m": 5
-        },
+        }
+      ],
+      "next": "cushions"
+    },
+    {
+      "id": "cushions",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "set_cushions",
           "type": "wait",

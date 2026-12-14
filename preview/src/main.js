@@ -6,7 +6,8 @@ import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
-import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier } from './render/quality.js';
+import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
+import { Thermal, WARM_NOTE } from './render/thermal.js';
 import { updateCrowd, setCrowdPhone, setCrowdStep, crowd } from './render/crowd.js';
 import { perf, mark, span, nextFrame } from './render/perf.js';
 import { createPerfOverlay } from './ui/perf.js';
@@ -53,9 +54,20 @@ tierPick.autoTier = tierPick.tier;
 RQ.phone = tierPick.tier === 'phone'; RQ.aniso = RQ.phone ? 2 : 8;
 // the phone tier's step (quality.js PHONE_STEPS): its low step for a weak GPU, by the GPU's name
 const stepPick = RQ.phone ? gpuStep(tierPick.gpu, P) : { step: 0, why: '' };
-RQ.low = stepPick.step === 1;
+RQ.low = stepPick.step >= 1; RQ.lite = stepPick.step === 2;
+// the lite step (doc 18 MO6, a 3 GB phone): every picture goes to the GPU at 512 px at most (three.js shrinks the ones
+// above its renderer's largest texture size as it uploads them), a quarter of the memory of a 1024 px one
+if (RQ.lite) {
+  renderer.capabilities.maxTextureSize = Math.min(renderer.capabilities.maxTextureSize, 512);
+  const warn = console.warn;
+  console.warn = (...a) => { if (typeof a[0] === 'string' && a[0].startsWith('THREE.WebGLRenderer: Texture has been resized')) { api.texShrunk = (api.texShrunk || 0) + 1; return; } warn.apply(console, a); };
+}
 // objects cast shadows whenever shadows may be on (the tier switches the shadow maps, not the objects)
 const T0 = RQ.phone ? phoneTier(stepPick.step) : TIERS[tierPick.tier];
+// heat, the battery saver and slow frames move the phone tier's step in Auto (src/render/thermal.js, doc 18 MO3)
+const thermal = new Thermal({ floor: RQ.phone ? stepPick.step : 0, maxStep: MAX_STEP });
+// the Graphics setting (Settings > Display): auto | high | balanced | battery (setQualityMode below)
+let qmode = 'auto';
 const OPT = { shadows: !NO_SHADOWS, nearTrees: T0.nearTrees, nearProps: T0.nearProps, nearAnimals: T0.nearAnimals, propsLod0: RQ.phone ? 14 : undefined };
 
 const scene = new THREE.Scene();
@@ -77,21 +89,14 @@ function setQuality(name) {
   looks.dynScale = 1; dynres.scale = 1; dynres.reset();
   looks.setTier(name);
   dynres.min = looks.T.minScale || 0.72;
-  if (ground) ground.setSettings(looks.T.grass);
-  if (world) world.applyTier(looks.T);
-  setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.phone ? looks.T.crowd : null);
+  setCrowdPhone(!!looks.T.phone);
+  applyCounts(looks.T);
   governor.reset(); stepWatch.reset(); fitCamera();
   return looks.tier;
 }
-setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.crowd);
-// The phone tier's low step in play (quality.js PHONE_STEPS), without making every shader again: no sun shadow map,
-// a shorter view, a plainer ground, less grass, fewer real trees and props round the hero, people animated less often,
-// a lower floor for the dynamic resolution.  Kept for the rest of the run (also when the tier changes).
-function setPhoneStep(step, why) {
-  if (step === looks.phoneStep) return;
-  looks.setPhoneStep(step);
-  if (!looks.T.phone) return;
-  const T = looks.T;
+// what a tier, step or the battery overlay sets outside the look: grass, view distance, the real trees, props and
+// animals round the hero, how people are animated, the dynamic resolution's floor
+function applyCounts(T) {
   dynres.min = T.minScale || 0.72;
   if (ground) ground.setSettings(T.grass);
   if (world) {
@@ -102,9 +107,59 @@ function setPhoneStep(step, why) {
     world.nearAt = null;
   }
   OPT.nearTrees = T.nearTrees; OPT.nearProps = T.nearProps; OPT.nearAnimals = T.nearAnimals;
-  setCrowdStep(T.crowd);
+  setCrowdStep(T.phone ? T.crowd : null);
+}
+setCrowdPhone(!!looks.T.phone); setCrowdStep(looks.T.crowd);
+// The phone tier's low step in play (quality.js PHONE_STEPS), without making every shader again: no sun shadow map,
+// a shorter view, a plainer ground, less grass, fewer real trees and props round the hero, people animated less often,
+// a lower floor for the dynamic resolution.  Kept for the rest of the run (also when the tier changes).
+function setPhoneStep(step, why) {
+  if (step === looks.phoneStep) return;
+  looks.setPhoneStep(step);
+  if (!looks.T.phone) return;
+  applyCounts(looks.T);
   stepWatch.reset();
-  api.tierLog.push(`step ${T.stepName}${why ? ` (${why})` : ''}`);
+  api.tierLog.push(`step ${looks.T.stepName}${why ? ` (${why})` : ''}`);
+}
+// the battery overlay (quality.js BATTERY) on or off: 30 frames a second, smaller drawing, no shadows, fewer things
+function setBattery(on, why) {
+  const m = on ? (looks.T.phone ? BATTERY.phone : BATTERY.desk) : null;
+  if ((looks.mods || null) === m) return;
+  looks.setMods(m);
+  applyCounts(looks.T); fitCamera();
+  api.tierLog.push(`battery ${on ? 'on' : 'off'}${why ? ` (${why})` : ''}`);
+}
+// The Graphics setting.  auto: the tier picked at the start (and the FPS governor), the phone's step moved by heat, the
+// battery saver and slow frames (thermal.js).  On a phone (the phone tier at the start): high = step 0, balanced =
+// step 1, battery = the overlay on step 1 (or the lite step the phone started at).  Elsewhere: high, medium, and the
+// low tier with the overlay.  A frame cap of 24 while the phone is warm stays in every mode.
+const MODES = ['auto', 'high', 'balanced', 'battery'];
+function setQualityMode(mode) {
+  if (!MODES.includes(mode)) mode = 'auto';
+  qmode = mode;
+  if (mode === 'auto') {
+    tierPick.auto = tierPick.why !== 'url'; setQuality(tierPick.autoTier); governor.reset();     // ?q= of the URL: its tier stays
+    applyThermal('auto');
+    return mode;
+  }
+  tierPick.auto = false;
+  if (mode !== 'battery') setBattery(false, mode);
+  if (RQ.phone) {
+    if (looks.tier !== 'phone') setQuality('phone');
+    setPhoneStep(mode === 'high' ? 0 : mode === 'balanced' ? 1 : Math.max(1, stepPick.step), mode);
+  } else {
+    const tier = mode === 'high' ? 'high' : mode === 'balanced' ? 'medium' : 'low';
+    if (mode === 'battery' && looks.tier !== tier) looks.mods = BATTERY.desk;      // made once, with the overlay
+    setQuality(tier);
+  }
+  if (mode === 'battery') setBattery(true, mode);
+  return mode;
+}
+// Auto: the thermal state's step and battery saver applied
+function applyThermal(why) {
+  if (qmode !== 'auto') return;
+  if (looks.T.phone) setPhoneStep(thermal.level, why);
+  setBattery(thermal.saver, why);
 }
 
 // Land outside the built tiles: a flat plain in the haze, so the world does not end in a white void.
@@ -156,10 +211,8 @@ const tune = { invertY: false, shake: 1, pad: { x: 0, y: 0 } };
 const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
-  setView: (v) => setView(v), setQuality, quality: () => api.quality(),
+  setView: (v) => setView(v), setQuality, setQualityMode, quality: () => api.quality(),
   heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
-  // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
-  setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
@@ -795,13 +848,18 @@ function frame(now) {
   requestAnimationFrame(frame);
   // the phone tier draws at most 30 frames a second (cooler phone, a steady pace; on a 60, 90 or 120 Hz screen every
   // 2nd, 3rd or 4th refresh), not while the governor probes how fast the phone is
-  const cap = governor.probing() ? 0 : FPS_CAP ?? looks.T.fpsCap ?? 0;
+  const cap = governor.probing() ? 0 : thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0);
   if (cap && now - last < 1000 / cap - 4) return;
   const rawDt = (now - last) / 1000;
   const realDt = Math.min(0.25, rawDt); last = now;
   const dt = realDt * (ctl ? ctl.timeScale : 1);       // slow time: the weapon wheel (0.2), dhyana (0.3)
   if (!api.live) return;
   perfOverlay.tick(now);
+  // heat and the battery saver (thermal.js): a step, the battery overlay or the warm cap of 24 frames a second
+  if (thermal.update(now)) {
+    applyThermal(`thermal ${thermal.h === null ? '' : thermal.h.toFixed(2)}`.trim());
+    if (thermal.wantsNote() && game) game.hud.toast(WARM_NOTE[api.ui && api.ui.lang() === 'hi' ? 'hi' : 'en'], 2.5);
+  }
   const t0 = performance.now();
   // the menus (src/ui): paused or loading, the world stands still; the title and the opening move the camera themselves
   const frozen = ui.frozen();
@@ -840,7 +898,7 @@ function frame(now) {
   labels.update(camera, innerWidth, innerHeight);
   updateHud(now);
   // the minimap ten times a second on the phone tier (it is a canvas the browser composites anew each time)
-  if (!looks.T.phone || now - miniT > 95) { miniT = now; drawMinimap(); }
+  if (!(looks.T.phone || looks.T.miniEvery) || now - miniT > (looks.T.miniEvery || 95)) { miniT = now; drawMinimap(); }
   stream(now);
   // only frames really drawn, one after the other, tell how fast the device is (not the test's frames drawn on demand)
   const drawDt = (now - lastDrawn) / 1000; if (!skip) lastDrawn = now;
@@ -850,8 +908,11 @@ function frame(now) {
     governor.update(drawDt, looks.tier);
     if (looks.T.phone && DYNRES && !api.drawOnDemand && !governor.probing() && dynres.update(drawDt, 1 / (cap || 60))) looks.setDynamicScale(dynres.scale);
     // the phone tier's low step when even the lowest drawing size is too slow (quality.js StepWatch)
-    if (looks.T.phone && looks.phoneStep === 0 && tierPick.auto && !api.drawOnDemand && !governor.probing() &&
-      stepWatch.update(drawDt, !DYNRES || dynres.scale <= dynres.min + 1e-3, 1 / (cap || 30))) setPhoneStep(1, `${Math.round(1 / Math.max(drawDt, 1e-3))} FPS at the lowest size`);
+    if (looks.T.phone && looks.phoneStep < MAX_STEP && tierPick.auto && qmode === 'auto' && !api.drawOnDemand && !governor.probing() &&
+      stepWatch.update(drawDt, !DYNRES || dynres.scale <= dynres.min + 1e-3, 1 / (cap || 30))) {
+      const why = `${Math.round(1 / Math.max(drawDt, 1e-3))} FPS at the lowest size`;
+      thermal.slowDown(looks.phoneStep, why); setPhoneStep(thermal.level, why);
+    }
   }
   jsMs.push(performance.now() - t0); if (jsMs.length > 60) jsMs.shift();
   api.frames++;
@@ -893,14 +954,18 @@ Object.assign(api, {
     const b = renderer.getDrawingBufferSize(new THREE.Vector2());
     return { tier: looks.tier, auto: tierPick.auto, why: tierPick.why, log: api.tierLog.slice(), shadows: looks.shadowsOn, fps,
       ground: ground && ground.counts, pixelRatio: renderer.getPixelRatio(), buffer: [b.x, b.y], dynScale: dynres.scale, antialias: renderer.getContextAttributes().antialias,
-      cap: FPS_CAP ?? looks.T.fpsCap ?? 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
+      cap: thermal.cap(FPS_CAP ?? looks.T.fpsCap ?? 0), mode: qmode, battery: !!looks.T.battery, warm: thermal.hot, label: qualityLabel(), thermal: thermal.state(), texShrunk: api.texShrunk || 0, js: jsMs.length ? +(jsMs.reduce((a, c) => a + c, 0) / jsMs.length).toFixed(2) : null, jsMax: jsMs.length ? +Math.max(...jsMs).toFixed(1) : null, jsLast: jsMs.slice(-12).map((v) => Math.round(v)), probeFps: governor.probeFps ?? null,
       precompileMs: api.precompileMs ?? null, crowd: crowd.on ? { ...crowd.counts } : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       step: looks.T.phone ? looks.phoneStep : null, stepName: looks.T.phone ? looks.T.stepName : null, gpu: tierPick.gpu || '',
       frameMs: frameMs.length ? +(frameMs.reduce((a, c) => a + c, 0) / frameMs.length).toFixed(1) : null, frameMax: frameMs.length ? Math.round(Math.max(...frameMs)) : null,
       load: { ...perf.marks }, streaming: !!api.streaming };
   },
-  // the phone tier's step (0, 1 = phone-low), as the page would take it in play
+  // the phone tier's step (0, 1 = phone-low, 2 = phone-lite), as the page would take it in play
   setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },
+  // heat and battery saver stand-ins for the tests: thermal.sim({ heat: 0..1, saver: bool }), thermal.sim(null)
+  thermal: { sim: (v) => thermal.sim(v), state: () => thermal.state() },
+  // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
+  qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks },
   setTime,
@@ -924,3 +989,10 @@ boot().catch((e) => {
   const l = document.getElementById('loading'); l.classList.add('error');
   document.getElementById('loadtext').textContent = 'Could not load: ' + (e && e.message || e);
 });
+
+// what the Graphics setting shows as "now": high, balanced, low or battery (strings.js s_<label>)
+function qualityLabel() {
+  if (looks.T.battery) return 'battery';
+  if (looks.T.phone) return ['high', 'balanced', 'low'][looks.phoneStep] || 'low';
+  return looks.tier === 'high' ? 'high' : looks.tier === 'medium' ? 'balanced' : 'low';
+}

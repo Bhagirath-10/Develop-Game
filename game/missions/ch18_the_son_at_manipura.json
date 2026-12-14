@@ -114,20 +114,6 @@
       ],
       "objectives": [
         {
-          "id": "yoke",
-          "type": "minigame",
-          "hud": {
-            "key": "m.ch18_the_son_at_manipura.o.yoke",
-            "en": "Yoke the reserve chariot for Vrishaketu.",
-            "hi": "वृषकेतु के लिए आरक्षित रथ जोतो।"
-          },
-          "minigame": "wheel_fitting",
-          "params": {
-            "mode": "yoke",
-            "difficulty": 1
-          }
-        },
-        {
           "id": "follow",
           "type": "drive_chariot",
           "hud": {
@@ -141,7 +127,14 @@
             "convoy_follow": "escort",
             "time_skips": 3
           }
-        },
+        }
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "ford",
           "type": "drive_chariot",
@@ -206,17 +199,6 @@
           "params": {
             "conversation": "c_gifts"
           }
-        },
-        {
-          "id": "back",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch18_the_son_at_manipura.o.back",
-            "en": "Draw the reserve chariot back behind the escort line.",
-            "hi": "आरक्षित रथ को रक्षकदल की पंक्ति के पीछे ले जाओ।"
-          },
-          "location": "loc_manipura_field",
-          "radius_m": 20
         }
       ],
       "on_exit": [
@@ -367,7 +349,14 @@
             "jump_between_chariots": true,
             "skill": "ratha"
           }
-        },
+        }
+      ],
+      "next": "bring_back"
+    },
+    {
+      "id": "bring_back",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bring",
           "type": "drive_chariot",
@@ -406,19 +395,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "water",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch18_the_son_at_manipura.o.water",
-            "en": "Bring water for the mothers.",
-            "hi": "माताओं के लिए जल लाओ।"
-          },
-          "target": "npc_chitrangada",
-          "params": {
-            "item": "item_water_skin"
-          }
-        },
         {
           "id": "watch",
           "type": "defend",

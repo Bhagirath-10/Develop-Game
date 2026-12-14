@@ -123,6 +123,7 @@
     },
     {
       "id": "scolded",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "answer_father", "type": "choose",

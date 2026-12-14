@@ -3,6 +3,7 @@
 // gamepad (Gamepad API) and touch.  main.js asks it each frame whether the world is frozen and whether it moves the
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
+import { MedalsUi } from './medals_ui.js';
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
@@ -68,6 +69,7 @@ class Ui {
     this.titleCam = new TitleCam({ get world() { return ctx.world(); }, manifest: ctx.manifest, camera: ctx.camera, looks: ctx.looks });
     this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
     this.cold = new ColdOpen(this);
+    this.medals = new MedalsUi(this);          // medals that stack, Replay, the Next card, the Chronicle (medals_ui.js)
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
     this.layer = el('div', 'ui-layer', this.root);
@@ -268,7 +270,7 @@ class Ui {
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
-      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -333,7 +335,7 @@ class Ui {
       ['subtitle_bg_opacity', 'slider', 0, 100, 10, '%'],
       ['speaker_names', 'toggle'],
       ['group', 's_group_display'],
-      ['quality', 'choice', [['auto', 's_auto'], ['phone', 's_phone'], ['low', 's_low'], ['medium', 's_medium'], ['high', 's_high']], `${this.t('s_quality_now')}: ${this.t('s_' + q.tier)}`],
+      ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
       ...this.perfRows(),
@@ -415,11 +417,12 @@ class Ui {
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }
+  // Graphics: Auto / High / Balanced / Battery (30 fps) (main.js setQualityMode; doc 18 MO3)
   applyQuality(boot) {
     const q = this.settings.quality;
     if (boot && this.P.get('q')) return;               // ?q= of the URL wins (tests, links)
-    if (q === 'auto') { if (!boot) this.c.setAutoQuality(true); return; }
-    this.c.setAutoQuality(false); this.c.setQuality(q);
+    if (q === 'auto' && boot) return;
+    this.c.setQualityMode(q);
   }
 
   // ---------------------------------------------------------------- saves
@@ -878,6 +881,7 @@ class Ui {
     const b = g.bus; const mem = (m) => { this.memory.push({ mission: g.def.id, ...m }); if (this.memory.length > 200) this.memory.shift(); };
     b.on('MissionStarted', (e) => mem({ t: 'start', mission: e.missionId }));
     this.prof.listen(g);                 // the mission complete card
+    this.medals.listen(g);               // medals stack, replays, the Next card
     b.on('ObjectiveCompleted', (e) => mem({ t: 'obj', id: e.objectiveId }));
     b.on('DialogueLine', (e) => mem({ t: 'line', conv: e.conversation, index: e.index, speaker: e.speaker }));
     b.on('MissionFailed', () => mem({ t: 'fail' }));
@@ -1075,7 +1079,7 @@ class Ui {
   testApi() {
     const u = this;
     return {
-      profiles: u.prof.testApi(),
+      profiles: u.prof.testApi(), medals: u.medals.testApi(),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
       focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)

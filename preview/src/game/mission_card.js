@@ -9,18 +9,42 @@ import { sw } from '../ui/session_words.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// minutes an objective takes a player who knows where to go (a first try, a phone, no rush).  The same table is in
-// tests/test_game_data.py (the mission length note, doc 18 MS4): change both.
+// minutes an objective takes a player who knows where to go (a first try, a phone, no rush).  The same rules are in
+// tests/test_game_data.py (the mission length check, doc 18 MS4: a story mission at most 12 min): change both.
 export const OBJ_MIN = {
   watch_cutscene: 0.6, talk_to: 0.4, choose: 0.3, wait: 0.5, recite: 0.8, go_to: 1.0, deliver: 1.2, collect: 1.0,
   escort: 1.5, follow: 1.5, defeat: 1.5, defend: 2.0, survive: 2.0, race: 2.0, drive_chariot: 1.5, minigame: 1.5,
   hit_targets: 1.5, reach_unseen: 1.5,
 };
+const ALONG = new Set(['defend', 'survive']);       // beside other objectives they run alongside them
+function objMin(o) {
+  const t = o.time_limit_s || (o.params && o.params.seconds) || 0;
+  if ((ALONG.has(o.type) || o.type === 'wait') && typeof t === 'number' && t > 0) return t / 60;
+  return OBJ_MIN[o.type] ?? 1.0;
+}
+// a stage: the objectives that must be done (the shortest one of an "any" stage)
+export function stageMinutes(s) {
+  const req = (s.objectives || []).filter((o) => !o.optional);
+  if (!req.length) return 0;
+  if (s.complete_when === 'any') return Math.min(...req.map(objMin));
+  let rest = 0, along = 0, nRest = 0, sumAlong = 0;
+  for (const o of req) { const v = objMin(o); if (ALONG.has(o.type)) { along = Math.max(along, v); sumAlong += v; } else { rest += v; nRest++; } }
+  return nRest && along ? Math.max(rest, along) : rest + sumAlong;
+}
+// the mission: the longest way through its stages (a player plays one branch of every fork)
 export function estMinutes(def) {
   if (def && typeof def.est_minutes === 'number' && def.est_minutes > 0) return Math.round(def.est_minutes);
-  let m = 0;
-  for (const s of (def && def.stages) || []) for (const o of s.objectives || []) m += OBJ_MIN[o.type] ?? 1.0;
-  return Math.max(2, Math.round(m));
+  const st = new Map(((def && def.stages) || []).map((s) => [s.id, s]));
+  let best = 0;
+  const go = (id, t, seen) => {             // every way through (a loop back ends it); the stage graphs are small
+    const s = st.get(id); if (!s || seen.has(id)) { best = Math.max(best, t); return; }
+    seen.add(id);
+    const n = typeof s.next === 'string' ? [s.next] : (s.next || []).map((b) => b.goto);
+    for (const x of n) go(x, t + stageMinutes(s), seen);
+    seen.delete(id);
+  };
+  go(def && def.start_stage, 0, new Set());
+  return Math.max(2, Math.round(best));
 }
 
 // the first sentence of a text (a reason or a summary), for one short line

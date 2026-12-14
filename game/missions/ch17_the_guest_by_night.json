@@ -132,20 +132,6 @@
           "radius_m": 15
         },
         {
-          "id": "water",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch17_the_guest_by_night.o.water",
-            "en": "Bring water to the blind king's chamber.",
-            "hi": "अंधे राजा के कक्ष में जल ले जाओ।"
-          },
-          "target": "npc_dhritarashtra",
-          "location": "loc_kings_chamber",
-          "params": {
-            "item": "item_water_jar"
-          }
-        },
-        {
           "id": "calm",
           "type": "talk_to",
           "hud": {
@@ -306,12 +292,6 @@
           "location": "loc_royal_stables"
         },
         {
-          "do": "spawn_prop",
-          "id": "obj_harness",
-          "model": "harness_tangled",
-          "location": "loc_royal_stables"
-        },
-        {
           "do": "play_dialogue",
           "conversation": "c_daruka"
         }
@@ -342,33 +322,6 @@
             "hi": "घोड़ों के पास सोए दारुक को जगाओ।"
           },
           "target": "npc_daruka"
-        },
-        {
-          "id": "harness",
-          "type": "collect",
-          "hud": {
-            "key": "m.ch17_the_guest_by_night.o.harness",
-            "en": "Find the harness the runaway grooms threw down.",
-            "hi": "भागे साईसों द्वारा फेंका साज़ खोजो।"
-          },
-          "target": "obj_harness",
-          "count": 1,
-          "location": "loc_royal_stables",
-          "radius_m": 20
-        },
-        {
-          "id": "water4",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch17_the_guest_by_night.o.water4",
-            "en": "Water the four horses (4).",
-            "hi": "चारों घोड़ों को पानी पिलाओ (4)।"
-          },
-          "target": "obj_krishna_horses",
-          "count": 4,
-          "params": {
-            "item": "item_water_jar"
-          }
         }
       ],
       "next": "the_streets"

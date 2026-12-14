@@ -65,36 +65,22 @@
       ],
       "objectives": [
         {
-          "id": "to_stables",
-          "type": "go_to",
-          "hud": { "key": "m.ch11_karnas_conquest.o.to_stables", "en": "Go down to the royal stables.", "hi": "राजकीय अश्वशाला जाओ।" },
-          "location": "loc_royal_stables",
-          "radius_m": 8
-        },
-        {
-          "id": "pick_team",
-          "type": "talk_to",
+          "id": "pick_team", "type": "talk_to",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.pick_team",
             "en": "Ask old Krita for the four best horses in the stable.",
             "hi": "बूढ़े कृत से अश्वशाला के चार सबसे अच्छे घोड़े माँगो।"
           },
-          "target": "npc_o_krita",
-          "location": "loc_royal_stables",
-          "radius_m": 3
+          "target": "npc_o_krita", "location": "loc_royal_stables", "radius_m": 3
         },
         {
-          "id": "collect_kit",
-          "type": "collect",
+          "id": "collect_kit", "type": "collect",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.collect_kit",
             "en": "Load spare wheels, pins and arrows onto the war chariot (3).",
             "hi": "युद्ध-रथ पर अतिरिक्त पहिए, कीलें और बाण लादो (3)।"
           },
-          "target": "obj_war_kit",
-          "location": "loc_royal_stables",
-          "radius_m": 10,
-          "count": 3
+          "target": "obj_war_kit", "location": "loc_royal_stables", "radius_m": 10, "count": 3
         }
       ],
       "next": "the_road"
@@ -149,33 +135,44 @@
       ],
       "objectives": [
         {
-          "id": "drive_ford",
-          "type": "drive_chariot",
+          "id": "drive_ford", "type": "drive_chariot",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.drive_ford",
             "en": "The chief of the ford has drawn up his men on the far bank. Drive Karna to the water's edge.",
             "hi": "घाट के सरदार ने अपने आदमी दूसरे किनारे पर खड़े किए हैं। कर्ण को पानी के किनारे तक ले चलो।"
           },
-          "target": "obj_war_chariot",
-          "location": "loc_hindon_ford",
-          "radius_m": 12,
+          "target": "obj_war_chariot", "location": "loc_hindon_ford", "radius_m": 12,
           "params": { "passenger": "karna" }
-        },
+        }
+      ],
+      "fail": [
         {
-          "id": "break_line",
-          "type": "defeat",
+          "id": "karna_unhorsed",
+          "when": { "type": "npc_dead", "npc": "npc_karna" },
+          "reason": {
+            "key": "m.ch11_karnas_conquest.f.karna_unhorsed", "en": "Karna fell from your chariot at the ford.",
+            "hi": "घाट पर कर्ण तुम्हारे रथ से गिर गए।"
+          }
+        }
+      ],
+      "next": "break_line"
+    },
+    {
+      "id": "break_line",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "break_line", "type": "defeat",
           "hud": {
             "key": "m.ch11_karnas_conquest.o.break_line",
             "en": "Circle the ford while Karna's arrows break the chief's line (4).",
             "hi": "घाट के चारों ओर रथ घुमाओ, जब तक कर्ण के बाण सरदार की पंक्ति तोड़ते हैं (4)।"
           },
-          "target": "npc_x_ford_spearman",
-          "count": 4,
+          "target": "npc_x_ford_spearman", "count": 4,
           "params": { "count_kills_in": "kills" }
         },
         {
-          "id": "the_chief",
-          "type": "defeat",
+          "id": "the_chief", "type": "defeat",
           "hud": { "key": "m.ch11_karnas_conquest.o.the_chief", "en": "Run down the chief's chariot.", "hi": "सरदार के रथ को घेर लो।" },
           "target": "npc_x_ford_chief"
         }
@@ -184,7 +181,10 @@
         {
           "id": "karna_unhorsed",
           "when": { "type": "npc_dead", "npc": "npc_karna" },
-          "reason": { "key": "m.ch11_karnas_conquest.f.karna_unhorsed", "en": "Karna fell from your chariot at the ford.", "hi": "घाट पर कर्ण तुम्हारे रथ से गिर गए।" }
+          "reason": {
+            "key": "m.ch11_karnas_conquest.f.karna_unhorsed", "en": "Karna fell from your chariot at the ford.",
+            "hi": "घाट पर कर्ण तुम्हारे रथ से गिर गए।"
+          }
         }
       ],
       "next": "tribute"

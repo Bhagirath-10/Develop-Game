@@ -180,7 +180,14 @@
             "passenger": "rathin",
             "formation": "garuda"
           }
-        },
+        }
+      ],
+      "next": "the_order"
+    },
+    {
+      "id": "the_order",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "order",
           "type": "drive_chariot",
@@ -356,7 +363,28 @@
           "params": {
             "hazard": "panicked_elephants"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "rathin_died",
+          "when": {
+            "type": "npc_dead",
+            "npc": "npc_x_kalinga_rathin"
+          },
+          "reason": {
+            "key": "m.ch14_the_kalinga_day.f.rathin_died",
+            "en": "Your warrior bled out on the floor of the chariot.",
+            "hi": "तुम्हारा योद्धा रथ के फ़र्श पर लहू बहाते मर गया।"
+          }
+        }
+      ],
+      "next": "to_healers"
+    },
+    {
+      "id": "to_healers",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "wounded",
           "type": "drive_chariot",

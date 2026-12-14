@@ -7,6 +7,7 @@ import { pw, crestSvg } from './profile_words.js';
 import { journeyState, srcFromGame, srcFromSave, emptySrc, buildJourney, missionCard, curiosity, crestBadge, pctText, playText } from './journey.js';
 import { loadSettings, applyCss, pickLanguage } from './settings.js';
 import { CHAIN, chapterFlag } from '../game/campaign.js';
+import { tierOf } from '../game/medals.js';
 import * as SV from './saves.js';
 import { audio } from '../audio/audio.js';
 
@@ -190,11 +191,21 @@ export class ProfileUi {
     const items = (def.rewards && def.rewards.items) || []; if (items.length) earned.push(['+' + items.length, w(items.length > 1 ? 'items' : 'item')]);
     const chapter = CHAIN.has(kind) ? def.chapter || meta?.chapter || null : null;
     const nx = after.next;
-    const info = { id: def.id, lang, title: text(def.title), kind, got: result.medals.length, max: (def.medals || []).length, earned: earned.slice(0, 4), before, after, chapter,
-      chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: nx && nx.id !== def.id ? u.tx(nx.title) : '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
-      onContinue: () => { this.lastCard = { ...this.lastCard, closed: true }; onContinue(); } };
+    // the medals (game/medals.js): won this time (new, or again), kept from an earlier try, not yet; the metal of the best
+    const M = u.medals; const replay = !!(M && M.replaying(def.id));
+    const at = g.medalsAtStart && g.medalsAtStart.id === def.id ? new Set(g.medalsAtStart.medals) : new Set();
+    const run = new Set(result.medals); const rec = g.hub.missionLog.passed.get(def.id); const best = new Set(rec && rec.medals ? rec.medals : result.medals);
+    const medals = (def.medals || []).map((m) => ({ id: m.id, text: text(m.text), state: run.has(m.id) ? (at.has(m.id) ? 'got' : 'new') : best.has(m.id) ? 'kept' : 'no' }));
+    const max = (def.medals || []).length, got = medals.filter((m) => m.state !== 'no').length;
+    const closed = () => { this.lastCard = { ...this.lastCard, closed: true }; onContinue(); };
+    const info = { id: def.id, lang, title: text(def.title), kind, got, max, earned: replay ? [] : earned.slice(0, 4), before, after, chapter, medals, tier: tierOf(got, max), replay,
+      chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
+      onContinue: () => { closed(); if (M) M.cardClosed(def); },
+      onReplay: replay ? () => { closed(); M.again(); } : M && M.canReplay(def.id, g) ? () => { closed(); M.replay(def.id); } : null };
+    g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // a start card still fading goes at once
     missionCard(g.hud.screen, info);
-    this.lastCard = { id: def.id, title: info.title, got: info.got, max: info.max, earned: info.earned, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
+    this.lastCard = { id: def.id, title: info.title, got, run: result.medals.length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
+      earned: info.earned, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };
     this.atStart = null;
   }
 
