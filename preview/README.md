@@ -101,7 +101,7 @@ off under a test driver unless 1),
 `?ao=0`, `?bloom=0`, `?smaa=0`, `?dof=0` (single effects off), `?hero=bhima`, `?tiles=t_08_09,t_09_09`,
 `?mission=0` (walker only, no mission), `?campaign=0` (the first mission without the campaign), `?events=1` (random
 events under a test driver), `?lang=hi` (mission text in Hindi), `?dress=0` (no school dressing),
-`?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds), `?step=0|1` (the phone tier's
+`?gdetail=0` (ground photos without the added detail), `?clouds=0` (sky without clouds), `?step=0|1|2` (the phone tier's
 step, below), `?stream=0|1` (load the rest after the title, below), `?perf=1` (the performance readout),
 `?meshworkers=0`, `?synthworker=0` (unpack the models and make the sounds on the page's main thread).
 
@@ -597,7 +597,23 @@ Mali-G57 class, 1080 x 2400): about 200 draws and 600k triangles a frame at the 
   their triangles, the dynamic resolution down to 60 %. A phone starts there when the GPU's name says it is weak
   (Mali-T, Mali-G31 to G68, Mali-4xx, Adreno under 620, PowerVR, software graphics; 3 GB of memory or less), and comes
   down to it in play when frames stay slower than 25 a second for 6 s at the lowest drawing size; it does not go back
-  up in that run. The step changes no shader but the ground's few (the shadow map is cleared once and not drawn again).
+  up in that run (unless the frames keep up for 90 s at the lower step: thermal.js tries the step above again, at
+  most three times, waiting twice as long after each failed try). The step changes no shader but the ground's few
+  (the shadow map is cleared once and not drawn again).
+- **Lite step** (`phone-lite`, doc 18 MO6) for 3 GB phones: no grass, the view closes at 250 m, about 860 px across,
+  16 real trees, 24 props and one animal round the hero, past 20 m only the 12 nearest people in view drawn, far people
+  animated less often again; a phone that starts there (the browser says 2 GB of memory or less; Mali-T, Mali-4xx,
+  Mali-G31/G51/G52, Adreno under 510, PowerVR GE8xxx) also sends every picture to the GPU at 512 px at most.
+- **Heat** (`src/render/thermal.js`, doc 18 MO3): in Auto the step goes down as the phone heats up and back up after
+  it cooled. The Android app tells the page its thermal headroom and status and whether the battery saver is on
+  (`window.RathayugaDevice.state()`, `android/.../DeviceBridge.java`); in a browser the frame time and the Battery
+  Status API do the work. Headroom 0.7 for 2 s: step 1; 0.85: step 2; 0.9: 24 frames a second and a quiet "Phone warm"
+  note once. Back up one step after 20 s under 0.55 / 0.75 (40 s, 80 s ... when it heats again within a minute).
+  The battery saver lays the Battery overlay on in Auto.
+- **Graphics** (Settings > Display): Auto / High / Balanced / Battery (30 fps). On a phone: step 0, step 1, and the
+  Battery overlay (30 fps, 80 % drawing size, no shadow, less grass, fewer trees, props, animals, people animated less
+  often, the minimap drawn 4 times a second); on a computer: the high and medium tiers, and the low tier with the
+  overlay (no shadows, 0.75 pixel ratio, 30 fps). `node test_thermal.mjs` checks all of it.
 - Mid-sized town meshes (6k to 30k triangles) are drawn in quarters of the tile, the fine-detail ones with few
   triangles in 250 m pieces (fewer draws).
 

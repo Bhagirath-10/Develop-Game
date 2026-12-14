@@ -42,29 +42,61 @@ const ORDER = ['phone', 'low', 'medium', 'high'];
 // step 1 ('phone-low') draws less: no sun shadow map (people keep the soft patch under their feet), a shorter view
 // (fades out by 340 m), the ground's photos and noise read once with no painted detail on the blended layers and no
 // relief (normal and roughness maps), fewer and nearer grass tufts, fewer real trees and props round the hero, no dust in the air,
-// people animated less often, and the dynamic resolution may go down to 60 % (from 72 %).  A phone starts at step 1
-// when its GPU's name says it is weak (gpuStep below), or comes down to it in play when frames stay slow at the
-// lowest drawing size of step 0 (main.js); it never goes back up in the same run.
+// people animated less often, and the dynamic resolution may go down to 60 % (from 72 %).
+// step 2 ('phone-lite', doc 18 MO6: the low tier for 3 GB phones) draws less again: no grass at all, the view closes
+// at 250 m, about 860 px across, few real trees, props and animals, at most 12 townsfolk drawn past 20 m (the nearest),
+// far people animated even less often; a phone that STARTS at step 2 also loads its pictures at 512 px at most
+// (RQ.lite, main.js: three.js shrinks each picture as it goes to the GPU) and the lightest far people.
+// A phone starts at step 1 or 2 when its GPU's name or its memory says it is weak (gpuStep below), or comes down a step
+// in play when frames stay slow at the lowest drawing size (main.js StepWatch) or when it heats up (thermal.js).
 export const PHONE_STEPS = [
   { step: 0, stepName: 'phone' },
   {
     step: 1, stepName: 'phone-low', sunShadow: null, viewDist: 340, minScale: 0.6, motes: 0, groundDetail: 'min',
     grass: { radius: 10, cell: 1.9 }, nearTrees: 32, nearProps: 48, nearAnimals: 3, crowd: 'low',
   },
+  {
+    step: 2, stepName: 'phone-lite', sunShadow: null, viewDist: 250, targetWidth: 860, minScale: 0.6, motes: 0, groundDetail: 'min',
+    grass: { radius: 10, cell: 1.9, off: true }, nearTrees: 16, nearProps: 24, nearAnimals: 1, crowd: 'lite',
+  },
 ];
-export function phoneTier(step = 0) { return { ...TIERS.phone, ...PHONE_STEPS[Math.max(0, Math.min(PHONE_STEPS.length - 1, step))] }; }
+export const MAX_STEP = PHONE_STEPS.length - 1;
+export function phoneTier(step = 0) { return { ...TIERS.phone, ...PHONE_STEPS[Math.max(0, Math.min(MAX_STEP, step))] }; }
 
-// The step a phone starts at, from its GPU's name: 1 for weak GPUs (and software graphics, the emulator), else 0.
-// Unknown GPUs start at 0 and come down in play if they must.  ?step=0|1 picks one.
-export function gpuStep(gpu, params) {
-  const q = params && params.get('step'); if (q === '0' || q === '1') return { step: Number(q), why: 'url' };
+// Battery mode (Settings > Graphics > Battery, doc 18 MO3; Auto also takes it while the phone's battery saver is on):
+// laid over whatever tier or step is in use: 30 frames a second, a smaller drawing size, no shadows, no dust in the
+// air, less grass, fewer real trees, props and animals, people animated less often, the minimap drawn less often.
+export const BATTERY = {
+  phone: { battery: true, fpsCap: 30, renderScale: 0.8, sunShadow: null, viewDist: 340, motes: 0, grass: { radius: 8, cell: 1.9 }, nearTrees: 28, nearProps: 36, nearAnimals: 2, crowd: 'low', miniEvery: 250 },
+  desk: { battery: true, fpsCap: 30, pixelRatio: 0.75, cascades: 0, motes: 0, grass: { radius: 12, cell: 1.6 }, nearTrees: 40, nearProps: 40, nearAnimals: 4, miniEvery: 250 },
+};
+// a step's crowd level never goes back up under the battery's (lite stays lite)
+export function withMods(T, mods) {
+  if (!mods) return T;
+  const out = { ...T, ...mods };
+  if (T.crowd === 'lite') out.crowd = 'lite';
+  if (T.grass && T.grass.off) out.grass = T.grass;
+  for (const k of ['nearTrees', 'nearProps', 'nearAnimals', 'viewDist']) if (T[k] !== undefined && mods[k] !== undefined) out[k] = Math.min(T[k], mods[k]);
+  return out;
+}
+
+// The step a phone starts at, from its GPU's name and its memory: 2 for the weakest (a 3 GB phone: the browser says
+// 2 GB, it rounds down; Mali-T and the small Mali-G31/G51/G52, Adreno 3xx/4xx and 505-509, PowerVR GE8xxx), 1 for weak
+// GPUs (the other Mali-G5x/G6x, Adreno up to 619, other PowerVR) and software graphics (the emulator, the CI tests),
+// else 0.  Unknown GPUs start at 0 and come down in play if they must.  ?step=0|1|2 picks one.
+export function gpuStep(gpu, params, memory) {
+  const q = params && params.get('step'); if (q === '0' || q === '1' || q === '2') return { step: Number(q), why: 'url' };
   const g = String(gpu || '');
-  const mem = navigator.deviceMemory || 0;
+  const mem = memory ?? (typeof navigator !== 'undefined' ? navigator.deviceMemory : 0) ?? 0;
   if (isSoftwareGl(g)) return { step: 1, why: 'software graphics' };
-  if (/Mali-(T\d|G[1-6]\d\b|4\d\d)/i.test(g)) return { step: 1, why: 'weak GPU' };          // Mali-T, G31-G68
+  if (mem && mem <= 2) return { step: 2, why: `${mem} GB memory` };
+  if (/Mali-(T\d|G(31|51|52)\b|4\d\d)/i.test(g)) return { step: 2, why: 'weakest GPU' };
   const adreno = /Adreno[^\d]*(\d{3})/i.exec(g);
-  if (adreno && Number(adreno[1]) < 620) return { step: 1, why: 'weak GPU' };                   // Adreno 3xx-5xx, 605-619
-  if (/PowerVR|GE8\d{3}|IMG/i.test(g)) return { step: 1, why: 'weak GPU' };
+  if (adreno && Number(adreno[1]) < 510) return { step: 2, why: 'weakest GPU' };                 // Adreno 3xx, 4xx, 504-509
+  if (/GE8\d{3}/i.test(g)) return { step: 2, why: 'weakest GPU' };                               // PowerVR GE8100-GE8322
+  if (/Mali-G[1-6]\d\b/i.test(g)) return { step: 1, why: 'weak GPU' };                           // Mali-G57, G68 ...
+  if (adreno && Number(adreno[1]) < 620) return { step: 1, why: 'weak GPU' };                   // Adreno 5xx, 605-619
+  if (/PowerVR|IMG/i.test(g)) return { step: 1, why: 'weak GPU' };
   if (mem && mem <= 3) return { step: 1, why: `${mem} GB memory` };
   return { step: 0, why: adreno || /Mali|Xclipse|Immortalis/i.test(g) ? 'mid GPU' : 'GPU not known' };
 }
@@ -73,7 +105,7 @@ export function gpuStep(gpu, params) {
 // lighter versions (simple far trees, standard instead of physical cloth, ground and town in pieces that can be left
 // out, people culled and animated less often).  A later change of tier keeps what was loaded; the pieces are shown or
 // hidden by the tier (world.js setPhone).
-export const RQ = { phone: false, aniso: 8, low: false };      // low: the phone tier started at its low step (lighter far people)
+export const RQ = { phone: false, aniso: 8, low: false, lite: false };   // low: the phone tier started at step 1 or 2 (lighter far people); lite: at step 2 (pictures at 512 px)
 
 export const isPhoneAgent = () => /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') ||
   (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);     // iPadOS reports a Mac

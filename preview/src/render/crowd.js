@@ -36,10 +36,13 @@ function setDetail(rig, on) {
 
 function inScene(o) { for (let p = o; p; p = p.parent) { if (p.isScene) return true; if (!p.visible && p !== o) return false; } return false; }
 
-// how many frames a figure at distance d (m) waits between animation steps (the phone tier's low step: fewer)
-let LOW = false;
-const every = (d, seen) => (LOW ? (!seen ? 12 : d < 9 ? 1 : d < 22 ? 2 : 4) : (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4));
-export function setCrowdStep(level) { LOW = level === 'low'; }
+// how many frames a figure at distance d (m) waits between animation steps (the phone tier's low step: fewer; its
+// lite step, doc 18 MO6: fewer again, and past LITE_NEAR metres only the LITE_MAX nearest people in view are drawn)
+let LOW = false, LITE = false;
+const LITE_NEAR = 20, LITE_MAX = 12;
+const every = (d, seen) => (LITE ? (!seen ? 16 : d < 7 ? 1 : d < 16 ? 2 : 6) : LOW ? (!seen ? 12 : d < 9 ? 1 : d < 22 ? 2 : 4) : (!seen ? 8 : d < 14 ? 1 : d < 32 ? 2 : 4));
+export function setCrowdStep(level) { LITE = level === 'lite'; LOW = LITE || level === 'low'; crowd.liteCut = Infinity; }
+const _far = [];                          // distances of the people in view past LITE_NEAR (lite step), reused
 
 export function setCrowdPhone(on) {
   crowd.on = on;
@@ -61,7 +64,11 @@ export function updateCrowd(camera) {
   camera.updateMatrixWorld();
   _f.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   camera.getWorldPosition(crowd.cam);
-  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0;
+  const c = crowd.counts; c.drawn = c.hidden = c.slow = 0; c.capped = 0;
+  // the lite step: the distance within which the LITE_MAX nearest people in view past LITE_NEAR are (last frame's
+  // people, a frame late: cheap, and nobody pops for more than a frame)
+  const cut = LITE && crowd.liteCut ? crowd.liteCut : Infinity;
+  if (LITE) _far.length = 0;
   for (const w of items) {
     const rig = w.deref(); if (!rig) { items.delete(w); continue; }
     const root = rig.root;
@@ -69,8 +76,9 @@ export function updateCrowd(camera) {
     root.matrixWorldAutoUpdate = true; root.getWorldPosition(_p);       // (left off below on its frames off)
     const h = rig.height || 1.8;
     _s.center.set(_p.x, _p.y + (rig.footY || 0) + h * 0.5, _p.z); _s.radius = h * 0.75 + 0.4;
-    const seen = rig.isHero || _f.intersectsSphere(_s);
+    let seen = rig.isHero || _f.intersectsSphere(_s);
     const d = _p.distanceTo(crowd.cam);
+    if (LITE && seen && !rig.isHero && d > LITE_NEAR) { _far.push(d); if (d > cut) { seen = false; c.capped++; } }
     root.visible = seen;
     const k = rig.isHero ? 1 : every(d, seen);
     const L = rig.lod || (rig.lod = { k: 1, wait: Math.floor(Math.random() * 4) });
@@ -80,12 +88,13 @@ export function updateCrowd(camera) {
     // stands as it was posed, and one that walks moves on at its animation's pace
     root.matrixWorldAutoUpdate = seen && !L.skipped;
     setCast(rig, !!rig.isHero);
-    const dm = LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
+    const dm = LITE ? 6.5 : LOW ? 8 : 11.5; setDetail(rig, rig.isHero || d < (rig.detailOn === false ? dm - 1.5 : dm));
     // the soft patch under the feet: a few pixels past 26 m, a draw saved for each one farther away
     if (rig.contact) rig.contact.visible = rig.isHero || d < 26;
     if (seen) c.drawn++; else c.hidden++;
     if (k > 1) c.slow++;
   }
+  if (LITE) { if (_far.length > LITE_MAX) { _far.sort((a, b) => a - b); crowd.liteCut = _far[LITE_MAX - 1] + 0.01; } else crowd.liteCut = Infinity; }
 }
 
 // true: this frame the rig is not animated (pose() returns at once; the next step makes up the time, up to 0.25 s)

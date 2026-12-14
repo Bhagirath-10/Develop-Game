@@ -7,7 +7,8 @@
 // baseline (test_speed_baseline.json, by more than SPEED_SLACK, default 25 %).
 // Env: SPEED_Q=phone (tier), WALK_S=30 (seconds of walking), SPEED_UPDATE=1 (write the baseline from this run),
 // SPEED_SHOT=high (also a desktop picture at that tier, 1280 x 720, to compare the look: out/speed/desktop_<q>.png),
-// SPEED_TAG=<name> (a suffix for the report and pictures, e.g. before / after).
+// SPEED_TAG=<name> (a suffix for the report and pictures, e.g. before / after), SPEED_STEP=0|1|2 (the phone tier's step
+// from the start: 2 = the lite step of a 3 GB phone), SPEED_MODE=battery|balanced|high (the Graphics setting in play).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -57,7 +58,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   const E = (fn, a) => page.evaluate(fn, a);
   const t0 = Date.now();
   // ?title=1: the title as on the phone (a test driver goes straight into play otherwise); ?stream=1: the rest after it
-  await page.goto(`http://127.0.0.1:${port}/?q=${Q}&title=1&stream=1`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${port}/?q=${Q}&title=1&stream=1${process.env.SPEED_STEP ? '&step=' + process.env.SPEED_STEP : ''}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 900000, polling: 500 });
   const wall = Date.now() - t0;
   const r = await E(() => {
@@ -84,6 +85,7 @@ const report = { tier: Q, at: new Date().toISOString() };
   // into play: free roam at the start, the hero walks for WALK_S seconds (W held, the camera turned now and then)
   await E(() => window.__preview.ui.skipToPlay());
   await page.waitForFunction(() => window.__preview.ui.mode() === 'play');
+  if (process.env.SPEED_MODE) { report.mode = await E((m) => window.__preview.qualityMode(m), process.env.SPEED_MODE); console.log('Graphics: ' + report.mode); }
   const d0 = await E(() => window.__preview.drawn);
   await page.waitForFunction((d) => window.__preview.drawn >= d + 5, d0);
   // what one frame draws: draws and triangles by kind of object (the top of the list), for tuning

@@ -285,8 +285,12 @@ export class GroundLife {
     this.next = 0; this.stepT = 0;
   }
 
+  // s.off (the phone's lite step): no tufts, stones or leaves at all (the dust of the feet stays)
   setSettings(s) {
+    if (this.s && this.meshes.grass && this.s.radius === s.radius && this.s.cell === s.cell && !!this.s.off === !!s.off) return;
     this.s = s;
+    this.group.visible = !s.off;
+    if (s.off) this.counts = { grass: 0, stone: 0, leaf: 0, flower: 0 };
     const area = Math.PI * s.radius * s.radius / (s.cell * s.cell);
     const want = { grass: Math.ceil(area * 0.5) + 50, stone: Math.ceil(area * 0.2) + 20, leaf: Math.ceil(area * 0.25) + 20, flower: Math.ceil(area * 0.05) + 10 };
     for (const k of Object.keys(want)) {
@@ -323,6 +327,7 @@ export class GroundLife {
     for (const m of Object.values(this.mats)) m.userData.uniforms.uTime.value = this.t;
     this.puffMat.uniforms.px.value = (camera && camera.userData.pxScale) || 1;
     this.updatePuffs(dt);
+    if (this.s.off) return;
     if (this.at && this.at.distanceTo(centre) < this.s.radius * 0.12 && this.originSeen === `${world.origin.x},${world.origin.y}`) return;
     this.at = centre.clone(); this.originSeen = `${world.origin.x},${world.origin.y}`;
     this.place(world, centre);

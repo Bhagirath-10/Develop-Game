@@ -13,7 +13,7 @@ import {
   DepthOfFieldEffect, Effect, EffectAttribute, BlendFunction,
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
-import { TIERS, phoneTier } from './quality.js';
+import { TIERS, phoneTier, withMods } from './quality.js';
 import { PH, PH_SHADER, phoneUniforms, GRADE_CORE } from './phone.js';
 import { makeClouds } from './clouds.js';
 import { setGroundTier } from './terrain.js';
@@ -263,7 +263,7 @@ export class Look {
   setTier(name) {
     // ?ao=0, ?bloom=0, ?smaa=0, ?dof=0 turn single effects off (to compare looks and costs)
     const U = new URLSearchParams(location.search), off = (k) => U.get(k) === '0';
-    const T0 = name === 'phone' ? phoneTier(this.phoneStep) : TIERS[name] || TIERS.high;
+    const T0 = withMods(name === 'phone' ? phoneTier(this.phoneStep) : TIERS[name] || TIERS.high, this.mods);
     const T = { ...T0, ao: T0.ao && !off('ao'), bloom: T0.bloom && !off('bloom'), smaa: T0.smaa && !off('smaa'), dof: T0.dof && !off('dof') };
     this.T = T; this.tier = T.name; this.shadowCleared = false;
     setGroundTier(T.name, T.groundDetail === 'min');
@@ -345,14 +345,31 @@ export class Look {
 
   // The phone tier's steps (quality.js PHONE_STEPS) without making every material again (a new tier would): the step's
   // values; the ground's few materials are made again; with no sun shadow the map is cleared once and then never drawn
-  // (its shaders stay as they are, so nothing else is made again); the dust in the air goes.
+  // (its shaders stay as they are, so nothing else is made again), and with it back the map follows the hero again; the
+  // dust in the air goes (and comes back on a step that has it).  A sun shadow on a phone that started without any
+  // (its materials were made with no shadow) needs the whole tier made again (setTier).
   setPhoneStep(step) {
     this.phoneStep = step;
     if (!this.T.phone) return;
-    this.T = { ...this.T, ...phoneTier(step) };
+    const T = withMods(phoneTier(step), this.mods);
+    if (T.sunShadow && !this.sun.castShadow && !this.noShadows) { this.setTier('phone'); return; }
+    this.T = T;
     setGroundTier(this.T.name, this.T.groundDetail === 'min');
     if (this.motes && !this.T.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); this.motes.material.dispose(); this.motes = null; }
+    else if (!this.motes && this.T.motes) { this.motes = makeMotes(this.T.motes); this.motes.material.fog = true; this.scene.add(this.motes); this.setTime(this.time); }
+    if (this.T.sunShadow && this.shadowCleared) {
+      const S = this.T.sunShadow, sh = this.sun.shadow;
+      this.shadowCleared = false;
+      Object.assign(sh.camera, { left: -S.box, right: S.box, top: S.box, bottom: -S.box, near: 1, far: 600 }); sh.camera.updateProjectionMatrix();
+    }
     this.renderer.shadowMap.needsUpdate = true;
+    this.resize();
+  }
+  // values laid over the tier (quality.js BATTERY), or null; a phone takes them like a step, another tier is made again
+  setMods(mods) {
+    if ((this.mods || null) === (mods || null)) return;
+    this.mods = mods || null;
+    if (this.T.phone) this.setPhoneStep(this.phoneStep); else this.setTier(this.tier);
   }
   // the phone's sun shadow map with nothing in it (all lit): drawn once with a light view that holds nothing
   clearShadow() {
@@ -369,7 +386,7 @@ export class Look {
     const T = this.T, dpr = window.devicePixelRatio || 1;
     const prCap = Number(new URLSearchParams(location.search).get('pr')) || Infinity;
     let pr = Math.min(dpr, T.pixelRatio, prCap);
-    if (T.phone) pr = Math.min(pr, Math.max(0.75, T.targetWidth / Math.max(320, innerWidth))) * (this.dynScale || 1);
+    if (T.phone) pr = Math.min(pr, Math.max(0.75, T.targetWidth / Math.max(320, innerWidth))) * (this.dynScale || 1) * (T.renderScale || 1);
     pr = Math.round(pr * 100) / 100;
     if (Math.abs(this.renderer.getPixelRatio() - pr) > 1e-3) this.renderer.setPixelRatio(pr);
     return pr;

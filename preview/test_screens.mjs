@@ -280,24 +280,18 @@ async function run(name, opts) {
 
   await press('tab_settings');
   check('settings in the pause', (await screen()) === 'settings');
-  // graphics quality: Auto -> Phone -> Low -> Medium, then back to Low, applied at once
-  await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(300);
-  const q0 = await ui(() => window.__preview.quality());
-  check('quality Phone applies', q0.tier === 'phone' && !q0.auto && !(await ui(() => !!window.__preview.three.look.composer)), { tier: q0.tier, auto: q0.auto });
-  await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(200);
-  await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(300);
-  const q1 = await ui(() => window.__preview.quality());
-  check('quality Medium applies', q1.tier === 'medium' && !q1.auto, { tier: q1.tier, auto: q1.auto });
-  await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(300);
-  const q2 = await ui(() => window.__preview.quality());
-  check('quality Low applies', q2.tier === 'low', { tier: q2.tier });
-  if (name === 'phone') {
-    // back to Auto: the automatic choice again (the phone tier), for the rest of the run
-    await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(200);
-    await page.click('[data-ui="set_quality"] .arr[data-d="-1"]'); await sleep(300);
-    const q3 = await ui(() => window.__preview.quality());
-    check('quality Auto goes back to the phone tier', q3.tier === 'phone' && q3.auto, { tier: q3.tier, auto: q3.auto });
-  }
+  // graphics (doc 18 MO3): Auto -> High -> Balanced -> Battery (30 fps) -> Auto, applied at once. On the desktop (?q=low):
+  // the high and medium tiers, the low tier with the battery overlay, and the low tier of the URL again; on the phone:
+  // the phone tier's step 0 and step 1, the battery overlay, and the automatic choice again
+  const qNext = async () => { await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(300); return ui(() => window.__preview.quality()); };
+  const q0 = await qNext();
+  check('quality High applies', q0.mode === 'high' && !q0.auto && (name === 'phone' ? q0.tier === 'phone' && q0.step === 0 && !(await ui(() => !!window.__preview.three.look.composer)) : q0.tier === 'high'), { tier: q0.tier, step: q0.step, mode: q0.mode });
+  const q1 = await qNext();
+  check('quality Balanced applies', q1.mode === 'balanced' && (name === 'phone' ? q1.tier === 'phone' && q1.step === 1 : q1.tier === 'medium'), { tier: q1.tier, step: q1.step, mode: q1.mode });
+  const q2 = await qNext();
+  check('quality Battery (30 fps) applies', q2.mode === 'battery' && q2.battery && q2.cap === 30 && q2.tier === (name === 'phone' ? 'phone' : 'low'), { tier: q2.tier, battery: q2.battery, cap: q2.cap });
+  const q3 = await qNext();
+  check(name === 'phone' ? 'quality Auto goes back to the phone tier' : 'quality Auto goes back to the tier of the URL', q3.mode === 'auto' && !q3.battery && (name === 'phone' ? q3.tier === 'phone' && q3.auto : q3.tier === 'low'), { tier: q3.tier, auto: q3.auto, battery: q3.battery });
   await shot('pause_settings', 'settings in the pause');
 
   // the performance readout: Show performance on (the numbers in a corner), then off again
