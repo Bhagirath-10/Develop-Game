@@ -1,0 +1,572 @@
+{
+  "schema_version": "1.0",
+  "id": "side_tale_garland_witness",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_tale_garland_witness.title",
+    "en": "The Garland Witness",
+    "hi": "माला की साक्षी"
+  },
+  "summary": {
+    "key": "m.side_tale_garland_witness.summary",
+    "en": "Malini married a merchant's son by garlands at the spring fair, with no priest and no fire. Now he says he never saw her. Find someone who did.",
+    "hi": "मालिनी ने वसंत मेले में एक व्यापारी के बेटे से मालाओं से विवाह किया, न पुरोहित, न अग्नि। अब वह कहता है उसने उसे देखा ही नहीं। कोई साक्षी ढूँढो।"
+  },
+  "est_minutes": 6,
+  "kingdom": "kuru",
+  "tags": [
+    "wanderer",
+    "suta_tale",
+    "side_tale",
+    "hastinapura",
+    "shakuntala",
+    "court"
+  ],
+  "giver": {
+    "npc": "npc_x_tale_malini_mother",
+    "office": "wanderer",
+    "location": "loc_sabha_hall_door",
+    "blip": {
+      "icon": "wanderer",
+      "letter": "T",
+      "color": "blue",
+      "short_range": false
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "tale.shakuntala.heard",
+        "equals": true
+      },
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 8,
+      "to": 17
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_tale_malini_mother",
+    "location": "loc_sabha_hall_door",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "fail_tips": {
+    "hurt_innocent": {
+      "key": "m.side_tale_garland_witness.tip.hurt_innocent",
+      "en": "Keep your hands down here",
+      "hi": "यहाँ हाथ मत उठाओ"
+    }
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "malini",
+          "npc": "npc_x_tale_malini_mother",
+          "model": "townswoman",
+          "location": "loc_sabha_hall_door"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.listen",
+            "en": "Hear Malini out",
+            "hi": "मालिनी की बात सुनो"
+          },
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "witness"
+    },
+    {
+      "id": "witness",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "milk",
+          "npc": "npc_x_tale_milk_woman",
+          "model": "townswoman",
+          "location": "loc_milk_sellers_yard"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "find",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.find",
+            "en": "Ask the milk seller",
+            "hi": "दूधवाली से पूछो"
+          },
+          "target": "npc_x_tale_milk_woman",
+          "location": "loc_milk_sellers_yard",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_witness"
+          }
+        }
+      ],
+      "next": "to_door"
+    },
+    {
+      "id": "to_door",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "milk",
+          "task": "follow_player"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "son",
+          "npc": "npc_x_tale_merchant_son",
+          "model": "merchant",
+          "location": "loc_sabha_hall_door"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.bring",
+            "en": "Bring her to the sabha door",
+            "hi": "उसे सभा-द्वार तक लाओ"
+          },
+          "target": "npc_x_tale_milk_woman",
+          "location": "loc_sabha_hall_door",
+          "radius_m": 8,
+          "params": {
+            "walk_pace": true
+          }
+        }
+      ],
+      "next": "face"
+    },
+    {
+      "id": "face",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "decide",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.decide",
+            "en": "Face the merchant's son",
+            "hi": "व्यापारी के बेटे का सामना करो"
+          },
+          "target": "npc_x_tale_merchant_son",
+          "location": "loc_sabha_hall_door",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_deny"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "tale.shakuntala.court",
+            "equals": true
+          },
+          "goto": "court"
+        },
+        {
+          "goto": "father"
+        }
+      ]
+    },
+    {
+      "id": "court",
+      "objectives": [
+        {
+          "id": "heard",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.heard",
+            "en": "The court hears it",
+            "hi": "सभा सुनती है"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_court"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "father",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "father",
+          "npc": "npc_x_tale_merchant",
+          "model": "merchant",
+          "location": "loc_market_lane"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "tell_father",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_garland_witness.o.tell_father",
+            "en": "Speak to his father",
+            "hi": "उसके पिता से बात करो"
+          },
+          "target": "npc_x_tale_merchant",
+          "location": "loc_market_lane",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_father"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_malini_mother"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_milk_woman"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_merchant_son"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_merchant"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_tale_garland_witness.f.hurt_innocent",
+        "en": "You hurt the people you came to help.",
+        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_malini_mother",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_meet.1",
+            "en": "We married by garlands, at the spring fair.",
+            "hi": "हमने वसंत मेले में मालाओं से विवाह किया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_malini_mother",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_meet.2",
+            "en": "No priest, no fire. Now he says he never saw me.",
+            "hi": "न पुरोहित, न अग्नि। अब वह कहता है उसने मुझे देखा ही नहीं।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_malini_mother",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_meet.3",
+            "en": "Shakuntala stood before a king with her son. So will I.",
+            "hi": "शकुन्तला अपने बेटे के साथ राजा के सामने खड़ी हुई। मैं भी खड़ी होऊँगी।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_malini_mother",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_meet.4",
+            "en": "The milk seller saw us. Bring her here.",
+            "hi": "दूधवाली ने हमें देखा था। उसे यहाँ लाओ।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_witness",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_milk_woman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_witness.1",
+            "en": "Malini and the cloth merchant's boy? I saw it.",
+            "hi": "मालिनी और कपड़े वाले का लड़का? मैंने देखा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_milk_woman",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_witness.2",
+            "en": "Garlands, under the neem. I will say it to his face.",
+            "hi": "नीम के नीचे, मालाएँ। मैं उसके मुँह पर कहूँगी।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_deny",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_merchant_son",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_deny.1",
+            "en": "This woman again? I never saw her.",
+            "hi": "फिर यह स्त्री? मैंने इसे कभी नहीं देखा।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_milk_woman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_deny.2",
+            "en": "I saw you both, under the neem, with garlands.",
+            "hi": "मैंने तुम दोनों को देखा था, नीम के नीचे, मालाओं के साथ।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_merchant_son",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_deny.3",
+            "en": "An old milk seller. Who will believe her?",
+            "hi": "एक बूढ़ी दूधवाली। उसकी कौन मानेगा?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "court",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_deny.choice.court",
+            "en": "Say it before the court.",
+            "hi": "सभा के सामने कहो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.shakuntala.court",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "father",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_deny.choice.father",
+            "en": "Let his father hear it first.",
+            "hi": "पहले उसके पिता सुनें।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.shakuntala.court",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_court",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_court.1",
+            "en": "A witness says they married. The court can ask her.",
+            "hi": "एक साक्षी कहती है कि उनका विवाह हुआ। सभा उससे पूछ सकती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_merchant_son",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_court.2",
+            "en": "Enough. Before all these men... yes. She is my wife.",
+            "hi": "बस। इन सबके सामने... हाँ। यह मेरी पत्नी है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_malini_mother",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_court.3",
+            "en": "He says it now because the town heard. Good.",
+            "hi": "अब कहता है क्योंकि नगर ने सुना। ठीक है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_father",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_father.1",
+            "en": "Your son married Malini by garlands. A witness saw.",
+            "hi": "तुम्हारे बेटे ने मालिनी से मालाओं से विवाह किया। साक्षी ने देखा।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_merchant",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_father.2",
+            "en": "Garlands are a marriage. Our fathers said so.",
+            "hi": "माला भी विवाह है। हमारे पुरखे यही कहते थे।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_merchant",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_garland_witness.c_father.3",
+            "en": "He will bring her home. Quietly, but he will.",
+            "hi": "वह उसे घर लाएगा। चुपचाप, पर लाएगा।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "court",
+      "text": {
+        "key": "m.side_tale_garland_witness.medal.court",
+        "en": "Take it before the court.",
+        "hi": "बात सभा तक ले जाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "tale.shakuntala.court",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 1,
+    "xp": 60,
+    "dharma": 2,
+    "skill_xp": {
+      "vak": 15
+    }
+  },
+  "outcomes": [
+    {
+      "id": "before_court",
+      "when": {
+        "type": "flag",
+        "flag": "tale.shakuntala.court",
+        "equals": true
+      },
+      "rewards": {
+        "standing": {
+          "kuru": 1
+        },
+        "flags": {
+          "side_tale_garland_witness.done": true
+        }
+      }
+    },
+    {
+      "id": "with_father",
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_tale_garland_witness.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Mahabharata, Adi Parva, the tale of Shakuntala (Sambhava Parva): King Dushyanta weds Shakuntala at Kanva's hermitage by the gandharva rite, with no witness; when she comes to his court with their son he says he does not remember her, until a voice from the sky bears witness. Their son Bharata is the father of the Kuru line. (The ring and the curse are Kalidasa's, not the epic's, and are left out.)"
+    },
+    {
+      "kind": "design",
+      "note": "Doc 18 CU3. Places: the main door of the assembly hall (the sabha gate), the milk sellers' yard and the market lane of Hastinapura."
+    }
+  ]
+}
