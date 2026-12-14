@@ -92,7 +92,7 @@ export class WatchEyes {
   }
   // fine, bribe, the cells, seized: the slate is clean (the places stay hot till dawn)
   forgive() { this.desc = null; this.queue = []; this.knownT = 0; }
-  reset() { this.forgive(); this.hot = []; this.endSub(true); }
+  reset() { this.forgive(); this.hot = []; this.lines = []; this.endSub(true); }
 
   // ---- every step (heat.update)
   update(dt) {

@@ -301,6 +301,7 @@ export class Controls {
       try { b.setPointerCapture(e.pointerId); } catch { /* */ }
       b.classList.add('down'); b._pid = e.pointerId;
       this.h.input.device = 'touch';
+      this.evT = e.timeStamp;                 // when the finger came down (a busy frame may hand two taps over at once)
       this.press(b, name, true);
     });
     const up = (e) => { if (b._pid !== e.pointerId) return; b._pid = null; b.classList.remove('down'); this.press(b, name, false); if (e.pointerType !== 'mouse') { this.lastUp = performance.now(); this.upIds.set(e.pointerId, this.lastUp); } };
@@ -361,7 +362,12 @@ export class Controls {
       for (const t of e.changedTouches) {
         const s = this.touches.get(t.identifier); if (!s) continue;
         this.touches.delete(t.identifier);
-        if (s.stick) { const inp = this.h.input; inp.stick.x = inp.stick.y = 0; inp.stick.edge = false; inp.stick.on = false; this.stickHome(); continue; }
+        if (s.stick) {
+          const inp = this.h.input; inp.stick.x = inp.stick.y = 0; inp.stick.edge = false; inp.stick.on = false; this.stickHome();
+          // a tap (no walk) on a foe on the left side: lock onto him too (doc 18 MO8)
+          if (performance.now() - s.t0 < 350 && Math.hypot(t.clientX - s.x0, t.clientY - s.y0) < 14 && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
+          continue;
+        }
         const dt = performance.now() - s.t0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
         // a quick swipe on the right side in a fight: the dodge, in that direction (doc 08 C5.1)
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
@@ -391,7 +397,7 @@ export class Controls {
     }
     if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
     const dbl = DOUBLE[act]; if (!dbl) return false;
-    const now = performance.now();
+    const now = this.evT ?? performance.now();
     if (down && now - (b._tapT || -1e9) < DOUBLE_MS) {
       b._tapT = -1e9; b._dbl = true;
       if (dbl === 'heavy') inp.tap('t:heavy');

@@ -75,6 +75,8 @@ const foeAt = (dist, deg, face) => E(([d, a, f]) => {
   n.pos.copy(p.sub(g.root.position)); n.obj.position.copy(n.pos); n.ai = () => true; n.hitT = 9;
   const toHero = Math.atan2(st.pos.x - (n.pos.x + g.root.position.x), st.pos.z - (n.pos.z + g.root.position.z));
   n.yaw = f === 'hero' ? toHero : toHero + Math.PI; n.obj.rotation.y = n.yaw;
+  // (a person within 7 m turns to the hero by himself: one turned away looks at a point behind him)
+  n.faceTarget = f === 'hero' ? null : n.pos.clone().add({ x: -Math.sin(toHero) * 5, y: 0, z: -Math.cos(toHero) * 5 });
   return id;
 }, [dist, deg, face]);
 const clearFoes = () => E(() => { const h = window.__preview.hero._h, g = h.game; for (const n of [...g.npcs.values()]) if (n.localId === 'test_bandit') g.despawnNpc(n.id); h.melee.unlock(); });
@@ -256,14 +258,14 @@ try {
     const gentle = {};
     for (const mode of ['low', 'high']) {
       await aimOff(5);
-      await set('aim_assist', mode);
-      gentle[mode] = await E((fid) => {
+      gentle[mode] = await E(([fid, md]) => {
+        window.__preview.ui.profiles.setSetting('aim_assist', md);          // (in the same moment: no frame pulls first)
         const h = window.__preview.hero._h, g = h.game, n = g.npcs.get(fid), cam = h.camera.position;
         const c = { x: n.pos.x + g.root.position.x, y: n.pos.y + g.root.position.y + 1.35, z: n.pos.z + g.root.position.z };
         const ang = () => { const d = g.aimDir(); const v = { x: c.x - cam.x, y: c.y - cam.y, z: c.z - cam.z }; const L = Math.hypot(v.x, v.y, v.z); return Math.acos(Math.max(-1, Math.min(1, (v.x * d.x + v.y * d.y + v.z * d.z) / L))) * 180 / Math.PI; };
         const a0 = ang(); h.bow.assist(0.05); const a1 = ang();
         return { before: Math.round(a0 * 100) / 100, after: Math.round(a1 * 100) / 100, closed: Math.round((a0 - a1) * 100) / 100 };
-      }, id);
+      }, [id, mode]);
       await set('aim_assist', 'off');
     }
     check('the pull is gentle: a 50 ms frame closes at most 0.9 deg on Low, 2 deg on High (of a 5 deg gap)', gentle.low.closed > 0.3 && gentle.low.closed <= 0.95 && gentle.high.closed > gentle.low.closed && gentle.high.closed <= 2.05, gentle);
@@ -288,7 +290,14 @@ try {
     const auto0 = await E(() => window.__preview.hero._h.melee.lock);
     const pick = () => E(() => { const m = window.__preview.hero._h.melee; m.unlock(); const a = m.lockOn(false); return a ? a.ref.id : null; });
     const p1 = await pick();
-    await E(([a, b]) => { const g = window.__preview.hero._h.game; const na = g.npcs.get(a), nb = g.npcs.get(b); na.yaw += Math.PI; na.obj.rotation.y = na.yaw; nb.yaw += Math.PI; nb.obj.rotation.y = nb.yaw; }, [A, B]);
+    await E(([a, b]) => {
+      const h = window.__preview.hero._h, g = h.game, st = h.state;
+      for (const [id, away] of [[a, true], [b, false]]) {
+        const n = g.npcs.get(id); const toHero = Math.atan2(st.pos.x - (n.pos.x + g.root.position.x), st.pos.z - (n.pos.z + g.root.position.z));
+        n.faceTarget = away ? n.pos.clone().add({ x: -Math.sin(toHero) * 5, y: 0, z: -Math.cos(toHero) * 5 }) : null;
+        n.yaw = away ? toHero + Math.PI : toHero; n.obj.rotation.y = n.yaw;
+      }
+    }, [A, B]);
     const p2 = await pick();
     check('lock-on prefers the attacker facing the hero over a nearer one turned away (and follows when they turn)', p1 === A && p2 === B, { A, B, p1, p2 });
     check('Aim assist Off: no lock by itself in a fight', !auto0, auto0);
@@ -320,7 +329,7 @@ try {
     const A = () => E(() => window.__preview.audio.state().music.wanted);
     await E(() => window.__preview.game.heat.crime('strike_person', true));
     let h = await until('the guards call the description', H, (x) => x.eyes.lines.length >= 1, 30000);
-    const subText = await E(() => document.querySelector('.g-sub')?.textContent || '');
+    const subText = await E(() => { const e = document.querySelector('.g-sub'); return e && e.classList.contains('on') ? e.textContent : ''; });
     check('level 1: the watch notes the look (a man, the copper sword)', h.level === 1 && /man$/.test(h.eyes.desc.who) && h.eyes.desc.parts.includes('w_sword'), h.eyes);
     check('the guards call it out as a short line (subtitle): "Look for a tall man with a copper sword."', /Look for .*man with a copper sword\./.test(h.eyes.lines[0]) && h.eyes.lines[0].split(' ').length <= 10 && /Guard:/.test(subText), { lines: h.eyes.lines, subText });
     check('the chip under the drums: "Seen: copper sword"', h.eyes.chip === 'Seen: copper sword', h.eyes.chip);
