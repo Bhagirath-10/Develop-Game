@@ -330,6 +330,7 @@
     },
     {
       "id": "lead_out",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "east_road",
@@ -368,6 +369,7 @@
     },
     {
       "id": "watch_him",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -388,7 +390,7 @@
           },
           "location": "loc_viratanagara",
           "radius_m": 400,
-          "time_limit_s": 240,
+          "time_limit_s": 150,
           "params": {
             "time_scale": "two_days",
             "keep_npc_from": {

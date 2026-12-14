@@ -153,7 +153,14 @@
           "params": {
             "conversation": "c_shalya"
           }
-        },
+        }
+      ],
+      "next": "the_rout"
+    },
+    {
+      "id": "the_rout",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "rout",
           "type": "survive",
@@ -199,54 +206,31 @@
           "id": "sanjaya",
           "npc": "npc_sanjaya",
           "model": "minister",
-          "location": "loc_field_north_flank"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
           "id": "kripa",
           "npc": "npc_kripa",
           "model": "guru_armoured",
-          "location": "loc_field_north_flank"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
           "id": "ashvatthama",
           "npc": "npc_ashvatthama",
           "model": "warrior_brahmin",
-          "location": "loc_field_north_flank"
+          "location": "loc_field_middle"
         },
         {
           "do": "spawn_npc",
           "id": "kritavarma",
           "npc": "npc_kritavarma",
           "model": "warrior",
-          "location": "loc_field_north_flank"
+          "location": "loc_field_middle"
         }
       ],
       "objectives": [
-        {
-          "id": "north",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch16_the_search_at_the_lake_k.o.north",
-            "en": "Go north, where Bhadra saw the king go.",
-            "hi": "उत्तर की ओर जाओ, जहाँ भद्र ने राजा को जाते देखा।"
-          },
-          "location": "loc_field_north_flank",
-          "radius_m": 30
-        },
-        {
-          "id": "meet",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch16_the_search_at_the_lake_k.o.meet",
-            "en": "An old man in a minister's cloth walks alone through the dead.",
-            "hi": "मंत्री के वस्त्र में एक वृद्ध मृतकों के बीच अकेले चल रहे हैं।"
-          },
-          "target": "npc_sanjaya",
-          "location": "loc_field_north_flank",
-          "radius_m": 5
-        },
         {
           "id": "three",
           "type": "watch_cutscene",
@@ -454,7 +438,29 @@
           "params": {
             "seen_flag": "ch16.sl_seen"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": {
+            "type": "flag",
+            "flag": "ch16.sl_seen",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch16_the_search_at_the_lake_k.f.seen",
+            "en": "Pandava soldiers saw a Kaurava patti in the reeds.",
+            "hi": "पांडव सैनिकों ने सरकंडों में एक कौरव पत्ति देख ली।"
+          }
+        }
+      ],
+      "next": "the_duel"
+    },
+    {
+      "id": "the_duel",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "crowd",
           "type": "follow",

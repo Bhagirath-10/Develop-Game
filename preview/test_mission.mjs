@@ -57,7 +57,7 @@ try {
   const frames = async (n) => { const f0 = await page.evaluate(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + n, { timeout: 120000 }); };
   // wait until the mission state matches (checked once a frame)
   const until = async (what, fn, timeout = 240000) => {
-    const end = Date.now() + timeout;
+    const end = Date.now() + timeout * (process.env.CI ? 3 : 1);   // a GitHub runner draws a frame in seconds: three times the wait there
     for (;;) {
       const s = await S();
       if (fn(s)) return s;
@@ -150,6 +150,8 @@ try {
   await G('teleport', 'loc_school_range', 1.0);
   s = await until('stage set_target', (x) => x.stage === 'set_target');
   check('bows delivered and taken', !s.items.item_bow_bundle && s.items.item_wooden_bird === 1, s.items);
+  // the walk-and-talk with the armoury master may still be playing on a slow machine: skip it, Drona speaks after it
+  { const w = await S(); if (w.conversation && w.conversation !== 'c_secret_order') { await key('Space'); await until(`conversation ${w.conversation} over`, (x) => x.conversation !== w.conversation); } }
   await until('Drona speaks', (x) => x.conversation === 'c_secret_order' && x.subtitle);
   await G('face', 'drona');
   await until('the mission people loaded', (x) => x.npcs.length >= 7 && x.npcs.every((n) => n.loaded));

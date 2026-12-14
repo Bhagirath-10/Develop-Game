@@ -223,6 +223,7 @@
     },
     {
       "id": "malini",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "speak_malini",

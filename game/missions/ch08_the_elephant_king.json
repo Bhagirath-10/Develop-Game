@@ -89,7 +89,10 @@
       "id": "runaway",
       "checkpoint": true,
       "on_enter": [
-        { "do": "spawn_npc", "id": "young_elephant", "npc": "npc_x_young_elephant", "model": "elephant_young_panicked", "location": "loc_terai_grama" },
+        {
+          "do": "spawn_npc", "id": "young_elephant", "npc": "npc_x_young_elephant",
+          "model": "elephant_young_panicked", "location": "loc_terai_grama"
+        },
         { "do": "spawn_npc", "id": "mahout", "npc": "npc_s_mahout", "model": "mahout", "location": "loc_terai_grama" },
         { "do": "spawn_npc", "id": "villagers", "npc": "npc_a_farmer", "model": "villager_terai", "location": "loc_terai_grama" },
         { "do": "spawn_npc", "id": "small_boy", "npc": "npc_a_child", "model": "child_terai", "location": "loc_terai_grama" },
@@ -97,19 +100,86 @@
         { "do": "play_dialogue", "conversation": "c_runaway" }
       ],
       "objectives": [
-        { "id": "ride_after", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.after", "en": "A young elephant has bolted toward the terai village. Get there first.", "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।" }, "location": "loc_terai_grama", "radius_m": 20 },
-        { "id": "lift_child", "type": "go_to", "hud": { "key": "m.ch08_the_elephant_king.o.child", "en": "A small boy is frozen in the lane. Lift him out of the path!", "hi": "गली में एक छोटा लड़का जड़ खड़ा है। उसे रास्ते से उठा लो!" }, "target": "npc_a_child", "location": "loc_terai_grama", "radius_m": 2 },
-        { "id": "turn_elephant", "type": "follow", "hud": { "key": "m.ch08_the_elephant_king.o.turn", "en": "Ride beside the mahout and turn the elephant toward the stockade with your torch.", "hi": "महावत के साथ-साथ चलो और मशाल से हाथी को बाड़े की ओर मोड़ो।" }, "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12, "params": { "herd_target": "young_elephant", "torch_steers": true } }
+        {
+          "id": "ride_after", "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_elephant_king.o.after",
+            "en": "A young elephant has bolted toward the terai village. Get there first.",
+            "hi": "एक युवा हाथी तराई के गाँव की ओर भाग निकला है। पहले वहाँ पहुँचो।"
+          },
+          "location": "loc_terai_grama", "radius_m": 20
+        },
+        {
+          "id": "lift_child", "type": "go_to",
+          "hud": {
+            "key": "m.ch08_the_elephant_king.o.child",
+            "en": "A small boy is frozen in the lane. Lift him out of the path!",
+            "hi": "गली में एक छोटा लड़का जड़ खड़ा है। उसे रास्ते से उठा लो!"
+          },
+          "target": "npc_a_child", "location": "loc_terai_grama", "radius_m": 2
+        }
       ],
       "fail": [
-        { "id": "village_trampled", "when": { "type": "timer_expired", "timer": "village" }, "reason": { "key": "m.ch08_the_elephant_king.f.village", "en": "The elephant went through the village before you could turn it.", "hi": "तुम्हारे मोड़ने से पहले हाथी गाँव को रौंदता निकल गया।" } },
-        { "id": "child_hurt", "when": { "type": "flag", "flag": "ch08.child_in_path", "equals": true }, "reason": { "key": "m.ch08_the_elephant_king.f.child", "en": "You were too slow to reach the boy.", "hi": "तुम लड़के तक पहुँचने में बहुत धीमे रहे।" } }
+        {
+          "id": "village_trampled",
+          "when": { "type": "timer_expired", "timer": "village" },
+          "reason": {
+            "key": "m.ch08_the_elephant_king.f.village",
+            "en": "The elephant went through the village before you could turn it.",
+            "hi": "तुम्हारे मोड़ने से पहले हाथी गाँव को रौंदता निकल गया।"
+          }
+        },
+        {
+          "id": "child_hurt",
+          "when": { "type": "flag", "flag": "ch08.child_in_path", "equals": true },
+          "reason": {
+            "key": "m.ch08_the_elephant_king.f.child", "en": "You were too slow to reach the boy.",
+            "hi": "तुम लड़के तक पहुँचने में बहुत धीमे रहे।"
+          }
+        }
+      ],
+      "next": "turn_elephant"
+    },
+    {
+      "id": "turn_elephant",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "turn_elephant", "type": "follow",
+          "hud": {
+            "key": "m.ch08_the_elephant_king.o.turn",
+            "en": "Ride beside the mahout and turn the elephant toward the stockade with your torch.",
+            "hi": "महावत के साथ-साथ चलो और मशाल से हाथी को बाड़े की ओर मोड़ो।"
+          },
+          "target": "npc_s_mahout", "location": "loc_kheda_stockade", "radius_m": 12,
+          "params": { "herd_target": "young_elephant", "torch_steers": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "village_trampled",
+          "when": { "type": "timer_expired", "timer": "village" },
+          "reason": {
+            "key": "m.ch08_the_elephant_king.f.village",
+            "en": "The elephant went through the village before you could turn it.",
+            "hi": "तुम्हारे मोड़ने से पहले हाथी गाँव को रौंदता निकल गया।"
+          }
+        },
+        {
+          "id": "child_hurt",
+          "when": { "type": "flag", "flag": "ch08.child_in_path", "equals": true },
+          "reason": {
+            "key": "m.ch08_the_elephant_king.f.child", "en": "You were too slow to reach the boy.",
+            "hi": "तुम लड़के तक पहुँचने में बहुत धीमे रहे।"
+          }
+        }
       ],
       "on_exit": [ { "do": "stop_timer", "timer": "village" } ],
       "next": "the_wounded"
     },
     {
       "id": "the_wounded",
+      "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "enemy_mahout", "npc": "npc_x_wounded_mahout", "model": "mahout_hurt", "location": "loc_rhino_grass" }
       ],

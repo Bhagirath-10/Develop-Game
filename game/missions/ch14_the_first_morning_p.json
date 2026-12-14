@@ -86,10 +86,6 @@
           "value": "hazy"
         },
         {
-          "do": "give_item",
-          "item": "item_meal_odana"
-        },
-        {
           "do": "spawn_npc",
           "id": "captain",
           "npc": "npc_o_suketu",
@@ -129,18 +125,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "eat",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch14_the_first_morning_p.o.eat",
-            "en": "Dawn. Eat with your patti before the conch.",
-            "hi": "भोर। शंख से पहले अपनी पत्ति के साथ खाओ।"
-          },
-          "target": "item_meal_odana",
-          "location": "loc_pandava_camp",
-          "radius_m": 20
-        },
         {
           "id": "arm",
           "type": "collect",

@@ -221,7 +221,35 @@
             "helper": "npc_o_nila",
             "difficulty": 3
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "lost_bhima",
+          "when": {
+            "type": "distance_greater",
+            "entity": "bhima",
+            "meters": 600
+          },
+          "reason": {
+            "key": "m.ch17_the_jewel_p.f.lost_bhima",
+            "en": "You lost Bhima's chariot on the road.",
+            "hi": "तुमने रास्ते में भीम का रथ खो दिया।"
+          },
+          "warn_first": {
+            "key": "m.ch17_the_jewel_p.f.lost_bhima.warn",
+            "en": "Catch up with Bhima.",
+            "hi": "भीम तक पहुँचो।"
+          },
+          "warn_seconds": 30
+        }
+      ],
+      "next": "the_ride"
+    },
+    {
+      "id": "the_ride",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "keep_up",
           "type": "follow",
@@ -346,13 +374,6 @@
           "location": "loc_vyasa_ganga_hermitage"
         },
         {
-          "do": "spawn_npc",
-          "id": "cows",
-          "npc": "npc_cow",
-          "model": "hermitage_cows_x8",
-          "location": "loc_vyasa_ganga_hermitage"
-        },
-        {
           "do": "play_cutscene",
           "conversation": "c_weapons"
         }
@@ -384,7 +405,14 @@
           "params": {
             "conversation": "c_weapons"
           }
-        },
+        }
+      ],
+      "next": "the_bank"
+    },
+    {
+      "id": "the_bank",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "students",
           "type": "escort",
@@ -399,22 +427,6 @@
           "radius_m": 25,
           "params": {
             "counter": "saved"
-          }
-        },
-        {
-          "id": "cows",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch17_the_jewel_p.o.cows",
-            "en": "Drive the hermitage cows up the slope (8).",
-            "hi": "आश्रम की गायों को ढलान पर हाँको (8)।"
-          },
-          "target": "npc_cow",
-          "count": 8,
-          "location": "loc_ganga_hermitage_ford",
-          "radius_m": 30,
-          "params": {
-            "herding": true
           }
         },
         {

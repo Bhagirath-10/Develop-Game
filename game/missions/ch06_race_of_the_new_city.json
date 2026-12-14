@@ -301,6 +301,7 @@
     },
     {
       "id": "the_prize",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_cutscene",

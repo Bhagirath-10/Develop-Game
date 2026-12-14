@@ -2,15 +2,11 @@
   "schema_version": "1.0",
   "id": "ch11_the_kings_regret",
   "kind": "story",
-  "title": {
-    "key": "m.ch11_the_kings_regret.title",
-    "en": "The King's Regret",
-    "hi": "राजा का पछतावा"
-  },
+  "title": { "key": "m.ch11_the_kings_regret.title", "en": "Shakuni's Plot", "hi": "शकुनि का षड्यंत्र" },
   "summary": {
     "key": "m.ch11_the_kings_regret.summary",
-    "en": "The blind king sends Vidura away in anger, then cannot sleep without him. While the chamberlain is gone, his secret watcher keeps the palace, follows Shakuni's spy and learns of a plan to ride out and kill the exiles. Buy Vidura one morning.",
-    "hi": "अंधे राजा क्रोध में विदुर को भेज देते हैं, फिर उनके बिना सो नहीं पाते। क्षत्ता के न रहने पर उनकी गुप्तचर महल पर नज़र रखती है, शकुनि के जासूस का पीछा करती है और निर्वासितों को मारने निकलने की योजना जान लेती है। विदुर के लिए एक सुबह का समय जुटाओ।"
+    "en": "Vidura is home again. Follow Kanaka to Shakuni's house, hear the plot, and warn Vidura before dawn.",
+    "hi": "विदुर घर लौट आए हैं। कनक के पीछे शकुनि के घर जाओ, षड्यंत्र सुनो, और भोर से पहले विदुर को बताओ।"
   },
   "chapter": 11,
   "kingdom": "kuru",
@@ -22,46 +18,13 @@
     "vidura",
     "vasanti"
   ],
-  "giver": {
-    "npc": "npc_vidura",
-    "location": "loc_vidura_house",
-    "blip": {
-      "icon": "story",
-      "letter": "V",
-      "color": "gold"
-    }
-  },
+  "giver": { "npc": "npc_vidura", "location": "loc_vidura_house", "blip": { "icon": "story", "letter": "V", "color": "gold" } },
   "availability": {
-    "requires": [
-      {
-        "type": "any",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch11_kirmiras_road_p.done",
-            "equals": true
-          },
-          {
-            "type": "flag",
-            "flag": "ch11_shadow_on_the_forest_road_k.done",
-            "equals": true
-          }
-        ]
-      }
-    ],
-    "hours": {
-      "from": 8,
-      "to": 12
-    },
+    "requires": [ { "type": "flag", "flag": "ch11_vidura_sent_away.done", "equals": true } ],
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": {
-    "type": "enter_blip",
-    "location": "loc_vidura_house",
-    "radius_m": 3,
-    "ask_to_start": true
-  },
+  "trigger": { "type": "enter_blip", "location": "loc_vidura_house", "radius_m": 8, "ask_to_start": true },
   "player": {
     "start_as": "p_vasanti",
     "outfit": "own",
@@ -82,150 +45,18 @@
     "on_death": "fail_mission"
   },
   "replay": { "allowed": true},
-  "start_stage": "ladies_hair",
+  "start_stage": "kanaka_walks",
   "stages": [
     {
-      "id": "ladies_hair",
+      "id": "kanaka_walks",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 10
-        },
-        {
-          "do": "spawn_npc",
-          "id": "ladies",
-          "npc": "npc_s_queen_attendants",
-          "model": "queen",
-          "location": "loc_gandhari_quarters"
-        },
         {
           "do": "spawn_npc",
           "id": "vidura",
           "npc": "npc_vidura",
           "model": "minister",
-          "location": "loc_gandhari_quarters"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "dhritarashtra",
-          "npc": "npc_dhritarashtra",
-          "model": "king",
-          "location": "loc_gandhari_quarters"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "to_quarters",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.to_quarters",
-            "en": "Go to the queen's ladies in the palace. Your comb is expected.",
-            "hi": "महल में रानी की सखियों के पास जाओ। तुम्हारी कंघी की प्रतीक्षा है।"
-          },
-          "location": "loc_gandhari_quarters",
-          "radius_m": 4
-        },
-        {
-          "id": "work",
-          "type": "wait",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.work",
-            "en": "Oil and braid the ladies' hair while the king's council talks behind the screen.",
-            "hi": "जब तक परदे के पीछे राजा की सभा बात करती है, सखियों के बालों में तेल लगाओ और चोटी गूँथो।"
-          },
-          "params": {
-            "seconds": 40,
-            "activity": "dress_hair",
-            "listen_meter": true
-          }
-        },
-        {
-          "id": "overhear",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.overhear",
-            "en": "Keep your hands busy and your ears open.",
-            "hi": "हाथ काम में और कान खुले रखो।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_quarrel"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_quarrel"
-        }
-      ],
-      "next": "to_vidura"
-    },
-    {
-      "id": "to_vidura",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "kunti",
-          "npc": "npc_kunti",
-          "model": "elder_queen",
           "location": "loc_vidura_house"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "run",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.run",
-            "en": "Get to Vidura's house before he leaves the city.",
-            "hi": "विदुर के नगर छोड़ने से पहले उनके घर पहुँचो।"
-          },
-          "location": "loc_vidura_house",
-          "radius_m": 6
-        },
-        {
-          "id": "farewell",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.farewell",
-            "en": "The chamberlain is packing a single bundle.",
-            "hi": "क्षत्ता बस एक गठरी बाँध रहे हैं।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_farewell"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_farewell"
-        }
-      ],
-      "next": "kings_night"
-    },
-    {
-      "id": "kings_night",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 23
-        },
-        {
-          "do": "give_item",
-          "item": "item_water_jar"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "palace_guards",
-          "npc": "npc_s_palace_guard",
-          "model": "guard_night",
-          "location": "loc_kings_chamber"
         },
         {
           "do": "spawn_npc",
@@ -234,80 +65,6 @@
           "model": "spy_merchant",
           "location": "loc_raja_nivesana"
         },
-        {
-          "do": "spawn_npc",
-          "id": "sanjaya",
-          "npc": "npc_sanjaya",
-          "model": "suta",
-          "location": "loc_kings_chamber"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "creep",
-          "type": "reach_unseen",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.creep",
-            "en": "Night. Slip past the palace guards to the curtain of the king's chamber.",
-            "hi": "रात। महल के पहरेदारों से बचकर राजा के कक्ष के परदे तक पहुँचो।"
-          },
-          "location": "loc_kings_chamber",
-          "radius_m": 4,
-          "params": {
-            "watchers": [
-              "palace_guards",
-              "kanaka"
-            ],
-            "detect_meter_s": 2.5,
-            "disguise": "water_carrier",
-            "seen_flag": "ch11.v_caught_palace"
-          }
-        },
-        {
-          "id": "the_regret",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch11_the_kings_regret.o.the_regret",
-            "en": "Listen from behind the curtain.",
-            "hi": "परदे के पीछे से सुनो।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_sanjaya"
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "caught",
-          "when": {
-            "type": "flag",
-            "flag": "ch11.v_caught_palace",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch11_the_kings_regret.f.caught",
-            "en": "A guard found a hairdresser outside the king's door at midnight. You are sent out of the palace.",
-            "hi": "आधी रात राजा के द्वार के बाहर एक केश-सज्जिका मिली। तुम्हें महल से निकाल दिया गया।"
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "take_item",
-          "item": "item_water_jar"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_sanjaya"
-        }
-      ],
-      "next": "kanaka_walks"
-    },
-    {
-      "id": "kanaka_walks",
-      "checkpoint": true,
-      "on_enter": [
         {
           "do": "set_time",
           "hour": 19
@@ -385,7 +142,29 @@
             "seen_flag": "ch11.v_seen_by_kanaka",
             "half_seen_flag": "ch11.v_kanaka_glanced"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "kanaka_saw",
+          "when": {
+            "type": "flag",
+            "flag": "ch11.v_seen_by_kanaka",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch11_the_kings_regret.f.kanaka_saw",
+            "en": "Kanaka turned and smiled at you. He knows he is being followed.",
+            "hi": "कनक ने मुड़कर तुम्हें देख मुस्कुरा दिया। वह जान गया कि कोई पीछा कर रहा है।"
+          }
+        }
+      ],
+      "next": "the_lattice"
+    },
+    {
+      "id": "the_lattice",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "window",
           "type": "reach_unseen",
@@ -634,204 +413,6 @@
     }
   ],
   "dialogue": [
-    {
-      "id": "c_quarrel",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.1",
-            "en": "You are the wisest of us, Vidura. Tell me what to do, so that my sons and the sons of Pandu both prosper.",
-            "hi": "विदुर, तुम हम सब में सबसे बुद्धिमान हो। बताओ क्या करूँ कि मेरे पुत्र और पांडु के पुत्र दोनों फलें-फूलें।"
-          }
-        },
-        {
-          "speaker": "npc_vidura",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.2",
-            "en": "Call them back, my king. Give them what was theirs. And if your son will not have it, then restrain your son.",
-            "hi": "उन्हें वापस बुलाइए, महाराज। जो उनका था वह उन्हें दीजिए। और अगर आपका पुत्र न माने, तो अपने पुत्र को रोकिए।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.3",
-            "en": "Restrain my son? For them? You always speak for them, Vidura. Always.",
-            "hi": "अपने पुत्र को रोकूँ? उनके लिए? तुम सदा उन्हीं की बात करते हो, विदुर। सदा।"
-          }
-        },
-        {
-          "speaker": "npc_vidura",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.4",
-            "en": "I speak for the house of the Kurus. They are part of it.",
-            "hi": "मैं कुरुवंश की बात करता हूँ। वे भी उसी का भाग हैं।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.5",
-            "en": "Then go to them! Go, or stay, as you please. I will not hear this again.",
-            "hi": "तो उन्हीं के पास जाओ! जाओ, या रहो, जैसी तुम्हारी इच्छा। मैं यह फिर नहीं सुनूँगा।"
-          }
-        },
-        {
-          "speaker": "npc_s_queen_attendants",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.6",
-            "en": "(whispering) He has sent away the chamberlain. In front of the council.",
-            "hi": "(फुसफुसाकर) उन्होंने क्षत्ता को भेज दिया। सभा के सामने।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_quarrel.7",
-            "en": "(Keep braiding. Your fingers must not stop. A hairdresser hears nothing.)",
-            "hi": "(चोटी गूँथती रहो। उँगलियाँ रुकनी नहीं चाहिए। केश-सज्जिका कुछ नहीं सुनती।)"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_farewell",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_vidura",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.1",
-            "en": "Vasanti. You ran. I can tell by your breath.",
-            "hi": "वासंती। तुम दौड़कर आई हो। तुम्हारी साँस से पता चलता है।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "urgent",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.2",
-            "en": "Where will you go, my lord?",
-            "hi": "आप कहाँ जाएँगे, स्वामी?"
-          }
-        },
-        {
-          "speaker": "npc_vidura",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.3",
-            "en": "To Kamyaka. The king said I may go where I like. I like the forest better than a deaf hall.",
-            "hi": "काम्यक। राजा ने कहा जहाँ चाहूँ जा सकता हूँ। बहरी सभा से मुझे वन अच्छा लगता है।"
-          }
-        },
-        {
-          "speaker": "npc_kunti",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.4",
-            "en": "Tell my sons I am well. Tell them not to come back one day early.",
-            "hi": "मेरे पुत्रों से कहना मैं कुशल हूँ। कहना एक दिन भी पहले न लौटें।"
-          }
-        },
-        {
-          "speaker": "npc_vidura",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.5",
-            "en": "While I am gone, watch who goes in to the king at night, and who goes out of Shakuni's house in a hurry.",
-            "hi": "जब तक मैं नहीं हूँ, देखना रात में राजा के पास कौन जाता है, और शकुनि के घर से कौन जल्दी में निकलता है।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.6",
-            "en": "And if you do not come back?",
-            "hi": "और अगर आप न लौटे?"
-          }
-        },
-        {
-          "speaker": "npc_vidura",
-          "mood": "amused",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_farewell.7",
-            "en": "He is my brother and he is blind and he is alone. I will be back before the month is out. Watch.",
-            "hi": "वह मेरा भाई है, अंधा है, अकेला है। महीना पूरा होने से पहले लौट आऊँगा। देखती रहना।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_sanjaya",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.1",
-            "en": "Sanjaya. Is anyone there? ...I sent away the one man who tells me the truth. Where has he gone?",
-            "hi": "संजय। कोई है? ...जो अकेला मुझसे सच कहता था, उसे मैंने भेज दिया। वह कहाँ गया?"
-          }
-        },
-        {
-          "speaker": "npc_sanjaya",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.2",
-            "en": "To the sons of Pandu in Kamyaka, my king. As you told him.",
-            "hi": "काम्यक में पांडु के पुत्रों के पास, महाराज। जैसा आपने कहा था।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.3",
-            "en": "Then take my fastest horses and bring him back. Tell him his brother is sorry. Tell him I cannot sleep.",
-            "hi": "तो मेरे सबसे तेज़ घोड़े लो और उसे लौटा लाओ। कहना उसका भाई दुखी है। कहना मुझे नींद नहीं आती।"
-          }
-        },
-        {
-          "speaker": "npc_sanjaya",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.4",
-            "en": "I will leave before dawn.",
-            "hi": "मैं भोर से पहले निकल जाऊँगा।"
-          }
-        },
-        {
-          "speaker": "npc_dhritarashtra",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.5",
-            "en": "And Sanjaya. If he will not come for the king, ask him to come for his brother.",
-            "hi": "और संजय। अगर वह राजा के लिए न आए, तो उससे कहना अपने भाई के लिए आए।"
-          }
-        },
-        {
-          "speaker": "p_vasanti",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch11_the_kings_regret.c_sanjaya.6",
-            "en": "(The king is weeping. The guard at the door is looking at the ceiling. So should you.)",
-            "hi": "(राजा रो रहे हैं। द्वार का पहरेदार छत की ओर देख रहा है। तुम्हें भी यही करना चाहिए।)"
-          }
-        }
-      ]
-    },
     {
       "id": "c_return",
       "kind": "cutscene",
@@ -1187,16 +768,7 @@
         "en": "Follow Kanaka without him looking back even once.",
         "hi": "कनक का पीछा करो, बिना उसके एक बार भी पीछे देखे।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch11.v_kanaka_glanced",
-            "equals": true
-          }
-        ]
-      }
+      "check": { "type": "not", "of": [ { "type": "flag", "flag": "ch11.v_kanaka_glanced", "equals": true } ] }
     },
     {
       "id": "perfect_words",
@@ -1205,16 +777,7 @@
         "en": "Tell Vidura the plot without a single mistake.",
         "hi": "विदुर को पूरी साज़िश बिना एक भी भूल के बताओ।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "mistakes",
-            "value": 1
-          }
-        ]
-      }
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "mistakes", "value": 1 } ] }
     },
     {
       "id": "old_friend",
@@ -1223,28 +786,16 @@
         "en": "Win Bhanu over without gold or threats.",
         "hi": "बिना सोने या धमकी के भानु को मना लो।"
       },
-      "check": {
-        "type": "flag",
-        "flag": "ch11.bhanu_kept_silent",
-        "equals": true
-      }
+      "check": { "type": "flag", "flag": "ch11.bhanu_kept_silent", "equals": true }
     }
   ],
   "rewards": {
-    "nishka": 6,
-    "xp": 340,
+    "nishka": 4,
+    "xp": 200,
     "dharma": 3,
-    "skill_xp": {
-      "gudha": 45,
-      "vak": 30,
-      "bala": 10
-    },
-    "standing": {
-      "kuru": 1
-    },
-    "unlocks": [
-      "job:gudhapurusha_palace_nights"
-    ]
+    "skill_xp": { "gudha": 25, "vak": 20, "bala": 5 },
+    "standing": { "kuru": 1 },
+    "unlocks": ["job:gudhapurusha_palace_nights"]
   },
   "outcomes": [
     {

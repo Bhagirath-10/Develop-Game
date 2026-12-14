@@ -703,7 +703,14 @@
           "params": {
             "mount": "horse_riding"
           }
-        },
+        }
+      ],
+      "next": "k_karna"
+    },
+    {
+      "id": "k_karna",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bring_karna",
           "type": "escort",

@@ -216,7 +216,7 @@
       ],
       "next": [
         { "if": { "type": "flag", "flag": "ch01_ekalavya.helped", "equals": true }, "goto": "bind_wound" },
-        { "goto": "walk_back" }
+        { "goto": "report" }
       ]
     },
     {
@@ -231,32 +231,14 @@
           "id": "pick_neem", "type": "collect",
           "hud": { "key": "m.ch01e.o.neem", "en": "Pick neem leaves (3).", "hi": "नीम की पत्तियाँ तोड़ो (3)।" },
           "target": "item_neem_leaves", "count": 3
-        },
-        {
-          "id": "give_neem", "type": "deliver",
-          "hud": { "key": "m.ch01e.o.bind", "en": "Bind Ekalavya's hand.", "hi": "एकलव्य का हाथ बाँधो।" },
-          "target": "item_neem_leaves", "location": "loc_ekalavya_ground", "radius_m": 3
         }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_bind" } ],
-      "next": "walk_back"
-    },
-    {
-      "id": "walk_back",
-      "on_enter": [ { "do": "set_time", "hour": 19 } ],
-      "objectives": [
-        {
-          "id": "kennels", "type": "go_to",
-          "hud": { "key": "m.ch01e.o.kennels", "en": "Take the dog home", "hi": "कुत्ते को घर ले जाइए" },
-          "location": "loc_school_kennels", "radius_m": 4
-        }
-      ],
-      "on_exit": [ { "do": "take_item", "item": "item_dog_leash" }, { "do": "set_npc_task", "id": "dog", "task": "sleep" } ],
+      "on_exit": [ { "do": "take_item", "item": "item_neem_leaves" }, { "do": "play_dialogue", "conversation": "c_bind" } ],
       "next": "report"
     },
     {
       "id": "report",
-      "on_enter": [ { "do": "set_blip", "id": "npc_o_armoury_master" } ],
+      "on_enter": [ { "do": "set_time", "hour": 19 }, { "do": "set_blip", "id": "npc_o_armoury_master" } ],
       "objectives": [
         {
           "id": "talk_master", "type": "talk_to",
@@ -264,7 +246,11 @@
           "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3
         }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
+      "on_exit": [
+        { "do": "take_item", "item": "item_dog_leash" },
+        { "do": "set_npc_task", "id": "dog", "task": "sleep" },
+        { "do": "play_dialogue", "conversation": "c_report" }
+      ],
       "next": "pass"
     }
   ],

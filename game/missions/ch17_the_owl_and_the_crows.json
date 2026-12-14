@@ -9,8 +9,8 @@
   },
   "summary": {
     "key": "m.ch17_the_owl_and_the_crows.summary",
-    "en": "Day 18, sunset. Karna is dead and the Kaurava army is gone. Kripa finds you with the last two horses of Karna's stable. Drive the three last warriors past the Pandava pickets to Samantapanchaka, where Duryodhana lies broken by the pools, carry the water for the anointing of Ashvatthama, and take them into the forest. Under a banyan, keep the night watch and see what an owl does to sleeping crows. At midnight drive them to the Pandava gate, and decide what to do when a man runs out of the fire towards your horses. At dawn, bring the news back to the dying king.",
-    "hi": "अठारहवाँ दिन, सूर्यास्त। कर्ण मर चुके हैं और कौरव सेना नहीं रही। कृप तुम्हें कर्ण की अश्वशाला के अंतिम दो घोड़ों के साथ पाते हैं। अंतिम तीन योद्धाओं को पांडव पहरेदारों से बचाते हुए समन्तपंचक तक ले जाओ जहाँ दुर्योधन सरोवरों के पास टूटे पड़े हैं, अश्वत्थामा के अभिषेक का जल लाओ, और उन्हें वन में ले जाओ। एक बरगद के नीचे रात का पहरा दो और देखो कि एक उल्लू सोते कौओं के साथ क्या करता है। आधी रात को उन्हें पांडव द्वार तक ले जाओ, और तय करो कि जब कोई आग से निकलकर तुम्हारे घोड़ों की ओर भागे तो क्या करोगे। भोर में मरते राजा तक समाचार लौटाओ।"
+    "en": "Under the banyan an owl kills the sleeping crows. Drive Ashvatthama to the Pandava camp by night, and keep the horses quiet.",
+    "hi": "बरगद पर एक उल्लू सोते कौओं को मारता है। रात में अश्वत्थामा को पांडव शिविर तक ले चलो, और घोड़ों को शांत रखो।"
   },
   "chapter": 17,
   "kingdom": "kuru",
@@ -22,37 +22,13 @@
     "driving",
     "day_18"
   ],
-  "giver": {
-    "npc": "npc_kripa",
-    "office": "suta",
-    "location": "loc_kaurava_camp",
-    "blip": {
-      "icon": "story",
-      "letter": "S",
-      "color": "gold"
-    }
-  },
+  "giver": { "npc": "npc_kripa", "location": "loc_samantapanchaka", "blip": { "icon": "story", "letter": "S", "color": "gold" } },
   "availability": {
-    "requires": [
-      {
-        "type": "flag",
-        "flag": "ch16.done",
-        "equals": true
-      }
-    ],
-    "hours": {
-      "from": 17,
-      "to": 19
-    },
+    "requires": [ { "type": "flag", "flag": "ch17_the_last_chariot.done", "equals": true } ],
     "repeatable": false,
     "max_kings_men": 0
   },
-  "trigger": {
-    "type": "enter_blip",
-    "location": "loc_kaurava_camp",
-    "radius_m": 8,
-    "ask_to_start": true
-  },
+  "trigger": { "type": "enter_blip", "location": "loc_samantapanchaka", "radius_m": 8, "ask_to_start": true },
   "player": {
     "start_as": "p_bhanu",
     "outfit": "own",
@@ -65,183 +41,45 @@
     "keep_loadout_after": true
   },
   "replay": { "allowed": true},
-  "start_stage": "the_ruins",
+  "start_stage": "the_banyan",
   "stages": [
     {
-      "id": "the_ruins",
+      "id": "the_banyan",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 18
-        },
-        {
-          "do": "set_weather",
-          "value": "red_dusk"
-        },
         {
           "do": "spawn_npc",
           "id": "kripa",
           "npc": "npc_kripa",
           "model": "old_acharya_warrior",
-          "location": "loc_kaurava_camp"
+          "location": "loc_samantapanchaka"
         },
         {
           "do": "spawn_npc",
           "id": "kritavarma",
           "npc": "npc_kritavarma",
           "model": "yadava_warrior",
-          "location": "loc_kaurava_camp"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "ashvatthama",
-          "npc": "npc_ashvatthama",
-          "model": "warrior_brahmin",
-          "location": "loc_kaurava_camp"
+          "location": "loc_samantapanchaka"
         },
         {
           "do": "spawn_npc",
           "id": "obj_horses",
           "npc": "npc_horse_chariot",
           "model": "horse_pair_grey",
-          "location": "loc_kaurava_camp"
+          "location": "loc_samantapanchaka"
+        },
+        {
+          "do": "spawn_npc",
+          "id": "ashvatthama",
+          "npc": "npc_ashvatthama",
+          "model": "warrior_brahmin",
+          "location": "loc_samantapanchaka"
         },
         {
           "do": "spawn_prop",
           "id": "chariot",
           "model": "chariot_two_horse_worn",
-          "location": "loc_kaurava_camp"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_kripa"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "find_horses",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.find_horses",
-            "en": "Find Karna's last horses in the broken Kaurava camp.",
-            "hi": "टूटे कौरव शिविर में कर्ण के अंतिम घोड़े खोजो।"
-          },
-          "location": "loc_kaurava_camp",
-          "radius_m": 12
-        },
-        {
-          "id": "calm",
-          "type": "collect",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.calm",
-            "en": "Calm the two frightened horses and lead them to the chariot (2).",
-            "hi": "दोनों डरे घोड़ों को शांत करो और रथ तक लाओ (2)।"
-          },
-          "target": "obj_horses",
-          "count": 2,
-          "params": {
-            "calm_with": "voice",
-            "skill": "ashva"
-          }
-        },
-        {
-          "id": "yoke",
-          "type": "minigame",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.yoke",
-            "en": "Yoke them to the last whole chariot.",
-            "hi": "उन्हें अंतिम साबुत रथ में जोतो।"
-          },
-          "minigame": "wheel_fitting",
-          "params": {
-            "mode": "yoke",
-            "difficulty": 2
-          }
-        }
-      ],
-      "next": "to_lake"
-    },
-    {
-      "id": "to_lake",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "play_dialogue",
-          "conversation": "c_ride"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "pickets",
-          "npc": "npc_s_padati",
-          "model": "pandava_picket_x6",
-          "location": "loc_field_middle",
-          "task": "stand_guard"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "jackals",
-          "npc": "npc_jackal",
-          "model": "jackal_pack_x4",
           "location": "loc_samantapanchaka"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "drive_dark",
-          "type": "drive_chariot",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.drive_dark",
-            "en": "Drive to Samantapanchaka without a light. Keep away from the Pandava pickets.",
-            "hi": "बिना दीपक के समन्तपंचक तक चलो। पांडव पहरेदारों से दूर रहो।"
-          },
-          "location": "loc_samantapanchaka",
-          "radius_m": 20,
-          "params": {
-            "lights": false,
-            "picket_cones": true,
-            "counter_on_seen": "seen_by_pickets"
-          }
-        },
-        {
-          "id": "jackals",
-          "type": "defeat",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.jackals",
-            "en": "Drive the jackals off the bank (3).",
-            "hi": "किनारे से सियारों को भगाओ (3)।"
-          },
-          "target": "npc_jackal",
-          "count": 3,
-          "params": {
-            "scare_only": true
-          }
-        }
-      ],
-      "fail": [
-        {
-          "id": "caught",
-          "when": {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 3
-          },
-          "reason": {
-            "key": "m.ch17_the_owl_and_the_crows.f.caught",
-            "en": "The Pandava pickets saw the chariot. The three warriors had to turn back.",
-            "hi": "पांडव पहरेदारों ने रथ देख लिया। तीनों योद्धाओं को लौटना पड़ा।"
-          }
-        }
-      ],
-      "next": "the_king"
-    },
-    {
-      "id": "the_king",
-      "checkpoint": true,
-      "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 19
         },
         {
           "do": "spawn_npc",
@@ -250,72 +88,6 @@
           "model": "king_wounded_lying",
           "location": "loc_samantapanchaka"
         },
-        {
-          "do": "spawn_prop",
-          "id": "obj_clean_water",
-          "model": "lake_clear_spot",
-          "location": "loc_samantapanchaka"
-        },
-        {
-          "do": "play_cutscene",
-          "conversation": "c_king"
-        }
-      ],
-      "objectives": [
-        {
-          "id": "hear_king",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.hear_king",
-            "en": "Duryodhana speaks.",
-            "hi": "दुर्योधन बोलते हैं।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_king"
-          }
-        },
-        {
-          "id": "fill_pot",
-          "type": "collect",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.fill_pot",
-            "en": "Fill the water pot at the lake, beyond the blood.",
-            "hi": "सरोवर से, रक्त के पार से, घड़ा भरो।"
-          },
-          "target": "obj_clean_water",
-          "count": 1,
-          "location": "loc_samantapanchaka",
-          "radius_m": 30
-        },
-        {
-          "id": "give_pot",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.give_pot",
-            "en": "Bring the water to Kripa without spilling it.",
-            "hi": "जल बिना छलकाए कृप तक लाओ।"
-          },
-          "target": "npc_kripa",
-          "params": {
-            "item": "item_water_pot",
-            "spill_flag": "ch17.owl_pot_spilled",
-            "walk_only": true
-          }
-        }
-      ],
-      "on_exit": [
-        {
-          "do": "play_cutscene",
-          "conversation": "c_anoint"
-        }
-      ],
-      "next": "the_banyan"
-    },
-    {
-      "id": "the_banyan",
-      "checkpoint": true,
-      "on_enter": [
         {
           "do": "set_time",
           "hour": 21
@@ -345,23 +117,14 @@
           "params": {
             "lights": false
           }
-        },
-        {
-          "id": "water_horses",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch17_the_owl_and_the_crows.o.water_horses",
-            "en": "Unyoke the horses, water and feed them.",
-            "hi": "घोड़े खोलो, उन्हें पानी और चारा दो।"
-          },
-          "target": "obj_horses",
-          "params": {
-            "items": [
-              "item_water_pot",
-              "item_fodder_green"
-            ]
-          }
-        },
+        }
+      ],
+      "next": "the_watch"
+    },
+    {
+      "id": "the_watch",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "watch",
           "type": "wait",
@@ -682,221 +445,6 @@
     "clear_on_start": true
   },
   "dialogue": [
-    {
-      "id": "c_kripa",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_kripa",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.1",
-            "en": "Suta of Anga. Karna's horses still stand, and so do you. That is more than I can say for the army.",
-            "hi": "अंग के सूत। कर्ण के घोड़े अब भी खड़े हैं, और तुम भी। सेना के बारे में मैं इतना भी नहीं कह सकता।"
-          }
-        },
-        {
-          "speaker": "p_bhanu",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.2",
-            "en": "Two of them, Acharya. The others ran off with the grooms when the king went into the lake.",
-            "hi": "दो ही हैं, आचार्य। बाकी साईसों के साथ भाग गए, जब महाराज सरोवर में उतरे।"
-          }
-        },
-        {
-          "speaker": "npc_kritavarma",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.3",
-            "en": "The king is still on the bank. Bhima broke his thighs at noon and left him there. We go to him.",
-            "hi": "महाराज अभी भी किनारे पर हैं। दोपहर को भीम ने उनकी जाँघें तोड़ीं और उन्हें वहीं छोड़ गए। हम उनके पास जाते हैं।"
-          }
-        },
-        {
-          "speaker": "npc_ashvatthama",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.4",
-            "en": "A blow below the navel. My father killed with a lie. And they call it victory.",
-            "hi": "नाभि के नीचे प्रहार। मेरे पिता झूठ से मारे गए। और वे इसे विजय कहते हैं।"
-          }
-        },
-        {
-          "speaker": "npc_kripa",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.5",
-            "en": "Not now, nephew. Suta, our own chariots are broken. Yoke yours and drive without a light. Their pickets are all over the field.",
-            "hi": "अभी नहीं, भांजे। सूत, हमारे अपने रथ टूट चुके हैं। अपना रथ जोतो और बिना दीपक के चलाओ। उनके पहरेदार पूरे मैदान में हैं।"
-          }
-        },
-        {
-          "speaker": "p_bhanu",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_kripa.6",
-            "en": "My lord Karna would want his horses to carry the king's friends. Hold on to the rail, Acharya.",
-            "hi": "मेरे स्वामी कर्ण चाहते कि उनके घोड़े महाराज के मित्रों को ले जाएँ। रेलिंग पकड़िए, आचार्य।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_ride",
-      "kind": "scripted",
-      "lines": [
-        {
-          "speaker": "npc_kritavarma",
-          "mood": "urgent",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.1",
-            "en": "Pickets on the left. Let the horses walk.",
-            "hi": "बाईं ओर पहरेदार। घोड़ों को चलने दो।"
-          }
-        },
-        {
-          "speaker": "p_bhanu",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.2",
-            "en": "The whole field is fires. They burn their dead tonight. Ours lie where they fell.",
-            "hi": "पूरा मैदान आग ही आग है। वे आज रात अपने मृतकों को जलाते हैं। हमारे जहाँ गिरे वहीं पड़े हैं।"
-          }
-        },
-        {
-          "speaker": "npc_kripa",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.3",
-            "en": "Eleven armies on our side, eighteen days ago. Tonight one chariot carries what is left.",
-            "hi": "अठारह दिन पहले हमारी ओर ग्यारह सेनाएँ थीं। आज रात जो बचा है उसे एक रथ ढोता है।"
-          }
-        },
-        {
-          "speaker": "npc_ashvatthama",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.4",
-            "en": "Not what is left, uncle. What is still to come.",
-            "hi": "जो बचा है वह नहीं, मामा। जो अभी आना है वह।"
-          }
-        },
-        {
-          "speaker": "npc_kritavarma",
-          "mood": "urgent",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.5",
-            "en": "There. The lake. Something moves on the bank.",
-            "hi": "वहाँ। सरोवर। किनारे पर कुछ हिल रहा है।"
-          }
-        },
-        {
-          "speaker": "p_bhanu",
-          "mood": "afraid",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_ride.6",
-            "en": "Jackals, my lord. I will drive them off.",
-            "hi": "सियार, स्वामी। मैं उन्हें भगाता हूँ।"
-          }
-        }
-      ],
-      "interrupt": "restart_line",
-      "max_distance_m": 15
-    },
-    {
-      "id": "c_king",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_duryodhana",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_king.1",
-            "en": "Drona's son. Kripa. Kritavarma. So the gods have left me three.",
-            "hi": "द्रोणपुत्र। कृप। कृतवर्मा। तो देवताओं ने मेरे लिए तीन छोड़े।"
-          }
-        },
-        {
-          "speaker": "npc_duryodhana",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_king.2",
-            "en": "Do not weep for me. I ruled, I gave, I stood in front of my enemies. I go where heroes go.",
-            "hi": "मेरे लिए मत रोओ। मैंने राज किया, दान दिया, शत्रुओं के सामने खड़ा रहा। मैं वहाँ जाता हूँ जहाँ वीर जाते हैं।"
-          }
-        },
-        {
-          "speaker": "npc_ashvatthama",
-          "mood": "angry",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_king.3",
-            "en": "My father was killed by a lie, and you by a foul blow. Hear me, king: before this night is over I will send the Panchalas to Yama. Give me leave.",
-            "hi": "मेरे पिता झूठ से मारे गए, और आप अधर्म के प्रहार से। सुनिए राजन्: यह रात बीतने से पहले मैं पांचालों को यमलोक भेजूँगा। मुझे आज्ञा दीजिए।"
-          }
-        },
-        {
-          "speaker": "npc_duryodhana",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_king.4",
-            "en": "Kripa. Bring water in a pot. If I am still a king, I can still name a commander.",
-            "hi": "कृप। घड़े में जल लाओ। यदि मैं अब भी राजा हूँ, तो अब भी सेनापति नियुक्त कर सकता हूँ।"
-          }
-        },
-        {
-          "speaker": "npc_kripa",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_king.5",
-            "en": "Suta. The pot is on your chariot. Fill it at the lake, clean, from beyond the blood.",
-            "hi": "सूत। घड़ा तुम्हारे रथ पर है। सरोवर से भर लाओ, स्वच्छ, रक्त के पार से।"
-          }
-        }
-      ]
-    },
-    {
-      "id": "c_anoint",
-      "kind": "cutscene",
-      "lines": [
-        {
-          "speaker": "npc_o_w_singing_suta",
-          "mood": "calm",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_anoint.1",
-            "en": "With the water the suta carried, Kripa anointed Drona's son commander of an army that no longer existed.",
-            "hi": "सूत द्वारा लाए जल से कृप ने द्रोणपुत्र का अभिषेक एक ऐसी सेना के सेनापति के रूप में किया जो अब थी ही नहीं।"
-          }
-        },
-        {
-          "speaker": "npc_duryodhana",
-          "mood": "proud",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_anoint.2",
-            "en": "Go, commander. And you, suta of Karna: drive them well. He would have.",
-            "hi": "जाओ, सेनापति। और तुम, कर्ण के सूत: इन्हें अच्छे से ले जाना। वह भी यही करता।"
-          }
-        },
-        {
-          "speaker": "p_bhanu",
-          "mood": "sad",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_anoint.3",
-            "en": "Yes, my king.",
-            "hi": "जी, महाराज।"
-          }
-        },
-        {
-          "speaker": "npc_ashvatthama",
-          "mood": "stern",
-          "text": {
-            "key": "d.ch17_the_owl_and_the_crows.c_anoint.4",
-            "en": "Into the forest, suta. Away from their fires.",
-            "hi": "वन में चलो, सूत। उनकी आग से दूर।"
-          }
-        }
-      ]
-    },
     {
       "id": "c_owl",
       "kind": "cutscene",
@@ -1398,73 +946,16 @@
   ],
   "medals": [
     {
-      "id": "unseen",
-      "text": {
-        "key": "m.ch17_the_owl_and_the_crows.medal.unseen",
-        "en": "Reach Samantapanchaka without a single picket seeing the chariot.",
-        "hi": "एक भी पहरेदार के रथ देखे बिना समन्तपंचक तक पहुँचो।"
-      },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "seen_by_pickets",
-            "value": 1
-          }
-        ]
-      }
-    },
-    {
-      "id": "clean_water",
-      "text": {
-        "key": "m.ch17_the_owl_and_the_crows.medal.clean_water",
-        "en": "Carry the anointing water without spilling a drop.",
-        "hi": "अभिषेक का जल एक बूँद छलकाए बिना लाओ।"
-      },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "flag",
-            "flag": "ch17.owl_pot_spilled",
-            "equals": true
-          }
-        ]
-      }
-    },
-    {
       "id": "quiet_horses",
       "text": {
         "key": "m.ch17_the_owl_and_the_crows.medal.quiet_horses",
         "en": "Keep the horses quiet through the whole burning.",
         "hi": "पूरी आग के दौरान घोड़ों को शांत रखो।"
       },
-      "check": {
-        "type": "not",
-        "of": [
-          {
-            "type": "counter_at_least",
-            "counter": "horse_noise",
-            "value": 1
-          }
-        ]
-      }
+      "check": { "type": "not", "of": [ { "type": "counter_at_least", "counter": "horse_noise", "value": 1 } ] }
     }
   ],
-  "rewards": {
-    "nishka": 4,
-    "xp": 650,
-    "skill_xp": {
-      "ratha": 50,
-      "gudha": 20,
-      "ashva": 20,
-      "vak": 5
-    },
-    "standing": {
-      "kuru": 1
-    }
-  },
+  "rewards": { "nishka": 2, "xp": 390, "skill_xp": { "ratha": 30, "gudha": 10, "ashva": 10, "vak": 5 }, "standing": { "kuru": 1 } },
   "outcomes": [
     {
       "id": "hid_groom",

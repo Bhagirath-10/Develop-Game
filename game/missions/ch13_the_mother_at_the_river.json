@@ -123,18 +123,6 @@
       ],
       "objectives": [
         {
-          "id": "ready",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch13_the_mother_at_the_river.o.ready",
-            "en": "Harness Karna's chariot: the envoy is leaving the city and Karna rides out to see him off.",
-            "hi": "कर्ण का रथ जोतो: दूत नगर छोड़ रहे हैं और कर्ण उन्हें विदा करने जा रहे हैं।"
-          },
-          "target": "item_linchpin_kit",
-          "location": "loc_suta_quarter",
-          "radius_m": 6
-        },
-        {
           "id": "follow_krishna",
           "type": "follow",
           "hud": {
@@ -305,7 +293,7 @@
           "location": "loc_karna_prayer_place",
           "radius_m": 30,
           "params": {
-            "seconds": 90,
+            "seconds": 60,
             "calm_targets": "petitioners",
             "noise_counter": "disturbances"
           }
@@ -377,7 +365,7 @@
             "hi": "सीढ़ियों के ऊपर खड़े रहो। किसी को नीचे मत जाने दो।"
           },
           "params": {
-            "seconds": 60,
+            "seconds": 30,
             "stay_in_radius_m": 8,
             "turn_back_walkers": true
           }
@@ -460,19 +448,6 @@
             "fail_flag": "ch13.mr_cart_seen",
             "half_flag": "ch13.mr_half_seen"
           }
-        },
-        {
-          "id": "last",
-          "type": "watch_cutscene",
-          "hud": {
-            "key": "m.ch13_the_mother_at_the_river.o.last",
-            "en": "Back at the bank, Karna is waiting.",
-            "hi": "वापस किनारे पर, कर्ण प्रतीक्षा कर रहे हैं।"
-          },
-          "show_blip": false,
-          "params": {
-            "conversation": "c_last"
-          }
         }
       ],
       "fail": [
@@ -487,6 +462,26 @@
             "key": "m.ch13_the_mother_at_the_river.f.cart_seen",
             "en": "A gossip at the market saw the queen mother's face in your cart.",
             "hi": "बाज़ार के एक गपोड़ी ने तुम्हारी गाड़ी में राजमाता का चेहरा देख लिया।"
+          }
+        }
+      ],
+      "next": "the_last"
+    },
+    {
+      "id": "the_last",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "last",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.ch13_the_mother_at_the_river.o.last",
+            "en": "Back at the bank, Karna is waiting.",
+            "hi": "वापस किनारे पर, कर्ण प्रतीक्षा कर रहे हैं।"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_last"
           }
         }
       ],

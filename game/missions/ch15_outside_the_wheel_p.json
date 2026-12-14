@@ -215,7 +215,14 @@
             "checkpoints": 4,
             "on_foot": true
           }
-        },
+        }
+      ],
+      "next": "the_wall"
+    },
+    {
+      "id": "the_wall",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "push",
           "type": "survive",
@@ -395,7 +402,14 @@
           "params": {
             "conversation": "c_jeer"
           }
-        },
+        }
+      ],
+      "next": "carry_home"
+    },
+    {
+      "id": "carry_home",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "carry_home",
           "type": "escort",

@@ -237,6 +237,7 @@
     },
     {
       "id": "at_the_wall",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_prop",

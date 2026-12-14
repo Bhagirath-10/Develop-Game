@@ -302,6 +302,12 @@ unlocks (`game/hud.js passedScreen`); a fail screen; journal memory; "Your path"
   - Story missions ≤ 12 min; side jobs 3–6 min; checkpoints ≤ 3 min apart.
   - Long missions split in two with a natural stop ("night falls; the march goes on at dawn").
   - Add `est_minutes` to each file; a test fails when a story mission's estimate > 12.
+- **Built (wave 4):** the estimate (`preview/src/game/mission_card.js` estMinutes, the same rules in
+  `tests/test_game_data.py`) follows the way a player plays: one branch of every fork, no optional objectives, a defend
+  or survive beside other objectives runs alongside them. The data test fails a story mission over 12 minutes or with
+  more than about 3 minutes (rounded) between two retry points. Long missions lost their errands (walks before a talk,
+  second drives, wheel-check and yoking minigames, water and lamp chores); long stages were split with a checkpoint;
+  six two-part missions were split at their natural stop (the second part keeps the old id and waits for the first).
 
 #### MS5 · The progress map: the 18 Parvas scroll — **P0 · M**
 - **Reference:** Black Myth chapter select; GTA VI 5 chapters; Shadows objective board. [src]

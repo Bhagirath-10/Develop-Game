@@ -114,6 +114,7 @@
     },
     {
       "id": "the_sage",
+      "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "yudhishthira", "npc": "npc_yudhishthira", "model": "king", "location": "loc_maya_sabha" },
         { "do": "spawn_npc", "id": "herald", "npc": "npc_s_herald", "model": "herald", "location": "loc_maya_sabha" },

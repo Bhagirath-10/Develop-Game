@@ -75,10 +75,6 @@
           "value": "clear"
         },
         {
-          "do": "give_item",
-          "item": "item_water_pot"
-        },
-        {
           "do": "spawn_npc",
           "id": "krishna",
           "npc": "npc_krishna",
@@ -105,18 +101,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "serve",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch13_the_plot_in_the_hall.o.serve",
-            "en": "Bring water and fruit to the guest's room in Vidura's house.",
-            "hi": "विदुर के घर में अतिथि के कक्ष में जल और फल ले जाओ।"
-          },
-          "target": "item_water_pot",
-          "location": "loc_vidura_house",
-          "radius_m": 4
-        },
         {
           "id": "watch_kunti",
           "type": "watch_cutscene",
@@ -167,17 +151,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "go_quarters",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch13_the_plot_in_the_hall.o.go_quarters",
-            "en": "Sharada sends for you: the queen is called to the hall. Go to Gandhari's quarters.",
-            "hi": "शारदा तुम्हें बुलाती हैं: रानी को सभा में बुलाया गया है। गांधारी के कक्ष में जाओ।"
-          },
-          "location": "loc_gandhari_quarters",
-          "radius_m": 6
-        },
         {
           "id": "lead_queen",
           "type": "escort",
@@ -329,7 +302,29 @@
             "max_m": 30,
             "fail_flag": "ch13.ph_seen_following"
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen_following",
+          "when": {
+            "type": "flag",
+            "flag": "ch13.ph_seen_following",
+            "equals": true
+          },
+          "reason": {
+            "key": "m.ch13_the_plot_in_the_hall.f.seen_following",
+            "en": "Duhshasana turned and saw you behind them.",
+            "hi": "दुःशासन ने मुड़कर तुम्हें अपने पीछे देख लिया।"
+          }
+        }
+      ],
+      "next": "the_screen"
+    },
+    {
+      "id": "the_screen",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "listen_door",
           "type": "reach_unseen",
@@ -364,19 +359,6 @@
         }
       ],
       "fail": [
-        {
-          "id": "seen_following",
-          "when": {
-            "type": "flag",
-            "flag": "ch13.ph_seen_following",
-            "equals": true
-          },
-          "reason": {
-            "key": "m.ch13_the_plot_in_the_hall.f.seen_following",
-            "en": "Duhshasana turned and saw you behind them.",
-            "hi": "दुःशासन ने मुड़कर तुम्हें अपने पीछे देख लिया।"
-          }
-        },
         {
           "id": "seen_door",
           "when": {
@@ -461,17 +443,6 @@
       "checkpoint": true,
       "objectives": [
         {
-          "id": "back_gallery",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch13_the_plot_in_the_hall.o.back_gallery",
-            "en": "Go back up to the gallery, to the queen.",
-            "hi": "दीर्घा में वापस रानी के पास जाओ।"
-          },
-          "location": "loc_sabha_women_gallery",
-          "radius_m": 5
-        },
-        {
           "id": "see",
           "type": "watch_cutscene",
           "hud": {
@@ -519,8 +490,8 @@
           "type": "reach_unseen",
           "hud": {
             "key": "m.ch13_the_plot_in_the_hall.o.slip_back",
-            "en": "Kanaka is asking who was at the screen. Lead the queen back to her rooms before he finds the servant with the tray.",
-            "hi": "कनक पूछ रहा है कि जाली पर कौन था। इससे पहले कि वह थाली वाली सेविका को ढूँढ़े, रानी को उनके कक्ष में वापस ले चलो।"
+            "en": "Kanaka is asking who was at the screen. Get the queen from the gallery and back to her rooms.",
+            "hi": "कनक पूछ रहा है कि जाली पर कौन था। रानी को दीर्घा से लेकर उनके कक्ष में वापस ले चलो।"
           },
           "location": "loc_gandhari_quarters",
           "radius_m": 5,

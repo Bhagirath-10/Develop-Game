@@ -168,7 +168,14 @@
           "params": {
             "conversation": "c_guests"
           }
-        },
+        }
+      ],
+      "next": "garlands"
+    },
+    {
+      "id": "garlands",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bring_garlands",
           "type": "deliver",

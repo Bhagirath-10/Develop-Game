@@ -197,7 +197,14 @@
           "params": {
             "carry": true
           }
-        },
+        }
+      ],
+      "next": "to_the_pyre"
+    },
+    {
+      "id": "to_the_pyre",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "cart",
           "type": "drive_chariot",
@@ -364,7 +371,14 @@
             "vehicle": "cart",
             "gentle_driving": true
           }
-        },
+        }
+      ],
+      "next": "the_rites"
+    },
+    {
+      "id": "the_rites",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "offer",
           "type": "deliver",

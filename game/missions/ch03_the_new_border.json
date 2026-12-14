@@ -203,6 +203,7 @@
     },
     {
       "id": "ferrymen",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",

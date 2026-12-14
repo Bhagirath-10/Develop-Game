@@ -161,80 +161,66 @@
       "id": "slip_out",
       "checkpoint": true,
       "on_enter": [
+        { "do": "set_time", "hour": 22.5 },
+        { "do": "set_npc_task", "id": "dhritarashtra", "task": "sleep" },
         {
-          "do": "set_time",
-          "hour": 22.5
+          "do": "spawn_npc", "id": "corridor_guards", "npc": "npc_s_palace_guard", "model": "guard_night",
+          "location": "loc_palace_corridor_women", "task": "stand_guard"
         },
-        {
-          "do": "set_npc_task",
-          "id": "dhritarashtra",
-          "task": "sleep"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "corridor_guards",
-          "npc": "npc_s_palace_guard",
-          "model": "guard_night",
-          "location": "loc_palace_corridor_women",
-          "task": "stand_guard"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_curfew"
-        }
+        { "do": "play_dialogue", "conversation": "c_curfew" }
       ],
       "objectives": [
         {
-          "id": "shawl",
-          "type": "collect",
+          "id": "shawl", "type": "collect",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.shawl",
-            "en": "Take a dark wool shawl from the washing court.",
-            "hi": "धुलाई-आँगन से एक गहरी ऊनी शॉल लो।"
+            "en": "Take a dark wool shawl from the washing court.", "hi": "धुलाई-आँगन से एक गहरी ऊनी शॉल लो।"
           },
-          "target": "item_cl_wool_shawl",
-          "count": 1,
-          "location": "loc_bathing_court"
+          "target": "item_cl_wool_shawl", "count": 1, "location": "loc_bathing_court"
         },
         {
-          "id": "corridor",
-          "type": "reach_unseen",
+          "id": "corridor", "type": "reach_unseen",
           "hud": {
             "key": "m.ch15_word_for_the_house_of_vidura.o.corridor",
             "en": "Get past the guards of the women's corridor without being seen.",
             "hi": "स्त्रियों के गलियारे के पहरेदारों के सामने आए बिना निकल जाओ।"
           },
-          "location": "loc_servants_stair",
-          "radius_m": 5,
-          "params": {
-            "seen_flag": "ch15.wv_seen",
-            "watchers": "corridor_guards"
-          }
-        },
-        {
-          "id": "gate",
-          "type": "reach_unseen",
-          "hud": {
-            "key": "m.ch15_word_for_the_house_of_vidura.o.gate",
-            "en": "Leave the palace by the servants' door at the change of the watch.",
-            "hi": "पहरा बदलते समय सेवकों के द्वार से महल से निकलो।"
-          },
-          "location": "loc_hastinapura_palace_gate",
-          "radius_m": 8,
-          "params": {
-            "seen_flag": "ch15.wv_seen",
-            "wait_for": "watch_change"
-          }
+          "location": "loc_servants_stair", "radius_m": 5,
+          "params": { "seen_flag": "ch15.wv_seen", "watchers": "corridor_guards" }
         }
       ],
       "fail": [
         {
           "id": "seen",
-          "when": {
-            "type": "flag",
-            "flag": "ch15.wv_seen",
-            "equals": true
+          "when": { "type": "flag", "flag": "ch15.wv_seen", "equals": true },
+          "reason": {
+            "key": "m.ch15_word_for_the_house_of_vidura.f.seen",
+            "en": "A guard saw a sairandhri leaving at night. Tomorrow the whole palace will ask why.",
+            "hi": "एक पहरेदार ने रात में एक सैरंध्री को जाते देखा। कल पूरा महल पूछेगा क्यों।"
+          }
+        }
+      ],
+      "next": "servants_door"
+    },
+    {
+      "id": "servants_door",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "gate", "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch15_word_for_the_house_of_vidura.o.gate",
+            "en": "Leave the palace by the servants' door at the change of the watch.",
+            "hi": "पहरा बदलते समय सेवकों के द्वार से महल से निकलो।"
           },
+          "location": "loc_hastinapura_palace_gate", "radius_m": 8,
+          "params": { "seen_flag": "ch15.wv_seen", "wait_for": "watch_change" }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "flag", "flag": "ch15.wv_seen", "equals": true },
           "reason": {
             "key": "m.ch15_word_for_the_house_of_vidura.f.seen",
             "en": "A guard saw a sairandhri leaving at night. Tomorrow the whole palace will ask why.",

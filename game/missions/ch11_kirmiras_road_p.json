@@ -579,18 +579,6 @@
           "radius_m": 60
         },
         {
-          "id": "build",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch11_kirmiras_road_p.o.build",
-            "en": "Carry the reeds to Vishvaka at the hermitage.",
-            "hi": "सरकंडे आश्रम में विश्वक के पास ले जाओ।"
-          },
-          "target": "item_mat_reed_bundle",
-          "location": "loc_exile_ashrama",
-          "radius_m": 6
-        },
-        {
           "id": "meet_nila",
           "type": "watch_cutscene",
           "hud": {

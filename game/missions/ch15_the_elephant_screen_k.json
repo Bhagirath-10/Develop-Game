@@ -206,7 +206,14 @@
               15
             ]
           }
-        },
+        }
+      ],
+      "next": "the_axes"
+    },
+    {
+      "id": "the_axes",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "axemen",
           "type": "defeat",
@@ -313,7 +320,7 @@
     },
     {
       "id": "mercy",
-      "checkpoint": false,
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -446,18 +453,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "report",
-          "type": "talk_to",
-          "hud": {
-            "key": "m.ch15_the_elephant_screen_k.o.report",
-            "en": "Report to Bhadra.",
-            "hi": "भद्र को सूचना दो।"
-          },
-          "target": "npc_o_bhadra",
-          "location": "loc_kaurava_camp",
-          "radius_m": 5
-        },
         {
           "id": "words",
           "type": "watch_cutscene",

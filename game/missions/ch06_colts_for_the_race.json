@@ -227,7 +227,14 @@
           "target": "obj_light_chariot",
           "location": "loc_arena_road_start",
           "radius_m": 12
-        },
+        }
+      ],
+      "next": "cool_down"
+    },
+    {
+      "id": "cool_down",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "rub_down",
           "type": "wait",

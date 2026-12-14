@@ -181,6 +181,7 @@
     },
     {
       "id": "listen",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_prop",
@@ -390,6 +391,7 @@
     },
     {
       "id": "tell_vidura",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "spawn_npc",
@@ -443,6 +445,7 @@
     },
     {
       "id": "the_hall",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "give_item",

@@ -145,12 +145,75 @@
         { "do": "play_dialogue", "conversation": "c_quiet" }
       ],
       "objectives": [
-        { "id": "creep_in", "type": "reach_unseen", "hud": { "key": "m.ch08_the_nishada_king.o.creep", "en": "Ekalavya's dog will bark on the far side. Creep down to the pens behind the robbers' fire.", "hi": "एकलव्य का कुत्ता दूसरी ओर भौंकेगा। लुटेरों की आग के पीछे बाड़ों तक दबे पाँव उतरो।" }, "location": "loc_robber_fort_pens", "radius_m": 5, "params": { "distraction": "ekalavya_dog", "count_spotted_in": "spotted" } },
-        { "id": "cut_ropes", "type": "collect", "hud": { "key": "m.ch08_the_nishada_king.o.ropes", "en": "Cut the drivers loose and send them up the rope to the rim (3).", "hi": "गाड़ीवानों के बंधन काटो और उन्हें रस्सी से ऊपर किनारे पर भेजो (3)।" }, "target": "obj_bound_drivers", "count": 3, "params": { "exit_to": "loc_nishada_fire" } },
-        { "id": "take_chief", "type": "defeat", "hud": { "key": "m.ch08_the_nishada_king.o.chief", "en": "Take the robber chief alive while his men stare at the dog.", "hi": "जब उसके आदमी कुत्ते को देख रहे हों, लुटेरों के सरदार को ज़िंदा पकड़ो।" }, "target": "npc_x_robber_chief", "count": 1, "params": { "non_lethal": true } }
+        {
+          "id": "creep_in", "type": "reach_unseen",
+          "hud": {
+            "key": "m.ch08_the_nishada_king.o.creep",
+            "en": "Ekalavya's dog will bark on the far side. Creep down to the pens behind the robbers' fire.",
+            "hi": "एकलव्य का कुत्ता दूसरी ओर भौंकेगा। लुटेरों की आग के पीछे बाड़ों तक दबे पाँव उतरो।"
+          },
+          "location": "loc_robber_fort_pens", "radius_m": 5,
+          "params": { "distraction": "ekalavya_dog", "count_spotted_in": "spotted" }
+        }
       ],
       "fail": [
-        { "id": "seen", "when": { "type": "counter_at_least", "counter": "spotted", "value": 2 }, "reason": { "key": "m.ch08_the_nishada_king.f.seen", "en": "The robbers saw you and put their knives to the drivers' throats.", "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।" }, "warn_first": { "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.", "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।" }, "warn_seconds": 4 }
+        {
+          "id": "seen",
+          "when": { "type": "counter_at_least", "counter": "spotted", "value": 2 },
+          "reason": {
+            "key": "m.ch08_the_nishada_king.f.seen",
+            "en": "The robbers saw you and put their knives to the drivers' throats.",
+            "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
+          },
+          "warn_first": {
+            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
+            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
+          },
+          "warn_seconds": 4
+        }
+      ],
+      "next": "free_drivers"
+    },
+    {
+      "id": "free_drivers",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "cut_ropes", "type": "collect",
+          "hud": {
+            "key": "m.ch08_the_nishada_king.o.ropes",
+            "en": "Cut the drivers loose and send them up the rope to the rim (3).",
+            "hi": "गाड़ीवानों के बंधन काटो और उन्हें रस्सी से ऊपर किनारे पर भेजो (3)।"
+          },
+          "target": "obj_bound_drivers", "count": 3,
+          "params": { "exit_to": "loc_nishada_fire" }
+        },
+        {
+          "id": "take_chief", "type": "defeat",
+          "hud": {
+            "key": "m.ch08_the_nishada_king.o.chief",
+            "en": "Take the robber chief alive while his men stare at the dog.",
+            "hi": "जब उसके आदमी कुत्ते को देख रहे हों, लुटेरों के सरदार को ज़िंदा पकड़ो।"
+          },
+          "target": "npc_x_robber_chief", "count": 1,
+          "params": { "non_lethal": true }
+        }
+      ],
+      "fail": [
+        {
+          "id": "seen",
+          "when": { "type": "counter_at_least", "counter": "spotted", "value": 2 },
+          "reason": {
+            "key": "m.ch08_the_nishada_king.f.seen",
+            "en": "The robbers saw you and put their knives to the drivers' throats.",
+            "hi": "लुटेरों ने तुम्हें देख लिया और गाड़ीवानों के गलों पर चाकू रख दिए।"
+          },
+          "warn_first": {
+            "key": "m.ch08_the_nishada_king.w.seen", "en": "Someone turned toward the pens. Stay still.",
+            "hi": "कोई बाड़ों की ओर मुड़ा। स्थिर रहो।"
+          },
+          "warn_seconds": 4
+        }
       ],
       "next": "robber_chief"
     },
@@ -174,8 +237,16 @@
         { "do": "play_cutscene", "conversation": "c_fire" }
       ],
       "objectives": [
-        { "id": "shoot", "type": "minigame", "minigame": "archery", "hud": { "key": "m.ch08_the_nishada_king.o.shoot", "en": "Shoot at the gourds in the firelight with Ekalavya (5 arrows).", "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।" }, "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3, "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" } },
-        { "id": "after_contest", "type": "talk_to", "hud": { "key": "m.ch08_the_nishada_king.o.talk", "en": "Sit by the fire with Ekalavya.", "hi": "एकलव्य के साथ आग के पास बैठो।" }, "target": "npc_ekalavya", "location": "loc_nishada_fire", "radius_m": 3 }
+        {
+          "id": "shoot", "type": "minigame", "minigame": "archery",
+          "hud": {
+            "key": "m.ch08_the_nishada_king.o.shoot",
+            "en": "Shoot at the gourds in the firelight with Ekalavya (5 arrows).",
+            "hi": "आग की रोशनी में एकलव्य के साथ लौकियों पर निशाना लगाओ (5 बाण)।"
+          },
+          "target": "obj_fire_targets", "location": "loc_nishada_fire", "radius_m": 10, "count": 3,
+          "params": { "arrows": 5, "distance_m": 30, "light": "firelight", "rival": "npc_ekalavya", "count_hits_in": "fire_hits" }
+        }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_night" } ],
       "next": "return_cart"
@@ -190,8 +261,11 @@
         { "do": "spawn_npc", "id": "sahadeva_dawn", "npc": "npc_sahadeva", "model": "warrior_prince", "location": "loc_charmanvati_ford" }
       ],
       "objectives": [
-        { "id": "bring_cart", "type": "deliver", "hud": { "key": "m.ch08_the_nishada_king.o.bring", "en": "Lead the cart of pearls out of the ravines to Sahadeva's camp at the ford.", "hi": "मोतियों की गाड़ी को बीहड़ से निकालकर घाट पर सहदेव के डेरे तक ले चलो।" }, "target": "obj_pearl_cart_found", "location": "loc_charmanvati_ford", "radius_m": 15, "params": { "lead_animal": "npc_ox_draught" } },
-        { "id": "report_sahadeva", "type": "talk_to", "hud": { "key": "m.ch08_the_nishada_king.o.report", "en": "Report to Sahadeva.", "hi": "सहदेव को सूचना दो।" }, "target": "npc_sahadeva", "location": "loc_charmanvati_ford", "radius_m": 4 }
+        {
+          "id": "report_sahadeva", "type": "talk_to",
+          "hud": { "key": "m.ch08_the_nishada_king.o.report", "en": "Report to Sahadeva.", "hi": "सहदेव को सूचना दो।" },
+          "target": "npc_sahadeva", "location": "loc_charmanvati_ford", "radius_m": 4
+        }
       ],
       "on_exit": [ { "do": "play_dialogue", "conversation": "c_report" } ],
       "next": "pass"

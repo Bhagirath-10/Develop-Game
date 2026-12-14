@@ -4,7 +4,7 @@ plays exists, ids match file names and are unique, chapters are 1..18; when the 
 characters and places named by missions are checked against them: npc_<roster id> or npc_x_<extra>, and every loc_ id
 in game/world/locations.json when that file exists; the replay field follows doc 02 B11 (one-time choices are
 never replayable); story missions by hero stay within 3 points of 40 / 30 / 30 (doc 16 MC4); a story mission's
-est_minutes is at most 12 and longer estimates are noted (doc 18 MS4); fail_tips name the mission's own fails (MS3)."""
+length is at most 12 minutes with at most about 3 minutes between retry points (doc 18 MS4); fail_tips name the mission's own fails (MS3)."""
 import json, os, re, sys
 from jsonschema import Draft202012Validator
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(REPO, 'game')
@@ -96,27 +96,54 @@ for f in sorted(os.listdir(mdir)):
         missing = sorted(locs - locations)
         check(not missing, '%s: every loc_ id is in game/world/locations.json' % f + ('' if not missing else ' (missing: %s)' % ', '.join(missing)))
 # mission length (doc 18 MS4): the start card's "About N min" is `est_minutes` or this estimate from the objectives
-# (the table is preview/src/game/mission_card.js OBJ_MIN: change both).  A story mission says at most 12 minutes; an
-# estimate over 12 is a note for the length audit (split it, or set a checked est_minutes).
+# (the same rules are in preview/src/game/mission_card.js estMinutes: change both).  The estimate follows the stage graph
+# the way a player plays it: one branch of every fork (the longest), only the objectives that must be done (not the
+# optional ones; the shortest of an "any" stage), and a defend / survive beside other objectives runs alongside them
+# (its own seconds when it has them).  A story mission is at most 12 minutes, and no stretch between two retry points
+# (the start and every checkpoint stage) is longer than about 3 minutes (rounded, as the card rounds).
 OBJ_MIN = {'watch_cutscene': 0.6, 'talk_to': 0.4, 'choose': 0.3, 'wait': 0.5, 'recite': 0.8, 'go_to': 1.0, 'deliver': 1.2, 'collect': 1.0,
            'escort': 1.5, 'follow': 1.5, 'defeat': 1.5, 'defend': 2.0, 'survive': 2.0, 'race': 2.0, 'drive_chariot': 1.5, 'minigame': 1.5,
            'hit_targets': 1.5, 'reach_unseen': 1.5}
-long_story = []
+ALONG = ('defend', 'survive')
+def obj_min(o):
+    t = o.get('time_limit_s') or (o.get('params') or {}).get('seconds') or 0
+    if o.get('type') in ALONG + ('wait',) and isinstance(t, (int, float)) and t > 0: return t / 60.0
+    return OBJ_MIN.get(o.get('type'), 1.0)
+def stage_min(s):
+    req = [o for o in s.get('objectives', []) if not o.get('optional')]
+    if not req: return 0.0
+    if s.get('complete_when') == 'any': return min(obj_min(o) for o in req)
+    along = [obj_min(o) for o in req if o.get('type') in ALONG]; rest = [obj_min(o) for o in req if o.get('type') not in ALONG]
+    return max(sum(rest), max(along)) if rest and along else sum(rest) + sum(along)
+def mission_minutes(m):
+    """(minutes of the longest way through, minutes of the longest stretch between retry points, that stretch's stages)"""
+    st = {s['id']: s for s in m.get('stages', [])}; best = [0.0, 0.0, []]
+    def nexts(s): n = s.get('next'); return [n] if isinstance(n, str) else [b['goto'] for b in n or []]
+    def go(sid, tot, stretch, seen, trail):
+        if sid not in st or sid in seen: best[0] = max(best[0], tot); return
+        s = st[sid]; t = stage_min(s)
+        if s.get('checkpoint'): stretch, trail = 0.0, []
+        stretch += t; trail = trail + [sid]
+        if stretch > best[1]: best[1], best[2] = stretch, trail
+        for n in nexts(s): go(n, tot + t, stretch, seen | {sid}, trail)
+    go(m.get('start_stage'), 0.0, 0.0, frozenset(), [])
+    return best
 for f in sorted(os.listdir(mdir)):
     if not f.endswith('.json'): continue
     try: m = json.load(open(os.path.join(mdir, f), encoding='utf-8'))
     except Exception: continue
+    total, stretch, trail = mission_minutes(m)
     est = m.get('est_minutes')
-    if est is None: est = max(2, round(sum(OBJ_MIN.get(o.get('type'), 1.0) for s in m.get('stages', []) for o in s.get('objectives', []))))
-    elif m.get('kind') == 'story': check(est <= 12, '%s: est_minutes %s is at most 12 for a story mission (doc 18 MS4)' % (f, est))
-    if m.get('kind') == 'story' and est > 12: long_story.append('%s %d' % (m['id'], est))
+    if est is None: est = max(2, int(total + 0.5))      # rounded as the card rounds (Math.round)
+    if m.get('kind') == 'story':
+        check(est <= 12, '%s: about %s min, at most 12 for a story mission (doc 18 MS4)' % (f, est))
+        check(int(stretch + 0.5) <= 3, '%s: at most about 3 min between retry points (longest: %.1f min, %s)' % (f, stretch, ' > '.join(trail)))
     # fail tips name fails the mission has (doc 18 MS3)
     tips = m.get('fail_tips') or {}
     if tips:
         ids = {x['id'] for x in m.get('global_fail', [])} | {x['id'] for s in m.get('stages', []) for x in s.get('fail', [])}
         bad = sorted(k for k in tips if k != 'any' and k not in ids)
         check(not bad, '%s: every fail_tips key is a fail of the mission' % f + ('' if not bad else ' (unknown: %s)' % ', '.join(bad)))
-if long_story: warn('mission length (doc 18 MS4): %d story missions estimated over 12 min: %s' % (len(long_story), ', '.join(long_story)))
 # hero balance (doc 16 MC4): story missions by the hero the player plays stay within 3 points of 40 / 30 / 30
 by_hero = {}
 for f in sorted(os.listdir(mdir)):

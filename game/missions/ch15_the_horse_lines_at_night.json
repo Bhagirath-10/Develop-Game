@@ -192,17 +192,6 @@
       ],
       "objectives": [
         {
-          "id": "to_camp",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch15_the_horse_lines_at_night.o.to_camp",
-            "en": "Find the horse doctors' fire in the camp.",
-            "hi": "डेरे में घोड़ों के वैद्यों की आग ढूँढो।"
-          },
-          "location": "loc_kaurava_camp",
-          "radius_m": 12
-        },
-        {
           "id": "ask_vaidya",
           "type": "talk_to",
           "hud": {
@@ -226,7 +215,14 @@
           "count": 1,
           "location": "loc_kaurava_camp",
           "radius_m": 8
-        },
+        }
+      ],
+      "next": "bind"
+    },
+    {
+      "id": "bind",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bring_salve",
           "type": "deliver",
