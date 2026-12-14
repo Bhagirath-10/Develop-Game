@@ -255,7 +255,7 @@ if (part('desktop')) {
   if ((await E(() => window.__preview.ui.mode())) !== 'pause') await E(() => { const b = document.querySelector('.ui-pausebtn'); if (b) b.click(); });
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 }).catch(() => {});
   step(`pause: ${await E(() => window.__preview.ui.mode())}`);
-  await page.click('[data-ui="tab_settings"]', { timeout: 60000 }); await sleep(600);
+  await page.click('[data-ui="settings"]', { timeout: 60000 }); await sleep(600);
   const row = () => E(() => { const r = document.querySelector('[data-ui="set_quality"]'); return r ? r.querySelector('.set-ctl b').textContent : null; });
   const seen = [await row()];
   const tiers = [];
