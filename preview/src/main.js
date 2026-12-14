@@ -138,7 +138,7 @@ function setQualityMode(mode) {
   if (!MODES.includes(mode)) mode = 'auto';
   qmode = mode;
   if (mode === 'auto') {
-    tierPick.auto = true; setQuality(tierPick.autoTier); governor.reset();
+    tierPick.auto = tierPick.why !== 'url'; setQuality(tierPick.autoTier); governor.reset();     // ?q= of the URL: its tier stays
     applyThermal('auto');
     return mode;
   }

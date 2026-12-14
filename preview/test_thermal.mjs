@@ -168,7 +168,7 @@ if (part('heat')) {
 
   step('a noisy reading round the warm threshold for 30 s');
   lastStep = 0; const n0 = steps.length;
-  const noise = [0.74, 0.76, 0.68, 0.73, 0.75, 0.62, 0.72, 0.78, 0.66, 0.71, 0.74, 0.69, 0.77, 0.6, 0.73];
+  const noise = [0.74, 0.76, 0.75, 0.73, 0.77, 0.72, 0.62, 0.72, 0.78, 0.66, 0.71, 0.74, 0.69, 0.77, 0.6, 0.73, 0.58, 0.75];
   await watch(30, (i) => noise[i % noise.length]);
   const changes = steps.slice(n0);
   const st = await T();
