@@ -70,83 +70,28 @@
       "id": "arrow_bed",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 4.5
-        },
-        {
-          "do": "set_weather",
-          "value": "mist_pre_dawn"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "karna",
-          "npc": "npc_karna",
-          "model": "karna",
-          "location": "loc_karna_tent"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_karna_chariot",
-          "model": "chariot_four_horse_white",
-          "location": "loc_karna_tent"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_reserve_chariot",
-          "model": "chariot_two_horse_light_anga",
-          "location": "loc_karna_tent"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "bhishma_bed",
-          "npc": "npc_bhishma",
-          "model": "bhishma_arrow_bed",
-          "location": "loc_arrow_bed"
-        },
-        {
-          "do": "give_item",
-          "item": "item_linchpin_kit"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_drive_out"
-        }
+        { "do": "set_time", "hour": 4.5 },
+        { "do": "set_weather", "value": "mist_pre_dawn" },
+        { "do": "spawn_npc", "id": "karna", "npc": "npc_karna", "model": "karna", "location": "loc_karna_tent" },
+        { "do": "spawn_prop", "id": "obj_karna_chariot", "model": "chariot_four_horse_white", "location": "loc_karna_tent" },
+        { "do": "spawn_prop", "id": "obj_reserve_chariot", "model": "chariot_two_horse_light_anga", "location": "loc_karna_tent" },
+        { "do": "spawn_npc", "id": "bhishma_bed", "npc": "npc_bhishma", "model": "bhishma_arrow_bed", "location": "loc_arrow_bed" },
+        { "do": "play_dialogue", "conversation": "c_drive_out" }
       ],
       "objectives": [
         {
-          "id": "yoke",
-          "type": "minigame",
+          "id": "drive_bed", "type": "drive_chariot",
           "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.yoke",
-            "en": "Check the wheels and linchpins of Karna's chariot before dawn.",
-            "hi": "भोर से पहले कर्ण के रथ के पहिए और कीलें जाँचो।"
-          },
-          "minigame": "wheel_fitting",
-          "params": {
-            "difficulty": 2
-          }
-        },
-        {
-          "id": "drive_bed",
-          "type": "drive_chariot",
-          "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.drive_bed",
-            "en": "Drive Karna to Bhishma's bed of arrows.",
+            "key": "m.ch15_karna_takes_the_field.o.drive_bed", "en": "Drive Karna to Bhishma's bed of arrows.",
             "hi": "कर्ण को भीष्म की बाण-शय्या तक ले चलो।"
           },
-          "location": "loc_arrow_bed",
-          "radius_m": 25
+          "location": "loc_arrow_bed", "radius_m": 25
         }
       ],
       "fail": [
         {
           "id": "blessing_disturbed",
-          "when": {
-            "type": "distance_less",
-            "entity": "bhishma_bed",
-            "meters": 6
-          },
+          "when": { "type": "distance_less", "entity": "bhishma_bed", "meters": 6 },
           "reason": {
             "key": "m.ch15_karna_takes_the_field.f.blessing_disturbed",
             "en": "You walked in on a private farewell. Karna sends you back to the camp.",
@@ -276,89 +221,36 @@
       "id": "first_charge",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "set_time",
-          "hour": 7
-        },
-        {
-          "do": "set_weather",
-          "value": "dust"
-        },
-        {
-          "do": "set_npc_task",
-          "id": "karna",
-          "task": "walk_to",
-          "location": "loc_field_middle"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "karna_driver",
-          "npc": "npc_s_sarathi",
-          "model": "suta",
-          "location": "loc_kaurava_council_tent"
-        },
-        {
-          "do": "spawn_prop",
-          "id": "obj_wrecks",
-          "model": "broken_chariot_group_8",
-          "location": "loc_field_middle"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_field"
-        }
+        { "do": "set_time", "hour": 7 },
+        { "do": "set_weather", "value": "dust" },
+        { "do": "set_npc_task", "id": "karna", "task": "walk_to", "location": "loc_field_middle" },
+        { "do": "spawn_npc", "id": "karna_driver", "npc": "npc_s_sarathi", "model": "suta", "location": "loc_kaurava_council_tent" },
+        { "do": "spawn_prop", "id": "obj_wrecks", "model": "broken_chariot_group_8", "location": "loc_field_middle" },
+        { "do": "play_dialogue", "conversation": "c_field" }
       ],
       "objectives": [
         {
-          "id": "follow_karna",
-          "type": "follow",
+          "id": "follow_karna", "type": "follow",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.follow_karna",
             "en": "Drive the reserve chariot sixty paces behind Karna.",
             "hi": "सुरक्षित रथ को कर्ण के साठ कदम पीछे चलाओ।"
           },
-          "target": "npc_karna",
-          "location": "loc_field_middle",
-          "radius_m": 30,
-          "params": {
-            "keep_distance_m": [
-              30,
-              90
-            ],
-            "by_chariot": true
-          }
-        },
-        {
-          "id": "no_wreck",
-          "type": "drive_chariot",
-          "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.no_wreck",
-            "en": "Find a way through the broken chariots.",
-            "hi": "टूटे रथों के बीच से रास्ता निकालो।"
-          },
-          "location": "loc_field_middle",
-          "radius_m": 40,
-          "params": {
-            "obstacles": "wreck_field_day11"
-          }
+          "target": "npc_karna", "location": "loc_field_middle", "radius_m": 30,
+          "params": { "keep_distance_m": [30, 90], "by_chariot": true }
         }
       ],
       "fail": [
         {
           "id": "lost_karna",
-          "when": {
-            "type": "distance_greater",
-            "entity": "karna",
-            "meters": 250
-          },
+          "when": { "type": "distance_greater", "entity": "karna", "meters": 250 },
           "reason": {
             "key": "m.ch15_karna_takes_the_field.f.lost_karna",
             "en": "You lost Karna in the dust. A driver who cannot be found is no driver.",
             "hi": "तुमने धूल में कर्ण को खो दिया। जो सारथी मिल न सके वह सारथी नहीं।"
           },
           "warn_first": {
-            "key": "m.ch15_karna_takes_the_field.f.lost_karna.warn",
-            "en": "Close up on Karna's chariot!",
+            "key": "m.ch15_karna_takes_the_field.f.lost_karna.warn", "en": "Close up on Karna's chariot!",
             "hi": "कर्ण के रथ के पास पहुँचो!"
           },
           "warn_seconds": 25
@@ -414,69 +306,30 @@
       "id": "driver_down",
       "checkpoint": true,
       "on_enter": [
-        {
-          "do": "spawn_npc",
-          "id": "panchala_driver",
-          "npc": "npc_x_panchala_driver",
-          "model": "suta_wounded",
-          "location": "loc_field_middle"
-        },
-        {
-          "do": "spawn_npc",
-          "id": "footmen",
-          "npc": "npc_s_padati",
-          "model": "kaurava_footmen_x3",
-          "location": "loc_field_middle"
-        },
-        {
-          "do": "play_dialogue",
-          "conversation": "c_driver"
-        }
+        { "do": "spawn_npc", "id": "panchala_driver", "npc": "npc_x_panchala_driver", "model": "suta_wounded", "location": "loc_field_middle" },
+        { "do": "spawn_npc", "id": "footmen", "npc": "npc_s_padati", "model": "kaurava_footmen_x3", "location": "loc_field_middle" },
+        { "do": "play_dialogue", "conversation": "c_driver" }
       ],
       "objectives": [
         {
-          "id": "reach_driver",
-          "type": "go_to",
+          "id": "decide_driver", "type": "choose",
           "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.reach_driver",
-            "en": "A Pandava driver lies under his own chariot. Footmen are closing in on him.",
-            "hi": "एक पांडव सारथी अपने ही रथ के नीचे पड़ा है। पैदल सैनिक उसकी ओर बढ़ रहे हैं।"
-          },
-          "location": "loc_field_middle",
-          "radius_m": 10
-        },
-        {
-          "id": "decide_driver",
-          "type": "choose",
-          "hud": {
-            "key": "m.ch15_karna_takes_the_field.o.decide_driver",
-            "en": "Decide what happens to the driver.",
+            "key": "m.ch15_karna_takes_the_field.o.decide_driver", "en": "Decide what happens to the driver.",
             "hi": "तय करो कि सारथी का क्या होगा।"
           },
-          "params": {
-            "conversation": "c_driver"
-          }
+          "params": { "conversation": "c_driver" }
         },
         {
-          "id": "carry_driver",
-          "type": "escort",
+          "id": "carry_driver", "type": "escort",
           "hud": {
             "key": "m.ch15_karna_takes_the_field.o.carry_driver",
             "en": "Take the driver to the edge of his own line.",
             "hi": "सारथी को उसकी अपनी पंक्ति के किनारे तक ले जाओ।"
           },
-          "target": "npc_x_panchala_driver",
-          "location": "loc_field_pandava_front",
-          "radius_m": 40,
+          "target": "npc_x_panchala_driver", "location": "loc_field_pandava_front", "radius_m": 40,
           "optional": true,
-          "done_when": {
-            "type": "flag",
-            "flag": "ch15.kf_driver",
-            "equals": "carried"
-          },
-          "params": {
-            "carried_on_chariot": true
-          }
+          "done_when": { "type": "flag", "flag": "ch15.kf_driver", "equals": "carried" },
+          "params": { "carried_on_chariot": true }
         }
       ],
       "next": "yudhishthira_push"

@@ -211,12 +211,6 @@
         },
         {
           "do": "spawn_prop",
-          "id": "obj_hermitage_pots",
-          "model": "water_pots_x3",
-          "location": "loc_elders_hermitage"
-        },
-        {
-          "do": "spawn_prop",
           "id": "obj_forest_food",
           "model": "forest_fruit_x8",
           "location": "loc_gangadvara_forest"
@@ -255,20 +249,6 @@
         }
       ],
       "objectives": [
-        {
-          "id": "water",
-          "type": "deliver",
-          "hud": {
-            "key": "m.ch18_the_forest_fire.o.water",
-            "en": "Fetch water from the Ganga for the morning rites (3).",
-            "hi": "प्रातः संस्कारों के लिए गंगा से जल लाओ (3)।"
-          },
-          "target": "obj_hermitage_pots",
-          "count": 3,
-          "params": {
-            "item": "item_water_pot"
-          }
-        },
         {
           "id": "roots",
           "type": "collect",
@@ -334,17 +314,6 @@
             "max_distance_m": 80,
             "silent": true
           }
-        },
-        {
-          "id": "the_tree",
-          "type": "go_to",
-          "hud": {
-            "key": "m.ch18_the_forest_fire.o.the_tree",
-            "en": "He stops by a tree.",
-            "hi": "वे एक वृक्ष के पास रुकते हैं।"
-          },
-          "location": "loc_vidura_tree",
-          "radius_m": 10
         },
         {
           "id": "last",
