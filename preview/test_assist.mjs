@@ -68,7 +68,8 @@ const goHome = async () => { await E(() => { const P = window.__preview; P.telep
 const foeAt = (dist, deg, face) => E(([d, a, f]) => {
   const h = window.__preview.hero._h, g = h.game, st = h.state;
   const yaw = st.camYaw + (a * Math.PI) / 180;
-  const id = window.__preview.hero.spawnFoe(1); const n = g.npcs.get(id);
+  window.__foeN = (window.__foeN || 0) + 1;
+  const id = g.spawnNpc({ npcId: null, model: 'bandit', localId: 'test_bandit', entityId: 'assist_foe_' + window.__foeN, location: null }); const n = g.npcs.get(id); n.task = 'fight_player'; n.hp = 100;
   const p = st.pos.clone(); p.x += Math.sin(yaw) * d; p.z += Math.cos(yaw) * d;
   const gy = h.world.heightAt(p, false); if (gy !== null) p.y = gy;
   n.pos.copy(p.sub(g.root.position)); n.obj.position.copy(n.pos); n.ai = () => true; n.hitT = 9;
@@ -214,7 +215,7 @@ try {
     await E(() => { const h = window.__preview.hero._h; h.input.device = 'touch'; h.weapons.choose('bow'); });
     await until('the bow in hand', S, (x) => x.weapon === 'bow' && x.drawn, 20000);
     const id = await foeAt(16, 0, 'hero');
-    await E(() => window.__preview.hero._h.bow.setAim(true)); await frames(4); await sleep(500); await frames(2);
+    await E(() => { const h = window.__preview.hero._h; h.input.press('t:aim'); h.bow.setAim(true); }); await frames(4); await sleep(500); await frames(2);      // the aim held (as the Draw button)
     // the angle (deg) between the aim and the foe's chest, from the camera; and an aim put off it by `off` degrees
     const gap = () => E((fid) => {
       const h = window.__preview.hero._h, g = h.game, n = g.npcs.get(fid), cam = h.camera.position;
@@ -269,7 +270,7 @@ try {
     await set('aim_assist', 'high');
     await aimOff(1);
     await shot('aim_assist.png', 'the bow aimed (High): the reticle pulled onto the foe');
-    await E(() => { const h = window.__preview.hero._h; h.bow.setAim(false); h.weapons.choose('sword'); });
+    await E(() => { const h = window.__preview.hero._h; h.input.release('t:aim'); h.bow.setAim(false); h.weapons.choose('sword'); });
     await clearFoes();
   }
 
@@ -337,6 +338,7 @@ try {
     // the hot place on the radar
     check('the place of the crime is hot (on the radar, round the hero now)', h.eyes.hot.length >= 1 && h.eyes.inHot && !!(await E(() => window.__preview.game._game.heat.hotKm())), h.eyes.hot);
     // out of sight, the sword put away: the part drops off the chip; the drums go grey
+    await E(() => window.__preview.game.heat.setHp(100));
     await E(() => { const P = window.__preview; P.teleportKm(window.__home.x + 0.3, window.__home.y + 0.05); P.setView('follow'); });
     h = await until('unseen after running off', H, (x) => !x.seen, 60000);
     const grey = await E(() => { const e = document.querySelector('.g-heat i.f'); const cs = getComputedStyle(e); return { border: cs.borderTopStyle, bg: cs.backgroundImage.slice(0, 50) }; });
