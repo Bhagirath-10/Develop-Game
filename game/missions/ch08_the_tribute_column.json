@@ -140,6 +140,9 @@
     { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
   ],
 
+  "payoffs": [
+    {"id": "po_robber_fed", "stage": "cattle_fair", "speaker": "npc_x_girivraja_villager", "name": {"key": "d.ch08_the_tribute_column.payoff.po_robber_fed.name", "en": "The man on the road", "hi": "मार्ग का वह आदमी"}, "text": {"key": "d.ch08_the_tribute_column.payoff.po_robber_fed", "en": "You spared me on the Girivraja road and gave us grain. My village sends honey.", "hi": "गिरिव्रज के मार्ग पर तुमने मुझे छोड़ा और अन्न दिया। मेरा गाँव मधु भेजता है।"}, "effects": [{"do": "give_item", "item": "item_honey"}]}
+  ],
   "dialogue": [
     {
       "id": "c_muster",

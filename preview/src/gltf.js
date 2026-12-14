@@ -4,6 +4,7 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import WORKER_SRC from './workers/meshopt.worker.gen.txt';
+import { content } from './ui/content.js';
 
 // The meshopt data is unpacked in two workers (src/workers/meshopt.worker.js), not on the page's main thread, while
 // it loads the next file or draws the title; without workers (or ?meshworkers=0, or a worker failing) on the main
@@ -62,6 +63,10 @@ class SharedTextures {
   }
 }
 
+// A model still to come in the phone app's download (src/ui/content.js) is read once its pack is in, not before.
 export function gltfLoader() {
-  return new GLTFLoader().setMeshoptDecoder(decoder).register((parser) => new SharedTextures(parser));
+  const l = new GLTFLoader().setMeshoptDecoder(decoder).register((parser) => new SharedTextures(parser));
+  const load = l.load.bind(l);
+  l.load = (url, ok, progress, fail) => { const w = content.wait(url); if (w) w.then(() => load(url, ok, progress, fail)); else load(url, ok, progress, fail); };
+  return l;
 }

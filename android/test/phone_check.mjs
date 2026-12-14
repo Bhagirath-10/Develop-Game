@@ -128,6 +128,10 @@ const marks = await ev('window.__preview.perf ? { ...window.__preview.perf.marks
 const load = marks ? { title_ms: marks.title ?? null, all_ms: marks.all ?? null, marks } : null;
 check('time to the title recorded (before everything was loaded)', load && typeof load.title_ms === 'number' && load.title_ms <= (load.all_ms ?? Infinity), load);
 check('no errors while loading', st && !st.errors.length, st && st.errors);
+// the APK holds the first pack; the rest is listed for the app's downloader, and the page asks the app how far it is
+// (window.RathayugaContent, ContentBridge.java). phone_test.sh turns the network off: the first run is played offline.
+const cs = await ev(`(() => { const c = window.__preview.content && window.__preview.content(); return c && { split: c.split, bridge: c.bridge, ready: c.ready, online: c.online, packs: c.packs.map((p) => p.id + ':' + p.state), tiles: c.world && c.world.tiles }; })()`);
+check('the first pack plays; the page asks the app about the rest (offline: it waits)', cs && cs.split && cs.bridge && cs.packs.length > 0, cs);
 if (!st || !st.ready) { shot('01_not_loaded', 'the screen when the game did not load'); finish(); }
 
 // 3. frames keep coming (the game is running, not frozen)

@@ -28,6 +28,8 @@ export const BLIP_KINDS = {
   temple: { shape: 'disc', color: '#d07a2a', glyph: 'flame', size: 11, label: { en: 'Shrine', hi: 'देवस्थान' } },
   inn: { shape: 'disc', color: '#8a6a40', glyph: 'roof', size: 11, label: { en: 'Rest house', hi: 'धर्मशाला' } },
   crime: { shape: 'disc', color: '#c0392b', glyph: 'bang', size: 11, edge: true, label: { en: 'Trouble', hi: 'उपद्रव' } },
+  // a rumour (doc 18 CU1): a rough ink circle on the land (drawRumourArea), the place found by looking; never a route
+  rumour: { shape: 'ring', color: '#3a2614', size: 10, edge: true, label: { en: 'Rumour', hi: 'अफ़वाह' } },
 };
 // the same disc colour for blips that carry their own kind name not known here
 const FALLBACK = { shape: 'circle', color: '#c9b48a', size: 8 };
@@ -67,6 +69,11 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
       ctx.fillStyle = col; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r);
       ctx.fillStyle = spec.ink || '#fff'; ctx.font = `bold ${Math.round(r * 1.35)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(b.letter || spec.letter || '?', 0, 1); break;
+    case 'ring':
+      // a small ink ring with a question mark (the rumour on the rim, in the legend); solid ink once the place is seen
+      ctx.fillStyle = b.seen ? '#3a2614' : 'rgba(240,226,190,0.92)'; ctx.strokeStyle = '#3a2614'; ctx.lineWidth = 2.5 * s;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = b.seen ? '#f4ead6' : '#3a2614'; ctx.font = `italic bold ${Math.round(r * 1.4)}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 1); break;
     case 'dot':
       if (spec.ring) { ctx.fillStyle = spec.ring; ctx.beginPath(); ctx.arc(0, 0, r + 2.5 * s, 0, Math.PI * 2); ctx.fill(); }
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); break;
@@ -77,6 +84,30 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
     default:
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
       if (spec.letter) { ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(r * 1.3)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(spec.letter, 0, 1); }
+  }
+  ctx.restore();
+}
+
+// a rumour's rough circle, hand-drawn (doc 18 CU1): a wobbly double ink line and a light wash, its note above it; the
+// circle is in metres on the land (px: its radius on screen).  x, y: the circle's middle on screen.
+export function drawRumourArea(ctx, x, y, px, note, seed = 0, fontPx = 13, lw = 3) {
+  ctx.save();
+  ctx.translate(x, y);
+  const loop = (k, jit) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2 + k * 0.2; const w = 1 + 0.045 * Math.sin(a * 3 + seed) + 0.03 * Math.sin(a * 7 + seed * 2.3) + jit;
+      const px2 = Math.cos(a) * px * w, py2 = Math.sin(a) * px * w; if (i) ctx.lineTo(px2, py2); else ctx.moveTo(px2, py2);
+    }
+  };
+  ctx.fillStyle = 'rgba(90,58,24,0.24)'; loop(0, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(244,234,214,0.55)'; ctx.lineWidth = lw + 3; ctx.setLineDash([]); loop(0, 0); ctx.stroke();      // a pale edge so the ink reads on any ground
+  ctx.strokeStyle = 'rgba(52,32,14,0.95)'; ctx.lineWidth = lw; loop(0, 0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(52,32,14,0.5)'; ctx.lineWidth = Math.max(1, lw * 0.5); ctx.setLineDash([px / 6, px / 14]); loop(1.7, 0.04); ctx.stroke(); ctx.setLineDash([]);
+  if (px > 26) {
+    ctx.font = `italic 600 ${fontPx}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    const ty = -px * 0.42; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(244,234,214,0.9)'; ctx.strokeText('?', 0, ty + fontPx * 0.9); ctx.fillStyle = '#3a2614'; ctx.fillText('?', 0, ty + fontPx * 0.9);
+    if (note) { ctx.strokeText(note, 0, -px - 4); ctx.fillText(note, 0, -px - 4); }
   }
   ctx.restore();
 }

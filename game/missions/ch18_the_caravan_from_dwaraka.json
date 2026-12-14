@@ -72,7 +72,7 @@
     ],
     "keep_loadout_after": true
   },
-  "replay": { "allowed": true},
+  "replay": { "allowed": false, "reason": "The last words decide the ending (doc 18 CE1): a great choice made once, never replayed." },
   "start_stage": "the_news",
   "stages": [
     {
@@ -612,7 +612,8 @@
             "hi": "भानु और वसंती तुम्हारे साथ खड़े हैं।"
           },
           "params": {
-            "conversation": "c_three"
+            "conversation": "c_three",
+            "great_choice": true
           }
         }
       ],
@@ -704,6 +705,11 @@
     "allowed": false,
     "clear_on_start": true
   },
+  "payoffs": [
+    {"id": "po_kripa_night_mercy", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_mercy", "en": "That night at the camp gate, you stood between the sword and the sleeping. I saw.", "hi": "उस रात शिविर के फाटक पर तुम तलवार और सोते लोगों के बीच खड़े थे। मैंने देखा।"}},
+    {"id": "po_kripa_night_stood_by", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_stood_by", "en": "That night at the camp gate, you stood by, as I did. We both carry it.", "hi": "उस रात शिविर के फाटक पर तुम भी मेरी तरह खड़े देखते रहे। वह बोझ हम दोनों उठाते हैं।"}},
+    {"id": "po_kripa_night_blood", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_blood", "en": "That night at the camp gate, your sword was wet too. I have not forgotten.", "hi": "उस रात शिविर के फाटक पर तुम्हारी तलवार भी भीगी थी। मैं भूला नहीं।"}}
+  ],
   "dialogue": [
     {
       "id": "c_daruka",
@@ -1335,9 +1341,34 @@
           {
             "type": "dharma_at_most",
             "value": -21
+          },
+          {
+            "type": "all",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ending.walk",
+                "equals": "road"
+              },
+              {
+                "type": "dharma_at_most",
+                "value": 20
+              },
+              {
+                "type": "not",
+                "of": [
+                  {
+                    "type": "standing_at_least",
+                    "org": "pandava",
+                    "value": 50
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
+      "rewards": { "unlocks": [ "outfit:wanderers_shawl" ] },
       "actions": [
         {
           "do": "play_cutscene",
@@ -1375,9 +1406,39 @@
             "value": 21
           },
           {
-            "type": "flag",
-            "flag": "ch17.night_choice",
-            "equals": "mercy"
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ending.walk",
+                "equals": "home"
+              }
+            ]
+          },
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ch17.night_choice",
+                "equals": "mercy"
+              },
+              {
+                "type": "all",
+                "of": [
+                  {
+                    "type": "standing_at_least",
+                    "org": "pandava",
+                    "value": 50
+                  },
+                  {
+                    "type": "standing_at_least",
+                    "org": "kuru",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1421,10 +1482,46 @@
     {
       "id": "ending_kuru",
       "when": {
-        "type": "flag",
-        "flag": "dharma.side",
-        "equals": "kaurava"
+        "type": "all",
+        "of": [
+          {
+            "type": "not",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "ending.walk",
+                "equals": "home"
+              }
+            ]
+          },
+          {
+            "type": "any",
+            "of": [
+              {
+                "type": "flag",
+                "flag": "dharma.side",
+                "equals": "kaurava"
+              },
+              {
+                "type": "all",
+                "of": [
+                  {
+                    "type": "flag",
+                    "flag": "ending.walk",
+                    "equals": "school"
+                  },
+                  {
+                    "type": "standing_at_least",
+                    "org": "kuru",
+                    "value": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
+      "rewards": { "unlocks": [ "outfit:kuru_door_guard" ] },
       "actions": [
         {
           "do": "play_cutscene",
@@ -1454,6 +1551,7 @@
     },
     {
       "id": "ending_soldier",
+      "rewards": { "unlocks": [ "outfit:potters_apron" ] },
       "actions": [
         {
           "do": "play_cutscene",

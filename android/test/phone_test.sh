@@ -20,6 +20,10 @@ adb shell settings put global anr_show_background 0
 # test does not need it, so it is switched off for the test (the app is started directly with am start)
 for l in com.google.android.apps.nexuslauncher com.android.launcher3; do adb shell pm disable-user --user 0 "$l" >/dev/null 2>&1 || true; done
 adb install -r -g "$APK" 2>&1 | tail -2
+# the first run without a network (doc 18 MO4): the APK's first pack must play by itself; the rest would come from the
+# release, where this build's packs are only put after this test passed (adb itself does not use the phone's network)
+adb shell svc wifi disable || true
+adb shell svc data disable || true
 adb logcat -c
 # no page settings: the app starts as a player's does, and the page picks its quality tier itself (the phone tier on
 # every phone, the emulator's software graphics included); phone_check.mjs checks that it did

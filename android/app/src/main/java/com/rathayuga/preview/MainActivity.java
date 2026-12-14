@@ -21,6 +21,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -29,11 +31,14 @@ import java.util.Map;
 /**
  * The browser preview (preview/site, built by the "Review preview" workflow) played full screen in a WebView.
  * The page and every model, texture and data file are read from the APK's assets/site/ folder and served on a
- * private https address, so fetch() and ES modules work as on a web server and nothing goes to the network.
+ * private https address, so fetch() and ES modules work as on a web server and the page never goes to the network.
+ * The APK holds the first pack (the cold open, chapter 1 and the town around the school); the rest is fetched once in
+ * the background by ContentPacks into the app's own files and served from there the same way (doc 18 MO4).
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private ContentPacks packs;       // the rest of the files (null: all inside the APK)
 
     @Override
     protected void onCreate(Bundle state) {
@@ -44,6 +49,7 @@ public class MainActivity extends Activity {
         // test builds: the phone test (android/test/) reads the page through the WebView's devtools socket
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         steadyDisplay();
+        packs = ContentBridge.start(this);   // the first launch starts fetching the rest, in the background
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -96,6 +102,8 @@ public class MainActivity extends Activity {
         // the phone's heat and battery for the page's quality (window.RathayugaDevice.state(), DeviceBridge; doc 18 MO3);
         // only the game's own page is ever loaded (other hosts are blocked above)
         web.addJavascriptInterface(new DeviceBridge(this), "RathayugaDevice");
+        // how far the rest of the files are (window.RathayugaContent.state(), preview/src/ui/content.js)
+        web.addJavascriptInterface(new ContentBridge(packs), "RathayugaContent");
         setContentView(web);
         hideBars();
         // a saved page comes back after Android closed the app in the background; with nothing to bring back, start the game
@@ -149,8 +157,29 @@ public class MainActivity extends Activity {
             r.setResponseHeaders(h);
             return r;
         } catch (IOException e) {
-            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
+            return fromPacks(path);
         }
+    }
+
+    // a file of the rest (downloaded by ContentPacks into the app's files), when it is in
+    private WebResourceResponse fromPacks(String path) {
+        File f = packs == null ? null : packs.find(path);
+        if (f != null) {
+            try {
+                String mime = mime(path);
+                boolean text = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json");
+                WebResourceResponse r = new WebResourceResponse(mime, text ? "utf-8" : null, new FileInputStream(f));
+                Map<String, String> h = new HashMap<>();
+                h.put("Access-Control-Allow-Origin", "*");
+                h.put("Cache-Control", "no-cache");
+                h.put("Content-Length", Long.toString(f.length()));
+                r.setResponseHeaders(h);
+                return r;
+            } catch (IOException e) {
+                // gone meanwhile: not found
+            }
+        }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
     }
 
     private long storedLength(String file) {

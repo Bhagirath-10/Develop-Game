@@ -682,6 +682,9 @@
       }
     }
   ],
+  "payoffs": [
+    {"id": "po_draupadi_bar_p", "stage": "with_the_exiles", "speaker": "npc_draupadi", "text": {"key": "d.ch11_kirmiras_road_p.payoff.po_draupadi_bar_p", "en": "You put your staff across the king's door for me. I have not forgotten.", "hi": "तुमने मेरे लिए राजा के द्वार पर अपना दंड अड़ाया था। मैं भूली नहीं।"}, "effects": [{"do": "add_standing", "org": "pandava", "amount": 2}]}
+  ],
   "dialogue": [
     {
       "id": "c_gate",

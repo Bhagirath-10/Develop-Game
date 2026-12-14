@@ -3,7 +3,7 @@
 import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { World } from './world.js';
-import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
+import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
@@ -20,6 +20,8 @@ import { attachEconomy } from './game/economy.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
+import { content } from './ui/content.js';                // the phone app's first pack and the rest it downloads (doc 18 MO4)
+import { contentChip } from './ui/content_chip.js';
 
 const P = new URLSearchParams(location.search);
 // ?q=phone|low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (phone on phones,
@@ -32,6 +34,10 @@ const errors = [];
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
 mark('script');
 registerOffline(P, api);
+// (and what of the world is in: tiles, prop and animal models, the near trees)
+api.content = () => ({ ...content.state(), world: world ? { tiles: [...world.tiles.keys()], props: world.props ? world.props.models.size : 0, animals: world.animals ? world.animals.src.size : 0, trees: !!(world.near && world.near.ready) } : null });
+// a person's body; while it is still to come in the phone app's download, one that is here in their colours (content.js)
+const loadCharacter = (url, colours) => loadBody(content.bodyUrl(url, manifest, BASE), colours);
 // ?draw=demand: the world is drawn only when asked (api.draw(n): the next n frames; api.drawLeft counts them down),
 // for the screens test in software WebGL, where one frame takes seconds; the logic, menus and camera run on as usual.
 // api.drawOnDemand switches it at any time.
@@ -176,8 +182,15 @@ function updateFarLand() {
   // shape is drawn in x / -z (rotated flat below); the hole is the tiles' box, 1 m smaller so no crack shows
   shape.holes.push(new THREE.Path([new THREE.Vector2(box.min.x + 1, -box.max.z + 1), new THREE.Vector2(box.min.x + 1, -box.min.z - 1),
     new THREE.Vector2(box.max.x - 1, -box.min.z - 1), new THREE.Vector2(box.max.x - 1, -box.max.z + 1)]));
+  // the squares inside that box with no tile (none built there, or one still to come in the phone app's download)
+  const shapes = [shape], have = new Set([...world.tiles.values()].map((e) => `${Math.round(e.group.position.x)},${Math.round(e.group.position.z)}`));
+  const x0 = Math.round(box.min.x / 1000) * 1000, x1 = Math.round(box.max.x / 1000) * 1000, z0 = Math.round(box.min.z / 1000) * 1000, z1 = Math.round(box.max.z / 1000) * 1000;
+  for (let x = x0; x < x1; x += 1000) for (let z = z1; z > z0; z -= 1000) {
+    if (have.has(`${x},${z}`)) continue;
+    shapes.push(new THREE.Shape([new THREE.Vector2(x - 0.5, -z - 0.5), new THREE.Vector2(x + 1000.5, -z - 0.5), new THREE.Vector2(x + 1000.5, -z + 1000.5), new THREE.Vector2(x - 0.5, -z + 1000.5)]));
+  }
   farLand.geometry.dispose();
-  farLand.geometry = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
+  farLand.geometry = new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2);
   farLand.position.y = 3.2;
 }
 
@@ -223,6 +236,7 @@ const ui = createUi({
   },
 });
 api.ui = ui.testApi();
+contentChip(ui, content);          // how far the phone app's download is: a small chip on the title and the menus
 // sound (src/audio): starts at the first key press, click or touch; the camera is the listener
 audio.init({ camera, state, ui, hero: () => hero, world: () => world, game: () => game, timeName: () => TIMES[timeIdx].name, speeds: () => manifest && manifest.speeds_mps, ctl: () => ctl, walkers: () => npcs });
 api.audio = audio.testApi();
@@ -249,6 +263,7 @@ async function pause() {
 async function boot() {
   manifest = await fetch(BASE + 'manifest.json').then((r) => { if (!r.ok) throw new Error('no manifest.json: run build_assets.py'); return r.json(); });
   if (!manifest.tiles.length) throw new Error('no built tiles in the manifest');
+  await content.init(BASE, manifest);
   mark('manifest');
   world = new World(manifest, BASE);
   world.applyTier(looks.T);
@@ -769,7 +784,7 @@ function stream(now) {
   if (now - streamT < 1000) return; streamT = now;
   const km = world.toWorldKm(state.pos); const cx = Math.floor(km.x), cy = Math.floor(km.y);
   for (const t of manifest.tiles) {
-    if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id)) continue;
+    if (Math.abs(t.x - cx) > 1 || Math.abs(t.y - cy) > 1 || world.tiles.has(t.id) || loading.has(t.id) || !content.tileReady(t, BASE)) continue;
     loading.add(t.id);
     world.load([t.id], OPT).then(() => { loading.delete(t.id); world.nearAt = null; updateFarLand(); }).catch((e) => errors.push(`tile ${t.id}: ${e.message || e}`));
   }

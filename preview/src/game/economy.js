@@ -182,7 +182,7 @@ export class Economy {
   // ------------------------------------------------------------------ prices
   factor(s) {
     const g = this.g; const band = bandOf(g.progress.dharma || 0).id; const heat = g.heat?.level || 0;
-    return (DHARMA_F[band] || 1) * (heat === 1 ? 1.1 : 1) * (s && s.dealDay === this.day() ? s.deal : 1);
+    return (DHARMA_F[band] || 1) * (heat === 1 ? 1.1 : 1) * (s && s.dealDay === this.day() ? s.deal : 1) * (g.memory ? g.memory.priceF() : 1);     // what the town saw (memory.js)
   }
   // in krishnala, whole
   priceK(id, s) { return Math.max(1, Math.round(CAT[id].p * 100 * this.factor(s))); }
@@ -336,10 +336,10 @@ export class Economy {
     if (!this.open(s)) { this.say(s, this.t('l_closed')); return false; }
     if ((g.heat?.level || 0) >= 2) { this.say(s, this.t('l_wanted')); return false; }
     if (s.bannedDay === this.day()) { this.say(s, this.t('l_banned')); return false; }
-    if (g.echoes && g.echoes.refuses(h.actorFor('mission', n))) { this.say(s, g.echoes.refusal()); this.log.push('refused ' + s.id); return false; }      // wronged (echoes.js)
+    if (g.echoes && g.echoes.refuses(h.actorFor('mission', n))) { this.say(s, g.echoes.refusal(h.actorFor('mission', n))); this.log.push('refused ' + s.id); return false; }      // wronged (echoes.js)
     if (h.social.menu) h.social.close();
     this.shop = s; this.tab = 'buy'; this.sel = 0; h.shopOpen = true;
-    s.lastLine = this.line('l_hello_' + s.id); this.say(s, s.lastLine);
+    s.lastLine = (g.memory && g.memory.keeperLine()) || this.line('l_hello_' + s.id); this.say(s, s.lastLine);
     n.faceTarget = null; h.social.face(h.actorFor('mission', n));
     this.log.push('open ' + s.id);
     g.bus.emit('ShopOpened', { stall: s.id });
@@ -394,7 +394,7 @@ export class Economy {
       deal: today ? { text: s.deal < 1 ? `${this.t('deal')} −${Math.round((1 - s.deal) * 100)}%` : `${this.t('dearer')} +${Math.round((s.deal - 1) * 100)}%`, bad: s.deal > 1 } : null,
       tabs: [{ id: 'buy', label: this.t('buy'), sel: this.tab === 'buy' }, { id: 'sell', label: this.t('sell'), sel: this.tab === 'sell' },
         { id: 'haggle', label: this.t('haggle'), off: s.haggleDay === this.day() }],
-      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine,
+      rows, sel: this.sel, empty: this.t('nothing_to_sell'), line: s.lastLine, why: g.memory ? g.memory.priceWhy() : null,
       help: this.t(dev === 'touch' ? 'shop_help_touch' : dev === 'pad' ? 'shop_help_pad' : 'shop_help'),
     });
   }

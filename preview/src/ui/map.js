@@ -3,7 +3,7 @@
 // player's arrow, the mission's blips and the places of the built tiles.  Zoom and pan with the mouse wheel and drag,
 // the keys (arrows / WASD, + and -, C to centre), touch (drag, pinch) or a gamepad; a click or tap sets a way mark
 // (shown on the mini-map too), a click on it takes it away.
-import { BLIP_KINDS, drawBlip } from './radar_kinds.js';
+import { BLIP_KINDS, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { gpsRoute, heatCircle, gpsPlanNow } from './radar.js';
 import { tileMaps } from './mappaint.js';
 const BIOME = {
@@ -276,7 +276,10 @@ export class PauseMap {
     }
     // the mission's blips, the way mark, the player
     for (const b of this.o.blips()) {
-      const [x, y] = this.toScreen(b.x, b.y); ctx.save(); ctx.translate(x, y); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
+      const [x, y] = this.toScreen(b.x, b.y);
+      // a rumour: a rough circle of 150-250 m with its note, not a pin (doc 18 CU1); the place itself only once seen
+      if (b.kind === 'rumour' && b.area > 0) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
+      ctx.save(); ctx.translate(x, y); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
       if (b.label && this.labels && s > 600) { ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#cfe2ff'; ctx.strokeText(b.label, x + 16, y); ctx.fillText(b.label, x + 16, y); }
     }
     const wp = this.o.waypoint(); if (wp) { const [x, y] = this.toScreen(wp.x, wp.y); ctx.save(); ctx.translate(x, y - 8); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }

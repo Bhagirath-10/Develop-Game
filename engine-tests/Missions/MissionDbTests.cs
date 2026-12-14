@@ -24,6 +24,39 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
+        public void EveryRememberedChoice_IsPaidOffByALaterMission_AtOneOfItsStages()
+        {
+            // doc 18 CE2: "Ekalavya will remember this." is said only when a later mission pays it off by name
+            var payoffs = new Dictionary<string, (MissionDef m, PayoffDef p)>();
+            foreach (MissionDef m in Db.All)
+                foreach (PayoffDef p in m.Payoffs)
+                {
+                    Assert.False(payoffs.ContainsKey(p.Id), "payoff defined twice: " + p.Id);
+                    Assert.True(m.GetStage(p.Stage) != null, m.Id + ": payoff " + p.Id + " names no stage of the mission (" + p.Stage + ")");
+                    Assert.False(string.IsNullOrEmpty(p.Speaker), m.Id + ": payoff " + p.Id + " has no speaker");
+                    payoffs[p.Id] = (m, p);
+                }
+            var named = new HashSet<string>();
+            int remembered = 0;
+            foreach (MissionDef m in Db.All)
+                foreach (ConversationDef c in m.Conversations.Values)
+                    foreach (ChoiceDef ch in c.Choices)
+                    {
+                        if (ch.RememberWho == null && ch.PayoffIds.Count == 0) continue;
+                        remembered++;
+                        Assert.True(ch.RememberWho != null && ch.PayoffIds.Count > 0, m.Id + " " + c.Id + "." + ch.Id + ": a remembered choice names who and its payoffs");
+                        foreach (string id in ch.PayoffIds)
+                        {
+                            Assert.True(payoffs.ContainsKey(id), m.Id + " " + c.Id + "." + ch.Id + ": no mission pays off " + id);
+                            Assert.True(payoffs[id].m.Chapter >= m.Chapter && payoffs[id].m.Id != m.Id, id + " is paid off later than " + m.Id);
+                            named.Add(id);
+                        }
+                    }
+            Assert.True(remembered >= 6, "remembered choices: " + remembered);
+            Assert.Empty(payoffs.Keys.Where(k => !named.Contains(k)));
+        }
+
+        [Fact]
         public void EveryConditionActionObjectiveAndTriggerType_UsedInTheFiles_IsImplemented()
         {
             var conds = new SortedSet<string>();

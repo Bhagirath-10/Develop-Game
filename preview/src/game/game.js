@@ -15,6 +15,7 @@ import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
+import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
@@ -172,6 +173,7 @@ class Game {
     wireMissionCard(this);              // Restart from the start, the start card closes at a tap (mission_card.js)
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
+    if (this.campaign) this.memory = new Memory(this);       // remembered by name, the reason where it bites (memory.js)
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     this.setupInput();
@@ -489,7 +491,7 @@ class Game {
       const who = ORGS[e.org] ? T(ORGS[e.org]) : hud.name(e.org); const v = sum('st:' + e.org, e.delta);
       if (v) hud.consequence(`<b>${hud.t('respect')} ${sgn(v)}:</b> ${esc(who)}`, v > 0 ? 'info up' : 'info down', 5, 'st:' + e.org);
     });
-    cam.on('Remembered', () => { hud.toast(hud.t('remembered'), 3.5); });
+    cam.on('Remembered', (e) => { if (!(e.choice && e.choice.remember)) hud.toast(hud.t('remembered'), 3.5); });     // (a named one: memory.js)
     cam.on('Teaser', (e) => {
       const m = e.mission; const def = cam.defs.get(m.id);
       const sum = this.text(m.summary || def?.summary || '');
@@ -1099,6 +1101,7 @@ class Game {
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
+    if (this.memory) this.memory.tick(gdt);
     if (this.encounters) this.encounters.tick(gdt);
     if (this.opening) this.opening.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
@@ -1510,6 +1513,7 @@ class Game {
       },
       _game: g,
       echoes: () => (g.echoes ? g.echoes.testApi() : null),
+      memory: () => (g.memory ? g.memory.testApi() : null),
       // the story campaign (campaign.js): its state, chapter checkpoints, random events, travel (test_campaign.mjs)
       campaign: () => {
         const c = g.campaign; if (!c) return null;

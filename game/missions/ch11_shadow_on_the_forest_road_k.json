@@ -577,6 +577,9 @@
       }
     }
   ],
+  "payoffs": [
+    {"id": "po_draupadi_bar_k", "stage": "shadow", "speaker": "npc_draupadi", "text": {"key": "d.ch11_shadow_on_the_forest_road_k.payoff.po_draupadi_bar_k", "en": "You barred the door for me, and still you serve them. I do not understand you.", "hi": "तुमने मेरे लिए द्वार रोका था, फिर भी उनकी सेवा करते हो। मैं तुम्हें नहीं समझ पाती।"}}
+  ],
   "dialogue": [
     {
       "id": "c_orders",

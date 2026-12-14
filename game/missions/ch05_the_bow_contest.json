@@ -592,6 +592,9 @@
       }
     }
   ],
+  "payoffs": [
+    {"id": "po_herdsman_spared", "stage": "to_the_field", "speaker": "npc_x_kiln_herdsman", "name": {"key": "d.ch05_the_bow_contest.payoff.po_herdsman_spared.name", "en": "The herdsman's son", "hi": "चरवाहे का बेटा"}, "text": {"key": "d.ch05_the_bow_contest.payoff.po_herdsman_spared", "en": "You spared me at the burning carts. Pass, friend. This gate is open to you.", "hi": "जलती गाड़ियों के पास तुमने मुझे छोड़ा था। आओ, मित्र। यह फाटक तुम्हारे लिए खुला है।"}, "effects": [{"do": "add_standing", "org": "panchala", "amount": 2}]}
+  ],
   "dialogue": [
     {
       "id": "c_wager",

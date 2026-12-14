@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { gltfLoader } from './gltf.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { animalView, crowd } from './render/crowd.js';
+import { content } from './ui/content.js';
 
 const gltf = gltfLoader();
 const loadGLB = (url) => new Promise((ok, fail) => gltf.load(url, ok, undefined, fail));
@@ -20,8 +21,12 @@ export class NearProps {
     this.ready = false; this.shown = 0; this.blockers = [];
     const lib = manifest.life && manifest.life.props;
     if (!lib) { this.loading = Promise.resolve(); return; }
-    this.loading = Promise.all(lib.catalogue.map((p) => loadGLB(base + lib.dir + p.id + '.glb').then((g) => this.add(p.id, g)).catch(() => null)))
-      .then(() => { this.ready = true; });
+    // (a model still to come in the phone app's download is added when it is in: onLate, World.startLife)
+    this.loading = Promise.all(lib.catalogue.map((p) => {
+      const url = base + lib.dir + p.id + '.glb', here = content.has(url);
+      const one = loadGLB(url).then((g) => { this.add(p.id, g); if (!here && this.onLate) this.onLate(); }).catch(() => null);
+      return here ? one : null;
+    })).then(() => { this.ready = true; });
   }
 
   add(id, g) {
@@ -87,10 +92,15 @@ export class NearAnimals {
     this.src = new Map(); this.live = new Map(); this.free = new Map(); this.ready = false; this.shown = 0;
     const lib = manifest.life && manifest.life.animals;
     if (!lib || !this.max) { this.loading = Promise.resolve(); return; }
-    this.loading = Promise.all(lib.catalogue.map((a) => loadGLB(base + lib.dir + a.id + '.glb').then((g) => {
-      g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
-      this.src.set(a.id, { g, clips: a.clips || {} });
-    }).catch(() => null))).then(() => { this.ready = true; });
+    this.loading = Promise.all(lib.catalogue.map((a) => {
+      const url = base + lib.dir + a.id + '.glb', here = content.has(url);
+      const one = loadGLB(url).then((g) => {
+        g.scene.traverse((o) => { if (o.isMesh && o.name.endsWith('_LOD1')) o.visible = false; });
+        this.src.set(a.id, { g, clips: a.clips || {} });
+        if (!here && this.onLate) this.onLate();
+      }).catch(() => null);
+      return here ? one : null;
+    })).then(() => { this.ready = true; });
   }
 
   // the models as their copies are drawn (for making their shaders before the first copy is shown)

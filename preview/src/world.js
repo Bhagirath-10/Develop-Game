@@ -14,6 +14,7 @@ import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh } from './render/bvh.js';
+import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
 
@@ -255,7 +256,9 @@ class NearTrees {
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
-    this.loading = loadGLB(base + manifest.trees.glb).then(async (g) => {
+    // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
+    const url = base + manifest.trees.glb, here = content.has(url);
+    const loading = loadGLB(url).then(async (g) => {
       const parts = {};
       g.scene.traverse((o) => { if (o.isMesh) parts[o.userData.name || o.name] = o; });
       for (let k = 0; k < TREE_MODELS.length; k++) {
@@ -276,7 +279,9 @@ class NearTrees {
         this.meshes.push(row);
       }
       this.ready = true;
+      if (!here && this.onLate) this.onLate();
     });
+    this.loading = here ? loading : (loading.catch(() => {}), Promise.resolve());
   }
   // world: the World; centre: walker position (three.js, relative to the origin)
   // The trees nearest come first in each model's list: on the phone tier only those within SHADOW_NEAR metres are
@@ -538,6 +543,8 @@ export class World {
     let done = 0;
     await this.dress.ready; opts = { ...opts, dress: this.dress };
     if (opts.life !== false) this.startLife(opts);
+    // a tile still to come in the phone app's download is not loaded (src/ui/content.js; the far land covers it)
+    ids = ids.filter((id) => content.tileReady(this.m.tiles.find((t) => t.id === id), this.base));
     this.loadingTiles = this.loadingTiles || new Map();
     await Promise.all(ids.map(async (id) => {
       if (this.tiles.has(id)) { progress && progress(++done / ids.length); return; }
@@ -562,6 +569,8 @@ export class World {
     if (!this.near) { this.near = new NearTrees(this.m, this.base, opts.shadows, opts.nearTrees); this.root.add(this.near.group); }
     if (!this.props) { this.props = new NearProps(this.m, this.base, { shadows: opts.shadows, far: opts.nearProps, lod0: opts.propsLod0 }); this.root.add(this.props.group); }
     if (!this.animals) { this.animals = new NearAnimals(this.m, this.base, { shadows: opts.shadows, max: opts.nearAnimals }); this.root.add(this.animals.group); }
+    // a model that comes in later (the phone app's download): placed at the next update
+    for (const x of [this.near, this.props, this.animals]) x.onLate = () => { this.nearAt = null; };
   }
   async lifeLoading() {
     for (const x of [this.near, this.props, this.animals]) if (x && x.loading) await x.loading;

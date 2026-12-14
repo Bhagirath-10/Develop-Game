@@ -6,7 +6,7 @@
 // It looks out farther when the hero rides fast.  The pause map draws the same route (map.js gpsRoute()).
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
-import { blipSpec, drawBlip } from './radar_kinds.js';
+import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { TileMapPainter } from './mappaint.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
@@ -196,6 +196,11 @@ export class Radar {
       const p = g ? g.blipPos(b) : b.pos; if (!p) continue;
       const spec = blipSpec(b.kind);
       S(p.x, p.y, q); let dx = q[0] - c, dy = q[1] - c; const d = Math.hypot(dx, dy);
+      // a rumour: its rough circle on the land while any of it is in view (clipped to the radar), else on the rim
+      if (b.kind === 'rumour' && b.area > 0 && d < edge + b.area * k) {
+        ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
+        drawRumourArea(ctx, q[0], q[1], b.area * k, null, (p.x * 1000) % 7, 30, 7); ctx.restore(); continue;
+      }
       const out = d > edge;
       if (out && !spec.edge) continue;
       if (!out && b.kind === 'objective' && b.radius > 0) { ctx.fillStyle = 'rgba(255,214,64,0.25)'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(6, b.radius * k), 0, Math.PI * 2); ctx.fill(); }

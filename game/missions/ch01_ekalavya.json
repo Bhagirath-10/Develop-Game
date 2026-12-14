@@ -366,6 +366,8 @@
       "choices": [
         {
           "id": "stay",
+          "remember": {"who": "npc_ekalavya"},
+          "payoff_ids": ["po_ekalavya_stay"],
           "text": { "key": "d.ch01e.after.stay", "en": "Let me bind your hand first. My mother uses neem leaves.", "hi": "पहले मुझे तुम्हारा हाथ बाँधने दो। मेरी माँ नीम की पत्तियाँ लगाती है।" },
           "effects": [
             { "do": "add_dharma", "amount": 5 },
@@ -375,6 +377,8 @@
         },
         {
           "id": "go",
+          "remember": {"who": "npc_ekalavya"},
+          "payoff_ids": ["po_ekalavya_go"],
           "text": { "key": "d.ch01e.after.go", "en": "Follow the teacher in silence.", "hi": "चुपचाप गुरु के पीछे चल दो।" },
           "effects": [ { "do": "set_flag", "flag": "ch01_ekalavya.helped", "value": false } ]
         }

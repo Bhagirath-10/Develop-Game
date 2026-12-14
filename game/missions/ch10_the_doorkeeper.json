@@ -546,6 +546,8 @@
       "choices": [
         {
           "id": "bar",
+          "remember": {"who": "npc_draupadi"},
+          "payoff_ids": ["po_draupadi_bar_p", "po_draupadi_bar_k"],
           "text": {
             "key": "d.ch10_the_doorkeeper.c_door.bar",
             "en": "(Put your staff across the doorway.) This is the king's door, prince. She is a queen. Not like this.",

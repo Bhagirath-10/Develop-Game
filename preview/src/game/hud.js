@@ -202,8 +202,8 @@ export class Hud {
     const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
     if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; this.feedLife(old, secs); this.lastConsequence = old.textContent; return; }
     const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;
-    // what matters most stays: a Dharma change outranks respect, respect outranks a rumour or a note
-    const txt = d.textContent || ''; d.dataset.prio = /dharma|धर्म/i.test(txt) || /dharma/i.test(key || '') ? 2 : /respect|सम्मान/i.test(txt) || /standing/i.test(key || '') ? 1 : 0;
+    // what matters most stays: a remembered choice (rare) outranks a Dharma change, Dharma outranks respect, respect a rumour or a note
+    const txt = d.textContent || ''; d.dataset.prio = key === 'mem' ? 3 : /dharma|धर्म/i.test(txt) || /dharma/i.test(key || '') ? 2 : /respect|सम्मान/i.test(txt) || /standing/i.test(key || '') ? 1 : 0;
     this.feed.prepend(d);
     while (this.feed.children.length > 2) {                                      // two lines at most: drop the least, oldest first
       const lines = [...this.feed.children]; let drop = lines[lines.length - 1];

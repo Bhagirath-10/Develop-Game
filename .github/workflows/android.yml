@@ -5,9 +5,13 @@
 # What it packs: the full page the calling "Review preview" run built and tested (its artifact preview-site; the
 # results-preview branch keeps only a trimmed copy). preview.yml calls this workflow only after its preview and
 # mission tests passed, so to build an APK on demand, start "Review preview" by hand. preview/mobile_pack.mjs then makes the
-# phone copy of that page (simplified characters, meshopt models, WebP textures: about 30 MB instead of 300). Output: the artifact
-# rathayuga-preview-android (an APK signed with the runner's debug key: install it by side-loading; uninstall the
-# old one first, as each run signs with a new key). The job "phone" then installs it on an Android emulator and plays
+# phone copy of that page (simplified characters, meshopt models, WebP textures: about 30 MB instead of 300), and
+# preview/pack_split.mjs splits it (doc 18 MO4): the first pack (the cold open, chapter 1 and the town round the school,
+# an APK under 15 MB) goes into the app; the rest (the other tiles, characters, props and animals) into packs the app
+# downloads once, in the background, on first play, from this repository's release android-preview (uploaded with the
+# APK; android/ ContentPacks.java). Output: the artifact rathayuga-preview-android (an APK signed with the runner's
+# debug key: install it by side-loading; uninstall the old one first, as each run signs with a new key) and the
+# artifact rathayuga-content (the packs). The job "phone" then installs it on an Android emulator and plays
 # it with touch input (android/test/); only when that passes is it published as the rolling pre-release
 # "android-preview" on this repository. The phone pictures go to the branch results-phone.
 name: Android preview app
@@ -77,11 +81,25 @@ jobs:
           node mobile_pack.mjs ../res/site ../res/site_phone --report ../res/pack_report.json | tee ../res/pack.txt
           rm -rf ../res/site && mv ../res/site_phone ../res/site
           { echo '### Phone pack'; echo '```'; sed -n '/^phone pack/,$p' ../res/pack.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Small first download - the first pack for the APK, the rest in packs the app downloads once (doc 18 MO4)
+        # preview/pack_split.mjs: the page, the data, the tile of the school and the west gate, the small tiles, the people
+        # of the cold open and chapter 1 stay in the APK; the big tiles, the tree models, props, animals and the other
+        # characters go into rathayuga-<pack>-<hash>.zip, which the phone job uploads to the release android-preview.
+        # The APK names each pack's address, size and SHA-256 (assets/content.txt).
+        working-directory: preview
+        run: |
+          set -e
+          node pack_split.mjs ../res/site ../res/split --url-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-preview/" --report ../res/split_report.json | tee ../res/split.txt
+          rm -rf ../res/site && mv ../res/split/base ../res/site
+          mkdir -p ../out/packs && mv ../res/split/packs/*.zip ../out/packs/
+          ls -l ../out/packs
+          { echo '### First pack (in the APK) and the download'; echo '```'; cat ../res/split.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Put the page into the app's assets
         run: |
           set -e
           test -f res/site/index.html && test -f res/site/app.js && test -f res/site/assets/manifest.json
-          test -f res/site/fonts/noto-sans-devanagari.woff2   # the Hindi font is in the page (the app has no internet)
+          test -f res/site/fonts/noto-sans-devanagari.woff2   # the Hindi font is in the page (the page never uses the internet)
+          test -f res/site/assets/content.json && test -f res/site/assets/content.txt   # what the app downloads (pack_split.mjs)
           A=android/app/src/main/assets/site
           rm -rf "$A" && mkdir -p "$A" && cp -r res/site/. "$A/"
           find "$A" -name '*.map' -delete
@@ -104,14 +122,23 @@ jobs:
           mkdir -p out && cp "$APK" out/rathayuga-preview.apk
           unzip -l out/rathayuga-preview.apk | grep -q 'assets/site/index.html'
           unzip -l out/rathayuga-preview.apk | grep -q 'assets/site/assets/manifest.json'
+          unzip -l out/rathayuga-preview.apk | grep -q 'assets/site/assets/content.txt'
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging out/rathayuga-preview.apk | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|uses-permission)" | tee -a "$GITHUB_STEP_SUMMARY"
           "$BT/apksigner" verify out/rathayuga-preview.apk
           echo "APK size: $(du -h out/rathayuga-preview.apk | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          S=$(stat -c %s out/rathayuga-preview.apk)
+          [ "$S" -le 15000000 ] || echo "::warning::the APK is $S bytes, over the 15 MB the first pack aims for (preview/pack_split.mjs)"
       - uses: actions/upload-artifact@v4
         with:
           name: rathayuga-preview-android
           path: out/rathayuga-preview.apk
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rathayuga-content
+          path: out/packs/*.zip
           retention-days: 30
           compression-level: 0
 
@@ -133,6 +160,10 @@ jobs:
         with:
           name: rathayuga-preview-android
           path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: rathayuga-content
+          path: packs
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -194,9 +225,12 @@ jobs:
         run: |
           set -e
           TITLE="Rathayuga preview for Android (build ${GITHUB_RUN_NUMBER})"
-          NOTES="The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. This is a preview, not the Unreal Engine game."
+          NOTES="The browser preview of chapter 1 (the school of arms) as an Android app. Side-load it: allow installs from this source, then open the file. Uninstall an older build first (each build is signed with a new debug key). Needs Android 8 or newer with OpenGL ES 3. The APK holds the cold open, chapter 1 and the town round the school; on first play it downloads the rest of the world once in the background (the rathayuga-*.zip files here); after that it plays offline. This is a preview, not the Unreal Engine game."
+          # the packs the app downloads (pack_split.mjs), named by their hash: put up before the APK that names them
+          PACKS=$(ls packs/rathayuga-*.zip 2>/dev/null | tr '\n' ' ')
           # keep the release and replace its file: the old link stays valid at every moment, and no tag is made again
           if gh release view android-preview -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [ -n "$PACKS" ]; then gh release upload android-preview $PACKS --clobber -R "$GITHUB_REPOSITORY"; fi
             gh release upload android-preview out/rathayuga-preview.apk --clobber -R "$GITHUB_REPOSITORY"
             gh release edit android-preview -R "$GITHUB_REPOSITORY" --prerelease --title "$TITLE" --notes "$NOTES"
           else
@@ -210,6 +244,14 @@ jobs:
               git -C "$T" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Tag for the Android preview release"
               git -C "$T" push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/tags/android-preview
             fi
-            gh release create android-preview out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$TITLE" --notes "$NOTES"
+            gh release create android-preview $PACKS out/rathayuga-preview.apk -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$TITLE" --notes "$NOTES"
           fi
+          # packs no build uses any more: deleted two weeks after the last build that used them put them up (each build
+          # uploads its packs again, which dates them), as an older APK may still fetch them
+          NOW=$(date +%s)
+          gh release view android-preview -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | test("^rathayuga-[a-z]+-[0-9a-f]{12}[.]zip$")) | [.name, .updatedAt] | @tsv' |
+          while IFS=$'\t' read -r NAME AT; do
+            case " $PACKS " in *"packs/$NAME "*) continue ;; esac
+            if [ $(( NOW - $(date -d "$AT" +%s) )) -gt $(( 14 * 86400 )) ]; then gh release delete-asset android-preview "$NAME" -R "$GITHUB_REPOSITORY" -y || true; fi
+          done
           echo "Download: https://github.com/${GITHUB_REPOSITORY}/releases/download/android-preview/rathayuga-preview.apk" | tee -a "$GITHUB_STEP_SUMMARY"

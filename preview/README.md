@@ -480,7 +480,8 @@ Hindi text uses two fonts that come with the page (no internet needed, also in t
 
 ## Phone pack (the Android app)
 
-The Android app (`android/`, `.github/workflows/android.yml`) carries the whole page inside its APK. The desktop page's
+The Android app (`android/`, `.github/workflows/android.yml`) carries the page inside its APK (since MO4 only the first
+pack, the rest is downloaded once: below). The desktop page's
 models are about 415 MB (each character about 12 MB: some 200k triangles, float geometry, PNG textures), which made
 an APK of about 300 MB. `mobile_pack.mjs` makes a phone copy of a built page; the workflow packs that copy, the
 desktop page keeps the full models:
@@ -515,6 +516,75 @@ smaller again); images and fonts are stored as they are (`android/app/build.grad
 (`MainActivity.serve`, on one of the WebView's own threads, never the UI thread; read front to back with
 `ACCESS_STREAMING`; a file stored as it is gets its size as Content-Length), and Safe Browsing is off (every page is
 the app's own).
+
+### Small first download, the rest streamed once (doc 18 MO4)
+
+The phone pack made an APK of about 29 MB. `pack_split.mjs` splits it: what the first minutes need stays in the APK,
+the rest is downloaded once, in the background, on first play, and kept by the app:
+
+```bash
+node pack_split.mjs /tmp/site_phone /tmp/split --url-base https://github.com/OWNER/REPO/releases/download/android-preview/
+# -> /tmp/split/base (the page for the APK) and /tmp/split/packs/rathayuga-<pack>-<hash>.zip (release assets)
+PHONE_SITE=/tmp/site_phone node test_download.mjs      # the whole plan played in a desktop browser (about 15 min)
+```
+
+- **First pack (in the APK)**: the page, the code, the fonts, every game data file; the shared ground and wall pictures;
+  the tile under the start (`t_08_09`: the school of arms and the west gate, where the cold open is played) and every
+  tile whose two models are under 1 MB zipped (the town quarters `t_08_08`, `t_09_08` and the far places); the map
+  picture, placements and ground colours of every tile (the map and the radar show the whole world from the start);
+  the hero and every person of the cold open and chapter 1 (`PEOPLE` in `src/game/game.js`, read by the script) and
+  one woman's body for stand-ins; the horse (chapter 1 lends one); the school's archery targets and weapon racks; the
+  bark and leaf pictures of the far trees. Measured on the current models: **about 14.5 MB as an APK** (estimated by
+  the script from each file's zipped size; the workflow prints the real APK size and warns over 15 MB), down from 29 MB.
+- **Downloaded once (about 17 MB)**, two packs fetched in this order: `world` (the palace quarter `t_09_09` and the
+  fields west of the gate `t_07_09`, the near tree models, the other village props and the animals; 10.6 MB) and
+  `people` (every other character; 6.7 MB). Each zip is the same bytes for the same files (fixed times, sorted
+  names), so its name, a hash, changes only when its files do. `assets/content.json` (for the page: which file is in
+  which pack) and `assets/content.txt` (for the app: each pack's address, size and SHA-256) are written into the APK;
+  `manifest.json` names the list (`content`), so the desktop page, which has none, never asks for it.
+- **The app** (`android/`: `ContentPacks.java`, `ContentBridge.java`): from the first launch a low-priority thread
+  fetches the packs from the release `android-preview` of this public repository (the INTERNET permission is used by
+  this downloader only; the page itself still cannot reach any other host). A pack is downloaded to a `.part` file and
+  resumed with an HTTP Range request after a dropped connection; checked (size and SHA-256 must be the APK's), then
+  unpacked into a temporary folder (names with `..` refused) and renamed into place in one step, so it is used whole
+  or not at all. Offline it waits and tries again every 5 s; after a failure 5 s, doubling to 2 min, while the app is
+  open. `MainActivity.serve` reads the APK's files first and then the packs that are in, on the same private https
+  address, so the page sees one site. After both packs are in, the game never needs a network again. Folders of packs
+  an older APK used are deleted. The service worker of the web page (`src/ui/offline.js`) is not used in the app: a
+  release file has no CORS headers for the page's private address, and the app's own files survive a cleared WebView
+  cache.
+- **The page** (`src/ui/content.js`) knows which files are still to come and plays without them; it never asks for one
+  before its pack is in: a tile still to come is not loaded (`World.load`, `stream()`; the far land covers its
+  square, and the hero stops at its edge, as at the edge of the built world); a person whose body is still to come is
+  played by a body that is here, of the same sex (not the hero's), in their own clothes colours (`bodyUrl`, main.js
+  `loadCharacter`); a model still to come (props, animals, the near trees, the carts' bullocks, an encounter's animal)
+  waits for its pack (`src/gltf.js`), and the lists the loading screen waits for only hold what is here (`life.js`,
+  `world.js`). When a pack comes in mid-play, the big tiles stream in as the hero comes near (within a second when he
+  is next to them), the tree, prop and animal models are put into the world at the next update; a person already
+  standing keeps the borrowed body until they come again. The app answers `window.RathayugaContent.state()`
+  (`{ online, packs: [{ id, state, got, bytes }] }`, read once a second until every pack is in).
+- **The chip** (`src/ui/content_chip.js`): a small pill at the bottom left of the title, the menus and the pause
+  screen: "Downloading world 42%" with a thin bar, or "More world when online"; "World ready" for a few seconds when
+  it is done, and once as a toast in play. Nothing in play while it downloads; it never blocks anything.
+- **CI** (`.github/workflows/android.yml`): the APK job splits the phone pack after packing it and uploads the packs
+  as the artifact `rathayuga-content`; the phone job turns the emulator's network off (the first run is played
+  offline: the first pack must be enough; `phone_check.mjs` checks the page knows the rest and asks the app about
+  it) and, when the test passed, uploads the packs to the release before the APK that names them. Each build
+  uploads its packs again (which dates them); packs no build has used for 14 days are deleted.
+- **`test_download.mjs`**: splits the phone pack with this commit's code, then plays the app in Chromium: one local
+  server is the app's address (the first pack, then the packs that are in), the app's own `ContentPacks.java` runs on
+  the desktop JVM (compiled with javac), a second server is the release (Range, a connection dropped half way, offline
+  on demand). (A) First run with no network: the title's chip; New game, the cold open, chapter 1 played to its end by
+  the autopilot, its people in their own bodies, no request for a file still to come. (B) The network comes: both
+  packs come in while the hero walks on (one connection dropped and resumed), the pause screen's chip shows how far,
+  then the big tiles, every prop and animal model and the near trees come into the world. (C) A new launch offline:
+  everything is there from the start, the release is never asked. Pictures and report in `out/download/`.
+
+Limits: the download only runs while the app is open (no background service), on any network (17 MB, no Wi-Fi-only
+choice yet); a first run that stays offline plays without the palace quarter, the fields west of the gate, the near
+tree models, most props and animals, and with borrowed bodies for people outside chapter 1 (their names and colours
+stay theirs); an APK older than two weeks whose packs were deleted from the release plays its first pack only (a new
+build fixes it). The desktop and web page are unchanged.
 
 ## Look and quality tiers
 
@@ -691,6 +761,9 @@ what plays where and when.
 - `site/index.html` — the page; `serve.mjs` — tiny static server; `test_preview.mjs` — the automatic test
 - `mobile_pack.mjs` — the phone copy of the page for the Android app; `src/gltf.js` — the GLTFLoader with the meshopt
   decoder (in workers)
+- `pack_split.mjs` — the APK's first pack and the packs the app downloads once; `src/ui/content.js` — what is still to
+  come, and playing without it; `src/ui/content_chip.js` — the download chip; `test_download.mjs` — the test
+  (`android/app/.../ContentPacks.java` is the app's downloader)
 - `src/workers/` — the workers (meshopt unpacking, tile BVH, sound making), bundled by `npm run build` into
   `*.gen.txt` (not in git) that `app.js` carries as text; `src/render/bvh.js` — the tile BVHs in the worker;
   `src/render/perf.js` — load marks and long tasks; `src/ui/perf.js` — the performance readout

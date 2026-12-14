@@ -22,6 +22,8 @@ import { evalCond, flatM } from './mission.js';
 import { NAMES } from './text.js';
 import { PLACE } from './player/words.js';
 import { EW, ECHO_NAMES, RUMOURS } from './echoes_words.js';
+import { becauseExtra } from './endings.js';
+import { MW } from './memory_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _v = new THREE.Vector3();
@@ -98,17 +100,18 @@ export class Echoes {
   add(kind, o = {}) {
     const st = this.st; this.count(kind);
     const last = st.deeds[st.deeds.length - 1];
-    if (last && last.k === kind && MERGE.has(kind) && st.t - last.t < 30) { last.c = (last.c || 1) + 1; last.t = Math.round(st.t); if (!o.quiet) last.told = false; return last; }
+    if (last && last.k === kind && MERGE.has(kind) && st.t - last.t < 30) { last.c = (last.c || 1) + 1; last.t = Math.round(st.t); if (!o.quiet) last.told = false; if (o.at) last.at = o.at; if (o.seen) last.seen = true; return last; }
     const d = { k: kind, t: Math.round(st.t), ch: this.g.progress.chapter, w: o.w ?? W[kind] ?? 0, told: !!o.quiet || !CRY.has(kind) };
-    for (const f of ['title', 'what', 'm', 'v']) if (o[f] != null) d[f] = o[f];
+    for (const f of ['title', 'what', 'm', 'v', 'at', 'seen']) if (o[f] != null) d[f] = o[f];
     st.deeds.push(d); if (st.deeds.length > MAX_DEEDS) st.deeds.shift();
     this.g.bus.emit('DeedLogged', { kind, deed: d });
     return d;
   }
   onCrime(e) {
     const k = e.kind; if (!(k in CRIME_W)) { if (k) this.count(k); return; }
-    this.add(k, { quiet: e.witnessed === false });           // nobody saw it: counted, not talked of
-    if (e.victimId != null) this.mark(String(e.victimId), 'wronged');
+    const at = this.here();                                   // where: the shops and the people say it (memory.js)
+    this.add(k, { quiet: e.witnessed === false, at, seen: e.witnessed !== false });           // nobody saw it: counted, not talked of
+    if (e.victimId != null) this.mark(String(e.victimId), 'wronged', { at, why: k });
   }
   onChoice(e) {
     const cam = this.g.campaign; if (!cam) return;
@@ -122,8 +125,8 @@ export class Echoes {
   }
   onDharmaWhy(e) {
     const why = e && e.reason; const a = this.talkActor;
-    if (why === 'alms') { this.add('alms'); if (a) this.mark(a, 'grateful'); if ((this.st.n.alms || 0) % 3 === 1) this.schedule('gift', { deed: 'alms' }); }
-    else if (why === 'intimidated') { this.add('intimidate'); if (a) this.mark(a, 'wronged'); }
+    if (why === 'alms') { this.add('alms', { at: this.here() }); if (a) this.mark(a, 'grateful'); if ((this.st.n.alms || 0) % 3 === 1) this.schedule('gift', { deed: 'alms' }); }
+    else if (why === 'intimidated') { const at = this.here(); this.add('intimidate', { at, seen: true }); if (a) this.mark(a, 'wronged', { at, why: 'intimidate' }); }
     else if (why === 'namaskara') this.count('greet');
     else if (why === 'offered help') this.count('offered');
   }
@@ -137,19 +140,22 @@ export class Echoes {
     if (!e.passed) return;
     const cam = this.g.campaign; const m = cam && cam.meta(e.missionId);
     const title = m ? pickT(m.title) : this.g.def && this.g.def.id === e.missionId ? pickT(this.g.def.title) : null;
-    if (m && m.kind === 'random_event') { this.add('helped', { title, m: e.missionId }); this.schedule('gift', { title }); }
+    if (m && m.kind === 'random_event') { this.add('helped', { title, m: e.missionId, at: this.here() }); this.schedule('gift', { title }); }
     else this.add('win', { title, m: e.missionId });
   }
   // the people the hero met: grateful or wronged (keys: the actor's id, its roster id, a victim id of a Crime)
   keysOf(a) { return typeof a === 'string' ? [a] : [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String); }
-  mark(a, mood) {
-    const p = this.st.people; for (const k of this.keysOf(a)) { delete p[k]; p[k] = { mood, t: Math.round(this.st.t) }; }
+  mark(a, mood, o = {}) {
+    const p = this.st.people; for (const k of this.keysOf(a)) { delete p[k]; p[k] = { mood, t: Math.round(this.st.t), ...o }; }
     const ks = Object.keys(p); for (let i = 0; i < ks.length - 40; i++) delete p[ks[i]];
   }
   person(a) { for (const k of this.keysOf(a)) if (this.st.people[k]) return this.st.people[k]; return null; }
   // a wronged person will not deal with the hero (the talk menu; the shops may ask too)
   refuses(a) { const p = this.person(a); return !!p && p.mood === 'wronged'; }
-  refusal() { return pickR(this.w('refuse')); }
+  // (a: the person: his refusal names where he was wronged, memory.js)
+  refusal(a) { const line = pickR(this.w('refuse')); return a && this.g.memory ? this.g.memory.refusal(this.person(a), line) : line; }
+  // the place of the town the hero is at now (a deed's place), or null
+  here() { const m = this.g.memory; return m ? m.placeAt(this.g.hub.world.playerPosition()) : null; }
   schedule(kind, o = {}) {
     const st = this.st; if (st.pending.length >= 2 || st.pending.some((p) => p.kind === kind)) return;
     st.pending.push({ kind, deed: o.deed || null, title: o.title || null, due: Math.round(st.t + 70 + Math.random() * 60) });
@@ -183,13 +189,13 @@ export class Echoes {
   // before the answer: a wronged person will not talk; returns his line, or null
   onTalk(a, opt) {
     this.talkActor = a; this.barkT = Math.max(this.barkT, 6); this.barked.set(a.id, this.st.t);       // no remark over a talk
-    if (REFUSE.has(opt) && this.refuses(a)) { this.count('refused'); this.lastRefusal = { who: a.name(), opt }; return pickR(this.w('refuse')); }
+    if (REFUSE.has(opt) && this.refuses(a)) { this.count('refused'); const line = this.refusal(a); this.lastRefusal = { who: a.name(), opt, line }; return line; }
     return null;
   }
   // the person's answer, coloured by the deeds (null: the usual answer)
   reply(a, key) {
     const rep = this.repute();
-    if (key === 'r_greet' || key === 'r_greet_cold') return rep.tone !== 'plain' ? pickR(this.w('greet.' + rep.tone)) : null;
+    if (key === 'r_greet' || key === 'r_greet_cold') { const line = rep.tone !== 'plain' ? pickR(this.w('greet.' + rep.tone)) : null; return this.g.memory ? this.g.memory.greet(line) : line; }
     if (key === 'r_talk') { const d = this.notable(); return d ? fill(pickR(this.w('talk.' + rep.tone)), { deed: this.deedPhrase(d) }) : null; }
     if (key === 'r_news') { const r = this.offerRumour(); return r ? r[this.lang] : null; }
     return null;
@@ -426,17 +432,45 @@ export class Echoes {
     const c = list[0]; if (!c) return null;
     const km = g.location(c.r.loc); if (!km) return null;
     if (st.rumour) this.dropRumourNpc();
-    st.rumour = { id: c.r.id, x: km.x, y: km.y }; st.rumours[c.r.id] = 'told';
+    // a rough circle, not a pin (doc 18 CU1, Ghost of Yotei): 150-250 m across its middle, the place somewhere inside
+    // it (the same circle for the same rumour, so a load draws it again where it was)
+    const h = hashStr(c.r.id); const rad = 150 + (h % 101); const ang = ((h >> 7) % 360) * Math.PI / 180; const off = rad * (0.25 + ((h >> 3) % 35) / 100) / 1000;
+    st.rumour = { id: c.r.id, x: km.x, y: km.y, cx: km.x + Math.cos(ang) * off, cy: km.y + Math.sin(ang) * off, r: rad, day: g.sys ? g.sys.day || 0 : 0, seen: false };
+    st.rumours[c.r.id] = 'told';
     this.markRumour();
-    g.hud.consequence(`<b>?</b> ${esc(fill(this.w('rumour_mark'), { place: this.locName(c.r.loc) }))}`, 'info', 8);
+    g.hud.consequence(`<b>?</b> ${esc(fill(this.w('rumour_mark'), { place: this.rumourNote(c.r.id) }))}`, 'info', 8);
     return c.r;
   }
-  markRumour() { const R = this.st.rumour; if (!R) return; const r = RUMOURS.find((x) => x.id === R.id); this.g.hud.setBlip('echo:rumour', { pos: { x: R.x, y: R.y }, kind: 'side', letter: '?', location: r ? r.loc : null }); }
+  // the three words written by the circle ("a hermit's secret?")
+  rumourNote(id) { const n = (MW[this.lang] || MW.en).rumour_note; return n[id] || n.default; }
+  markRumour() {
+    const R = this.st.rumour; if (!R) return;
+    if (R.cx == null) { R.cx = R.x; R.cy = R.y; R.r = R.r || 200; }              // a save from before the circles
+    this.g.hud.setBlip('echo:rumour', R.seen ? { pos: { x: R.x, y: R.y }, kind: 'rumour', area: 0, seen: true, note: this.rumourNote(R.id) }
+      : { pos: { x: R.cx, y: R.cy }, kind: 'rumour', area: R.r, seen: false, note: this.rumourNote(R.id) });
+  }
+  // the place is found by looking: within 40 m and in sight, the ink of the circle turns into a solid mark
+  lookForRumour(R, r) {
+    const g = this.g; if (R.seen) return;
+    const d = flatM(g.hub.world.playerPosition(), R); if (d > 40) return;
+    let seen = true;
+    try { const hero = g.sceneOf(g.heroF0()).add(V(0, 1.6, 0)); const spot = g.sceneOf(g.onGround(g.kmToF0(R))).add(V(0, 1.4, 0)); seen = d < 12 || g.lineOfSight(hero, spot); } catch { /* no line of sight test: near is enough */ }
+    if (!seen) return;
+    R.seen = true; this.markRumour();
+    g.hud.consequence(`<b>?</b> ${esc(fill(MW[this.lang].rumour_seen, { place: this.locName(r.loc) }))}`, 'info', 5);
+    g.bus.emit('RumourSeen', { id: R.id });
+  }
   tickRumour(s) {
     const g = this.g, R = this.st.rumour; const N = this.rumourNpc;
     if (N && N.leave != null && (N.leave -= s) <= 0) { this.dropRumourNpc(); return; }
     if (!R) return;
     const r = RUMOURS.find((x) => x.id === R.id); if (!r) { this.st.rumour = null; return; }
+    // ignored for three days of the game, the crier moves on and the rumour goes cold (it can come again)
+    if (g.sys && R.day != null && (g.sys.day || 0) - R.day >= 3 && !this.rumourNpc) {
+      this.st.rumour = null; delete this.st.rumours[R.id]; g.hud.clearBlip('echo:rumour');
+      g.hud.consequence(`<b>?</b> ${esc(MW[this.lang].rumour_faded)}`, 'info', 4); return;
+    }
+    this.lookForRumour(R, r);
     const d = flatM(g.hub.world.playerPosition(), R);
     if (!this.rumourNpc && d < 70) {
       const id = g.spawnNpc({ npcId: r.npc, model: 'world', location: r.loc, entityId: 'echo_rumour_' + r.id });
@@ -502,15 +536,17 @@ export class Echoes {
     const c = (k) => n[k] || 0; const crimes = this.crimes();
     const choices = (g.campaign ? g.campaign.st.choices : []).filter((x) => !x.side && !x.night && x.dharma);
     const best = choices.slice().sort((a, b) => b.dharma - a.dharma)[0]; const worst = choices.slice().sort((a, b) => a.dharma - b.dharma)[0];
-    const chLine = (x) => (x ? L('choice', { title: this.text(x.title), what: this.quote(x.text) }) : null);
+    const chLine = (x) => (x ? L('choice', { title: this.text(x.title), what: this.quote(x.text).replace(/[.।]$/, '') }) : null);
     const good = [c('helped') && L('helped', { n: c('helped') }), c('alms') && L('alms', { n: c('alms') }), c('spared') && L('spared', { n: c('spared') }), best && best.dharma > 0 && chLine(best)];
     const bad = [c('kill_person') && L('kill_person', { n: c('kill_person') }), crimes && L('crimes', { n: crimes }), c('ignored') && L('ignored', { n: c('ignored') }), worst && worst.dharma < 0 && chLine(worst)];
+    // the last walk and the bonds (src/game/endings.js), after the great choices that decided the ending
+    const ex = becauseExtra(g, id);
     let out;
-    if (id === 'shadow') out = [night === 'blood' && nightLine, dh <= -21 && bandLine, ...bad, sideLine, night !== 'blood' && nightLine];
-    else if (id === 'dharma') out = [bandLine, nightLine, ...good, sideLine];
-    else if (id === 'kuru') out = [sideLine, nightLine, bandLine, c('slew') && L('slew', { n: c('slew') }), ...(dh >= 0 ? good : bad)];
-    else out = [sideLine, nightLine, bandLine, ...(dh >= 0 ? good : bad)];
-    return [...new Set(out.filter(Boolean))].slice(0, 6);
+    if (id === 'shadow') out = [night === 'blood' && nightLine, dh <= -21 && bandLine, ...ex, ...bad, sideLine, night !== 'blood' && nightLine];
+    else if (id === 'dharma') out = [bandLine, nightLine, sideLine, ...ex, ...good];
+    else if (id === 'kuru') out = [sideLine, nightLine, ...ex, bandLine, c('slew') && L('slew', { n: c('slew') }), ...(dh >= 0 ? good : bad)];
+    else out = [...ex, sideLine, nightLine, bandLine, ...(dh >= 0 ? good : bad)];
+    return [...new Set(out.filter(Boolean))].slice(0, 7);
   }
   // the deeds the town remembers, newest first (the "Your path" page)
   deedLines(k = 10) {
@@ -544,3 +580,4 @@ export class Echoes {
   }
 }
 function pickT(t) { return t ? { key: t.key || null, en: t.en || '', hi: t.hi || null } : null; }
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
