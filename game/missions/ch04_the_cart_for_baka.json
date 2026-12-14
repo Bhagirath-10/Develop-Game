@@ -254,6 +254,7 @@
     },
     {
       "id": "sent_back",
+      "checkpoint": true,
       "on_enter": [
         {
           "do": "play_cutscene",

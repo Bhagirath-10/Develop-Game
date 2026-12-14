@@ -17,6 +17,8 @@ const CSS = `
 const num = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? '–' : Number(v).toFixed(d));
 const secs = (ms) => (ms === undefined || ms === null ? '…' : (ms / 1000).toFixed(1) + ' s');
 const kilo = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n || 0));
+// the phone's heat as the page reads it (thermal.js): headroom or status from the app, or a test's stand-in
+const heat = (t) => (t && t.heat !== null && t.heat !== undefined ? ` · heat ${Number(t.heat).toFixed(2)}` : '');
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 // stats(): main.js api.quality() plus { long, programs, textures, ready, ui }
@@ -42,7 +44,7 @@ export function createPerfOverlay(stats) {
       `<b>RATHAYUGA performance</b>`,
       `<span class="${cls}">FPS ${num(fps, 1)}</span>  frame ${num(q.frameMs, 1)} ms (worst ${num(q.frameMax)})`,
       `JS ${num(q.js, 1)} ms/frame (worst ${num(q.jsMax)})  cap ${q.cap || 'none'}`,
-      `tier ${esc(q.tier)}${esc(step)}${q.auto ? ' (auto)' : ''}`,
+      `tier ${esc(q.tier)}${esc(step)}${q.auto ? ' (auto)' : ''}${q.mode && q.mode !== 'auto' ? ' · ' + esc(q.mode) : ''}${q.battery ? ' · battery' : ''}${q.warm ? ' · <span class="bad">warm</span>' : ''}${heat(q.thermal)}`,
       `draw ${q.buffer ? q.buffer[0] + 'x' + q.buffer[1] : '–'} (scale ${num(q.dynScale, 2)}, DPR ${num(window.devicePixelRatio, 2)})`,
       `draws ${num(q.calls)}  triangles ${kilo(q.triangles)}`,
       `shaders ${num(q.programs)}  textures ${num(q.textures)}${q.view ? `  view ${q.view} m` : ''}`,

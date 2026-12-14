@@ -87,7 +87,21 @@
           "id": "load_things", "type": "collect",
           "hud": { "key": "m.ch02k.o.load", "en": "Load the jar, grain and garlands (3)", "hi": "घड़ा, अन्न और मालाएँ लादिए (3)" },
           "target": "item_consecration_things", "count": 3
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "ran_down",
+          "when": { "type": "npc_dead", "npc": "npc_a_townsman" },
+          "reason": { "key": "m.ch02k.f.randown", "en": "You ran down a man in the street.", "hi": "तुमने सड़क पर एक आदमी को कुचल दिया।" }
+        }
+      ],
+      "next": "bring_rites"
+    },
+    {
+      "id": "bring_rites",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bring_things", "type": "deliver",
           "hud": { "key": "m.ch02k.o.bring", "en": "Bring them to the arena", "hi": "इन्हें रंगभूमि ले जाइए" },
@@ -106,6 +120,7 @@
     },
     {
       "id": "consecration",
+      "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "brahmins", "npc": "npc_a_priest", "model": "brahmin", "location": "loc_arena" },
         { "do": "play_cutscene", "conversation": "c_consecration" }

@@ -25,6 +25,8 @@ export function loadSettings(fromUi) {
     const raw = localStorage.getItem(KEY());
     if (raw) { const s = JSON.parse(raw); for (const k of Object.keys(d)) if (s[k] !== undefined && typeof s[k] === typeof d[k]) d[k] = s[k]; }
     if (d.language !== 'hi') d.language = 'en';      // an old 'system' setting: English (Hindi only when chosen)
+    // the old Graphics choices (phone, low, medium): now Auto, High, Balanced, Battery
+    if (!['auto', 'high', 'balanced', 'battery'].includes(d.quality)) d.quality = d.quality === 'medium' || d.quality === 'low' ? 'balanced' : 'auto';
   } catch { /* no storage: defaults */ }
   return d;
 }

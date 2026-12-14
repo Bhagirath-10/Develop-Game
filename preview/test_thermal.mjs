@@ -1,0 +1,318 @@
+// Thermal-aware quality, the battery mode and the lite step (doc 18 MO3, MO6), in headless Chromium with software
+// WebGL (SwiftShader), the phone tier as a Pixel 7 held sideways:
+//   heat     a simulated heat signal (window.__preview.thermal.sim, standing in for the Android app's thermal headroom)
+//            steps the phone tier down within seconds (0.75 -> step 1, 0.88 -> step 2, 0.93 -> 24 fps cap and the
+//            "warm" note once), back up one step at a time after it cooled (20 s a step), stays put on a reading
+//            between the thresholds, and does not go back and forth on a noisy reading; the battery saver turns the
+//            battery overlay on and off in Auto
+//   battery  Settings Graphics = Battery: 30 fps cap, a smaller drawing, fewer draws and triangles, less JS a frame
+//            than Auto at step 0 (the same spot and view)
+//   lite     ?step=2 (a 3 GB phone): draws, triangles, textures and texture memory clearly below the phone tier's step 0
+//   desktop  the Graphics row in the pause Settings (Auto / High / Balanced / Battery (30 fps)) works on the desktop
+//            tiers, and the desktop picture at Auto is drawn as before (a picture to look at; DESKTOP_BASE_SITE=<a
+//            build of dev> also compares it with the page before)
+//   node preview/test_thermal.mjs           (after: npm run build)
+// Env: THERMAL_ONLY=heat|battery|lite|desktop (one part). Writes preview/out/thermal/report.json and pictures;
+// exits 1 on a failed check or a page error.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require('/opt/node-tools/node_modules/playwright'); }
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, 'out', 'thermal');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ONLY = process.env.THERMAL_ONLY || '';
+const part = (p) => !ONLY || ONLY.split(',').includes(p);
+const report = { started: new Date().toISOString(), checks: [], shots: [] };
+let failed = false;
+const check = (what, ok, detail) => { report.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : ''}`); };
+const t0 = Date.now();
+const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
+
+const server = await serve(0);
+const port = server.address().port;
+const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const PHONE = playwright.devices['Pixel 7 landscape'];
+
+async function open(url, ctxOpt) {
+  const ctx = await browser.newContext(ctxOpt);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(300000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 600000, polling: 500 });
+  const E = (fn, a) => page.evaluate(fn, a);
+  const drawn = async (k) => { const d0 = await E(() => window.__preview.drawn); await page.waitForFunction((d) => window.__preview.drawn >= d, d0 + k, { timeout: 240000 }); };
+  const Q = () => E(() => { const q = window.__preview.quality(); return { tier: q.tier, step: q.step, stepName: q.stepName, mode: q.mode, label: q.label, battery: q.battery, warm: q.warm, cap: q.cap, buffer: q.buffer, calls: q.calls, triangles: q.triangles, js: q.js, thermal: q.thermal, auto: q.auto }; });
+  const loadErr = await E(() => window.__preview.errors.slice());
+  if (loadErr.length) check(`page loaded without errors (${url})`, false, loadErr);
+  return { ctx, page, errs, E, drawn, Q };
+}
+
+// mean draws, triangles and JS a frame over n samples, a frame or two apart, standing still facing north; plus the
+// textures on the GPU and their memory (each picture at the size it was uploaded: shrunk to the renderer's largest)
+async function sample(o, n = 8) {
+  const { E, drawn } = o;
+  await E(() => { window.__preview.face(0); window.__preview.setView('follow'); });
+  await drawn(6);
+  const rows = [];
+  for (let i = 0; i < n; i++) { await drawn(2); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; })); }
+  const mean = (k) => Math.round(rows.reduce((a, c) => a + c[k], 0) / rows.length);
+  const tex = await E(() => {
+    const P = window.__preview, r = P.three.renderer, max = r.capabilities.maxTextureSize, seen = new Set();
+    let bytes = 0;
+    const add = (t) => {
+      if (!t || !t.isTexture || seen.has(t)) return; seen.add(t);
+      const im = t.image; if (!im) return;
+      const w = im.width || 0, h = im.height || 0; if (!w || !h) return;
+      const s = Math.min(1, max / Math.max(w, h)), ww = Math.floor(w * s), hh = Math.floor(h * s);
+      bytes += ww * hh * 4 * (t.generateMipmaps !== false ? 4 / 3 : 1);
+    };
+    P.three.scene.traverse((o) => {
+      if (!o.material || !o.visible) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        for (const v of Object.values(m)) if (v && v.isTexture) add(v);
+        if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) add(u.value);
+      }
+    });
+    return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: r.info.programs.length, mb: +(bytes / 1048576).toFixed(1), maxSize: max, shrunk: P.texShrunk || 0, inScene: seen.size };
+  });
+  const jsAll = rows.map((r) => r.js).filter((v) => v !== null);
+  return { draws: mean('calls'), triangles: mean('tris'), js: +(jsAll.reduce((a, c) => a + c, 0) / Math.max(1, jsAll.length)).toFixed(2), ...tex };
+}
+
+// frames really drawn over `secs` seconds: fps and the shortest gap between two (the cap keeps it at 1/cap - 4 ms or more)
+async function pace(o, secs) {
+  return o.E(async (s) => {
+    const P = window.__preview, t = []; let d = P.drawn; const end = performance.now() + s * 1000;
+    while (performance.now() < end) { await new Promise((ok) => requestAnimationFrame(ok)); if (P.drawn !== d) { d = P.drawn; t.push(performance.now()); } }
+    const gaps = []; for (let i = 1; i < t.length; i++) gaps.push(t[i] - t[i - 1]);
+    return { frames: t.length, fps: gaps.length ? +(1000 / (gaps.reduce((a, c) => a + c, 0) / gaps.length)).toFixed(2) : 0, minGap: gaps.length ? Math.round(Math.min(...gaps)) : null };
+  }, secs);
+}
+
+// ---------------------------------------------------------------- 1. heat steps the phone down and back up
+if (part('heat')) {
+  step('heat: phone tier, step 0, in play');
+  const o = await open(`http://127.0.0.1:${port}/?q=phone&step=0&title=0`, { ...PHONE });
+  const { page, E, Q } = o;
+  const T = () => E(() => window.__preview.thermal.state());
+  const sim = (v) => E((x) => window.__preview.thermal.sim(x), v);
+  // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null
+  const until = async (what, fn, maxS) => {
+    const a = Date.now();
+    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) }; if (Date.now() - a > maxS * 1000) { check(what, false, { waited_s: maxS, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; } await sleep(250); }
+  };
+  // a level change log (wall seconds) while the reading changes
+  const steps = []; let lastStep = null;
+  const watch = async (secs, feed) => {
+    const a = Date.now(); let i = 0;
+    while (Date.now() - a < secs * 1000) {
+      if (feed) await sim({ heat: feed(i++) });
+      const q = await Q(); if (q.step !== lastStep) { steps.push({ at: +((Date.now() - t0) / 1000).toFixed(1), step: q.step }); lastStep = q.step; }
+      await sleep(feed ? 500 : 300);
+    }
+  };
+  let q = await Q();
+  lastStep = q.step;
+  check('starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay', q.tier === 'phone' && q.step === 0 && q.mode === 'auto' && q.cap === 30 && !q.battery, { tier: q.tier, step: q.step, mode: q.mode, cap: q.cap });
+  const before = await sample(o, 4);
+  await page.screenshot({ path: path.join(OUT, 'heat_0_cool.png') }); report.shots.push('out/thermal/heat_0_cool.png');
+
+  await sim({ heat: 0.75 });
+  let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6);
+  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6, { seconds: r.s, step: r.q.stepName });
+  await sim({ heat: 0.88 });
+  r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6);
+  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6, { seconds: r.s, step: r.q.stepName });
+  await sim({ heat: 0.93 });
+  r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6);
+  if (r) {
+    const toast = await E(() => [...document.querySelectorAll('.g-toastline')].map((e) => e.textContent));
+    const st = await T();
+    check('heat 0.93 (very hot): the frame cap goes to 24 within seconds, and the quiet note shows once', r.q.cap === 24 && st.noted && (toast.includes('Phone warm: quality lowered') || toast.length === 0), { seconds: r.s, cap: r.q.cap, toast, noted: st.noted });
+    report.heat_hot = { toast };
+  }
+  const hotQ = await sample(o, 4);
+  await page.screenshot({ path: path.join(OUT, 'heat_2_hot.png') }); report.shots.push('out/thermal/heat_2_hot.png');
+  report.heat_costs = { step0: before, step2_hot: hotQ };
+  check('the hot step draws clearly less than step 0 (draws and triangles)', hotQ.draws < before.draws * 0.85 && hotQ.triangles < before.triangles * 0.85, { step0: before, hot: hotQ });
+
+  step('cooling to 0.6: step 2 -> 1 after about 20 s, then it stays at 1 (0.6 is above the 0.55 to leave step 1)');
+  await sim({ heat: 0.6 });
+  const c0 = Date.now();
+  r = await until('cooled to 0.6: step 1 after ~20 s', (x) => x.step === 1, 40);
+  if (r) check('cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)', r.s >= 15 && r.s <= 35, { seconds: r.s });
+  r = await until('cooled to 0.6: the 24 fps cap off after ~20 s', (x) => x.cap === 30, 30);
+  if (r) check('the warm cap comes off after 20 s under 0.8 (30 fps again)', r.q.cap === 30, { seconds_since_cool: +((Date.now() - c0) / 1000).toFixed(1) });
+  lastStep = 1; const s0 = steps.length;
+  await watch(22);
+  q = await Q();
+  check('at 0.6 it stays at step 1 (between the thresholds: no step back to 0)', q.step === 1 && steps.length === s0, { step: q.step, changes: steps.slice(s0) });
+
+  step('cooling to 0.45: step 1 -> 0 after about 20 s');
+  await sim({ heat: 0.45 });
+  r = await until('cooled to 0.45: step 0 after ~20 s', (x) => x.step === 0, 40);
+  if (r) check('cooled to 0.45: back up to step 0 after about 20 s', r.s >= 15 && r.s <= 35, { seconds: r.s });
+  const back = await sample(o, 4);
+  check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
+  await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');
+
+  step('a noisy reading round the warm threshold for 30 s');
+  lastStep = 0; const n0 = steps.length;
+  const noise = [0.74, 0.76, 0.75, 0.73, 0.77, 0.72, 0.62, 0.72, 0.78, 0.66, 0.71, 0.74, 0.69, 0.77, 0.6, 0.73, 0.58, 0.75];
+  await watch(30, (i) => noise[i % noise.length]);
+  const changes = steps.slice(n0);
+  const st = await T();
+  check('a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up', changes.length <= 1 && (await Q()).step === 1, { changes, log: st.log.slice(-4) });
+  check('heating again within a minute of a step back up doubles the wait before the next step up (40 s)', st.upHold === 40, { upHold: st.upHold });
+
+  step('battery saver');
+  await sim({ heat: 0.3, saver: true });
+  r = await until('battery saver on: the battery overlay within 4 s', (x) => x.battery, 4);
+  if (r) check('the phone\'s battery saver turns the battery overlay on in Auto (30 fps, label Battery)', r.q.battery && r.q.cap === 30 && r.q.label === 'battery', { seconds: r.s, label: r.q.label, cap: r.q.cap, buffer: r.q.buffer });
+  await sim({ saver: false });
+  r = await until('battery saver off: the overlay goes after ~5 s', (x) => !x.battery, 12);
+  if (r) check('battery saver off: the overlay goes (after 5 s)', !r.q.battery && r.s >= 3, { seconds: r.s });
+  await sim(null);
+  report.heat_steps = steps;
+  report.heat_log = (await T()).log;
+  check('no page error (heat)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));
+  await o.ctx.close();
+}
+
+// ---------------------------------------------------------------- 2. battery mode against Auto at step 0
+if (part('battery')) {
+  step('battery: Auto (step 0) against Battery, the same spot');
+  const o = await open(`http://127.0.0.1:${port}/?q=phone&step=0&title=0&mission=0&events=0`, { ...PHONE });
+  const { page, E, Q } = o;
+  await E(() => window.__preview.ui.skipToPlay());
+  const auto = await sample(o, 10); const autoQ = await Q(); const autoPace = await pace(o, 6);
+  await page.screenshot({ path: path.join(OUT, 'battery_0_auto.png') }); report.shots.push('out/thermal/battery_0_auto.png');
+  const mode = await E(() => { const P = window.__preview; return P.qualityMode('battery'); });
+  const bat = await sample(o, 10); const batQ = await Q(); const batPace = await pace(o, 6);
+  await page.screenshot({ path: path.join(OUT, 'battery_1_on.png') }); report.shots.push('out/thermal/battery_1_on.png');
+  report.battery = { auto: { ...auto, cap: autoQ.cap, buffer: autoQ.buffer, pace: autoPace }, battery: { ...bat, cap: batQ.cap, buffer: batQ.buffer, pace: batPace } };
+  console.log('  auto   ', JSON.stringify(report.battery.auto));
+  console.log('  battery', JSON.stringify(report.battery.battery));
+  check('Battery mode: on, 30 fps cap, frames never closer than the cap allows', mode === 'battery' && batQ.battery && batQ.cap === 30 && (batPace.minGap === null || batPace.minGap >= 28), { mode, cap: batQ.cap, pace: batPace });
+  check('Battery mode draws a smaller picture', batQ.buffer[0] * batQ.buffer[1] < autoQ.buffer[0] * autoQ.buffer[1] * 0.8, { auto: autoQ.buffer, battery: batQ.buffer });
+  check('Battery mode: fewer draws and triangles than Auto at step 0', bat.draws < auto.draws * 0.85 && bat.triangles < auto.triangles * 0.9, { auto: [auto.draws, auto.triangles], battery: [bat.draws, bat.triangles] });
+  check('Battery mode: less JS a frame than Auto at step 0', bat.js < auto.js, { auto: auto.js, battery: bat.js });
+  await E(() => window.__preview.qualityMode('auto'));
+  const q = await Q();
+  check('back to Auto: step 0, no overlay', q.mode === 'auto' && !q.battery && q.step === 0, { mode: q.mode, battery: q.battery, step: q.step });
+  check('no page error (battery)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));
+  await o.ctx.close();
+}
+
+// ---------------------------------------------------------------- 3. the lite step against the phone tier's step 0
+if (part('lite')) {
+  const res = {};
+  for (const s of [0, 2]) {
+    step(`lite: ?step=${s}`);
+    const o = await open(`http://127.0.0.1:${port}/?q=phone&step=${s}&title=0&mission=0&events=0`, { ...PHONE });
+    await o.E(() => window.__preview.ui.skipToPlay());
+    res[s] = { ...(await sample(o, 8)), ...(await o.Q().then((q) => ({ stepName: q.stepName, buffer: q.buffer }))) };
+    res[s].crowd = await o.E(() => window.__preview.quality().crowd);
+    res[s].grass = await o.E(() => window.__preview.quality().ground);
+    await o.page.screenshot({ path: path.join(OUT, `lite_step${s}.png`) }); report.shots.push(`out/thermal/lite_step${s}.png`);
+    check(`no page error (?step=${s})`, !o.errs.length && !(await o.E(() => window.__preview.errors.length)), o.errs.slice(0, 3));
+    await o.ctx.close();
+  }
+  report.lite = res;
+  console.log('  step 0', JSON.stringify(res[0]));
+  console.log('  step 2', JSON.stringify(res[2]));
+  const a = res[0], b = res[2];
+  check('lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.shrunk > 0, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
+  check('lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier', b.draws < a.draws * 0.75 && b.triangles < a.triangles * 0.75, { phone: [a.draws, a.triangles], lite: [b.draws, b.triangles] });
+  check('lite step: fewer textures and clearly less texture memory (under 60 %)', b.textures < a.textures && b.mb < a.mb * 0.6, { phone: [a.textures, a.mb + ' MB'], lite: [b.textures, b.mb + ' MB'] });
+  check('lite step: no grass, a smaller picture', (!b.grass || !b.grass.grass) && b.buffer[0] < a.buffer[0], { grass: b.grass, buffer: [a.buffer, b.buffer] });
+}
+
+// ---------------------------------------------------------------- 4. desktop: the Settings row and the picture
+if (part('desktop')) {
+  step('desktop: ?q=low (the CI desktop tier) and the Graphics row');
+  const vp = { viewport: { width: 1280, height: 720 } };
+  const shotDesk = async (o, file) => { await o.E(() => { window.__preview.face(0); window.__preview.setView('follow'); }); await o.drawn(4); const f = path.join(OUT, file); await o.page.screenshot({ path: f }); report.shots.push('out/thermal/' + file); return f; };
+  const o = await open(`http://127.0.0.1:${port}/?q=low&title=0&mission=0&events=0`, vp);
+  const { page, E, Q } = o;
+  await E(() => window.__preview.ui.skipToPlay());
+  let q = await Q();
+  check('desktop starts as before: the low tier from the URL, Auto, no cap, no overlay', q.tier === 'low' && q.mode === 'auto' && !q.battery && q.cap === 0, { tier: q.tier, mode: q.mode, cap: q.cap });
+  const deskNow = await shotDesk(o, 'desktop_low.png');
+  // the pause Settings: the Graphics row
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 8000 }).catch(() => {});
+  if ((await E(() => window.__preview.ui.mode())) !== 'pause') await E(() => { const b = document.querySelector('.ui-pausebtn'); if (b) b.click(); });
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 }).catch(() => {});
+  step(`pause: ${await E(() => window.__preview.ui.mode())}`);
+  await page.click('[data-ui="settings"]', { timeout: 60000 }); await sleep(600);
+  const row = () => E(() => { const r = document.querySelector('[data-ui="set_quality"]'); return r ? r.querySelector('.set-ctl b').textContent : null; });
+  const seen = [await row()];
+  const tiers = [];
+  for (let k = 0; k < 4; k++) {
+    await page.click('[data-ui="set_quality"] .arr[data-d="1"]'); await sleep(700);
+    seen.push(await row()); const x = await Q(); tiers.push({ tier: x.tier, mode: x.mode, battery: x.battery, cap: x.cap, buffer: x.buffer });
+    if (x.mode === 'battery') { await sleep(1500); await page.screenshot({ path: path.join(OUT, 'desktop_settings_battery.png') }); report.shots.push('out/thermal/desktop_settings_battery.png'); }
+  }
+  report.desktop_modes = { seen, tiers };
+  check('the Graphics row: Auto -> High -> Balanced -> Battery (30 fps) -> Auto', seen.join('|') === 'Auto|High|Balanced|Battery (30 fps)|Auto', seen);
+  check('desktop: High = high tier, Balanced = medium, Battery = low with the overlay at 30 fps, Auto = the low tier of the URL again',
+    tiers[0].tier === 'high' && tiers[1].tier === 'medium' && tiers[2].tier === 'low' && tiers[2].battery && tiers[2].cap === 30 && tiers[3].tier === 'low' && !tiers[3].battery && tiers[3].mode === 'auto', tiers);
+  const note = await E(() => { const r = document.querySelector('[data-ui="set_quality"]'); r.focus(); r.dispatchEvent(new Event('focus')); return document.querySelector('.set-note').textContent; });
+  check('the row\'s quiet note says what is on now', /now: (Low|High|Balanced|Battery)/.test(note), note);
+  await page.keyboard.press('Escape'); await sleep(400); await page.keyboard.press('Escape'); await sleep(600);
+  await E(() => window.__preview.ui.skipToPlay());
+  check('no page error (desktop low)', !o.errs.length && !(await E(() => window.__preview.errors.length)), o.errs.slice(0, 3));
+  await o.ctx.close();
+  // the high tier picture (what a computer with a GPU gets), against the page before when DESKTOP_BASE_SITE is given
+  const oh = await open(`http://127.0.0.1:${port}/?q=high&title=0&mission=0&events=0&clouds=0`, vp);
+  await oh.E(() => window.__preview.ui.skipToPlay());
+  const hq = await oh.Q();
+  check('desktop high: high tier, Auto, no overlay, no cap', hq.tier === 'high' && !hq.battery && hq.cap === 0, { tier: hq.tier, cap: hq.cap });
+  const deskHigh = await shotDesk(oh, 'desktop_high.png');
+  check('no page error (desktop high)', !oh.errs.length && !(await oh.E(() => window.__preview.errors.length)), oh.errs.slice(0, 3));
+  await oh.ctx.close();
+  if (process.env.DESKTOP_BASE_SITE) {
+    const base = await new Promise((ok) => {
+      const ROOT = path.resolve(process.env.DESKTOP_BASE_SITE);
+      const sv = http.createServer((req, res) => { const f = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname)); fs.readFile(fs.existsSync(f) && fs.statSync(f).isDirectory() ? path.join(f, 'index.html') : f, (e, b) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') || f.endsWith('/') ? 'text/html' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream' }); res.end(b); }); });
+      sv.listen(0, '127.0.0.1', () => ok(sv));
+    });
+    const bp = base.address().port;
+    for (const [qq, mine] of [['low', deskNow], ['high', deskHigh]]) {
+      const ob = await open(`http://127.0.0.1:${bp}/?q=${qq}&title=0&mission=0&events=0${qq === 'high' ? '&clouds=0' : ''}`, vp);
+      await ob.E(() => window.__preview.ui.skipToPlay());
+      const fb = await shotDesk(ob, `desktop_${qq}_before.png`);
+      await ob.ctx.close();
+      // mean difference of the two pictures (0-255), in a page: decode both PNGs on a canvas
+      const pg = await (await browser.newContext()).newPage();
+      const diff = await pg.evaluate(async ([a, b]) => {
+        const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+        const [ia, ib] = await Promise.all([img(a), img(b)]);
+        const c = document.createElement('canvas'); c.width = ia.width; c.height = ia.height; const g = c.getContext('2d');
+        g.drawImage(ia, 0, 0); const da = g.getImageData(0, 0, c.width, c.height).data;
+        g.drawImage(ib, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
+        let s = 0; for (let i = 0; i < da.length; i += 4) s += Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+        return +(s / (da.length / 4) / 3).toFixed(2);
+      }, ['data:image/png;base64,' + fs.readFileSync(mine).toString('base64'), 'data:image/png;base64,' + fs.readFileSync(fb).toString('base64')]);
+      await pg.context().close();
+      check(`desktop ${qq}: the picture is the same as before this change (mean difference under 4 of 255)`, diff < 4, { mean_diff: diff });
+    }
+    base.close();
+  }
+}
+
+await browser.close(); server.close();
+fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+console.log(failed ? 'THERMAL TEST FAILED' : 'THERMAL TEST OK', `(${Math.round((Date.now() - t0) / 1000)} s)`);
+process.exit(failed ? 1 : 0);

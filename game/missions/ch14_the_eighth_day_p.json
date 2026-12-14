@@ -200,7 +200,35 @@
             "stay_with": "naga_horse",
             "max_gap_m": 60
           }
-        },
+        }
+      ],
+      "fail": [
+        {
+          "id": "left_behind",
+          "when": {
+            "type": "distance_greater",
+            "entity": "naga_horse",
+            "meters": 250
+          },
+          "reason": {
+            "key": "m.ch14_the_eighth_day_p.f.left_behind",
+            "en": "You fell behind the charge.",
+            "hi": "तुम धावे से पीछे छूट गए।"
+          },
+          "warn_first": {
+            "key": "m.ch14_the_eighth_day_p.f.left_behind.warn",
+            "en": "Keep up with Iravan!",
+            "hi": "इरावान के साथ रहो!"
+          },
+          "warn_seconds": 20
+        }
+      ],
+      "next": "break_horse"
+    },
+    {
+      "id": "break_horse",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "gandhara",
           "type": "defeat",

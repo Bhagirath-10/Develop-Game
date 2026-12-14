@@ -119,19 +119,6 @@
       ],
       "objectives": [
         {
-          "id": "parts",
-          "type": "collect",
-          "hud": {
-            "key": "m.ch11_the_cattle_expedition.o.parts",
-            "en": "Fetch the yoke pads, the long reins and Karna's standard from the tack room (3).",
-            "hi": "साज़-घर से जुए की गद्दियाँ, लंबी रासें और कर्ण का ध्वज लाओ (3)।"
-          },
-          "target": "obj_tack",
-          "count": 3,
-          "location": "loc_royal_stables",
-          "radius_m": 40
-        },
-        {
           "id": "orders",
           "type": "watch_cutscene",
           "hud": {
@@ -292,29 +279,17 @@
           "id": "gandharvas",
           "npc": "npc_a_gandharva",
           "model": "gandharva_band_x12",
-          "location": "loc_gandharva_grove"
+          "location": "loc_dvaita_pastures"
         },
         {
           "do": "spawn_npc",
           "id": "captain",
           "npc": "npc_x_gandharva_captain",
           "model": "gandharva",
-          "location": "loc_gandharva_grove"
+          "location": "loc_dvaita_pastures"
         }
       ],
       "objectives": [
-        {
-          "id": "to_grove",
-          "type": "drive_chariot",
-          "hud": {
-            "key": "m.ch11_the_cattle_expedition.o.to_grove",
-            "en": "Drive Karna ahead of the builders to the grove on the lake shore.",
-            "hi": "कर्ण को कारीगरों से आगे झील किनारे के कुंज तक ले चलो।"
-          },
-          "target": "obj_karna_chariot",
-          "location": "loc_gandharva_grove",
-          "radius_m": 30
-        },
         {
           "id": "barred",
           "type": "watch_cutscene",
@@ -417,6 +392,7 @@
     },
     {
       "id": "the_escape",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "out",

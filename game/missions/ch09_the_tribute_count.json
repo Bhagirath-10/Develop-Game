@@ -56,47 +56,35 @@
         { "do": "start_timer", "timer": "sun_fast", "seconds": 590 },
         {
           "do": "show_hint",
-          "text": { "key": "hint.ch09_the_tribute_count.loads", "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.", "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।" }
+          "text": {
+            "key": "hint.ch09_the_tribute_count.loads",
+            "en": "A loaded cart turns slowly and the jars crack on hard bumps. Take the long bend by the moat, not the steps.",
+            "hi": "लदी गाड़ी धीरे मुड़ती है और ज़ोर के झटकों से घड़े चटक जाते हैं। सीढ़ियों से नहीं, खाई के पास वाले लंबे मोड़ से जाओ।"
+          }
         }
       ],
       "objectives": [
         {
-          "id": "load_wool",
-          "type": "deliver",
+          "id": "load_wool", "type": "deliver",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.load_wool",
             "en": "Bring the Kamboja wool and skins from the landing to the store.",
             "hi": "कम्बोज का ऊन और खालें घाट से भंडार तक लाओ।"
           },
-          "target": "item_trade_wool_blanket",
-          "location": "loc_tribute_store",
-          "radius_m": 8,
-          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart"}
+          "target": "item_trade_wool_blanket", "location": "loc_tribute_store", "radius_m": 8,
+          "params": { "pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart" }
         },
         {
-          "id": "load_ivory",
-          "type": "deliver",
-          "hud": {"key": "m.ch09_the_tribute_count.o.load_ivory", "en": "Bring the ivory of the eastern kings.", "hi": "पूर्वी राजाओं का हाथीदाँत लाओ।"},
-          "target": "item_trade_ivory",
-          "location": "loc_tribute_store",
-          "radius_m": 8,
-          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart"}
-        },
-        {
-          "id": "load_pearls",
-          "type": "deliver",
+          "id": "load_pearls", "type": "deliver",
           "hud": {
             "key": "m.ch09_the_tribute_count.o.load_pearls",
-            "en": "Bring the pearls of the southern sea. Gently.",
-            "hi": "दक्षिणी समुद्र के मोती लाओ। धीरे से।"
+            "en": "Bring the pearls of the southern sea. Gently.", "hi": "दक्षिणी समुद्र के मोती लाओ। धीरे से।"
           },
-          "target": "item_trade_pearls",
-          "location": "loc_tribute_store",
-          "radius_m": 8,
-          "params": {"pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart", "fragile": true, "damage_counter": "cracks"}
+          "target": "item_trade_pearls", "location": "loc_tribute_store", "radius_m": 8,
+          "params": { "pick_up_at": "loc_ip_ghat", "vehicle": "obj_gift_cart", "fragile": true, "damage_counter": "cracks" }
         }
       ],
-      "on_exit": [{"do": "stop_timer", "timer": "sun_fast"}],
+      "on_exit": [ { "do": "stop_timer", "timer": "sun_fast" } ],
       "next": "the_horses"
     },
     {
