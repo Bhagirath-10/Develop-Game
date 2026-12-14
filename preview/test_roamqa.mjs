@@ -23,6 +23,8 @@
 //           Round 1 / 11", not "recite message (preview minigame)", in Hindi too; "Old chamberlain", not "S old chamberlain"; the journal says "Side work" over it,
 //           not "Chapter undefined · Mission"; the Patra opened over it hides the small game's box (they showed
 //           through each other).
+//           The gestures wheel on a phone (the context button with nobody near) hides the pause and context buttons
+//           under it and could only be left by making a gesture: it has a close button now.
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720 and (labels) a phone held sideways (Pixel 7 landscape), ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -231,7 +233,7 @@ async function partFlee() {
 
 // ---------------------------------------------------------------- labels: world names out of the HUD's top band (phone)
 async function partLabels() {
-  const { ctx, E, frames, shot } = await openPage('labels', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, '?q=low');
+  const { ctx, page, E, frames, shot } = await openPage('labels', { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: playwright.devices['Pixel 7 landscape'].userAgent }, '?q=low');
   await E(() => window.__preview.ui.skipToPlay()); await frames(3);
   // 70 m from the range's job spot, facing it; the camera tilted step by step so the spot's name climbs the screen
   const spot = await E(() => { const J = window.__preview.game.jobs(); J.goTo('archery', 70); const g = window.__preview.game._game, h = window.__preview.hero._h; const k = J.spot('archery'); const p = g.kmToF0(k); const me = g.heroF0(); h.state.yaw = h.state.camYaw = Math.atan2(p.x - me.x, p.z - me.z); return k; });
@@ -248,6 +250,16 @@ async function partLabels() {
     if (r.hit.length && !bad) { bad = { pitch, ...r }; await shot('overlap', 'a world label over the objective'); }
   }
   check('phone: no name over the world (place, side job, person) is drawn over the objective column at the top', !bad && seen.some((x) => x.labs.length), { bad, seen: seen.map((x) => ({ p: x.pitch, labs: x.labs, top: x.top })) , spot });
+  // the gestures wheel (the context button with nobody near, on a phone): the pause and context buttons step aside under
+  // it, so it has its own close button; a tap on it puts the wheel away without a gesture
+  await E(() => { const h = window.__preview.hero._h; h.state.camPitch = -0.1; if (h.contextAction() === 'gestures') h.doContext(); else h.acts.wheel.show(true, true); });
+  await frames(2); await sleep(400);
+  const w0 = await E(() => ({ open: window.__preview.hero._h.acts.wheel.open, pauseShown: !!document.querySelector('.ui-pausebtn') && document.querySelector('.ui-pausebtn').checkVisibility({ checkVisibilityCSS: true }), x: !!document.querySelector('[data-hc="gesture_close"]') }));
+  await shot('gestures', 'the gestures wheel on a phone: a close button');
+  if (w0.x) await page.tap('[data-hc="gesture_close"]');
+  await frames(2);
+  const w1 = await E(() => ({ open: window.__preview.hero._h.acts.wheel.open, gesture: window.__preview.hero.state().action }));
+  check('phone: the gestures wheel has a close button (the pause button is hidden under it); a tap closes it, no gesture made', w0.open && !w0.pauseShown && w0.x && !w1.open && !w1.gesture, { w0, w1 });
   await ctx.close();
 }
 
