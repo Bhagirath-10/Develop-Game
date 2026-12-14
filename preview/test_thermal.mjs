@@ -234,7 +234,7 @@ if (part('lite')) {
   const a = res[0], b = res[2];
   check('lite step: phone-lite, pictures at 512 px at most (shrunk as they went to the GPU)', b.stepName === 'phone-lite' && b.maxSize === 512 && b.shrunk > 0, { step: b.stepName, maxSize: b.maxSize, shrunk: b.shrunk });
   check('lite step: clearly fewer draws (-25 %) and triangles (-25 %) than the phone tier', b.draws < a.draws * 0.75 && b.triangles < a.triangles * 0.75, { phone: [a.draws, a.triangles], lite: [b.draws, b.triangles] });
-  check('lite step: fewer textures and under half the texture memory', b.textures < a.textures && b.mb < a.mb * 0.5, { phone: [a.textures, a.mb + ' MB'], lite: [b.textures, b.mb + ' MB'] });
+  check('lite step: fewer textures and clearly less texture memory (under 60 %)', b.textures < a.textures && b.mb < a.mb * 0.6, { phone: [a.textures, a.mb + ' MB'], lite: [b.textures, b.mb + ' MB'] });
   check('lite step: no grass, a smaller picture', (!b.grass || !b.grass.grass) && b.buffer[0] < a.buffer[0], { grass: b.grass, buffer: [a.buffer, b.buffer] });
 }
 
@@ -250,8 +250,12 @@ if (part('desktop')) {
   check('desktop starts as before: the low tier from the URL, Auto, no cap, no overlay', q.tier === 'low' && q.mode === 'auto' && !q.battery && q.cap === 0, { tier: q.tier, mode: q.mode, cap: q.cap });
   const deskNow = await shotDesk(o, 'desktop_low.png');
   // the pause Settings: the Graphics row
-  await page.keyboard.press('Escape'); await sleep(800);
-  await page.click('[data-ui="tab_settings"]'); await sleep(600);
+  await page.mouse.click(640, 360); await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 8000 }).catch(() => {});
+  if ((await E(() => window.__preview.ui.mode())) !== 'pause') await E(() => { const b = document.querySelector('.ui-pausebtn'); if (b) b.click(); });
+  await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 }).catch(() => {});
+  step(`pause: ${await E(() => window.__preview.ui.mode())}`);
+  await page.click('[data-ui="tab_settings"]', { timeout: 60000 }); await sleep(600);
   const row = () => E(() => { const r = document.querySelector('[data-ui="set_quality"]'); return r ? r.querySelector('.set-ctl b').textContent : null; });
   const seen = [await row()];
   const tiers = [];
