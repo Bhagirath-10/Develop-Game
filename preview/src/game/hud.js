@@ -12,16 +12,21 @@ export class Hud {
     this.root = root; this.lang = opts.lang || 'en'; this.heroColour = opts.heroColour || '#E3A72F';
     this.blips = new Map(); this.timers = new Map(); this.onLang = null;
     this.letterbox = el('div', 'g-letterbox', root, '<i></i><i></i>');
-    this.hintBox = el('div', 'g-hint', root);
-    this.warnBox = el('div', 'g-warning', root);
-    this.toastBox = el('div', 'g-toast', root);
-    this.timerBox = el('div', 'g-timers', root);
+    // the zones (the hero's controls, src/ui/controls.js, place them): top centre one column of what to do and what
+    // just happened (objective, the round's count, timers, warning, hint, toast), so nothing there can overlap;
+    // bottom centre the subtitles and choices; the prompt bottom right (desktop; on a touch screen it is the
+    // context button); what is carried is a chip in the status, top left
+    this.top = el('div', 'g-top', root);
+    this.objBox = el('div', 'g-objective', this.top);
+    this.archBox = el('div', 'g-archery', this.top);
+    this.timerBox = el('div', 'g-timers', this.top);
+    this.warnBox = el('div', 'g-warning', this.top);
+    this.hintBox = el('div', 'g-hint', this.top);
+    this.toastBox = el('div', 'g-toast', this.top);
     this.bottom = el('div', 'g-bottom', root);
     this.choiceBox = el('div', 'g-choices', this.bottom);
-    this.objBox = el('div', 'g-objective', this.bottom);
     this.subBox = el('div', 'g-sub', this.bottom);
     this.right = el('div', 'g-right', root);
-    this.archBox = el('div', 'g-archery', this.right);
     this.carryBox = el('div', 'g-carry', this.right);
     this.promptBox = el('div', 'g-prompt', this.right);
     this.reticle = el('div', 'g-reticle', root, '<i></i><b></b>');
@@ -34,9 +39,9 @@ export class Hud {
     this.vignette = el('div', 'g-vignette', root);
     this.dharmaBox = el('div', 'g-dharma', root, dharmaWheelSvg() + '<span class="lbl"><b></b><small></small></span>');
     this.feed = el('div', 'g-feed', root);
-    this.nextBox = el('div', 'g-next', this.bottom);
-    this.bottom.insertBefore(this.nextBox, this.objBox);
-    this.teaserBox = el('div', 'g-teaser', root);
+    this.nextBox = el('div', 'g-next', this.top);
+    this.top.insertBefore(this.nextBox, this.objBox);
+    this.teaserBox = el('div', 'g-teaser', this.top);
     this.chapterBox = el('div', 'g-chapter', root);
     this.render = { objective: null, sub: null };
     this.setLang(this.lang);
@@ -85,9 +90,13 @@ export class Hud {
     this.warnBox.innerHTML = text ? `${esc(text)}${left > 0 ? ` <b>${Math.ceil(left)}</b>` : ''}` : '';
     this.lastWarning = text || null;
   }
-  toast(text, secs = 3) {
-    const d = el('div', 'g-toastline', this.toastBox, esc(text));
-    setTimeout(() => d.remove(), secs * 1000);
+  // one toast at a time, short: a new one takes the old one's place (they never stack)
+  toast(text, secs = 2) {
+    if (!text) return;
+    clearTimeout(this._toastT);
+    this.toastBox.textContent = '';
+    const d = el('div', 'g-toastline', this.toastBox); d.textContent = text;
+    this._toastT = setTimeout(() => d.remove(), Math.min(2.5, Math.max(1.2, secs)) * 1000);
   }
   showTimer(name, label, left) { this.timers.set(name, { label, left }); this.drawTimers(); }
   hideTimer(name) { this.timers.delete(name); this.drawTimers(); }
@@ -99,15 +108,19 @@ export class Hud {
 
   // ---- screens of the glue
   prompt(keyLabel, text) {
-    // phones: the prompt itself is the button (game.js): just its words, no key letter
-    const touch = matchMedia('(pointer: coarse)').matches;
+    // touch: no key sign (the hero's context button does it there, src/ui/controls.js)
+    const touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
     this.promptBox.innerHTML = text ? (touch ? esc(text) : `<kbd>${esc(keyLabel)}</kbd> ${esc(text)}`) : '';
     this.promptBox.classList.toggle('on', !!text);
     this.lastPrompt = text || null;
   }
+  // what the mission has him carry: a small chip (a bundle sign; its name beside it where there is room)
   carry(items) {
     this._carry = items;
-    this.carryBox.innerHTML = items.length ? `<small>${esc(this.t('carrying'))}</small>` + items.map((i) => `<div>${esc(this.item(i))}</div>`).join('') : '';
+    const names = items.map((i) => this.item(i));
+    this.carryBox.innerHTML = items.length ? `<i>${BUNDLE}</i><span>${esc(names.join(', '))}</span>${items.length > 1 ? `<b>${items.length}</b>` : ''}` : '';
+    this.carryBox.title = names.join(', ');
+    this.carryBox.setAttribute('aria-label', `${this.t('carrying')}: ${names.join(', ')}`);
     this.carryBox.classList.toggle('on', items.length > 0);
   }
   archery(info) {
@@ -190,12 +203,19 @@ export class Hud {
   // key: a line of the same key still on screen is rewritten in place (no stack of "+2 Dharma" lines)
   consequence(html, kind = 'info', secs = 6, key) {
     const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
-    if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; clearTimeout(old._t); old._t = setTimeout(() => { old.classList.add('out'); setTimeout(() => old.remove(), 600); }, secs * 1000 / (this.timeScale || 1)); this.lastConsequence = old.textContent; return; }
+    if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; this.feedLife(old, secs); this.lastConsequence = old.textContent; return; }
     const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;
     this.feed.prepend(d);
-    while (this.feed.children.length > 4) this.feed.lastChild.remove();
-    d._t = setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
+    while (this.feed.children.length > 2) this.feed.lastChild.remove();          // two lines at most
+    this.feedLife(d, secs);
     this.lastConsequence = d.textContent;
+  }
+  // a feed line's time runs only while no screen (the pass screen, the fail screen) covers the game: a Dharma line of a
+  // mission's rewards is still there when the player continues; a line rewritten in place gets its full time again
+  feedLife(d, secs) {
+    d._left = secs * 1000 / (this.timeScale || 1); if (d._t) return;
+    const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) d._left -= 250; if (d._left > 0) { d._t = setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
+    d._t = setTimeout(tick, 250);
   }
   // "Next: <mission> · go to the gold A · 230 m" while no mission runs
   setNext(text, letter) {
@@ -235,6 +255,8 @@ export function dharmaWheelSvg() {
     `<g stroke="rgba(244,234,214,0.35)" stroke-width="1.4">${spokes}<circle r="15" fill="none"/></g>` +
     `<g class="needle"><path d="M0 -27 L4 -17 L-4 -17 Z" fill="#fff" stroke="#1b140d" stroke-width="1"/><line x1="0" y1="-17" x2="0" y2="-4" stroke="#fff" stroke-width="2"/></g><circle r="4" fill="#f4ead6"/></svg>`;
 }
+
+const BUNDLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8-4 8 4-8 4zM4 9v6l8 4 8-4V9M12 13v6"/></svg>';
 
 let fontAsked = false;
 // Hindi text needs a Devanagari font: the page brings its own two (site/fonts, @font-face in index.html; nothing is

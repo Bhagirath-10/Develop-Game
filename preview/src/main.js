@@ -1,5 +1,6 @@
 // Rathayuga review preview: walk the built world tiles with a built character.
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
+import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
 import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
@@ -154,7 +155,7 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, quality: () => api.quality(),
-  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
+  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
   // Auto again: back to the tier the automatic choice was at (the phone tier on a phone)
   setAutoQuality: (on) => { tierPick.auto = on; if (on) { setQuality(tierPick.autoTier); governor.reset(); } },
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
@@ -685,6 +686,7 @@ function updateCamera(dt) {
       if (hit) d = Math.min(d, Math.max(0.6, hit.distance - 0.3));
     }
   }
+  if (!state.fast) d = crownLimit(world, pivot, back, d);          // out of the tree crowns (src/game/player/mountcollide.js)
   cam.d = d < cam.d ? d : cam.d + (d - cam.d) * Math.min(1, dt * 2.5);
   camera.position.copy(pivot).addScaledVector(back, cam.d);
   // steps: a small bob and sway, more when running (not while aiming the bow or in fast travel)

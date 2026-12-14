@@ -52,8 +52,9 @@ const until = async (what, fn, ms = 120000) => {
 };
 const shot = async (file) => { await frames(2); await page.screenshot({ path: path.join(OUT, file + '.png') }); step('picture ' + file); };
 const key = async (k) => { await page.keyboard.press(k); await frames(2); };
-// talk to walker i: open the menu (F) and pick an option (its key: G namaskara, or the row's number); the person's
-// answer is his bubble (the street's own remarks, townlife.js, go to other people's bubbles too)
+// talk to walker i: open the menu (F) and pick an option by its id (the digits of More… / Ask and then its row,
+// social.js testApi; a key such as G also works); the person's answer is his bubble (the street's own remarks,
+// townlife.js, go to other people's bubbles too)
 const talk = async (i, opt) => {
   await E(() => window.__preview.ui.skipToPlay());
   const who = await E((n) => window.__preview.hero.goToWalker(n), i); await frames(3);
@@ -61,11 +62,13 @@ const talk = async (i, opt) => {
   for (let k = 0; k < 60 && !(await H()).menu; k++) await frames(1);
   const menu = (await H()).menu || [];
   const n0 = await E(() => window.__preview.hero._h.social.log.length);
-  await key('Digit' + (menu.indexOf(opt) + 1));
+  const keys = /^m_/.test(opt) ? await E((o) => window.__preview.hero.talk.keysFor(o), opt) : [opt];
+  for (const k of keys || []) await key(k);
   await frames(3);
   // the talk log: "<option> <name>" then the person's "says: <answer>" (other people's remarks may come between)
+  const want = opt === 'KeyG' ? 'm_greet' : opt;
   const line = await E(([n, o]) => { const L = window.__preview.hero._h.social.log.slice(n); const i = L.findIndex((x) => x.startsWith(o + ' ')); if (i < 0) return null;
-    const sayI = L.slice(i + 1).find((x) => x.startsWith('says: ')); return sayI ? sayI.slice(6) : null; }, [n0, opt]);
+    const sayI = L.slice(i + 1).find((x) => x.startsWith('says: ')); return sayI ? sayI.slice(6) : null; }, [n0, want]);
   return { who, line, menu };
 };
 await E(() => { const st = window.__preview.state(); window.__home = { x: st.x_km, y: st.y_km }; });

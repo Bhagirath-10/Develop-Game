@@ -701,6 +701,103 @@
     .en-roll { padding-top: 4vh; } .en-roll h1 { font-size: 30px; margin: 6px 0 10px; } .en-found > b { font-size: 24px; }
   }
   @media (max-width: 640px) { .p-body.pth { grid-template-columns: 1fr; } .pth-left { position: static; } }
+
+  /* ---- the play HUD: one look and fixed zones (src/ui/controls.js place() sets the zone variables, src/game/hud.js
+     builds the boxes).  One translucent dark panel, one corner radius, one type scale, gold only for what is lit.
+       top left: pause, the weapon, the status (weapon line, carried chip, the Dharma wheel); the feed under it
+       top right: the radar, the bars under it, the king's watch under them; the rail of small buttons left of it
+       top centre: one column (objective, round, timers, warning, hint, toast): nothing in it can overlap
+       bottom left: the stick; bottom right: the action cluster (desktop: the prompt); bottom centre: subtitles */
+  :root { --hud-bg: rgba(14, 11, 8, 0.6); --hud-bg2: rgba(14, 11, 8, 0.82); --hud-line: rgba(255, 244, 222, 0.22); --hud-r: 8px; --hud-ink: #f6eedd; --hud-dim: #c9bb9a;
+          --hud-gold: #e3ad4a; --hud-fs: 13px; --hud-fs-s: 11px; --hud-fs-l: 15px; --hud-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.55); }
+  body.game #minimap { top: var(--hud-m, 10px); right: var(--hud-m, 10px); width: var(--radar, calc(180px * var(--hud))); height: var(--radar, calc(180px * var(--hud))); border: 1px solid var(--hud-line); box-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+  .ui-pausebtn { border-color: var(--hud-line) !important; background: var(--hud-bg) !important; }
+  #game-ui .g-lang { display: none; }
+  body.game:not(.debug) #help { display: none; }      /* the keys are on the pause menu's Controls page, not over the play */            /* the language is a setting (Settings), not a button in play */
+  /* top centre */
+  #game-ui .g-top { position: fixed; top: var(--top-t, 10px); left: var(--top-side, 30%); right: var(--top-side, 30%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  #game-ui .g-top > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; flex: none; }
+  #game-ui .g-top > .g-hint, #game-ui .g-top > .g-warning, #game-ui .g-top > .g-toast, #game-ui .g-top > .g-timers, #game-ui .g-top > .g-teaser { position: static; transform: none; left: auto; right: auto; top: auto; bottom: auto; }
+  #game-ui .g-objective, #game-ui .g-next { font-size: var(--hud-fs-l); line-height: 1.3; text-align: center; color: #fff; text-shadow: var(--hud-shadow); }
+  #game-ui .g-objective .t::before { width: 8px; height: 8px; margin-right: 8px; background: var(--hud-gold); }
+  #game-ui .g-objective .d, #game-ui .g-next .d { color: var(--hud-gold); }
+  #game-ui .g-next i { width: 18px; height: 18px; font-size: 12px; border-width: 1.5px; }
+  #game-ui .g-top > .g-hint { display: none; opacity: 1; padding: 5px 12px; background: var(--hud-bg2); border: 0; border-radius: var(--hud-r); font-size: var(--hud-fs); line-height: 1.35; text-align: center; }
+  #game-ui .g-top > .g-hint.on { display: block; animation: gfade 0.3s; }
+  #game-ui .g-top > .g-warning { padding: 5px 14px; background: rgba(110, 24, 12, 0.85); border-radius: var(--hud-r); font: 600 var(--hud-fs-l)/1.3 inherit; }
+  #game-ui .g-top > .g-toast { gap: 4px; }
+  #game-ui .g-toastline { padding: 4px 12px; background: var(--hud-bg2); border-radius: var(--hud-r); font-size: var(--hud-fs); color: #fff3cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box; }
+  #game-ui .g-top > .g-timers { flex-direction: row; gap: 6px; }
+  #game-ui .g-timers div { min-width: 0; gap: 8px; padding: 3px 10px; background: var(--hud-bg2); border: 0; border-radius: var(--hud-r); }
+  #game-ui .g-timers b { font-size: 18px; } #game-ui .g-timers span { font-size: var(--hud-fs-s); }
+  #game-ui .g-timers .low b { color: #ff8c73; }
+  #game-ui .g-top > .g-archery { padding: 4px 12px; border-radius: var(--hud-r); background: var(--hud-bg2); font-size: var(--hud-fs); display: none; gap: 14px; align-items: center; }
+  #game-ui .g-top > .g-archery.on { display: flex; }
+  #game-ui .g-archery .row { gap: 8px; } #game-ui .g-archery small { display: none; }
+  #game-ui .g-archery .dots i { width: 5px; height: 14px; }
+  #game-ui .g-top > .g-jobstat { margin: 0; border: 0; border-radius: var(--hud-r); background: var(--hud-bg2); font-size: var(--hud-fs); }
+  #game-ui .g-top > .g-teaser { display: none; width: min(380px, 100%); padding: 8px 14px; border-left: 0; border-radius: var(--hud-r); background: var(--hud-bg2); text-align: center; }
+  #game-ui .g-top > .g-teaser.on { display: block; animation: gfade 0.5s; }
+  #game-ui .g-teaser p { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  #game-ui .g-teaser em { justify-content: center; }
+  /* bottom centre: subtitles and choices (desktop: clear of the prompt at the bottom right) */
+  #game-ui .g-bottom { zoom: 1; left: 50%; right: auto; transform: translateX(-50%); width: clamp(300px, calc(100vw - 2 * min(320px, 28vw) - 64px), 720px); bottom: 4vh; gap: 6px; }
+  #game-ui .g-bottom > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; }
+  #game-ui .g-sub { border-radius: var(--hud-r); }
+  #game-ui .g-choice { border-radius: var(--hud-r); border-color: var(--hud-line); background: var(--hud-bg2); font-size: var(--hud-fs-l); }
+  #game-ui .g-choice:hover, #game-ui .g-choice.focus { border-color: var(--hud-gold); }
+  /* bottom right (desktop): the prompts; the hero's prompt joins them there (controls.js) */
+  #game-ui .g-right { position: fixed; zoom: 1; right: 16px; bottom: 16px; top: auto; left: auto; transform: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(320px, 28vw); }
+  #game-ui .g-right > * { zoom: var(--hud); max-width: 100%; box-sizing: border-box; }
+  #game-ui .g-prompt { border-radius: var(--hud-r); background: var(--hud-bg2); font-size: var(--hud-fs-l); }
+  #game-ui .g-prompt kbd, #game-ui .g-choice kbd { border-radius: 4px; }
+  /* the status: what is carried, a chip; the Dharma wheel small and quiet */
+  .hc-status .g-carry { position: static; display: none; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; background: var(--hud-bg); border-radius: var(--hud-r); color: var(--hud-ink); font-size: 12px; box-sizing: border-box; }
+  .hc-status .g-carry.on { display: flex; }
+  .hc-status .g-carry i { display: flex; width: 20px; height: 20px; color: var(--hud-gold); }
+  #hero-ui .hc-status .g-carry i svg { width: 20px; height: 20px; }
+  .hc-status .g-carry span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hc-status .g-carry b { font-size: 11px; color: var(--hud-dim); }
+  body.hero-touch .hc-status .g-carry { width: 32px; padding: 0; justify-content: center; }
+  body.hero-touch .hc-status .g-carry span, body.hero-touch .hc-status .g-carry b { display: none; }
+  .hc-status .g-dharma { position: static; display: none; gap: 6px; flex-direction: row; opacity: 0.92; }
+  .hc-status .g-dharma.on { display: flex; }
+  #hero-ui .hc-status .g-dharma .wh { width: 34px; height: 34px; flex: none; }
+  .hc-status .g-dharma .lbl { align-items: flex-start; } .hc-status .g-dharma .lbl b { font: 600 12px/1.1 var(--sans); letter-spacing: 0; }
+  .hc-status .g-dharma .lbl small { display: none; }
+  body.hero-touch #hero-ui .hc-status .g-dharma .wh { width: 28px; height: 28px; } body.hero-touch .hc-status .g-dharma .lbl { display: none; }
+  /* the feed: under the status, two lines at most */
+  #game-ui .g-feed { zoom: 1; top: var(--feed-t, 62px); left: var(--hud-m, 10px); right: auto; width: var(--feed-w, 340px); align-items: flex-start; gap: 4px; }
+  #game-ui .g-feed > * { zoom: var(--hud); }
+  #game-ui .g-feedline { max-width: 100%; box-sizing: border-box; padding: 4px 10px; border: 0; border-radius: var(--hud-r); background: var(--hud-bg); font-size: 12px; line-height: 1.3; text-align: left;
+                         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #game-ui .g-feedline.band { font-size: 12px; background: var(--hud-bg2); }
+  /* the king's watch: under the bars */
+  #game-ui .g-heat { top: calc(var(--bars-t, 196px) + var(--hc-bars-h, 8px) + 6px) !important; right: var(--hud-m, 10px) !important; zoom: 1 !important; padding: 2px 4px; }
+  /* the desktop's Patra chip: left of the radar */
+  #hero-ui .pt-chip { top: var(--hud-m, 10px); right: calc(var(--radar, 180px) + var(--hud-m, 10px) + 12px); border-color: var(--hud-line); background: var(--hud-bg); border-radius: var(--hud-r); padding: 4px 9px 4px 5px; }
+  /* a job's card: over the middle of the screen, clear of the columns */
+  .g-jobcard { border-radius: var(--hud-r); }
+  body.hero-touch .g-jobcard { left: 50%; right: auto; top: 50%; width: min(300px, 46vw); transform: translate(-50%, -50%); padding: 8px 12px; }
+  body.hero-touch .g-jobcard.on { transform: translate(-50%, -50%); }
+  body.hero-touch .g-jobcard b.t { font-size: 17px; } body.hero-touch .g-jobcard .row { font-size: 12px; }
+  @media (max-width: 640px), (pointer: coarse) {
+    #game-ui .g-objective, #game-ui .g-next { font-size: 14px; }
+    #game-ui .g-teaser b { font-size: 15px; }
+  }
+  /* touch: the subtitles between the stick and the action cluster; the mission prompt is the context button */
+  body.hero-touch #game-ui .g-bottom { left: var(--zone-l, 20%); right: var(--zone-r, 30%); width: auto; transform: none; bottom: 8px; }
+  body.hero-touch.hc-menu #game-ui .g-bottom { right: calc(var(--talk-w, 280px) + 20px); }
+  body.hero-touch #game-ui.cine .g-bottom { left: 8%; right: 8%; bottom: 10.5vh; }
+  body.hero-touch #game-ui .g-prompt { display: none !important; }
+  body.hero-touch #game-ui .g-choice { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+  body.hero-touch #game-ui .g-touch { right: 14px; bottom: 14px; gap: 12px; }
+  body.hero-touch #game-ui .g-tbtn { border-color: var(--hud-line); background: var(--hud-bg); }
+  body.hero-touch #game-ui .g-tbtn.on, body.hero-touch #game-ui .g-tbtn.draw:active { background: var(--hud-gold); }
+  /* touch: the talk menu takes the action cluster's corner (its buttons are put away while it is open) */
+  body.hero-touch .hc-talk { right: var(--hud-m, 10px); bottom: var(--hud-m, 10px); top: auto; transform: none; width: var(--talk-w, 280px); max-height: calc(100vh - var(--rcol-b, 160px) - 20px); }
+  body.hero-touch .hc-talk.on { grid-template-columns: 1fr 1fr; }
+  body.hero-touch .hc-talk .hc-row { font-size: 13px; padding: 4px 8px; line-height: 1.15; }
 </style>
 </head>
 <body>

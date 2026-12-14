@@ -76,8 +76,8 @@ namespace Rathayuga.Tests.Missions
                 Assert.Contains(w.Subtitles, s => s.StartsWith("p_sainik: Yes, master."));
 
                 // carry_bows
-                Assert.Equal("Take the bows to the range.", w.Objective);
-                Assert.Contains("You cannot run while you carry a heavy load. Walk.", w.Hints);
+                Assert.Equal("Take the bows to the range", w.Objective);
+                Assert.Contains("Walk while carrying", w.Hints);
                 h.CarryBows();
                 Assert.Equal(0, w.Count(null, "item_bow_bundle")); // on_exit took the bows
 

@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { W } from '../game/player/words.js';
 import { WHEEL_ORDER } from '../game/player/weapons.js';
+import { TalkUI } from './talk_ui.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,25 +35,40 @@ export const ICON = {
   block: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>',
   throw: '<circle cx="8" cy="16" r="2.5"/><path d="M10 14c3-5 6-7 10-8"/>',
+  more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+  meal: '<path d="M4 12h16a8 8 0 0 1-16 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>',
+  bundle: '<path d="M4 9l8-4 8 4-8 4zM4 9v6l8 4 8-4V9M12 13v6"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
 
+// One look for the whole play HUD (the tokens --hud-* are site/index.html's): one translucent dark panel, one corner
+// radius, one type scale, the gold only for what is lit or primary.
 const CSS = `
-#hero-ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #f4ead6; }
+#hero-ui { position: fixed; inset: 0; pointer-events: none; z-index: 3; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; color: var(--hud-ink); font-size: var(--hud-fs); }
 #hero-ui.hi { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; }
 body.ui-on #hero-ui { visibility: hidden; }
-body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc-bars, body:has(#game-ui.cine) #hero-ui .hc-prompt { visibility: hidden; }
+body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc-bars, body:has(#game-ui.cine) #hero-ui .hc-prompt, body:has(#game-ui.cine) #hero-ui .hc-status { visibility: hidden; }
 #hero-ui svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.hc-bars { position: fixed; top: calc(196px * var(--hud, 1)); right: 10px; width: calc(180px * var(--hud, 1)); display: flex; flex-direction: column; gap: 4px; }
-.hc-bar { height: 7px; border-radius: 4px; background: rgba(12,9,6,0.7); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(217,164,65,0.35); }
-.hc-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); border-radius: 4px; transition: width 0.15s; }
-.hc-bar.prana i { background: linear-gradient(90deg, #b8331f, #e2553a); } .hc-bar.bala i { background: linear-gradient(90deg, #b08a2a, #e8c35a); }
-.hc-bar.dhyana i { background: linear-gradient(90deg, #3c6ea8, #8fc3ff); } .hc-bar.horse i { background: linear-gradient(90deg, #6b4a26, #c08a4a); }
-.hc-bar.low i { animation: hclow 0.6s infinite alternate; } @keyframes hclow { to { opacity: 0.45; } }
-.hc-wpn { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #c9b896; margin-top: 2px; }
-.hc-wpn b { color: #fff3cf; font-weight: 600; } .hc-wpn span { color: #c9b896; }
-.hc-prompt { position: fixed; right: 16px; bottom: 104px; padding: 6px 11px; background: rgba(12,9,6,0.82); border-radius: 4px; font-size: 14px; display: none; }
-.hc-prompt.on { display: block; } .hc-prompt kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 6px; margin-right: 6px; border-radius: 3px; background: #f4ead6; color: #1b140d; font: 700 12px/1.4 system-ui; }
+/* the bars: under the radar, one thin row split like GTA's (prana | bala | dhyana), the horse's own row under it */
+.hc-bars { position: fixed; top: var(--bars-t, 196px); right: var(--hud-m, 10px); width: var(--radar, 180px); display: flex; flex-wrap: wrap; gap: 3px; }
+.hc-bar { height: calc(5px * var(--hud, 1)); border-radius: 3px; background: rgba(0,0,0,0.55); overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
+.hc-bar.prana { flex: 2 1 0; } .hc-bar.bala, .hc-bar.dhyana { flex: 1 1 0; } .hc-bar.horse { flex: 1 1 100%; }
+.hc-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v, 100%); border-radius: 3px; transition: width 0.15s; }
+.hc-bar.prana i { background: #6fbf5a; } .hc-bar.bala i { background: #e3c25a; } .hc-bar.dhyana i { background: #6aa8f0; } .hc-bar.horse i { background: #c08a4a; }
+.hc-bar.prana.low i { background: #e2553a; } .hc-bar.low i { animation: hclow 0.6s infinite alternate; } @keyframes hclow { to { opacity: 0.45; } }
+/* the status (top left): the weapon and what the hero does with it, what he carries, the Dharma wheel */
+.hc-status { position: fixed; top: var(--hud-m, 10px); left: var(--st-l, 10px); height: var(--row-h, 44px); max-width: var(--st-w, 40vw); display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.hc-status > * { zoom: var(--hud, 1); flex: none; }
+.hc-wpn { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-shadow: var(--hud-shadow); }
+.hc-wpn > * { min-width: 0; flex: none; } .hc-wpn b { flex: 0 1 auto; }
+.hc-wpn .ic { display: none; width: 26px; height: 26px; color: var(--hud-ink); filter: drop-shadow(0 1px 2px #000); }
+#hero-ui .hc-wpn .ic svg { width: 100%; height: 100%; }
+.hc-wpn b { font-weight: 600; color: var(--hud-ink); overflow: hidden; text-overflow: ellipsis; }
+.hc-wpn span { color: var(--hud-dim); }
+.hc-wpn span:empty { display: none; }
+.hc-prompt { position: fixed; right: 16px; bottom: 16px; padding: 6px 12px; background: var(--hud-bg2); border-radius: var(--hud-r); font-size: var(--hud-fs-l); display: none; }
+.hc-prompt.on { display: block; } .hc-prompt kbd { display: inline-block; min-width: 18px; text-align: center; padding: 1px 6px; margin-right: 8px; border-radius: 4px; background: var(--hud-ink); color: #1b140d; font: 700 12px/1.4 system-ui; }
+.g-right .hc-prompt { position: static; }
 .hc-ring { position: fixed; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid #ff7a52; border-radius: 50%; box-shadow: 0 0 6px #000; display: none; }
 .hc-ring.on { display: block; } .hc-ring::after { content: ""; position: absolute; left: 50%; top: -9px; border: 6px solid transparent; border-top-color: #ff7a52; transform: translateX(-50%); }
 .hc-mark { position: fixed; width: 18px; height: 18px; margin: -9px 0 0 -9px; transform: rotate(45deg); border: 2px solid #ff3b2a; background: rgba(255,59,42,0.35); box-shadow: 0 0 6px #000; }
@@ -60,48 +76,69 @@ body:has(#game-ui.cine) #hero-ui .hc-touch, body:has(#game-ui.cine) #hero-ui .hc
 .hc-focus.on { display: block; }
 .hc-flash { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(160,20,10,0) 45%, rgba(160,20,10,0.55)); opacity: 0; transition: opacity 0.25s; }
 .hc-flash.on { opacity: 1; transition: none; }
-.hc-bubble { position: fixed; transform: translate(-50%, -100%); max-width: 260px; padding: 5px 10px; background: rgba(250,240,220,0.94); color: #2a1d10; border-radius: 10px; font-size: 14px; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+.hc-bubble { position: fixed; transform: translate(-50%, -100%); max-width: 240px; padding: 5px 10px; background: rgba(250,240,220,0.94); color: #2a1d10; border-radius: var(--hud-r); font-size: var(--hud-fs); line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 .hc-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; border: 5px solid transparent; border-top-color: rgba(250,240,220,0.94); transform: translateX(-50%); }
-.hc-panel { position: fixed; z-index: 2; pointer-events: auto; background: rgba(12,9,6,0.9); border: 1px solid rgba(217,164,65,0.6); border-radius: 6px; padding: 8px; display: none; }
+.hc-panel { position: fixed; z-index: 2; pointer-events: auto; background: var(--hud-bg2); border: 1px solid var(--hud-line); border-radius: var(--hud-r); padding: 8px; display: none; box-sizing: border-box; }
 .hc-panel.on { display: block; animation: gfade 0.15s; }
-.hc-panel h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #d9a441; }
-.hc-talk { right: 18px; top: 50%; transform: translateY(-50%); min-width: 250px; }
-.hc-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 2px 0; padding: 4px 10px; background: rgba(40,28,16,0.8); border: 1px solid transparent; border-radius: 4px; color: #f4ead6; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
-.hc-row.sel, .hc-row:hover { border-color: #d9a441; background: rgba(80,50,15,0.9); }
-.hc-row kbd { min-width: 18px; text-align: center; padding: 0 5px; border-radius: 3px; background: #f4ead6; color: #1b140d; font: 700 12px/1.5 system-ui; }
-.hc-row small { margin-left: auto; color: #c9b896; font-size: 12px; }
-.hc-satchel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 86vw); }
+.hc-panel h4 { margin: 0 0 6px; font-size: var(--hud-fs-s); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hud-gold); font-weight: 600; }
+/* the talk menu: on the right, under the radar's column (its buttons are put away while it is open) */
+.hc-talk { right: 18px; top: calc(var(--rcol-b, 230px) + 14px); width: 270px; max-height: calc(100vh - var(--rcol-b, 230px) - 140px); overflow-y: auto; overscroll-behavior: contain; }
+.hc-talk.on { display: grid; grid-template-columns: 1fr; gap: 4px; align-content: start; }
+.hc-talk h4 { grid-column: 1 / -1; margin: 0 0 2px; }
+.hc-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; margin: 0; padding: 4px 10px; background: rgba(255,244,222,0.06); border: 1px solid transparent; border-radius: var(--hud-r); color: var(--hud-ink); font: inherit; font-size: var(--hud-fs-l); text-align: left; cursor: pointer; box-sizing: border-box; }
+.hc-row.sel, .hc-row:hover { border-color: var(--hud-gold); background: rgba(227,173,74,0.16); }
+.hc-row kbd { min-width: 18px; text-align: center; padding: 0 5px; border-radius: 4px; background: var(--hud-ink); color: #1b140d; font: 700 12px/1.5 system-ui; }
+.hc-row small { margin-left: auto; color: var(--hud-dim); font-size: var(--hud-fs-s); }
+.hc-satchel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 86vw); max-height: 92vh; overflow-y: auto; }
 .hc-satchel .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.hc-satchel .bars { display: flex; gap: 10px; margin: 6px 0 2px; font-size: 12px; color: #c9b896; }
-.hc-close { position: absolute; right: 6px; top: 4px; background: none; border: 0; color: #f4ead6; font-size: 22px; cursor: pointer; min-width: 40px; min-height: 36px; }
-.hc-wheel { position: fixed; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: radial-gradient(circle, rgba(12,9,6,0.55) 30%, rgba(12,9,6,0.82) 70%); border: 1px solid rgba(217,164,65,0.6); display: none; pointer-events: auto; }
+.hc-satchel .bars { display: flex; gap: 10px; margin: 6px 0 2px; font-size: var(--hud-fs-s); color: var(--hud-dim); }
+.hc-close { position: absolute; right: 4px; top: 2px; background: none; border: 0; color: var(--hud-ink); font-size: 22px; cursor: pointer; min-width: 44px; min-height: 44px; }
+.hc-wheel { position: fixed; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: radial-gradient(circle, rgba(14,11,8,0.5) 30%, rgba(14,11,8,0.82) 70%); border: 1px solid var(--hud-line); display: none; pointer-events: auto; }
 .hc-wheel.on { display: block; animation: gfade 0.12s; }
-.hc-wheel .slot { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 2px solid rgba(217,164,65,0.45); background: rgba(28,20,12,0.85); color: #f4ead6; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.1 inherit; cursor: pointer; }
-.hc-wheel .slot svg { width: 32px; height: 32px; } .hc-wheel .slot.cur { border-color: #fff3cf; } .hc-wheel .slot.pick { background: #d9a441; color: #1b140d; transform: scale(1.12); }
+.hc-wheel .slot { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(28,20,12,0.85); color: var(--hud-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.1 inherit; cursor: pointer; }
+.hc-wheel .slot svg { width: 32px; height: 32px; } .hc-wheel .slot.cur { border-color: var(--hud-ink); } .hc-wheel .slot.pick { background: var(--hud-gold); color: #1b140d; transform: scale(1.12); }
 .hc-wheel .slot.off { opacity: 0.4; } .hc-wheel .slot small { font-weight: 400; font-size: 9px; color: inherit; opacity: 0.8; }
-.hc-wheel .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 120px; font-size: 13px; }
-.hc-wheel .mid small { display: block; color: #c9b896; font-size: 10px; margin-top: 3px; }
+.hc-wheel .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 120px; font-size: var(--hud-fs); }
+.hc-wheel .mid small { display: block; color: var(--hud-dim); font-size: 10px; margin-top: 3px; }
+/* ---- touch: the stick, the action cluster (bottom right), the top bar (status left of it, the rail right of it) */
 .hc-touch { display: none; }
 body.hero-touch #run { display: none !important; }
 body.hero-touch .hc-touch { display: block; }
 body.hero-touch .hc-prompt { display: none !important; }
-body.hero-touch .hc-bars { top: calc(126px * var(--hud, 1)); width: calc(110px * var(--hud, 1)); }
-.hc-btn { position: fixed; transform: translate(-50%, -50%) scale(var(--touch-scale, 1)); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1.5px solid #d9a441; background: rgba(28,20,12,0.68); color: #f4ead6;
-  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: var(--touch-op, 0.6); padding: 0; }
-.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: #d9a441; color: #1b140d; opacity: 1; } .hc-btn svg { width: 46%; height: 46%; margin-bottom: 1px; }
-.hc-btn.big { font-size: 12px; } .hc-btn.big svg { width: 42%; height: 42%; }
+body.hero-touch #hero-ui kbd, body.hero-touch #game-ui kbd { display: none !important; }
+body:not(.hero-touch) .hc-wpn .ic { display: block; }
+body.hero-touch .hc-row { min-height: 46px; }
+.hc-btn { position: fixed; transform: translate(-50%, -50%); width: var(--s, 60px); height: var(--s, 60px); border-radius: 50%; border: 1px solid var(--hud-line); background: rgba(14,11,8,0.5); color: var(--hud-ink);
+  display: none; flex-direction: column; align-items: center; justify-content: center; font: 600 10px/1.05 inherit; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; opacity: max(var(--touch-op, 0.6), 0.72); padding: 0; box-sizing: border-box; }
+.hc-btn.on { display: flex; } .hc-btn.down, .hc-btn.lit { background: var(--hud-gold); color: #1b140d; border-color: var(--hud-gold); opacity: 1; } .hc-btn svg { width: 44%; height: 44%; margin-bottom: 1px; }
+.hc-btn.big { font-size: 11px; border-color: rgba(227,173,74,0.75); } .hc-btn.big svg { width: 40%; height: 40%; }
+.hc-btn.ico svg { width: 52%; height: 52%; margin: 0; } .hc-btn.ico > span:not(.q):not(.pt-badge) { display: none; }
 .hc-btn small { font-size: 9px; font-weight: 400; opacity: 0.85; }
-.hc-btn .q { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #d9a441; color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
-.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 2px solid rgba(244,234,214,0.35); background: rgba(12,9,6,0.22); pointer-events: none; opacity: var(--touch-op, 0.6); }
-.hc-stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(244,234,214,0.55); border: 1px solid #d9a441; }
-.hc-stick.sprint { border-color: #e8c35a; } .hc-stick.sprint i { background: #e8c35a; }
+.hc-btn > span:not(.q):not(.pt-badge) { max-width: 90%; overflow: hidden; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+.hc-btn .q { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--hud-ink); color: #1b140d; font: 700 11px/18px system-ui; text-align: center; }
+.hc-btn .dot { position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e2553a; display: none; }
+.hc-btn.badge .dot { display: block; }
+.hc-stick { position: fixed; width: ${STICK_R * 2}px; height: ${STICK_R * 2}px; margin: -${STICK_R}px 0 0 -${STICK_R}px; border-radius: 50%; border: 1px solid rgba(255,244,222,0.3); background: rgba(14,11,8,0.18); pointer-events: none; opacity: var(--touch-op, 0.6); box-sizing: border-box; }
+.hc-stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,244,222,0.5); }
+.hc-stick.sprint { border-color: var(--hud-gold); } .hc-stick.sprint i { background: var(--hud-gold); }
+/* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
+body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
+body.hc-modal #hero-ui .hc-btn:not(.keep), body.hc-modal #game-ui .g-top, body.hc-modal #game-ui .g-feed, body.hc-modal #game-ui .g-heat, body.hc-modal #game-ui .g-right,
+body.hc-modal #game-ui .g-teaser, body.hc-modal #game-ui .g-jobcard, body.hc-modal #game-ui .g-bottom, body.hc-modal #hero-ui .pt-chip { visibility: hidden !important; }
+body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 `;
 
-// the touch buttons: [name, x %, y %, size px, contexts it shows in]
-const BTN = [
-  ['attack', 88, 75, 88], ['second', 75.5, 59, 64], ['third', 92.5, 54, 58], ['context', 70.5, 83, 66], ['dodge', 63, 66, 56], ['target', 79.5, 39, 50],
-  ['faster', 77.5, 58, 66], ['slower', 78.5, 80, 56], ['weapon', 40, 9, 52], ['satchel', 48, 9, 52], ['quick', 55.5, 9, 46], ['whistle', 63.5, 9, 52], ['view', 71.5, 9, 46],
-];
+// the touch layout: the action cluster's slots, centres in px from the bottom right corner at scale 1 (doc 11 C12.1):
+// A the big action, B left of it, C over it, D between them, X the context action (left of B), F over B (faster)
+const SLOT = { A: [62, 62, 80], B: [152, 40, 58], C: [40, 152, 58], D: [132, 132, 54], X: [242, 42, 62], F: [150, 118, 58] };
+// the button names (data-hc) kept by the tests and the pad: [name, slot or bar]
+const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], ['target', 'D'], ['context', 'X'], ['faster', 'F'], ['slower', 'B'],
+  ['weapon', 'top'], ['satchel', 'rail'], ['quick', 'rail'], ['whistle', 'rail'], ['more', 'rail'], ['view', 'tray']];
+const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
+const TRAY = ['patra', 'view'];
+const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
+// the verb of a mission prompt ("Start: The bows" -> "Start"), for the context button's one word
+const verbOf = (p) => String(p || '').split(/[:·(]/)[0].trim();
 
 export class Controls {
   constructor(h) {
@@ -110,28 +147,29 @@ export class Controls {
     this.root = el('div', null, document.body); this.root.id = 'hero-ui';
     this.focusEl = el('div', 'hc-focus', this.root);
     this.flashEl = el('div', 'hc-flash', this.root);
+    this.status = el('div', 'hc-status', this.root);
+    this.wpnLine = el('div', 'hc-wpn', this.status, '<i class="ic"></i><b></b><span></span>');
     this.bars = el('div', 'hc-bars', this.root);
     this.barEls = {};
     for (const k of ['prana', 'bala', 'dhyana', 'horse']) { this.barEls[k] = el('div', 'hc-bar ' + k, this.bars, '<i></i>'); }
-    this.wpnLine = el('div', 'hc-wpn', this.bars);
-    // the height of the bars (2 to 4 of them and the weapon line) for what the page puts under them (the Dharma wheel, timers)
+    // the height of the bars for what the page puts under them (the king's watch, timers)
     if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hc-bars-h', this.bars.offsetHeight + 'px')).observe(this.bars);
     this.prompt = el('div', 'hc-prompt', this.root);
     this.ring = el('div', 'hc-ring', this.root);
     this.marks = el('div', null, this.root); this.bubbles = el('div', null, this.root);
-    this.talk = el('div', 'hc-panel hc-talk', this.root);
+    this.talkUI = new TalkUI(this, this.root);            // the talk prompt (talk_ui.js)
     this.satchelEl = el('div', 'hc-panel hc-satchel', this.root);
     this.wheel = el('div', 'hc-wheel', this.root);
     this.toastEl = el('div', 'g-toast', this.root);
     // the touch layout
     this.touch = el('div', 'hc-touch', this.root);
     this.stickEl = el('div', 'hc-stick', this.touch, '<i></i>');
-    for (const [name, x, y, s] of BTN) {
-      const b = el('button', 'hc-btn' + (s >= 80 ? ' big' : ''), this.touch); b.type = 'button'; b.dataset.down = ''; b.dataset.hc = name;
-      b.style.left = x + '%'; b.style.top = y + '%'; b.style.setProperty('--s', s + 'px');
+    for (const [name, slot] of BTN) {
+      const b = el('button', 'hc-btn' + (slot === 'A' ? ' big' : '') + (slot === 'rail' || slot === 'tray' || slot === 'top' ? ' ico' : ''), this.touch); b.type = 'button'; b.dataset.down = ''; b.dataset.hc = name;
       this.bindButton(b, name);
       this.btn[name] = b;
     }
+    this.trayOpen = false;
     this.stickHome();
     this.setupTouch();
     // the browser's own click of a touch on one of these buttons (it acted on the press) is dropped: by the time it
@@ -150,9 +188,76 @@ export class Controls {
     addEventListener('mousemove', (e) => { if (this.h.wheelOpen) this.wheelPoint(e.clientX, e.clientY); });
     this.isTouch = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
     document.body.classList.toggle('hero-touch', this.isTouch);
+    addEventListener('resize', () => { this.placeKey = ''; this.place(); });
     this.tick = 0; this.lastKey = '';
+    this.place();
   }
   t(k) { return this.h.w(k); }
+
+  // ---- the zones of the screen (computed once per size; the page's CSS reads the variables)
+  //   top left: pause, the weapon button, the status (weapon line, carried, the Dharma wheel), the feed under it
+  //   top right: the radar, the bars under it, the king's watch under them; the rail of small buttons left of the radar
+  //   top centre: objective, hint, warning, timers, toast (one column, src/game/hud.js .g-top)
+  //   bottom left: the stick; bottom right: the action cluster; bottom centre between them: subtitles and choices
+  place() {
+    const W = innerWidth, H = innerHeight, de = document.documentElement, cs = getComputedStyle(de);
+    const hud = parseFloat(cs.getPropertyValue('--hud')) || 1, ts = parseFloat(cs.getPropertyValue('--touch-scale')) || 1;
+    const touch = this.isTouch;
+    const key = [W, H, hud, ts, touch].join();
+    if (key === this.placeKey) return; this.placeKey = key;
+    const M = 10;
+    const R = Math.round(touch ? Math.min(132, Math.max(92, H * 0.26)) * hud : 180 * hud);       // the radar
+    const bt = Math.max(44, Math.round(46 * Math.min(ts, 1.25)));                                 // a top-bar button
+    const pause = Math.max(44, Math.round(44 * ts));
+    const rowH = touch ? Math.max(bt, pause) : Math.round(44 * hud);
+    const u = Math.min(1.12, Math.max(0.86, H / 400)) * Math.min(Math.max(ts, 0.8), 1.25);
+    const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(340 * hud);
+    const side = Math.max(R, feedW) + M + 8;
+    const stL = touch ? M + pause + 6 + bt + 6 : M;
+    const railR = W - M - R - 8;
+    const set = (k, v) => de.style.setProperty(k, v);
+    set('--hud-m', M + 'px'); set('--radar', R + 'px'); set('--bars-t', (M + R + 6) + 'px');
+    set('--rcol-b', (M + R + 6 + 6 * hud + 14) + 'px');
+    set('--row-h', rowH + 'px'); set('--st-l', stL + 'px');
+    set('--top-t', (M + rowH + 8) + 'px'); set('--top-side', side + 'px');
+    set('--feed-t', (M + rowH + 8) + 'px'); set('--feed-w', feedW + 'px');
+    // the slots of the cluster, in px
+    const S = {};
+    for (const [k, [x, y, s]] of Object.entries(SLOT)) S[k] = { x: W - x * u, y: H - y * u, s: Math.max(48, Math.round(s * u)) };
+    const xs = S.X; const zr = Math.round(W - (xs.x - xs.s / 2) + 10);
+    const stick = { x: W * 0.15, y: H * 0.72 };
+    const zl = Math.round(stick.x + STICK_R + 10);
+    set('--zone-l', zl + 'px'); set('--zone-r', zr + 'px');
+    set('--talk-w', Math.round(Math.min(W * 0.5, Math.max(260, zr - 20))) + 'px');
+    // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
+    set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
+    this.stW = null;
+    this.G = { W, H, M, R, bt, pause, u, S, railR, rowH, stick };
+    this.lastKey = '';
+    this.stickHome();
+  }
+  // a button's place: a slot of the cluster, the weapon button by the pause button, the rail and its tray
+  placeButtons(L) {
+    const G = this.G; if (!G) return;
+    const pos = (b, x, y, s) => { const k = `${Math.round(x)},${Math.round(y)},${s}`; if (b._pos === k) return; b._pos = k; b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px'; b.style.setProperty('--s', s + 'px'); };
+    for (const [name, slot] of BTN) {
+      const b = this.btn[name]; if (!L[name]) continue;
+      if (slot === 'top') pos(b, G.M + G.pause + 6 + G.bt / 2, G.M + G.rowH / 2, G.bt);
+      else if (SLOT[slot]) { const sl = name === 'slower' ? G.S.B : name === 'target' ? G.S.D : G.S[slot]; pos(b, sl.x, sl.y, sl.s); }
+    }
+    // the rail, right to left from the radar (the Patra's leaf joins it while a leaf waits unread)
+    let x = G.railR;
+    const btnOf = (n) => (n === 'patra' ? this.patraBtn() : this.btn[n]);
+    const rail = RAIL.filter((n) => L[n] && btnOf(n));
+    for (let i = rail.length - 1; i >= 0; i--) { pos(btnOf(rail[i]), x - G.bt / 2, G.M + G.rowH / 2, G.bt); x -= G.bt + 6; }
+    // the status ends where the rail begins
+    const w = Math.max(80, Math.round(x + 6 - 8 - Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st-l'))));
+    if (w !== this.stW) { this.stW = w; document.documentElement.style.setProperty('--st-w', w + 'px'); }
+    // the tray drops under "more"
+    const more = this.btn.more; const mx = more._pos ? Number(more._pos.split(',')[0]) : G.railR - G.bt / 2;
+    TRAY.filter((n) => L[n] && !rail.includes(n)).forEach((n, i) => { const b = btnOf(n); if (b) pos(b, mx, G.M + G.rowH + 6 + G.bt / 2 + i * (G.bt + 6), G.bt); });
+  }
+  patraBtn() { return this.touch.querySelector('.pt-tbtn'); }
 
   // ---- a touch button: pressed while its finger is down (multi-touch), released when it lifts
   bindButton(b, name) {
@@ -173,11 +278,16 @@ export class Controls {
     const map = this.meaning || {};
     // the action is the one the button had when it was pressed (the layout may change while it is held)
     const act = down ? (b._act = map[name] || name) : (b._act || map[name] || name);
+    // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
+    if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.lastKey = ''; } return; }
+    if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
+    if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
     // the draw button aims too while held
     if (act === 'draw') { if (down) inp.press('t:aim'); else inp.release('t:aim'); }
   }
+
 
   // ---- the 3D view's touches: the stick (left 45 %), the look (the rest), a swipe (a dodge in a fight), a tap (dhyana marks)
   setupTouch() {
@@ -237,19 +347,9 @@ export class Controls {
   fresh() { return performance.now() - (this.openedAt || 0) < 400; }
   toast(text, secs = 1.5) { const d = el('div', 'g-toastline', this.toastEl, esc(text)); setTimeout(() => d.remove(), secs * 1000); }
   flash() { this.flashEl.classList.add('on'); clearTimeout(this.flashT); this.flashT = setTimeout(() => this.flashEl.classList.remove('on'), 120); }
-  showTalk(menu) {
-    const box = this.talk;
-    if (!menu) { box.classList.remove('on'); box.innerHTML = ''; return; }
-    const keys = { m_greet: 'G', m_intimidate: 'T' };
-    if (!box.classList.contains('on')) this.openedAt = performance.now();
-    box.innerHTML = `<h4>${esc(menu.a.name())}</h4>`;
-    menu.list.forEach((o, i) => {
-      const b = el('button', 'hc-row' + (i === menu.sel ? ' sel' : ''), box, `${this.isTouch ? '' : `<kbd>${keys[o] || i + 1}</kbd>`}<span>${esc(this.t(o))}</span>`);
-      b.type = 'button'; b.dataset.hc = o;
-      b.addEventListener('click', () => { if (!this.fresh()) this.h.social.choose(o); });
-    });
-    box.classList.add('on');
-  }
+  showTalk(menu) { this.talkUI.show(menu); }
+  talkHold(opt, k) { this.talkUI.hold(opt, k); }
+  talkNudge(opt) { this.talkUI.nudge(opt); }
   showSatchel(on) {
     const box = this.satchelEl, h = this.h;
     if (!on) { box.classList.remove('on'); return; }
@@ -263,7 +363,7 @@ export class Controls {
       const q = h.satchel.quick.indexOf(it.id);
       const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `${this.isTouch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
       b.type = 'button'; b.dataset.hc = it.id;
-      b.addEventListener('click', () => { if (this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
+      b.addEventListener('click', (e) => { if (e.isTrusted && this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
     });
     box.querySelector('.hc-close').addEventListener('click', () => h.toggleSatchel(false));
     box.classList.add('on');
@@ -316,31 +416,61 @@ export class Controls {
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; const p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
     // the rest ten times a second
     if (now - this.tick < 100) return; this.tick = now;
+    this.place();
+    this.link();
+    // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
+    const bd = document.body.classList;
+    const modal = !!(h.satchelOpen || h.wheelOpen || h.shopOpen || (h.acts && h.acts.wheel.open) || (h.patra && h.patra.open));
+    if (bd.contains('hc-modal') !== modal) bd.toggle('hc-modal', modal);
+    const menu = !!h.social.menu;
+    if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);
+    this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
+    if (this.trayOpen && now - this.trayAt > 5000) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));
+    // the weapon line: the weapon (its sign on a desktop; the touch button shows it there), and the gait, the arrows or sneaking
     const w = h.weapons; const gait = h.mount.riding || h.mount.driving ? this.t(['gait_stop', 'gait_walk', 'gait_trot', 'gait_canter', 'gait_gallop'][h.mount.gait]) : '';
-    const wtxt = `<b>${esc(this.t(w.current))}</b><span>${gait ? esc(gait) : w.current === 'bow' || w.selected === 'bow' && w.drawn ? '➶ ' + w.arrows : h.moves.crouch ? esc(this.t('crouch')) : ''}</span>`;
-    if (this.wpnLine.innerHTML !== wtxt) this.wpnLine.innerHTML = wtxt;
+    const sub = gait || (w.current === 'bow' || (w.selected === 'bow' && w.drawn) ? '➶ ' + w.arrows : h.moves.crouch ? this.t('crouch') : '');
+    const wk = `${w.current}|${this.lang}|${sub}`;
+    if (this.wpnKey !== wk) {
+      this.wpnKey = wk;
+      const [ic, b, sp] = this.wpnLine.children;
+      ic.innerHTML = svg(w.current === 'fists' ? 'fists' : w.current);
+      b.textContent = this.t(w.current); sp.textContent = sub;
+    }
     // the desktop prompt: what F / Space would do here (the mission's own prompt is shown by the mission)
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
     let ptxt = '';
     if (ob) ptxt = `<kbd>Space</kbd>${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct === 'talk' ? 'interact' : ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;
     if (this.isTouch) this.layout(ctxAct, ob);
   }
+  // the mission HUD's pieces that live in the hero's zones: the Dharma wheel and what is carried in the status, the
+  // desktop prompt with the mission's prompt (src/game/hud.js); once, when the mission HUD is there
+  link() {
+    const g = this.h.game; if (!g || !g.hud || this.linked === g.hud) return;
+    const hud = g.hud; this.linked = hud;
+    if (hud.carryBox) this.status.appendChild(hud.carryBox);
+    if (hud.dharmaBox) this.status.appendChild(hud.dharmaBox);
+    if (hud.right) hud.right.appendChild(this.prompt);
+  }
   screen(p) { p.project(this.h.camera); if (p.z > 1 || p.z < -1 || Math.abs(p.x) > 1.2 || Math.abs(p.y) > 1.2) return null; return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight }; }
 
-  // the right side's buttons for what the hero does now (doc 11 C12.1)
+  // the touch buttons for what the hero does now (doc 11 C12.1): three or four actions, the context action as one
+  // button (the mission's prompt too: one control per action), the small top bar, the rest under "more"
   layout(ctxAct, ob) {
     const h = this.h, c = h.ctxNow, g = h.game, w = h.weapons;
     const arch = !!(g && g.arch);
+    const riding = h.mount.riding || h.mount.driving;
     // [button] -> [action, icon, word] or null (hidden)
-    const L = { weapon: ['weapon', w.current === 'fists' ? 'fists' : w.current, this.t('weapon')], satchel: ['satchel', 'satchel', this.t('satchel')], quick: ['quick', null, ''], whistle: ['whistle', 'whistle', this.t('whistle')] };
+    const L = { weapon: ['weapon', w.current === 'fists' ? 'fists' : w.current, this.t('weapon')], satchel: ['satchel', 'satchel', this.t('satchel')], quick: ['quick', null, ''],
+      more: ['more', 'more', ''] };
+    if (!riding) L.whistle = ['whistle', 'whistle', this.t('whistle')];
     if (c === 'horse' || c === 'chariot') {
       Object.assign(L, { faster: ['faster', 'up', this.t('faster')], slower: ['slower', 'down', this.t('slower')] });
       if (c === 'horse' && w.bowReady) L.attack = ['draw', 'bow', this.t('draw')];
@@ -356,30 +486,49 @@ export class Controls {
       Object.assign(L, { attack: ['draw', 'bow', this.t('draw')], third: ['dhyana', 'dhyana', this.t('dhyana')], second: ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')] });
       if (h.melee.foes().length) L.target = ['target', 'target', this.t('target')];
     } else if (c === 'melee') {
-      Object.assign(L, { attack: ['attack', w.current, this.t('attack')], second: ['block', 'block', this.t('block')], third: ['kick', 'kick', this.t('kick')], dodge: ['dodge', 'dodge', this.t('dodge')], target: ['target', 'target', this.t('target')] });
+      // the lock is taken by itself on a touch screen: Strike, Block, Kick, Roll
+      Object.assign(L, { attack: ['attack', w.current, this.t('attack')], second: ['block', 'block', this.t('block')], third: ['kick', 'kick', this.t('kick')], dodge: ['dodge', 'dodge', this.t('dodge')] });
     } else {
       Object.assign(L, { attack: ['attack', 'fists', this.t('attack')], second: ['crouch', 'crouch', this.t(h.moves.crouch ? 'stand' : 'crouch')], third: ['jump', 'jump', ob ? this.t(ob.kind) : this.t('jump')] });
     }
-    if (ctxAct && ctxAct !== 'mission') L.context = ['context', null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
+    // the context action; the mission's prompt (start, talk, pick up, travel) is this same button, never a second one
+    const mp = g && g.hud.lastPrompt;
+    if (ctxAct === 'mission') L.context = ['context', null, verbOf(mp) || this.t('interact')];
+    else if (ctxAct) L.context = ['context', null, this.t(ctxAct === 'talk' ? 'talk' : ctxAct)];
+    else if (mp && !arch) L.context = ['gprompt', null, verbOf(mp) || this.t('interact')];
     // the quick-use slot: the first quick item and how many
     const qid = h.satchel.quick.find((id) => h.satchel.count(id) > 0);
-    if (qid) L.quick = ['quick', null, `<span style="font-size:9px">${esc(h.itemName(qid).split(' ').slice(-1)[0])}</span><span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
+    if (qid) L.quick = ['quick', 'meal', `<span class="q">${qid === 'item_water_skin' ? h.satchel.waterUses : h.satchel.count(qid)}</span>`];
     else delete L.quick;
     if (h.acts) h.acts.layout(L, ctxAct, this);          // the view button, the gesture wheel, the silent kill (acts.js)
     if (h.wheelOpen) { for (const k of Object.keys(L)) if (k !== 'weapon') delete L[k]; }
     // a menu open (talk, satchel): only the top bar stays; the menu has the screen
-    if (h.social.menu || h.satchelOpen || h.shopOpen) for (const k of ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context']) delete L[k];
+    if (h.social.menu || h.satchelOpen || h.shopOpen) for (const k of ACTION) delete L[k];
+    // the tray under "more": the view button and the Patra's leaf; a leaf that waits unread puts it on the rail
+    const pt = this.patraBtn();
+    const badge = !!(pt && pt.querySelector('.pt-badge.on'));
+    if (!L.view && !pt) delete L.more;
+    const trayOn = !!(L.more && this.trayOpen);
+    if (L.view && !trayOn) delete L.view;
+    if (pt && (badge || trayOn) && !h.wheelOpen && !(h.acts && h.acts.wheel.open)) L.patra = ['patra', null, ''];
     const menuKey = (h.social.menu ? 'M' : '') + (h.satchelOpen ? 'S' : '') + (h.shopOpen ? 'B' : '');
-    const key = JSON.stringify(L) + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey;
+    const key = JSON.stringify(L) + (h.melee.blocking ? 'B' : '') + (h.bow.drawing ? 'D' : '') + menuKey + (trayOn ? 'T' : '') + (badge ? '!' : '');
     this.meaning = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
     if (key === this.lastKey) return; this.lastKey = key;
+    this.placeButtons(L);
+    if (pt) {
+      pt.classList.toggle('on', !!L.patra);
+      if (!pt._tray) { pt._tray = true; pt.classList.add('ico'); pt.addEventListener('click', () => { this.trayOpen = false; this.lastKey = ''; }); }
+    }
+    this.btn.more.classList.toggle('lit', trayOn);
     for (const [name, b] of Object.entries(this.btn)) {
       const v = L[name];
       b.classList.toggle('on', !!v);
       if (!v) continue;
-      const html = (v[1] ? svg(v[1]) : '') + (name === 'quick' ? v[2] : `<span>${esc(v[2])}</span>`);
+      const html = (v[1] ? svg(v[1]) : '') + (name === 'quick' ? v[2] : `<span>${esc(v[2])}</span>`) + (name === 'more' ? '<i class="dot"></i>' : '');
       if (b._html !== html) { b.innerHTML = html; b._html = html; }
-      b.classList.toggle('lit', (name === 'second' && v[0] === 'block' && h.melee.blocking) || (name === 'second' && v[0] === 'crouch' && h.moves.crouch) || (name === 'third' && v[0] === 'dhyana' && h.bow.focus));
+      b.setAttribute('aria-label', name === 'quick' ? `${this.t('quick')}: ${h.itemName(qid)}` : v[2] || name);
+      if (name !== 'more') b.classList.toggle('lit', (name === 'second' && v[0] === 'block' && h.melee.blocking) || (name === 'second' && v[0] === 'crouch' && h.moves.crouch) || (name === 'third' && v[0] === 'dhyana' && h.bow.focus));
     }
     if (qid) h.satchel.quick[0] = qid;
   }

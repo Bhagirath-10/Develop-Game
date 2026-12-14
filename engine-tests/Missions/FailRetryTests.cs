@@ -21,7 +21,7 @@ namespace Rathayuga.Tests.Missions
                 h.RunUntil(() => h.Runner.State == MissionState.Failed, 160, "the arrows timer to fail the mission");
 
                 Assert.Equal("too_slow", h.Runner.LastResult.FailId);
-                Assert.Equal("The princes started shooting again with arrows still on the range.", h.Runner.LastResult.FailReason);
+                Assert.Equal("Too slow. The princes shoot again.", h.Runner.LastResult.FailReason);
                 Assert.Contains("failed too_slow", h.Events);
                 Assert.Equal(1, h.Log.FailsAt(SchoolOfArmsHarness.Id, "collect_arrows"));
                 Assert.False(h.Runner.CanSkip); // only after 3 fails
@@ -96,7 +96,7 @@ namespace Rathayuga.Tests.Missions
                 h.Run(0.25);
                 Assert.Equal(MissionState.Failed, h.Runner.State);
                 Assert.Equal("dropped_bows", h.Runner.LastResult.FailId);
-                Assert.Equal("You lost the princes' bows.", h.Runner.LastResult.FailReason);
+                Assert.Equal("You lost the bows.", h.Runner.LastResult.FailReason);
             }
         }
 
@@ -109,7 +109,7 @@ namespace Rathayuga.Tests.Missions
                 h.W.MovePlayerTo("loc_hastinapura_school", 0, -300);
                 h.Run(1);
                 Assert.Equal(MissionState.Stage, h.Runner.State);
-                Assert.Contains("Go back to the school.", h.W.Warnings);
+                Assert.Contains("Go back to the school", h.W.Warnings);
                 Assert.InRange(h.Runner.WarnSecondsLeft("left_school"), 8.5, 10);
 
                 // Back within the 10 s: no fail, the warning is reset.

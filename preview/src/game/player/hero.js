@@ -124,7 +124,7 @@ export class HeroControl {
     };
     // the mission's talk prompt is not shown over a foe (the context there is the fight)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); };
+    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); this.social.prompt(); };
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
@@ -195,9 +195,15 @@ export class HeroControl {
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
     const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
-    // a thing to pick up or a person to meet: the nearer one
+    // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
+    // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
-    if (thing && person) return person.pos(_a).distanceTo(this.state.pos) < Math.hypot(thing.pos.x - this.state.pos.x, thing.pos.z - this.state.pos.z) + 0.3 ? 'talk' : 'pick_up';
+    if (thing && person) {
+      const s = this.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
+      const score = (x, z) => { const dx = x - s.pos.x, dz = z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return d + (1 - (dx * fx + dz * fz) / d) * 0.8; };
+      const p = person.pos(_a);
+      return score(p.x, p.z) < score(thing.pos.x, thing.pos.z) + 0.3 ? 'talk' : 'pick_up';
+    }
     if (thing) return 'pick_up';
     if (person) return 'talk';
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
@@ -247,13 +253,7 @@ export class HeroControl {
 
     // ---- menus open: they take the keys
     if (shopWas) { /* economy.keys above */ } else if (this.social.menu) {
-      if (P('k:ArrowUp') || P('k:KeyW') || P('p:12')) this.social.move(-1);
-      if (P('k:ArrowDown') || P('k:KeyS') || P('p:13')) this.social.move(1);
-      if (P('k:Enter') || P('k:Space') || P('p:0')) this.social.confirm();
-      for (let i = 1; i <= 9; i++) if (P('k:Digit' + i)) { const o = this.social.menu?.list[i - 1]; if (o) this.social.choose(o); }
-      if (P('k:KeyG')) this.social.choose('m_greet');
-      if (P('k:KeyT')) this.social.choose('m_intimidate');
-      if (P('k:KeyF') || P('k:KeyE') || P('p:1') || P('p:3')) this.social.close();
+      this.social.keys(P);             // the talk prompt's rows, a hostile one held (social.js)
     } else if (this.satchelOpen) {
       if (Rl('k:KeyC') || Rl('p:15') || P('k:Escape') || P('p:1')) this.toggleSatchel(false);
       // the gamepad: up / down choose, A eats
@@ -435,7 +435,7 @@ export class HeroControl {
     const g = this.game;
     this.melee.update(dt, this.input);
     this.bow.update(dt, real);
-    this.satchel.update(dt); this.carry.update(dt); this.social.update(); this.rides.update(dt);
+    this.satchel.update(dt); this.carry.update(dt); this.social.update(dt); this.rides.update(dt);
     if (g && g.economy) g.economy.update(dt);
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
@@ -520,10 +520,11 @@ export class HeroControl {
         if (!p) return null; p.project(h.camera); return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight };
       },
       rides: h.rides.testApi(),
+      talk: h.social.testApi(),
       _h: h,
     };
     // the deeds' state and places to try them (acts.js)
-    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info() });
+    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info(), wheel: h.wheelOpen || h.acts.wheel.open });   // wheel: the weapon wheel or the gesture wheel (acts' own would hide the weapon wheel)
     return Object.assign(api, h.acts.testApi());
   }
 }

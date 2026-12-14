@@ -329,31 +329,45 @@ async function run(name, opts) {
   const d0 = (await S()).dharma;
   if (touch) await tapBtn('context'); else await key('KeyF');
   s = await until('the talk menu', (x) => !!x.menu, 30000);
-  check(`the talk menu with ${who}: talk, namaskara, the way, news, alms, help, intimidate`, s.menu && ['m_talk', 'm_greet', 'm_directions', 'm_news', 'm_alms', 'm_intimidate', 'm_leave'].every((o) => s.menu.includes(o)), s.menu);
+  const tk = await E(() => window.__preview.hero.talk.info());
+  check(`the talk menu with ${who}: four rows at most; talk, greet, ask (the way, news), give, help, threaten`, s.menu && s.menu.length <= 4 && tk && ['m_talk', 'm_greet', 'm_ask', 'm_alms', 'm_help', 'm_intimidate'].every((o) => tk.all.includes(o)), tk);
   if (touch) await shot('talk', 'the talk menu with a person of the town (tap a row)', 5);
-  else await shot('talk', 'the talk menu (keys 1-8, G namaskara, T intimidate)');
-  if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_greet"]'); else await key('KeyG');
+  else await shot('talk', 'the talk menu (keys 1-4, G greet, hold T threaten)');
+  // a choice: the digits (desktop) or the rows (phone) of More… / Ask, then its row; a hostile row is held
+  const talkPick = async (opt, held) => {
+    await sleep(450);
+    const ks = await E((o) => window.__preview.hero.talk.keysFor(o), opt);
+    for (let i = 0; i < ks.length; i++) {
+      const last = i === ks.length - 1;
+      if (!touch) { if (last && held) { await page.keyboard.down(ks[i]); await frames(4); await sleep(800); await frames(4); await page.keyboard.up(ks[i]); await frames(2); } else await key(ks[i]); continue; }
+      const info = await E(() => window.__preview.hero.talk.info()); const o = info.list[Number(ks[i].slice(5)) - 1];
+      if (last && held) { const p = await E((x) => { const r = document.querySelector(`#hero-ui .tk-row[data-hc="${x}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, o); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }); await frames(4); await sleep(800); await frames(4); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await frames(3); }
+      else { await page.tap(`#hero-ui .tk-row[data-hc="${o}"]`); await sleep(450); }
+      await frames(2);
+    }
+  };
+  if (touch) await talkPick('m_greet'); else await key('KeyG');
   await frames(3);
   s = await S();
   check('namaskara: folded hands, an answer, Dharma up (doc 12 C12.3)', s.dharma > d0 && !!s.line, { dharma: [d0, s.dharma], line: s.line });
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
-  if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_directions"]'); else await key('Digit3');
+  await talkPick('m_directions');
   await frames(3);
   s = await S();
-  check('ask the way: metres and a direction', /\d+ (metres|मीटर)/.test(s.line || ''), s.line);
+  check('ask the way: metres and a direction', /\d+ ?(m|metres|मीटर|मी)\b|\d+ ?(m|मी)\s/.test(s.line || ''), s.line);
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d1 = (await S()).dharma;
-  if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_alms"]'); else await key('Digit5');
+  await talkPick('m_alms');
   await frames(3);
   s = await S();
   check('give alms (food from the satchel): Dharma up', s.dharma > d1, { dharma: [d1, s.dharma], line: s.line });
   if (touch) await tapBtn('context'); else await key('KeyF');
   await until('the menu again', (x) => !!x.menu, 90000);
   const d2 = (await S()).dharma;
-  if (touch) await page.tap('#hero-ui .hc-row[data-hc="m_intimidate"]'); else await key('KeyT');
-  await frames(3);
+  await talkPick('m_intimidate', true);
+  await until('threatened', (x) => !x.menu, 30000);
   s = await S();
   check('intimidate: Dharma down, the person steps back', s.dharma < d2, { dharma: [d2, s.dharma], line: s.line });
 
@@ -376,6 +390,9 @@ async function run(name, opts) {
     if ((await S()).satchel) await page.click('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   }
   s = await until('eaten: prana up', (x) => x.hp >= hp + 30, 120000);   // the toast may already be another one on a slow machine
+  // (prana also comes back by itself out of a fight: on a slow machine the +30 can come before the meal is done, and
+  // the quick slot below is refused while he still eats)
+  await page.waitForFunction(() => !window.__preview.hero._h.satchel.eating, null, { timeout: 120000 * (process.env.CI ? 3 : 1) }).catch(() => {});
   check('eat a meal of odana from the satchel: one meal less, prana +40', s.hp >= hp + 30 && s.items.item_meal_odana === before.items.item_meal_odana - 1, { before: hp, after: s.hp, toast: s.toast, meals: [before.items.item_meal_odana, s.items.item_meal_odana] });
   const q0s = await S();
   if (touch) await tapBtn('quick'); else await key('Digit1');

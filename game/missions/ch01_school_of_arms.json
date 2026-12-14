@@ -72,7 +72,7 @@
         {
           "id": "deliver_bows", "type": "deliver",
           "hud": { "key": "m.ch01.o.deliver_bows", "en": "Take the bows to the range" },
-          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 4
+          "target": "item_bow_bundle", "location": "loc_school_range", "radius_m": 7
         }
       ],
       "fail": [

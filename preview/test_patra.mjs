@@ -145,6 +145,8 @@ async function run(name, opts) {
     const cdp = await ctx.newCDPSession(page);
     const tapAt = async (p) => { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })]); await frames(3); await sleep(450); };
     const centre = (sel) => E((s) => { const b = document.querySelector(s); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null; }, sel);
+    // the leaf button is in the top bar's tray: "more" opens it (src/ui/controls.js)
+    if (!(await centre('#hero-ui .pt-tbtn'))) { const m = await centre('#hero-ui .hc-btn[data-hc="more"]'); if (m) await tapAt(m); }
     const bp = await centre('#hero-ui .pt-tbtn');
     check('phone: the leaf button is in the top bar, at least 44 px', !!bp && bp.y < 90 && bp.w >= 44, bp);
     await tapAt(bp);

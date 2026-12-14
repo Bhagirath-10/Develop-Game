@@ -75,6 +75,7 @@ export class Melee {
   }
   heavy() {
     const h = this.h, w = h.weapons.def;
+    if (this.dodge || this.flinch > 0) { this.queuedHeavy = true; return; }      // a wind-up let go while reeling: it comes when he can
     if (!this.canAct()) return;
     if (!h.moves.spend(w.bala[1])) { h.say('out_of_breath', 1); return; }
     const dur = Math.max(0.7, w.speed * 1.6);
@@ -277,6 +278,7 @@ export class Melee {
       if (at.t >= at.dur) this.attack = null;
     }
     if (this.queued && !this.attack && !this.dodge && this.flinch <= 0) { this.queued = false; this.light(); }
+    if (this.queuedHeavy && !this.attack && !this.dodge && this.flinch <= 0) { this.queuedHeavy = false; this.heavy(); }
     for (const sp of this.spars.values()) this.updateSpar(sp, dt);
     for (const [id, r] of this.reacts) { r.t -= dt; if (r.t <= 0) { this.reacts.delete(id); if (r.a.rig) r.a.rig.root.rotation.x = 0; } }
     // a mission foe about to strike raises his arm (the systems' blow comes every 1.8 s within 1.9 m)

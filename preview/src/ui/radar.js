@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
 import { blipSpec, drawBlip } from './radar_kinds.js';
+import { TileMapPainter } from './mappaint.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
 const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
@@ -24,8 +25,8 @@ export class Radar {
   constructor(o) {
     this.o = o; this.cv = o.cv; this.ctx = o.cv.getContext('2d');
     this.cv.style.borderRadius = '50%';
-    this.imgs = {};
-    for (const t of o.manifest.tiles) { if (!t.map) continue; const im = new Image(); im.src = o.base + t.map; this.imgs[t.id] = im; }
+    // the painted map of each built tile (src/ui/mappaint.js), made a few ms at a time after the tile has loaded
+    this.painter = new TileMapPainter(o.world, o.manifest);
     this.nav = new Nav(o.world);
     this.route = null; this.job = null; this.target = null;
     this.planAt = { t: -1e9, x: 0, y: 0, tx: NaN, ty: NaN };
@@ -133,18 +134,22 @@ export class Radar {
     ctx.clearRect(0, 0, W, W);
     ctx.save();
     ctx.beginPath(); ctx.arc(c, c, rim, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = '#3a2f22'; ctx.fillRect(0, 0, W, W);
-    // the built tiles' map pictures, turned
+    ctx.fillStyle = '#9c8d62'; ctx.fillRect(0, 0, W, W);              // land off the built tiles
+    if (this.painter.pump(o.phone ? 2 : 4, me)) this.painter.idle(me);        // and on in the idle time
+    // the built tiles' painted maps, turned
     ctx.save(); ctx.translate(c, c); ctx.rotate(-th); ctx.scale(k, k);
+    ctx.imageSmoothingEnabled = true;
     const reach = this.R * 1.5;
-    for (const t of o.manifest.tiles) {
-      const im = this.imgs[t.id]; if (!im || !im.complete || !im.naturalWidth) continue;
-      const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
+    for (const e of o.world.tiles.values()) {
+      const t = e.tile; const x = t.x * 1000 - mx, y = -((t.y + 1) * 1000 - my);
       if (x > reach || y > reach || x + 1000 < -reach || y + 1000 < -reach) continue;
-      ctx.drawImage(im, x, y, 1000, 1000);
+      const im = this.painter.get(t.id);
+      if (im) ctx.drawImage(im, x, y, 1000, 1000);
     }
     ctx.restore();
-    ctx.fillStyle = 'rgba(20,14,8,0.12)'; ctx.fillRect(0, 0, W, W);
+    // a soft dark rim, so the blips and the line read over any ground
+    const vg = this._vg || (this._vg = (() => { const gr = ctx.createRadialGradient(c, c, rim * 0.55, c, c, rim); gr.addColorStop(0, 'rgba(20,14,8,0)'); gr.addColorStop(1, 'rgba(20,14,8,0.32)'); return gr; })());
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, W);
     const g = this.game();
     // the watch's search area: red and saffron by turns, like the lamps of the night watch
     const h = this.heatKm();
@@ -239,6 +244,7 @@ export class Radar {
         ray.set(v, new THREE.Vector3(0, -1, 0)); ray.far = 500;
         const h = ray.intersectObjects(cols, false); return h.length > 0 && h[0].point.y > g + 0.6;
       },
+      painter: this.painter.testApi(),
       planNow: (ms = 2000) => { this.pump(performance.now(), ms, true); return !this.job; },
       ...extra,
     };

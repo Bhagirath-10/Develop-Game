@@ -2,6 +2,7 @@
 // It gives the runner its services (world places, NPCs, props, inventory, HUD, clock, flags), plays the parts the
 // mission file leaves to the engine (walk-and-talk, the princes' watch, the archery minigame, Drona's test, cutscene
 // cameras), draws blips and the waypoint, and has hooks for the automatic test (window.__preview.game).
+import { makeMarker, poseMarker } from './marker.js';
 import * as THREE from 'three';
 import { Bus, MissionRunner, TriggerManager, MissionLog, flatM, textOf } from './mission.js';
 import { Hud } from './hud.js';
@@ -13,6 +14,7 @@ import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
+import { Encounters } from './encounters.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -164,6 +166,7 @@ class Game {
     this.listen();
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
+    if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -1083,6 +1086,7 @@ class Game {
     if (this.jobs) this.jobs.tick(gdt);
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
+    if (this.encounters) this.encounters.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1141,6 +1145,7 @@ class Game {
     if (this.inputLocked()) { hud.prompt(null); return; }
     if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
+    const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
@@ -1154,6 +1159,7 @@ class Game {
   interact() {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
     if (this.jobs && this.jobs.interact()) return true;
+    if (this.encounters && this.encounters.interact()) return true;
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
@@ -1206,6 +1212,7 @@ class Game {
     if (this.passShown) { if (e.code === 'Enter' || e.code === 'Space') { this.hud.failScreen(null); this.passShown = false; this.passResult = null; return true; } return true; }
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
     if (this.jobs && this.jobs.key(e)) return true;
+    if (this.encounters && this.encounters.key(e)) return true;
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
@@ -1313,24 +1320,13 @@ class Game {
       m.userData.icon.position.y = (b.kind === 'npc' ? 0 : 3.4) + 0.15 * Math.sin(t * 2.2);
       m.userData.icon.rotation.y = t * 1.4;
       if (m.userData.beam) m.userData.beam.visible = dist > 6;
+      poseMarker(m, b.radius, t);
       m.userData.icon.visible = b.kind === 'npc' ? dist > 3 : dist > 4.5;
       const s = b.kind === 'npc' ? 1 : THREE.MathUtils.clamp(dist / 25, 1, 6); m.userData.icon.scale.setScalar(s);
     }
     for (const [id, m] of this.markers) if (!want.has(id)) { this.root.remove(m); this.markers.delete(id); }
   }
-  makeMarker(kind) {
-    const g = new THREE.Group(); g.userData.kind = kind;
-    const col = kind === 'giver' ? 0xe3a72f : kind === 'npc' || kind === 'side' || kind === 'event' ? 0x4fa3ff : kind === 'event_red' ? 0xe04a2f : 0xffd640;
-    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, fog: false, depthWrite: false });
-    mat.depthTest = false;                       // the waypoint shows through walls, like a GTA corona
-    const icon = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0).scale(0.8, 1.3, 0.8), mat); icon.renderOrder = 10; g.add(icon); g.userData.icon = icon;
-    if (kind !== 'npc') {
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 60, 16, 1, true).translate(0, 30, 0), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, fog: false, depthWrite: false, side: THREE.DoubleSide }));
-      const ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.75, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, fog: false, depthWrite: false, side: THREE.DoubleSide }));
-      ring.position.y = 0.06; g.add(beam, ring); g.userData.beam = beam;
-    }
-    return g;
-  }
+  makeMarker(kind) { return makeMarker(kind); }       // src/game/marker.js
   // The one place label shown in the mission: the name of the objective's place (game/world/locations.json) over its
   // waypoint, or of the start blip's place before the mission starts.  The walker's own labels are hidden (main.js).
   updatePlaceLabel() {
@@ -1526,6 +1522,7 @@ class Game {
       // the content gaps the page met (stand-in places, people, props, systems) and the autopilot (test only)
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       jobs: () => (g.jobs ? g.jobs.testApi() : null),
+      encounters: () => (g.encounters ? g.encounters.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];
