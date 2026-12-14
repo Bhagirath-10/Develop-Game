@@ -271,10 +271,12 @@ try {
     await E((m) => { window.__hm = new Function(`return (${m})()`); }, measure.toString());
     const a2 = await btnBox('attack');
     check('after a reload: Strike still where it was put', !!a2 && Math.abs(a2.x - a1.x) < 4 && Math.abs(a2.y - a1.y) < 4 && a2.s === a1.s, { a1, a2 });
-    const p1 = await E(() => window.__preview.ui.profiles.create('Asha', 'sun'));
+    // the player whose layout it is: the one playing now (the page may have made one), else the first one made now
+    let p1 = await E(() => window.__preview.ui.profiles.active());
+    if (!p1) p1 = await E(() => window.__preview.ui.profiles.create('Asha', 'sun'));
     await frames(3);
     const a3 = await btnBox('attack');
-    check('the first player made keeps the layout made before (the plain keys)', !!p1 && !!a3 && Math.abs(a3.x - a1.x) < 4, { p1, a3 });
+    check('the player playing keeps the layout made before', !!p1 && !!a3 && Math.abs(a3.x - a1.x) < 4, { p1, a3 });
     const p2 = await E(() => window.__preview.ui.profiles.create('Bina', 'lotus'));
     await frames(3); await sleep(300);
     const a4 = await btnBox('attack');
