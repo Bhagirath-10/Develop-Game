@@ -299,7 +299,7 @@ try {
     if (RUNS.length === 4) check('desktop: all four endings reached', new Set(got).size === 4, got);
     // the title and the chapters say how many were found
     const P2 = await S.open('title=1');
-    await P2.page.keyboard.press('Enter'); await P2.page.waitForFunction(() => window.__preview.ui.mode() === 'menu');
+    await P2.page.keyboard.press('Space'); await P2.page.waitForFunction(() => window.__preview.ui.mode() === 'menu');
     const nf = await P2.E(() => document.querySelector('[data-ui="endings_found"]')?.textContent || '');
     check(`desktop: the main menu says "Endings found: ${RUNS.length} / 4"`, new RegExp(`${RUNS.length}\\s*/\\s*4`).test(nf), nf);
     await P2.tap('[data-ui="chapters"]');
