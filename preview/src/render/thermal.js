@@ -141,6 +141,6 @@ export class Thermal {
   sim(v) { this.simv = v ? { ...(this.simv || {}), ...v } : null; this.pollT = -1; }
   state() {
     return { level: this.level, floor: this.floor, heatLevel: this.heatLevel, slowLevel: this.slowLevel, heat: this.h, source: this.src, hot: this.hot, saver: this.saver,
-      upHold: this.upHold, device: this.dev, web: this.web, log: this.log.slice() };
+      upHold: this.upHold, noted: this.noted, device: this.dev, web: this.web, log: this.log.slice() };
   }
 }

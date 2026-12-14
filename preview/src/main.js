@@ -964,6 +964,8 @@ Object.assign(api, {
   setPhoneStep: (n) => { setPhoneStep(n, 'test'); return looks.phoneStep; },
   // heat and battery saver stand-ins for the tests: thermal.sim({ heat: 0..1, saver: bool }), thermal.sim(null)
   thermal: { sim: (v) => thermal.sim(v), state: () => thermal.state() },
+  // the Graphics setting as Settings sets it (auto | high | balanced | battery), without the menu
+  qualityMode: (m) => setQualityMode(m),
   look,
   three: { scene, camera, renderer, look: looks },
   setTime,
