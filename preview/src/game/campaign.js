@@ -264,6 +264,7 @@ export class Campaign {
     this.lastReason = { kind: 'choice', text: choice.text, big: !!big };
     this.watchNumbers();
     if (big) this.emit('Remembered', { def, choice });
+    this.emit('Chose', { def, conv, choice, big: !!big });             // (memory.js: a choice someone will remember)
   }
 
   // ---------------------------------------------------------------- random events (doc 02 B4.2)

@@ -10,6 +10,7 @@ import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
 import { dharmaWheelSvg } from '../game/hud.js';
 import { ORGS } from '../game/text.js';
 import { ColdFight } from './coldfight.js';
+import { variantCards, bondRow } from '../game/endings.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -188,13 +189,15 @@ export class EndingCam {
 }
 
 // the cards of an ending, the right version of each for this play-through
-export function endingCards(id, flags) {
+// (g: the game, for the variants of this play-through: src/game/endings.js)
+export function endingCards(id, flags, g = null) {
   const E = ENDINGS[id]; if (!E) return [];
-  return E.cards.map((c) => {
+  const cards = E.cards.map((c) => {
     if (!c.alive) return c;
     const alive = c.alive.some((f) => flags.get(f) != null && flags.get(f) !== false);
     return alive ? c : { ...c, en: c.en_lost, hi: c.hi_lost };
   });
+  return g ? variantCards(g, id, cards) : cards;
 }
 
 // ------------------------------------------------------------------ "Your path" (the pause menu)
@@ -213,6 +216,7 @@ export function buildPath(body, ui) {
     `<div class="pth-bands">${BANDS.map((b) => `<i class="${b.id}${b.id === band.id ? ' on' : ''}" title="${esc(g.hud.t('band_' + b.id))}"></i>`).join('')}</div>` +
     `<div class="pth-row"><span>${esc(t('p_chapter'))}</span><b>${p.chapter} ${esc(t('p_of'))} 18${ch ? ` · ${esc(T(ch.title))}` : ''}</b></div>` +
     `<div class="pth-row"><span>${esc(t('p_side'))}</span><b>${esc(side === 'pandava' ? t('p_side_pandava') : side === 'kaurava' ? t('p_side_kaurava') : t('p_side_none'))}</b></div>` +
+    (() => { const b = bondRow(g); return `<div class="pth-row" data-ui="path_bonds"><span>${esc(b.label)}</span><b>${esc(b.text)}</b></div>`; })() +
     `<div class="pth-row"><span>${esc(t('p_events'))}</span><b>${cam.st.helped} ${esc(t('p_helped'))} · ${cam.st.ignored} ${esc(t('p_ignored'))}</b></div>` +
     `<div class="pth-road"><small>${esc(t('p_road'))}</small><p>${esc(t('omen_' + cam.omen()))}</p></div>` +
     `<div class="pth-row end"><span>${esc(t('endings_found'))}</span><b>${found.length} / 4</b></div>`;
@@ -248,7 +252,7 @@ export function renderEnding(layer, ui) {
   const touch = ui.device === 'touch';
   if (E.step < E.cards.length) {
     const c = E.cards[E.step];
-    v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}">` +
+    v.innerHTML = `<div class="en-bars"><i></i><i></i></div><div class="en-card${E.step === 0 ? ' first' : ''}" data-ending="${id}" data-card="${E.step}"${c.variant ? ` data-variant="${esc(c.variant)}"` : ''}>` +
       (E.step === 0 ? `<div class="en-kicker">${esc(t('ending'))} · ${ENDING_IDS.indexOf(id) + 1} ${esc(t('ending_of'))} 4</div><h1>${esc(T(D.title))}</h1>` : '') +
       `<small>${esc(T(c.who))}</small><p>${esc(L === 'hi' ? c.hi : c.en)}</p>` +
       `<div class="en-dots">${E.cards.map((_, k) => `<i class="${k === E.step ? 'on' : k < E.step ? 'done' : ''}"></i>`).join('')}</div>` +
