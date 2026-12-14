@@ -169,7 +169,7 @@ try {
     await goHome();
     await tapBtn('weapon');
     await until('the sword drawn', S, (x) => x.drawn && x.weapon === 'sword', 30000);
-    await foeAt(2.4, 0, 'hero'); await frames(4);
+    await foeAt(1.5, 0, 'hero'); await frames(4);
     await until('a fight (the block button)', () => btn('second'), (x) => !!x, 30000);
     await tapBtn('second'); await frames(4); await sleep(1200); await frames(2);
     const b1 = await S(), lit1 = (await btn('second'))?.lit;
@@ -179,8 +179,8 @@ try {
     await E(() => { window.__preview.hero._h.melee.log.length = 0; window.__preview.hero.setBala(100); });
     await frames(10); await sleep(500);
     await doubleTap('attack');
-    const hv = await until('the heavy blow from a double tap', S, (x) => x.attack === 'chop' || x.melee.some((m) => /hit .* 34/.test(m)), 20000);
-    check('Tap, not hold: a double tap of Strike is the heavy blow (chop)', hv.attack === 'chop' || hv.melee.some((m) => /hit .* 34/.test(m)), { attack: hv.attack, log: hv.melee });
+    const hv = await until('the heavy blow from a double tap', S, (x) => x.melee.includes('heavy'), 20000);
+    check('Tap, not hold: a double tap of Strike is the heavy blow (chop)', hv.melee.includes('heavy_tap') && hv.melee.includes('heavy'), { attack: hv.attack, log: hv.melee });
     await clearFoes();
     // the bow: a tap draws (and aims), the next tap looses
     await E(() => { const h = window.__preview.hero._h; h.weapons.choose('bow'); });

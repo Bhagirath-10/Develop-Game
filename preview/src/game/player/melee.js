@@ -96,6 +96,7 @@ export class Melee {
     if (!h.moves.spend(w.bala[1])) { h.say('out_of_breath', 1); return; }
     const dur = Math.max(0.7, w.speed * 1.6);
     this.attack = { kind: 'heavy', move: w.heavy, t: 0, dur, hitAt: dur * 0.6, done: false, weapon: w.id, counter: this.now() < this.counterUntil };
+    this.log.push('heavy');
     this.combo = 0; this.lunge(0.6);
   }
   kick() {
