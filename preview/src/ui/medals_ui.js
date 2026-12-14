@@ -248,6 +248,7 @@ export class MedalsUi {
     const root = el('div', 'nx', document.body); root.dataset.ui = 'next_card';
     if (g.hud.lang === 'hi') root.classList.add('hi');
     root.innerHTML = `<header><small>${esc(this.w('next_q'))}</small></header><div class="nx-list"></div>`;
+    const head = root.querySelector('header');
     const list = root.querySelector('.nx-list');
     opts.forEach((o, i) => {
       const b = el('button', 'nx-o ' + o.kind, list, `<i class="nx-ic"></i><span><small>${esc(this.w('k_' + o.kind))}</small><b>${esc(o.title)}</b></span><em>${esc(this.w('about_min', o.min))}</em>`);
@@ -255,7 +256,7 @@ export class MedalsUi {
       b.addEventListener('pointerdown', (e) => e.stopPropagation());
       b.addEventListener('click', (e) => { e.stopPropagation(); this.pick(o); });
     });
-    const x = el('button', 'nx-x', root, esc(this.w('roam'))); x.type = 'button'; x.dataset.ui = 'next_close';
+    const x = el('button', 'nx-x', head, esc(this.w('roam'))); x.type = 'button'; x.dataset.ui = 'next_close';
     x.addEventListener('pointerdown', (e) => e.stopPropagation());
     x.addEventListener('click', (e) => { e.stopPropagation(); this.hideNext(); });
     this.nx = { el: root, opts, why, t: 0, at: this.heroKm(g) };
@@ -356,7 +357,8 @@ function css() {
   .pfc .btns { gap: 10px; }
   .pfc .g-btn.replay { min-width: 120px; background: rgba(14, 10, 6, 0.6); border: 1px solid rgba(217, 164, 65, 0.6); color: var(--u-ink); }
   .g-card.mc.rp { border-color: rgba(200, 210, 220, 0.6); }
-  @media (max-height: 500px) { .pfc-medal { justify-content: flex-start; margin: 2px 0; } .pfc-medal .md-coin { width: 36px; height: 36px; } .pfc-stars.md-list { margin: 2px 0; font-size: 13px; } .md-list li { padding: 3px 0; } .pfc-same { grid-column: 2; } }
+  @media (max-height: 500px) { .pfc-medal { grid-column: 1; margin: 2px 0; } .pfc-medal .md-coin { width: 36px; height: 36px; } .pfc-stars.md-list { margin: 2px 0; font-size: 13px; } .md-list li { padding: 3px 0; }
+    .pfc-same { grid-column: 2; grid-row: 1 / 5; align-self: center; } .md-list li > span { flex: 0 1 auto; } }
   /* the Journey: a coin by a done mission, Replay */
   .jy-ms li .md-coin { width: 20px; height: 20px; }
   .jy-rp { flex: none; min-height: 32px; padding: 4px 12px; border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 999px; background: rgba(224, 173, 79, 0.1); color: var(--u-ink); font: 600 12px/1 var(--sans); letter-spacing: 0.06em; cursor: pointer; }
@@ -372,7 +374,8 @@ function css() {
   .nx.out { opacity: 0; transform: translate(-50%, -46%); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
   body.ui-on .nx { visibility: hidden; }
   @keyframes nxin { from { opacity: 0; transform: translate(-50%, -44%); } to { opacity: 1; transform: translate(-50%, -50%); } }
-  .nx header small { display: block; padding: 0 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--u-gold2, #f3d08a); }
+  .nx header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 6px 4px; }
+  .nx header small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--u-gold2, #f3d08a); }
   .nx.hi header small { letter-spacing: 0.04em; font-size: 13px; }
   .nx-list { display: flex; flex-direction: column; gap: 6px; }
   .nx-o { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid rgba(217, 164, 65, 0.28); border-radius: 9px; background: rgba(255, 255, 255, 0.04);
@@ -389,10 +392,13 @@ function css() {
   .nx-o.job .nx-ic { color: #6fb2e8; background: #6fb2e8; }
   .nx-o.rumour .nx-ic { color: #e8e1cf; border-style: dashed; }
   .nx-o.explore .nx-ic { color: #9fcf86; }
-  .nx-x { display: block; margin: 8px auto 0; min-height: 40px; padding: 6px 22px; border: 0; background: none; color: var(--u-dim, #c9b48c); font: 600 14px/1 var(--sans, system-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  @media (max-height: 500px) { .nx { top: auto; bottom: 8px; transform: translate(-50%, 0); width: min(440px, 52vw); padding: 8px 10px 4px; animation: nxin2 0.4s; }
-    .nx.out { transform: translate(-50%, 6%); } .nx-o { min-height: 48px; padding: 5px 10px; } .nx-o b { font-size: 15px; } .nx header small { padding-bottom: 5px; } .nx-x { min-height: 36px; margin-top: 2px; } }
-  @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, 10%); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .nx-x { flex: none; min-height: 40px; min-width: 64px; padding: 6px 14px; border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 999px; background: none; color: var(--u-dim, #c9b48c); font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
+  .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
+  /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
+  @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(420px, 46vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
+    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 15px; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+    .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
+  @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* the Chronicle */
   .p-body.cr { overflow: auto; }
   .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 960px; align-items: start; }
