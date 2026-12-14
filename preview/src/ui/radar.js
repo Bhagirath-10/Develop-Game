@@ -54,7 +54,7 @@ export class Radar {
     return best;
   }
   heatKm() {
-    const g = this.game(); const h = g && g.heat;
+    const g = this.game(); const h = this.heatTest || (g && g.heat);     // (heatTest: the radar test's wanted level, main.js)
     if (!h || !(h.level > 0) || !h.lastSeen || !g.f0ToKm) return null;
     const c = g.f0ToKm(h.lastSeen); return { x: c.x, y: c.y, r: (h.searchRadius || 60) / 1000, level: h.level };
   }
