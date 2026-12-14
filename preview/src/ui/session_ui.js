@@ -26,7 +26,7 @@ export function titleContinue(ui, v) {
   const where = ui.saveLine(latest.save) || sw(lang, 'free_roam');
   const box = document.createElement('div'); box.className = 't-go';
   box.innerHTML = `<button type="button" class="t-cont" data-f="title" data-ui="title_continue"><span>${esc(sw(lang, 'continue'))}</span>` +
-    `<small><b>${esc(sw(lang, 'last_time'))}</b> ${esc(where)} <span class="t-ago">· ${esc(ago(h.saved_at, lang))}</span></small></button>` +
+    `<small><b>${esc(sw(lang, 'last_time'))}</b> ${esc(where)} <i class="t-ago">· ${esc(ago(h.saved_at, lang))}</i></small></button>` +
     `<button type="button" class="t-menu" data-f="title" data-ui="title_menu">${esc(sw(lang, 'menu'))}</button>`;
   v.appendChild(box);
   const [cont, menu] = box.querySelectorAll('button');
@@ -64,7 +64,7 @@ function css() {
   /* a long mission title wraps to a second line (the time is never cut: "… · 1…") */
   .t-cont small { max-width: 100%; font: 500 13px/1.25 var(--sans); color: rgba(27, 17, 8, 0.82); text-align: center; overflow-wrap: anywhere;
                   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-  .t-cont small .t-ago { white-space: nowrap; }
+  .t-cont small .t-ago { white-space: nowrap; font-style: normal; }
   .t-cont small b { font-weight: 700; }
   .t-cont.focus { box-shadow: 0 0 0 3px rgba(255, 246, 223, 0.85), 0 0 26px rgba(243, 208, 138, 0.65), 0 10px 34px rgba(0, 0, 0, 0.55); }
   .t-menu { min-width: 150px; min-height: 46px; padding: 8px 22px; border: 1px solid rgba(217, 164, 65, 0.55); border-radius: 10px; background: rgba(14, 10, 6, 0.7); color: var(--u-ink);

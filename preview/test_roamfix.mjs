@@ -214,27 +214,36 @@ async function partCamera(P, tag) {
   await E(() => window.__preview.ui.skipToPlay());
   await E(() => { const h = window.__preview.hero._h; if (!h.mount.horse) h.mount.spawnHorse(); });
   await waitFor(() => !!window.__preview.hero._h.mount.horse, null, 120000);
-  // 1. a low tree crown, the rider's head in it: a tree near the start whose crown hangs low, the hero on his horse by its trunk
-  const tree = await E(() => {
+  // 1. a low tree crown, the rider's head in it: trees whose crown hangs low (over the ground at the trunk), the hero
+  // on his horse under the crown facing out, the camera behind him in the leaves; the first set-up where the line
+  // from the camera to his head meets leaves is checked
+  const trees = await E(() => {
     const P = window.__preview, h = P.hero._h, world = h.world; const M = [[13.8, 7.7], [12.5, 7.2], [10.4, 5.0], [9.9, 4.8], [12.5, 6.3], [10.8, 5.3], [7.3, 3.7]];
-    const me = h.state.pos; let best = null;
+    const me = h.state.pos; const out = [];
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
       const k = t.model ?? 0; if (k > 6) continue; const s = 0.62 * (t.size || 1), H = M[k][0] * s;
-      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 900) continue;
-      // the crown's lowest leaves over the ground at the trunk (t.z is the tile's height of the tree's foot)
+      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 100) continue;
       const gy = world.heightAt(new me.constructor(x, 0, z), false); if (gy === null) continue;
-      const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 3.3 || low < 1.5) continue;
-      if (!best || d < best.d) best = { x, z, d, low, r: M[k][1] * s * 0.8 };
+      const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 3.4 || low < 1.4) continue;
+      out.push({ x, z, d: Math.round(d), low: Math.round(low * 10) / 10, r: Math.round(M[k][1] * s * 0.8 * 10) / 10 });
     }
-    if (!best) return null;
-    const x = h.mount.horse; if (h.mount.riding) h.mount.dismount(true);
-    const p = h.freeSpot(new me.constructor(best.x + 1.4, me.y, best.z), 2, 0.9); x.pos.copy(p); x.yaw = Math.PI / 2; x.state = 'waiting';
-    h.state.pos.copy(p); h.mount.mount(); h.state.yaw = h.state.camYaw = Math.PI / 2; h.state.camPitch = -0.2;
-    return { low: Math.round(best.low * 10) / 10, crown: Math.round(best.r * 10) / 10, d: Math.round(best.d) };
+    return out.sort((a, b) => a.low - b.low).slice(0, 5);
   });
-  await frames(12);
-  let t1 = tree ? await sightHits(E) : null;
-  check(`${tag}: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out`, !!tree && t1 && t1.on && t1.hits.length > 0 && t1.hits.every((x) => x.cut), { tree, sight: t1 && { ...t1, hits: t1.hits.slice(0, 6) } });
+  let tree = null, t1 = null;
+  for (const tr of trees) {
+    for (const [k, pitch] of [[0.35, -0.35], [0.6, -0.5], [0.35, -0.6]]) {
+      await E(([t, kk, pt]) => {
+        const P = window.__preview, h = P.hero._h, me = h.state.pos; const x = h.mount.horse; if (h.mount.riding) h.mount.dismount(true);
+        const p = h.freeSpot(new me.constructor(t.x + Math.max(1.2, t.r * kk), me.y, t.z), 2, 0.9); x.pos.copy(p); x.yaw = Math.PI / 2; x.state = 'waiting';
+        h.state.pos.copy(p); h.mount.mount(); h.state.yaw = h.state.camYaw = Math.PI / 2; h.state.camPitch = pt;
+      }, [tr, k, pitch]);
+      await frames(12);
+      const r = await sightHits(E);
+      if (r.hits && r.hits.length) { tree = { ...tr, k, pitch }; t1 = r; break; }
+    }
+    if (tree) break;
+  }
+  check(`${tag}: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out`, !!tree && t1 && t1.on && t1.hits.length > 0 && t1.hits.every((x) => x.cut), { tree, trees: trees.length, sight: t1 && { ...t1, hits: t1.hits.slice(0, 6) } });
   await shot('tree', 'on horseback with the head in a low crown: the camera sees him');
   // 2. a market stall's awning on horseback, the camera low behind him (under the awning's edge)
   await E(() => { const P = window.__preview, g = P.game._game; const km = P.econ.marketKm(); const h = P.hero._h; if (h.mount.riding) h.mount.dismount(true); g.placeHero(g.onGround(g.free(g.kmToF0(km), 8, 1))); });
