@@ -20,7 +20,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 export const POSTS = [
   { id: 'gate', loc: 'loc_hastinapura_west_gate', off: [9, 6] },
-  { id: 'market', loc: 'loc_market_lane', off: [5, -5] },
+  { id: 'market', loc: 'loc_market_lane', off: [16, -12] },
 ];
 export const HOUSES = ['kuru', 'suta', 'nishada', 'temple'];
 const HOUSE_LOOK = { kuru: ['#d9a441', 'K', 'कु'], suta: ['#3fa3a0', 'S', 'सू'], nishada: ['#6c9a3c', 'N', 'नि'], temple: ['#e0772a', 'T', 'मं'] };
@@ -44,6 +44,15 @@ export function houseOf(id, tags = []) {
   if (t.has('nishada') || t.has('forest') || t.has('river') || t.has('boat')) return 'nishada';
   if (t.has('temple') || t.has('priest') || t.has('pilgrim') || t.has('healer')) return 'temple';
   return 'kuru';
+}
+// a spot of ours kept 6 m from the market's stalls (economy.js), so a stall's Trade and our Read / Listen never meet
+export function awayFromStalls(g, p) {
+  const st = g.economy && g.economy.built ? g.economy.stalls : null; if (!st) return p;
+  for (let k = 0; k < 3; k++) for (const s of st) {
+    if (!s.pos) continue; const dx = p.x - s.pos.x, dz = p.z - s.pos.z, d = Math.hypot(dx, dz);
+    if (d < 6) { const f = (6 - d) / Math.max(d, 0.1); p.x += (d < 0.1 ? 1 : dx) * f; p.z += dz * f; }
+  }
+  return g.onGround(g.free(p, 4, 0.8));
 }
 const PAGE = 4, NEAR_M = 200, READ_M = 3.2, CLOSE_M = 7;
 
@@ -76,7 +85,8 @@ body.ui-on .jp { visibility: hidden; }
 .jp-btn { flex: none; min-height: 40px; min-width: 64px; padding: 6px 14px; border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 999px; background: none; color: #c9b48c; font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
 .jp-btn:hover, .jp-btn:active { color: #fff; border-color: #f3d08a; }
 .jp-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
-@media (max-height: 500px) { .jp { top: 56px; transform: translate(-50%, 0); width: min(420px, 52vw); padding: 7px 9px 8px; } .jp-o { min-height: 44px; padding: 3px 10px; } .jp-o b { font-size: 14px; } .jp-tok { padding-bottom: 5px; } }
+@media (max-height: 500px) { .jp { top: 40px; transform: translate(-50%, 0); width: min(440px, 54vw); padding: 6px 9px 6px; } .jp header { padding-bottom: 4px; } .jp-list { gap: 4px; } .jp-o { min-height: 44px; padding: 2px 10px; }
+  .jp-o b { font-size: 14px; } .jp-o em { flex-direction: row; gap: 6px; } .jp-tok { padding-bottom: 4px; } .jp-btn { min-height: 34px; padding: 4px 12px; } .jp-foot { padding-top: 4px; } }
 `;
 
 export class JobPost {
@@ -102,7 +112,8 @@ export class JobPost {
   // ------------------------------------------------------------ the posts in the world
   postF0(p) {
     const g = this.g; const base = g.locF0(p.loc); if (!base) return null;
-    if (!p.f0 || p.f0base.distanceToSquared(base) > 1) { p.f0base = base.clone(); p.f0 = g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8)); }
+    const eb = !!(g.economy && g.economy.built);
+    if (!p.f0 || p.f0base.distanceToSquared(base) > 1 || p.eb !== eb) { p.f0base = base.clone(); p.eb = eb; p.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(p.off[0], 0, -p.off[1])), 10, 0.8))); if (this.meshes.has(p.id)) this.meshes.get(p.id).position.copy(p.f0); }
     return p.f0.clone();
   }
   build(p, at) {

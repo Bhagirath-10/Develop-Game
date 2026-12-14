@@ -144,6 +144,13 @@ try {
   await key('KeyE');
   p = await until('the gate post opens', P, (x) => x.open && x.rows && x.rows.length > 0);
   await shot('4_gate_post', 'the job post at the west gate');
+  // a phone in landscape: the post fits on the screen, every row's button is big enough to tap
+  await page.setViewportSize({ width: 844, height: 390 }); await frames(3);
+  const fit = await E(() => { const el = document.querySelector('[data-ui="job_post"]'); const r = el.getBoundingClientRect(); const rows = [...el.querySelectorAll('[data-ui="post_row"]')].map((b) => b.getBoundingClientRect().height);
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, w: innerWidth, h: innerHeight, minRow: Math.min(...rows) }; });
+  check('on a phone the post fits the screen with rows of 44 px or more', fit.top >= 0 && fit.bottom <= fit.h && fit.left >= 0 && fit.right <= fit.w && fit.minRow >= 44, fit);
+  await shot('4b_gate_post_phone', 'the job post on a phone in landscape');
+  await page.setViewportSize({ width: 1280, height: 720 }); await frames(3);
   const box = await E(() => { const b = document.querySelectorAll('[data-ui="post_row"]')[1] || document.querySelector('[data-ui="post_row"]'); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, id: b.dataset.id }; });
   await page.mouse.click(box.x, box.y); await frames(2);
   p = await P();

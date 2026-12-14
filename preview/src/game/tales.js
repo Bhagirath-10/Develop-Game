@@ -12,6 +12,7 @@ import { inHours } from './mission.js';
 import { NAMES, ITEMS } from './text.js';
 import { TALES, TW, TALE_NAMES, TALE_ITEMS } from './tales_words.js';
 import { registerBlipKind } from '../ui/radar_kinds.js';
+import { awayFromStalls } from './jobpost.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -19,7 +20,7 @@ const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // where he is by the hour ([from, to) game hours), and a step aside from the place (metres east, north)
 export const SPOTS = [
   { from: 6, to: 11, loc: 'loc_hastina_steps', off: [-7, -5] },
-  { from: 11, to: 16, loc: 'loc_market_lane', off: [-6, 5] },
+  { from: 11, to: 16, loc: 'loc_market_lane', off: [-15, 10] },
   { from: 16, to: 21, loc: 'loc_suta_quarter', off: [0, 5] },
 ];
 const NEAR_M = 110, FAR_M = 150, TALK_M = 3.2, AWAY_M = 12, LINE_S = 3.4;
@@ -47,7 +48,8 @@ export class Tales {
   // the spot of a place in the mission frame (F0) and in km
   spotF0(s) {
     const g = this.g; const base = g.locF0(s.loc); if (!base) return null;
-    if (!s.f0 || s.f0base.distanceToSquared(base) > 1) { s.f0base = base.clone(); s.f0 = g.onGround(g.free(base.clone().add(V(s.off[0], 0, -s.off[1])), 12, 0.6)); }
+    const eb = !!(g.economy && g.economy.built);
+    if (!s.f0 || s.f0base.distanceToSquared(base) > 1 || s.eb !== eb) { s.f0base = base.clone(); s.eb = eb; s.f0 = awayFromStalls(g, g.onGround(g.free(base.clone().add(V(s.off[0], 0, -s.off[1])), 12, 0.6))); if (this.person && this.spot === s && !this.telling) { this.g.placeNpc(this.person, s.f0.clone()); this.person.home = s.f0.clone(); } }
     return s.f0.clone();
   }
   spotKm(s) { const p = this.spotF0(s); return p ? this.g.f0ToKm(p) : null; }
