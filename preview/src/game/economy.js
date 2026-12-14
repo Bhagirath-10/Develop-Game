@@ -325,7 +325,7 @@ export class Economy {
     const n = this.keeper(s);
     const p = this.pending;
     const text = p && p.held > TAP_S ? `${this.t('stealing')} ${Math.min(100, Math.round((p.held / STEAL_S) * 100))}%`
-      : `${this.t('trade')}: ${n ? g.hud.name(s.npc) : this.t('stall_' + s.id)} · ${this.t('steal')}${this.sees(s) ? ' ' + this.t('watching') : ''}`;     // one short line: "(seen)" while the keeper looks
+      : `${this.t('trade')}: ${n ? g.hud.name(s.npc) : this.t('stall_' + s.id)} · ${this.t(this.sees(s) ? 'watching' : 'steal')}`;     // one short line: "Seen" while the keeper looks, "Hold: steal" when he looks away
     if (g.hud.lastPrompt !== text) g.hud.prompt('F', text);
   }
 

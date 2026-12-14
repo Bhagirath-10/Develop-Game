@@ -59,8 +59,8 @@ async function openPage(name, opts, query = '?q=low') {
   page.setDefaultTimeout(240000);
   page.on('pageerror', (e) => report.errors.push(`${name}: ${e}`));
   page.on('console', (m) => { if (m.type() === 'error') report.errors.push(`${name} console: ${m.text()}`); });
-  const go = async () => {
-    await page.goto(`http://127.0.0.1:${port}/${query}`, { waitUntil: 'load' });
+  const go = async (q = query) => {
+    await page.goto(`http://127.0.0.1:${port}/${q}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 300000 });
   };
   await go();
@@ -220,8 +220,10 @@ async function partCamera(P, tag) {
     const me = h.state.pos; let best = null;
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
       const k = t.model ?? 0; if (k > 6) continue; const s = 0.62 * (t.size || 1), H = M[k][0] * s;
-      const low = (t.z ?? 0) + H * 0.68 - H * 0.28; if (low > 3.4 || low < 1.4) continue;
-      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 700) continue;
+      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 900) continue;
+      // the crown's lowest leaves over the ground at the trunk (t.z is the tile's height of the tree's foot)
+      const gy = world.heightAt(new me.constructor(x, 0, z), false); if (gy === null) continue;
+      const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 3.3 || low < 1.5) continue;
       if (!best || d < best.d) best = { x, z, d, low, r: M[k][1] * s * 0.8 };
     }
     if (!best) return null;
@@ -285,7 +287,8 @@ async function partSpeech(P) {
   const next = await P.waitFor((first) => { const s = document.querySelector('#game-ui .g-sub span'); return s && s.textContent !== first ? s.textContent : null; }, r.sub, 60000);
   check('the rest of a long echo follows as its next line', !!next && next !== r.sub && r.text.includes(next.trim().slice(0, 12)), { first: r.sub, next });
   // a person speaking in a bubble (a talk answer): his name tag is not shown under it
-  await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; const n = g.npcs.get('test_speaker'); h.state.camPitch = -0.1; h.social.say(h.actorFor('mission', n), 'Namaskara. Be well.'); });
+  // (a long-lived bubble: a frame of a slow test browser takes longer than a bubble's few seconds)
+  await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; const n = g.npcs.get('test_speaker'); h.state.camPitch = -0.1; const a = h.actorFor('mission', n); h.social.bubbles.set(a.id, { a, text: 'Namaskara. Be well.', until: performance.now() + 120000 }); });
   await frames(4);
   const tag = await E(() => { const el = [...document.querySelectorAll('#labels .g-tag')].find((x) => x.dataset.npc === 'npc_o_bahu'); const b = document.querySelector('.hc-bubble'); return { tag: el ? el.style.display : null, bubble: b ? b.textContent : null }; });
   check('a person speaking in a bubble has no name tag under it', tag.bubble && tag.tag !== 'block', tag);
@@ -340,7 +343,7 @@ async function partLines(P) {
     prompts.push(await E(() => { const el = document.querySelector('#game-ui .g-prompt'); if (!el || !el.classList.contains('on')) return null; const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize); const inner = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       return { text: el.textContent, lines: Math.round(inner / (fs * 1.25)), h: inner, fs, words: el.textContent.replace(/^\S+\s/, '').trim().split(/\s+/).length }; }));
   }
-  check('the stall prompt fits on one line (the keeper looking or not), 6 words or fewer', prompts.every((p) => p && p.lines <= 1 && p.words <= 6), prompts);
+  check('the stall prompt fits on one line (the keeper looking or not), 6 words or fewer ("Trade: Healer · Hold: steal (watching you)" wrapped)', prompts.every((p) => p && p.lines <= 1 && p.words <= 6), prompts);
   await shot('stall_prompt', 'the stall prompt on one line');
 }
 
@@ -400,7 +403,7 @@ async function partTitle(P) {
   await E(async () => { await window.__preview.game.campaign().start('side_act_archery_contest'); });
   await waitFor(() => window.__preview.game._game.runner.busy && window.__preview.game._game.def && window.__preview.game._game.def.id === 'side_act_archery_contest', null, 120000);
   await E(() => window.__preview.ui.saveTo('manual_16'));
-  await go();
+  await go('?title=1&q=low');                  // (a test page skips the title unless asked for it)
   await page.waitForSelector('[data-ui="title_continue"]', { timeout: 120000 });
   await sleep(1200);
   const t = await E(() => {
