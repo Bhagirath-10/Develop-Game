@@ -128,7 +128,16 @@ async function run(name, opts, query) {
     check('the route changed with the hero', r0 !== r1 && s.routeM >= s.straightM - 1, { routeM: Math.round(s.routeM), straightM: Math.round(s.straightM) });
     // walking: the hero's own steps (W held) also re-plan within ~1.5 s
     const plans1 = s.nav.plans;
-    await page.keyboard.down('KeyW'); await frames(4); await sleep(2200); await frames(2); await page.keyboard.up('KeyW');
+    // held until he has walked 3 m and 2.2 s have passed (a frame's time is clamped to 0.25 s: on a slow runner a few
+    // frames of walking are only a metre or two)
+    const w0 = await E(() => { const st = window.__preview.state(); return { x: st.x_km, y: st.y_km }; }); const wt = Date.now();
+    await page.keyboard.down('KeyW'); await frames(4);
+    for (;;) {
+      const st = await E(() => { const q = window.__preview.state(); return { x: q.x_km, y: q.y_km }; });
+      if ((Math.hypot(st.x - w0.x, st.y - w0.y) * 1000 >= 3 && Date.now() - wt >= 2200) || Date.now() - wt > 60000 * (process.env.CI ? 3 : 1)) break;
+      await frames(1);
+    }
+    await frames(2); await page.keyboard.up('KeyW');
     s = await until('walking re-plans the route', (x) => x.nav.plans > plans1, 30000);
     R.perf.replan = { planMs: s.planMs, expanded: s.nav.expanded };
     check('a re-plan is cheap (ms)', s.planMs < 120, { planMs: Math.round(s.planMs), expanded: s.nav.expanded });
