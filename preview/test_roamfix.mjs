@@ -108,8 +108,9 @@ async function partSpots(P) {
   }
   // at the palace gate (the chamberlain's side mission) the courier job is not offered
   const gate = await E(() => { const G = window.__preview.game, g = G._game; const p = g.locF0('loc_hastinapura_palace_gate'); g.placeHero(g.onGround(g.free(p, 3, 0.4))); return true; });
-  await frames(6);
-  const atGate = await E(() => ({ offered: window.__preview.game.jobs().state().offered }));
+  await waitFor(() => window.__preview.game.jobs().state().offered !== 'archery', null, 60000);
+  await frames(30);
+  const atGate = await E(() => ({ offered: window.__preview.game.jobs().state().offered, mission: window.__preview.game._game.triggers.offered || null }));
   check('at the palace gate (the chamberlain\'s side mission) the courier job is not offered', gate && atGate.offered !== 'courier', atGate);
 }
 
@@ -215,7 +216,7 @@ async function partCamera(P, tag) {
   await waitFor(() => !!window.__preview.hero._h.mount.horse, null, 120000);
   // 1. a low tree crown, the rider's head in it: a tree near the start whose crown hangs low, the hero on his horse by its trunk
   const tree = await E(() => {
-    const P = window.__preview, h = P.hero._h, world = P.world(); const M = [[13.8, 7.7], [12.5, 7.2], [10.4, 5.0], [9.9, 4.8], [12.5, 6.3], [10.8, 5.3], [7.3, 3.7]];
+    const P = window.__preview, h = P.hero._h, world = h.world; const M = [[13.8, 7.7], [12.5, 7.2], [10.4, 5.0], [9.9, 4.8], [12.5, 6.3], [10.8, 5.3], [7.3, 3.7]];
     const me = h.state.pos; let best = null;
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
       const k = t.model ?? 0; if (k > 6) continue; const s = 0.62 * (t.size || 1), H = M[k][0] * s;
@@ -281,8 +282,7 @@ async function partSpeech(P) {
   check('the echo subtitle shows 12 words at most at a time', r.subWords > 0 && r.subWords <= 12, { sub: r.sub, words: r.subWords });
   // the rest follows as the next line
   await E(() => { window.__preview.game._game.echoes.subLeft = 0.01; });
-  await frames(8);
-  const next = await E(() => { const s = document.querySelector('#game-ui .g-sub span'); return s ? s.textContent : null; });
+  const next = await P.waitFor((first) => { const s = document.querySelector('#game-ui .g-sub span'); return s && s.textContent !== first ? s.textContent : null; }, r.sub, 60000);
   check('the rest of a long echo follows as its next line', !!next && next !== r.sub && r.text.includes(next.trim().slice(0, 12)), { first: r.sub, next });
   // a person speaking in a bubble (a talk answer): his name tag is not shown under it
   await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; const n = g.npcs.get('test_speaker'); h.state.camPitch = -0.1; h.social.say(h.actorFor('mission', n), 'Namaskara. Be well.'); });
