@@ -364,6 +364,8 @@ export class Heat {
     const g = this.g, h = this.hero();
     if (this.level <= 0 || this.busting || this.parley || g.choice || g.inputLocked()) return false;
     if (h && (h.mount.riding || h.mount.driving)) return false;
+    // by his own horse or chariot the context button gets on it (a flight from the watch, GTA style); a step away, it yields
+    if (h && (h.mount.horseNear(3) || h.mount.chariotNear())) return false;
     return !!this.nearestGuard(4);
   }
   offerYield() {
