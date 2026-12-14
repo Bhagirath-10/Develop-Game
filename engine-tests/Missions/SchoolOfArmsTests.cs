@@ -87,12 +87,9 @@ namespace Rathayuga.Tests.Missions
                 Assert.Equal(0, w.Count(null, "item_wooden_bird"));
                 Assert.Contains(w.Props.Values, p => p.Model == "wooden_bird");
 
-                // the_test, collect_arrows (fast: medal), practice (five hits: medal)
+                // the_test, then straight to practice (five hits: medal); no chores between (doc 18 OB3)
                 h.TheTest();
                 Assert.Contains("heard c_the_test", h.Events);
-                Assert.True(w.Timers.ContainsKey("arrows"), "the fail timer is on the HUD");
-                Assert.False(w.Timers.ContainsKey("arrows_fast"), "the medal timer is not");
-                h.CollectArrows();
                 Assert.Empty(w.Timers);
                 h.Practice(5);
                 Assert.Equal(5, h.Ctx.GetCounter("hits"));
@@ -107,7 +104,7 @@ namespace Rathayuga.Tests.Missions
                 MissionResult r = h.Runner.LastResult;
                 Assert.True(r.Passed);
                 Assert.Equal("honest_boy", r.OutcomeId);
-                Assert.Equal(new[] { "fast_arrows", "five_hits", "unseen" }, r.Medals.OrderBy(x => x));
+                Assert.Equal(new[] { "five_hits", "unseen" }, r.Medals.OrderBy(x => x));
                 Assert.Contains("passed honest_boy", h.Events);
                 Assert.True(h.Log.IsPassed(SchoolOfArmsHarness.Id));
                 Assert.Equal("honest_boy", h.Log.GetPassed(SchoolOfArmsHarness.Id).Outcome);
@@ -118,6 +115,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.True(f.IsTrue("ch01.refused_gossip"));
                 Assert.False(f.IsTrue("ch01.sold_gossip"));
                 Assert.True(f.IsTrue("npc.kaurava_retainer.hostile"));
+                Assert.True(f.IsTrue("ch01.horse_lent")); // the master's horse waits in free roam
                 Assert.True(f.IsTrue("unlocked.mission.ch01_ekalavya"));
                 Assert.True(f.IsTrue("unlocked.job.gopa"));
                 Assert.True(f.IsTrue("unlocked.activity.archery_range_school"));
@@ -138,7 +136,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.Equal(5, w.Dharma(null));
                 Assert.Equal(2, w.Count(null, "item_practice_bow")); // one for practice, one as reward
 
-                // Cleanup: every NPC gone, the bird target stays (cleanup.keep), spent arrows gone.
+                // Cleanup: every NPC gone, the bird target stays (cleanup.keep).
                 Assert.Empty(w.Npcs);
                 Assert.Single(w.Props);
                 Assert.Equal("wooden_bird", w.Props.Values.Single().Model);
@@ -146,7 +144,7 @@ namespace Rathayuga.Tests.Missions
                 Assert.DoesNotContain(w.Blips.Keys, k => k.StartsWith("act:") || k.StartsWith("obj:"));
 
                 // Saves: a checkpoint at each checkpoint stage, one auto save after the pass.
-                Assert.Equal(new[] { "intro", "set_target", "collect_arrows", "practice" },
+                Assert.Equal(new[] { "intro", "set_target", "practice" },
                     w.Checkpoints.Select(c => (string)c["checkpoint_stage"]));
                 Assert.Single(w.AutoSaves);
 
@@ -168,7 +166,6 @@ namespace Rathayuga.Tests.Missions
                 h.CarryBows();
                 h.SetTarget(halfSeen: true);
                 h.TheTest();
-                h.CollectArrows(secondsBefore: 95); // slower than the 90 s medal, faster than the 150 s fail
                 h.Practice(3);
                 h.Report("sell");
 
@@ -192,14 +189,14 @@ namespace Rathayuga.Tests.Missions
             JObject body = new JObject();
             using (var h = new SchoolOfArmsHarness())
             {
-                h.PlayTo("collect_arrows");
+                h.PlayTo("practice");
                 h.Run(5);
                 h.Runner.Capture(body);
                 h.W.Flags.Capture(body);
             }
             JObject active = (JObject)body["missions"]["active"];
             Assert.Equal(SchoolOfArmsHarness.Id, (string)active["id"]);
-            Assert.Equal("collect_arrows", (string)active["checkpoint_stage"]);
+            Assert.Equal("practice", (string)active["checkpoint_stage"]);
 
             using (var h2 = new SchoolOfArmsHarness())
             {
@@ -207,14 +204,13 @@ namespace Rathayuga.Tests.Missions
                 h2.W.MovePlayerTo("loc_school_range");
                 h2.Runner.Restore(body);
                 Assert.Equal(MissionState.Stage, h2.Runner.State);
-                Assert.Equal("collect_arrows", h2.Stage);
-                // The setup of earlier stages was run again: teachers, princes, the bird target, the arrows.
+                Assert.Equal("practice", h2.Stage);
+                // The setup of earlier stages was run again: teachers, princes, the bird target, the bow and arrows.
                 Assert.Equal(6, h2.W.Npcs.Count);
                 Assert.Contains(h2.W.Props.Values, p => p.Model == "wooden_bird");
-                Assert.Contains(h2.W.Props.Values, p => p.Model == "arrow_group_12");
+                Assert.Equal(1, h2.W.Count(null, "item_reed_arrows_5"));
                 Assert.Empty(h2.W.Checkpoints); // loading does not write the checkpoint again
 
-                h2.CollectArrows();
                 h2.Practice(5);
                 h2.Report("refuse");
                 Assert.True(h2.Runner.LastResult.Passed);

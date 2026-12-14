@@ -9,6 +9,7 @@ import { COLD_OPEN, ENDINGS, CREDITS, CREDITS_HI } from './strings.js';
 import { bandOf, BANDS, foundEndings, ENDING_IDS } from '../game/campaign.js';
 import { dharmaWheelSvg } from '../game/hud.js';
 import { ORGS } from '../game/text.js';
+import { ColdFight } from './coldfight.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -17,7 +18,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 // ------------------------------------------------------------------ the cold open
 export class ColdOpen {
-  constructor(ui) { this.ui = ui; this.i = -1; this.t = 0; this.dur = 1; this.staged = null; }
+  constructor(ui) { this.ui = ui; this.i = -1; this.t = 0; this.dur = 1; this.staged = null; this.fight = new ColdFight(this); }
   get g() { return this.ui.game; }
   stage() {
     const g = this.g; if (!g) return false;
@@ -29,21 +30,22 @@ export class ColdOpen {
     const side = V(-inward.z, 0, inward.x);
     const hero = g.onGround(g.free(gate.clone().addScaledVector(inward, -1.2), 3, 0.4));
     g.placeHero(hero, Math.atan2(inward.x, inward.z));
-    // the spear in his hand (a shaft and a leaf blade, 2.3 m)
-    const spear = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 2.3, 6), new THREE.MeshStandardMaterial({ color: 0x5a3c22, roughness: 0.85 }));
-    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0x8a8f94, roughness: 0.35, metalness: 0.7 }));
-    blade.position.y = 1.29; spear.add(shaft, blade); spear.position.set(-0.28, 1.15, 0.12); spear.rotation.set(0.08, 0, 0.06);
-    spear.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    g.c.hero.obj.add(spear);
+    // the spear in his hand: the hero's own (weapons.js), drawn; put back as it was after the cold open
+    const hc = g.c.heroControls; let weapons = null;
+    if (hc) {
+      const W = hc.weapons; weapons = { back: W.back, selected: W.selected, drawn: W.drawn, shieldOn: W.shieldOn, hasShield: W.hasShield, horseCarries: W.horseCarries.slice() };
+      this.hc = hc; this.arm();
+      // nobody's horse or cart stands at the camp gate (rides.js): off till the cold open is over
+      const R = hc.rides; if (R) { for (const x of [...R.list]) if (!x.taken) R.despawn(x); R.offWas = R.off; R.off = true; }
+    }
+    const was = { dharma: g.progress.dharma, standing: { ...g.progress.standing } };
     // Kripa at the gate, looking into the camp; the man who runs out of it
     const kripaAt = g.onGround(g.free(gate.clone().addScaledVector(inward, -0.6).addScaledVector(side, 2.8), 3, 0.4));
     const kripa = g.npcs.get(g.spawnNpc({ npcId: 'npc_kripa', model: 'world', entityId: 'cold_kripa' }));
     if (kripa) { g.placeNpc(kripa, kripaAt); kripa.home = kripaAt.clone(); kripa.faceTarget = gate.clone().addScaledVector(inward, 30); }
     const runFrom = g.onGround(g.free(gate.clone().addScaledVector(inward, 17).addScaledVector(side, -1.5), 5, 0.5));
     const runTo = g.onGround(g.free(gate.clone().addScaledVector(inward, 1.4), 2, 0.4));
-    const runner = g.npcs.get(g.spawnNpc({ npcId: 'npc_x_fleeing_soldier', model: 'world', entityId: 'cold_runner' }));
-    if (runner) { g.placeNpc(runner, runFrom); runner.faceTarget = hero.clone(); }
+    // (the man who runs out comes after the fight: shot())
     // the camp burning beyond the gate: soft glows (additive sprites, no light)
     const tex = glowTexture();
     const fire = new THREE.Group(); fire.name = 'cold_open_fire';
@@ -53,22 +55,47 @@ export class ColdOpen {
       s.position.copy(p); const sc = (k > 5 ? 34 : 18) + (k % 4) * 6; s.scale.set(sc, sc * 0.8, 1); s.userData.base = sc; s.userData.ph = k * 1.7;
       fire.add(s);
     }
+    // and nearer: burning tent cloth and spilled embers between the gate and the hero, low on the ground
+    for (let k = 0; k < 5; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexture(), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const sc = 1.1 + (k % 3) * 0.35;
+      const p = gate.clone().addScaledVector(inward, 9 + k * 4.5).addScaledVector(side, (k % 2 ? 1 : -1) * (5 + k * 1.6)); p.y = (g.ground(p) ?? p.y) + sc * 0.95;
+      s.position.copy(p); s.scale.set(sc, sc * 2, 1); s.userData.base = sc; s.userData.ph = k * 2.3; s.userData.low = true;
+      fire.add(s);
+    }
     g.root.add(fire);
-    this.staged = { gate, inward, side, hero, kripa, runner, runFrom, runTo, spear, fire };
+    this.staged = { gate, inward, side, hero, kripa, runner: null, runFrom, runTo, fire, weapons, was };
     return true;
   }
   unstage() {
-    const g = this.g, s = this.staged; this.staged = null; this.i = -1;
+    const g = this.g, s = this.staged;
+    if (this.fight.on) this.fight.stop();
+    this.staged = null; this.i = -1;
     if (!g) return;
-    g.coldOpen = false;
+    g.coldOpen = false; g.coldFight = false; g.sys.hpFloor = 0;
     if (!s) return;
-    g.c.hero.obj.remove(s.spear);
+    const hc = g.c.heroControls;
+    if (hc && s.weapons) { Object.assign(hc.weapons, s.weapons); hc.weapons.refresh(); }
+    if (g.economy) { g.economy.kitStr = null; g.economy.syncKit(); }        // the weapons he owns (economy.js), as they were
+    if (hc && hc.rides && hc.rides.offWas !== undefined) { hc.rides.off = hc.rides.offWas; delete hc.rides.offWas; }
     g.root.remove(s.fire); for (const sp of s.fire.children) sp.material.dispose();
     for (const id of ['cold_kripa', 'cold_runner']) g.despawnNpc(id);
+    // the cold open leaves nothing behind: no deeds of the fight, no wanted level, the Dharma as it was
+    g.progress.dharma = s.was.dharma; g.progress.standing = { ...s.was.standing };
+    if (g.echoes) g.echoes.reset();
+    if (g.heat) g.heat.reset();
+    if (g.campaign) { g.campaign.shownDharma = g.progress.dharma; g.campaign.shownStanding = { ...g.progress.standing }; g.campaign.lastReason = null; }
+    g.sys.heroHp = 100;
   }
   shot(i, dur) {
     this.i = i; this.t = 0; this.dur = dur;
     const s = this.staged; const line = COLD_OPEN[i];
+    if (s && line && line.shot === 'runner' && !s.runner) {
+      const g = this.g; const r = g.npcs.get(g.spawnNpc({ npcId: 'npc_x_fleeing_soldier', model: 'world', entityId: 'cold_runner' }));
+      if (r) { g.placeNpc(r, s.runFrom); s.runner = r; }
+      // the hero stands at his place again after the fight, facing the camp
+      g.placeHero(s.hero, Math.atan2(s.inward.x, s.inward.z));
+    }
     if (s && line && line.shot === 'runner' && s.runner) {
       // he runs out of the fire toward the gate, and stops before the spear
       const km = this.g.f0ToKm(s.runTo);
@@ -97,6 +124,19 @@ export class ColdOpen {
     return { a: head.clone().addScaledVector(I, 1.3).addScaledVector(R, 0.75).add(V(0, 0.02, 0)), b: head.clone().addScaledVector(I, 0.8).addScaledVector(R, 0.45),
       la: head.clone().add(V(0, -0.02, 0)), lb: head.clone().add(V(0, -0.03, 0)) };
   }
+  // the spear in his hands, no shield, all through the cold open (the kit of a new game, economy.js, would put them back)
+  arm() {
+    const W = this.hc && this.hc.weapons; if (!W) return;
+    if (W.back === 'spear' && W.selected === 'spear' && W.drawn && !W.hasShield && !W.shieldOn) return;
+    W.back = 'spear'; W.selected = 'spear'; W.drawn = true; W.shieldOn = false; W.hasShield = false; W.refresh();
+  }
+  // the glows flicker (also during the fight, when the game's camera is on: coldfight.js calls this)
+  flicker() {
+    if (!this.staged) return;
+    this.arm();
+    const now = performance.now() / 1000;
+    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); const fl = sp.userData.low ? 1 + 0.18 * Math.sin(now * 9.7 + sp.userData.ph * 3) : 1; sp.scale.set(sp.userData.base * f, sp.userData.base * (sp.userData.low ? 2 * fl : 0.8) * f, 1); }
+  }
   update(dt) {
     if (this.i < 0 || !this.staged) return false;
     this.t += dt;
@@ -105,11 +145,23 @@ export class ColdOpen {
     const cam = this.ui.c.camera;
     cam.position.lerpVectors(p.a, p.b, k); cam.lookAt(V().lerpVectors(p.la, p.lb, k));
     this.ui.c.looks.overview = false;
-    const now = performance.now() / 1000;
-    for (const sp of this.staged.fire.children) { const f = 1 + 0.12 * Math.sin(now * 5.3 + sp.userData.ph) + 0.07 * Math.sin(now * 11.1 + sp.userData.ph * 2); sp.scale.set(sp.userData.base * f, sp.userData.base * 0.8 * f, 1); }
+    this.flicker();
     if (this.staged.runner && this.staged.runner.task !== 'walk_to' && COLD_OPEN[this.i]?.shot !== 'wide') this.staged.runner.faceTarget = this.staged.hero.clone();
     return true;
   }
+}
+// a flame: hot at the foot, tongues going up (a small canvas, made once)
+let flameTex = null;
+function flameTexture() {
+  if (flameTex) return flameTex;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+  x.globalCompositeOperation = 'lighter';
+  for (const [cx, w, h, a] of [[32, 26, 120, 0.55], [24, 14, 80, 0.45], [41, 13, 92, 0.45], [32, 12, 60, 0.8]]) {
+    const gr = x.createRadialGradient(cx, 112, 2, cx, 112, h);
+    gr.addColorStop(0, `rgba(255,236,170,${a})`); gr.addColorStop(0.25, `rgba(255,150,40,${a * 0.85})`); gr.addColorStop(0.7, `rgba(220,60,10,${a * 0.35})`); gr.addColorStop(1, 'rgba(160,30,0,0)');
+    x.fillStyle = gr; x.beginPath(); x.ellipse(cx, 120 - h / 2, w, h / 2, 0, 0, Math.PI * 2); x.fill();
+  }
+  flameTex = new THREE.CanvasTexture(c); flameTex.colorSpace = THREE.SRGBColorSpace; return flameTex;
 }
 let glowTex = null;
 function glowTexture() {

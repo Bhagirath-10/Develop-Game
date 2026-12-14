@@ -23,6 +23,9 @@ import { ProfileUi } from './profile_ui.js';          // player profiles, the Jo
 import { PW } from './profile_words.js';
 import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
+import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
+import { FIGHT, openingCss } from './coldfight.js';
+const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -112,6 +115,7 @@ class Ui {
   frozen() { return this.mode === 'pause' || this.mode === 'loading' || (this.mode === 'menu' && this.stack.length > 1); }
   // per frame: play time, autosave timer, the camera of the title and the opening (true: the UI placed the camera)
   update(dt) {
+    if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -152,7 +156,7 @@ class Ui {
     this.render();
   }
   pause(tab) {
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || this.cold.fight.on) return;
     this.stack = tab ? ['pause', tab] : ['pause'];
     audio.ui('pause');
     this.setMode('pause');
@@ -660,9 +664,12 @@ class Ui {
     this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
     this.fadeIn();
-    const sub = this.layer.querySelector('.in-sub span'), place = this.layer.querySelector('.in-place');
+    let sub, place;
+    const grab = () => { sub = this.layer.querySelector('.in-sub span'); place = this.layer.querySelector('.in-place'); };
+    grab();
     const say = (text, cls) => { sub.textContent = text; sub.className = cls || ''; sub.parentNode.classList.remove('on'); void sub.offsetWidth; sub.parentNode.classList.add('on'); };
     let beat = 0, skipped = false;
+    this.fightResult = null;
     for (let k = 0; staged && k < COLD_OPEN.length && this.introToken === token; k++, beat++) {
       const L = COLD_OPEN[k]; const text = this.tx(L); const dur = lineSeconds(text);
       this.cold.shot(k, dur + 0.6);
@@ -671,8 +678,25 @@ class Ui {
       say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr');
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) { skipped = true; break; }
+      // the fight at the gate (coldfight.js): the player's hands on the spear, then back to the story's camera
+      if (L.then === 'fight' && this.introToken === token) {
+        this.cold.i = -1;
+        this.setMode('play');
+        this.fightResult = await this.cold.fight.start();
+        if (this.introToken !== token) return;
+        this.setMode('intro'); grab();
+      }
     }
-    // "Years earlier…": out of the night into the morning of chapter 1
+    // the title card, then "Years earlier…": out of the night into the morning of chapter 1
+    if (staged && !skipped && this.introToken === token) {
+      place.classList.remove('on'); sub.parentNode.classList.remove('on');
+      openingCss();
+      const tc = el('div', 'in-title', this.layer, `<b>${esc(ow(this.lang, 'title'))}</b><small>${esc(ow(this.lang, 'subtitle'))}</small>`);
+      this.introIndex = beat++;
+      audio.ui('start');
+      if (await this.waitIntro(TITLE_S * 1000, token)) skipped = true;
+      tc.classList.add('out'); await sleep(450); tc.remove();
+    }
     if (staged && !skipped && this.introToken === token) {
       const card = el('div', 'in-years', this.layer, `<span>${esc(this.t('years_earlier'))}</span>`);
       place.classList.remove('on'); sub.parentNode.classList.remove('on');
@@ -834,6 +858,7 @@ class Ui {
   }
   autosave() {
     if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;   // the older tests keep their storage clean
+    if (this.cold.staged) return;                                    // nothing of the cold open is saved
     if (this.restoring || this.autoPending) return;                  // putting a save back is not new progress
     this.autoPending = true;
     setTimeout(() => {
@@ -1062,6 +1087,10 @@ class Ui {
       holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot), playEnding: (id) => u.playEnding({ id, found: foundEndings() }),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
+      // the scripted parts of the opening in seconds (a line's time, the cards), for test_opening.mjs's clock
+      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 2.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
+      // the cold open's fight: its state, and the end of it (as holding Skip does)
+      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };
