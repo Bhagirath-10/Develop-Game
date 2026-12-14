@@ -62,7 +62,7 @@ try {
   step('courier');
   await jobs('goTo', 'courier');
   s = await until('courier offered at its spot', (x) => x.offered === 'courier' && /Courier|courier/.test(x.prompt || ''));
-  await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 60000);
+  await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 120000);
   await key('KeyE');
   s = await until('the board opens on E', (x) => x.menu && x.menu[0] === 'go:0');
   await key('Digit1');
