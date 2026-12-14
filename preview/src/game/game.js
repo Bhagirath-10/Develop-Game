@@ -17,6 +17,8 @@ import { Activities } from './activities.js';
 import { Echoes } from './echoes.js';
 import { Memory } from './memory.js';
 import { Encounters } from './encounters.js';
+import { Tales } from './tales.js';
+import { JobPost } from './jobpost.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
@@ -175,6 +177,7 @@ class Game {
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
     if (this.campaign) this.memory = new Memory(this);       // remembered by name, the reason where it bites (memory.js)
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
+    if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     this.setupInput();
     this.setHelp();
@@ -1103,6 +1106,7 @@ class Game {
     if (this.echoes) this.echoes.tick(gdt);
     if (this.memory) this.memory.tick(gdt);
     if (this.encounters) this.encounters.tick(gdt);
+    if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
@@ -1163,6 +1167,7 @@ class Game {
     if (t.offered) { const od = t.missions[t.offered] || this.runner.missions[t.offered] || this.def; hud.prompt('E', `${hud.t('start')}: ${this.text(od.title)}`); return; }
     const jp = this.jobs && this.jobs.promptText(); if (typeof jp === 'string') { hud.prompt('E', jp || null); return; }
     const ep = this.encounters && this.encounters.promptText(); if (typeof ep === 'string') { hud.prompt('E', ep || null); return; }
+    const tp = this.tales && (this.tales.promptText() ?? this.jobpost.promptText()); if (typeof tp === 'string') { hud.prompt('E', tp || null); return; }
     const drop = this.droppedNear(); if (drop) { hud.prompt('E', `${hud.t('pick')}: ${hud.item(drop.item)}`); return; }
     const n = this.nearestTalkable(); if (n) { hud.prompt('E', `${hud.t('talk')}: ${hud.name(n.npcId)}`); return; }
     const tv = this.travelNow(); if (tv) { hud.prompt('E', `${hud.t('travel')}: ${this.text(tv.mission.title)} · ${tv.km.toFixed(1)} km`); return; }
@@ -1177,6 +1182,7 @@ class Game {
     if (this.triggers.offered) { this.triggers.accept(this.triggers.offered); return true; }
     if (this.jobs && this.jobs.interact()) return true;
     if (this.encounters && this.encounters.interact()) return true;
+    if (this.tales && (this.tales.interact() || this.jobpost.interact())) return true;
     const drop = this.droppedNear();
     if (drop) { this.hub.inventory.give(drop.item, 1); this.despawnProp(drop.id); return true; }
     const n = this.nearestTalkable();
@@ -1230,6 +1236,7 @@ class Game {
     if (this.choice && /^Digit[1-9]$/.test(e.code)) { const c = this.choice.choices[Number(e.code.slice(5)) - 1]; if (c) this.choose(c.id); return true; }
     if (this.jobs && this.jobs.key(e)) return true;
     if (this.encounters && this.encounters.key(e)) return true;
+    if (this.jobpost && this.jobpost.key(e)) return true;
     if (this.sys.key(e)) return true;
     switch (e.code) {
       case 'KeyI': document.body.classList.toggle('debug'); return true;
@@ -1543,6 +1550,8 @@ class Game {
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       jobs: () => (g.jobs ? g.jobs.testApi() : null),
       encounters: () => (g.encounters ? g.encounters.testApi() : null),
+      tales: () => (g.tales ? g.tales.testApi() : null),
+      jobpost: () => (g.jobpost ? g.jobpost.testApi() : null),
       opening: () => (g.opening ? g.opening.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
