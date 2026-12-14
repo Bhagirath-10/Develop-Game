@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
+import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
@@ -155,8 +156,18 @@ export class Radar {
     const g = this.game();
     // the watch's search area: red and saffron by turns, like the lamps of the night watch
     const h = this.heatKm();
+    // the hot places (doc 18 HUD6, heat_eyes.js): where a crime was seen, watched till dawn: a dashed, hatched ring
+    const hot = g && g.heat && typeof g.heat.hotKm === 'function' ? g.heat.hotKm() : null;
+    if (hot) for (const p of hot) {
+      S(p.x, p.y, q); const r = p.r * 1000 * k; if (Math.hypot(q[0] - c, q[1] - c) > rim + r) continue;
+      ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(243,156,31,0.14)'; ctx.fill(); ctx.clip();
+      ctx.strokeStyle = 'rgba(160,70,20,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = -r; x < r; x += 9) { ctx.moveTo(q[0] + x, q[1] - r); ctx.lineTo(q[0] + x + 2 * r, q[1] + r); }
+      ctx.stroke(); ctx.restore();
+      ctx.setLineDash([8, 6]); ctx.strokeStyle = '#f39c1f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
     if (h) {
-      S(h.x, h.y, q); const r = h.r * 1000 * k; const on = Math.floor(now / 420) % 2 === 0;
+      S(h.x, h.y, q); const r = h.r * 1000 * k; const on = access.calm || Math.floor(now / 420) % 2 === 0;
       ctx.fillStyle = on ? 'rgba(214,48,36,0.30)' : 'rgba(243,156,31,0.30)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
@@ -183,7 +194,7 @@ export class Radar {
     ctx.restore();
     // the rim and the north mark on it
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(27,20,13,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 1, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (!access.calm && Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
     const nx = c - Math.sin(th) * (rim - 18), ny = c - Math.cos(th) * (rim - 18);
     ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(nx, ny, 17, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#e0ad4f'; ctx.lineWidth = 2; ctx.stroke();

@@ -207,7 +207,7 @@ const state = {
 
 // ---------------------------------------------------------------- the menus round the world (src/ui): title, pause, map, saves ...
 // tune: what the settings and the gamepad change in the walker (invert look, camera shake, the left stick)
-const tune = { invertY: false, shake: 1, pad: { x: 0, y: 0 } };
+const tune = { invertY: false, shake: 1, motion: 1, pad: { x: 0, y: 0 } };      // motion 0: Settings > Less motion (src/ui/access.js)
 const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
@@ -755,7 +755,7 @@ function updateCamera(dt) {
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
   // a wider view when running and in fast travel
-  setFov(cam.baseFov + 7 * run + (state.fast ? 9 : 0), dt * 3);
+  setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);

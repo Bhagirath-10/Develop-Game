@@ -1,12 +1,16 @@
 // The bow outside the archery minigame (doc 08 C3.2, C7, C4): aim over the shoulder, hold to draw (strength 0..1 in
-// 0.9 s), let go to shoot, on foot and from a horse (sway grows with the gait, doc 08 C10).  On a phone the aim locks
-// onto the best target in a 25 degree cone up to 40 m (doc 08 C7.1 Full lock); on a desktop it is free aim.
+// 0.9 s), let go to shoot, on foot and from a horse (sway grows with the gait, doc 08 C10).  On a phone and a pad the
+// aim assist (doc 18 MO8, Settings > Aim assist: Off / Low / High, src/ui/access.js AIM) turns the view gently toward
+// a foe near the reticle (Low: 6 degrees, High: 10), never one beyond; High also bends the arrow onto a foe within
+// 2.5 degrees of the reticle.  A foe locked in the fight (melee.js) is followed whatever the setting; on a desktop
+// with the mouse it is free aim.
 // Dhyana (C4): slow time to 0.3, mark up to four targets (the reticle passing over them, or a tap on a phone), let go
 // and the marked arrows fly one after another, 0.25 s apart; the bar drains 12 a second and 5 a mark.
 // The archery minigame of the mission (game.js arch) keeps its own draw and shot; this file only plays the hero's
 // bow clips for it.
 import * as THREE from 'three';
 import { aimDirection } from '../archery.js';
+import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const DHYANA = { max: 100, drain: 12, mark: 5, slow: 0.3, regen: 1.5, maxMarks: 4, gap: 0.25 };
@@ -47,7 +51,7 @@ export class Bow {
     if (on === this.aiming) return;
     this.aiming = on; g.aiming = on;
     if (!on) { this.cancelDraw(); if (this.focus) this.endFocus(); g.aimOverride = null; this.target = null; g.hud.reticle.classList.remove('on'); }
-    else { g.hud.reticle.classList.add('on'); this.h.state.yaw = this.h.state.camYaw; }
+    else { g.hud.reticle.classList.add('on'); this.h.state.yaw = this.h.state.camYaw; this.levelT = 0.35; }
   }
   startDraw() { if (!this.aiming) this.setAim(true); if (this.h.weapons.arrows <= 0) return; this.drawing = true; this.h.audioBow('draw'); }
   cancelDraw() { this.drawing = false; this.draw = 0; }
@@ -83,6 +87,34 @@ export class Bow {
       const n = g.npcs.get(target.id); if (!n) return;
       if (g.sys.isFoe(n)) { g.sys.damage(n, 18 + 22 * draw, true, true); this.hits++; this.log.push('hit ' + n.id); if (n.down) this.dhyana = Math.min(DHYANA.max, this.dhyana + 5); }
     }
+  }
+
+  // ---- the aim assist (doc 18 MO8): the melee lock is followed; else on touch / a pad a foe near the reticle pulls
+  assist(real) {
+    const h = this.h, g = this.game, A = aimAssist();
+    const lock = h.melee.lock;
+    let t = null, full = false;
+    if (lock) { t = { id: 'lock', centre: () => lock.head(V()).add(V(0, -0.35, 0)) }; full = true; }
+    else if (A && h.input.device !== 'kb') t = this.best(A.cone, 40);
+    this.target = t;
+    const st = h.state, cam = h.camera;
+    let gap = null;
+    if (t) {
+      const c = t.centre(); const dx = c.x - cam.position.x, dy = c.y - cam.position.y, dz = c.z - cam.position.z;
+      const wantYaw = full ? Math.atan2(c.x - st.pos.x, c.z - st.pos.z) : Math.atan2(dx, dz), wantPitch = Math.atan2(dy, Math.hypot(dx, dz));
+      let dYaw = wantYaw - st.camYaw; dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+      const dPitch = wantPitch - st.camPitch;
+      gap = THREE.MathUtils.radToDeg(Math.hypot(dYaw, dPitch));
+      // a lock follows fast; the assist eases, capped (the player's own drag always wins)
+      const k = Math.min(1, real * (full ? 6 : A.rate));
+      let sy = dYaw * k, sp = dPitch * k;
+      if (!full) { const cap = THREE.MathUtils.degToRad(A.max) * real, m = Math.hypot(sy, sp); if (m > cap) { sy *= cap / m; sp *= cap / m; } }
+      st.camYaw += sy; if (!full) st.camPitch = THREE.MathUtils.clamp(st.camPitch + sp, -1.2, 0.5);
+    }
+    // the arrow is bent onto the target only by a lock, or (High) when the reticle is already on it
+    const bend = t && !this.focus && (full || (A && A.magnet > 0 && gap !== null && gap <= A.magnet));
+    g.aimOverride = bend ? t.centre : null;
+    this.gap = gap;
   }
 
   // ---- dhyana
@@ -125,16 +157,9 @@ export class Bow {
     if (this.aiming) {
       h.state.yaw = h.state.camYaw;
       if (this.drawing) this.draw = Math.min(1, this.draw + real / DRAW_S);
-      // aim help: Full lock on the phone (doc 08 C7.1, C7.3); the melee lock-on target counts too
-      const lockOk = h.input.device !== 'kb' || h.melee.lock;
-      const t = lockOk ? (h.melee.lock ? { id: 'lock', centre: () => h.melee.lock.head(V()).add(V(0, -0.35, 0)) } : this.best()) : null;
-      this.target = t;
-      g.aimOverride = t && !this.focus ? t.centre : null;
-      if (t && lockOk) {
-        // the camera turns toward the target a little each frame
-        const c = t.centre(); const want = Math.atan2(c.x - h.state.pos.x, c.z - h.state.pos.z);
-        let d = want - h.state.camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); h.state.camYaw += d * Math.min(1, real * 6);
-      }
+      // the bow comes up to the eye: a view looking down at the ground levels out in the first moment of the aim
+      if (this.levelT > 0) { this.levelT -= real; if (h.state.camPitch < -0.1) h.state.camPitch += (-0.06 - h.state.camPitch) * Math.min(1, real * 10); }
+      this.assist(real);
       if (this.focus) {
         this.dhyana = Math.max(0, this.dhyana - DHYANA.drain * real);
         // rank 2: the reticle passing over a target marks it (desktop); taps mark on a phone (markAtScreen)

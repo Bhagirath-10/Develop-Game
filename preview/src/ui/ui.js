@@ -22,6 +22,7 @@ import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
 import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
 import { PW } from './profile_words.js';
+import './access_words.js';                                 // the words of the Access settings and the aim assist
 import './hudmode_words.js';                                // the words of the HUD modes and the touch layout editor
 import { openTouchEditor, touchEditor } from './touch_editor.js';   // Settings > Touch layout
 import { loadLayout } from './touch_layout.js';
@@ -348,6 +349,12 @@ class Ui {
       ['touch_button_opacity', 'slider', 20, 100, 5, '%'],
       ['touch_button_scale', 'slider', 75, 150, 5, '%'],
       ['touch_layout', 'button', 's_touch_edit', null, null, null, 's_touch_note'],
+      ['aim_assist', 'choice', [['off', 's_off'], ['low', 'a_low'], ['high', 'a_high']], 's_aim_note'],
+      ['group', 's_group_access'],
+      ['big_text', 'toggle', null, null, null, null, 's_big_note'],
+      ['reduce_motion', 'toggle', null, null, null, null, 's_calm_note'],
+      ['color_marks', 'toggle', null, null, null, null, 's_marks_note'],
+      ['hold_to_toggle', 'toggle', null, null, null, null, 's_taps_note'],
       ['group', 's_group_sound'],
       ['master_volume', 'slider', 0, 100, 5, '%', 's_audio_note'],
       ['music', 'toggle'],
@@ -360,7 +367,8 @@ class Ui {
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
     hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', touch_layout: 's_touch_layout',
-    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf' };
+    master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf',
+    aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
     body.classList.add('set');
     const list = el('div', 'set-list', body); const note = el('div', 'set-note', body);
@@ -418,6 +426,7 @@ class Ui {
       if (l !== this.lang) { this.lang = l; document.documentElement.lang = l; if (this.game) this.game.hud.setLang(l); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     } else if (key === 'quality') { this.applyQuality(false); if (!quiet) { const f = this.focusedKey(); this.render(); this.refocus(f); } }
     else if (key === 'invert_look' || key === 'camera_shake') this.applyTune();
+    else if (key === 'reduce_motion') { this.applyTune(); applyCss(s); }
     else if (key === 'show_perf') this.applyPerf();
     else if (key === 'music' || /_volume$/.test(key)) audio.setVolumes(s);
     else applyCss(s);
@@ -429,7 +438,7 @@ class Ui {
   }
   focusedKey() { const f = this.layer.querySelector('[data-f].focus'); return f && f.dataset.ui; }
   refocus(id) { const f = id && this.layer.querySelector(`[data-ui="${id}"]`); if (f) this.focusEl(f); }
-  applyTune() { this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = this.settings.camera_shake / 100; }
+  applyTune() { const calm = this.settings.reduce_motion ? 0 : 1; this.c.tune.invertY = !!this.settings.invert_look; this.c.tune.shake = (this.settings.camera_shake / 100) * calm; this.c.tune.motion = calm; }
   // the performance readout (src/ui/perf.js): FPS, frame time, tier, drawing size, draws, GPU, load times
   perfRows() { return [['show_perf', 'toggle', null, null, null, null, 's_perf_note']]; }
   applyPerf() { if (this.c.showPerf) this.c.showPerf(!!this.settings.show_perf || this.P.get('perf') === '1'); }

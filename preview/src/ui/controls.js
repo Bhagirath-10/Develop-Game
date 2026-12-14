@@ -12,6 +12,7 @@ import { WHEEL_ORDER } from '../game/player/weapons.js';
 import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
 import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
+import { access } from './access.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -156,6 +157,11 @@ const BTN = [['attack', 'A'], ['second', 'B'], ['third', 'C'], ['dodge', 'D'], [
 const RAIL = ['satchel', 'quick', 'whistle', 'patra', 'more'];
 const TRAY = ['patra', 'view'];
 const ACTION = ['attack', 'second', 'third', 'dodge', 'target', 'faster', 'slower', 'context'];
+// Settings > Tap, not hold (doc 18 HUD8, access.js): the held buttons as taps.  LATCH: a tap keeps it down until the
+// next tap (the guard, the bow's draw); DOUBLE: a double tap is the hold's own meaning (a hold still works as ever)
+const LATCH = new Set(['block', 'draw']);
+const DOUBLE = { attack: 'heavy', weapon: 'wheel', whistle: 'chariot' };
+const DOUBLE_MS = 380;
 // the verb of a mission prompt ("Start: The bows" -> "Start"), for the context button's one word
 const verbOf = (p) => String(p || '').split(/[:·(]/)[0].trim();
 
@@ -311,6 +317,7 @@ export class Controls {
     if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
     if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
+    if (access.taps && this.tapInstead(b, act, down)) return;
     const inp = this.h.input;
     if (down) inp.press('t:' + act); else inp.release('t:' + act);
     // the draw button aims too while held
@@ -360,6 +367,8 @@ export class Controls {
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
         // a tap while in dhyana: mark the target under it (doc 08 C4.4)
         else if (dt < 450 && Math.hypot(dx, dy) < 14 && this.h.bow.focus) this.h.bow.markAtScreen(t.clientX, t.clientY);
+        // a tap on a foe in a fight: lock onto him (doc 18 MO8)
+        else if (dt < 450 && Math.hypot(dx, dy) < 14 && (this.h.ctxNow === 'melee' || this.h.ctxNow === 'foot') && !this.h.bow.aiming) this.h.melee.lockAtScreen(t.clientX, t.clientY);
       }
     };
     cv.addEventListener('touchend', end); cv.addEventListener('touchcancel', end);
@@ -372,6 +381,33 @@ export class Controls {
   }
 
   // ---- panels
+  // Tap, not hold: true when the press was taken here (a latch, the double tap's second press and its lift)
+  tapInstead(b, act, down) {
+    const h = this.h, inp = h.input;
+    if (LATCH.has(act)) {
+      if (!down) return true;                                   // the lift: it stays on
+      if (b._latch) this.unlatch(b); else { b._latch = act; b.classList.add('lit'); inp.press('t:' + act); if (act === 'draw') inp.press('t:aim'); }
+      return true;
+    }
+    if (act === 'satchel') { if (down) h.toggleSatchel(!h.satchelOpen); return true; }      // the quick slot has its own button
+    const dbl = DOUBLE[act]; if (!dbl) return false;
+    const now = performance.now();
+    if (down && now - (b._tapT || -1e9) < DOUBLE_MS) {
+      b._tapT = -1e9; b._dbl = true;
+      if (dbl === 'heavy') inp.tap('t:heavy');
+      else if (dbl === 'wheel') { if (!h.wheelOpen) h.openWheel(); }
+      else if (dbl === 'chariot') h.mount.callChariot();
+      return true;
+    }
+    if (down) { b._tapT = now; return false; }
+    if (b._dbl) { b._dbl = false; return true; }               // the double tap's lift: nothing more
+    return false;
+  }
+  unlatch(b) { const act = b._latch; if (!act) return; b._latch = null; b.classList.remove('lit'); const inp = this.h.input; inp.release('t:' + act); if (act === 'draw') inp.release('t:aim'); }
+  // a latched button that went away or changed its meaning, or the setting turned off: let it go
+  checkLatches() {
+    for (const b of Object.values(this.btn)) if (b._latch && (!access.taps || !b.classList.contains('on') || (this.meaning?.[b.dataset.hc] || b.dataset.hc) !== b._latch)) this.unlatch(b);
+  }
   // a menu just opened by a tap: the click the browser makes of that same tap must not choose a row under the finger
   fresh() { return performance.now() - (this.openedAt || 0) < 400; }
   toast(text, secs = 1.5) { const d = el('div', 'g-toastline', this.toastEl, esc(text)); setTimeout(() => d.remove(), secs * 1000); }
@@ -446,6 +482,7 @@ export class Controls {
     // the rest ten times a second
     if (now - this.tick < 100) return; this.tick = now;
     this.hudMode.update(now);
+    this.checkLatches();
     this.place();
     this.link();
     // a menu with the screen: the play HUD steps aside; the talk menu keeps the radar, the stick goes
