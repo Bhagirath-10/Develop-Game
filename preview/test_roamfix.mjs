@@ -220,8 +220,8 @@ async function partCamera(P, tag) {
     const me = h.state.pos; let best = null;
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
       const k = t.model ?? 0; if (k > 6) continue; const s = 0.62 * (t.size || 1), H = M[k][0] * s;
-      const low = (t.z ?? 0) + H * 0.68 - H * 0.28; if (low > 3.2 || low < 1.8) continue;
-      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 160) continue;
+      const low = (t.z ?? 0) + H * 0.68 - H * 0.28; if (low > 3.4 || low < 1.4) continue;
+      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 700) continue;
       if (!best || d < best.d) best = { x, z, d, low, r: M[k][1] * s * 0.8 };
     }
     if (!best) return null;
