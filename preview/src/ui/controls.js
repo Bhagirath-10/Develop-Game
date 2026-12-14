@@ -124,7 +124,7 @@ body.hero-touch .hc-row { min-height: 46px; }
 /* a menu with the screen (satchel, wheels, a stall, the Patra): the play HUD steps aside */
 body.hc-modal #minimap, body.hc-modal .ui-pausebtn, body.hc-modal #hero-ui .hc-bars, body.hc-modal #hero-ui .hc-status, body.hc-modal #hero-ui .hc-stick,
 body.hc-modal #hero-ui .hc-btn:not(.keep), body.hc-modal #game-ui .g-top, body.hc-modal #game-ui .g-feed, body.hc-modal #game-ui .g-heat, body.hc-modal #game-ui .g-right,
-body.hc-modal #game-ui .g-teaser, body.hc-modal #game-ui .g-jobcard, body.hc-modal #game-ui .g-bottom, body.hc-modal #hero-ui .pt-chip { visibility: hidden !important; }
+body.hc-modal #game-ui .g-teaser, body.hc-modal #game-ui .g-jobcard, body.hc-modal #game-ui .g-bottom, body.hc-modal #hero-ui .pt-chip, body.hc-modal #game-ui .g-minigame { visibility: hidden !important; }
 body.hc-menu #hero-ui .hc-stick { visibility: hidden; }
 `;
 

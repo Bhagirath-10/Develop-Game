@@ -21,7 +21,8 @@
 //   minigame the palace courier (side_courier_palace): the words to say back are the chamberlain's message (the data
 //           keeps them as a|b|c and they fell back to "word for word as it was given"); the box says "Say it back ·
 //           Round 1 / 11", not "recite message (preview minigame)", in Hindi too; "Old chamberlain", not "S old chamberlain"; the journal says "Side work" over it,
-//           not "Chapter undefined · Mission".
+//           not "Chapter undefined · Mission"; the Patra opened over it hides the small game's box (they showed
+//           through each other).
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720 and (labels) a phone held sideways (Pixel 7 landscape), ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -267,6 +268,11 @@ async function partMinigame() {
   const hi = await E(() => document.querySelector('.g-minigame') ? document.querySelector('.g-minigame').textContent : '');
   check('the small game\'s title in Hindi when Hindi is chosen', /दोहराएँ/.test(hi) && !/Say it back|Round/.test(hi), hi);
   await E(() => window.__preview.game._game.hud.setLang('en'));
+  // the Patra opened over the small game: the game's box steps aside (it showed through the Patra's list)
+  await E(() => window.__preview.hero._h.patra.show(true)); await frames(3); await sleep(300);
+  const under = await E(() => { const m = document.querySelector('.g-minigame'); return { modal: document.body.classList.contains('hc-modal'), shown: !!m && m.checkVisibility({ checkVisibilityCSS: true }) }; });
+  check('the Patra over the small game hides the game\'s box', under.modal && !under.shown, under);
+  await E(() => window.__preview.hero._h.patra.show(false)); await frames(2);
   // the pause menu's journal over a side mission (no chapter): "Side work", not "Chapter undefined · Mission"
   await page.keyboard.press('Escape'); await sleep(1200);
   if ((await E(() => window.__preview.ui.mode())) === 'pause') { await page.click('[data-ui="journal"]').catch(() => {}); await sleep(1200); }
