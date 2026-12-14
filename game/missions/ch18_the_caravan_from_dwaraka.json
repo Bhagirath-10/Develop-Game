@@ -707,7 +707,7 @@
   },
   "payoffs": [
     {"id": "po_kripa_night_mercy", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_mercy", "en": "That night at the camp gate, you stood between the sword and the sleeping. I saw.", "hi": "उस रात शिविर के फाटक पर तुम तलवार और सोते लोगों के बीच खड़े थे। मैंने देखा।"}},
-    {"id": "po_kripa_night_stood_by", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_stood_by", "en": "That night at the camp gate, you stood by, as I did. We carry it both.", "hi": "उस रात शिविर के फाटक पर तुम भी मेरी तरह खड़े देखते रहे। वह बोझ हम दोनों उठाते हैं।"}},
+    {"id": "po_kripa_night_stood_by", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_stood_by", "en": "That night at the camp gate, you stood by, as I did. We both carry it.", "hi": "उस रात शिविर के फाटक पर तुम भी मेरी तरह खड़े देखते रहे। वह बोझ हम दोनों उठाते हैं।"}},
     {"id": "po_kripa_night_blood", "stage": "the_departure", "speaker": "npc_kripa", "text": {"key": "d.ch18_the_caravan_from_dwaraka.payoff.po_kripa_night_blood", "en": "That night at the camp gate, your sword was wet too. I have not forgotten.", "hi": "उस रात शिविर के फाटक पर तुम्हारी तलवार भी भीगी थी। मैं भूला नहीं।"}}
   ],
   "dialogue": [
