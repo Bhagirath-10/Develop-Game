@@ -5,6 +5,8 @@
 //           in ch01 "Take the bows to the range") mounts the horse; before, E opened a talk with the master (the touch
 //           context button already mounted) and the prompt said "Talk: Armoury master".  Then the bows are ridden to
 //           the range from the west with the keys (A / D steer, W the gait) and the stage finishes on horseback.
+//           In ch01's first cutscene (letterbox, input locked) no "E Talk" prompt is shown (the hero's talk prompt came
+//           back over every cutscene, choice and pass / fail screen on a desktop).
 //   banner  the review walker's "Preview, not the game" label is not shown over the game.
 // Desktop 1280 x 720, ?q=low.
 //   node preview/test_roamqa.mjs            (after: npm run build)      Env: ROAMQA_PARTS=mount,banner
@@ -57,8 +59,15 @@ async function partMount() {
   step('ch01 at the armoury master');
   await E(() => { const P = window.__preview, g = P.game._game; P.ui.skipToPlay(); if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); P.game.face(g.def.giver.npc); g.triggers.accept(g.def.id); });
   await frames(4);
-  for (let i = 0; i < 40; i++) { const s = await G(); if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
+  // the master's first lines are a cutscene (letterbox, input locked): no "E Talk: Armoury master" prompt over it
+  for (let i = 0; i < 30 && !(await G()).cine; i++) await frames(1);
+  await frames(3);
   let s = await G();
+  const promptEl = await E(() => { const b = document.querySelector('#game-ui .g-prompt'); return b && b.classList.contains('on') ? b.textContent : null; });
+  check('in the ch01 cutscene no talk prompt is shown (desktop)', s.cine && !s.prompt && !promptEl, { cine: s.cine, prompt: s.prompt, shown: promptEl, conversation: s.conversation });
+  await shot('cutscene', 'the master\'s first lines: letterbox, no prompt');
+  for (let i = 0; i < 40; i++) { const s = await G(); if (s.stage === 'carry_bows' && !s.cine && !s.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
+  s = await G();
   check('ch01: "Take the bows to the range", the bows in hand', s.stage === 'carry_bows' && s.items.item_bow_bundle === 1, { stage: s.stage, items: s.items });
   // the horse whistled (H tapped), it comes and waits by him; the master stands by him (within 3 m)
   await page.keyboard.press('KeyH'); await frames(1);

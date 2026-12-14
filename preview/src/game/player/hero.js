@@ -125,9 +125,10 @@ export class HeroControl {
       const dmg = this.melee.incoming(amount, att);
       if (dmg > 0) { this.origHurt(dmg); this.ui.flash(); }
     };
-    // the mission's talk prompt is not shown over a foe (the context there is the fight)
+    // the mission's talk prompt is not shown over a foe (the context there is the fight); none in a cutscene, a choice or
+    // a pass / fail screen (the mission cleared it: the talk prompt and the mount prompt are not put back)
     const prompt = g.updatePrompt.bind(g);
-    g.updatePrompt = () => { prompt(); const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st === 'mount' || st === 'board' || (st && g.hud.lastPrompt)) g.hud.prompt('E', this.w(st)); else if (!st) this.social.prompt(); };
+    g.updatePrompt = () => { prompt(); if (g.inputLocked()) return; const n = !g.hud.lastPrompt || g.triggers.offered ? null : g.nearestTalkable(); if (n && g.sys.isFoe(n)) g.hud.prompt(null); const st = this.seatAction(); if (st === 'mount' || st === 'board' || (st && g.hud.lastPrompt)) g.hud.prompt('E', this.w(st)); else if (!st) this.social.prompt(); };
     const sees = g.watcherSees.bind(g);
     g.watcherSees = (w, p) => {
       const d = sees(w, p); if (d === null || p) return d;
