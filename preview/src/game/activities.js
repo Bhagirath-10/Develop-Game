@@ -577,7 +577,7 @@ export class Activities {
       state: () => ({ run: j.run ? { kind: j.run.kind, stage: j.run.stage, wager: j.run.wager, t: r1(j.run.t), left: j.run.left != null ? r1(j.run.left) : null, to: j.run.to || null, score: j.run.score ?? null, rival: j.run.rival ?? null, next: j.run.next ?? null, rd: j.run.rd != null ? Math.round(j.run.rd) : null } : null,
         offered: j.offered, menu: j.menu ? j.menu.list.map((x) => x.id) : null, people: [...j.people.keys()], rec: JSON.parse(JSON.stringify(j.rec)), card: j.lastCard || null, money: g.money, dharma: g.progress.dharma,
         standing: g.progress.standing.city || 0, blips: [...g.hud.blips.entries()].filter(([id]) => id.startsWith('job:')).map(([id, b]) => ({ id, kind: b.kind, letter: b.letter || null, label: b.label || null })),
-        timer: g.hud.timers.get('job') ? r1(g.hud.timers.get('job').left) : null, objective: g.hud.render.objective, status: j.statText, prompt: g.hud.lastPrompt, horse: !!j.horse }),
+        timer: g.hud.timers.get('job') ? r1(g.hud.timers.get('job').left) : null, objective: g.hud.render.objective, status: j.statText, prompt: g.hud.lastPrompt, horse: !!j.horse, simT: r1(j.simT) }),
       spot: (kind) => { const k = j.spotKm(kind); return k ? { x: k.x, y: k.y } : null; },
       // stand on a spot (facing its person)
       goTo: (kind, away = 0) => { const p = j.spotF0(kind); if (!p) return false; if (away) p.add(V(away, 0, 0)); const q = g.free(p, 3, 0.4); g.onGround(q); const h = j.hero; if (h && h.mount.riding && h.mount.horse) h.mount.horse.pos.copy(g.sceneOf(q)); g.placeHero(q); return true; },
