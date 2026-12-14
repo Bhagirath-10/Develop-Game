@@ -124,10 +124,10 @@ None found.
 | ch12_prep_chariot_wheels | prep | passed | done_talk | v0 passed (outcome plain) in 84 s, 5 stages |
 | ch12_prep_drums_and_torches | prep | passed | rehearse | v0 passed (outcome plain) in 65 s, 4 stages — other plays: v1 passed |
 | ch12_prep_the_stable_gate | prep | passed | the_gate | v0 passed (outcome plain) in 92 s, 4 stages — other plays: v1 passed |
-| ch12_the_blood_on_the_dice | story | passed | thrones | v0 passed (outcome stays) in 444 s, 7 stages — other plays: v1 passed |
+| ch12_the_blood_on_the_dice | story | passed | thrones | v0 passed (outcome stays) in 354 s, 7 stages — other plays: v1 passed |
 | ch12_the_festival_of_brahma | story | passed | p_secret | v0 passed (outcome plain) in 156 s, 7 stages — other plays: v1 passed |
 | ch12_the_new_sairandhri | story | passed | night | v0 passed (outcome kanaka_far) in 206 s, 6 stages — other plays: v1 passed |
-| ch12_the_night_watch | story | passed | dawn | v0 passed (outcome kept_the_gandharva) in 180 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch12_the_night_watch | story | passed | dawn | v0 passed (outcome kept_the_gandharva) in 177 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch12_the_northern_raid | story | passed | drive_home | v0 passed (outcome plain) in 274 s, 9 stages — other plays: v1 passed; v2 passed |
 | ch12_the_queens_brother | story | passed | bath | v0 passed (outcome plain) in 58 s, 3 stages — other plays: v1 passed; v2 passed |
 | ch12_the_spies_return | story | passed | council | v0 passed (outcome boy_taken) in 91 s, 5 stages — other plays: v1 passed |
@@ -143,38 +143,38 @@ None found.
 | ch13_sanjayas_embassy_p | story | passed | farewell | v0 passed (outcome plain) in 268 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch13_the_camp_ditches_k | story | passed | karna_tent | v0 passed (outcome done) in 182 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch13_the_camp_ditches_p | story | passed | dawn | v0 passed (outcome plain) in 169 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch13_the_mother_at_the_river | story | passed | the_cart | v0 passed (outcome silent_driver) in 269 s, 6 stages — other plays: v1 passed |
-| ch13_the_plot_in_the_hall | story | passed | alibi | v0 passed (outcome told_gandhari) in 228 s, 7 stages — other plays: v1 passed |
-| ch13_the_two_guests_at_dwaraka | story | passed | home | v0 passed (outcome plain) in 267 s, 9 stages — other plays: v1 passed; v2 passed |
-| ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 42 s, 3 stages — other plays: v1 passed |
+| ch13_the_mother_at_the_river | story | passed | the_last | v0 passed (outcome silent_driver) in 236 s, 7 stages — other plays: v1 passed |
+| ch13_the_plot_in_the_hall | story | passed | alibi | v0 passed (outcome told_gandhari) in 230 s, 8 stages — other plays: v1 passed |
+| ch13_the_two_guests_at_dwaraka | story | passed | home | v0 passed (outcome plain) in 267 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch13_the_wedding_at_upaplavya | story | passed | bride | v0 passed (outcome plain) in 43 s, 4 stages — other plays: v1 passed |
 | ch14_linen_for_the_field | story | passed | tear | v0 passed (outcome plain) in 72 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch14_the_eighth_day_k | story | passed | sunset | v0 passed (outcome done) in 177 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 105 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch14_the_eighth_day_p | story | passed | sunset | v0 passed (outcome done) in 106 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_k | story | passed | sunset | v0 passed (outcome done) in 372 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch14_the_first_morning_p | story | passed | sunset | v0 passed (outcome done) in 330 s, 7 stages — other plays: v1 passed |
-| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 273 s, 4 stages — other plays: v1 passed; v2 passed |
-| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 348 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch14_the_grandsires_secret_k | story | passed | bed | v0 passed (outcome done) in 318 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch14_the_grandsires_secret_p | story | passed | bed | v0 passed (outcome done) in 348 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch14_the_healers_for_the_grandsire | story | passed | the_wounded | v0 passed (outcome done) in 88 s, 6 stages — other plays: v1 passed |
 | ch14_the_idle_chariot | story | passed | to_bhishma | v0 passed (outcome done) in 82 s, 5 stages — other plays: v1 passed |
-| ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome saved_driver) in 94 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch14_the_kalinga_day | story | passed | evening | v0 passed (outcome plain) in 94 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch14_the_news_at_night | story | passed | gandhari | v0 passed (outcome done) in 193 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 58 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 256 s, 6 stages — other plays: v1 passed |
+| ch15_a_draught_for_the_king | story | passed | king | v0 passed (outcome plain) in 61 s, 4 stages — other plays: v1 passed; v2 passed |
+| ch15_ashvatthama_is_dead_k | story | passed | dusk | v0 passed (outcome held) in 256 s, 7 stages — other plays: v1 passed |
 | ch15_ashvatthama_is_dead_p | story | passed | dusk | v0 passed (outcome plain) in 281 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch15_karna_takes_the_field | story | passed | dusk | v0 passed (outcome driver_carried) in 243 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch15_outside_the_wheel_k | story | passed | camp_news | v0 passed (outcome refused_ring) in 326 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 305 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 244 s, 6 stages — other plays: v1 passed; v2 passed |
+| ch15_outside_the_wheel_p | story | passed | vow | v0 passed (outcome kept_peace) in 308 s, 7 stages — other plays: v1 passed; v2 passed |
+| ch15_the_elephant_screen_k | story | passed | dusk | v0 passed (outcome spared) in 244 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch15_the_elephant_screen_p | story | passed | dusk | v0 passed (outcome spared) in 318 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_the_horse_lines_at_night | story | passed | salve | v0 passed (outcome plain) in 60 s, 3 stages — other plays: v1 passed; v2 passed |
+| ch15_the_horse_lines_at_night | story | passed | bind | v0 passed (outcome plain) in 62 s, 4 stages — other plays: v1 passed; v2 passed |
 | ch15_the_night_of_torches | story | passed | after | v0 passed (outcome plain) in 289 s, 6 stages — other plays: v1 passed; v2 passed |
-| ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 154 s, 5 stages — other plays: v1 passed |
+| ch15_word_for_the_house_of_vidura | story | passed | return | v0 passed (outcome told_all) in 154 s, 6 stages — other plays: v1 passed |
 | ch16_kripas_counsel | story | passed | report | v0 passed (outcome plain) in 42 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 161 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch16_shalya_takes_the_reins | story | passed | charge | v0 passed (outcome plain) in 162 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch16_the_arrow_carrier_k | story | passed | tent | v0 passed (outcome plain) in 126 s, 5 stages — other plays: v1 passed |
 | ch16_the_arrow_carrier_p | story | passed | tent | v0 passed (outcome plain) in 120 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch16_the_road_of_the_women | story | passed | palace | v0 passed (outcome plain) in 183 s, 7 stages — other plays: v1 passed |
-| ch16_the_search_at_the_lake_k | story | passed | friend | v0 passed (outcome kshema_home) in 347 s, 8 stages — other plays: v1 passed; v2 passed |
+| ch16_the_road_of_the_women | story | passed | palace | v0 passed (outcome plain) in 183 s, 9 stages — other plays: v1 passed |
+| ch16_the_search_at_the_lake_k | story | passed | friend | v0 passed (outcome kshema_home) in 382 s, 10 stages — other plays: v1 passed; v2 passed |
 | ch16_the_search_at_the_lake_p | story | passed | dusk | v0 passed (outcome kshema_home) in 315 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch16_the_sunken_wheel | story | passed | camp | v0 passed (outcome kept) in 204 s, 6 stages — other plays: v1 passed |
 | ch16_water_for_the_womens_tents | story | passed | stores | v0 passed (outcome plain) in 51 s, 3 stages — other plays: v1 passed; v2 passed |
@@ -185,16 +185,16 @@ None found.
 | ch17_prep_the_sleeping_watch | prep | passed | k_back | v0 passed (outcome done) in 29 s, 3 stages — other plays: v1 passed; v2 passed |
 | ch17_the_blind_kings_road_k | story | passed | the_meeting | v0 passed (outcome done) in 155 s, 5 stages — other plays: v1 passed |
 | ch17_the_guest_by_night | story | passed | report | v0 passed (outcome done) in 148 s, 6 stages — other plays: v1 passed |
-| ch17_the_jewel_p | story | passed | the_jewel | v0 passed (outcome done) in 174 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch17_the_jewel_p | story | passed | the_jewel | v0 passed (outcome done) in 234 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch17_the_owl_and_the_crows | story | passed | the_dawn | v0 passed (outcome hid_groom) in 438 s, 8 stages — other plays: v1 passed; v2 passed |
 | ch17_the_women_on_the_field | story | passed | the_curse | v0 passed (outcome done) in 177 s, 5 stages — other plays: v1 passed; v2 passed |
-| ch17_water_for_karna | story | passed | the_ganga | v0 passed (outcome done) in 108 s, 4 stages — other plays: v1 passed |
+| ch17_water_for_karna | story | passed | the_rites | v0 passed (outcome done) in 109 s, 6 stages — other plays: v1 passed |
 | ch18_a_month_by_the_ganga | story | passed | gandhari | v0 passed (outcome plain) in 50 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch18_the_caravan_from_dwaraka | story | passed | the_departure | v0 passed (outcome ending_soldier) in 340 s, 6 stages — other plays: v1 passed; v2 passed; cruel passed |
+| ch18_the_caravan_from_dwaraka | story | passed | the_departure | v0 passed (outcome ending_soldier) in 358 s, 7 stages — other plays: v1 passed; v2 passed; cruel passed |
 | ch18_the_forest_fire | story | passed | farewell | v0 passed (outcome done) in 214 s, 6 stages — other plays: v1 passed |
 | ch18_the_old_kings_gifts | story | passed | the_ghat | v0 passed (outcome done) in 98 s, 6 stages — other plays: v1 passed; v2 passed |
 | ch18_the_old_kings_vow | story | passed | beds | v0 passed (outcome plain) in 50 s, 3 stages — other plays: v1 passed; v2 passed |
-| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 139 s, 5 stages — other plays: v1 passed; v2 passed |
+| ch18_the_son_at_manipura | story | passed | the_gem | v0 passed (outcome done) in 140 s, 7 stages — other plays: v1 passed; v2 passed |
 | ch18_the_song_for_karna | story | passed | after | v0 passed (outcome plain) in 62 s, 5 stages — other plays: v1 passed; v2 passed |
 | ch18_the_turning_of_the_sun | story | passed | the_offer | v0 passed (outcome kept) in 346 s, 4 stages — other plays: v1 passed |
 | ch18_the_white_horse | story | passed | sindhu | v0 passed (outcome done) in 220 s, 5 stages — other plays: v1 passed; v2 passed |
@@ -250,7 +250,7 @@ and this play really got to (the availability gate, a reply, an outcome).
 | mission | Dharma at start | Dharma at end | result | reached |
 |---|---|---|---|---|
 | ch03_the_second_assault | -21 | -29 | cruel passed (outcome looted) in 181 s, 5 stages | reply c_loot=take_all |
-| ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 340 s, 6 stages | outcome ending_shadow |
+| ch18_the_caravan_from_dwaraka | -21 | -21 | cruel passed (outcome ending_shadow) in 358 s, 7 stages | outcome ending_shadow |
 | side_act_prayaschitta | -21 | -14 | cruel passed (outcome tirtha) in 70 s, 4 stages | availability {"type":"dharma_at_most","value":-21} (open) |
 
 ## Robot assumptions
@@ -321,7 +321,7 @@ Look at them when a mission behaves differently in the game.
 - **ch14_the_eighth_day_p**: defeat gandhara: count 8 is more than the 1 spawned 'obj_gandhara_horse'; robot assumed the world sends more of them; escort body: 'obj_iravan_bier' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
 - **ch14_the_first_morning_k**: defeat followers: count 10 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them
 - **ch14_the_first_morning_p**: defeat advance: count 12 is more than the 1 spawned 'obj_enemy_foot'; robot assumed the world sends more of them; escort prince: 'obj_stretcher' has no walk_to task; robot led it to loc_vajra_slot_p (assumed it follows the player)
-- **ch14_the_grandsires_secret_p**: escort lead: 'krishna' has no walk_to task; robot led it to loc_bhishma_tent_k (assumed it follows the player); escort back: 'krishna' has no walk_to task; robot led it to loc_pandava_camp (assumed it follows the player)
+- **ch14_the_grandsires_secret_p**: escort lead: 'krishna' has no walk_to task; robot led it to loc_bhishma_tent_k (assumed it follows the player)
 - **ch14_the_healers_for_the_grandsire**: escort lead_surgeons: 'npc_x_arrow_surgeon' has no walk_to task; robot led it to loc_bed_of_arrows (assumed it follows the player)
 - **ch14_the_idle_chariot**: defeat looters: count 2 is more than the 1 spawned 'npc_x_field_looter'; robot assumed the world sends more of them
 - **ch14_the_news_at_night**: escort escort: 'sanjaya' has no walk_to task; robot led it to loc_kings_chamber (assumed it follows the player)
@@ -346,11 +346,11 @@ Look at them when a mission behaves differently in the game.
 - **ch17_prep_the_sleeping_watch**: escort drag: 'npc_x_conch_blower' has no walk_to task; robot led it to loc_pandava_gate_reeds (assumed it follows the player)
 - **ch17_the_blind_kings_road_k**: escort widows: 'npc_a_widow' has no walk_to task; robot led it to loc_hastinapura_palace_gate (assumed it follows the player); escort king: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_hastinapura_palace_gate (assumed it follows the player); escort lead: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_kurujangala_road_shrine (assumed it follows the player)
 - **ch17_the_guest_by_night**: escort lead: 'npc_krishna' has no walk_to task; robot led it to loc_gandhari_quarters (assumed it follows the player); escort torch: 'npc_daruka' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player)
-- **ch17_the_jewel_p**: follow keep_up: 'npc_bhima' has no walk_to task; robot led it to loc_ganga_hermitage_ford (assumed it follows the player); escort students: 'npc_a_brahmin_student' has no walk_to task; robot led it to loc_ganga_hermitage_ford (assumed it follows the player); escort cows: 'npc_cow' has no walk_to task; robot led it to loc_ganga_hermitage_ford (assumed it follows the player); escort escort_home: 'npc_bhima' has no walk_to task; robot led it to loc_oghavati_bank (assumed it follows the player)
+- **ch17_the_jewel_p**: follow keep_up: 'npc_bhima' has no walk_to task; robot led it to loc_ganga_hermitage_ford (assumed it follows the player); escort students: 'npc_a_brahmin_student' has no walk_to task; robot led it to loc_ganga_hermitage_ford (assumed it follows the player); escort escort_home: 'npc_bhima' has no walk_to task; robot led it to loc_oghavati_bank (assumed it follows the player)
 - **ch17_the_owl_and_the_crows**: defeat jackals: count 3 is more than the 1 spawned 'npc_jackal'; robot assumed the world sends more of them
 - **ch17_the_women_on_the_field**: escort walk: 'npc_gandhari' has no walk_to task; robot led it to loc_field_middle (assumed it follows the player); escort bhanumati: 'npc_bhanumati' has no walk_to task; robot led it to loc_samantapanchaka (assumed it follows the player)
 - **ch17_water_for_karna**: escort widows: 'npc_x_karna_widow' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
-- **ch18_the_caravan_from_dwaraka**: escort vasanti_houses: 'npc_a_child' has no walk_to task; robot led it to loc_dwaraka_causeway (assumed it follows the player); escort arrive: 'obj_carts' has no walk_to task; robot led it to loc_indraprastha (assumed it follows the player)
+- **ch18_the_caravan_from_dwaraka**: escort vasanti_houses: 'npc_a_child' has no walk_to task; robot led it to loc_dwaraka_causeway (assumed it follows the player)
 - **ch18_the_forest_fire**: escort lead: 'npc_dhritarashtra' has no walk_to task; robot led it to loc_hastinapura_west_gate (assumed it follows the player); follow follow: 'npc_vidura' has no walk_to task; robot led it to loc_vidura_tree (assumed it follows the player); escort cow: 'npc_cow' has no walk_to task; robot led it to loc_gangadvara_ghat (assumed it follows the player)
 - **ch18_the_old_kings_gifts**: escort lead_carts: 'obj_gift_carts' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)
 - **ch18_the_turning_of_the_sun**: escort bier: 'obj_bhishma_bier' has no walk_to task; robot led it to loc_ganga_rites_ghat (assumed it follows the player)

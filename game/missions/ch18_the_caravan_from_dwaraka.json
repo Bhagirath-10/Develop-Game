@@ -297,7 +297,14 @@
             "rising_water": true,
             "counter": "saved"
           }
-        },
+        }
+      ],
+      "next": "shore_road"
+    },
+    {
+      "id": "shore_road",
+      "checkpoint": true,
+      "objectives": [
         {
           "id": "bhanu_cart",
           "type": "drive_chariot",
@@ -438,21 +445,6 @@
       "id": "indraprastha",
       "checkpoint": true,
       "objectives": [
-        {
-          "id": "arrive",
-          "type": "escort",
-          "hud": {
-            "key": "m.ch18_the_caravan_from_dwaraka.o.arrive",
-            "en": "Bring what is left of the column to Indraprastha.",
-            "hi": "पंक्ति में जो बचा है उसे इंद्रप्रस्थ तक लाओ।"
-          },
-          "target": "obj_carts",
-          "location": "loc_indraprastha",
-          "radius_m": 60,
-          "params": {
-            "time_skips": 1
-          }
-        },
         {
           "id": "vajra",
           "type": "watch_cutscene",
