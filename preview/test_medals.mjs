@@ -137,8 +137,8 @@ async function run(name, opts) {
   await press('replay_' + FIRST);
   await waitMode('play');
   await page.waitForFunction(() => { const r = window.__preview.ui.medals.replaying(); return r && r.phase === 'running'; }, null, { timeout: 120000 });
-  const sc = await E(() => window.__preview.game.card.start());
-  check('Replay: the mission starts again, and its start card says Replay', sc.on && /Replay/.test(sc.text + (document.querySelector('.g-card small')?.textContent || '')), sc);
+  const sc = await E(() => ({ ...window.__preview.game.card.start(), head: document.querySelector('.g-card small')?.textContent || '' }));
+  check('Replay: the mission starts again, and its start card says Replay', sc.on && /Replay/.test(sc.head), sc);
   // pass 2: the OTHER medal (five hits, but seen)
   const c2 = await finish('pass 2 (replay)', { hits: 5, seen: true });
   check('replay: the card stacks the medals (one new, one kept: gold)', c2 && c2.replay && c2.got === 2 && c2.run === 1 && c2.tier === 'gold' && c2.medals.includes('new') && c2.medals.includes('kept'), c2 && { got: c2.got, run: c2.run, tier: c2.tier, medals: c2.medals });

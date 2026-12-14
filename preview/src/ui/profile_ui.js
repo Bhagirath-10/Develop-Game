@@ -202,6 +202,7 @@ export class ProfileUi {
       chapterDone: !!(chapter && g.flags.get(chapterFlag(chapter))), nextTitle: '', nextLine: nx && nx.id !== def.id ? curiosity(u.tx(nx.summary)) : '',
       onContinue: () => { closed(); if (M) M.cardClosed(def); },
       onReplay: replay ? () => { closed(); M.again(); } : M && M.canReplay(def.id, g) ? () => { closed(); M.replay(def.id); } : null };
+    g.hud.card.classList.remove('on'); g.hud.cardLeft = 0;          // a start card still fading goes at once
     missionCard(g.hud.screen, info);
     this.lastCard = { id: def.id, title: info.title, got, run: result.medals.length, max, tier: info.tier, medals: medals.map((m) => m.state), replay, canReplay: !!info.onReplay,
       earned: info.earned, before: before.story.pct, after: after.story.pct, sideBefore: before.side.done, sideAfter: after.side.done, chapter, chapterDone: info.chapterDone, next: nx ? nx.id : null, nextLine: info.nextLine, closed: false };

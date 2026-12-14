@@ -176,7 +176,8 @@ export class MedalsUi {
     if (this.pending && !this.building) {
       this.pending.t += dt;
       if (this.pending.t > NEXT_WAIT_S) this.pending = null;
-      else if (this.pending.t > 0.6 && this.free(g)) { const why = this.pending.why; this.pending = null; this.showNext(why); }
+      // (a new chapter's card first; the campaign's teaser of the next mission is folded into the card)
+      else if (this.pending.t > 1.5 && this.free(g) && !g.hud.chapterBox.classList.contains('on')) { const why = this.pending.why; this.pending = null; this.showNext(why); }
     }
     const N = this.nx;
     if (N && u.mode === 'play') {
@@ -243,6 +244,7 @@ export class MedalsUi {
     this.building = false;
     if (!opts.length || !this.free(g)) return;
     this.hideNext();
+    const tz = g.hud.teaserBox; if (tz.classList.contains('on')) { clearTimeout(g.hud._teaserT); tz.classList.remove('on'); }
     const root = el('div', 'nx', document.body); root.dataset.ui = 'next_card';
     if (g.hud.lang === 'hi') root.classList.add('hi');
     root.innerHTML = `<header><small>${esc(this.w('next_q'))}</small></header><div class="nx-list"></div>`;
