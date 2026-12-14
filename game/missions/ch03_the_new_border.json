@@ -70,8 +70,14 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "hurt_household": { "key": "m.ch03_the_new_border.tip.hurt_household", "en": "Strike only the attackers.", "hi": "केवल हमलावरों पर वार करें।" },
+    "died": { "key": "m.ch03_the_new_border.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "carts_left": { "key": "m.ch03_the_new_border.tip.carts_left", "en": "Stay with the carts.", "hi": "गाड़ियों के साथ रहें।" },
+    "kripi_hurt": { "key": "m.ch03_the_new_border.tip.kripi_hurt", "en": "Stand between Kripi and the attackers.", "hi": "कृपी और हमलावरों के बीच खड़े रहें।" }
   },
   "replay": { "allowed": true},
   "start_stage": "briefing",

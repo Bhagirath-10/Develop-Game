@@ -44,7 +44,12 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_people": { "key": "m.ch01_ekalavya.tip.hurt_people", "en": "Keep your weapon away on the hunt.", "hi": "शिकार पर हथियार दूर रखें।" },
+    "died": { "key": "m.ch01_ekalavya.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "fell_behind": { "key": "m.ch01_ekalavya.tip.fell_behind", "en": "Sprint after the chariots.", "hi": "रथों के पीछे तेज़ दौड़ें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

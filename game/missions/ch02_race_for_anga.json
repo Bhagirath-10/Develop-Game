@@ -36,7 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_people": { "key": "m.ch02_race_for_anga.tip.hurt_people", "en": "Hurt no one. Sneak.", "hi": "किसी को चोट न दें। छिपकर चलें।" },
+    "died": { "key": "m.ch02_race_for_anga.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "seen": { "key": "m.ch02_race_for_anga.tip.seen", "en": "Crouch. Move when the grooms turn.", "hi": "झुकें। साईस मुड़ें तब चलें।" },
+    "seen_out": { "key": "m.ch02_race_for_anga.tip.seen_out", "en": "Crouch. Move when the grooms turn.", "hi": "झुकें। साईस मुड़ें तब चलें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

@@ -16,7 +16,7 @@
   "trigger": {"type": "enter_blip", "location": "loc_vidura_house", "radius_m": 3, "ask_to_start": true},
   "player": {"start_as": "p_sainik", "outfit": "warrior", "loadout": ["item_spear", "item_shield_hide", "item_spare_wheel"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 2, "clear_on_start": true},
-  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "replay": { "allowed": true},
   "start_stage": "summons",
   "stages": [

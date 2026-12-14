@@ -10,6 +10,7 @@ import { HI, NAMES, ORGS } from './text.js';
 import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from './archery.js';
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
+import { Opening } from './opening.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
@@ -18,6 +19,7 @@ import { Encounters } from './encounters.js';
 import { Bins, kitMaterials, smallCrown } from '../render/kit.js';
 import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
+import { failCard, wireMissionCard, missionCardTest } from './mission_card.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -45,6 +47,8 @@ const PEOPLE = {
   // the town watch of the wanted level (player/heat.js): the built soldier's body in the watch's clothes
   npc_x_watchman: { char: 'p_sainik', fallback: { char: 'o_bahu', colours: { Dhoti: [0.5, 0.45, 0.36], Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03] } } },
   // the cold open (ui story.js): a man running out of the burning camp, unarmed (no roster entry of his own: played by o_bahu)
+  // the cold open's fight (ui coldfight.js): men of the burning camp who run at the gate (the commoner's body, dyed dark)
+  npc_x_camp_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.1, 0.075, 0.05], Uttariya: [0.24, 0.035, 0.02], Sash: [0.07, 0.06, 0.05] } } },
   npc_x_fleeing_soldier: { char: 'o_bahu', fallback: { char: 'arjuna', colours: { Dhoti: [0.05, 0.045, 0.04], Uttariya: [0.03, 0.03, 0.035], Sash: [0.12, 0.02, 0.01] } } },
 };
 export const MISSION_CHARS = [...new Set(Object.values(PEOPLE).map((p) => p.char))];
@@ -164,9 +168,11 @@ class Game {
     this.giver = this.spawnNpc({ npcId: mission.giver.npc, model: 'master', location: mission.giver.location, entityId: mission.giver.npc });
     this.worldGivers = new Map([[mission.giver.npc, { id: this.giver, mission: mission.id }]]);
     this.listen();
+    wireMissionCard(this);              // Restart from the start, the start card closes at a tap (mission_card.js)
     if (this.campaign) this.wireCampaign();
     if (this.campaign) this.echoes = new Echoes(this);       // the world answers the hero's deeds (echoes.js)
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
+    if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -401,7 +407,15 @@ class Game {
     b.on('StageStarted', (e) => {
       if (e.checkpoint) { this.cpHero = { stage: e.stageId, pos: this.heroF0(), yaw: this.state.yaw }; if (this.runner.ctx.stagesReached.size > 1) hud.toast(hud.t('checkpoint_saved')); }
       if (e.stageId === 'carry_bows') { const m = this.npcs.get(this.def.giver.npc); if (m) { m.task = 'walk_with_player'; this.trail = [m.pos.clone(), this.heroF0()]; m.trailAt = 0; } }
-      if (e.stageId === 'set_target') { const m = this.npcs.get(this.def.giver.npc); if (m) this.sendHome(m); }
+      // the master walked the bows over with him: he stays at the range now (the hero reports to him there, ch01 report)
+      if (e.stageId === 'set_target') {
+        const m = this.npcs.get(this.def.giver.npc);
+        if (m) {
+          // (left behind on the way: he comes up to the range, a few steps from the hero)
+          const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
+          m.task = null; m.home = m.pos.clone(); m.faceTarget = null;
+        }
+      }
     });
     b.on('DialogueStarted', (e) => { if (e.kind === 'cutscene') this.startCine(e.conversation); });
     b.on('DialogueLine', (e) => this.onLine(e));
@@ -434,10 +448,8 @@ class Game {
     b.on('MissionFailed', (e) => {
       audio.ui('failed');
       this.endCine(true); this.stopArchery(); this.stealth = null; this.choice = null; hud.choices(null);
-      const acts = [['retry', hud.t('retry'), () => this.retry()]];
-      if (e.canSkip) acts.push(['skip', hud.t('skip'), () => { hud.failScreen(null); this.runner.skip(); }]);
-      acts.push(['quit', hud.t('quit'), () => { hud.failScreen(null); this.runner.quit(); }]);
-      this.failInfo = { reason: e.reason, checkpoint: e.checkpoint, failId: e.failId };
+      const { info, acts } = failCard(this, e);          // why, one tip, Retry / Restart / Skip / Quit (mission_card.js)
+      this.failInfo = info;
       hud.failScreen(this.failInfo, acts);
     });
     b.on('MissionRetry', (e) => {
@@ -1036,7 +1048,7 @@ class Game {
   }
 
   // ------------------------------------------------------------ hooks called by main.js
-  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || this.coldOpen || this.endingRunning); }
+  inputLocked() { return !!(this.cine || this.failInfo || this.passShown || this.choice || (this.coldOpen && !this.coldFight) || this.endingRunning); }
   speedCap(S) {
     if ((this.items.get('item_bow_bundle') || 0) > 0) return S.walk;      // "You cannot run while you carry a heavy load"
     if (this.aiming) return S.walk * 0.5;
@@ -1087,6 +1099,7 @@ class Game {
     this.heat.update(gdt);
     if (this.echoes) this.echoes.tick(gdt);
     if (this.encounters) this.encounters.tick(gdt);
+    if (this.opening) this.opening.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1373,6 +1386,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;
         return {
@@ -1523,6 +1537,7 @@ class Game {
       gaps: () => JSON.parse(JSON.stringify(g.sys.gaps)),
       jobs: () => (g.jobs ? g.jobs.testApi() : null),
       encounters: () => (g.encounters ? g.encounters.testApi() : null),
+      opening: () => (g.opening ? g.opening.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

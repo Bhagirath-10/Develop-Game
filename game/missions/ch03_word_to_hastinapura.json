@@ -67,8 +67,13 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "forgot": { "key": "m.ch03_word_to_hastinapura.tip.forgot", "en": "Say the lines in the order you heard.", "hi": "सुने हुए क्रम में बोलें।" },
+    "died": { "key": "m.ch03_word_to_hastinapura.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "wrecked": { "key": "m.ch03_word_to_hastinapura.tip.wrecked", "en": "Keep away from Ashu's wheels.", "hi": "आशु के पहियों से दूर रहें।" }
   },
   "replay": { "allowed": true},
   "start_stage": "fee_paid",

@@ -67,8 +67,12 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "hurt_friend": { "key": "m.ch03_wheels_for_the_levy.tip.hurt_friend", "en": "Never strike the people you serve.", "hi": "जिनकी सेवा करें, उन पर वार नहीं।" },
+    "died": { "key": "m.ch03_wheels_for_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" }
   },
   "replay": {
     "allowed": true

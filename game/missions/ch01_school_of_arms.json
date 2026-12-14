@@ -5,7 +5,7 @@
   "title": { "key": "m.ch01_school_of_arms.title", "en": "The School of Arms", "hi": "शस्त्र-विद्यालय" },
   "summary": {
     "key": "m.ch01_school_of_arms.summary",
-    "en": "You are the new armoury boy. Carry the bows, hide the target, shoot."
+    "en": "The new armoury boy carries bows, hides a target and earns a horse."
   },
   "chapter": 1,
   "kingdom": "kuru",
@@ -36,7 +36,15 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_school": { "key": "m.ch01_school_of_arms.tip.hurt_school", "en": "Keep your hands down in the school.", "hi": "विद्यालय में हाथ न उठाएँ।" },
+    "left_school": { "key": "m.ch01_school_of_arms.tip.left_school", "en": "Stay inside the school.", "hi": "विद्यालय के भीतर रहें।" },
+    "died": { "key": "m.ch01_school_of_arms.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "dropped_bows": { "key": "m.ch01_school_of_arms.tip.dropped_bows", "en": "Walk with the bows. Do not drop them.", "hi": "धनुष लेकर चलें। गिराएँ नहीं।" },
+    "seen": { "key": "m.ch01_school_of_arms.tip.seen", "en": "Wait until the princes look away.", "hi": "राजकुमारों के मुड़ने तक रुकें।" },
+    "out_of_arrows": { "key": "m.ch01_school_of_arms.tip.out_of_arrows", "en": "Aim at the centre. Draw fully.", "hi": "बीच में निशाना लें। पूरा खींचें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",
@@ -120,32 +128,6 @@
       "objectives": [
         { "id": "watch_test", "type": "watch_cutscene", "hud": { "key": "m.ch01.o.watch_test", "en": "Watch the test" }, "target": "c_the_test", "show_blip": false }
       ],
-      "next": "collect_arrows"
-    },
-    {
-      "id": "collect_arrows",
-      "checkpoint": true,
-      "on_enter": [
-        { "do": "spawn_prop", "id": "spent_arrows", "model": "arrow_group_12", "location": "loc_school_range" },
-        { "do": "start_timer", "timer": "arrows", "seconds": 150 },
-        { "do": "start_timer", "timer": "arrows_fast", "seconds": 90 },
-        { "do": "show_hint", "text": { "key": "hint.collect", "en": "Find every arrow" } }
-      ],
-      "objectives": [
-        {
-          "id": "pick_arrows", "type": "collect",
-          "hud": { "key": "m.ch01.o.pick_arrows", "en": "Pick up the arrows (12)" },
-          "target": "spent_arrows", "count": 12, "time_limit_s": 150
-        }
-      ],
-      "fail": [
-        {
-          "id": "too_slow",
-          "when": { "type": "timer_expired", "timer": "arrows" },
-          "reason": { "key": "m.ch01.f.slow", "en": "Too slow. The princes shoot again." }
-        }
-      ],
-      "on_exit": [ { "do": "stop_timer", "timer": "arrows" }, { "do": "stop_timer", "timer": "arrows_fast" } ],
       "next": "practice"
     },
     {
@@ -182,14 +164,14 @@
     {
       "id": "report",
       "on_enter": [
-        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_armoury" },
+        { "do": "spawn_npc", "id": "gossip", "npc": "npc_x_kaurava_retainer", "model": "guard", "location": "loc_school_range" },
         { "do": "set_blip", "id": "npc_o_armoury_master" }
       ],
       "objectives": [
         {
           "id": "talk_master", "type": "talk_to",
-          "hud": { "key": "m.ch01.o.report", "en": "Go back to the armoury master" },
-          "target": "npc_o_armoury_master", "location": "loc_school_armoury", "radius_m": 3
+          "hud": { "key": "m.ch01.o.report", "en": "Talk to the armoury master" },
+          "target": "npc_o_armoury_master", "location": "loc_school_range", "radius_m": 3
         },
         {
           "id": "answer_retainer", "type": "choose",
@@ -236,10 +218,9 @@
       "id": "c_intro",
       "kind": "cutscene",
       "lines": [
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. The princes shoot after sunrise." } },
-        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.2", "en": "Take the bows to the range. Keep the strings dry." } },
+        { "speaker": "npc_o_armoury_master", "mood": "stern", "text": { "key": "d.ch01.intro.1", "en": "You are the new boy? Good. Take the bows to the range." } },
         { "speaker": "hero", "mood": "calm", "text": { "key": "d.ch01.intro.3", "en": "Yes, master." } },
-        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "Keep your eyes down near the princes. They are kings' sons." } }
+        { "speaker": "npc_o_armoury_master", "mood": "neutral", "text": { "key": "d.ch01.intro.4", "en": "Walk with me. Keep your eyes down near the princes." } }
       ]
     },
     {
@@ -283,7 +264,7 @@
       "kind": "scripted",
       "interrupt": "next_line",
       "lines": [
-        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "Every arrow found? Then five arrows are yours." } },
+        { "speaker": "npc_kripa", "mood": "amused", "text": { "key": "d.ch01.kripa.1", "en": "You kept the secret well. Five arrows are yours." } },
         { "speaker": "npc_kripa", "mood": "calm", "text": { "key": "d.ch01.kripa.2", "en": "Feet apart. Draw to the ear. Breathe out, let go." } }
       ]
     },
@@ -331,11 +312,6 @@
 
   "medals": [
     {
-      "id": "fast_arrows",
-      "text": { "key": "m.ch01.medal.fast", "en": "All arrows in 90 seconds" },
-      "check": { "type": "not", "of": [ { "type": "timer_expired", "timer": "arrows_fast" } ] }
-    },
-    {
       "id": "five_hits",
       "text": { "key": "m.ch01.medal.hits", "en": "Hit with all five arrows" },
       "check": { "type": "counter_at_least", "counter": "hits", "value": 5 }
@@ -361,7 +337,7 @@
       "activity:archery_range_school",
       "area:hastinapura"
     ],
-    "flags": { "ch01.school_of_arms": "passed", "ch01_school_of_arms.done": true }
+    "flags": { "ch01.school_of_arms": "passed", "ch01_school_of_arms.done": true, "ch01.horse_lent": true }
   },
 
   "outcomes": [
@@ -385,6 +361,7 @@
     { "kind": "fact", "note": "Popular retellings make it the bird's eye; the older text has the head. We follow the older text.", "url": "https://storymuseum.org.uk/1001-stories/arjun-and-the-birds-eye-test" },
     { "kind": "fact", "note": "Iron arrowheads are known at Hastinapura, Atranjikhera and Jakhera; iron is new and costly (docs/research/society.txt)." },
     { "kind": "guess", "note": "Practice arrows of reed without iron heads for a servant boy." },
-    { "kind": "design", "note": "The armoury master, the retainer, the gossip choice, all timings, pay and rewards are our own invention. The player is never one of the heroes." }
+    { "kind": "design", "note": "The armoury master, the retainer, the gossip choice, all timings, pay and rewards are our own invention. The player is never one of the heroes." },
+    { "kind": "design", "note": "Free roam by minute 8 (docs/design/18-gta-research.md OB3, OB5): one walk with the master at the hero's side, no chores after the test; at the pass the master lends his old mare (flag ch01.horse_lent; preview/src/game/opening.js brings the horse) and the town opens." }
   ]
 }

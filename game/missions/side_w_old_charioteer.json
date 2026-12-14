@@ -80,7 +80,7 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "wake_at_healer"
   },
   "replay": {
@@ -330,6 +330,12 @@
       "id": "home",
       "checkpoint": true,
       "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "dhruvaka",
+          "task": "walk_to",
+          "location": "loc_suta_quarter"
+        },
         {
           "do": "play_dialogue",
           "conversation": "c_walk"

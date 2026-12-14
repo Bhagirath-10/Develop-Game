@@ -203,8 +203,15 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
+    // put away (home button, a call, the screen off): the game writes its suspend save first (preview/src/ui/resume.js;
+    // the page's own visibilitychange may come too late or not at all once the WebView is paused), then the WebView
+    // stops its timers
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() {
+        web.evaluateJavascript("window.__rathayugaSuspend && window.__rathayugaSuspend()", null);
+        super.onPause();
+        web.onPause();
+    }
 
     @Override
     protected void onResume() { super.onResume(); web.onResume(); }

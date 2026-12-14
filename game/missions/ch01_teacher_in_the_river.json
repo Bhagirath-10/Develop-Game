@@ -36,7 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "died": { "key": "m.ch01_teacher_in_the_river.tip.died", "en": "Keep away from the crocodile.", "hi": "मगर से दूर रहें।" },
+    "wandered": { "key": "m.ch01_teacher_in_the_river.tip.wandered", "en": "Wait on the steps by his things.", "hi": "उनके सामान के पास सीढ़ियों पर रुकें।" },
+    "bather_drowned": { "key": "m.ch01_teacher_in_the_river.tip.bather_drowned", "en": "Swim to him fast.", "hi": "जल्दी तैरकर उसके पास जाएँ।" },
+    "pot_lost": { "key": "m.ch01_teacher_in_the_river.tip.pot_lost", "en": "Chase the pot down the river.", "hi": "बहते घड़े के पीछे जाएँ।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

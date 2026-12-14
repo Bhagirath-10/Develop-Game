@@ -405,7 +405,7 @@ export class Patra {
     if (this.open && ((ui && ui.mode !== 'play') || (g && g.inputLocked && g.inputLocked()))) this.show(false);
     const on = !h.wheelOpen; if (this.btnOn !== on) { this.btnOn = on; this.btn.classList.toggle('on', on); }
     this.acc += dt; if (this.acc < 1) return; this.acc = 0;
-    if (!g) return;
+    if (!g || g.coldOpen) return;                 // no letters at the camp gate of the cold open
     this.check();
     this.tickMeet();
     if (this.open && this.tab === 'tasks') { const k = JSON.stringify(this.tasks()); if (k !== this.drawn) { this.drawn = k; this.render(); } }

@@ -36,7 +36,12 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_horses": { "key": "m.ch02_sons_of_the_reins.tip.hurt_horses", "en": "Never strike the horses.", "hi": "घोड़ों पर कभी वार न करें।" },
+    "died": { "key": "m.ch02_sons_of_the_reins.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "disturbed": { "key": "m.ch02_sons_of_the_reins.tip.disturbed", "en": "Wait far off while Karna prays.", "hi": "कर्ण की पूजा तक दूर रुकें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

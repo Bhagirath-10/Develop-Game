@@ -21,6 +21,11 @@ import { installTaps } from './tap.js';
 import { buildControlsPage } from './controls_page.js';
 import { ProfileUi } from './profile_ui.js';          // player profiles, the Journey, the mission complete card
 import { PW } from './profile_words.js';
+import { titleContinue, titleKey } from './session_ui.js';   // Continue first on the title (doc 18 OB7)
+import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
+import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
+import { FIGHT, openingCss } from './coldfight.js';
+const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
@@ -77,6 +82,7 @@ class Ui {
     this.setupInput();
     installTaps();              // touch: every control answers the tap at once (src/ui/tap.js)
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play' && !this.direct) this.pause(); });
+    installSuspend(this);
     addEventListener('resize', () => { this.needRender = 2; });
   }
   t(k) { return (S[this.lang] && S[this.lang][k]) || S.en[k] || (PW[this.lang] && PW[this.lang][k]) || PW.en[k] || k; }
@@ -109,6 +115,7 @@ class Ui {
   frozen() { return this.mode === 'pause' || this.mode === 'loading' || (this.mode === 'menu' && this.stack.length > 1); }
   // per frame: play time, autosave timer, the camera of the title and the opening (true: the UI placed the camera)
   update(dt) {
+    if (this.mode === 'play' && this.cold.fight.on) this.cold.fight.update(dt);       // the cold open's fight (coldfight.js)
     if (this.mode === 'play' && !this.game?.inputLocked?.()) this.playTime += dt;
     if (this.mode === 'title' || this.mode === 'menu' || this.mode === 'who') { this.titleCam.update(dt); return true; }
     if (this.mode === 'intro') { if (!this.cold.update(dt)) this.introCam.update(dt); return true; }
@@ -149,7 +156,7 @@ class Ui {
     this.render();
   }
   pause(tab) {
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || this.cold.fight.on) return;
     this.stack = tab ? ['pause', tab] : ['pause'];
     audio.ui('pause');
     this.setMode('pause');
@@ -193,8 +200,9 @@ class Ui {
       `<div class="t-rule"><i></i><b></b><i></i></div><div class="t-sub">${esc(this.t('subtitle'))}</div></div>` +
       `<div class="t-press">${esc(press)}</div><div class="t-endings" data-ui="title_endings">${esc(this.t('endings_found'))} <b>${foundEndings().length} / 4</b></div><div class="t-foot">${esc(this.t('preview_note'))}</div>`;
     v.addEventListener('pointerdown', (e) => { e.preventDefault(); this.device = e.pointerType === 'touch' ? 'touch' : this.device === 'pad' ? 'pad' : 'kb'; this.toMenu(); });
+    const go = titleContinue(this, v);   // a save: Continue first and focused, then Menu
     this.prof.chip(v);                   // who is playing: tap to switch
-    return { el: v };
+    return { el: v, group: go ? 'title' : null };
   }
   toMenu() { audio.ui('confirm'); this.stack = ['main']; this.setMode('menu'); }
 
@@ -656,9 +664,12 @@ class Ui {
     this.introToken = {}; const token = this.introToken; this.introIndex = null;
     this.stack = []; this.setMode('intro');
     this.fadeIn();
-    const sub = this.layer.querySelector('.in-sub span'), place = this.layer.querySelector('.in-place');
+    let sub, place;
+    const grab = () => { sub = this.layer.querySelector('.in-sub span'); place = this.layer.querySelector('.in-place'); };
+    grab();
     const say = (text, cls) => { sub.textContent = text; sub.className = cls || ''; sub.parentNode.classList.remove('on'); void sub.offsetWidth; sub.parentNode.classList.add('on'); };
     let beat = 0, skipped = false;
+    this.fightResult = null;
     for (let k = 0; staged && k < COLD_OPEN.length && this.introToken === token; k++, beat++) {
       const L = COLD_OPEN[k]; const text = this.tx(L); const dur = lineSeconds(text);
       this.cold.shot(k, dur + 0.6);
@@ -667,8 +678,25 @@ class Ui {
       say(L.speaker ? `“${text}”` : text, L.speaker ? 'said' : 'narr');
       this.introIndex = beat;
       if (await this.waitIntro(dur * 1000, token)) { skipped = true; break; }
+      // the fight at the gate (coldfight.js): the player's hands on the spear, then back to the story's camera
+      if (L.then === 'fight' && this.introToken === token) {
+        this.cold.i = -1;
+        this.setMode('play');
+        this.fightResult = await this.cold.fight.start();
+        if (this.introToken !== token) return;
+        this.setMode('intro'); grab();
+      }
     }
-    // "Years earlier…": out of the night into the morning of chapter 1
+    // the title card, then "Years earlier…": out of the night into the morning of chapter 1
+    if (staged && !skipped && this.introToken === token) {
+      place.classList.remove('on'); sub.parentNode.classList.remove('on');
+      openingCss();
+      const tc = el('div', 'in-title', this.layer, `<b>${esc(ow(this.lang, 'title'))}</b><small>${esc(ow(this.lang, 'subtitle'))}</small>`);
+      this.introIndex = beat++;
+      audio.ui('start');
+      if (await this.waitIntro(TITLE_S * 1000, token)) skipped = true;
+      tc.classList.add('out'); await sleep(450); tc.remove();
+    }
     if (staged && !skipped && this.introToken === token) {
       const card = el('div', 'in-years', this.layer, `<span>${esc(this.t('years_earlier'))}</span>`);
       place.classList.remove('on'); sub.parentNode.classList.remove('on');
@@ -743,6 +771,7 @@ class Ui {
     this.restoring = true;
     await this.enterPlay(async (progress) => {
       const r = await this.session.restore(save, progress);
+      r.heat = restoreHeat(this.game, save);             // a suspend save keeps the wanted level (resume.js)
       this.playTime = save.header.play_time_s || 0;
       this.memory = (save.body.journal && save.body.journal.remembered) || [];
       this.waypoint = null; this.setWaypoint(save.body.journal && save.body.journal.waypoint || null);
@@ -801,19 +830,24 @@ class Ui {
   }
 
   // ---------------------------------------------------------------- saving
-  async saveTo(slot, kind = 'manual') {
+  // the header and body of a save of now (no picture yet); the suspend save (resume.js) takes them at once
+  savePieces() {
     const g = this.game; const snap = this.session.snapshot();
     const D = this.data; const pos = snap.position;
     const poi = (this.c.manifest().pois || []).reduce((best, p) => { const d = Math.hypot(p.pos_km[0] - pos.x_km, p.pos_km[1] - pos.y_km); return !best || d < best.d ? { p, d } : best; }, null);
-    this.showSaving(true);
-    const thumb = await this.thumbnail();
     const body = { ...snap.body, journal: { remembered: this.memory.slice(-60), waypoint: this.waypoint }, settings: { ...this.settings }, stats: { play_time_s: Math.round(this.playTime) } };
     const header = {
       play_time_s: Math.round(this.playTime), chapter: g ? g.progress.chapter : 1, active_hero: 'p_sainik',
       place: poi ? poi.p.id : null, place_name: poi ? { en: poi.p.name, hi: POI_HI[poi.p.id] || null } : null, region: pos.region,
       percent: D ? Math.round((snap.body.missions.passed.length / D.missions.length) * 1000) / 10 : 0, difficulty: this.settings.difficulty,
-      mission: snap.active ? snap.active.id : null, checkpoint: snap.active ? snap.active.checkpoint_stage : null, thumbnail: thumb,
+      mission: snap.active ? snap.active.id : null, checkpoint: snap.active ? snap.active.checkpoint_stage : null, thumbnail: null,
     };
+    return { header, body, pos };
+  }
+  async saveTo(slot, kind = 'manual') {
+    const { header, body, pos } = this.savePieces();
+    this.showSaving(true);
+    header.thumbnail = await this.thumbnail(); if (header.thumbnail) this.lastThumb = header.thumbnail;
     const save = await SV.makeSave(slot, kind, header, body);
     const ok = await SV.writeSlot(slot, save);
     if (ok) this.prof.noteSave(save);              // the player card's progress line
@@ -824,6 +858,7 @@ class Ui {
   }
   autosave() {
     if (this.direct && navigator.webdriver && this.P.get('autosave') !== '1') return;   // the older tests keep their storage clean
+    if (this.cold.staged) return;                                    // nothing of the cold open is saved
     if (this.restoring || this.autoPending) return;                  // putting a save back is not new progress
     this.autoPending = true;
     setTimeout(() => {
@@ -854,6 +889,10 @@ class Ui {
       this.autosave();
     });
     b.on('MissionEnded', (e) => { if (e.passed) this.autosave(); });
+    // a big choice is sealed at once (doc 18 CE7); game.js marks it big when it is offered
+    let bigNow = false;
+    b.on('ChoiceOffered', () => { bigNow = !!g.bigChoice; });
+    b.on('ChoiceMade', () => { if (bigNow) this.autosave(); bigNow = false; });
     b.on('ActivityEnded', (e) => { if (!e.abandoned) this.autosave(); });     // a side activity's record (activities.js)
     // a new chapter (campaign.js): an autosave, and the chapter's own save for the Chapters menu (doc 11 C11.1)
     if (g.campaign) g.campaign.on('ChapterStarted', (e) => {
@@ -927,7 +966,7 @@ class Ui {
       if (!e.repeat && ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(code)) this.endingNext();
       return eat();
     }
-    if (m === 'title') { if (!e.repeat && !['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(code)) this.toMenu(); return eat(); }
+    if (m === 'title') { if (!e.repeat && titleKey(this, code)) return eat(); if (!e.repeat && !['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(code)) this.toMenu(); return eat(); }
     if (m === 'intro') {
       if (['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(code)) { if (!e.repeat) this.holdStart('key'); }
       else this.layer.querySelector('.in-skip')?.classList.add('on');
@@ -1012,7 +1051,7 @@ class Ui {
       if (pressed(0) && this.game && !(this.c.heroPad && this.c.heroPad())) this.game.interact();   // the hero's controls read the pad themselves (A sprints, Y interacts)
     } else {
       this.c.tune.pad.x = this.c.tune.pad.y = 0;
-      if (m === 'title') { if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }
+      if (m === 'title') { if (this.layer.querySelector('.t-go') && (pressed(0) || pressed(12) || pressed(13))) { if (pressed(0)) this.activate(); else this.move(pressed(12) ? -1 : 1, 'v'); } else if (p.buttons.some((b, i) => b && b.pressed && !prev[i])) this.toMenu(); }
       else if (m === 'intro') { if (B(0) || B(1) || B(9)) this.holdStart('pad'); else this.holdEnd('pad'); }
       else if (m === 'ending' && this.ending && this.ending.step < this.ending.cards.length) { if (pressed(0)) this.endingNext(); }
       else if (m === 'menu' || m === 'pause' || m === 'ending' || m === 'who') {
@@ -1039,6 +1078,8 @@ class Ui {
       profiles: u.prof.testApi(),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
       focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
+      // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
+      lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),
       memory: () => u.memory.length, introLine: () => u.introIndex ?? null, holdIntro: (on) => { u.introHeld = !!on; }, testTime: () => u.c.timeName(), waypoint: () => u.waypoint, map: () => (u.map ? { ...u.map.view } : null),
       // straight into play (free roam at the start), as ?skipintro=1 would have done: for the phone test
@@ -1046,6 +1087,10 @@ class Ui {
       holdEnding: (on) => { u.endingHeld = !!on; }, endingNext: () => u.endingNext(), endingDone: (keep) => u.endingDone(keep),
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot), playEnding: (id) => u.playEnding({ id, found: foundEndings() }),
       endingsFound: () => foundEndings(), coldOpen: () => (u.cold.staged ? { beat: u.cold.i } : null),
+      // the scripted parts of the opening in seconds (a line's time, the cards), for test_opening.mjs's clock
+      openingPlan: () => ({ cold: COLD_OPEN.map((L) => lineSeconds(u.tx(L))), cards: 0.7 + 2.4 + 0.45 + TITLE_S + 0.45, intro: INTRO.map((L) => lineSeconds(u.tx(L))), loading: 0.4 + 0.4, fight: FIGHT.maxS - 5 }),
+      // the cold open's fight: its state, and the end of it (as holding Skip does)
+      fight: () => u.cold.fight.state(), fightResult: () => u.fightResult || null, skipFight: () => { if (u.cold.fight.on) u.cold.fight.finish('skipped'); return true; },
       saveTo: (slot) => u.saveTo(slot), loadSlot: (slot) => u.loadSlot(slot),      // the market test (test_economy.mjs): a save and its load
       skipToPlay: () => { u.introToken = null; u.stack = []; u.closeMap(); u.showLoading(false); u.setMode('play'); u.fade.classList.remove('on'); },
     };

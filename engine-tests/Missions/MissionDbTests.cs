@@ -89,13 +89,13 @@ namespace Rathayuga.Tests.Missions
             Assert.Equal(3, m.Trigger.RadiusM);
             Assert.True(m.Trigger.AskToStart);
             Assert.Equal("intro", m.StartStage);
-            Assert.Equal(new[] { "intro", "carry_bows", "set_target", "the_test", "collect_arrows", "practice", "report" }, m.Stages.Select(s => s.Id));
+            Assert.Equal(new[] { "intro", "carry_bows", "set_target", "the_test", "practice", "report" }, m.Stages.Select(s => s.Id));
             Assert.Equal(3, m.GlobalFail.Count);
-            Assert.Equal(3, m.Medals.Count);
+            Assert.Equal(2, m.Medals.Count);
             Assert.Equal(2, m.Outcomes.Count);
             Assert.Contains("bird_target", m.CleanupKeep);
             Assert.Contains("item_bow_bundle", m.ItemsUsed);
-            Assert.Equal(3, m.Retry.SkipAfterFails);
+            Assert.Equal(2, m.Retry.SkipAfterFails);
         }
 
         [Fact]

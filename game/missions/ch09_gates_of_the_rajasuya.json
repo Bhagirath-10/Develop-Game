@@ -16,7 +16,7 @@
   "trigger": {"type": "enter_blip", "location": "loc_rajasuya_gate", "radius_m": 4, "ask_to_start": true},
   "player": {"start_as": "p_sainik", "outfit": "guard", "loadout": ["item_guard_staff", "item_shield_hide"], "keep_loadout_after": false},
   "kings_men": {"allowed": true, "max_level": 1, "clear_on_start": true},
-  "retry": {"from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission"},
+  "retry": {"from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission"},
   "replay": { "allowed": true},
   "start_stage": "intro",
   "stages": [

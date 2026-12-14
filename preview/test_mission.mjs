@@ -3,9 +3,9 @@
 //   node preview/test_mission.mjs        (after: python3 preview/build_assets.py && npm run build)
 // Keys and mouse are real input events (E, Enter, Space, G, mouse down / up to draw and shoot).  Walking the whole
 // way at 1 frame a second (software WebGL) would take an hour, so the test hook window.__preview.game moves the hero
-// to the next place ("teleport"), aims the bow at a butt ("aimAt"), and runs the mission clock fast once ("tick",
-// to let a timer run out on purpose).  It also fails the mission twice on purpose (drops the bows, lets the arrow
-// timer run out) and retries from the checkpoint.
+// to the next place ("teleport") and aims the bow at a butt ("aimAt").  It also fails the mission once on purpose
+// (drops the bows) and retries from the checkpoint.  The mission is the short one of doc 18 OB3: one walk with the
+// master, the bird, the test, the practice, the report at the range (no chores after the test).
 // Writes preview/out/mission/report.json and screenshots in preview/out/mission/.  Exits with 1 on any failure.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -102,8 +102,8 @@ try {
   check('sound: the mission start stinger played', (a.counts.ui_start || 0) >= 1, a.counts);
   await shot('m03_start_card.png', 'mission start card over the intro cutscene');
   await until('intro cutscene line', (x) => x.conversation === 'c_intro' && x.subtitle);
-  await key('Enter'); await key('Enter');
-  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 2);
+  await key('Enter');
+  s = await until('hero line of the intro', (x) => x.conversation === 'c_intro' && x.line >= 1);
   check('cutscene subtitle with speaker', s.subtitle && s.subtitle.text, s.subtitle);
   a = await A();
   check('sound: the music steps back under the cutscene', a.dialogue === true && a.music.on === true, { dialogue: a.dialogue, music: a.music });
@@ -203,26 +203,9 @@ try {
   await G('slow', 1);
   await key('Space');
 
-  // ---- 7. collect the arrows (let the timer run out once on purpose)
-  s = await until('stage collect_arrows', (x) => x.stage === 'collect_arrows');
-  check('12 spent arrows on the range and a 150 s timer', s.arrowsLeft === 12 && s.timers.arrows > 140, { arrows: s.arrowsLeft, timers: s.timers });
-  await G('teleport', 'shooting_line', 0.5); await G('face', 'range');
-  await shot('m11_collect.png', 'spent arrows glint on the range; the count-down timer');
-  step('let the arrow timer run out on purpose');
-  await G('tick', 152);
-  s = await until('mission failed (too slow)', (x) => x.mission === 'failed');
-  check('fail reason: too slow', /Too slow/.test(s.fail && s.fail.reason), s.fail);
-  await shot('m12_failed_timer.png', 'timer ran out: "Mission failed" and the checkpoint');
-  await key('Enter');                                                   // Enter = retry on the fail screen
-  s = await until('retry at collect_arrows', (x) => x.mission === 'stage' && x.stage === 'collect_arrows' && x.arrowsLeft === 12);
-  check('retry from checkpoint collect_arrows: timer back to 150 s', s.timers.arrows > 140, s.timers);
-  step('pick up the 12 arrows');
-  for (let i = 0; i < 12; i++) {
-    const x = await S(); if (x.stage !== 'collect_arrows' || !x.arrowsLeft) break;
-    await G('teleport', 'arrow:0'); await frames(1);
-  }
+  // ---- 7. straight on to the practice: no arrows to gather, no timer (doc 18 OB3)
   s = await until('stage practice', (x) => x.stage === 'practice');
-  check('all arrows gathered', s.counters !== undefined);
+  check('after the test: straight to the practice (no chores, no timer)', s.stage === 'practice' && !Object.keys(s.timers || {}).length && !s.arrowsLeft, { timers: s.timers, arrows: s.arrowsLeft });
 
   // ---- 8. practice: five arrows at the straw butts
   await skipConv('c_kripa_lesson');
@@ -251,10 +234,12 @@ try {
   check('sound: arrows thunk into the straw butts', bow.arrow_straw >= 3, bow);
 
   // ---- 9. report and the retainer's question
-  step('report to the armoury master');
+  step('report to the armoury master (he stayed at the range)');
+  const mst = (await S()).npcs.find((n) => n.npc === 'npc_o_armoury_master');
+  check('the master stands at the range (near the hero on the shooting line), not back at the armoury', mst && mst.dist < 40, mst);
   await G('teleport', 'npc_o_armoury_master', 1.2); await G('face', 'npc_o_armoury_master');
   await key('KeyE');
-  await until('talked to the master', (x) => x.objective !== 'Go back to the armoury master');
+  await until('talked to the master', (x) => x.objective !== 'Talk to the armoury master');
   step('the retainer');
   await G('teleport', 'gossip', 1.2); await G('face', 'gossip');
   s = await until('choice offered', (x) => x.choice && x.choice.length === 2);
@@ -269,11 +254,11 @@ try {
   check('outcome honest_boy (refused the gossip)', r && r.outcome === 'honest_boy', r && r.outcome);
   check('rewards given (1 nishka, 120 XP, dhanus +60, practice bow)', s.money === 1 && s.progress.xp === 120 && s.progress.skill.dhanus === 60 && s.items.item_practice_bow >= 1, { money: s.money, progress: s.progress, items: s.items });
   check('done flag set', s.flags['ch01_school_of_arms.done'] === true);
-  check('medals', r && r.medals.length >= 2, r && r.medals);
+  check('medals', r && r.medals.length >= 1, r && r.medals);
   a = await A();
   report.audio_end = { counts: a.counts, music: a.music, cpu_ms_per_frame: a.cpu_ms_per_frame, make_ms: a.make_ms };
   check('sound: the MISSION PASSED stinger played', (a.counts.ui_passed || 0) >= 1, a.counts);
-  check('sound: the failed stinger played on the two failures', (a.counts.ui_failed || 0) >= 2, a.counts);
+  check('sound: the failed stinger played on the failure', (a.counts.ui_failed || 0) >= 1, a.counts);
   await page.click('.g-screen button[data-action="continue"]');
   await frames(2);
   s = await S();

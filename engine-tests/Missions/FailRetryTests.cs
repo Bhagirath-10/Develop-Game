@@ -9,48 +9,38 @@ namespace Rathayuga.Tests.Missions
     public class FailRetryTests
     {
         [Fact]
-        public void TimerFail_ThenRetryFromCheckpoint_ResetsTheStage_AndTheMissionCanPass()
+        public void PracticeFail_ThenRetryFromCheckpoint_ResetsTheStage_AndTheMissionCanPass()
         {
             using (var h = new SchoolOfArmsHarness())
             {
-                h.PlayTo("collect_arrows");
-                string firstArrows = h.Entity("spent_arrows");
-                string arrowsId = firstArrows;
-                // Pick up 5 of 12, then wait too long.
-                for (int i = 0; i < 5; i++) h.W.Publish(new ItemPicked { EntityId = arrowsId });
-                h.RunUntil(() => h.Runner.State == MissionState.Failed, 160, "the arrows timer to fail the mission");
+                h.PlayTo("practice");
+                // Two hits, then every arrow is gone.
+                h.W.Publish(new TargetHit { Target = "straw_targets" });
+                h.W.Publish(new TargetHit { Target = "straw_targets" });
+                h.W.Take(null, "item_reed_arrows_5", 1);
+                h.RunUntil(() => h.Runner.State == MissionState.Failed, 5, "out of arrows to fail the mission");
 
-                Assert.Equal("too_slow", h.Runner.LastResult.FailId);
-                Assert.Equal("Too slow. The princes shoot again.", h.Runner.LastResult.FailReason);
-                Assert.Contains("failed too_slow", h.Events);
-                Assert.Equal(1, h.Log.FailsAt(SchoolOfArmsHarness.Id, "collect_arrows"));
+                Assert.Equal("out_of_arrows", h.Runner.LastResult.FailId);
+                Assert.Equal("Out of arrows.", h.Runner.LastResult.FailReason);
+                Assert.Contains("failed out_of_arrows", h.Events);
+                Assert.Equal(1, h.Log.FailsAt(SchoolOfArmsHarness.Id, "practice"));
                 Assert.False(h.Runner.CanSkip); // only after 3 fails
-                Assert.Empty(h.W.Timers);
 
                 Assert.True(h.Runner.Retry());
                 Assert.Equal(MissionState.Stage, h.Runner.State);
-                Assert.Equal("collect_arrows", h.Stage);
-                // Fresh stage: a new arrow group, full timers, the old pickups do not count.
-                string newArrows = h.Entity("spent_arrows");
-                Assert.NotEqual(firstArrows, newArrows);
-                Assert.False(h.W.Props.ContainsKey(firstArrows));
-                Assert.Equal(150, h.Ctx.Timers["arrows"].Left, 3);
-                Assert.Equal(1, h.W.Props.Values.Count(p => p.Model == "arrow_group_12"));
+                Assert.Equal("practice", h.Stage);
+                // Fresh stage: five new arrows, the old hits do not count.
+                Assert.Equal(1, h.W.Count(null, "item_reed_arrows_5"));
+                Assert.Equal(0, h.Ctx.GetCounter("hits"));
                 // NPCs of the checkpoint are spawned again, with their tasks.
                 Assert.Equal(6, h.W.Npcs.Count);
                 Assert.All(h.W.Npcs.Values.Where(n => n.Model == "prince"), p => Assert.Equal("train_archery", p.Task));
                 Assert.Single(h.W.Props.Values, p => p.Model == "wooden_bird");
 
-                for (int i = 0; i < 11; i++) h.W.Publish(new ItemPicked { EntityId = newArrows });
-                h.Run(1);
-                Assert.Equal("collect_arrows", h.Stage); // 11 of 12 is not enough
-                h.W.Publish(new ItemPicked { EntityId = newArrows });
-                h.RunUntil(() => h.Stage == "practice", 5, "arrows collected after retry");
-
                 h.Practice(5);
                 h.Report("refuse");
                 Assert.True(h.Runner.LastResult.Passed);
-                Assert.Contains("fast_arrows", h.Runner.LastResult.Medals); // the retried timer counts
+                Assert.Contains("five_hits", h.Runner.LastResult.Medals); // the retried round counts
             }
         }
 
@@ -158,7 +148,6 @@ namespace Rathayuga.Tests.Missions
 
                 h.SetTarget();
                 h.TheTest();
-                h.CollectArrows();
                 h.Practice(5);
                 h.Report("refuse");
                 Assert.Contains("unseen", h.Runner.LastResult.Medals); // the failed try does not count
@@ -190,21 +179,21 @@ namespace Rathayuga.Tests.Missions
         }
 
         [Fact]
-        public void AfterThreeFails_SkipIsOffered_AndMovesOn()
+        public void AfterTwoFails_SkipIsOffered_AndMovesOn()
         {
             using (var h = new SchoolOfArmsHarness())
             {
-                h.PlayTo("collect_arrows");
-                for (int i = 1; i <= 3; i++)
+                h.PlayTo("practice");
+                for (int i = 1; i <= 2; i++)
                 {
-                    h.RunUntil(() => h.Runner.State == MissionState.Failed, 160, "fail " + i);
-                    Assert.Equal(i == 3, h.Runner.CanSkip);
-                    if (i < 3) Assert.True(h.Runner.Retry());
+                    h.W.Take(null, "item_reed_arrows_5", 1); // every arrow shot, no hit
+                    h.RunUntil(() => h.Runner.State == MissionState.Failed, 5, "fail " + i);
+                    Assert.Equal(i == 2, h.Runner.CanSkip);
+                    if (i < 2) Assert.True(h.Runner.Retry());
                 }
                 Assert.True(h.Runner.Skip());
-                Assert.Equal("practice", h.Stage);
+                Assert.Equal("report", h.Stage);
                 Assert.Equal(MissionState.Stage, h.Runner.State);
-                Assert.False(h.Ctx.Timers["arrows"].Running); // on_exit stopped the timers
             }
         }
 

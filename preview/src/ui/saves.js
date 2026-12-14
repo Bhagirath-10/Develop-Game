@@ -26,6 +26,9 @@ export async function digest(text) {
       return { body_sha256: [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('') };
     }
   } catch { /* fall through */ }
+  return fnv1a(text);
+}
+export function fnv1a(text) {
   let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return { body_fnv1a: h.toString(16).padStart(8, '0') };
 }
@@ -33,9 +36,11 @@ export async function digest(text) {
 export function readSlot(slot) {
   try { const raw = localStorage.getItem(pre() + slot); return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
-export async function writeSlot(slot, save) {
+export async function writeSlot(slot, save, opts = {}) { return writeSlotSync(slot, save, opts); }
+// the same, done when it returns (the suspend save: the page may be gone a moment later); opts.backup false: no .bak
+export function writeSlotSync(slot, save, opts = {}) {
   try {
-    const P = pre(); const old = localStorage.getItem(P + slot);
+    const P = pre(); const old = opts.backup === false ? null : localStorage.getItem(P + slot);
     if (old) { try { localStorage.setItem(P + slot + '.bak', old); } catch { /* the backup does not fit: keep going */ } }
     localStorage.setItem(P + slot, JSON.stringify(save));
     return true;
@@ -50,16 +55,20 @@ export function deleteSlot(slot) { try { const P = pre(); localStorage.removeIte
 export async function verify(save) {
   if (!save || save.format !== FORMAT || !save.body || !save.header) return false;
   if (!save.checksum) return true;
-  const d = await digest(canonical(save.body));
+  const text = canonical(save.body);
+  if (save.checksum.body_fnv1a && !save.checksum.body_sha256) return fnv1a(text).body_fnv1a === save.checksum.body_fnv1a;   // the suspend save
+  const d = await digest(text);
   return (save.checksum.body_sha256 && d.body_sha256 === save.checksum.body_sha256) || (save.checksum.body_fnv1a && d.body_fnv1a === save.checksum.body_fnv1a) || false;
 }
 
 export function listSaves(nManual = 16, nAuto = 3) {
   return [...autoSlots(nAuto), ...manualSlots(nManual)].map((slot) => ({ slot, kind: slot.startsWith('auto') ? 'auto' : 'manual', save: readSlot(slot) }));
 }
+// the suspend save (doc 11 C11.4): written at once when the app goes to the background (resume.js); Continue offers it
+export const SUSPEND = 'suspend';
 export function latestSave(nManual = 16, nAuto = 3) {
   let best = null;
-  for (const s of listSaves(nManual, nAuto)) if (s.save && s.save.header && (!best || s.save.header.saved_at > best.save.header.saved_at)) best = s;
+  for (const s of [...listSaves(nManual, nAuto), { slot: SUSPEND, kind: 'suspend', save: readSlot(SUSPEND) }]) if (s.save && s.save.header && (!best || s.save.header.saved_at > best.save.header.saved_at)) best = s;
   return best;
 }
 // the autosave slot to write next: an empty one, else the oldest
@@ -75,6 +84,12 @@ export function nextAutoSlot(nAuto = 3) {
 export async function makeSave(slot, kind, header, body) {
   return { format: FORMAT, format_version: FORMAT_VERSION, game_version: GAME_VERSION,
     header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header }, checksum: await digest(canonical(body)), body };
+}
+
+// the same at once, for the suspend save: no wait for a hash (FNV-1a, which verify() reads too)
+export function makeSaveSync(slot, kind, header, body) {
+  return { format: FORMAT, format_version: FORMAT_VERSION, game_version: GAME_VERSION,
+    header: { slot, kind, saved_at: new Date().toISOString(), platform: 'web', ...header }, checksum: fnv1a(canonical(body)), body };
 }
 
 // JSON copies of the mission runner's checkpoint (Maps and Sets of mission.js MissionCtx.takeCheckpoint) and back

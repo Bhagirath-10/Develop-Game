@@ -67,8 +67,14 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "hurt_princes": { "key": "m.ch03_the_second_assault.tip.hurt_princes", "en": "Strike only enemy soldiers.", "hi": "केवल शत्रु सैनिकों पर वार करें।" },
+    "fled": { "key": "m.ch03_the_second_assault.tip.fled", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
+    "died": { "key": "m.ch03_the_second_assault.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "kshema_down": { "key": "m.ch03_the_second_assault.tip.kshema_down", "en": "Fight beside Kshema.", "hi": "क्षेम के साथ लड़ें।" }
   },
   "replay": { "allowed": true},
   "start_stage": "orders",

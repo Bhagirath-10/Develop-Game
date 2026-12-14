@@ -70,8 +70,14 @@
   },
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
+  },
+  "fail_tips": {
+    "hurt_own": { "key": "m.ch03_march_of_the_levy.tip.hurt_own", "en": "Strike only the raiders.", "hi": "केवल हमलावरों पर वार करें।" },
+    "deserted": { "key": "m.ch03_march_of_the_levy.tip.deserted", "en": "Stay with the levy.", "hi": "सेना के साथ रहें।" },
+    "died": { "key": "m.ch03_march_of_the_levy.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "kshema_down": { "key": "m.ch03_march_of_the_levy.tip.kshema_down", "en": "Keep Kshema at your side.", "hi": "क्षेम को साथ रखें।" }
   },
   "replay": { "allowed": true},
   "start_stage": "the_fee",

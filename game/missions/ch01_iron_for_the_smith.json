@@ -36,7 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "left_city": { "key": "m.ch01_iron_for_the_smith.tip.left_city", "en": "Stay inside the city walls.", "hi": "नगर की दीवारों के भीतर रहें।" },
+    "died": { "key": "m.ch01_iron_for_the_smith.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "runner_gone": { "key": "m.ch01_iron_for_the_smith.tip.runner_gone", "en": "Chase the runner first. Sprint.", "hi": "पहले भागने वाले का पीछा करें।" },
+    "killed_thief": { "key": "m.ch01_iron_for_the_smith.tip.killed_thief", "en": "Knock him down. Do not kill.", "hi": "उसे गिराएँ, मारें नहीं।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

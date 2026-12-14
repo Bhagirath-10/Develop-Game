@@ -102,7 +102,10 @@ await page.waitForFunction(() => window.__preview.ui.mode() === 'intro');
 // the cold open and the opening narration: collect every line as it plays
 const subs = new Set();
 for (let i = 0; i < 400; i++) {
-  const m = await E(() => window.__preview.ui.mode()); if (m === 'play') break;
+  const m = await E(() => window.__preview.ui.mode());
+  // the cold open's fight at the gate (coldfight.js, played in test_opening.mjs): skipped here, as holding Skip does
+  if (m === 'play' && (await E(() => window.__preview.ui.fight().on))) { if (i > 2) await shot('03b_cold_fight.png', 'the fight at the gate'); await E(() => window.__preview.ui.skipFight()); await sleep(600); continue; }
+  if (m === 'play') break;
   const s = await E(() => document.querySelector('.in-sub span')?.textContent || ''); if (s) subs.add(s);
   if (i % 3 === 0) await collect('opening');
   if (i === 8) await shot('03_cold_open.png', 'cold open subtitle');

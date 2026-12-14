@@ -41,6 +41,7 @@ export class Session {
       if (g.campaign) g.campaign.reset();
       if (g.jobs) g.jobs.reset();
       if (g.encounters) g.encounters.reset();
+      if (g.opening) g.opening.reset();
       if (g.patra) g.patra.reset();
       if (g.echoes) g.echoes.reset();
       g.setHour(8);
@@ -138,6 +139,7 @@ export class Session {
       if (g.jobs) g.jobs.fromJson(b.jobs);
       if (g.patra) g.patra.fromJson(b.patra);
       if (g.echoes) g.echoes.fromJson(b.echoes);
+      if (g.opening) g.opening.fromFlags();          // a lent horse not taken yet comes again (opening.js)
     }
     this.c.placeKm(pos.x_km, pos.y_km, pos.z_m, pos.heading_deg);
     const a = b.missions.active;

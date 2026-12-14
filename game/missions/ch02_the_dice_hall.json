@@ -36,7 +36,14 @@
 
   "kings_men": { "allowed": true, "max_level": 2, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_hall": { "key": "m.ch02_the_dice_hall.tip.hurt_hall", "en": "No blows inside the hall.", "hi": "सभा के भीतर वार नहीं।" },
+    "died": { "key": "m.ch02_the_dice_hall.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "killed": { "key": "m.ch02_the_dice_hall.tip.killed", "en": "Light blows. Just knock them down.", "hi": "हल्के वार करें। बस गिराएँ।" },
+    "kshema_down": { "key": "m.ch02_the_dice_hall.tip.kshema_down", "en": "Fight near Kshema. Keep him safe.", "hi": "क्षेम के पास लड़ें। उसे बचाएँ।" },
+    "spear_lost": { "key": "m.ch02_the_dice_hall.tip.spear_lost", "en": "Hold on to the spear.", "hi": "भाला हाथ से न जाने दें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",

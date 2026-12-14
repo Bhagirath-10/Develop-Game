@@ -136,7 +136,7 @@ export const INTRO = [
 export const COLD_OPEN = [
   { key: 'cold.1', shot: 'wide', place: true, en: 'The war is over. The winners sleep in their camp.',
     hi: 'युद्ध समाप्त है। विजेता अपने शिविर में सो रहे हैं।' },
-  { key: 'cold.2', shot: 'gate', en: 'Three beaten men want revenge. One goes in. Two guard the gate.',
+  { key: 'cold.2', shot: 'gate', then: 'fight', en: 'Three beaten men want revenge. One goes in. Two guard the gate.',
     hi: 'हारे हुए तीन योद्धा बदला चाहते हैं। एक भीतर जाता है। दो फाटक पर हैं।' },
   { key: 'cold.3', shot: 'runner', speaker: 'npc_x_fleeing_soldier', en: 'I have no bow. Look! Please, let me go.',
     hi: 'मेरे पास धनुष नहीं। देखो! दया करो, जाने दो।' },

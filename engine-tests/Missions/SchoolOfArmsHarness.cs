@@ -128,17 +128,7 @@ namespace Rathayuga.Tests.Missions
         public void TheTest()
         {
             Assert.Equal("the_test", Stage);
-            RunUntil(() => Stage == "collect_arrows", 120, "test cutscene to end");
-        }
-
-        /// <summary>collect_arrows: pick up the 12 spent arrows (collect).</summary>
-        public void CollectArrows(double secondsBefore = 1)
-        {
-            Assert.Equal("collect_arrows", Stage);
-            Run(secondsBefore);
-            string arrows = Entity("spent_arrows");
-            for (int i = 0; i < 12; i++) W.Publish(new ItemPicked { EntityId = arrows });
-            RunUntil(() => Stage == "practice", 5, "arrows collected");
+            RunUntil(() => Stage == "practice", 120, "test cutscene to end");
         }
 
         /// <summary>practice: shoot the straw targets (hit_targets with the archery minigame).</summary>
@@ -174,8 +164,6 @@ namespace Rathayuga.Tests.Missions
             SetTarget();
             if (stage == "the_test") return;
             TheTest();
-            if (stage == "collect_arrows") return;
-            CollectArrows();
             if (stage == "practice") return;
             Practice(5);
             if (stage == "report") return;

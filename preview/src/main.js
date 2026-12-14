@@ -18,6 +18,7 @@ import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
+import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
 
 const P = new URLSearchParams(location.search);
 // ?q=phone|low|medium|high: the quality tier (src/render/quality.js); without it the page picks one (phone on phones,
@@ -29,6 +30,7 @@ const errors = [];
 // live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
 mark('script');
+registerOffline(P, api);
 // ?draw=demand: the world is drawn only when asked (api.draw(n): the next n frames; api.drawLeft counts them down),
 // for the screens test in software WebGL, where one frame takes seconds; the logic, menus and camera run on as usual.
 // api.drawOnDemand switches it at any time.

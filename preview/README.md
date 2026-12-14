@@ -230,6 +230,34 @@ its Journey node turns done (pause), a second player starts from nothing (in Hin
 brings the first player's saves, language and progress, rename and delete (its keys gone), a reload goes straight to
 the title. Pictures: `out/profile/`.
 
+## Short sessions: Continue, the suspend save, offline, the start and fail cards
+
+- **Continue first** (`src/ui/session_ui.js`): when the player playing has a save (each player has their own), the
+  title is darker and shows **Continue** first and focused, with where and when ("Last time Chapter 1 · School of arms
+  of Drona · 12 min ago"), and **Menu** under it. Enter or a tap continues; any other key or a tap elsewhere opens the
+  menu as before.
+- **The suspend save** (`src/ui/resume.js`, doc 11 C11.4): when the page is hidden, closed or frozen, and when the
+  Android app pauses (`MainActivity.onPause` calls `window.__rathayugaSuspend()`), the game writes the `suspend` slot
+  at once (a few ms: no picture, an FNV-1a checksum): the place, the mission and its checkpoint, the time of day,
+  money, things, the wanted level. Continue offers the newest save, so it comes back right there.
+- **Autosaves**: at checkpoints, after a mission or a side job, at a chapter start, and right after every big choice.
+- **Offline** (`src/ui/offline.js`, `src/ui/make_sw.mjs`): `npm run build` writes `site/sw.js`, a service worker with
+  a cache of the page, code, fonts and game data (named by a hash of them) and a cache of every model, texture and
+  tile the game reads (named by the asset list); a new build drops the old caches. After one load the page plays with
+  no network. Not used in the Android app (its files are in the APK) nor in a test browser unless `?sw=1`; `?sw=0`
+  turns it off.
+- **Mission start card** (`src/game/mission_card.js`): the title, one line and "About 7 min" (`est_minutes` of the
+  mission, else an estimate from its objectives; tap to close).
+- **Fail card**: why in a few words, one tip (`fail_tips` of the mission, written for chapters 1-3; else a plain tip),
+  **Retry** (the checkpoint), **Restart** (the start; when the checkpoint is a later one), **Skip** after 2 fails at
+  the same checkpoint (`retry.skip_after_fails`), Quit.
+
+Test: `node test_session.mjs` (about 4 minutes with software WebGL; `SESSION_ONLY=desktop|phone`): no Continue before a
+save; the start card with its minutes; the fail card (why, tip, Retry, Restart back to the start place, Skip after two
+fails, in Hindi on the phone); hiding the page (the phone: the app's hook) writes the suspend save in under 150 ms; a
+reload shows Continue first and focused and puts the hero back at the same spot with the same money, things, time and
+wanted level; then (desktop) the server stopped and the network cut, a reload still plays. Pictures: `out/session/`.
+
 ## Money and the market (`src/game/economy.js`, `src/ui/shop.js`)
 
 - **The purse**: `g.purse.earn(n, why)`, `spend(n, why)` (false when the purse is too light), `can(n)`; `g.money` stays the
@@ -264,11 +292,22 @@ conditions, fail checks with warnings, checkpoints and retry, timers, counters, 
 subtitle dialogue with choices); it keeps the C# rules, so what plays here is what the data says.
 
 Walk to the yellow beam near the start and press `E`. Then: carry the bows to the range with the armoury
-master, place the wooden bird in the tree without the princes seeing you, watch Drona's test, collect the
-twelve arrows before the timer runs out, shoot five arrows at the straw targets in Kripa's lesson, report
-to the armoury master and answer the retainer. Failing (dropping the bows, being seen, the timer) shows
-"Mission failed" with the reason and Retry from the last checkpoint. At the end: "Mission passed",
-medals, rewards and the outcome.
+master walking at your side, place the wooden bird in the tree without the princes seeing you, watch Drona's
+test, shoot five arrows at the straw targets in Kripa's lesson, talk to the armoury master (he stayed at the
+range) and answer the retainer. Failing (dropping the bows, being seen, out of arrows) shows "Mission failed"
+with the reason and Retry from the last checkpoint. At the end: "Mission passed", medals, rewards and the
+outcome; then the master lends his old mare (`src/game/opening.js`): take it, a quiet "Hastinapura" card, and
+the town opens (a crier's rumour on the map, side work named, the first chance meeting sooner).
+
+### The first minutes (doc 18 OB1, OB3, OB5)
+
+New game plays the cold open (the last night of the war): two shots, then the player holds the camp gate with a
+spear for about ninety seconds (`src/ui/coldfight.js`: three small waves of men from the burning camp, the real
+melee controls, one hint at a time, the prana never under 20%, hold Skip at the top right), then the unarmed man,
+the question, the RATHAYUGA title card, "Years earlier…" and chapter 1. Test: `node test_opening.mjs`
+(`OPENING_PARTS=time,cold,phone,roam`): the clock from New game to free roam (the test autopilot's honest mode
+plays ch01 as a player would: about 6 minutes), the fight with real clicks and with taps on a phone, and the
+horse and the town after ch01. Pictures: `out/opening/`.
 
 | mission keys | keyboard / mouse | phone |
 |---|---|---|
@@ -627,7 +666,9 @@ what plays where and when.
   `systems.js` — the generic mission systems (health, fights, escort, races, minigames, stand-ins); `autopilot.js` —
   the test bot; `test_all_missions.mjs` / `report_missions.mjs` — every mission, and its report
 - `src/game/campaign.js` — the story campaign (blips, chapters, random events, Dharma and choices, endings);
-  `src/ui/story.js` — the cold open, "Your path", the ending sequence; `test_campaign.mjs` — the campaign test
+  `src/ui/story.js` — the cold open, "Your path", the ending sequence; `src/ui/coldfight.js` — the cold open's
+  fight; `src/game/opening.js` — the horse and the town after ch01; `test_campaign.mjs` — the campaign test;
+  `test_opening.mjs` — the first minutes
 - `src/ui/` — the screens round the world: `ui.js` (title, opening, main menu, chapters, loading, pause, journal,
   settings, saves, credits; keyboard, mouse, touch, gamepad), `map.js` (pause map), `cine.js` (title and opening
   cameras), `session.js` (new game, save and restore of the running game), `saves.js` (save slots, doc 11 C11),
