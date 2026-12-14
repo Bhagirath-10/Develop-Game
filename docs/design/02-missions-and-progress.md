@@ -600,7 +600,7 @@ Travel times use real distances from `docs/research/story.txt` (for example Hast
 
 - A mission saves a **checkpoint** at the start of each stage marked `checkpoint: true`.
 - On fail: a screen with the reason ("You forgot the message"), then **Retry from checkpoint** or **Quit**.
-- After **three fails** at the same checkpoint, the game offers **Skip this part** (`retry.skip_after_fails`). Story-critical choices can never be skipped.
+- After **two fails** at the same checkpoint (as in GTA), the game offers **Skip this part** (`retry.skip_after_fails`). Story-critical choices can never be skipped.
 - **Death** in a story mission = fail. Death in free roam or in a job set to `wake_at_healer` = wake at the nearest ashrama healer, minus 10% of carried nishka.
 - **Medals** (our gold medals): 1 to 3 extra goals per mission, may be done over several replays.
 - Every passed mission can be **replayed** from the journal.

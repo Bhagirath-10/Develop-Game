@@ -35,7 +35,13 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_people": { "key": "m.ch02_karnas_challenge.tip.hurt_people", "en": "Keep your hands down in the arena.", "hi": "अखाड़े में हाथ न उठाएँ।" },
+    "died": { "key": "m.ch02_karnas_challenge.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "ran_down": { "key": "m.ch02_karnas_challenge.tip.ran_down", "en": "Drive slowly in the streets.", "hi": "गलियों में धीरे चलाएँ।" },
+    "lost_father": { "key": "m.ch02_karnas_challenge.tip.lost_father", "en": "Stay close to Adhiratha.", "hi": "अधिरथ के पास रहें।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "challenge",

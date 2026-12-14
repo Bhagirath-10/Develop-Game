@@ -526,7 +526,7 @@
   ],
   "retry": {
     "from": "checkpoint",
-    "skip_after_fails": 3,
+    "skip_after_fails": 2,
     "on_death": "fail_mission"
   },
   "kings_men": {

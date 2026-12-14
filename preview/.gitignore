@@ -2,6 +2,7 @@
 site/assets/
 site/app.js
 site/app.js.map
+site/sw.js
 site/fonts/
 src/workers/*.gen.txt
 out/

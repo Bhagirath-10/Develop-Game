@@ -36,7 +36,13 @@
 
   "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
 
-  "retry": { "from": "checkpoint", "skip_after_fails": 3, "on_death": "fail_mission" },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+  "fail_tips": {
+    "hurt_nobles": { "key": "m.ch02_crowd_guard.tip.hurt_nobles", "en": "Push the crowd. Never strike a noble.", "hi": "भीड़ को धकेलें। सामंत पर वार नहीं।" },
+    "left_post": { "key": "m.ch02_crowd_guard.tip.left_post", "en": "Stay at the arena gate.", "hi": "अखाड़े के द्वार पर रहें।" },
+    "died": { "key": "m.ch02_crowd_guard.tip.died", "en": "Block first, then strike.", "hi": "पहले रोकें, फिर वार करें।" },
+    "killed_brawler": { "key": "m.ch02_crowd_guard.tip.killed_brawler", "en": "Light blows. Just knock him down.", "hi": "हल्के वार करें। बस गिराएँ।" }
+  },
 
   "replay": { "allowed": true},
   "start_stage": "intro",
