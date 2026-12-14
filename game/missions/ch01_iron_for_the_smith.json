@@ -84,21 +84,16 @@
       "checkpoint": true,
       "on_enter": [
         { "do": "spawn_npc", "id": "boatman", "npc": "npc_s_navika", "model": "navika", "location": "loc_hastina_ghat" },
-        { "do": "spawn_prop", "id": "obj_iron_boat", "model": "river_boat_cargo", "location": "loc_hastina_ghat" }
+        { "do": "spawn_prop", "id": "obj_iron_boat", "model": "river_boat_cargo", "location": "loc_hastina_ghat" },
+        { "do": "play_dialogue", "conversation": "c_boatman" }
       ],
       "objectives": [
-        {
-          "id": "talk_boatman", "type": "talk_to",
-          "hud": { "key": "m.ch01i.o.boatman", "en": "Speak to the boatman.", "hi": "नाविक से बात करो।" },
-          "target": "npc_s_navika", "location": "loc_hastina_ghat", "radius_m": 3
-        },
         {
           "id": "load_bars", "type": "collect",
           "hud": { "key": "m.ch01i.o.load", "en": "Load the iron bars (8)", "hi": "लोहे की छड़ें लादिए (8)" },
           "target": "item_iron_bar", "count": 8
         }
       ],
-      "on_exit": [ { "do": "play_dialogue", "conversation": "c_boatman" } ],
       "next": "through_market"
     },
     {
@@ -143,11 +138,6 @@
           "id": "catch_runner", "type": "defeat",
           "hud": { "key": "m.ch01i.o.runner", "en": "Catch the running thief", "hi": "भागते चोर को पकड़िए" },
           "target": "npc_x_iron_runner", "count": 1, "time_limit_s": 75
-        },
-        {
-          "id": "get_bar_back", "type": "collect",
-          "hud": { "key": "m.ch01i.o.bar", "en": "Take back the stolen bar.", "hi": "चुराई हुई छड़ वापस लो।" },
-          "target": "item_iron_bar", "count": 1
         }
       ],
       "fail": [
@@ -158,13 +148,7 @@
         },
         {
           "id": "killed_thief",
-          "when": {
-            "type": "any",
-            "of": [
-              { "type": "npc_dead", "npc": "npc_x_iron_thief" },
-              { "type": "npc_dead", "npc": "npc_x_iron_runner" }
-            ]
-          },
+          "when": { "type": "any", "of": [ { "type": "npc_dead", "npc": "npc_x_iron_thief" }, { "type": "npc_dead", "npc": "npc_x_iron_runner" } ] },
           "reason": { "key": "m.ch01i.f.killed", "en": "You killed a man in the city.", "hi": "आपने नगर में किसी को मार डाला।" }
         }
       ],
@@ -178,6 +162,7 @@
     },
     {
       "id": "to_smith",
+      "checkpoint": true,
       "objectives": [
         {
           "id": "deliver_iron", "type": "deliver",

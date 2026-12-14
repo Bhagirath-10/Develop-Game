@@ -123,6 +123,7 @@
     },
     {
       "id": "revenge",
+      "checkpoint": true,
       "on_enter": [ { "do": "play_dialogue", "conversation": "c_revenge" } ],
       "objectives": [
         { "id": "decide", "type": "choose", "hud": { "key": "m.ch02a.o.revenge", "en": "Ashu's chariot is next door", "hi": "आशु का रथ पास में है" }, "params": { "conversation": "c_revenge" } }
