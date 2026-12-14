@@ -2,7 +2,7 @@
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
-import { setSight } from './render/sightcut.js';
+import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { loadCharacter, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
@@ -983,6 +983,8 @@ Object.assign(api, {
   // deg = compass direction the hero looks (0 north, 90 east)
   face: (deg) => { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); },
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
+  // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
+  sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });
