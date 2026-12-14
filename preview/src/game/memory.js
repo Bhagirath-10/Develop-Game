@@ -192,8 +192,8 @@ let styled = false;
 function style() {
   if (styled || typeof document === 'undefined') return; styled = true;
   const st = document.createElement('style');
-  st.textContent = `.g-feedline.leaf { background: linear-gradient(90deg, rgba(214,186,124,0.96), rgba(236,214,160,0.92)); color: #2b1d0d; border-left: 3px solid #7a5527;
+  st.textContent = `#game-ui .g-feedline.leaf, .g-feedline.leaf { background: linear-gradient(90deg, rgba(214,186,124,0.96), rgba(236,214,160,0.92)); color: #2b1d0d; border-left: 3px solid #7a5527;
   font-family: Georgia, 'Noto Serif Devanagari', serif; font-style: italic; text-shadow: none; }
-.g-feedline.leaf .mem-leaf { display: inline-block; width: 15px; height: 9px; margin-right: 7px; vertical-align: 1px; border-radius: 50% 6px; background: #6d8a3a; transform: rotate(-18deg); box-shadow: inset -3px 0 0 #4f6a28; }`;
+#game-ui .g-feedline.leaf .mem-leaf, .g-feedline.leaf .mem-leaf { display: inline-block; width: 15px; height: 9px; margin-right: 7px; vertical-align: 1px; border-radius: 50% 6px; background: #6d8a3a; transform: rotate(-18deg); box-shadow: inset -3px 0 0 #4f6a28; }`;
   document.head.appendChild(st);
 }
