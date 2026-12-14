@@ -58,15 +58,16 @@ export class TalkUI {
       const o = b.dataset.hc;
       if (so.isHostile(o)) {
         // held, not tapped: the press starts the fill, the release before it is full cancels it
-        b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* */ } if (!this.ui.fresh()) so.press(o, 'ptr'); });
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* */ } so.press(o, 'ptr'); });
         const up = () => so.release('ptr');
         b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
         b.addEventListener('contextmenu', (e) => e.preventDefault());
       } else {
         // a press and its release on the same row picks it (a stray click of an earlier tap, landing on a row that
-        // has just appeared under the finger, picks nothing)
+        // has just appeared under the finger, picks nothing); a press is always a new touch, so a quick tap right
+        // after the menu opened counts too
         b.addEventListener('pointerdown', (e) => { b._pid = e.pointerId; });
-        b.addEventListener('pointerup', (e) => { if (b._pid !== e.pointerId) return; b._pid = null; if (!this.ui.fresh()) so.press(o, 'ptr'); });
+        b.addEventListener('pointerup', (e) => { if (b._pid !== e.pointerId) return; b._pid = null; so.press(o, 'ptr'); });
         b.addEventListener('pointercancel', () => { b._pid = null; });
       }
     }

@@ -203,12 +203,19 @@ export class Hud {
   // key: a line of the same key still on screen is rewritten in place (no stack of "+2 Dharma" lines)
   consequence(html, kind = 'info', secs = 6, key) {
     const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
-    if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; clearTimeout(old._t); old._t = setTimeout(() => { old.classList.add('out'); setTimeout(() => old.remove(), 600); }, secs * 1000 / (this.timeScale || 1)); this.lastConsequence = old.textContent; return; }
+    if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; this.feedLife(old, secs); this.lastConsequence = old.textContent; return; }
     const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;
     this.feed.prepend(d);
     while (this.feed.children.length > 2) this.feed.lastChild.remove();          // two lines at most
-    d._t = setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, secs * 1000 / (this.timeScale || 1));
+    this.feedLife(d, secs);
     this.lastConsequence = d.textContent;
+  }
+  // a feed line's time runs only while no screen (the pass screen, the fail screen) covers the game: a Dharma line of a
+  // mission's rewards is still there when the player continues; a line rewritten in place gets its full time again
+  feedLife(d, secs) {
+    d._left = secs * 1000 / (this.timeScale || 1); if (d._t) return;
+    const tick = () => { if (!d.isConnected) return; if (!this.screen.classList.contains('on')) d._left -= 250; if (d._left > 0) { d._t = setTimeout(tick, 250); return; } d.classList.add('out'); setTimeout(() => d.remove(), 600); };
+    d._t = setTimeout(tick, 250);
   }
   // "Next: <mission> · go to the gold A · 230 m" while no mission runs
   setNext(text, letter) {

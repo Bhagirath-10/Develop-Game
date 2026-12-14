@@ -390,6 +390,9 @@ async function run(name, opts) {
     if ((await S()).satchel) await page.click('#hero-ui .hc-row[data-hc="item_meal_odana"]');
   }
   s = await until('eaten: prana up', (x) => x.hp >= hp + 30, 120000);   // the toast may already be another one on a slow machine
+  // (prana also comes back by itself out of a fight: on a slow machine the +30 can come before the meal is done, and
+  // the quick slot below is refused while he still eats)
+  await page.waitForFunction(() => !window.__preview.hero._h.satchel.eating, null, { timeout: 120000 * (process.env.CI ? 3 : 1) }).catch(() => {});
   check('eat a meal of odana from the satchel: one meal less, prana +40', s.hp >= hp + 30 && s.items.item_meal_odana === before.items.item_meal_odana - 1, { before: hp, after: s.hp, toast: s.toast, meals: [before.items.item_meal_odana, s.items.item_meal_odana] });
   const q0s = await S();
   if (touch) await tapBtn('quick'); else await key('Digit1');

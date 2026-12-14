@@ -195,9 +195,15 @@ export class HeroControl {
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
     const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
-    // a thing to pick up or a person to meet: the nearer one
+    // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
+    // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
-    if (thing && person) return person.pos(_a).distanceTo(this.state.pos) < Math.hypot(thing.pos.x - this.state.pos.x, thing.pos.z - this.state.pos.z) + 0.3 ? 'talk' : 'pick_up';
+    if (thing && person) {
+      const s = this.state, fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
+      const score = (x, z) => { const dx = x - s.pos.x, dz = z - s.pos.z, d = Math.hypot(dx, dz) || 1e-3; return d + (1 - (dx * fx + dz * fz) / d) * 0.8; };
+      const p = person.pos(_a);
+      return score(p.x, p.z) < score(thing.pos.x, thing.pos.z) + 0.3 ? 'talk' : 'pick_up';
+    }
     if (thing) return 'pick_up';
     if (person) return 'talk';
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
@@ -518,7 +524,7 @@ export class HeroControl {
       _h: h,
     };
     // the deeds' state and places to try them (acts.js)
-    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info() });
+    const st = api.state; api.state = () => ({ ...st(), ...h.acts.info(), wheel: h.wheelOpen || h.acts.wheel.open });   // wheel: the weapon wheel or the gesture wheel (acts' own would hide the weapon wheel)
     return Object.assign(api, h.acts.testApi());
   }
 }

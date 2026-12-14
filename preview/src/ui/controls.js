@@ -363,7 +363,7 @@ export class Controls {
       const q = h.satchel.quick.indexOf(it.id);
       const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `${this.isTouch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
       b.type = 'button'; b.dataset.hc = it.id;
-      b.addEventListener('click', () => { if (this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
+      b.addEventListener('click', (e) => { if (e.isTrusted && this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
     });
     box.querySelector('.hc-close').addEventListener('click', () => h.toggleSatchel(false));
     box.classList.add('on');
