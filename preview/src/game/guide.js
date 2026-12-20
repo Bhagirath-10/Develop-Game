@@ -18,7 +18,7 @@
 // things and the clue run twice a second.  Test hooks: testApi() (window.__preview.guide, test_guide.mjs).
 import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
-import { guidance } from '../ui/guidance.js';
+import { guidance, clueArea } from '../ui/guidance.js';
 import { gpsRoute, gpsTarget } from '../ui/radar.js';
 import { GW } from '../ui/guide_words.js';
 import { STONES, ANIMALS, SECRET } from './curio_spots.js';
@@ -464,6 +464,8 @@ export class Guide {
       clue: () => ({ text: G.clue.text, on: G.clue.on, target: G.clue.target, shown: !!(G.clue.el && G.clue.el.checkVisibility && G.clue.el.checkVisibility()) }),
       clueFor: (tx, ty, hx, hy, lang) => G.clueText({ x: tx, y: ty }, { x: hx, y: hy }, lang || 'en'),
       marks: () => G.landmarks().length,
+      area: (kind, x, y) => clueArea(kind, { x, y }, G.heroKm()),
+      marker: (id) => g.markers.has(id),
       nextKm: () => G.nextKm(),
       step: () => { G.acc = 1; G.update(0); },
     };
