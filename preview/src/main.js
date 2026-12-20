@@ -207,6 +207,10 @@ function setTime(i) {
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
 function progress(f, text) { loadBar.style.width = `${Math.round(f * 100)}%`; if (text) loadText.textContent = text; }
+// the loading line in the player's words (no tile ids, no file names)
+const LOAD_W = { en: { world: 'Loading the world…', people: 'Loading the people…', story: 'Loading the story…', prep: 'Almost ready…', ready: 'Ready' },
+  hi: { world: 'संसार आ रहा है…', people: 'लोग आ रहे हैं…', story: 'कथा आ रही है…', prep: 'बस थोड़ा और…', ready: 'तैयार' } };
+const loadW = (k) => { const L = (api.ui && api.ui.lang && api.ui.lang()) === 'hi' ? 'hi' : 'en'; return LOAD_W[L][k]; };
 
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
@@ -293,11 +297,11 @@ async function boot() {
   const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
   const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
   heroP.catch(() => null); if (othersP) othersP.catch(() => null);
-  progress(0.05, `Loading ${first.length} tile(s): ${first.join(', ')}`);
+  progress(0.05, loadW('world'));
   await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
   mark('start_tiles');
 
-  progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'})${STREAM ? '' : ' and people'}…`);
+  progress(0.62, loadW('people'));
   const heroRig = await heroP;
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
   heroRig.isHero = true;                 // the phone tier: always drawn and animated, the one person with a sun shadow
@@ -319,7 +323,7 @@ async function boot() {
   // the shaders of what is there so far are made now, in slices, while the mission is set up
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
-    progress(0.95, 'Loading the mission…');
+    progress(0.95, loadW('story'));
     game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
       wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
@@ -344,13 +348,13 @@ async function boot() {
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
-  progress(0.97, 'Preparing the world…');
+  progress(0.97, loadW('prep'));
   world.updateTrees(state.pos); world.cull(camera.position);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
   await early;
   await precompile();
   mark('compiled');
-  progress(1, 'Ready');
+  progress(1, loadW('ready'));
   document.getElementById('loading').style.display = 'none';
   sliceT = performance.now(); api.live = true;
   await ui.booted();
