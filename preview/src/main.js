@@ -340,6 +340,7 @@ async function boot() {
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
+    if (game) game.town = town;          // a witness runs to the watch through the street's paths (player/heat_witness.js)
   }
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser

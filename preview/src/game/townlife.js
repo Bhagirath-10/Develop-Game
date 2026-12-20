@@ -436,7 +436,7 @@ export class TownLife {
   alarm(pos, radius, kind) {
     const list = this.people(); const hit = [];
     for (const n of list) {
-      const s = n.tl; if (!s || n.away) continue;
+      const s = n.tl; if (!s || n.away || s.mode === 'report') continue;          // (a witness running to the watch: heat_witness.js)
       const h = this.hero; if (h && h.melee && [...h.melee.spars.values()].some((x) => !x.over && x.actor.ref === n)) continue;
       const d = flatDist(n.obj.position, pos); if (d > radius) continue;
       hit.push({ n, d });
@@ -515,7 +515,7 @@ export class TownLife {
     const x = m.riding ? m.horse : m.chariot; if (!x || !x.pos) return;
     const fx = Math.sin(x.yaw), fz = Math.cos(x.yaw); const reach = 7 + Math.abs(x.speed || 0) * 1.5;
     for (const n of this.people()) {
-      const s = n.tl; if (!s || n.away || n.busy || (s.walking && s.why === 'dodge')) continue;
+      const s = n.tl; if (!s || n.away || n.busy || s.mode === 'report' || (s.walking && s.why === 'dodge')) continue;
       const p = n.obj.position; const rx = p.x - x.pos.x, rz = p.z - x.pos.z;
       const along = rx * fx + rz * fz, lat = rx * fz - rz * fx;            // ahead, and to the right (+) of the line
       if (along < -1 || along > reach || Math.abs(lat) > 2.2) continue;
