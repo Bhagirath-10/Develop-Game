@@ -46,7 +46,7 @@ async function run(name, opts) {
   const t0 = Date.now();
   const step = (s) => console.log(`  [${name} ${Math.round((Date.now() - t0) / 1000)} s] ${s}`);
   const E = (fn, a) => page.evaluate(fn, a);
-  const URL = `http://127.0.0.1:${port}/?q=${touch ? 'phone' : 'low'}`;
+  const URL = `http://127.0.0.1:${port}/?q=${touch ? 'phone' : 'low'}&autosave=1`;   // (autosave=1: the suspend save also under a test driver)
   const loaded = async (what) => {
     await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 });
     const err = await E(() => window.__preview.errors.slice());
