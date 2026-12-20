@@ -55,7 +55,9 @@ const btn = (n) => E((x) => { const b = document.querySelector(`#hero-ui .hc-btn
 const waitBtn = async (n) => { const end = Date.now() + 60000; let p = await btn(n); while (!p && Date.now() < end) { await frames(1); p = await btn(n); } return p; };
 const tapBtn = async (n) => { const p = await waitBtn(n); if (!p) { check(`touch button ${n} shown`, false); return false; } await tapAt(p); return true; };
 // two taps of one button, quick (the second within 380 ms)
-const doubleTap = async (n) => { const p = await waitBtn(n); if (!p) return false; await Promise.all([touch('touchStart', [{ x: p.x, y: p.y, id: 9 }]), touch('touchEnd', [])]); await sleep(60); await Promise.all([touch('touchStart', [{ x: p.x, y: p.y, id: 10 }]), touch('touchEnd', [])]); await frames(2); return true; };
+// (sent as one batch: on a slow software-WebGL machine the page answers each event a frame or more later, and two
+// taps sent apart would arrive further apart than a finger's double tap)
+const doubleTap = async (n) => { const p = await waitBtn(n); if (!p) return false; await Promise.all([touch('touchStart', [{ x: p.x, y: p.y, id: 9 }]), touch('touchEnd', []), touch('touchStart', [{ x: p.x, y: p.y, id: 10 }]), touch('touchEnd', [])]); await frames(2); return true; };
 const S = () => E(() => window.__preview.hero.state());
 const set = async (k, v) => { await E(([a, b]) => window.__preview.ui.profiles.setSetting(a, b), [k, v]); if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(300); };
 const until = async (what, get, fn, ms = 60000) => {
