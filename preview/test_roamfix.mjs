@@ -222,9 +222,9 @@ async function partCamera(P, tag) {
     const me = h.state.pos; const out = [];
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
       const k = t.model ?? 0; if (k > 6) continue; const s = 0.62 * (t.size || 1), H = M[k][0] * s;
-      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 100) continue;
+      const x = e.group.position.x + t.pos[0], z = e.group.position.z - t.pos[1]; const d = Math.hypot(x - me.x, z - me.z); if (d > 1500) continue;
       const gy = world.heightAt(new me.constructor(x, 0, z), false); if (gy === null) continue;
-      const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 3.4 || low < 1.4) continue;
+      const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 2.3 || low < 1.4) continue;      // (a rider's head is at about 2.6 m: in the crown)
       out.push({ x, z, d: Math.round(d), low: Math.round(low * 10) / 10, r: Math.round(M[k][1] * s * 0.8 * 10) / 10 });
     }
     // drawn now with the real model (the near trees, round the hero) first, the lowest crowns first
@@ -233,7 +233,7 @@ async function partCamera(P, tag) {
       for (const im of near.children) { if (!im.isInstancedMesh) continue; const M4 = im.matrixWorld.clone(); const T = M4.clone(); const v = me.clone();
         for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, T); v.setFromMatrixPosition(T.premultiply(M4)); drawn.push([v.x, v.z]); T.copy(M4); } } }
     for (const o of out) o.drawn = drawn.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 0.8);
-    return out.sort((a, b) => (b.drawn - a.drawn) || (a.low - b.low)).slice(0, 6);
+    return out.sort((a, b) => (b.drawn - a.drawn) || (a.d - b.d)).slice(0, 4);
   });
   let tree = null, t1 = null;
   for (const tr of trees) {
@@ -245,7 +245,7 @@ async function partCamera(P, tag) {
       }, [tr, k, pitch]);
       // the near trees are drawn again after a move and the camera's spring settles: on a slow runner that takes a while,
       // so wait (up to 40 s, longer with CI) for leaves on the line before trying the next set-up
-      let r = null; const until = Date.now() + 40000 * SLOW;
+      let r = null; const until = Date.now() + 60000 * SLOW;
       for (;;) { await frames(6); r = await sightHits(E); if ((r.hits && r.hits.length) || Date.now() > until) break; }
       if (r.hits && r.hits.length) { tree = { ...tr, k, pitch }; t1 = r; break; }
     }
