@@ -133,13 +133,18 @@ const once = await E(() => { const g = window.__preview.game._game; const before
   g.hud.showHint('Walk while carrying', 5, 'hint.carry'); return { flag: g.flags.get('hint.carry'), again: g.hud.lastHint }; });
 check('a hint is shown once per save (kept in the flags; a second call shows nothing)', once.flag === true && once.again === null, once);
 // the feed: a person's respect by name, and two Dharma changes on one line
+// (the feed is written on the next frame and a line lives 5 s: on a slow runner a frame takes seconds, so each line is
+// waited for and read while it is there)
+const feedNow = () => E(() => [...document.querySelectorAll('.g-feedline:not(.out)')].map((x) => x.textContent.trim()));
+const feedWait = async (fn) => { const end = Date.now() + 60000 * (process.env.CI ? 3 : 1); let f = await feedNow(); while (!fn(f) && Date.now() < end) { await sleep(200); f = await feedNow(); } return f; };
 await E(() => { const g = window.__preview.game._game; g.progress.standing.npc_o_armoury_master = (g.progress.standing.npc_o_armoury_master || 0) - 2; });
-await sleep(1500);
-await E(() => { window.__preview.game._game.progress.dharma += 2; }); await sleep(1200);
-await E(() => { window.__preview.game._game.progress.dharma += 2; }); await sleep(1200);
-const feed = await E(() => [...document.querySelectorAll('.g-feedline')].map((x) => x.textContent.trim()));
-report.feed = feed;
-check('feed: "Respect −2: Armoury master", no id', feed.some((x) => /^Respect −2: Armoury master$/.test(x)) && !feed.some((x) => ID.test(x)), feed);
+const feedR = await feedWait((f) => f.some((x) => /Respect/.test(x)));
+await E(() => { window.__preview.game._game.progress.dharma += 2; });
+await feedWait((f) => f.some((x) => /Dharma/.test(x)));
+await E(() => { window.__preview.game._game.progress.dharma += 2; });
+const feed = await feedWait((f) => f.some((x) => /^\+4 Dharma$/.test(x)));
+report.feed = { respect: feedR, dharma: feed };
+check('feed: "Respect −2: Armoury master", no id', feedR.some((x) => /^Respect −2: Armoury master$/.test(x)) && !feedR.some((x) => ID.test(x)) && !feed.some((x) => ID.test(x)), feedR);
 check('feed: two Dharma changes add up on one line (+4 Dharma)', feed.filter((x) => /Dharma/.test(x)).length === 1 && feed.some((x) => /^\+4 Dharma$/.test(x)), feed);
 await collect('feed');
 await shot('05_feed.png', 'the feed: respect by name, Dharma summed');

@@ -108,7 +108,7 @@ async function run(name, opts) {
   }
   const b0 = (await S()).bala; await frames(4); await sleep(1500); await frames(4);
   const b1 = (await S()).bala;
-  check('bala fills again at rest', b1 > b0, { before: b0, after: b1 });
+  check('bala fills again at rest', b1 > b0, { before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
 
   // ---------------------------------------------------------------- 2. sneak lowers detection (the mission's stealth meter)
   step('sneak');
@@ -219,6 +219,9 @@ async function run(name, opts) {
   s = await until('dodge-roll', (x) => x.counts.dodge >= 1, 20000);
   check(touch ? 'swipe on the right side: dodge-roll (bala 15)' : 'Space with a weapon drawn: dodge-roll (bala 15)', s.counts.dodge >= 1, { counts: s.counts, bala: [bd, s.bala] });
   await frames(4);
+  // the roll took him away: the foe runs up again (F is the kick only with a foe within 4 m)
+  const endKick = Date.now() + 60000 * (process.env.CI ? 3 : 1);
+  while (Date.now() < endKick && !((await E(() => window.__preview.hero.foeHp()))[0]?.dist < 2.5)) await frames(1);
   if (touch) await tapBtn('third'); else await key('KeyF');
   s = await until('kick', (x) => x.attack === 'kick' || x.melee.some((m) => m.startsWith('hit ')), 20000);
   check('kick (F / the kick button)', s.attack === 'kick' || s.melee.some((m) => m.startsWith('hit ')), { attack: s.attack, log: s.melee });

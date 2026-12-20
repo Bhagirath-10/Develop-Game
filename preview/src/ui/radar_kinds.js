@@ -3,7 +3,7 @@
 // code that sets the blip:  g.hud.setBlip(id, { pos: { x: km_x, y: km_y }, kind: 'shop' }).
 //   color   the disc's colour (b.color on a blip overrides it; 'red' / 'blue' are the event colours)
 //   shape   circle | square (a letter on it) | dot (small, no outline: people) | pin (the way mark) | disc (a glyph on it)
-//   glyph   for disc: pot | anvil | wheel | dice | flame | roof | bang | cart
+//   glyph   for disc: pot | anvil | wheel | dice | flame | roof | bang | cart | leaf
 //   size    radius in mini-map pixels (the canvas is 360 px)
 //   edge    shown on the rim with an arrow when farther than the mini-map shows (else hidden out there)
 //   route   the GPS goes to the blip of the lowest number when there is no way mark (objective first)
@@ -51,6 +51,7 @@ const glyphs = {
   flame(c) { c.beginPath(); c.moveTo(0, -6.5); c.bezierCurveTo(4.5, -2, 4.5, 5, 0, 5.5); c.bezierCurveTo(-4.5, 5, -4.5, -2, 0, -6.5); c.fill(); },
   roof(c) { c.beginPath(); c.moveTo(-6, 0); c.lineTo(0, -5.5); c.lineTo(6, 0); c.closePath(); c.fill(); c.fillRect(-4, 0, 8, 5); },
   cart(c) { c.fillRect(-5.5, -3, 11, 3.5); c.lineWidth = 1.4; c.beginPath(); c.arc(-2.5, 3, 2, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(3, 3, 2, 0, Math.PI * 2); c.stroke(); },
+  leaf(c) { c.fillRect(-0.8, -6, 1.6, 12); c.beginPath(); c.ellipse(-2.6, -1, 2.2, 4.6, 0.35, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(2.6, -1, 2.2, 4.6, -0.35, 0, Math.PI * 2); c.fill(); },
   bang(c) { c.fillRect(-1.2, -6, 2.4, 7.5); c.beginPath(); c.arc(0, 4.3, 1.5, 0, Math.PI * 2); c.fill(); },
 };
 // one blip, upright, centred at x, y (pixels); s scales the table's size

@@ -1,0 +1,511 @@
+{
+  "schema_version": "1.0",
+  "id": "side_tale_churning_rope",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_tale_churning_rope.title",
+    "en": "The Churning Rope",
+    "hi": "मंथन की रस्सी"
+  },
+  "summary": {
+    "key": "m.side_tale_churning_rope.summary",
+    "en": "Tonight the boatmen and the temple act out the churning of the ocean on the river steps. The great rope is missing. The Nishada boatmen have rope.",
+    "hi": "आज रात नाविक और मंदिर मिलकर घाट पर समुद्र-मंथन का अभिनय करेंगे। बड़ी रस्सी नहीं है। निषाद नाविकों के पास रस्सी है।"
+  },
+  "est_minutes": 5,
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "suta_tale",
+    "side_tale",
+    "hastinapura",
+    "churning",
+    "river",
+    "nishada"
+  ],
+  "giver": {
+    "npc": "npc_x_tale_priest",
+    "office": "wanderer",
+    "location": "loc_hastina_steps",
+    "blip": {
+      "icon": "wanderer",
+      "letter": "T",
+      "color": "blue",
+      "short_range": false
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "tale.churning.heard",
+        "equals": true
+      },
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 18
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_tale_priest",
+    "location": "loc_hastina_steps",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "fail_tips": {
+    "hurt_innocent": {
+      "key": "m.side_tale_churning_rope.tip.hurt_innocent",
+      "en": "Keep your hands down here",
+      "hi": "यहाँ हाथ मत उठाओ"
+    }
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "priest",
+          "npc": "npc_x_tale_priest",
+          "model": "priest",
+          "location": "loc_hastina_steps"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.listen",
+            "en": "Hear the priest out",
+            "hi": "पुरोहित की बात सुनो"
+          },
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "boatmen"
+    },
+    {
+      "id": "boatmen",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "headman",
+          "npc": "npc_x_tale_boatman",
+          "model": "boatman",
+          "location": "loc_hastina_ghat"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "ask",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.ask",
+            "en": "Ask the boatmen for rope",
+            "hi": "नाविकों से रस्सी माँगो"
+          },
+          "target": "npc_x_tale_boatman",
+          "location": "loc_hastina_ghat",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_boatman"
+          }
+        }
+      ],
+      "next": "rope"
+    },
+    {
+      "id": "rope",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "coils",
+          "type": "collect",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.coils",
+            "en": "Take the coils of rope",
+            "hi": "रस्सी के गट्ठर उठाओ"
+          },
+          "target": "item_rope",
+          "count": 3,
+          "location": "loc_hastina_ghat",
+          "radius_m": 8
+        }
+      ],
+      "next": "carry"
+    },
+    {
+      "id": "carry",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "headman",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring",
+          "type": "deliver",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.bring",
+            "en": "Bring the rope to the steps",
+            "hi": "रस्सी घाट तक लाओ"
+          },
+          "target": "item_rope",
+          "count": 3,
+          "location": "loc_hastina_steps",
+          "radius_m": 8
+        }
+      ],
+      "next": "pull"
+    },
+    {
+      "id": "pull",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "take_item",
+          "item": "item_rope",
+          "amount": 3
+        },
+        {
+          "do": "play_dialogue",
+          "conversation": "c_pull"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "heave",
+          "type": "wait",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.heave",
+            "en": "Pull with the boatmen",
+            "hi": "नाविकों के साथ खींचो"
+          },
+          "location": "loc_hastina_steps",
+          "radius_m": 12,
+          "time_limit_s": 20
+        }
+      ],
+      "next": "share"
+    },
+    {
+      "id": "share",
+      "objectives": [
+        {
+          "id": "sweet",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_tale_churning_rope.o.sweet",
+            "en": "Share out the sweet milk",
+            "hi": "मीठा दूध बाँटो"
+          },
+          "target": "npc_x_tale_priest",
+          "location": "loc_hastina_steps",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_share"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_priest"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_boatman"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_tale_churning_rope.f.hurt_innocent",
+        "en": "You hurt the people you came to help.",
+        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_meet.1",
+            "en": "Tonight we act the churning of the ocean, here.",
+            "hi": "आज रात हम यहीं समुद्र-मंथन का अभिनय करेंगे।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_meet.2",
+            "en": "The gods pull one end, the asuras the other.",
+            "hi": "एक छोर देव खींचते हैं, दूसरा असुर।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_meet.3",
+            "en": "But our great rope rotted. No snake, no churning.",
+            "hi": "पर हमारी बड़ी रस्सी सड़ गई। न नाग, न मंथन।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_meet.4",
+            "en": "The boatmen at the ferry hamlet have rope.",
+            "hi": "घाट के गाँव में नाविकों के पास रस्सी है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_boatman",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_boatman.1",
+            "en": "Our rope, for the temple? Last year we pulled.",
+            "hi": "हमारी रस्सी, मंदिर के लिए? पिछले साल हमने खींचा था।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "angry",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_boatman.2",
+            "en": "We were the asuras. The sweet went to the gods.",
+            "hi": "हम असुर बने थे। मीठा देवों को मिला।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_boatman.3",
+            "en": "Take three coils. We will see how it ends.",
+            "hi": "तीन गट्ठर ले लो। देखते हैं कैसे खत्म होता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_pull",
+      "kind": "scripted",
+      "interrupt": "drop",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_pull.1",
+            "en": "The mountain turns! The snake is pulled both ways!",
+            "hi": "पर्वत घूमता है! नाग दोनों ओर खिंचता है!"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_pull.2",
+            "en": "Pull, gods! Your arms are softer than ours.",
+            "hi": "खींचो, देवो! तुम्हारी बाँहें हमसे नरम हैं।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_share",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_share.1",
+            "en": "The pot of sweet milk rises. The amrita!",
+            "hi": "मीठे दूध का घड़ा निकला। अमृत!"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_priest",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_share.2",
+            "en": "By custom the gods drink. That is the tale.",
+            "hi": "रीति से देव पीते हैं। कथा यही है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_boatman",
+          "mood": "stern",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_share.3",
+            "en": "In the tale the asuras were tricked. Are we?",
+            "hi": "कथा में असुरों को छला गया। क्या हमें भी?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "fair",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_share.choice.fair",
+            "en": "Both sides pulled. Both sides drink.",
+            "hi": "दोनों ने खींचा। दोनों पिएँगे।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.churning.fair",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "custom",
+          "text": {
+            "key": "d.side_tale_churning_rope.c_share.choice.custom",
+            "en": "Keep the tale as it is.",
+            "hi": "कथा को वैसा ही रहने दो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.churning.fair",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "fair",
+      "text": {
+        "key": "m.side_tale_churning_rope.medal.fair",
+        "en": "Share the sweet with both sides.",
+        "hi": "मीठा दोनों ओर बाँटो।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "tale.churning.fair",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "dharma": 1,
+    "skill_xp": {
+      "bala": 10
+    }
+  },
+  "outcomes": [
+    {
+      "id": "shared",
+      "when": {
+        "type": "flag",
+        "flag": "tale.churning.fair",
+        "equals": true
+      },
+      "rewards": {
+        "dharma": 2,
+        "standing": {
+          "forest": 1
+        },
+        "flags": {
+          "side_tale_churning_rope.done": true
+        }
+      }
+    },
+    {
+      "id": "custom",
+      "rewards": {
+        "standing": {
+          "city": 1
+        },
+        "flags": {
+          "side_tale_churning_rope.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Mahabharata, Adi Parva (Astika Parva, the churning): the gods and the asuras churn the ocean with Mount Mandara as the rod and the serpent Vasuki as the rope, the tortoise-king holding the mountain; the Halahala poison is held in Shiva's throat; the amrita rises with Dhanvantari; Vishnu as Mohini gives it to the gods only, and Rahu's head is cut off when he drinks."
+    },
+    {
+      "kind": "design",
+      "note": "Doc 18 CU3. A river festival acting the tale; the boatmen (Nishadas) played the asuras last year. Places: the river steps of Hastinapura and the ferry hamlet, 300 m apart."
+    }
+  ]
+}

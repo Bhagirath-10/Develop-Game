@@ -48,6 +48,9 @@ try {
   const key = async (k) => { await page.keyboard.press(k); await frames(2); };
   const money = () => E(() => window.__preview.game._game.money);
 
+  // the rest of the world streams in after the start: on a slow runner its frames take many seconds each, and the people
+  // of a spot come after 6 s of game time; the test starts once it is all there
+  await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 600000, polling: 1000 });
   await frames(4);
   await E(() => { const g = window.__preview.game._game; g.money = 20; window.__preview.game.campaign().events(false); });
 
@@ -59,7 +62,7 @@ try {
   step('courier');
   await jobs('goTo', 'courier');
   s = await until('courier offered at its spot', (x) => x.offered === 'courier' && /Courier|courier/.test(x.prompt || ''));
-  await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 60000);
+  await until('the palagala stands at the gate', (x) => x.people.includes('courier'), 120000);
   await key('KeyE');
   s = await until('the board opens on E', (x) => x.menu && x.menu[0] === 'go:0');
   await key('Digit1');

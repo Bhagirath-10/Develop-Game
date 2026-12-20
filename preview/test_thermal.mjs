@@ -29,6 +29,8 @@ const OUT = path.join(HERE, 'out', 'thermal');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ONLY = process.env.THERMAL_ONLY || '';
+// a GitHub runner draws a frame of the phone tier in seconds (SwiftShader on 2-4 cores): the waits are three times longer there
+const SLOW = process.env.CI ? 3 : 1;
 const part = (p) => !ONLY || ONLY.split(',').includes(p);
 const report = { started: new Date().toISOString(), checks: [], shots: [] };
 let failed = false;
@@ -59,12 +61,13 @@ async function open(url, ctxOpt) {
 
 // mean draws, triangles and JS a frame over n samples, a frame or two apart, standing still facing north; plus the
 // textures on the GPU and their memory (each picture at the size it was uploaded: shrunk to the renderer's largest)
-async function sample(o, n = 8) {
+async function sample(o, n = 8) {   // n: an even count
   const { E, drawn } = o;
   await E(() => { window.__preview.face(0); window.__preview.setView('follow'); });
   await drawn(6);
   const rows = [];
-  for (let i = 0; i < n; i++) { await drawn(2); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; })); }
+  // (one frame apart: the phone tier's draws differ every other frame, about 30 of 200, so both kinds are in the mean)
+  for (let i = 0; i < n; i++) { await drawn(1); rows.push(await E(() => { const q = window.__preview.quality(); return { calls: q.calls, tris: q.triangles, js: q.js }; })); }
   const mean = (k) => Math.round(rows.reduce((a, c) => a + c[k], 0) / rows.length);
   const tex = await E(() => {
     const P = window.__preview, r = P.three.renderer, max = r.capabilities.maxTextureSize, seen = new Set();
@@ -105,7 +108,9 @@ if (part('heat')) {
   const o = await open(`http://127.0.0.1:${port}/?q=phone&step=0&title=0`, { ...PHONE });
   const { page, E, Q } = o;
   const T = () => E(() => window.__preview.thermal.state());
-  const sim = (v) => E((x) => window.__preview.thermal.sim(x), v);
+  const sim = (v) => E((x) => { window.__preview.thermal.sim(x); return performance.now() / 1000; }, v);
+  // seconds of the page's own clock (the one thermal.js counts in) from `since` to the first log line matching re
+  const logAfter = async (re, since) => { const l = (await T()).log.find((x) => x.t >= since - 0.05 && re.test(x.what)); return l ? +(l.t - since).toFixed(1) : null; };
   // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null
   const until = async (what, fn, maxS) => {
     const a = Date.now();
@@ -124,17 +129,19 @@ if (part('heat')) {
   let q = await Q();
   lastStep = q.step;
   check('starts on the phone tier at step 0, Auto, 30 fps cap, no battery overlay', q.tier === 'phone' && q.step === 0 && q.mode === 'auto' && q.cap === 30 && !q.battery, { tier: q.tier, step: q.step, mode: q.mode, cap: q.cap });
+  // the rest of the world streams in after the start (minutes on a slow runner): the draws are counted once it is all there
+  await page.waitForFunction(() => !window.__preview.streaming, null, { timeout: 600000, polling: 1000 });
   const before = await sample(o, 4);
   await page.screenshot({ path: path.join(OUT, 'heat_0_cool.png') }); report.shots.push('out/thermal/heat_0_cool.png');
 
   await sim({ heat: 0.75 });
-  let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6);
-  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6, { seconds: r.s, step: r.q.stepName });
+  let r = await until('heat 0.75: step 1 within 6 s', (x) => x.step === 1, 6 * SLOW);
+  if (r) check('heat 0.75 (warm): the phone tier steps down to step 1 (phone-low) within seconds', r.q.step === 1 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
   await sim({ heat: 0.88 });
-  r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6);
-  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6, { seconds: r.s, step: r.q.stepName });
+  r = await until('heat 0.88: step 2 within 6 s', (x) => x.step === 2, 6 * SLOW);
+  if (r) check('heat 0.88 (hot): down to step 2 (phone-lite) within seconds', r.q.step === 2 && r.s <= 6 * SLOW, { seconds: r.s, step: r.q.stepName });
   await sim({ heat: 0.93 });
-  r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6);
+  r = await until('heat 0.93: the 24 fps cap within 6 s', (x) => x.cap === 24 && x.warm, 6 * SLOW);
   if (r) {
     const toast = await E(() => [...document.querySelectorAll('.g-toastline')].map((e) => e.textContent));
     const st = await T();
@@ -147,25 +154,23 @@ if (part('heat')) {
   check('the hot step draws clearly less than step 0 (draws and triangles)', hotQ.draws < before.draws * 0.85 && hotQ.triangles < before.triangles * 0.85, { step0: before, hot: hotQ });
 
   step('cooling to 0.6: step 2 -> 1 after about 20 s, then it stays at 1 (0.6 is above the 0.55 to leave step 1)');
-  await sim({ heat: 0.6 });
   const c0 = Date.now();
-  r = await until('cooled to 0.6: step 1 after ~20 s', (x) => x.step === 1, 40);
-  if (r) check('cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)', r.s >= 15 && r.s <= 35, { seconds: r.s });
-  r = await until('cooled to 0.6: the 24 fps cap off after ~20 s', (x) => x.cap === 30, 30);
+  let at = await sim({ heat: 0.6 });
+  r = await until('cooled to 0.6: step 1 after ~20 s', (x) => x.step === 1, 40 * SLOW);
+  if (r) { const s = await logAfter(/^cooled 0\.60: step 1/, at); check('cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)', s !== null && s >= 15 && s <= 35, { seconds: s, wall: r.s }); }
+  r = await until('cooled to 0.6: the 24 fps cap off after ~20 s', (x) => x.cap === 30, 30 * SLOW);
   if (r) check('the warm cap comes off after 20 s under 0.8 (30 fps again)', r.q.cap === 30, { seconds_since_cool: +((Date.now() - c0) / 1000).toFixed(1) });
   lastStep = 1; const s0 = steps.length;
-  await watch(22);
+  await watch(22 * SLOW);
   q = await Q();
   check('at 0.6 it stays at step 1 (between the thresholds: no step back to 0)', q.step === 1 && steps.length === s0, { step: q.step, changes: steps.slice(s0) });
 
   step('cooling to 0.45: step 1 -> 0 after about 20 s');
-  await sim({ heat: 0.45 });
-  r = await until('cooled to 0.45: step 0 after ~20 s', (x) => x.step === 0, 40);
-  if (r) check('cooled to 0.45: back up to step 0 after about 20 s', r.s >= 15 && r.s <= 35, { seconds: r.s });
-  const back = await sample(o, 4);
-  check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
-  await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');
+  at = await sim({ heat: 0.45 });
+  r = await until('cooled to 0.45: step 0 after ~20 s', (x) => x.step === 0, 40 * SLOW);
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); check('cooled to 0.45: back up to step 0 after about 20 s', s !== null && s >= 15 && s <= 35, { seconds: s, wall: r.s }); }
 
+  // at once (within a minute of that step back up): the reading goes round the warm threshold
   step('a noisy reading round the warm threshold for 30 s');
   lastStep = 0; const n0 = steps.length;
   const noise = [0.74, 0.76, 0.75, 0.73, 0.77, 0.72, 0.62, 0.72, 0.78, 0.66, 0.71, 0.74, 0.69, 0.77, 0.6, 0.73, 0.58, 0.75];
@@ -173,14 +178,23 @@ if (part('heat')) {
   const changes = steps.slice(n0);
   const st = await T();
   check('a noisy reading (0.6-0.78) does not flip the step back and forth: one step down, no step back up', changes.length <= 1 && (await Q()).step === 1, { changes, log: st.log.slice(-4) });
-  check('heating again within a minute of a step back up doubles the wait before the next step up (40 s)', st.upHold === 40, { upHold: st.upHold });
+  check('heating again within a minute of a step back up doubles the wait before the next step up (40 s)', st.upHold === 40, { upHold: st.upHold, log: st.log.slice(-4) });
+
+  // cool again: back to step 0 after the doubled wait, then it draws as before the heat
+  step('cooling to 0.45 again: step 1 -> 0 after the doubled wait (about 40 s)');
+  at = await sim({ heat: 0.45 });
+  r = await until('cooled to 0.45 again: step 0 after ~40 s', (x) => x.step === 0, 70 * SLOW);
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); check('after the relapse the step back up waits about 40 s', s !== null && s >= 35 && s <= 55, { seconds: s, wall: r.s }); }
+  const back = await sample(o, 4);
+  check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
+  await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');
 
   step('battery saver');
   await sim({ heat: 0.3, saver: true });
-  r = await until('battery saver on: the battery overlay within 4 s', (x) => x.battery, 4);
+  r = await until('battery saver on: the battery overlay within 4 s', (x) => x.battery, 4 * SLOW);
   if (r) check('the phone\'s battery saver turns the battery overlay on in Auto (30 fps, label Battery)', r.q.battery && r.q.cap === 30 && r.q.label === 'battery', { seconds: r.s, label: r.q.label, cap: r.q.cap, buffer: r.q.buffer });
   await sim({ saver: false });
-  r = await until('battery saver off: the overlay goes after ~5 s', (x) => !x.battery, 12);
+  r = await until('battery saver off: the overlay goes after ~5 s', (x) => !x.battery, 12 * SLOW);
   if (r) check('battery saver off: the overlay goes (after 5 s)', !r.q.battery && r.s >= 3, { seconds: r.s });
   await sim(null);
   report.heat_steps = steps;

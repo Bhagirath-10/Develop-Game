@@ -41,6 +41,7 @@ export class Session {
       if (g.campaign) g.campaign.reset();
       if (g.jobs) g.jobs.reset();
       if (g.encounters) g.encounters.reset();
+      if (g.tales) { g.tales.reset(); g.jobpost.reset(); }
       if (g.opening) g.opening.reset();
       if (g.patra) g.patra.reset();
       if (g.echoes) g.echoes.reset();

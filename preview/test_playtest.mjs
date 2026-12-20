@@ -79,6 +79,7 @@ async function run(name, opts, query) {
     if (hud === 1) await shot('hud', 'the bars under the map, the Dharma wheel under them');
   }
   await E(() => document.documentElement.style.setProperty('--hud', '1'));
+  await frames(3);          // the buttons are placed again for 100 % on the next frame (a frame takes seconds on a slow runner)
 
   // ------------------------------------------------------------ 3. people's heights: no spear in it
   const heights = await E(() => Object.fromEntries([...window.__preview.game._game.npcs.values()].map((n) => [n.npcId, +(n.height || 0).toFixed(2)])));

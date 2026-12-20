@@ -155,7 +155,9 @@ try {
     const early = seen.filter(([ms]) => ms < 3600);
     const gone = seen[seen.length - 1];
     check('Fade: the bars stay while the last change is under 4 s old', early.length > 0 && early.every(([, on]) => on), early.slice(0, 8));
-    check('Fade: the bars fade 4 s after the last change (within 2 s)', !gone[1] && gone[0] >= 3900 && gone[0] < 6000, gone);
+    // the age of the last change at the frame that hid them: 4-6 s, or the first frame past 4 s (a slow runner's frames are seconds apart)
+    const hid = await E(() => window.__preview.hudmode.hid());
+    check('Fade: the bars fade 4 s after the last change (within 2 s)', !gone[1] && !!hid && hid.age >= 3900 && (hid.age < 6000 || hid.prev < 4000), { gone, hid });
     // the radar's corner: a tap brings the radar
     const pk = await centre('.hm-peek.on');
     check('Fade: the radar\'s corner can be tapped while it is away', !!pk, pk);
@@ -179,6 +181,8 @@ try {
     check('Fade: riding brings the radar', rr.radar);
     await shot('fade_ride.png', 'Fade: on horseback (the radar back)');
     await E(() => { const m = window.__preview.hero._h.mount; m.gait = 0; m.dismount(true); }); await frames(4);
+    // the horse waits 60 m off, out of the way of the walkers met next (by it, the context button is Mount)
+    await E(() => { const m = window.__preview.hero._h.mount; if (m.horse) { m.horse.pos.x += 60; m.horse.state = 'waiting'; } }); await frames(2);
   }
 
   // ------------------------------------------------------------------ the context button's sign (HUD4)

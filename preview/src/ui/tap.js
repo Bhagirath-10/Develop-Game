@@ -45,7 +45,7 @@ export function installTaps() {
     if (!d.el.isConnected || !d.target.isConnected) return;               // the press itself changed the screen
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (!under || !d.el.contains(under)) return;                         // lifted outside the control
-    last = { t: performance.now(), x: e.clientX, y: e.clientY };
+    last = { t: performance.now(), x: e.clientX, y: e.clientY, id: e.pointerId };
     // an icon inside a button is an SVG element, which has no click(): the control itself is clicked then
     (typeof d.target.click === 'function' ? d.target : d.el).click();
   }, true);
@@ -53,9 +53,12 @@ export function installTaps() {
   // have opened another screen with another control at that place)
   addEventListener('click', (e) => {
     // (some browsers report that click as a mouse click: a click at the tap's own place this soon is the same touch)
+    // (a busy phone may send it a second or more after the finger lifted, e.g. while the new screen is built: the click
+    // of that same touch is known by its pointer id, however late it comes)
     if (!e.isTrusted || !last) return;
-    if (performance.now() - last.t > 800) { last = null; return; }
-    if (e.pointerType === 'mouse' && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 24) return;
+    const same = e.pointerType === 'touch' && e.pointerId === last.id;
+    if (!same && performance.now() - last.t > 800) { last = null; return; }
+    if (!same && e.pointerType === 'mouse' && Math.hypot(e.clientX - last.x, e.clientY - last.y) > 24) return;
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
   }, true);
 }

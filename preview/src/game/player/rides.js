@@ -137,7 +137,7 @@ export class Rides {
   shout(R, key) {
     const h = this.h, o = R.owner; if (!o || o.gone) return;
     const L = h.w(key); const line = Array.isArray(L) ? L[(this.lines++) % L.length] : L;
-    h.social.say(h.actorFor('mission', o), line); R.lastShout = this.t;
+    h.social.say(h.actorFor('mission', o), line); R.lastShout = this.t; R.said = line;
   }
   // the hero got off a mount that is not his: it stays where he left it; his own horse and chariot are his again
   release() {
@@ -398,7 +398,7 @@ export class Rides {
     return {
       state: () => ({
         list: r.list.map((R) => ({ id: R.id, role: R.role, kind: R.kind, dist: r1(flatDist(R.x.pos, h.state.pos)), speed: r1(R.x.speed), taken: R.taken, left: R.left,
-          owner: R.owner && !R.owner.gone ? { state: R.os, id: R.owner.id, dist: r1(flatDist(h.game.sceneOf(R.owner.pos), h.state.pos)), toHorse: r1(flatDist(h.game.sceneOf(R.owner.pos), R.x.pos)), loaded: !!R.owner.loaded, task: R.owner.task || null } : null })),
+          owner: R.owner && !R.owner.gone ? { state: R.os, id: R.owner.id, dist: r1(flatDist(h.game.sceneOf(R.owner.pos), h.state.pos)), toHorse: r1(flatDist(h.game.sceneOf(R.owner.pos), R.x.pos)), loaded: !!R.owner.loaded, task: R.owner.task || null, said: R.said || null } : null })),
         taken: r.taken ? r.taken.id : null, crimes: r.crimes.slice(), log: r.log.slice(-12), max: r.max, ownHorse: h.mount.horse && !h.mount.horse.R, bubble: h.social.lastLine || null,
       }),
       spawn: async (role = 'tether', dist = 8) => { const s = h.state; const p = s.pos.clone().add(V(Math.sin(s.yaw) * dist, 0, Math.cos(s.yaw) * dist)); const R = await r.spawn(role, p); return R ? R.id : null; },

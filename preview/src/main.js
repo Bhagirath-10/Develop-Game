@@ -225,7 +225,7 @@ const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
   setView: (v) => setView(v), setQuality, setQualityMode, quality: () => api.quality(),
-  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
+  heroPad: () => !!ctl, heroBack: () => !!(ctl && ctl.back()) || !!(game && game.jobs && game.jobs.back()) || !!(game && game.encounters && game.encounters.back()) || !!(game && game.tales && (game.tales.back() || game.jobpost.back())),     // the hero's gamepad buttons and Esc (src/game/player/hero.js)
   timeName: () => TIMES[timeIdx].name, setTimeName: (n) => { const i = TIMES.findIndex((t) => t.name === n); if (i >= 0) setTime(i); },
   placeKm: (x, y, z, deg) => placeKm(x, y, z, deg),
   // play waits for the streamed rest (under the loading screen); the performance readout (Settings)
@@ -795,7 +795,7 @@ let mini = null;
 // the radar: round, turning with the camera, GPS line, blips (src/ui/radar.js)
 function setupMinimap() {
   mini = new Radar({ cv: document.getElementById('minimap'), world, state, camera, manifest, base: BASE, game: () => game, waypoint: () => ui.waypoint, phone: !!looks.T.phone });
-  api.radar = mini.testApi({ setWaypoint: (km) => ui.setWaypoint(km), setHeat: (h) => { if (game) game.heat = h ? { guards: () => [], ...h, lastSeen: h.lastSeen ? new THREE.Vector3(h.lastSeen.x, h.lastSeen.y || 0, h.lastSeen.z) : game.heroF0() } : null; } });
+  api.radar = mini.testApi({ setWaypoint: (km) => ui.setWaypoint(km), setHeat: (h) => { mini.heatTest = h && game ? { ...h, lastSeen: h.lastSeen ? new THREE.Vector3(h.lastSeen.x, h.lastSeen.y || 0, h.lastSeen.z) : game.heroF0() } : null; } });     // (the game's own heat module stays: the radar draws this one)
 }
 function drawMinimap() { if (mini) mini.draw(); }
 

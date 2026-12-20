@@ -91,15 +91,17 @@ async function run(name, opts) {
     check('the Tasks tab', s.tab === 'tasks', s.tab);
     await shot('tasks', 'Tasks: the mission, the next story mission, side work, the way mark');
     // send for the horse (first row): the panel closes and the horse comes
-    const horse0 = await E(() => window.__preview.hero.state().mount.horse);
+    // (the first mission's pass lends the hero a horse that is brought to him, src/game/opening.js: it is put 60 m off,
+    // so the Patra's call is what brings it)
+    const horse0 = await E(() => { const m = window.__preview.hero._h.mount; if (m.horse) { m.horse.pos.x += 60; m.horse.state = 'waiting'; } return window.__preview.hero.state().mount.horse; });
     await E(() => { window.__preview.hero.patra.tab('contacts'); });
     await frames(1);
     await key('Enter');
     s = await P();
     check('sending for the horse closes the panel', !s.open, s.open);
     const until2 = async (fn, ms = 120000) => { const end = Date.now() + ms; while (Date.now() < end) { const v = await E(fn); if (v) return v; await frames(1); } return null; };
-    const hz = await until2(() => window.__preview.hero.state().mount.horse);
-    check('the horse is sent for and comes', !horse0 && !!hz && (hz.state === 'coming' || hz.state === 'waiting'), hz);
+    const hz = await until2(() => { const x = window.__preview.hero.state().mount.horse; return x && (x.state === 'coming' || (x.state === 'waiting' && x.dist < 10)) ? x : null; });
+    check('the horse is sent for and comes', !!hz && (hz.state === 'coming' || hz.state === 'waiting'), { before: horse0, now: hz });
     // Esc closes the panel and does not pause
     await key('u'); s = await P(); const openB = s.open;
     await key('Escape'); s = await P();
@@ -108,7 +110,12 @@ async function run(name, opts) {
     await passMission('ch01_ekalavya');
     await until('the Nishada runner\'s letter comes after the hunt', (x) => x.got.some((y) => y.id === 'nishada_feather'));
     const before = await P();
-    await page.keyboard.press('Escape');      // the pause menu (no frames are drawn while it is up)
+    // the pause menu (no frames are drawn while it is up); Esc first closes a menu that is open (a chance meeting's on
+    // the road, the opened town's, src/game/encounters.js), as a player presses it again then
+    for (let i = 0; i < 4 && (await E(() => window.__preview.ui.mode())) !== 'pause'; i++) {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 15000 * (process.env.CI ? 3 : 1) }).catch(() => {});
+    }
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 });
     const press = async (id) => { const sel = `[data-ui="${id}"]`; await page.waitForSelector(sel, { state: 'visible' }); await page.click(sel); await sleep(250); };
     await press('save');

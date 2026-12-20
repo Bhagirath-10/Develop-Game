@@ -12,6 +12,8 @@ export const SLOT = { A: [64, 64, 72], B: [152, 44, 56], C: [44, 152, 56], X: [1
 // a button's own slot (Faster on the horse sits where Sneak is on foot, Slower where Roll is in a fight)
 export const HOME = { attack: 'A', second: 'B', third: 'C', context: 'X', dodge: 'D', target: 'D', faster: 'B', slower: 'D' };
 export const GAP = 8;
+// the highest top of a default slot over the bottom edge (px at scale 1): C, 152 + 56 / 2
+const CLUSTER_TOP = Math.max(...Object.values(SLOT).map((s) => s[1] + s[2] / 2));
 // the sets and their buttons: [button, icon, word] (the words of words.js; the editor shows them so)
 export const SETS = {
   foot: [['attack', 'fists', 'attack'], ['second', 'crouch', 'crouch'], ['third', 'jump', 'jump'], ['context', 'talk', 'talk']],
@@ -118,13 +120,18 @@ export function placeSet(G, set, names) {
 export function geometry(o) {
   const { W, H, sa, hud = 1, ts = 1, touch = true, compass = false } = o;
   const M = touch ? 12 : 10, ML = M + sa.l, MR = M + sa.r, MT = M + sa.t, MB = M + sa.b;
-  const R = Math.round(touch ? Math.min(132, Math.max(92, H * 0.26)) * hud : 180 * hud);
   const bt = Math.max(44, Math.round(46 * Math.min(ts, 1.25)));
   const pause = Math.max(44, Math.round(44 * ts));
   const rowH = touch ? Math.max(bt, pause) : Math.round(44 * hud);
   const u = Math.min(1.12, Math.max(1, H / 400)) * Math.min(Math.max(ts, 0.75), 1.25);
+  // the radar grows with the HUD size, but on a touch screen its column (the radar, the bars, the watch: R + 60 px) ends
+  // over the cluster's top slot, so a big HUD on a short phone does not push the buttons onto each other
+  const room = H - sa.b - CLUSTER_TOP * u - GAP - 60 - (M + sa.t);
+  const R = Math.round(touch ? Math.min(Math.min(132, Math.max(92, H * 0.26)) * hud, Math.max(72, room)) : 180 * hud);
   const feedW = touch ? Math.round(Math.min(240, Math.max(150, W * 0.2))) : Math.round(340 * hud);
-  const side = Math.max(R, feedW) + M + 8 + Math.max(sa.l, sa.r);
+  // the top column (objective, hints, the new-mission card) between the sides: on a touch screen also clear of the
+  // context button's column (on a 640 px phone the card under the objective came down onto it)
+  const side = Math.max(Math.max(R, feedW) + M + 8, touch ? Math.round((SLOT.X[0] + SLOT.X[2] / 2) * u) + GAP : 0) + Math.max(sa.l, sa.r);
   const stL = touch ? ML + pause + 6 + bt + 6 : ML;
   const railR = compass ? W - MR : W - MR - R - 8;
   const barsT = compass ? MT + rowH + 6 : MT + R + 6;

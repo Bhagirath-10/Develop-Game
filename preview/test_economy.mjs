@@ -108,7 +108,7 @@ async function run(name, opts) {
     before = (await H()).items.item_meal_odana || 0;
     await key('Enter'); await frames(3);
     s = await S(); after = (await H()).items.item_meal_odana || 0;
-    check('buy with an empty purse: refused, nothing taken or given', s.money === 0 && after === before && /light/.test(s.line || ''), { money: s.money, before, after, line: s.line });
+    check('buy with an empty purse: refused, nothing taken or given', s.money === 0 && after === before && /Not enough gold|light/.test(s.line || ''), { money: s.money, before, after, line: s.line });
 
     // ---------------------------------------------------------------- sell
     step('sell');
