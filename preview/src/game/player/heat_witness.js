@@ -83,7 +83,7 @@ export class Witnesses {
     const near = actorsNear(h, pos, K.witnessM * k).map((a) => ({ a, d: fd(a.pos(_a), pos) })).sort((x, y) => x.d - y.d);
     let person = null, tries = 0;
     for (const { a } of near) {
-      if (a.id === victimId || a.down || (a.kind === 'mission' && a.ref.watch)) continue;
+      if (a.id === victimId || a.down || (a.kind === 'mission' && a.ref.watch) || (a.kind === 'walker' && a.ref.away)) continue;
       if (++tries > 8) break;
       if (!g.lineOfSight(a.head(_a), at)) continue;
       if (this.isGuard(a)) return { type: 'guard', a };
@@ -92,19 +92,19 @@ export class Witnesses {
     return person ? { type: 'person', a: person } : null;
   }
 
-  // a crime with no watchman about: who saw it decides.  true: the watch knows now (heat raises the level); false: not
-  // now (nobody saw it, or a witness is on his way)
+  // a crime with no watchman about: who saw it decides.  true: the watch knows now (heat raises the level); 'later': a
+  // witness is on his way; false: nobody saw it
   onCrime(kind, pos, victimId) {
     this.struck(victimId);
     const w = this.find(pos, victimId);
     if (!w) { this.unseen(); return false; }
     if (w.type === 'watch') return true;
     if (w.type === 'guard') { this.conch(w.a); return true; }
-    if (this.start(w.a, kind, pos)) return false;
+    if (this.start(w.a, kind, pos)) return 'later';
     return true;                                   // he cannot run anywhere: he cries out and the watch hears (as before)
   }
   unseen() {
-    this.counts.unseen++; this.H.log.push('unseen');
+    this.counts.unseen++;
     if (this.t - this.unseenT > 25) { this.unseenT = this.t; this.g.hud.showHint(this.w('unseen'), 2); }
   }
   conch(a) {
@@ -124,12 +124,12 @@ export class Witnesses {
     let same = act.find((r) => r.a === a || fd(r.crime, crime) < WIT.merge);
     if (!same && act.length >= WIT.max) same = act.sort((x, y) => fd(x.crime, crime) - fd(y.crime, crime))[0];
     if (same) { if ((RANK[kind] || 0) > (RANK[same.kind] || 0)) same.kind = kind; same.crime.copy(crime); return true; }
-    const r = { id: ++this.serial, a, kind, crime, look: this.H.eyes.look(), t: 0, state: 'run', post: null, cryT: 0, toastAt: 0.9, free: true, stuckT: 0, lastP: V(), replans: 0, eta: 20 };
+    const r = { id: ++this.serial, a, kind, crime, look: this.H.eyes.look(), t: 0, state: 'run', post: null, cryT: 0, toastAt: 0.9, freeAt: 1.2, stuckT: 0, lastP: V(), replans: 0, eta: 20 };
     if (!this.plan(r)) { this.log.push('no way'); return false; }
     this.list.push(r); this.counts.ran++;
     r.lastP.copy(a.pos(_a)); r.eta = fd(r.lastP, g.sceneOf(r.post)) / WIT.run;
     r.mark = makeMark(); r.mark.position.set(0, (a.height || 1.75) + 0.45, 0); a.obj.add(r.mark);
-    this.H.log.push(`${kind} witness`); this.log.push(`runs ${a.name()} ${Math.round(fd(r.lastP, g.sceneOf(r.post)))} m`);
+    this.log.push(`runs ${a.name()} ${Math.round(fd(r.lastP, g.sceneOf(r.post)))} m`);
     g.hud.showHint(this.w('hint'), 4, 'witness_catch');
     this.cry(r);
     this.drawBlips(true);
@@ -215,12 +215,13 @@ export class Witnesses {
       const p = a.pos(_a);
       if (r.toastAt && r.t >= r.toastAt) { r.toastAt = 0; g.hud.toast(this.w('runs'), 2.5); }
       if (r.state === 'caught') { this.face(r, hero); continue; }
-      // on the way: a cry now and then; caught when the hero is at hand (once he has been away from him)
+      // on the way: a cry now and then; caught when the hero is at hand (after a short start, or once he was off him)
       if (r.t - r.cryT > WIT.cryS) this.cry(r);
       const dh = fd(p, hero);
-      if (!r.free && dh > WIT.freeM) r.free = true;
+      if (r.freeAt > r.t && dh > WIT.freeM) r.freeAt = r.t;
+      const free = r.t >= r.freeAt;
       const talking = a.kind === 'walker' && this.town() && this.town().talking(a.ref);
-      if (r.free && (dh < WIT.catchM || talking) && !this.parley && !this.H.parley && !g.inputLocked()) { this.caught(r); continue; }
+      if (free && (dh < WIT.catchM || talking) && !this.parley && !this.H.parley && !g.inputLocked()) { this.caught(r); continue; }
       const post = g.sceneOf(r.post); const left = fd(p, post);
       const s = a.kind === 'walker' ? a.ref.tl : null;
       if (left < 2 || (s && !s.walking && left < 4)) { this.arrive(r); continue; }
@@ -284,7 +285,7 @@ export class Witnesses {
       this.counts.scared++; g.hud.toast(this.w('scared'), 2.5); this.end(r, 'scared'); return;
     }
     // let go: he runs on (not caught again till the hero has been off him)
-    r.state = 'run'; r.free = false; r.stuckT = 0; r.lastP.copy(r.a.pos(_a)); this.log.push('let go');
+    r.state = 'run'; r.freeAt = r.t + 3; r.stuckT = 0; r.lastP.copy(r.a.pos(_a)); this.log.push('let go');
     if (r.a.kind === 'walker') { const s = r.a.ref.tl; if (s.path && s.path.length) { s.walking = true; r.a.ref.moving = true; } else this.replan(r, r.a.pos(_a), g.sceneOf(r.post)); }
   }
   // a blow on a witness on his way: he will not tell now (the blow is a crime of its own)
@@ -340,6 +341,36 @@ export class Witnesses {
       g.hud.setBlip('witness:' + r.id, { pos: g.f0ToKm(p), kind: 'witness' });
       if (now || !g.hud.blips.has('watchpost:' + r.id)) g.hud.setBlip('watchpost:' + r.id, { pos: g.f0ToKm(r.post), kind: 'watchpost' });
     }
+  }
+  // ---------------------------------------------------------------- hooks for the automatic test (test_witness.mjs)
+  testApi() {
+    const Wt = this, g = this.g;
+    return {
+      state: () => Wt.state(),
+      // the hero put dist m in front of the first witness on his way, facing him (he is caught at once)
+      catchUp: (dist = 1.5) => {
+        const r = Wt.active()[0]; if (!r) return null;
+        const p = r.a.pos(V()); const h = Wt.H.hero(); const f = V(Math.sin(r.a.yaw || 0), 0, Math.cos(r.a.yaw || 0));
+        const q = h ? h.freeSpot(p.clone().addScaledVector(f, dist), 1.5, 0.3) : p; g.state.pos.copy(q); g.state.yaw = g.state.camYaw = Math.atan2(p.x - q.x, p.z - q.z); g.state.speed = 0;
+        return r.a.name();
+      },
+      pick: (id) => Wt.pick(id),
+      // the camera behind the hero looks at the first witness on his way
+      faceRunner: () => { const r = Wt.active()[0]; if (!r) return false; const p = r.a.pos(V()); const q = g.state.pos; g.state.yaw = g.state.camYaw = Math.atan2(p.x - q.x, p.z - q.z); return true; },
+      // a guard of the town (a mission person, not of the watch) dist m from the hero, side metres to his right
+      guard: (dist = 6, side = 0) => {
+        const id = g.spawnNpc({ npcId: 'npc_x_gate_guard', model: 'watchman', localId: 'gate_guard', entityId: 'test_gate_guard' });
+        const n = g.npcs.get(id); if (!n) return null; const st = g.state; const y = st.yaw;
+        const p = st.pos.clone().add(V(Math.sin(y) * dist + Math.cos(y) * side, 0, Math.cos(y) * dist - Math.sin(y) * side));
+        const gy = g.world.heightAt(p, false); if (gy !== null) p.y = gy;
+        g.placeNpc(n, p.sub(g.root.position)); n.ai = () => true; n.task = null;
+        return id;
+      },
+      dropGuard: () => { if (g.npcs.has('test_gate_guard')) g.despawnNpc('test_gate_guard'); },
+      // the street's people far off (gone indoors) or back
+      away: (on, keep) => { const h = Wt.H.hero(); for (const n of h ? h.walkers() : []) { const off = !!on && n.c.short !== keep; n.away = off; n.obj.visible = !off; } },
+      forgive: () => Wt.forgive(),
+    };
   }
   state() {
     const g = this.g; const hero = g.state.pos;

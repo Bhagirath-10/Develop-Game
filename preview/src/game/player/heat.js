@@ -109,9 +109,13 @@ export class Heat {
     if (!rule) return;                                    // brandish and the like: panic, no heat
     if (this.quiet()) { this.log.push(`quiet ${kind}`); return; }
     const pos = e.pos || this.g.state.pos;
-    // (who saw it: the witness module; a townsman's word comes later, through report())
-    const seen = /_guard$/.test(kind) ? true : e.witnessed !== undefined ? !!e.witnessed : this.wit.onCrime(kind, pos, e.victimId);
-    this.log.push(`${kind} ${seen ? 'seen' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
+    // (who saw it: the witness module; a townsman's word comes later, through report(); nobody: the event says so to
+    // the others who hear it, echoes.js and the like)
+    let seen, v = null;
+    if (/_guard$/.test(kind)) seen = true;
+    else if (e.witnessed !== undefined) seen = !!e.witnessed;
+    else { v = this.wit.onCrime(kind, pos, e.victimId); seen = v === true; if (v === false) e.witnessed = false; }
+    this.log.push(`${kind} ${seen ? 'seen' : v === 'later' ? 'witness' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
     if (!seen) return;
     this.raise(kind, V(pos.x, pos.y, pos.z).sub(this.g.root.position), true);
   }
@@ -545,6 +549,7 @@ export class Heat {
       setHp: (n) => { g.sys.heroHp = n; },
       reset: () => H.reset(),
       pick: (id) => H.pick(id),
+      wit: H.wit.testApi(),
       _h: H,
     };
   }
