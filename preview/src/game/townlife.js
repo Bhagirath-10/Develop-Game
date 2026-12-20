@@ -112,28 +112,30 @@ export class TownLife {
     // night: most go home, a few (the men at arms first) stay out; at daybreak they come out again
     const night = this.isNight();
     if (night !== this.night) { this.night = night; this.nightChange(night); }
+    const quiet = this.quiet || 0;          // after the war (endcards.js): this share stays in by day too
     const movers = list.filter((n) => n.tl.walking && n.tl.why === 'trip').length;
-    const maxTrips = crowd.on ? 2 : 3;
+    const maxTrips = quiet ? 1 : crowd.on ? 2 : 3;
     let planned = false;
     for (const n of list) {
       const s = n.tl;
       if (n.busy || this.talking(n)) { this.hold(n, dt); continue; }
       if (s.stumble > 0) { s.stumble -= dt; if (s.stumble <= 0 && n.rig) n.rig.root.rotation.x = 0; continue; }
       s.timer -= dt;
+      const indoors = night || (quiet > 0 && !s.keep && s.q < quiet);       // (in for the night, or in mourning)
       switch (s.mode) {
         case 'home':
           // an errand now and then (one planned a frame, at most a few under way)
-          if (s.timer <= 0 && !planned && !night && this.t > this.planAt) {
+          if (s.timer <= 0 && !planned && !indoors && this.t > this.planAt) {
             planned = true; s.timer = rnd(20, 50);
             if (movers < maxTrips && Math.random() < 0.8) this.startTrip(n);
-          } else if (s.timer <= 0 && night && !s.keep && !planned && this.t > (s.retryAt || 0)) { planned = true; this.goIndoors(n); }
+          } else if (s.timer <= 0 && indoors && !s.keep && !planned && this.t > (s.retryAt || 0)) { planned = true; this.goIndoors(n); }
           break;
         case 'stay':
-          if (night && !s.keep && !planned && this.t > (s.retryAt || 0)) { planned = true; this.goIndoors(n); }
+          if (indoors && !s.keep && !planned && this.t > (s.retryAt || 0)) { planned = true; this.goIndoors(n); }
           else if (s.timer <= 0) this.goBack(n);
           break;
         case 'inside':
-          if (!night && s.timer <= 0 && !planned) { planned = true; this.comeOut(n); }
+          if (!indoors && s.timer <= 0 && !planned) { planned = true; this.comeOut(n); }
           break;
         case 'afraid': case 'cower': case 'brave':
           if (s.danger) n.obj.rotation.y = turnTo(n.obj.rotation.y, yawTo(n.obj.position, s.danger), dt * 5);
@@ -150,7 +152,7 @@ export class TownLife {
   // a new person: his place in his group is his home
   adopt(n) {
     const p = n.obj.position;
-    n.tl = { mode: 'home', home: p.clone(), homeYaw: n.obj.rotation.y, homeGroup: n.group, homeSit: !!n.sitting, timer: rnd(3, 15) + this.people().indexOf(n) * 2,
+    n.tl = { mode: 'home', home: p.clone(), homeYaw: n.obj.rotation.y, homeGroup: n.group, homeSit: !!n.sitting, timer: rnd(3, 15) + this.people().indexOf(n) * 2, q: Math.random(),
       walking: false, path: [], speed: WALK, why: '', spot: null, danger: null, calmAt: 0, stumble: 0, blockT: 0, groundT: 0, said: -99,
       role: n.c && n.c.sex !== 'female' && BRAVE.test(n.c.id || '') ? 'brave' : ELDER.test((n.c && n.c.id) || '') ? 'elder' : 'common' };
     n.phase = 0; n.amount = 0;
@@ -387,6 +389,15 @@ export class TownLife {
       if (night && !s.keep) s.timer = rnd(0.5, 12);
       if (!night && s.mode === 'inside') s.timer = rnd(0.5, 10);
       if (!night && s.mode === 'indoors') this.goBack(n);          // still on the way home: back out at daybreak
+    }
+  }
+  // after the war (src/game/endcards.js): a share q of the people stay in by day too; they go in (or come out) soon
+  setQuiet(q) {
+    q = Math.max(0, Math.min(1, q || 0)); if (q === (this.quiet || 0)) return;
+    this.quiet = q; this.log.push(q ? `quiet ${q}: mourning indoors` : 'quiet over');
+    for (const n of this.people()) {
+      const s = n.tl; if (!s) continue;
+      if (s.mode === 'home' || s.mode === 'stay' || s.mode === 'inside') s.timer = Math.min(s.timer, rnd(0.5, 10));
     }
   }
   goIndoors(n) {
