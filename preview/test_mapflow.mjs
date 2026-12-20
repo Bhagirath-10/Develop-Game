@@ -78,7 +78,9 @@ async function run(name, opts, query, plan) {
       await E(() => { const P = window.__preview, g = P.game._game, h = P.hero._h; if (h.mount.riding) h.mount.dismount(true); if (g.passResult || g.passShown) { g.hud.failScreen(null); g.passShown = false; g.passResult = null; }
         if (g.runner.busy) g.runner.quit(); P.ui.skipToPlay(); if (g.ensureGiver) g.ensureGiver(g.def); P.game.teleport(g.def.giver.npc); g.triggers.accept(g.def.id); });
       await frames(3);
-      for (let i = 0; i < 40; i++) { const x = await G(); if (x.stage === 'carry_bows' && !x.cine && !x.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
+      // (by the clock, not a count of frames: a slow runner's frames are seconds apart)
+      const endR = Date.now() + 120000 * SLOW;
+      while (Date.now() < endR) { const x = await G(); if (x.stage === 'carry_bows' && !x.cine && !x.conversation) break; await page.keyboard.press('Enter'); await frames(3); }
     }
     const setup = await E(async ([side, mounted]) => {
       const P = window.__preview, g = P.game._game, h = P.hero._h;
@@ -91,7 +93,8 @@ async function run(name, opts, query, plan) {
     }, [side, mounted]);
     await frames(3);
     // the stage starts again (its actions run first): wait until its objective runs
-    for (let i = 0; i < 60; i++) { const g = await G(); if (g.stage === 'carry_bows' && g.objective && /bows/i.test(g.objective) && g.items.item_bow_bundle) break; await E(() => window.__preview.game._game.bus.emit('SkipConversation', {})); await frames(2); }
+    const endS = Date.now() + 90000 * SLOW;
+    while (Date.now() < endS) { const g = await G(); if (g.stage === 'carry_bows' && g.objective && /bows/i.test(g.objective) && g.items.item_bow_bundle) break; await E(() => window.__preview.game._game.bus.emit('SkipConversation', {})); await frames(2); }
     if (mounted) {
       // whistle (H), wait for the horse, step to it, mount (E)
       // (a tap of H: down and up in one frame; at under 3 frames a second a key held over two frames is a hold, which
