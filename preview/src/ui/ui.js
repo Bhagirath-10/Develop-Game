@@ -4,6 +4,7 @@
 // camera (title flight, opening shots).  URL flags: ?title=1 always shows the title; ?skipintro=1, ?mission=... or
 // ?title=0 go straight into play as before (and so does a browser driven by a test, navigator.webdriver, unless ?title=1).
 import { MedalsUi } from './medals_ui.js';
+import { KirtiUi } from './kirti_ui.js';                 // Kirti, the compendium and its percent (doc 18 MS6)
 import { S, INTRO, TIPS, CREDITS, CREDITS_HI, POI_HI, COLD_OPEN, ENDINGS } from './strings.js';
 import { ColdOpen, EndingCam, endingCards, buildPath, renderEnding } from './story.js';
 import { foundEndings, reachedChapter, CHAIN } from '../game/campaign.js';
@@ -74,6 +75,7 @@ class Ui {
     this.introCam = new IntroCam({ get world() { return ctx.world(); }, camera: ctx.camera, looks: ctx.looks, state: ctx.state });
     this.cold = new ColdOpen(this);
     this.medals = new MedalsUi(this);          // medals that stack, Replay, the Next card, the Chronicle (medals_ui.js)
+    this.kirti = new KirtiUi(this);            // Kirti: the compendium page, the toast of a whole percent (kirti_ui.js)
 
     this.root = el('div', 'ui', document.body); this.root.id = 'ui';
     this.layer = el('div', 'ui-layer', this.root);
@@ -274,7 +276,7 @@ class Ui {
     const sub = { chapters: () => this.buildChapters(body, res), settings: () => this.buildSettings(body, res), credits: () => this.buildCredits(body, res),
       load: () => this.buildSaves(body, res, 'load'), save: () => this.buildSaves(body, res, 'save'), journal: () => this.buildJournal(body, res), map: () => this.buildMap(body, res),
       path: () => buildPath(body, this),
-      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res),
+      journey: () => this.prof.buildJourney(body, res), players: () => this.prof.buildPlayers(body, res), chronicle: () => this.medals.buildChronicle(body, res), kirti: () => this.kirti.build(body, res),
       controls: () => buildControlsPage(body, this.lang, this.device) }[id];
     if (sub) sub();
     return res;
@@ -907,6 +909,7 @@ class Ui {
     b.on('MissionStarted', (e) => mem({ t: 'start', mission: e.missionId }));
     this.prof.listen(g);                 // the mission complete card
     this.medals.listen(g);               // medals stack, replays, the Next card
+    this.kirti.listen(g);                // the mounts ridden and weapons owned, for Kirti
     b.on('ObjectiveCompleted', (e) => mem({ t: 'obj', id: e.objectiveId }));
     b.on('DialogueLine', (e) => mem({ t: 'line', conv: e.conversation, index: e.index, speaker: e.speaker }));
     b.on('MissionFailed', () => mem({ t: 'fail' }));
@@ -1106,7 +1109,7 @@ class Ui {
   testApi() {
     const u = this;
     return {
-      profiles: u.prof.testApi(), medals: u.medals.testApi(),
+      profiles: u.prof.testApi(), medals: u.medals.testApi(), kirti: u.kirti.testApi(),
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,

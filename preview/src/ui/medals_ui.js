@@ -310,6 +310,7 @@ let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null;
     const rec = J.records.map(([k, v]) => [u.t(k), esc(v.replace('{wins}', u.t('wins')))]);
     card('cr-b', w('records'), rec.length ? rec : [[w('none_yet'), '—']]);
     const cc = curioCard(curioFlag, this.lang); card('cr-c', cc.title, cc.rows);          // star stones, animals, high places (curio.js)
+    if (u.kirti) u.kirti.chronicleCard(grid);                                               // Kirti, the compendium (kirti_ui.js)
     res.grid = true;
     this.lastChronicle = { story: J.story.done, medals: J.medals.got, tiers, numbers };
   }
