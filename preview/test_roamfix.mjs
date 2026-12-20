@@ -237,8 +237,9 @@ async function partCamera(P, tag) {
         const p = h.freeSpot(new me.constructor(t.x + Math.max(1.2, t.r * kk), me.y, t.z), 2, 0.9); x.pos.copy(p); x.yaw = Math.PI / 2; x.state = 'waiting';
         h.state.pos.copy(p); h.mount.mount(); h.state.yaw = h.state.camYaw = Math.PI / 2; h.state.camPitch = pt;
       }, [tr, k, pitch]);
-      await frames(12);
-      const r = await sightHits(E);
+      // (the near trees are drawn again after a move, the camera's spring settles: looked at twice)
+      let r = null;
+      for (let w = 0; w < 2 && !(r && r.hits && r.hits.length); w++) { await frames(15); r = await sightHits(E); }
       if (r.hits && r.hits.length) { tree = { ...tr, k, pitch }; t1 = r; break; }
     }
     if (tree) break;
