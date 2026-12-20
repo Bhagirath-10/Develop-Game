@@ -315,7 +315,7 @@ export class Controls {
     // the action is the one the button had when it was pressed (the layout may change while it is held)
     const act = down ? (b._act = map[name] || name) : (b._act || map[name] || name);
     // the small "more" button opens the tray (the view button, the Patra); a mission's prompt is the context button
-    if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.lastKey = ''; } return; }
+    if (act === 'more') { if (down) { this.trayOpen = !this.trayOpen; this.trayAt = performance.now(); this.trayN = 0; this.lastKey = ''; } return; }
     if (act === 'gprompt') { if (down && this.h.game) this.h.game.interact(); return; }
     if (name === 'view' && down) { this.trayOpen = false; this.lastKey = ''; }
     if (access.taps && this.tapInstead(b, act, down)) return;
@@ -485,6 +485,7 @@ export class Controls {
     while (this.bubbles.children.length < bs.length) el('div', 'hc-bubble', this.bubbles);
     while (this.bubbles.children.length > bs.length) this.bubbles.lastChild.remove();
     bs.forEach((b, i) => { const e = this.bubbles.children[i]; const p = this.screen(b.a.head(_v).add(new THREE.Vector3(0, 0.45, 0))); e.style.display = p ? 'block' : 'none'; if (p) { e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; } if (e.textContent !== b.text) e.textContent = b.text; });
+    if (this.trayOpen) this.trayN = (this.trayN || 0) + 1;          // frames the tray has been drawn open
     // the rest ten times a second
     if (now - this.tick < 100) return; this.tick = now;
     this.hudMode.update(now);
@@ -498,7 +499,9 @@ export class Controls {
     const menu = !!h.social.menu;
     if (bd.contains('hc-menu') !== (menu || modal)) bd.toggle('hc-menu', menu || modal);
     this.btn.weapon.classList.toggle('keep', !!h.wheelOpen);
-    if (this.trayOpen && now - this.trayAt > 5000) { this.trayOpen = false; this.lastKey = ''; }
+    // the tray closes by itself after 5 s, and not before it has been on screen for some frames (a slow phone draws a
+    // frame in a second or more: it was gone before a finger could reach it)
+    if (this.trayOpen && now - this.trayAt > 5000 && this.trayN > 12) { this.trayOpen = false; this.lastKey = ''; }
     const set = (k, v, on = true) => { const e = this.barEls[k]; e.style.display = on ? '' : 'none'; e.style.setProperty('--v', Math.max(0, Math.min(100, v)) + '%'); e.classList.toggle('low', v < 25); };
     set('prana', h.hp()); set('bala', h.moves.bala); set('dhyana', h.bow.dhyana);
     const horse = h.mount.horse; set('horse', horse ? horse.stamina : 0, !!(horse && h.mount.riding));
