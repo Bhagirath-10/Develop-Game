@@ -75,8 +75,8 @@ export class Witnesses {
   isGuard(a) { const r = a.ref || {}; return GUARD.test(a.kind === 'mission' ? `${r.npcId || ''} ${r.localId || ''} ${r.model || ''}` : (r.c && r.c.id) || ''); }
 
   // ---------------------------------------------------------------- who saw it (heat.onCrime)
-  // { type: 'watch' } a watchman near by, { type: 'guard', a } a guard with a clear line to it, { type: 'person', a }
-  // a townsman (the nearest one with a clear line), or null: nobody
+  // { type: 'watch' } a watchman near by, { type: 'guard', a } a guard with a clear line to it, { type: 'person', list }
+  // the townsmen with a clear line to it (the nearest first), or null: nobody
   find(pos, victimId) {
     const H = this.H, g = this.g, K = this.K;
     const k = Math.min(2, (g.echoes && g.echoes.suspicion()) || 1);          // a Crooked hero is watched (echoes.js)
@@ -84,15 +84,15 @@ export class Witnesses {
     const h = H.hero(); if (!h) return null;
     const at = _c.copy(pos); at.y += 1.2;
     const near = actorsNear(h, pos, K.witnessM * k).map((a) => ({ a, d: fd(a.pos(_a), pos) })).sort((x, y) => x.d - y.d);
-    let person = null, tries = 0;
+    const people = []; let tries = 0;
     for (const { a } of near) {
       if (a.id === victimId || a.down || (a.kind === 'mission' && a.ref.watch) || (a.kind === 'walker' && a.ref.away)) continue;
       if (++tries > 8) break;
       if (!g.lineOfSight(a.head(_a), at)) continue;
       if (this.isGuard(a)) return { type: 'guard', a };
-      if (!person) person = a;
+      people.push(a);
     }
-    return person ? { type: 'person', a: person } : null;
+    return people.length ? { type: 'person', list: people } : null;
   }
 
   // a crime with no watchman about: who saw it decides.  true: the watch knows now (heat raises the level); 'later': a
@@ -103,8 +103,9 @@ export class Witnesses {
     if (!w) { this.unseen(); return false; }
     if (w.type === 'watch') return true;
     if (w.type === 'guard') { this.conch(w.a); return true; }
-    if (this.start(w.a, kind, pos)) return 'later';
-    return true;                                   // he cannot run anywhere: he cries out and the watch hears (as before)
+    // the nearest who can run goes (one on a horse, a cart, a part of his own cannot); none: they cry out, the watch hears
+    for (const a of w.list.slice(0, 3)) if (this.start(a, kind, pos)) return 'later';
+    return true;
   }
   unseen() {
     this.counts.unseen++;
@@ -173,8 +174,10 @@ export class Witnesses {
       r.post = post.q.clone().sub(g.root.position);
       return true;
     }
-    // a mission person runs only when he has nothing of his own to do (no fight, no walk, no part in a scene)
+    // a mission person runs only when he is a plain townsman (not one of the story's people, not an owner with his horse
+    // or cart, rides.js) with nothing of his own to do (no fight, no walk, no part in a scene)
     const n = a.ref;
+    if (!/^npc_[ox]_/.test(n.npcId || '') || n.rides || n.watch) return false;
     if (n.task && !/^(idle|stand|wait)/.test(n.task)) return false;
     if (n.ai || g.sys.isFoe(n)) return false;
     const post = this.choosePost(from, null); if (!post) return false;
