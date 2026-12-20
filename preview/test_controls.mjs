@@ -108,7 +108,7 @@ async function run(name, opts) {
   }
   const b0 = (await S()).bala; await frames(4); await sleep(1500); await frames(4);
   const b1 = (await S()).bala;
-  check('bala fills again at rest', b1 > b0, { before: b0, after: b1 });
+  check('bala fills again at rest', b1 > b0, { before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
 
   // ---------------------------------------------------------------- 2. sneak lowers detection (the mission's stealth meter)
   step('sneak');
