@@ -138,6 +138,7 @@ export class KirtiUi {
     return {
       now: () => plain(self.now()), flag: () => (self.track ? { ...self.track.st } : null), log: () => self.log.slice(), trackLog: () => (self.track ? self.track.log.slice() : []),
       check: () => { self.acc = 99; self.tick(0); return plain(self.last); }, mountNow: () => (self.track ? self.track.mountNow() : null),
+      mission: (id) => { const m = self.u.data && self.u.data.missions.find((x) => x.id === id); return m ? { medals: m.medals, cast: m.cast || [] } : null; },
       open: (id) => { if (!self.redraw) return false; self.open = id || null; self.redraw(); return true; },
     };
   }
