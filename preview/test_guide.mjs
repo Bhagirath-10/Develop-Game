@@ -335,7 +335,7 @@ async function run(name, opts) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await frames(3);
     const after = await GD('lastGust');
-    check('a swipe up on the left half (the stick) sends no gust', after.t === before.t, { before, after });
+    check('a swipe up on the left half (the stick) sends no gust', JSON.stringify(after) === JSON.stringify(before), { before, after });
     // ---------------------------------------------------------------- Clues: the line in the HUD, nothing overlaps
     step('clues');
     await setG('clues');
