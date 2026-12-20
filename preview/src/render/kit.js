@@ -6,6 +6,7 @@
 // with plain colours when those are missing.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { sightCut } from './sightcut.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -52,6 +53,7 @@ export function kitMaterials(base, manifest) {
     blob: new THREE.MeshStandardMaterial({ color: 0x33492a, roughness: 0.9, vertexColors: true }),
   };
   for (const [k, m] of Object.entries(MATS)) m.name = 'kit_' + k;
+  for (const k of ['fig', 'frond', 'blob', 'bark', 'palmbark']) sightCut(MATS[k]);     // the camera sees through the big trees' crowns (sightcut.js)
   return MATS;
 }
 

@@ -151,13 +151,16 @@ await E(() => {
   const P = window.__preview; const g = P.game._game; if (g.heat && g.heat.clear) g.heat.clear(true);
   g.progress.dharma = -40; const id = g.spawnNpc({ npcId: 'npc_o_dridha', model: 'guard', entityId: 'test_guard' }); const n = g.npcs.get(id); n.task = null;
   const hero = g.heroF0(); g.placeNpc(n, g.onGround(g.free(hero.clone().add(new n.pos.constructor(Math.sin(g.state.yaw) * 3, 0, Math.cos(g.state.yaw) * 3)), 2, 0.4)));
-  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; });
+  g.echoes.barked.clear(); g.echoes.barkT = 0; g.echoes.lastBark = null; g.echoes.barks = []; });
 const guardDiag = () => E(() => { const P = window.__preview; const g = P.game._game; const h = P.hero._h; const n = g.npcs.get('test_guard');
   const a = n && h.actorFor('mission', n); return { heat: g.heat ? g.heat.level : null, guard: n ? { loaded: !!n.loaded, task: n.task, down: !!n.down, gone: !!n.gone, foe: a ? h.melee.isFoe(a) : null,
     isGuard: a ? g.echoes.isGuard(a) : null, dist: a ? Math.round(a.pos(new n.pos.constructor()).distanceTo(h.state.pos) * 10) / 10 : null } : null, menu: !!h.social.menu, barkT: g.echoes.barkT }; });
-s = await until('the guard speaks', (x) => x.bark && x.bark.kind === 'guard', 90000);
-if (!(s.bark && s.bark.kind === 'guard')) console.log('  guard diagnostics', JSON.stringify(await guardDiag()));
-check('Crooked: the watch distrusts him (suspicion > 1) and a guard warns him', s.suspicion > 1.25 && s.bark && s.bark.kind === 'guard', { suspicion: s.suspicion, bark: s.bark });
+// (the passer-by beside him may whisper first, while the guard's body loads; the guard's warning has its own pause,
+// so it is not held back by the whisper; a whisper said after it may be the latest remark: the log of remarks is read)
+const guardBark = (x) => (x.barks || []).find((b) => b.kind === 'guard') || null;
+s = await until('the guard speaks', (x) => !!guardBark(x), 90000);
+if (!guardBark(s)) console.log('  guard diagnostics', JSON.stringify(await guardDiag()));
+check('Crooked: the watch distrusts him (suspicion > 1) and a guard warns him', s.suspicion > 1.25 && !!guardBark(s), { suspicion: s.suspicion, bark: guardBark(s), barks: s.barks });
 await shot('05_guard');
 await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'); g.progress.dharma = 45; });
 
@@ -255,7 +258,7 @@ await E(() => { const g = window.__preview.game._game; g.hud.setLang('hi'); g.ec
 const cryHi = await E(() => window.__preview.game.echoes().cry(true));
 await frames(3);
 const subHi = await E(() => document.querySelector('.g-sub')?.textContent || '');
-check('the crier speaks Hindi (Devanagari, the speaker named)', !!cryHi && /[ऀ-ॿ]/.test(cryHi.text) && subHi.includes(cryHi.text), { cryHi, subHi });
+check('the crier speaks Hindi (Devanagari, the speaker named; a long line comes in parts of 12 words at most)', !!cryHi && /[ऀ-ॿ]/.test(cryHi.text) && subHi.includes(cryHi.text.split(/\s+/).slice(0, 3).join(' ')), { cryHi, subHi });
 const becHi = (await X()).because;
 check('"Because you…" in Hindi', becHi.length >= 3 && becHi.every((x) => /[ऀ-ॿ]/.test(x)), becHi);
 await shot('11_crier_hindi');

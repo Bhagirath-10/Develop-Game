@@ -91,7 +91,7 @@ async function run(name, opts) {
     // ---------------------------------------------------------------- buy
     step('buy');
     s = await S();
-    check('the prompt at a stall: Trade, hold to steal', /Trade/.test(s.prompt || '') && /steal/.test(s.prompt || ''), s.prompt);
+    check('the prompt at a stall: Trade, hold to steal ("Seen" while the keeper looks)', /Trade/.test(s.prompt || '') && /steal|Seen/.test(s.prompt || ''), s.prompt);
     await key('KeyF');
     s = await until('F at the stall opens its panel', (x) => x.shopOpen && x.shop === 'food', 30000);
     if (!s.shopOpen) { console.log('  hero', JSON.stringify(await H()).slice(0, 600)); await E(() => window.__preview.econ.open('food')); s = await S(); }

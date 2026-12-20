@@ -2,6 +2,7 @@
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
+import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
@@ -694,6 +695,7 @@ function spring(x, v, to, omega, dt) {
 }
 const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
+  setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
   looks.overview = state.view === 'overview';
   if (state.view === 'overview') {
@@ -771,6 +773,7 @@ function updateCamera(dt) {
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
+  setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
   // a wider view when running and in fast travel
   setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
@@ -997,6 +1000,8 @@ Object.assign(api, {
   // deg = compass direction the hero looks (0 north, 90 east)
   face: (deg) => { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); },
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
+  // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
+  sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });
