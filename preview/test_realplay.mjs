@@ -213,7 +213,11 @@ async function partFirst() {
     await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerdown', { pointerType: 'touch', isPrimary: true }).catch(() => {}); await sleep(2000);
     await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerup', { pointerType: 'touch', isPrimary: true }).catch(() => {});
   }
+  const tSkip = Date.now();
+  await page.waitForFunction(() => window.__preview.ui.mode() !== 'intro', null, { timeout: 240000 * SLOW });
+  if ((await E(() => window.__preview.ui.mode())) === 'loading') { step('a loading screen after the opening'); await shot('loading2', 'the loading screen between the opening and chapter 1', { still: true }); }
   await page.waitForFunction(() => window.__preview.ui.mode() === 'play', null, { timeout: 240000 * SLOW });
+  report.times.opening_skip_to_play_s = Math.round((Date.now() - tSkip) / 1000); step(`in play ${report.times.opening_skip_to_play_s} s after the skip`);
   await page.waitForFunction(() => window.__preview.game.state().mission === 'stage', null, { timeout: 180000 * SLOW });
   // ---- chapter 1: the start card
   await sleep(600); a = await shot('ch01_card', 'chapter 1: the mission start card');

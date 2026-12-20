@@ -522,6 +522,11 @@
     .in-sub { bottom: calc(10vh + 2vh); width: min(760px, 80vw); } .in-sub span { font-size: calc(var(--sub-size) - 3px); line-height: 1.4; }
     .md-box p { font-size: 14px; }
   }
+  @media (max-height: 420px) {
+    /* a phone held sideways (360 px): the pause menu's ten rows fit the screen, Resume and Quit included */
+    .pz-list .mm-item { padding: 3px 14px 3px 16px; } .pz-list .mm-item span { font-size: 16px; } .ui-layer.hi .pz-list .mm-item span { font-size: 15px; }
+    .pz-head { margin-bottom: 4px; } .pz-head b { font-size: 15px; }
+  }
   @media (max-width: 640px) {
     .p-body.ch, .p-body.jr { grid-template-columns: 1fr; overflow: auto; }
     .mp-side { display: none; }
