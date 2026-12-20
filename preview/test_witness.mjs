@@ -36,7 +36,7 @@ const step = (s) => console.log(`  [${Math.round((Date.now() - t0) / 1000)} s] $
 function kit(page) {
   const E = (fn, a) => page.evaluate(fn, a);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
-  const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; return s; });
+  const H = () => E(() => { const s = window.__preview.game.heat.state(); s.dharma = window.__preview.game._game.progress.dharma; s.sub = document.querySelector('#game-ui .g-sub.on')?.textContent || ''; s.hint = document.querySelector('#game-ui .g-hint.on')?.textContent || ''; s.toast = document.querySelector('#game-ui .g-toastline')?.textContent || ''; const mm = document.getElementById('minimap'); s.radar = !!mm && !mm.classList.contains('hm-off'); return s; });
   const until = async (what, fn, ms = 60000) => {
     const end = Date.now() + ms * SLOW;
     for (;;) { const s = await H(); let ok = false; try { ok = fn(s); } catch { ok = false; } if (ok) return s; if (Date.now() > end) { check(what, false, { level: s.level, log: s.log, wit: s.wit }); return s; } await frames(1); }
@@ -91,9 +91,12 @@ try {
     check(`striking ${who}: a witness (${run.name}) runs to the watch post, ${run.left} m`, !!run.name && run.left > 10 && s.log.includes('strike_person witness'), { run, log: s.log });
     check('no heat while he runs (the watch does not know yet)', s.level === 0 && !(s.hud && s.hud.on), { level: s.level, hud: s.hud });
     check('he has a mark over his head, a blip on the radar, and the post shows too', run.mark && run.blip && run.post, run);
+    check('the radar shows while he runs (HUD mode Fade)', s.radar, s.radar);
     check('the Dharma fell for the blow (the deed counts, seen or not)', s.dharma < d0, { before: d0, after: s.dharma });
     s = await until('his cry as a short subtitle and the hint to catch him', (x) => /Witness:/.test(x.sub) || x.wit.line, 15000);
-    check('his cry is a short line ("Guards! Guards!"), the hint says to catch him', !!s.wit.line && s.wit.line.split(' ').length <= 6 && (/Witness:/.test(s.sub) || /Catch him/.test(s.hint) || /witness/i.test(s.toast)), { line: s.wit.line, sub: s.sub, hint: s.hint, toast: s.toast });
+    check('his cry is a short line ("Guards! Guards!"), the hint says to catch him', !!s.wit.line && s.wit.line.split(' ').length <= 6 && /Witness:/.test(s.sub) && s.wit.said.some((t) => /Catch him/.test(t)), { line: s.wit.line, sub: s.sub, said: s.wit.said });
+    s = await until('the toast: a witness runs', (x) => x.wit.said.some((t) => /witness runs/.test(t)), 15000);
+    check('a short toast: "A witness runs to the guards!"', s.wit.said.every((t) => t.split(' ').length <= 12), s.wit.said);
     await E(() => window.__preview.game.heat.wit.faceRunner()); await frames(4);
     await shot('01_runner', 'a witness runs for the watch: the "!" over his head, his blip and the post on the radar, his cry');
     // ---------------------------------------------------------------- 2. he gets there: the watch comes
@@ -121,13 +124,14 @@ try {
     check('caught: Pay him / Scare him off / Let him go (short words)', s.wit.parley && s.wit.parley.join() === 'pay,scare,let' && box.length === 3 && box.every((t) => t.split(' ').length <= 6), { parley: s.wit.parley, box });
     check('caught: no heat, the level 0', s.level === 0, s.level);
     await shot('03_caught', 'caught the witness: pay him, scare him off, let him go');
+    const told3 = s.wit.counts.told;
     await page.keyboard.press('Digit1'); await frames(3);
     s = await until('paid', (x) => x.wit.counts.paid >= 1, 15000);
     const price = 0.3;
     check(`paid ${price} nishka: he goes home, Dharma -1 (with the blow's -2)`, Math.abs(s.money - (10 - price)) < 1e-6 && s.dharma <= d1 - 1 && !s.wit.parley && s.level === 0, { money: s.money, dharma: [d1, s.dharma], toast: s.toast });
     await frames(40);
     s = await H();
-    check('paid: the watch never comes', s.level === 0 && !s.log.includes('told'), { level: s.level, log: s.log });
+    check('paid: the watch never comes', s.level === 0 && s.wit.counts.told === told3, { level: s.level, log: s.log, wit: s.wit.log });
 
     // ---------------------------------------------------------------- 4. caught: scare him off
     step('4. caught: scared off');
@@ -162,18 +166,18 @@ try {
     // ---------------------------------------------------------------- 6. nobody saw it
     step('6. nobody saw it');
     await calm(); await home();
-    const lone = walkers[0].name;
-    await E((n) => window.__preview.game.heat.wit.away(true, n), lone); await frames(2);
+    const lone = await E(() => window.__preview.game.heat.wit.alone(0)); await frames(2);
+    check('a man taken where nobody can see (90 m and more from anyone)', !!lone, lone);
     s = await H(); const d3 = s.dharma; const u3 = s.wit.counts.unseen;
     await strike(0);
     s = await until('the blow is unseen', (x) => x.wit.counts.unseen > u3, 20000);
     check('nobody saw it: no witness, no heat', s.level === 0 && !s.wit.runners.some((r) => r.state === 'run') && s.log.includes('strike_person unseen'), { level: s.level, log: s.log });
     check('nobody saw it: the Dharma still falls', s.dharma < d3, { before: d3, after: s.dharma });
-    check('a short hint: "No one saw"', /No one saw/.test(s.hint), s.hint);
+    check('a short hint: "No one saw"', s.wit.said.includes('No one saw'), s.wit.said);
     await shot('06_unseen', 'a blow with nobody about: no heat, the Dharma falls');
     await frames(20);
     check('nobody saw it: still no heat later', (await H()).level === 0);
-    await E(() => window.__preview.game.heat.wit.away(false)); await frames(2);
+    await E(() => window.__preview.game.heat.wit.back()); await frames(2);
 
     // ---------------------------------------------------------------- 7. a guard sees it: the conch
     step('7. a guard: the conch');
@@ -184,7 +188,7 @@ try {
     await frames(2);
     s = await H();
     check('a guard saw it: the conch, the level rises at once (no runner)', s.level >= 1 && s.wit.counts.conch === 1 && s.log.includes('strike_person seen') && !s.wit.runners.some((r) => r.state === 'run'), { gid, level: s.level, wit: s.wit.counts, log: s.log });
-    check('the conch: a short toast', /conch/i.test(s.toast), s.toast);
+    check('the conch: a short toast', s.wit.said.includes('A guard blows the conch!'), s.wit.said);
     await shot('07_conch', 'a guard saw it and blows the conch: the watch at once');
     await E(() => window.__preview.game.heat.wit.dropGuard());
     await calm();
@@ -218,7 +222,7 @@ try {
       await E(() => window.__preview.game.heat.setMoney(10));
       await E(() => window.__preview.game.heat.crime('strike_person')); await frames(2);
       let s = await until(`phone ${w}: a witness runs`, (x) => x.wit.runners.some((r) => r.state === 'run'), 30000);
-      if (lang === 'hi') check(`phone ${w} Hindi: the witness's words in Devanagari`, DEV.test(s.wit.line || '') && (DEV.test(s.hint) || DEV.test(s.toast) || DEV.test(s.sub)), { line: s.wit.line, hint: s.hint, toast: s.toast, sub: s.sub });
+      if (lang === 'hi') check(`phone ${w} Hindi: the witness's words in Devanagari`, DEV.test(s.wit.line || '') && DEV.test(s.sub), { line: s.wit.line, sub: s.sub });
       await E(() => window.__preview.game.heat.wit.catchUp(1.4));
       s = await until(`phone ${w}: caught`, (x) => !!x.wit.parley, 20000);
       await frames(3);

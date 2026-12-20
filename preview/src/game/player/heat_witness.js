@@ -56,7 +56,7 @@ function makeMark() {
 export class Witnesses {
   constructor(heat, K) {
     this.H = heat; this.g = heat.g; this.K = K;
-    this.list = []; this.parley = null; this.serial = 0; this.t = 0; this.blipT = 0; this.unseenT = -1e9; this.log = [];
+    this.list = []; this.parley = null; this.serial = 0; this.t = 0; this.blipT = 0; this.unseenT = -1e9; this.log = []; this.said = [];
     this.counts = { ran: 0, told: 0, conch: 0, caught: 0, paid: 0, scared: 0, stopped: 0, unseen: 0 };
     const g = this.g; const key = g.key.bind(g);
     g.key = (e) => {
@@ -66,6 +66,9 @@ export class Witnesses {
     };
   }
   lang() { return this.H.lang(); }
+  toast(text) { this.g.hud.toast(text, 2.5); this.said.push(text); if (this.said.length > 8) this.said.shift(); }
+  hint(text, secs, key) { const hud = this.g.hud; if (key && hud.hintOnce && !hud.hintOnce(key)) return; hud.showHint(text, secs); this.said.push(text); if (this.said.length > 8) this.said.shift(); }
+  running() { for (const r of this.list) if (r.state === 'run' || r.state === 'caught') return true; return false; }
   w(k, n) { return ww(this.lang(), k, n); }
   town() { return this.g.town || null; }
   active() { return this.list.filter((r) => r.state === 'run' || r.state === 'caught'); }
@@ -105,13 +108,13 @@ export class Witnesses {
   }
   unseen() {
     this.counts.unseen++;
-    if (this.t - this.unseenT > 25) { this.unseenT = this.t; this.g.hud.showHint(this.w('unseen'), 2); }
+    if (this.t - this.unseenT > 25) { this.unseenT = this.t; this.hint(this.w('unseen'), 2); }
   }
   conch(a) {
     const g = this.g; this.counts.conch++; this.log.push('conch');
     g.bus.emit('Conch', { pos: a.pos(V()) });
     const h = this.H.hero(); if (h && h.social) h.social.say(a, this.H.w('shout_halt'));
-    g.hud.toast(this.w('conch'), 2.5);
+    this.toast(this.w('conch'));
   }
 
   // ---------------------------------------------------------------- a witness runs for the watch
@@ -130,7 +133,7 @@ export class Witnesses {
     r.lastP.copy(a.pos(_a)); r.eta = fd(r.lastP, g.sceneOf(r.post)) / WIT.run;
     r.mark = makeMark(); r.mark.position.set(0, (a.height || 1.75) + 0.45, 0); a.obj.add(r.mark);
     this.log.push(`runs ${a.name()} ${Math.round(fd(r.lastP, g.sceneOf(r.post)))} m`);
-    g.hud.showHint(this.w('hint'), 4, 'witness_catch');
+    this.hint(this.w('hint'), 4, 'witness_catch');
     this.cry(r);
     this.drawBlips(true);
     return true;
@@ -213,7 +216,7 @@ export class Witnesses {
       }
       if (a.gone || a.down) { this.end(r, 'forced'); continue; }
       const p = a.pos(_a);
-      if (r.toastAt && r.t >= r.toastAt) { r.toastAt = 0; g.hud.toast(this.w('runs'), 2.5); }
+      if (r.toastAt && r.t >= r.toastAt) { r.toastAt = 0; this.toast(this.w('runs')); }
       if (r.state === 'caught') { this.face(r, hero); continue; }
       // on the way: a cry now and then; caught when the hero is at hand (after a short start, or once he was off him)
       if (r.t - r.cryT > WIT.cryS) this.cry(r);
@@ -263,7 +266,7 @@ export class Witnesses {
     opts.push({ id: 'scare', label: this.w('scare') }, { id: 'let', label: this.w('let_go') });
     this.parley = { r, opts, price };
     g.hud.choices(opts, (id) => this.pick(id));
-    g.hud.toast(this.w('caught'), 2);
+    this.toast(this.w('caught'));
     const h = H.hero(); if (h && h.social) h.social.say(r.a, this.w('plead'));
   }
   updateParley() {
@@ -278,11 +281,11 @@ export class Witnesses {
     this.closeParley();
     if (id === 'pay' && H.pay(P.price, 'witness')) {
       if (h) h.addDharma(-1, 'paid a witness');
-      this.counts.paid++; g.hud.toast(this.w('paid'), 2.5); this.end(r, 'paid'); return;
+      this.counts.paid++; this.toast(this.w('paid')); this.end(r, 'paid'); return;
     }
     if (id === 'scare') {
       if (h) h.addDharma(-2, 'scared a witness');
-      this.counts.scared++; g.hud.toast(this.w('scared'), 2.5); this.end(r, 'scared'); return;
+      this.counts.scared++; this.toast(this.w('scared')); this.end(r, 'scared'); return;
     }
     // let go: he runs on (not caught again till the hero has been off him)
     r.state = 'run'; r.freeAt = r.t + 3; r.stuckT = 0; r.lastP.copy(r.a.pos(_a)); this.log.push('let go');
@@ -294,7 +297,7 @@ export class Witnesses {
     const r = this.active().find((x) => x.a.id === victimId || 'mission:' + (x.a.ref && x.a.ref.id) === victimId);
     if (!r) return;
     if (this.parley && this.parley.r === r) this.closeParley();
-    this.counts.stopped++; this.g.hud.toast(this.w('stopped'), 2); this.end(r, 'scared');
+    this.counts.stopped++; this.toast(this.w('stopped')); this.end(r, 'scared');
   }
 
   // ---------------------------------------------------------------- he got there: the watch is told
@@ -304,7 +307,7 @@ export class Witnesses {
     const near = fd(g.heroF0(), r.crime) < WIT.near;
     this.end(r, 'told');
     H.report(r.kind, r.crime, near, r.look);
-    g.hud.toast(this.w(near ? 'told' : 'told_gone'), 2.5);
+    this.toast(this.w(near ? 'told' : 'told_gone'));
   }
   // done with him: the mark off, back to the street (home, away in fear, or where he lies)
   end(r, how) {
@@ -364,17 +367,31 @@ export class Witnesses {
         const p = st.pos.clone().add(V(Math.sin(y) * dist + Math.cos(y) * side, 0, Math.cos(y) * dist - Math.sin(y) * side));
         const gy = g.world.heightAt(p, false); if (gy !== null) p.y = gy;
         g.placeNpc(n, p.sub(g.root.position)); n.ai = () => true; n.task = null;
+        const dress = () => { if (!g.npcs.has(id)) return; if (n.loaded) Wt.H.dress(n); else setTimeout(dress, 300); }; dress();
         return id;
       },
       dropGuard: () => { if (g.npcs.has('test_gate_guard')) g.despawnNpc('test_gate_guard'); },
-      // the street's people far off (gone indoors) or back
-      away: (on, keep) => { const h = Wt.H.hero(); for (const n of h ? h.walkers() : []) { const off = !!on && n.c.short !== keep; n.away = off; n.obj.visible = !off; } },
+      // walker i (of those standing) taken where nobody is (no one within 40 m), or back to his place
+      alone: (i = 0) => {
+        const h = Wt.H.hero(); const list = h.walkers().filter((n) => !n.sitting); const n = list[i % list.length]; if (!n) return null;
+        const from = n.obj.position.clone(); const others = actorsNear(h, from, 400).filter((a) => a.ref !== n);
+        for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2, d = 90 + (k % 3) * 30;
+          const q = V(from.x + Math.sin(a) * d, from.y, from.z + Math.cos(a) * d); const gy = g.world.heightAt(q, false); if (gy === null) continue; q.y = gy;
+          if (others.some((o) => fd(o.pos(_a), q) < 40)) continue;
+          Wt.back = { n, p: from, home: n.tl ? n.tl.home.clone() : null };
+          n.obj.position.copy(q); if (n.tl) { n.tl.home.copy(q); n.tl.timer = 60; }
+          return n.c.short;
+        }
+        return null;
+      },
+      back: () => { const b = Wt.back; if (!b) return; b.n.obj.position.copy(b.p); if (b.home && b.n.tl) b.n.tl.home.copy(b.home); Wt.back = null; },
       forgive: () => Wt.forgive(),
     };
   }
   state() {
     const g = this.g; const hero = g.state.pos;
-    return { counts: { ...this.counts }, log: this.log.slice(-12), line: this.lastLine || null, parley: this.parley ? this.parley.opts.map((o) => o.id) : null,
+    return { counts: { ...this.counts }, log: this.log.slice(-12), line: this.lastLine || null, said: this.said.slice(), parley: this.parley ? this.parley.opts.map((o) => o.id) : null,
       runners: this.list.map((r) => ({ id: r.id, name: r.a.name(), kind: r.kind, state: r.state, how: r.how || null, actor: r.a.kind, dist: Math.round(fd(r.a.pos(_a), hero) * 10) / 10,
         left: r.post ? Math.round(fd(r.a.pos(_a), g.sceneOf(r.post)) * 10) / 10 : null, mark: !!r.mark, blip: g.hud.blips.has('witness:' + r.id), post: g.hud.blips.has('watchpost:' + r.id),
         mode: r.a.kind === 'walker' && r.a.ref.tl ? r.a.ref.tl.mode : null })) };
