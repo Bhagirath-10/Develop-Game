@@ -12,6 +12,8 @@ import * as SV from './saves.js';
 import { PauseMap, iconCanvas, routeCanvas } from './map.js';
 import { BLIP_KINDS, kindLabel, RADAR_WORDS } from './radar_kinds.js';
 import { gpsRoute, heatCircle } from './radar.js';
+import { showsRoute } from './guidance.js';
+import './guide_words.js';
 import { TitleCam, IntroCam, SHOTS, lineSeconds } from './cine.js';
 import { Session } from './session.js';
 import { textOf } from '../game/mission.js';
@@ -341,6 +343,7 @@ class Ui {
       ['group', 's_group_display'],
       ['quality', 'choice', [['auto', 's_auto'], ['high', 's_high'], ['balanced', 's_balanced'], ['battery', 's_battery']], `${this.t('s_quality_now')}: ${this.t('s_' + (q.label || q.tier))}${q.warm ? ' · ' + this.t('s_warm') : ''}`],
       ['hud_mode', 'choice', [['fade', 'hm_fade'], ['classic', 'hm_classic'], ['compass', 'hm_compass']], 'hm_note'],
+      ['guidance', 'choice', [['path', 'gd_path'], ['wind', 'gd_wind'], ['clues', 'gd_clues']], 'gd_note'],      // the way shown (guidance.js)
       ['hud_scale', 'slider', 75, 150, 5, '%'],
       ['camera_shake', 'slider', 0, 100, 10, '%'],
       ...this.perfRows(),
@@ -366,7 +369,7 @@ class Ui {
     ];
   }
   static LABEL = { language: 's_language', subtitles: 's_subtitles', subtitle_size: 's_sub_size', subtitle_bg_opacity: 's_sub_bg', speaker_names: 's_speaker', quality: 's_quality',
-    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', touch_layout: 's_touch_layout',
+    hud_scale: 's_hud', camera_shake: 's_shake', invert_look: 's_invert', touch_button_opacity: 's_touch_op', touch_button_scale: 's_touch_scale', hud_mode: 's_hud_mode', guidance: 's_guidance', touch_layout: 's_touch_layout',
     master_volume: 's_master', music: 's_music_on', music_volume: 's_music', sfx_volume: 's_sfx', ambience_volume: 's_ambience', difficulty: 's_difficulty', show_perf: 's_perf',
     aim_assist: 's_aim', big_text: 's_big_text', reduce_motion: 's_calm', color_marks: 's_marks', hold_to_toggle: 's_taps' };
   buildSettings(body, res) {
@@ -640,7 +643,7 @@ class Ui {
         this.map.view.x = list[0].x; this.map.view.y = list[0].y; this.map.view.s = Math.max(this.map.view.s, 900); this.map.redraw();
       });
     }
-    for (const [k, on] of [['route', () => !!gpsRoute()], ['search', () => !!heatCircle()]]) {
+    for (const [k, on] of [['route', () => !!gpsRoute() && showsRoute()], ['search', () => !!heatCircle()]]) {
       if (!on()) continue;
       const b = el('div', 'mp-item', leg); b.dataset.ui = 'legend_' + k; b.appendChild(routeCanvas(k)); el('span', '', b, esc(RADAR_WORDS[k][this.lang] || RADAR_WORDS[k].en));
     }

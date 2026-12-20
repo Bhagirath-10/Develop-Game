@@ -9,6 +9,7 @@ import { Nav } from '../game/nav.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
+import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
 const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
@@ -181,9 +182,9 @@ export class Radar {
         ctx.fillStyle = '#e04a2f'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
     }
-    // the GPS line
+    // the GPS line (Settings > Guide: Path only; guidance.js)
     const rt = this.route;
-    if (rt && rt.length >= 2) {
+    if (rt && rt.length >= 2 && showsRoute()) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
       ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
@@ -204,9 +205,15 @@ export class Radar {
     const edge = rim - 16;
     const blips = g && g.hud ? g.hud.blips.values() : (o.waypoint && o.waypoint() ? [{ kind: 'waypoint', pos: o.waypoint() }] : []);
     for (const b of blips) {
-      const p = g ? g.blipPos(b) : b.pos; if (!p) continue;
+      let p = g ? g.blipPos(b) : b.pos; if (!p) continue;
       const spec = blipSpec(b.kind);
+      // Clues mode (guidance.js): a rough circle round the place, not a pin, until the hero is close; on the rim its arrow
+      const ca = clueArea(b.kind, p, me); if (ca) p = ca;
       S(p.x, p.y, q); let dx = q[0] - c, dy = q[1] - c; const d = Math.hypot(dx, dy);
+      if (ca && d < edge + ca.r * 1000 * k) {
+        ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
+        drawClueArea(ctx, q[0], q[1], ca.r * 1000 * k, 4); ctx.restore(); continue;
+      }
       // a rumour: its rough circle on the land while any of it is in view (clipped to the radar), else on the rim
       if (b.kind === 'rumour' && b.area > 0 && d < edge + b.area * k) {
         ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();

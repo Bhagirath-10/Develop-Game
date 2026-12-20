@@ -371,6 +371,8 @@ export class Controls {
         const dt = performance.now() - s.t0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
         // a quick swipe on the right side in a fight: the dodge, in that direction (doc 08 C5.1)
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
+        // a quick swipe up on the right half out of a fight: the wind's gust (Settings > Guide > Wind, src/game/guide.js)
+        else if (dt < 400 && dy < -70 && Math.abs(dx) < -dy * 0.6 && s.x0 > innerWidth * 0.5) this.h.input.tap('t:gust');
         // a tap while in dhyana: mark the target under it (doc 08 C4.4)
         else if (dt < 450 && Math.hypot(dx, dy) < 14 && this.h.bow.focus) this.h.bow.markAtScreen(t.clientX, t.clientY);
         // a tap on a foe in a fight: lock onto him (doc 18 MO8)
