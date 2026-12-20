@@ -410,6 +410,17 @@ async function partGuard(P) {
   const got = await waitFor((tl) => { const e = window.__preview.game._game.echoes; const b = (e.barks || []).find((x) => x.kind === 'guard'); return b ? { b, barks: e.barks.slice(), t: e.st.t } : (e.st.t > tl + 20 ? { none: true, barks: (e.barks || []).slice(), t: e.st.t } : null); }, loaded, 240000);
   check('a guard by a Crooked hero warns him within 3 s (game time) of his body loading, though a passer-by whispered first', got && got.b && got.b.t - loaded <= 3, { t0: t0g, loaded, got });
   await E(() => { const g = window.__preview.game._game; g.despawnNpc('test_guard'); g.progress.dharma = 0; });
+  // the man he struck as a walker (Bhishma of the review cast) is the same man as the mission's Bhishma (a giver standing
+  // by him): he will not talk in either body (test_echoes.mjs talked to the giver and got an answer)
+  const same = await E(() => {
+    const P = window.__preview, g = P.game._game, h = P.hero._h, e = g.echoes;
+    const w = h.walkers().find((n) => n.c && n.c.id === 'bhishma'); if (!w) return null;
+    P.game.echoes().crime('strike_person', { victimId: h.actorFor('walker', w).id, witnessed: false });
+    const id = g.spawnNpc({ npcId: 'npc_bhishma', model: 'master', entityId: 'test_bhishma' }); const n = g.npcs.get(id);
+    const r = { walker: e.refuses(h.actorFor('walker', w)), mission: e.refuses(h.actorFor('mission', n)), other: e.refuses(h.actorFor('walker', h.walkers().find((x) => x !== w))) };
+    g.despawnNpc('test_bhishma'); if (g.heat && g.heat.clear) g.heat.clear(true); return r;
+  });
+  check('the man he struck (a walker) will not talk as the mission\'s same person either; someone else still talks', same && same.walker && same.mission && !same.other, same);
 }
 
 // ---------------------------------------------------------------- title: the Continue line is not cut (phone)
