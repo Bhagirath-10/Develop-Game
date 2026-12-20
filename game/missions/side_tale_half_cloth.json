@@ -1,0 +1,595 @@
+{
+  "schema_version": "1.0",
+  "id": "side_tale_half_cloth",
+  "kind": "wanderer",
+  "title": {
+    "key": "m.side_tale_half_cloth.title",
+    "en": "The Half Cloth",
+    "hi": "आधा वस्त्र"
+  },
+  "summary": {
+    "key": "m.side_tale_half_cloth.summary",
+    "en": "Madhavi's husband lost their house at dice and left at night with half her shawl. Say her verse where men gather. The one who answers is him.",
+    "hi": "माधवी का पति जुए में घर हार गया और रात को उसका आधा दुपट्टा लेकर चला गया। जहाँ लोग जुटते हैं, वहाँ उसकी पंक्ति कहो। जो उत्तर दे, वही वह है।"
+  },
+  "est_minutes": 6,
+  "kingdom": "city",
+  "tags": [
+    "wanderer",
+    "suta_tale",
+    "side_tale",
+    "hastinapura",
+    "nala",
+    "dice"
+  ],
+  "giver": {
+    "npc": "npc_x_tale_madhavi_wife",
+    "office": "wanderer",
+    "location": "loc_lodging_lane_well",
+    "blip": {
+      "icon": "wanderer",
+      "letter": "T",
+      "color": "blue",
+      "short_range": false
+    }
+  },
+  "availability": {
+    "requires": [
+      {
+        "type": "flag",
+        "flag": "tale.nala.heard",
+        "equals": true
+      },
+      {
+        "type": "chapter_at_least",
+        "value": 1
+      },
+      {
+        "type": "not",
+        "of": [
+          {
+            "type": "chapter_at_least",
+            "value": 14
+          }
+        ]
+      }
+    ],
+    "hours": {
+      "from": 7,
+      "to": 19
+    },
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+  "trigger": {
+    "type": "talk_to_npc",
+    "npc": "npc_x_tale_madhavi_wife",
+    "location": "loc_lodging_lane_well",
+    "radius_m": 3,
+    "ask_to_start": true
+  },
+  "kings_men": {
+    "allowed": true,
+    "max_level": 1
+  },
+  "retry": {
+    "from": "checkpoint",
+    "skip_after_fails": 2,
+    "on_death": "wake_at_healer"
+  },
+  "fail_tips": {
+    "hurt_innocent": {
+      "key": "m.side_tale_half_cloth.tip.hurt_innocent",
+      "en": "Keep your hands down here",
+      "hi": "यहाँ हाथ मत उठाओ"
+    }
+  },
+  "replay": {
+    "allowed": true
+  },
+  "start_stage": "meet",
+  "stages": [
+    {
+      "id": "meet",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "madhavi",
+          "npc": "npc_x_tale_madhavi_wife",
+          "model": "townswoman",
+          "location": "loc_lodging_lane_well"
+        },
+        {
+          "do": "play_cutscene",
+          "conversation": "c_meet"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "listen",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.listen",
+            "en": "Hear Madhavi out",
+            "hi": "माधवी की बात सुनो"
+          },
+          "params": {
+            "conversation": "c_meet"
+          }
+        }
+      ],
+      "next": "dice"
+    },
+    {
+      "id": "dice",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "dicer",
+          "npc": "npc_x_tale_dicer",
+          "model": "merchant",
+          "location": "loc_dice_hall"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "verse_dice",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.verse_dice",
+            "en": "Recite at the dice hall",
+            "hi": "द्यूतशाला में पंक्ति कहो"
+          },
+          "target": "npc_x_tale_dicer",
+          "location": "loc_dice_hall",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_dicer"
+          }
+        }
+      ],
+      "next": "stables"
+    },
+    {
+      "id": "stables",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "spawn_npc",
+          "id": "vasuka",
+          "npc": "npc_x_tale_vasuka_groom",
+          "model": "suta",
+          "location": "loc_royal_stables"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "verse_groom",
+          "type": "choose",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.verse_groom",
+            "en": "Recite at the stables",
+            "hi": "अश्वशाला में पंक्ति कहो"
+          },
+          "target": "npc_x_tale_vasuka_groom",
+          "location": "loc_royal_stables",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_groom"
+          }
+        }
+      ],
+      "next": [
+        {
+          "if": {
+            "type": "flag",
+            "flag": "tale.nala.bring",
+            "equals": true
+          },
+          "goto": "walk_home"
+        },
+        {
+          "goto": "tell_her"
+        }
+      ]
+    },
+    {
+      "id": "walk_home",
+      "checkpoint": true,
+      "on_enter": [
+        {
+          "do": "set_npc_task",
+          "id": "vasuka",
+          "task": "follow_player"
+        }
+      ],
+      "objectives": [
+        {
+          "id": "bring",
+          "type": "escort",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.bring",
+            "en": "Walk Vasuka to the well",
+            "hi": "वासुक को कुएँ तक ले चलो"
+          },
+          "target": "npc_x_tale_vasuka_groom",
+          "location": "loc_lodging_lane_well",
+          "radius_m": 8,
+          "params": {
+            "walk_pace": true
+          }
+        }
+      ],
+      "next": "home"
+    },
+    {
+      "id": "home",
+      "objectives": [
+        {
+          "id": "together",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.together",
+            "en": "Husband and wife",
+            "hi": "पति और पत्नी"
+          },
+          "show_blip": false,
+          "params": {
+            "conversation": "c_home"
+          }
+        }
+      ],
+      "next": "pass"
+    },
+    {
+      "id": "tell_her",
+      "checkpoint": true,
+      "objectives": [
+        {
+          "id": "tell",
+          "type": "watch_cutscene",
+          "hud": {
+            "key": "m.side_tale_half_cloth.o.tell",
+            "en": "Tell Madhavi",
+            "hi": "माधवी को बताओ"
+          },
+          "target": "npc_x_tale_madhavi_wife",
+          "location": "loc_lodging_lane_well",
+          "radius_m": 4,
+          "params": {
+            "conversation": "c_told"
+          }
+        }
+      ],
+      "next": "pass"
+    }
+  ],
+  "global_fail": [
+    {
+      "id": "hurt_innocent",
+      "when": {
+        "type": "any",
+        "of": [
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_madhavi_wife"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_vasuka_groom"
+          },
+          {
+            "type": "npc_hurt_by_player",
+            "npc": "npc_x_tale_dicer"
+          }
+        ]
+      },
+      "reason": {
+        "key": "m.side_tale_half_cloth.f.hurt_innocent",
+        "en": "You hurt the people you came to help.",
+        "hi": "तुमने उन्हीं को चोट दी जिनकी मदद करने आए थे।"
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "c_meet",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.1",
+            "en": "My husband lost our house at dice. Then he left.",
+            "hi": "मेरा पति जुए में हमारा घर हार गया। फिर चला गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.2",
+            "en": "He cut my shawl in two and took one half.",
+            "hi": "उसने मेरा दुपट्टा दो टुकड़े किया और आधा ले गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.3",
+            "en": "Like Nala in the forest. You know the tale?",
+            "hi": "जैसे वन में नल ने किया। तुम कथा जानते हो?"
+          }
+        },
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.4",
+            "en": "Damayanti sent a verse out. Nala answered it.",
+            "hi": "दमयन्ती ने एक पंक्ति भिजवाई। नल ने उत्तर दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "urgent",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.5",
+            "en": "Then say mine where men gamble. Who answers is him.",
+            "hi": "तो मेरी पंक्ति वहाँ कहो जहाँ लोग जुआ खेलते हैं। जो उत्तर दे, वही वह है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_meet.6",
+            "en": "\"Where did you go, with half my cloth?\"",
+            "hi": "\"आधा वस्त्र लेकर तुम कहाँ गए?\""
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_dicer",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_dicer.1",
+            "en": "\"Where did you go, with half my cloth?\"",
+            "hi": "\"आधा वस्त्र लेकर तुम कहाँ गए?\""
+          }
+        },
+        {
+          "speaker": "npc_x_tale_dicer",
+          "mood": "amused",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_dicer.2",
+            "en": "Ha! Every man here left with half of something.",
+            "hi": "हा! यहाँ हर आदमी किसी चीज़ का आधा लेकर गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_dicer",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_dicer.3",
+            "en": "Try the royal stables. A new groom sighs at such words.",
+            "hi": "राजकीय अश्वशाला देखो। वहाँ एक नया साईस ऐसी बातों पर आह भरता है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_groom",
+      "kind": "choice",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.1",
+            "en": "\"Where did you go, with half my cloth?\"",
+            "hi": "\"आधा वस्त्र लेकर तुम कहाँ गए?\""
+          }
+        },
+        {
+          "speaker": "npc_x_tale_vasuka_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.2",
+            "en": "A good wife keeps her honour, even when she is left.",
+            "hi": "अच्छी पत्नी छोड़ी जाकर भी अपना मान रखती है।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_vasuka_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.3",
+            "en": "He did not leave in hate. He left in shame.",
+            "hi": "वह घृणा से नहीं गया। लाज से गया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_vasuka_groom",
+          "mood": "afraid",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.4",
+            "en": "Does she want me back? After the house?",
+            "hi": "क्या वह मुझे वापस चाहती है? घर के बाद भी?"
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "bring",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.choice.bring",
+            "en": "Come home with me now.",
+            "hi": "अभी मेरे साथ घर चलो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.nala.bring",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "tell",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_groom.choice.tell",
+            "en": "I will tell her where you are.",
+            "hi": "मैं उसे बता दूँगा कि तुम कहाँ हो।"
+          },
+          "effects": [
+            {
+              "do": "set_flag",
+              "flag": "tale.nala.bring",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c_home",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_home.1",
+            "en": "You came back. With the half.",
+            "hi": "तुम लौट आए। आधे के साथ।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_vasuka_groom",
+          "mood": "sad",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_home.2",
+            "en": "I kept it. I could not sell it.",
+            "hi": "मैंने उसे रखा। बेच नहीं सका।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_home.3",
+            "en": "Then we have one whole cloth. That is a start.",
+            "hi": "तो हमारे पास एक पूरा वस्त्र है। यह शुरुआत है।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c_told",
+      "kind": "cutscene",
+      "lines": [
+        {
+          "speaker": "hero",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_told.1",
+            "en": "He grooms horses at the royal stables. He answered.",
+            "hi": "वह राजकीय अश्वशाला में घोड़े सँभालता है। उसने उत्तर दिया।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "calm",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_told.2",
+            "en": "Horses. Like Nala, who drove for a king.",
+            "hi": "घोड़े। नल की तरह, जिसने एक राजा का रथ हाँका।"
+          }
+        },
+        {
+          "speaker": "npc_x_tale_madhavi_wife",
+          "mood": "proud",
+          "text": {
+            "key": "d.side_tale_half_cloth.c_told.3",
+            "en": "I will take him the other half. He can choose.",
+            "hi": "मैं दूसरा आधा उसके पास ले जाऊँगी। वह चुन ले।"
+          }
+        }
+      ]
+    }
+  ],
+  "medals": [
+    {
+      "id": "home",
+      "text": {
+        "key": "m.side_tale_half_cloth.medal.home",
+        "en": "Bring Vasuka home yourself.",
+        "hi": "वासुक को स्वयं घर लाओ।"
+      },
+      "check": {
+        "type": "flag",
+        "flag": "tale.nala.bring",
+        "equals": true
+      }
+    }
+  ],
+  "rewards": {
+    "nishka": 1,
+    "xp": 60,
+    "dharma": 2,
+    "skill_xp": {
+      "vak": 10
+    },
+    "standing": {
+      "city": 1
+    }
+  },
+  "outcomes": [
+    {
+      "id": "brought_home",
+      "when": {
+        "type": "flag",
+        "flag": "tale.nala.bring",
+        "equals": true
+      },
+      "rewards": {
+        "dharma": 1,
+        "flags": {
+          "side_tale_half_cloth.done": true
+        }
+      }
+    },
+    {
+      "id": "told_her",
+      "rewards": {
+        "flags": {
+          "side_tale_half_cloth.done": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "despawn_mission_entities": true,
+    "keep": []
+  },
+  "sources": [
+    {
+      "kind": "fact",
+      "note": "Mahabharata, Vana Parva, the tale of Nala (Nalopakhyana): Nala loses his kingdom at dice to Pushkara, leaves Damayanti asleep in the forest after cutting her single cloth in two, and serves King Rituparna as the charioteer Bahuka. Damayanti sends brahmins to say a verse in every assembly (\"where did you go, gambler, cutting half my cloth?\"); only Bahuka answers it, saying that good women keep themselves even when deserted."
+    },
+    {
+      "kind": "design",
+      "note": "Doc 18 CU3: a tale told by the wandering suta leads into a short side mission that echoes it in the hero's own town. Places: the lane well, the old dice hall and the royal stables of Hastinapura."
+    }
+  ]
+}
