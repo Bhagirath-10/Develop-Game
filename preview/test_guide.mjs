@@ -213,7 +213,8 @@ async function run(name, opts) {
         const L = await E(() => window.__preview.game.encounters().state().live);
         const live = await E(() => { const g = window.__preview.game._game; const L = g.encounters.live; return g.f0ToKm(L.at); });
         check('Smoke: the column stands by the meeting (within 12 m)', Math.hypot(sm.km.x - live.x, sm.km.y - live.y) * 1000 < 12 && L.phase === 'cue', { sm, live, phase: L.phase });
-        await E(() => { window.__preview.game.encounters().look(); window.__preview.hero._h.state.camPitch = 0.12; }); await frames(3);
+        // (the picture: from the open side of the meeting, looking at it, a little up)
+        await E(() => { const e = window.__preview.game.encounters(); e.away(70); e.look(); window.__preview.hero._h.state.camPitch = 0.1; }); await frames(4);
         await shot('smoke_column', 'Smoke: a column over a chance meeting on the road');
       }
       await E(() => window.__preview.game.encounters().goTo()); await frames(4);

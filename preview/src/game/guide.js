@@ -108,7 +108,7 @@ export class Guide {
     this.group = new THREE.Group(); this.group.name = 'guide'; g.root.add(this.group);
     this.t = 0; this.acc = 0;
     // the wind
-    this.leaves = makeLeaves(this.phone ? 28 : 44); this.group.add(this.leaves.pts);
+    this.leaves = makeLeaves(this.phone ? 36 : 60); this.group.add(this.leaves.pts);
     this.gustS = null; this.gustT = -1e9; this.gusts = 0; this.lastGust = null; this.windV = null;
     // the birds (they stay home under a test driver unless ?guide=1 or the test turns them on, as curio's animals do)
     this.birdsOn = !navigator.webdriver || (g.params && g.params.get && g.params.get('guide') === '1');
@@ -192,17 +192,17 @@ export class Guide {
       lf.p.copy(hero).addScaledVector(d, a).addScaledVector(side, s);
       const gy = g.ground(lf.p); lf.base = (gy ?? hero.y) + 0.04; lf.p.y = lf.base + rnd(0, 0.25); lf.p0.copy(lf.p);
       lf.delay = Math.max(0, (a + 4) / FRONT_MPS) + rnd(0, 0.15); lf.age = 0; lf.life = rnd(2, 2.8);
-      lf.v.set(0, 0, 0); lf.size = rnd(0.16, 0.28); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
+      lf.v.set(0, 0, 0); lf.size = rnd(0.28, 0.46); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
       along.push(a); n++;
     }
     const col = this.leaves.pts.geometry.attributes.color;
-    for (let i = 0; i < L.length; i++) { const r = Math.random(); if (r < 0.55) col.setXYZ(i, rnd(0.45, 0.62), rnd(0.3, 0.4), 0.12); else if (r < 0.85) col.setXYZ(i, rnd(0.6, 0.75), rnd(0.52, 0.62), 0.25); else col.setXYZ(i, 0.3, rnd(0.38, 0.46), 0.12); }
+    for (let i = 0; i < L.length; i++) { const r = Math.random(); if (r < 0.4) col.setXYZ(i, rnd(0.85, 0.95), rnd(0.66, 0.76), 0.28); else if (r < 0.7) col.setXYZ(i, rnd(0.55, 0.68), rnd(0.32, 0.4), 0.1); else col.setXYZ(i, rnd(0.36, 0.44), rnd(0.52, 0.6), 0.14); }      // dry straw, brown, green
     col.needsUpdate = true;
     this.leaves.pts.visible = true;
     // dust off the ground (the feet's dust of groundlife.js), blown the same way
-    if (this.ground) for (let i = 0; i < (this.phone ? 5 : 8); i++) {
+    if (this.ground) for (let i = 0; i < (this.phone ? 8 : 14); i++) {
       _p.copy(hero).addScaledVector(d, rnd(-2, 6)).addScaledVector(side, rnd(-6, 6)); _p.y = (g.ground(_p) ?? hero.y) + 0.15;
-      this.ground.blow(g.sceneOf(_p), d.clone().multiplyScalar(rnd(3, 5)).add(V(0, rnd(0.3, 0.7), 0)), rnd(1, 1.6), rnd(1.6, 2.4));
+      this.ground.blow(g.sceneOf(_p), d.clone().multiplyScalar(rnd(4, 7)).add(V(0, rnd(0.3, 0.8), 0)), rnd(2, 3.2), rnd(1.8, 2.6));
     }
     // the wind heard: the open land's wind, loud for a breath
     const v = audio.play('bed_wind', { gain: 0.7, prio: 2, as: 'guide_gust' });
