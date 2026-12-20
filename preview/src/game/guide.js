@@ -86,7 +86,7 @@ function puffTexture() {
 function makeColumn() {
   const grp = new THREE.Group(); grp.name = 'guide_smoke'; const sprites = [];
   for (let i = 0; i < 9; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), color: 0x8f8a84, transparent: true, depthWrite: false, opacity: 0, fog: false }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), color: 0x6f6a64, transparent: true, depthWrite: false, opacity: 0, fog: false }));
     s.userData.p = i / 9; grp.add(s); sprites.push(s);
   }
   return { grp, sprites, k: 0, t: 0 };
@@ -94,9 +94,9 @@ function makeColumn() {
 function stepColumn(S, dt, k) {
   for (const s of S.sprites) {
     let p = s.userData.p + dt / 10; if (p > 1) p -= 1; s.userData.p = p;
-    s.position.set(p * p * 5 + Math.sin(p * 6 + s.id) * 0.5, 1 + p * 24, Math.cos(p * 5 + s.id) * 0.5);
-    const sc = 1.6 + p * 5.5; s.scale.set(sc, sc, sc);
-    s.material.opacity = Math.sin(p * Math.PI) * 0.5 * k;
+    s.position.set(p * p * 6 + Math.sin(p * 6 + s.id) * 0.5, 1 + p * 30, Math.cos(p * 5 + s.id) * 0.5);
+    const sc = 2 + p * 7; s.scale.set(sc, sc, sc);
+    s.material.opacity = Math.sin(p * Math.PI) * 0.62 * k;
   }
 }
 
@@ -192,7 +192,7 @@ export class Guide {
       lf.p.copy(hero).addScaledVector(d, a).addScaledVector(side, s);
       const gy = g.ground(lf.p); lf.base = (gy ?? hero.y) + 0.04; lf.p.y = lf.base + rnd(0, 0.25); lf.p0.copy(lf.p);
       lf.delay = Math.max(0, (a + 4) / FRONT_MPS) + rnd(0, 0.15); lf.age = 0; lf.life = rnd(2, 2.8);
-      lf.v.set(0, 0, 0); lf.size = rnd(0.11, 0.2); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
+      lf.v.set(0, 0, 0); lf.size = rnd(0.16, 0.28); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
       along.push(a); n++;
     }
     const col = this.leaves.pts.geometry.attributes.color;
@@ -281,7 +281,7 @@ export class Guide {
     const d = to.divideScalar(D), side = V(-d.z, 0, d.x);
     const start = hero.clone().addScaledVector(d, Math.min(9, D * 0.3)).addScaledVector(side, rnd(-3, 3)); g.onGround(start);
     const n = this.phone ? 5 : 7, birds = [];
-    for (let i = 0; i < n; i++) birds.push({ off: V(rnd(-1.4, 1.4), rnd(-0.6, 0.6), rnd(-1.4, 1.4)), ph: rnd(0, 6.28), rate: rnd(15, 20), wob: rnd(0, 6.28), s: rnd(1.05, 1.35) });
+    for (let i = 0; i < n; i++) birds.push({ off: V(rnd(-1.4, 1.4), rnd(-0.6, 0.6), rnd(-1.4, 1.4)), ph: rnd(0, 6.28), rate: rnd(15, 20), wob: rnd(0, 6.28), s: rnd(1.5, 1.85) });
     this.flock = { key: th.key, kind: th.kind, t: 0, phase: 'lift', c: start.clone().setY(start.y + 0.3), v: V(), start, goal, d, birds, ang: 0, n, closest: Infinity, circled: 0 };
     this.birdMesh.count = n; this.birdMesh.visible = true;
     this.birdT = this.t; this.birdSeen.set(th.key, this.t); this.flocks++;

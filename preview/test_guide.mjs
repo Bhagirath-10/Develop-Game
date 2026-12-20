@@ -150,8 +150,9 @@ async function run(name, opts) {
       const gr = await GD('grass');
       check('Wind: the grass bends in a band that runs the gust\'s way', !!gr && gr.k > 0.2 && Math.abs(gr.x - lg.dir.x) < 0.01 && Math.abs(gr.z + lg.dir.y) < 0.01, gr);
       const dr = await until('Wind: the leaves are blown', async () => { const g = await GD('gusting'); return g && g.drift && g.drift.n > 5 && g.drift.along > 3 ? g : null; }, 40000);
+      if (dr) await page.screenshot({ path: path.join(OUT, `${name}_wind_gust.png`) });           // (at once: the gust lasts a few frames on a slow computer)
       if (dr) check('Wind: the leaves go the gust\'s way (metres along, little across)', dr.drift.along > 3 && Math.abs(dr.drift.across) < dr.drift.along * 0.6 && dr.visible, dr);
-      await shot('wind_gust', 'Wind: Y sends a gust; leaves and dust blow the way to go');
+      R.shots.push({ file: `out/guide/${name}_wind_gust.png`, note: 'Wind: Y sends a gust; leaves and dust blow the way to go' });
       await until('Wind: the gust dies down', async () => !(await GD('gusting')), 40000);
       const g2 = await GD('grass');
       check('Wind: at rest the grass has no gust', !g2 || g2.k === 0, g2);
@@ -182,7 +183,7 @@ async function run(name, opts) {
     check('Birds: within 80 m of a hidden thing a flock lifts off', !!key && near.some((h) => h.key === key), { key, near: near.slice(0, 4) });
     if (key) {
       const th = hid.find((h) => h.key === key);
-      await E((d) => window.__preview.face(d), bearing(await heroKm(), th)); await frames(2);
+      await E((d) => { window.__preview.face(d); window.__preview.hero._h.state.camPitch = 0.1; }, bearing(await heroKm(), th)); await frames(2);
       const f1 = await until('Birds: the flock is in the air', async () => { const f = await GD('flock'); return f && f.up > 2.5 ? f : null; }, 30000);
       if (f1) check('Birds: 5-7 birds, drawn, up off the ground', f1.count >= 5 && f1.count <= 7 && f1.visible, f1);
       await shot('birds_lift', 'Birds: a flock lifts off toward a hidden star stone');
@@ -211,7 +212,7 @@ async function run(name, opts) {
         const L = await E(() => window.__preview.game.encounters().state().live);
         const live = await E(() => { const g = window.__preview.game._game; const L = g.encounters.live; return g.f0ToKm(L.at); });
         check('Smoke: the column stands by the meeting (within 12 m)', Math.hypot(sm.km.x - live.x, sm.km.y - live.y) * 1000 < 12 && L.phase === 'cue', { sm, live, phase: L.phase });
-        await E(() => window.__preview.game.encounters().look()); await frames(3);
+        await E(() => { window.__preview.game.encounters().look(); window.__preview.hero._h.state.camPitch = 0.12; }); await frames(3);
         await shot('smoke_column', 'Smoke: a column over a chance meeting on the road');
       }
       await E(() => window.__preview.game.encounters().goTo()); await frames(4);
