@@ -42,8 +42,10 @@ const CSS = `
 #title2 i { display: block; width: min(260px, 40vw); height: 1px; margin: 6px 0 4px; background: linear-gradient(90deg, transparent, #e3a72f, transparent); }
 #title2 em { font: italic 400 clamp(14px, 2vw, 20px)/1.25 var(--disp, serif); letter-spacing: 0.08em; color: #efe3c8; text-shadow: 0 1px 6px #000; animation: t2rise 2.6s; }
 #title2 em.dev { font: 400 clamp(14px, 2vw, 19px)/1.3 var(--deva, "Noto Sans Devanagari", serif); font-style: normal; letter-spacing: 0.02em; }
-#title2 button { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); pointer-events: auto; min-height: 30px; padding: 4px 16px;
+#title2 button { margin-top: 10px; pointer-events: auto; min-height: 30px; padding: 4px 18px;
   background: rgba(10, 6, 3, 0.6); border: 1px solid rgba(243, 208, 138, 0.4); border-radius: 16px; color: #efe3c8; font: 500 13px/1 system-ui, sans-serif; cursor: pointer; }
+body.hero-touch #title2 .t2-bar { display: none; }        /* touch: the HUD's buttons stay clear (the rider keeps the reins) */
+body.hero-touch #title2 button { min-height: 36px; }
 @keyframes t2in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes t2rise { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 0; } 100% { opacity: 1; transform: none; } }
 body.title2-on #minimap, body.title2-on #radar, body.title2-on .hc-radar, body.title2-on .g-next, body.title2-on .g-teaser, body.title2-on .g-chapter, body.title2-on .g-prompt,
@@ -57,7 +59,7 @@ body.title2-on .g-feed, body.title2-on .g-dharma, body.title2-on .g-hint, body.t
 #ob6.hi span { font-family: var(--deva, "Noto Sans Devanagari", serif); font-style: normal; }
 body.hero-touch #ob6 { top: max(9vh, 34px); } body.hero-touch #ob6 .wh { width: 44px; height: 44px; } body.hero-touch #ob6 span { font-size: 13px; }
 .en-btns { flex-wrap: wrap; }
-.en-credits .en-roll { padding-bottom: calc(10vh + 28px); }      /* the buttons clear the opening's letterbox bar */
+.en-credits { inset: 10vh 0; }      /* the credits scroll between the letterbox bars: the buttons are never under one */
 .ui-btn.eve { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
 .ui-btn.eve small { font-size: 11px; opacity: 0.75; letter-spacing: 0.04em; text-transform: none; }
 .sv-card.eve { border-color: rgba(243, 208, 138, 0.7); }
@@ -128,8 +130,8 @@ export class EndCards {
     const el = document.createElement('div'); el.id = 'title2'; el.dataset.ui = 'title2';
     el.innerHTML = `<div class="t2-glow"></div><div class="t2-bar top"></div><div class="t2-bar bot"></div>` +
       `<div class="t2-mid"><small>${esc(this.w('dawn'))}</small><h1>${esc(NAME.latin)}</h1><b lang="hi">${esc(NAME.dev)}</b><i></i>` +
-      `<em>${esc(NAME.sub)}</em><em class="dev" lang="hi">${esc(NAME.subDev)}</em></div>` +
-      `<button type="button" data-ui="title2_skip">${esc(this.w('skip'))}</button>`;
+      `<em>${esc(NAME.sub)}</em><em class="dev" lang="hi">${esc(NAME.subDev)}</em>` +
+      `<button type="button" data-ui="title2_skip">${esc(this.w('skip'))}</button></div>`;
     el.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); this.closeCard(true); });
     document.body.appendChild(el); document.body.classList.add('title2-on');
     this.cardEl = el;

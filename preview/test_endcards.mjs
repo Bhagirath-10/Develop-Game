@@ -179,7 +179,9 @@ async function partDesktop() {
   const eveSlot = await E(() => Object.keys(localStorage).some((k) => k.endsWith('save.eve')));
   check('CE5: the credits: "Endings found n / 4"', cr && cr.credits && /^\d \/ 4$/.test(credits.found || '') && Number(credits.found[0]) >= 1, credits);
   check('CE5: the credits offer "The eve of the last day" (a copy of the chapter 17 save)', /The eve of the last day/.test(credits.eve || '') && eveSlot, { credits, eveSlot });
-  await E(() => document.querySelector('.en-btns')?.scrollIntoView({ block: 'center' })); await sleep(500); await shot('03_credits', true);
+  await E(() => { const c = document.querySelector('.en-credits'); if (c) c.scrollTop = 1e6; }); await sleep(500); await shot('03_credits', true);
+  const cb = await E(() => [...document.querySelectorAll('.en-btns button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }));
+  check('CE5: scrolled down, the credits\' buttons clear the letterbox bars', cb.length === 3 && cb.every(([t, b]) => t >= 72 && b <= 648), cb);
   step('CE5: keep playing, after the war');
   await page.click('[data-ui="ending_keep"]');
   await waitFor('CE5: back in play', () => E(() => window.__preview.ui.mode() === 'play'), 90000);
@@ -232,8 +234,11 @@ async function partPhone() {
     await E(() => { const g = window.__preview.game._game; g.flags.delete('title2.shown'); g.flags.set('ch01.horse_lent', true); });
     await P.mountAt(INSIDE); await frames(3);
     const shown = await P.stepOut(90, 5);
-    const b = await E(() => { const el = document.getElementById('title2'); if (!el) return null; const r = (q) => el.querySelector(q)?.getBoundingClientRect().toJSON(); return { h1: r('h1'), dev: r('b'), skip: r('button'), skipText: el.querySelector('button')?.textContent, kbd: !!el.querySelector('kbd') }; });
+    const b = await E(() => { const el = document.getElementById('title2'); if (!el) return null; const r = (q) => el.querySelector(q)?.getBoundingClientRect().toJSON(); return { h1: r('h1'), dev: r('b'), skip: r('button'), skipText: el.querySelector('button')?.textContent, kbd: !!el.querySelector('kbd'),
+      btns: [...document.querySelectorAll('#hero-ui [data-hc]')].filter((x) => x.offsetParent && getComputedStyle(x).visibility !== 'hidden').map((x) => ({ hc: x.dataset.hc, ...x.getBoundingClientRect().toJSON() })).filter((q) => q.width > 0) }; });
     check(`phone ${tag}: the title card at the gate, its name and Skip in view, no key letters`, shown && b && inView(b.h1, W, H) && inView(b.dev, W, H) && inView(b.skip, W, H) && b.skip.height >= 28 && !overlap(b.skip, b.h1) && b.skipText === 'Skip' && !b.kbd, b);
+    const hit = b ? b.btns.filter((q) => overlap(q, b.skip)).map((q) => q.hc) : ['no card'];
+    check(`phone ${tag}: Skip is clear of the touch buttons`, hit.length === 0, hit);
     await sleep(900); await shot(`01_title_card_${tag}`);
     await page.tap('[data-ui="title2_skip"]').catch(() => {}); await frames(2);
     check(`phone ${tag}: a tap on Skip closes it`, !(await S()).gate.card && (await S()).gate.skipped >= 1, (await S()).gate);
@@ -255,9 +260,10 @@ async function partPhone() {
     await P.playEnding('soldier');
     await waitFor(`phone ${tag}: the ending plays`, () => E(() => window.__preview.ui.mode() === 'ending'), 60000);
     await P.toCredits();
-    await E(() => document.querySelector('.en-btns')?.scrollIntoView({ block: 'end' })); await sleep(500);
+    await E(() => { const c = document.querySelector('.en-credits'); if (c) c.scrollTop = 1e6; }); await sleep(500);
     const c = await E(() => { const r = (q) => document.querySelector(q)?.getBoundingClientRect().toJSON() || null; return { keep: r('[data-ui="ending_keep"]'), eve: r('[data-ui="ending_eve"]'), title: r('[data-ui="ending_title"]'), found: document.querySelector('.en-found > b')?.textContent }; });
-    check(`phone ${tag}: the credits' buttons in view, none over another; the endings found`, inView(c.keep, W, H) && inView(c.eve, W, H) && inView(c.title, W, H) && !overlap(c.keep, c.eve) && !overlap(c.eve, c.title) && !overlap(c.keep, c.title) && /\/ 4/.test(c.found || ''), c);
+    const clear = (q) => q && q.y >= H * 0.1 - 0.5 && q.y + q.height <= H * 0.9 + 0.5;      // not under a letterbox bar
+    check(`phone ${tag}: the credits' buttons in view, none over another; the endings found`, [c.keep, c.eve, c.title].every(clear) && !overlap(c.keep, c.eve) && !overlap(c.eve, c.title) && !overlap(c.keep, c.title) && /\/ 4/.test(c.found || ''), c);
     await shot(`03_credits_${tag}`, true);
     await page.tap('[data-ui="ending_keep"]');
     await waitFor(`phone ${tag}: back in play`, () => E(() => window.__preview.ui.mode() === 'play'), 90000);
