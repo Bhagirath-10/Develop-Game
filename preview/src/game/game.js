@@ -419,7 +419,7 @@ class Game {
         if (m) {
           // (left behind on the way: he comes up to the range, a few steps from the hero)
           const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
-          m.task = null; m.home = m.pos.clone(); m.faceTarget = null;
+          m.task = null; if (!m.home0) m.home0 = m.home.clone(); m.home = m.pos.clone(); m.faceTarget = null;
         }
       }
     });
@@ -468,7 +468,9 @@ class Game {
     b.on('MissionEnded', (e) => {
       if (this.campaign) this.campaign.onEnded(e);
       this.stopArchery(); this.stealth = null; this.clearDropped(); this.endCine(true);   // a mission quit in a cutscene leaves no camera lock behind
-      const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
+      // a mission given up: its giver goes back where it is given (ch01's master had moved his home to the range: the
+      // mission taken again there found the bows at the range at once and skipped their walk)
+      const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; if (m.home0) { m.home = m.home0; m.home0 = null; } this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
   }
