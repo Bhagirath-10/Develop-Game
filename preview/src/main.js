@@ -17,6 +17,7 @@ import { createUi } from './ui/ui.js';
 import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
+import { attachCurio } from './game/curio.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -334,6 +335,7 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();

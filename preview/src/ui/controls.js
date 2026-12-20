@@ -55,7 +55,7 @@ export const ICON = {
 // the context action -> its sign (the gestures' signs are acts_ui.js's)
 const CTX_ICON = { talk: 'talk', mount: 'mount', take_horse: 'mount', dismount: 'dismount', leave_chariot: 'dismount', board: 'board', take_cart: 'board', pick_up: 'pick_up',
   mission: 'mission', gprompt: 'mission', trade: 'trade', sit: 'g_sit', pray: 'pray', drink: 'drink', yield: 'g_yield', stand_up: 'jump', close_gestures: 'close',
-  takedown: 'fists', takedown_kill: 'sword', gesture: 'g_namaste' };
+  takedown: 'fists', takedown_kill: 'sword', gesture: 'g_namaste', take_stone: 'pick_up', climb_up: 'jump', climb_down: 'dismount', open_cache: 'pick_up', read_stone: 'pray' };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
 
 // One look for the whole play HUD (the tokens --hud-* are site/index.html's): one translucent dark panel, one corner
