@@ -109,6 +109,7 @@ async function run(name, opts) {
   }
 
   // ---------------------------------------------------------------- the real state moves on
+  const log0 = (await K('log')).length;              // (the horse and the sword above may have told a percent each)
   const fm = await K('mission', [FIRST]);
   await E(([id, tale, n]) => {
     const g = window.__preview.game._game;
@@ -126,17 +127,19 @@ async function run(name, opts) {
   let want = 0; for (const [k, g] of Object.entries(G)) want += (WEIGHT[k] * g.done) / g.total;
   check('Kirti % is the groups by weight', Math.abs(K1.pct - Math.round(want * 10) / 10) < 0.051 && K1.whole === Math.floor(want + 1e-6), { pct: K1.pct, want });
   await sleep(500);
-  const lines1 = await kirtiLines(); const up = await K('log');
-  check('the toast comes once, for the new whole percent', K1.whole > K0.whole && up.length === 1 && up[0].to === K1.whole && lines1.length === 1 && lines1[0].includes(`${K1.whole}%`), { lines: lines1, log: up, from: K0.whole, to: K1.whole });
+  const up = (await K('log')).slice(log0);
+  const feedNow = () => E(() => [...document.querySelectorAll('.g-feedline.kirti:not(.out)')].map((d) => d.textContent.trim()));
+  const lines1 = await feedNow();
+  check('the toast comes once, for the new whole percent', K1.whole > K0.whole && up.length === 1 && up[0].to === K1.whole && lines1.length === 1 && lines1[0] === `Kirti ${K1.whole}%` && (await kirtiLines()).length >= 1, { lines: lines1, log: up, from: K0.whole, to: K1.whole });
   const box = await E(() => { const d = [...document.querySelectorAll('.g-feedline.kirti')].pop(); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, W: innerWidth, H: innerHeight, words: d.textContent.trim().split(/\s+/).length }; });
   check('the toast is short and on the screen', !!box && box.words <= 3 && box.x >= 0 && box.x + box.w <= box.W && box.y >= 0 && box.y + box.h <= box.H, box);
   await shot('toast', 'play: the feed line "Kirti N%" after progress');
   await K('check');
-  check('no second toast for the same percent', (await kirtiLines()).length === 1, await kirtiLines());
+  check('no second toast for the same percent', (await K('log')).length === log0 + 1 && (await feedNow()).length === 1, await K('log'));
 
   // ---------------------------------------------------------------- the page: from the Journey
   await pause();
-  if (touch) await page.tap('[data-ui="tab_journey"]'); else await page.click('[data-ui="tab_journey"]');
+  await press('journey');
   await waitScreen('journey');
   const jb = await E(() => { const b = document.querySelector('[data-ui="journey_kirti"]'); const c = document.querySelector('[data-ui="journey_chronicle"]'); if (!b) return null; const r = b.getBoundingClientRect(), q = c && c.getBoundingClientRect();
     return { pct: b.querySelector('[data-ui="journey_kirti_pct"]').textContent, over: !!q && r.top < q.bottom && q.top < r.bottom && r.left < q.right && q.left < r.right, h: r.height }; });
