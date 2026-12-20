@@ -174,12 +174,13 @@ async function run(name, opts) {
     // ---------------------------------------------------------------- Birds: toward a hidden thing within 80 m
     step('birds');
     await noObjective();
-    await GD('birds', true); await GD('forget');
+    await GD('birds', false); await GD('forget');
     await goKm({ x: WELL.x - 0.055, y: WELL.y - 0.02 }, 70); await frames(3);
     const hid = await GD('hidden');
     const near = hid.filter((h) => h.d <= 80 && h.d >= 14);
     check('Birds: hidden things are known (stones, animals, the suta)', hid.length >= 20, hid.slice(0, 4));
-    const key = await GD('look');
+    // (on and a look in one go: no frame between that could send the flock first)
+    const key = await E(() => { const G = window.__preview.guide; G.birds(true); return G.look(); });
     check('Birds: within 80 m of a hidden thing a flock lifts off', !!key && near.some((h) => h.key === key), { key, near: near.slice(0, 4) });
     if (key) {
       const th = hid.find((h) => h.key === key);
