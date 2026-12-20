@@ -30,6 +30,7 @@ import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
+import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -403,6 +404,7 @@ export class HeroControl {
       if (chargeDone || mel.charge > 0.75) { mel.charge = 0; mel.heavy(); inp.mouse.drag = 99; }
       else if ((lmbClick && lmbUp < HOLD_S) || P('p:5') || T('t:attack')) { if (ctx !== 'foot' || wpn.drawn || this.melee.foes().length || inp.device !== 'kb' || lmbClick) mel.light(); }
       if (P('p:7') && ctx === 'melee') mel.heavy();
+      if (P('t:heavy')) { mel.log.push('heavy_tap'); mel.queued = false; if (mel.canAct()) mel.heavy(); else mel.queuedHeavy = true; }      // Tap, not hold: a double tap of Strike (controls.js)
       if (ctx === 'melee') {
         mel.setBlock(D('m:2') || D('p:4') || D('t:block'));
         if (P('k:Space') || P('p:1') || P('t:dodge') || this.ui.swipe) { const dir = Math.hypot(f, r) > 0.2 ? this.moveDir(f, r) : (this.ui.swipe ? this.ui.swipeDir() : V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw))); mel.startDodge(dir); }
@@ -414,7 +416,7 @@ export class HeroControl {
     if (!bow.aiming) {
       if (P('k:KeyQ') || P('m:1') || P('p:11') || P('t:target')) mel.lockOn(true);
       if (inp.heldFor('k:KeyQ') > 0.6) mel.unlock();
-      if (inp.device === 'touch' && ctx === 'melee' && !mel.lock) { const best = mel.ranked(8)[0]; if (best) mel.lock = best.a; }
+      if (inp.device === 'touch' && ctx === 'melee' && !mel.lock && aimAssist()) { const best = mel.ranked(aimAssist().lock)[0]; if (best) mel.lock = best.a; }   // Aim assist Off: a tap on a foe or Target (src/ui/access.js)
     }
     // ---- the bow (outside the archery minigame): aim with RMB / LT / the draw button; draw with LMB / RT; dhyana E / R3
     if (!arch && (wpn.bowReady || bow.aiming) && (ctx === 'bow' || ctx === 'horse')) {
