@@ -454,7 +454,9 @@ export class Guide {
       grass: () => { if (!G.ground) return null; const u = G.ground.mats.grass.userData.uniforms.uGust.value; return { x: +u.x.toFixed(3), z: +u.y.toFixed(3), k: +u.z.toFixed(3), front: r1(u.w) }; },
       birds: (on) => { if (on !== undefined) G.birdsOn = !!on; return G.birdsOn; },
       hidden: () => { const me = G.heroKm(); return G.hiddenThings().map((t) => ({ ...t, d: Math.round(kmD(t, me)) })).sort((a, b) => a.d - b.d); },
-      look: () => { G.birdT = -1e9; G.lookForBirds(); return G.flock ? G.flock.key : null; },
+      // a new flock now (its thing's key) or null; one in the air already: null
+      look: () => { const f0 = G.flock; G.birdT = -1e9; G.lookForBirds(); return G.flock && G.flock !== f0 ? G.flock.key : null; },
+      endFlock: () => { if (G.flock) { G.flock = null; G.birdMesh.visible = false; G.birdMesh.count = 0; } },
       flock: () => { const F = G.flock; if (!F) return null; const c = g.f0ToKm(F.c); return { key: F.key, kind: F.kind, phase: F.phase, n: F.n, t: r1(F.t), x: c.x, y: c.y, up: r1(F.c.y - F.start.y), toGoal: r1(Math.hypot(F.goal.x - F.c.x, F.goal.z - F.c.z)), closest: r1(F.closest), visible: G.birdMesh.visible, count: G.birdMesh.count }; },
       lastFlock: () => (G.lastFlock ? { ...G.lastFlock } : null), flocks: () => G.flocks,
       forget: () => { G.birdSeen.clear(); G.birdT = -1e9; },

@@ -188,12 +188,14 @@ async function run(name, opts) {
       await shot('birds_lift', 'Birds: a flock lifts off toward a hidden star stone');
       const f2 = await until('Birds: the flock reaches the hidden thing and circles it', async () => { const f = await GD('flock'); const l = await GD('lastFlock'); return (f && f.phase === 'circle') || (!f && l && l.closest !== undefined) ? (f || l) : null; }, 90000);
       if (f2) check('Birds: they fly to it (within 9 m of it)', (f2.closest ?? 99) < 9, f2);
-      const again = await GD('look');
+      await until('Birds: the flock goes', async () => !(await GD('flock')), 60000);
+      const again = await GD('look'); await GD('endFlock');
       check('Birds: not the same thing again at once', again !== key, { again, key });
     }
     await GD('forget');
     await goKm({ x: 8.86, y: 9.06 }, 0);
     const far = (await GD('hidden')).filter((h) => h.d <= 80);
+    await GD('endFlock');
     const none = await GD('look');
     check('Birds: none far from every hidden thing', far.length > 0 || none === null, { none, far: far.slice(0, 2) });
     await GD('birds', false);
