@@ -57,6 +57,7 @@ body.title2-on .g-feed, body.title2-on .g-dharma, body.title2-on .g-hint, body.t
 #ob6.hi span { font-family: var(--deva, "Noto Sans Devanagari", serif); font-style: normal; }
 body.hero-touch #ob6 { top: max(9vh, 34px); } body.hero-touch #ob6 .wh { width: 44px; height: 44px; } body.hero-touch #ob6 span { font-size: 13px; }
 .en-btns { flex-wrap: wrap; }
+.en-credits .en-roll { padding-bottom: calc(10vh + 28px); }      /* the buttons clear the opening's letterbox bar */
 .ui-btn.eve { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
 .ui-btn.eve small { font-size: 11px; opacity: 0.75; letter-spacing: 0.04em; text-transform: none; }
 .sv-card.eve { border-color: rgba(243, 208, 138, 0.7); }
@@ -91,6 +92,8 @@ export class EndCards {
   tick(dt) {
     this.t = (this.t || 0) + dt;
     this.gate.t += dt; if (this.gate.t >= 0.2) { this.watchGate(); this.gate.t = 0; }
+    if (this.wheel.dropAt != null && this.t >= this.wheel.dropAt) this.dropWheel();
+    if (this.wheel.el && this.gate.t === 0) this.placeWheel();
     this.afterWar(dt);
   }
 
@@ -130,7 +133,7 @@ export class EndCards {
     el.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); this.closeCard(true); });
     document.body.appendChild(el); document.body.classList.add('title2-on');
     this.cardEl = el;
-    clearTimeout(this.cardT); this.cardT = setTimeout(() => this.closeCard(false), CARD_S * 1000);
+    clearTimeout(this.cardT); if (!this.holdCards) this.cardT = setTimeout(() => this.closeCard(false), CARD_S * 1000);
   }
   closeCard(skipped) {
     const el = this.cardEl; if (!el) return;
@@ -153,12 +156,18 @@ export class EndCards {
     const el = document.createElement('div'); el.id = 'ob6'; el.dataset.ui = 'ob6_wheel'; if (this.lang() === 'hi') el.classList.add('hi');
     el.innerHTML = `${dharmaWheelSvg()}<span>${esc(line)}</span>`;
     document.body.appendChild(el); this.wheel.el = el;
-    this.needle(g.progress.dharma || 0);
+    this.needle(g.progress.dharma || 0); this.placeWheel();
   }
-  needle(v) { const el = this.wheel.el; if (el) el.style.setProperty('--a', `${(Math.max(-100, Math.min(100, v)) / 100) * 150}deg`); }
-  // after the answer the needle moves (the campaign's Dharma event), then the wheel goes
-  afterChoice() { const el = this.wheel.el; if (!el) return; clearTimeout(this.wheelT); this.wheelT = setTimeout(() => this.dropWheel(), 2600); }
-  dropWheel() { const el = this.wheel.el; if (!el) return; this.wheel.el = null; el.classList.add('out'); setTimeout(() => el.remove(), 800); }
+  // just over the answers (the choice box at the bottom; its height depends on the answers and the screen)
+  placeWheel() {
+    const el = this.wheel.el, cb = this.g.hud.choiceBox; if (!el || !cb || !cb.classList.contains('on')) return;
+    const r = cb.getBoundingClientRect(); if (!r.height) return;
+    el.style.top = 'auto'; el.style.bottom = `${Math.round(innerHeight - r.top + 6)}px`;
+  }
+  needle(v) { const el = this.wheel.el; if (!el) return; const a = `${Math.round((Math.max(-100, Math.min(100, v)) / 100) * 1500) / 10}deg`; el.style.setProperty('--a', a); this.wheel.a = a; }
+  // after the answer the needle moves (the campaign's Dharma event), then the wheel goes (2.6 s of play later)
+  afterChoice() { if (this.wheel.el) this.wheel.dropAt = (this.t || 0) + 2.6; }
+  dropWheel() { const el = this.wheel.el; if (!el) return; this.wheel.el = null; this.wheel.dropAt = null; el.classList.add('out'); setTimeout(() => el.remove(), 800); }
 
   // ---------------------------------------------------------------- CE5: after the war
   afterWar(dt) {
@@ -209,15 +218,18 @@ export class EndCards {
         const g = o.g, me = g.hub.world.playerPosition(), c = o.city(), looks = g.c.looks, town = g.townlife;
         return { log: o.log.slice(-12), gate: { was: o.gate.was, shown: o.gate.shown, skipped: o.gate.skipped, card: !!o.cardEl, d_km: Math.round(Math.max(Math.abs(me.x - c.x), Math.abs(me.y - c.y)) * 1000) / 1000 },
           flags: { title2: !!g.flags.get('title2.shown'), wheel: !!g.flags.get('ob6.wheel'), complete: !!g.flags.get('game.complete') },
-          wheel: { shown: o.wheel.shown, on: !!o.wheel.el, line: o.wheel.line, a: o.wheel.el ? o.wheel.el.style.getPropertyValue('--a') : null },
+          wheel: { shown: o.wheel.shown, on: !!o.wheel.el, line: o.wheel.line, a: o.wheel.el ? o.wheel.el.style.getPropertyValue('--a') : null, lastA: o.wheel.a || null },
           after: { on: o.after.on, said: o.after.said, last: o.after.last, cards: o.after.cards, mood: looks ? looks.mood : null, quiet: town ? town.quiet || 0 : null,
-            away: town ? town.people().filter((n) => n.away).length : null, people: town ? town.people().length : null },
+            away: town ? town.people().filter((n) => n.away).length : null, people: town ? town.people().length : null,
+            goingIn: town ? town.people().filter((n) => n.away || (n.tl && n.tl.mode === 'indoors')).length : null },
           hour: Math.round(g.hour * 10) / 10, music: audio.music ? { ...audio.music.stings } : null };
       },
       // the walls' middle and half size (km), for a test that rides out
       city: () => ({ ...o.city(), wall: WALL_KM, in: IN_KM, out: OUT_KM }),
       mourn: () => o.mourn(),
       closeCard: () => { o.closeCard(true); return true; },
+      // a test on a slow machine keeps the next card up until it is skipped (else it goes after CARD_S seconds)
+      holdCards: (on) => { o.holdCards = !!on; return CARD_S; },
     };
   }
 }
