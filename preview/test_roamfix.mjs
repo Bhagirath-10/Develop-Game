@@ -227,7 +227,13 @@ async function partCamera(P, tag) {
       const low = e.group.position.y + (t.z ?? 0) + H * 0.4 - gy; if (low > 3.4 || low < 1.4) continue;
       out.push({ x, z, d: Math.round(d), low: Math.round(low * 10) / 10, r: Math.round(M[k][1] * s * 0.8 * 10) / 10 });
     }
-    return out.sort((a, b) => a.low - b.low).slice(0, 5);
+    // drawn now with the real model (the near trees, round the hero) first, the lowest crowns first
+    const near = h.c.scene.getObjectByName('near_trees'); const drawn = [];
+    if (near) { near.updateMatrixWorld(true);
+      for (const im of near.children) { if (!im.isInstancedMesh) continue; const M4 = im.matrixWorld.clone(); const T = M4.clone(); const v = me.clone();
+        for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, T); v.setFromMatrixPosition(T.premultiply(M4)); drawn.push([v.x, v.z]); T.copy(M4); } } }
+    for (const o of out) o.drawn = drawn.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 0.8);
+    return out.sort((a, b) => (b.drawn - a.drawn) || (a.low - b.low)).slice(0, 6);
   });
   let tree = null, t1 = null;
   for (const tr of trees) {
@@ -237,14 +243,15 @@ async function partCamera(P, tag) {
         const p = h.freeSpot(new me.constructor(t.x + Math.max(1.2, t.r * kk), me.y, t.z), 2, 0.9); x.pos.copy(p); x.yaw = Math.PI / 2; x.state = 'waiting';
         h.state.pos.copy(p); h.mount.mount(); h.state.yaw = h.state.camYaw = Math.PI / 2; h.state.camPitch = pt;
       }, [tr, k, pitch]);
-      // (the near trees are drawn again after a move, the camera's spring settles: looked at twice)
-      let r = null;
-      for (let w = 0; w < 2 && !(r && r.hits && r.hits.length); w++) { await frames(15); r = await sightHits(E); }
+      // the near trees are drawn again after a move and the camera's spring settles: on a slow runner that takes a while,
+      // so wait (up to 40 s, longer with CI) for leaves on the line before trying the next set-up
+      let r = null; const until = Date.now() + 40000 * SLOW;
+      for (;;) { await frames(6); r = await sightHits(E); if ((r.hits && r.hits.length) || Date.now() > until) break; }
       if (r.hits && r.hits.length) { tree = { ...tr, k, pitch }; t1 = r; break; }
     }
     if (tree) break;
   }
-  check(`${tag}: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out`, !!tree && t1 && t1.on && t1.hits.length > 0 && t1.hits.every((x) => x.cut), { tree, trees: trees.length, sight: t1 && { ...t1, hits: t1.hits.slice(0, 6) } });
+  check(`${tag}: a low tree crown round the rider's head: the leaves on the line from the camera to his head are left out`, !!tree && t1 && t1.on && t1.hits.length > 0 && t1.hits.every((x) => x.cut), { tree, trees: trees.map((t) => [t.low, t.drawn, t.d]), sight: t1 && { ...t1, hits: t1.hits.slice(0, 6) } });
   await shot('tree', 'on horseback with the head in a low crown: the camera sees him');
   // 2. a market stall's awning on horseback, the camera low behind him (under the awning's edge)
   await E(() => { const P = window.__preview, g = P.game._game; const km = P.econ.marketKm(); const h = P.hero._h; if (h.mount.riding) h.mount.dismount(true); g.placeHero(g.onGround(g.free(g.kmToF0(km), 8, 1))); });
