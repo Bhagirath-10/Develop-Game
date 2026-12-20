@@ -88,6 +88,7 @@ async function run(name, opts) {
 
   // ---------------------------------------------------------------- 1. sprint and bala
   step('sprint');
+  let sprintBala = 100;
   if (touch) {
     const st = { x: vp.width * 0.18, y: vp.height * 0.7, id: 0 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st] });
@@ -95,6 +96,7 @@ async function run(name, opts) {
     const walk = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...st, y: st.y - 100 }] });
     const s1 = await until('sprint with the stick past its ring', (s) => s.mode === 'sprint' && s.bala < 97);
+    sprintBala = s1.bala;
     check('phone: the stick walks, past its ring it sprints and bala drains', walk.mode !== 'stand' && s1.mode === 'sprint' && s1.bala < 97, { walk: walk.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else {
@@ -103,12 +105,16 @@ async function run(name, opts) {
     const run = await S();
     await page.keyboard.up('ShiftLeft'); await page.keyboard.down('ShiftLeft');          // a second tap, held: sprint (RDR2)
     const s1 = await until('sprint (Shift tapped twice and held)', (s) => s.mode === 'sprint' && s.bala < 97);
+    sprintBala = s1.bala;
     check('Shift held jogs, a second tap held sprints, bala drains', run.mode === 'run' && s1.mode === 'sprint' && s1.bala < 97, { run: run.mode, mode: s1.mode, bala: s1.bala, speed: s1.speed });
     await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
   }
-  const b0 = (await S()).bala; await frames(4); await sleep(1500); await frames(4);
-  const b1 = (await S()).bala;
-  check('bala fills again at rest', b1 > b0, { before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
+  // (the breath waits 1 s of game time, then fills: wait for it frame by frame, up to a minute, rather than a fixed
+  // number of frames; a slow runner's frame is 0.25 s of game time at most, a fast one's 0.02 s)
+  const b0 = (await S()).bala; let b1 = b0; const bEnd = Date.now() + 60000 * (process.env.CI ? 3 : 1);
+  // (on a slow runner it may be full again before it is first read: then it rose from where the sprint left it)
+  while (b1 <= b0 && b0 < 100 && Date.now() < bEnd) { await frames(2); b1 = (await S()).bala; }
+  check('bala fills again at rest', b1 > b0 || (b0 >= 100 && sprintBala < 100), { sprint: sprintBala, before: b0, after: b1, why: b1 > b0 ? undefined : await E(() => { const h = window.__preview.hero._h, m = h.moves; return { restT: m.balaRestT, mode: m.mode, speed: h.state.speed, winded: m.winded, busy: !!h.acts.busy, riding: h.mount.riding, ctx: h.ctxNow, ui: window.__preview.ui.mode(), timeScale: h.timeScale, frames: window.__preview.frames, stick: h.input.stick && { on: h.input.stick.on, edge: h.input.stick.edge } }; }) });
 
   // ---------------------------------------------------------------- 2. sneak lowers detection (the mission's stealth meter)
   step('sneak');

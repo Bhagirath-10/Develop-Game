@@ -310,6 +310,7 @@ export class HeroControl {
     }
     else if (this.acts.holds() && !seatNow) this.acts.hold(dt);       // sitting, praying, drinking, a gesture, a takedown
     else if (this.mount.riding || this.mount.driving) {
+      this.moves.regen(dt);            // the horse runs, not he: his breath comes back in the saddle and on the car
       const dir = Math.hypot(f, r) > 0.2 && (inp.stick.on || Math.abs(this.c.tune.pad.x) + Math.abs(this.c.tune.pad.y) > 0.2) ? this.moveDir(f, r) : null;
       const kbTurn = !dir ? (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) : 0;
       this.mount.drive(dt, { faster: P('k:KeyW') || P('k:ArrowUp') || P('t:faster') || P('p:0') || P('k:ShiftLeft'), slower: P('k:KeyS') || P('k:ArrowDown') || P('t:slower') || P('p:1'),
