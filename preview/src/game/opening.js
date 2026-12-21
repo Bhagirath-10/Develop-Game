@@ -21,7 +21,7 @@ export class Opening {
   get hc() { return this.g.c.heroControls || null; }
   lang() { return this.g.hud.lang === 'hi' ? 'hi' : 'en'; }
   w(k, o) { return ow(this.lang(), k, o); }
-  reset() { this.step = null; this.t = 0; this.hooks = []; this.g.hud.clearBlip('open:horse'); }
+  reset() { this.step = null; this.t = 0; this.hooks = []; this.said = []; this.g.hud.clearBlip('open:horse'); }
   // after a load: a lent horse not taken yet comes again
   fromFlags() { const f = this.g.flags; this.reset(); if (f.get('ch01.horse_lent') && !f.get('ch01.horse_taken')) this.arm(); else if (f.get('ch01.horse_taken') && !f.get('opening.town')) this.step = 'town'; }
   arm() { this.step = 'wait'; this.t = 0; this.log.push('armed'); }
@@ -69,7 +69,7 @@ export class Opening {
   }
   tAll() { return this.all || 0; }
   later(s, fn) { this.hooks.push({ at: this.tAll() + s, fn, done: false }); }
-  say(k, secs) { const g = this.g; if (g.runner.dialogue.current) return; g.hud.showSubtitle('npc_o_armoury_master', this.w(k), secs, { kind: 'opening' }); this.later(secs, () => { if (g.hud.render.sub && g.hud.render.sub.text === this.w(k)) g.hud.showSubtitle(null); }); }
+  say(k, secs) { const g = this.g; if (g.runner.dialogue.current) return; (this.said = this.said || []).push(k); g.hud.showSubtitle('npc_o_armoury_master', this.w(k), secs, { kind: 'opening' }); this.later(secs, () => { if (g.hud.render.sub && g.hud.render.sub.text === this.w(k)) g.hud.showSubtitle(null); }); }
   // OB2: a quiet card at the first moment of freedom
   card() {
     const b = this.g.hud.chapterBox; if (!b) return;
@@ -99,7 +99,7 @@ export class Opening {
     const o = this;
     return {
       state: () => ({ step: o.step, t: Math.round(o.t * 10) / 10, log: o.log.slice(-10), got: o.got || null, card: o.shown || 0,
-        horse: o.hc && o.hc.mount.horse ? { state: o.hc.mount.horse.state, dist: Math.round(o.hc.mount.horse.pos.distanceTo(o.hc.state.pos) * 10) / 10 } : null, riding: !!(o.hc && o.hc.mount.riding),
+        said: (o.said || []).slice(), horse: o.hc && o.hc.mount.horse ? { state: o.hc.mount.horse.state, dist: Math.round(o.hc.mount.horse.pos.distanceTo(o.hc.state.pos) * 10) / 10 } : null, riding: !!(o.hc && o.hc.mount.riding),
         blip: o.g.hud.blips.has('open:horse'), flags: { lent: !!o.g.flags.get('ch01.horse_lent'), taken: !!o.g.flags.get('ch01.horse_taken'), town: !!o.g.flags.get('opening.town') } }),
       arm: () => { o.arm(); return true; },
     };

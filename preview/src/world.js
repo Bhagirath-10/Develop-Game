@@ -14,6 +14,7 @@ import { SchoolDressing } from './school.js';
 import { addGroundDetail, setGroundOrigin } from './render/terrain.js';
 import { RQ } from './render/quality.js';
 import { buildBvh } from './render/bvh.js';
+import { sightCut } from './render/sightcut.js';
 import { content } from './ui/content.js';
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier';
 import { timed, span } from './render/perf.js';
@@ -256,6 +257,7 @@ class NearTrees {
       bark_oak: new THREE.MeshStandardMaterial({ map: tex('bark_oak.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.8, 0.72, 0.62) }),
       bark_willow: new THREE.MeshStandardMaterial({ map: tex('bark_willow.jpg', [1, 4]), roughness: 0.9, color: new THREE.Color(0.7, 0.62, 0.52) }),
     };
+    for (const m of Object.values(mats)) sightCut(m);          // the follow camera sees through a crown it is in (render/sightcut.js)
     // (the tree models still to come in the phone app's download: the far trees stand in until they are in)
     const url = base + manifest.trees.glb, here = content.has(url);
     const loading = loadGLB(url).then(async (g) => {

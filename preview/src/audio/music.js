@@ -6,12 +6,17 @@
 //   chase    wanted and seen, or riding hard with foes about: the dhol drives fast, the flute in quick runs
 //   combat   foes at hand (the hero's melee.foes()): the mridanga and the dundubhi in a fighting pattern, the dhol under it
 // and stings over them: victory (the dundubhi, a dhol roll, the conch, bells), defeat (falling vina notes, two slow
-// drum strokes, then quiet), the conch for big moments (the watch in force, a fight against many).
+// drum strokes, then quiet), the conch for big moments (the watch in force, a fight against many), the swell under the
+// title at the first ride out of the city.
 // Each layer is a gain node; a mood sets the layer gains with a time constant (fast into a fight, slow back to calm),
 // and a mood holds a few seconds after its reason ends, so the music does not flicker.  The drums play from one step
 // clock on a timer a little ahead of the audio clock (slow frames do not break the rhythm); a light hit is left out
 // when many voices sound (the phone).  The mood is looked at four times a second, not every frame.
 // No tabla, sitar or shehnai (doc 13 C5: they come centuries later).
+// Wanted (doc 18 HUD6): no siren of a later age but the watch-post's war drum, the dundubhi, beating out over the
+// world (the effects bus: heard with the music off too) and quickening with the level: 60 beats a minute at 1 to 132 at
+// 5, the dhol joining from level 2 and its quick strokes from 4; louder while they see him.  The chase's own drive
+// quickens with the level too.
 import * as THREE from 'three';
 import { SA } from './synth.js';
 
@@ -35,6 +40,7 @@ const STEP = { calm: 0.36, explore: 0.34, tension: 0.3, chase: 0.19, combat: 0.2
 const FADE = { calm: 2.0, explore: 1.4, tension: 0.9, chase: 0.45, combat: 0.3 };       // the cross-fade into a mood (time constant)
 const HOLD = { combat: 4, chase: 6, tension: 3, explore: 3, calm: 0 };                   // seconds a mood stays after its reason ends
 const ORDER = ['combat', 'chase', 'tension', 'explore'];
+export const WANTED_BPM = [0, 60, 76, 92, 112, 132];
 // drum patterns, a list a step: [sound, gain, offset in steps]
 const PAT = {
   soft: [[['mrd_tha', 0.6]], 0, 0, 0, 0, 0, [['mrd_nam', 0.35]], 0, [['mrd_ta', 0.3]], 0, 0, 0, [['mrd_nam', 0.4]], 0, [['mrd_ta', 0.25]], 0],
@@ -63,6 +69,9 @@ export class Music {
     this.moveT = 0; this.fought = new Set(); this.prevHp = 100; this.quietUntil = 0; this.lastConch = -1e9;
     this.stings = { victory: 0, defeat: 0, conch: 0 }; this.log = []; this.night = false; this.vinaNote = 0;
     this.raga = RAGAS.afternoon; this.nextBell = ctx.currentTime + 30;
+    // the watch's drum (wanted): its own gain on the effects bus
+    this.watchG = ctx.createGain(); this.watchG.gain.value = 0; this.watchG.connect(s.sfxBus || s.musicBus);
+    this.wanted = { level: 0, seen: false, bpm: 0, beats: 0 }; this.nextBeat = 0; this.beatN = 0;
     this.timer = setInterval(() => this.schedule(), 100);
   }
   state() {
@@ -72,6 +81,7 @@ export class Music {
       mix: { ...this.want }, gains: Object.fromEntries(LAYERS.map((k) => [k, r2(this.L[k].gain.value)])), bed: r2(this.bed.gain.value),
       drums: LAYERS.some((k) => k !== 'drone' && k !== 'flute' && k !== 'vina' && this.want[k] > 0), tabla: false, hits: this.hits, skipped: this.skipped,
       phrases: this.phrases, action: this.mood !== 'calm' && this.mood !== 'explore', stings: { ...this.stings }, log: this.log.slice(-10), step: this.stepLen,
+      wanted: { ...this.wanted, gain: r2(this.watchG.gain.value) },
     };
   }
 
@@ -127,11 +137,35 @@ export class Music {
       this.moveT = st.speed > 0.6 ? Math.min(8, this.moveT + dt) : Math.max(0, this.moveT - dt * 0.6);
       if (this.moveT > 3.5) R.explore = now;
       this.lastHeat = heat;
+      this.setWanted(heat);
     }
     let want = 'calm';
     if (this.forced) want = this.forced;
     else if (now >= this.quietUntil) for (const k of ORDER) if (now - R[k] <= HOLD[k]) { want = k; break; }
     this.setMood(want);
+  }
+  // the watch's drum: its tempo by the level, louder while they see him
+  setWanted(heat) {
+    const L = Math.max(0, Math.min(5, heat.level | 0)), w = this.wanted;
+    if (L === w.level && !!heat.seen === w.seen) return;
+    const t = this.s.ctx.currentTime;
+    w.level = L; w.seen = !!heat.seen; w.bpm = WANTED_BPM[L];
+    this.watchG.gain.cancelScheduledValues(t); this.watchG.gain.setTargetAtTime(L ? (w.seen ? 0.62 : 0.4) : 0, t, L ? 0.3 : 0.8);
+    this.log.push('wanted:' + L); if (this.log.length > 20) this.log.shift();
+  }
+  watchDrum(now) {
+    const s = this.s, w = this.wanted;
+    if (!w.level) { this.nextBeat = 0; return; }
+    if (this.nextBeat < now) { this.nextBeat = now + 0.05; this.beatN = 0; }
+    const every = 60 / w.bpm, ahead = now + 0.35, busy = s.voices.length > 15;
+    while (this.nextBeat < ahead) {
+      const at = this.nextBeat, k = this.beatN;
+      // the great drum on every beat (the first of four the strongest), the dhol between from level 2, quick strokes from 4
+      s.play('dundubhi', { node: this.watchG, at, gain: k % 4 === 0 ? 0.95 : 0.7, rate: 1.05, prio: 1, as: 'watch_drum' });
+      if (w.level >= 2 && !busy) s.play('dhol_dagga', { node: this.watchG, at: at + every / 2, gain: 0.45, prio: 0, as: 'watch_dhol' });
+      if (w.level >= 4 && !busy) { s.play('dhol_tilli', { node: this.watchG, at: at + every / 4, gain: 0.3, prio: 0, as: 'watch_dhol' }); s.play('dhol_tilli', { node: this.watchG, at: at + (3 * every) / 4, gain: 0.3, prio: 0, as: 'watch_dhol' }); }
+      w.beats++; this.beatN++; this.nextBeat += every;
+    }
   }
   setMood(m) {
     if (m === this.mood) return;
@@ -154,13 +188,15 @@ export class Music {
   // ---------------------------------------------------------------- the clock: drums, vina, flute, bells
   schedule() {
     const s = this.s, ctx = s.ctx;
-    if (ctx.state !== 'running' || !s.vol.musicOn || !s.vol.music) return;
+    if (ctx.state !== 'running') return;
+    this.watchDrum(ctx.currentTime);                    // the watch's drum is of the world: with the music off too
+    if (!s.vol.musicOn || !s.vol.music) return;
     const now = ctx.currentTime;
     if (this.nextStep < now) { this.nextStep = now + 0.05; this.step = 0; }
     const ahead = now + 0.35, busy = s.voices.length > 13;
     while (this.nextStep < ahead) {
       const at = this.nextStep, k = this.step;
-      if (k % 8 === 0) this.stepLen = STEP[this.mood];          // the tempo changes on a bar
+      if (k % 8 === 0) this.stepLen = STEP[this.mood] * (this.mood === 'chase' ? 1.12 - 0.055 * this.wanted.level : 1);   // the tempo changes on a bar; a chase quickens with the level
       for (const layer of ['soft', 'pulse', 'drive', 'battle']) {
         if (this.live[layer] < at) continue;
         const P = PAT[layer], hit = P[k % P.length]; if (!hit) continue;
@@ -218,6 +254,12 @@ export class Music {
       duck(0.05, 6);
       o('dundubhi', t0, 0.8); o('dundubhi', t0 + 1.5, 0.55, 0.92);
       [0, -2, -4, -5, -9].forEach((st, i) => o('vina', t0 + 0.3 + i * 0.42, 0.7 - i * 0.07, 2 ** ((st - 12) / 12)));
+    } else if (kind === 'swell') {
+      // the title at the first ride out of the city (src/game/endcards.js): the music rises, bells climb, a flute phrase
+      const b = this.bed.gain; b.cancelScheduledValues(t0); b.setTargetAtTime(1.7, t0, 0.6); b.setTargetAtTime(1, t0 + 4.5, 1.5);
+      o('dundubhi', t0, 0.45); o('ui_start', t0 + 0.4, 0.5, 0.94);
+      [1, 1.122, 1.335, 1.5, 2].forEach((r, i) => o('ghanta', t0 + 0.8 + i * 0.42, 0.32 + i * 0.05, r));
+      if (this.L && this.L.flute) this.phrase(t0 + 1.2);
     } else if (kind === 'conch') {
       duck(0.4, 2.5); this.lastConch = performance.now() / 1000;
       o('ui_start', t0, 0.7, 0.94); o('dundubhi', t0, 0.7);

@@ -39,15 +39,31 @@ export class Melee {
     return out;
   }
   isFoe(a) { return !!a && (this.spars.has(a.id) && !this.spars.get(a.id).over || a.isMissionFoe()); }
-  // the lock's choice (doc 08 C7.2): score = angle (deg) + 0.5 x distance - 15 if he attacks the hero
+  // the lock's choice (doc 08 C7.2, doc 18 MO8): score = angle (deg) + 0.5 x distance - 15 if he attacks the hero
+  // - up to 20 for one who faces the hero (squared toward him: the one coming at him, not the one turning away)
   ranked(maxD = 15) {
     const h = this.h, s = h.state; const cf = V(Math.sin(s.camYaw), 0, Math.cos(s.camYaw));
     return this.foes().map((a) => {
       const to = flat(a.pos(_a)).sub(flat(s.pos)); const d = to.length();
       const ang = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(to.normalize().dot(cf), -1, 1)));
       const attacking = (this.spars.get(a.id)?.phase === 'windup') || (a.kind === 'mission' && (a.ref.hitT ?? 9) < 0.6);
-      return { a, d, score: ang + d * 0.5 - (attacking ? 15 : 0) };
+      const yaw = a.yaw || 0; const facing = Math.max(0, -(Math.sin(yaw) * to.x + Math.cos(yaw) * to.z));     // his forward . (him -> hero)
+      return { a, d, facing, score: ang + d * 0.5 - (attacking ? 15 : 0) - 20 * facing * facing };
     }).filter((x) => x.d < maxD && !x.a.down).sort((x, y) => x.score - y.score);
+  }
+  // a tap on a foe on the screen (touch, doc 18 MO8): lock onto the one nearest the tap within 80 px
+  lockAtScreen(x, y) {
+    const cam = this.h.camera; let best = null, bd = 80;
+    for (const a of this.foes()) {
+      if (a.down || a.gone) continue;
+      const p = a.head(_b).project(cam); if (p.z > 1) continue;
+      const sx = (p.x * 0.5 + 0.5) * innerWidth, sy = (-p.y * 0.5 + 0.5) * innerHeight;
+      // the head and the body below it both count
+      const d = Math.min(Math.hypot(sx - x, sy - y), Math.hypot(sx - x, sy + 60 - y));
+      if (d < bd) { bd = d; best = a; }
+    }
+    if (best) { this.lock = best; this.h.say('locked', 0.8); this.log.push('tap_lock ' + best.id); }
+    return best;
   }
   lockOn(cycle = true) {
     const list = this.ranked();
@@ -80,6 +96,7 @@ export class Melee {
     if (!h.moves.spend(w.bala[1])) { h.say('out_of_breath', 1); return; }
     const dur = Math.max(0.7, w.speed * 1.6);
     this.attack = { kind: 'heavy', move: w.heavy, t: 0, dur, hitAt: dur * 0.6, done: false, weapon: w.id, counter: this.now() < this.counterUntil };
+    this.log.push('heavy');
     this.combo = 0; this.lunge(0.6);
   }
   kick() {

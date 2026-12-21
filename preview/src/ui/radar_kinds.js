@@ -8,6 +8,8 @@
 //   edge    shown on the rim with an arrow when farther than the mini-map shows (else hidden out there)
 //   route   the GPS goes to the blip of the lowest number when there is no way mark (objective first)
 //   label   the legend's words, English and Hindi
+import { access } from './access.js';
+
 export const BLIP_KINDS = {
   waypoint: { shape: 'pin', color: '#ffffff', size: 11, edge: true, route: 0, label: { en: 'Mark', hi: 'चिह्न' } },
   objective: { shape: 'circle', color: '#ffd640', size: 11, edge: true, route: 1, label: { en: 'Objective', hi: 'लक्ष्य' } },
@@ -43,6 +45,15 @@ export const RADAR_WORDS = {
 };
 
 const DARK = '#1b140d';
+// Settings > Colour-safe marks (doc 18 HUD8, access.js): the kinds that differed by colour alone get a shape of their
+// own, in colours safe for red-green colour blindness (the Okabe-Ito set): the objective a diamond, a person a
+// triangle, a chance meeting a diamond with "!", a foe and the watch a cross
+const SAFE = {
+  objective: { shape: 'diamond', color: '#f0e442' }, area: { shape: 'diamond', color: '#f0e442' },
+  npc: { shape: 'tri', color: '#56b4e9' }, event: { shape: 'diamond', color: '#56b4e9' },
+  enemy: { shape: 'cross', color: '#d55e00' }, guard: { shape: 'cross', color: '#d55e00', ring: '#f0e442' },
+  giver: { color: '#e69f00' }, side: { color: '#0072b2' },
+};
 const glyphs = {
   pot(c) { c.beginPath(); c.ellipse(0, 1.5, 4.6, 4, 0, 0, Math.PI * 2); c.fill(); c.fillRect(-2, -5.5, 4, 3.5); c.fillRect(-3.2, -6, 6.4, 1.4); },
   anvil(c) { c.fillRect(-5, -3, 10, 2.6); c.beginPath(); c.moveTo(-5, -3); c.lineTo(-7.5, -3); c.lineTo(-5, -0.4); c.fill(); c.fillRect(-2, -0.5, 4, 3); c.fillRect(-4, 2.5, 8, 2); },
@@ -56,9 +67,10 @@ const glyphs = {
 };
 // one blip, upright, centred at x, y (pixels); s scales the table's size
 export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
-  const spec = blipSpec(kind);
-  let col = b.color === 'red' ? '#e04a2f' : b.color === 'blue' ? '#4fa3ff' : (b.color && b.color[0] === '#' ? b.color : spec.color);
-  let r = spec.size * s; if (spec.pulse) r *= 1 + 0.22 * Math.sin(now / 160);
+  const safe = access.marks && SAFE[kind];
+  const spec = safe ? { ...blipSpec(kind), ...safe } : blipSpec(kind);
+  let col = safe && (b.color === 'red' || b.color === 'blue' || !b.color) ? spec.color : b.color === 'red' ? '#e04a2f' : b.color === 'blue' ? '#4fa3ff' : (b.color && b.color[0] === '#' ? b.color : spec.color);
+  let r = spec.size * s; if (spec.pulse && !access.calm) r *= 1 + 0.22 * Math.sin(now / 160);
   ctx.save(); ctx.translate(x, y);
   ctx.lineWidth = 3.5 * s; ctx.strokeStyle = DARK; ctx.lineJoin = 'round';
   switch (spec.shape) {
@@ -78,6 +90,19 @@ export function drawBlip(ctx, kind, x, y, s = 1, b = {}, now = 0) {
     case 'dot':
       if (spec.ring) { ctx.fillStyle = spec.ring; ctx.beginPath(); ctx.arc(0, 0, r + 2.5 * s, 0, Math.PI * 2); ctx.fill(); }
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); break;
+    case 'diamond':
+      ctx.fillStyle = col; ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.rect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); ctx.stroke(); ctx.fill(); ctx.rotate(-Math.PI / 4);
+      if (spec.letter) { ctx.fillStyle = DARK; ctx.font = `bold ${Math.round(r * 1.2)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(spec.letter, 0, 1); }
+      break;
+    case 'tri':
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -r * 1.1); ctx.lineTo(r * 1.05, r * 0.8); ctx.lineTo(-r * 1.05, r * 0.8); ctx.closePath(); ctx.stroke(); ctx.fill(); break;
+    case 'cross': {
+      // a thick X: dark under, the colour over (a ring round it for the watch)
+      if (spec.ring) { ctx.fillStyle = spec.ring; ctx.beginPath(); ctx.arc(0, 0, r + 3.5 * s, 0, Math.PI * 2); ctx.fill(); }
+      const k = r * 1.05; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-k, -k); ctx.lineTo(k, k); ctx.moveTo(k, -k); ctx.lineTo(-k, k);
+      ctx.lineWidth = 6.5 * s; ctx.strokeStyle = DARK; ctx.stroke(); ctx.lineWidth = 3.6 * s; ctx.strokeStyle = col; ctx.stroke(); break;
+    }
     case 'disc':
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
       ctx.fillStyle = '#f8f0dc'; ctx.strokeStyle = '#f8f0dc'; ctx.scale(r / 11, r / 11);

@@ -9,6 +9,8 @@ import { actorsNear } from './actors.js';
 import { MOVES, applyPose, skipped } from './body.js';
 import { PLACE } from './words.js';
 import { TW } from './talk_words.js';
+import { access } from '../../ui/access.js';
+import { aw } from '../../ui/access_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -67,7 +69,7 @@ export class Social {
   dayKey() { return Math.floor(performance.now() / 1000 / DAY_S); }
   isHostile(opt) { return HOSTILE.has(opt); }
   // the word of a choice (talk_words.js; else the hero's words)
-  label(opt) { const L = TW[this.h.lang()] || TW.en; return L[opt] ?? TW.en[opt] ?? this.h.w(opt); }
+  label(opt) { if (opt === 'hold' && access.taps) return aw(this.h.lang(), 'tap_again'); const L = TW[this.h.lang()] || TW.en; return L[opt] ?? TW.en[opt] ?? this.h.w(opt); }
   // the person to meet: close (2.6 m), in front first, not someone fighting the hero
   nearest(r = 2.6) {
     const h = this.h, s = h.state; const fwd = V(Math.sin(s.yaw), 0, Math.cos(s.yaw));
@@ -163,6 +165,12 @@ export class Social {
   // a row pressed (a tap, a key, the pad's A): a hostile choice only starts the hold, the rest act at once
   press(opt, src = 'ptr') {
     if (!this.menu || !opt) return false;
+    // Tap, not hold (Settings, access.js): a hostile row acts on a second tap within 3 s; the first says "Tap again"
+    if (HOSTILE.has(opt) && access.taps) {
+      const now = performance.now();
+      if (this.armed && this.armed.opt === opt && now - this.armed.t < 3000) { this.armed = null; this.h.ui.talkHold(opt, null); this.choose(opt); return true; }
+      this.armed = { opt, t: now }; this.h.ui.talkHold(opt, 0.5); this.h.ui.talkNudge(opt); return false;
+    }
     if (HOSTILE.has(opt)) { this.hold = { opt, src, t0: performance.now(), f0: this.h.input.frameNo }; this.h.ui.talkHold(opt, 0); return false; }
     this.choose(opt); return true;
   }

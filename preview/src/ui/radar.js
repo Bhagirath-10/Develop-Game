@@ -7,7 +7,9 @@
 import * as THREE from 'three';
 import { Nav } from '../game/nav.js';
 import { blipSpec, drawBlip, drawRumourArea } from './radar_kinds.js';
+import { access } from './access.js';
 import { TileMapPainter } from './mappaint.js';
+import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 
 const GOLD = '#f2c14e', DARK = '#1b140d';
 const R_WALK = 210, R_FAST = 430;          // metres from the centre to the rim: on foot, riding at full gallop
@@ -155,8 +157,18 @@ export class Radar {
     const g = this.game();
     // the watch's search area: red and saffron by turns, like the lamps of the night watch
     const h = this.heatKm();
+    // the hot places (doc 18 HUD6, heat_eyes.js): where a crime was seen, watched till dawn: a dashed, hatched ring
+    const hot = g && g.heat && typeof g.heat.hotKm === 'function' ? g.heat.hotKm() : null;
+    if (hot) for (const p of hot) {
+      S(p.x, p.y, q); const r = p.r * 1000 * k; if (Math.hypot(q[0] - c, q[1] - c) > rim + r) continue;
+      ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(243,156,31,0.14)'; ctx.fill(); ctx.clip();
+      ctx.strokeStyle = 'rgba(160,70,20,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = -r; x < r; x += 9) { ctx.moveTo(q[0] + x, q[1] - r); ctx.lineTo(q[0] + x + 2 * r, q[1] + r); }
+      ctx.stroke(); ctx.restore();
+      ctx.setLineDash([8, 6]); ctx.strokeStyle = '#f39c1f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
     if (h) {
-      S(h.x, h.y, q); const r = h.r * 1000 * k; const on = Math.floor(now / 420) % 2 === 0;
+      S(h.x, h.y, q); const r = h.r * 1000 * k; const on = access.calm || Math.floor(now / 420) % 2 === 0;
       ctx.fillStyle = on ? 'rgba(214,48,36,0.30)' : 'rgba(243,156,31,0.30)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
@@ -170,9 +182,9 @@ export class Radar {
         ctx.fillStyle = '#e04a2f'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
     }
-    // the GPS line
+    // the GPS line (Settings > Guide: Path only; guidance.js)
     const rt = this.route;
-    if (rt && rt.length >= 2) {
+    if (rt && rt.length >= 2 && showsRoute()) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); for (let i = 0; i < rt.length; i++) { S(rt[i].x, rt[i].y, q); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
       ctx.strokeStyle = 'rgba(27,20,13,0.75)'; ctx.lineWidth = 11; ctx.stroke();
@@ -183,7 +195,7 @@ export class Radar {
     ctx.restore();
     // the rim and the north mark on it
     ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(27,20,13,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 1, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = h ? (!access.calm && Math.floor(now / 420) % 2 ? '#f39c1f' : '#d63024') : 'rgba(224,173,79,0.9)'; ctx.beginPath(); ctx.arc(c, c, rim - 3, 0, Math.PI * 2); ctx.stroke();
     const nx = c - Math.sin(th) * (rim - 18), ny = c - Math.cos(th) * (rim - 18);
     ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(nx, ny, 17, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#e0ad4f'; ctx.lineWidth = 2; ctx.stroke();
@@ -193,9 +205,15 @@ export class Radar {
     const edge = rim - 16;
     const blips = g && g.hud ? g.hud.blips.values() : (o.waypoint && o.waypoint() ? [{ kind: 'waypoint', pos: o.waypoint() }] : []);
     for (const b of blips) {
-      const p = g ? g.blipPos(b) : b.pos; if (!p) continue;
+      let p = g ? g.blipPos(b) : b.pos; if (!p) continue;
       const spec = blipSpec(b.kind);
+      // Clues mode (guidance.js): a rough circle round the place, not a pin, until the hero is close; on the rim its arrow
+      const ca = clueArea(b.kind, p, me); if (ca) p = ca;
       S(p.x, p.y, q); let dx = q[0] - c, dy = q[1] - c; const d = Math.hypot(dx, dy);
+      if (ca && d < edge + ca.r * 1000 * k) {
+        ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();
+        drawClueArea(ctx, q[0], q[1], ca.r * 1000 * k, 4); ctx.restore(); continue;
+      }
       // a rumour: its rough circle on the land while any of it is in view (clipped to the radar), else on the rim
       if (b.kind === 'rumour' && b.area > 0 && d < edge + b.area * k) {
         ctx.save(); ctx.beginPath(); ctx.arc(c, c, rim - 2, 0, Math.PI * 2); ctx.clip();

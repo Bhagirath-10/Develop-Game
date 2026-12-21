@@ -195,7 +195,8 @@ async function partRoam() {
   await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o && o.step === 'horse'; }, null, { timeout: 120000, polling: 250 }).catch(() => {});
   let o = await E(() => window.__preview.game.opening().state());
   const sub = await E(() => window.__preview.game._game.hud.render.sub);
-  check('roam: in free roam the master lends his horse (his words, the horse comes)', o && o.step === 'horse' && sub && /mare/.test(sub.text || ''), { o, sub });
+  // (his first words may already have given way to his second on a slow runner: the words said are read too)
+  check('roam: in free roam the master lends his horse (his words, the horse comes)', o && o.step === 'horse' && ((sub && /mare/.test(sub.text || '')) || (o.said || []).includes('master_horse_1')), { o, sub });
   await page.waitForFunction(() => { const o = window.__preview.game.opening().state(); return o.horse && o.horse.state === 'waiting' && o.horse.dist < 3; }, null, { timeout: 180000, polling: 500 }).catch(() => {});
   o = await E(() => window.__preview.game.opening().state());
   const hint = await E(() => window.__preview.game._game.hud.lastHint);

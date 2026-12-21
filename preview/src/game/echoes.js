@@ -24,6 +24,7 @@ import { PLACE } from './player/words.js';
 import { EW, ECHO_NAMES, RUMOURS } from './echoes_words.js';
 import { becauseExtra } from './endings.js';
 import { MW } from './memory_words.js';
+import { splitLine } from './player/social.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _v = new THREE.Vector3();
@@ -144,7 +145,16 @@ export class Echoes {
     else this.add('win', { title, m: e.missionId });
   }
   // the people the hero met: grateful or wronged (keys: the actor's id, its roster id, a victim id of a Crime)
-  keysOf(a) { return typeof a === 'string' ? [a] : [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String); }
+  // one of the epic's people (Bhishma) is the same man as a walker of the review cast ('bhishma') and as a mission's person
+  // or a world giver ('npc_bhishma'): one key for both, so the man he struck still will not talk to him in either body
+  // (not for the roles, npc_a_townsman ...: one townsman struck is not every townsman)
+  keysOf(a) {
+    if (typeof a === 'string') { const w = /^walker:([a-z]+)$/.exec(a) || /^npc_([a-z]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
+    const ks = [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String);
+    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+)$/.exec(r) : /^npc_([a-z]+)$/.exec(r);
+    if (m) ks.push('person:' + m[1]);
+    return ks;
+  }
   mark(a, mood, o = {}) {
     const p = this.st.people; for (const k of this.keysOf(a)) { delete p[k]; p[k] = { mood, t: Math.round(this.st.t), ...o }; }
     const ks = Object.keys(p); for (let i = 0; i < ks.length - 40; i++) delete p[ks[i]];
@@ -188,7 +198,7 @@ export class Echoes {
   // ---------------------------------------------------------------- the talk menu (social.js)
   // before the answer: a wronged person will not talk; returns his line, or null
   onTalk(a, opt) {
-    this.talkActor = a; this.barkT = Math.max(this.barkT, 6); this.barked.set(a.id, this.st.t);       // no remark over a talk
+    this.talkActor = a; this.barkT = Math.max(this.barkT, 6); this.guardT = Math.max(this.guardT || 0, 6); this.barked.set(a.id, this.st.t);       // no remark over a talk
     if (REFUSE.has(opt) && this.refuses(a)) { this.count('refused'); const line = this.refusal(a); this.lastRefusal = { who: a.name(), opt, line }; return line; }
     return null;
   }
@@ -206,7 +216,7 @@ export class Echoes {
     if (!this.wrapped && this.hc) this.wrapWatch();
     this.acc += dt; if (this.acc < 0.5) return;
     const s = this.acc; this.acc = 0;
-    if (this.subLeft > 0 && (this.subLeft -= s) <= 0) this.clearSub();
+    if (this.subLeft > 0 && (this.subLeft -= s) <= 0) { if (this.subQ && this.subQ.length) this.subPart(this.subQ.shift()); else this.clearSub(); }
     const g = this.g, r = g.runner; const mode = this.hc && this.hc.c.ui && this.hc.c.ui.mode;
     if ((mode && mode !== 'play') || r.busy || g.cine || g.passResult || g.endingRunning || g.coldOpen || g.choice || (g.campaign && g.campaign.travelling)) return;
     this.st.t += s;
@@ -263,9 +273,9 @@ export class Echoes {
   }
   speak(key, text, actor, info = {}) {
     const g = this.g; if (g.runner.dialogue && g.runner.dialogue.current) return false;
-    g.hud.showSubtitle(key, text, 0, { kind: 'echo' });
-    this.subLeft = Math.max(5, Math.min(11, text.length / 13));
-    if (actor) this.bubble(actor, text);
+    // one channel: the subtitle with the speaker's name (no bubble over him as well), in lines of twelve words at most
+    const parts = splitLine(text); this.subKey = key; this.subQ = parts.slice(1); this.subPart(parts[0], true);
+    if (actor && actor.kind === 'mission') { actor.ref.faceTarget = g.heroF0(); actor.ref.lookUntil = performance.now() + 4000; }
     this.lastLine = { speaker: key, name: g.hud.name(key), text, t: Math.round(this.st.t), ...info };
     this.heard.push(this.lastLine); if (this.heard.length > 24) this.heard.shift();
     g.bus.emit('EchoSpoken', this.lastLine);
@@ -273,7 +283,13 @@ export class Echoes {
   }
   // a bubble over the speaker's head (social.js draws them; its own last answer stays as it is)
   bubble(a, text) { if (this.hc) this.hc.social.bubbles.set(a.id, { a, text, until: performance.now() + Math.max(3800, text.length * 70) }); }
-  clearSub() { const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'echo') this.g.hud.showSubtitle(null, null); this.subLeft = 0; }
+  // the next line of an echo; a mission's talk or another subtitle that took the place ends the rest
+  subPart(t, first) {
+    const g = this.g, cur = g.hud.render.sub;
+    if (!first && ((g.runner.dialogue && g.runner.dialogue.current) || !(cur && cur.info && cur.info.kind === 'echo'))) { this.subQ = null; this.subLeft = 0; return; }
+    g.hud.showSubtitle(this.subKey, t, 0, { kind: 'echo' }); this.subLeft = Math.max(3.5, Math.min(7, 1.2 + t.length / 14));
+  }
+  clearSub() { const s = this.g.hud.render.sub; if (s && s.info && s.info.kind === 'echo') this.g.hud.showSubtitle(null, null); this.subLeft = 0; this.subQ = null; }
 
   // ---------------------------------------------------------------- people near him: greetings and guards
   isGuard(a) {
@@ -282,8 +298,11 @@ export class Echoes {
     return !!(list && list.includes && list.includes(a.ref));
   }
   isOurs(a) { return a.kind === 'mission' && /^echo_/.test(String(a.ref.id)); }
+  // the people near him: a guard's warning has its own pause, so a passer-by's whisper (a model still loading when the
+  // guard came near, the walker beside him) never holds the watch's warning back by its own 8 s; looked at once a second
   tickBarks(s) {
-    this.barkT -= s; if (this.barkT > 0) return; this.barkT = 1;
+    this.barkT -= s; this.guardT = (this.guardT || 0) - s; this.scanT = (this.scanT || 0) - s;
+    if (this.scanT > 0 || (this.barkT > 0 && this.guardT > 0)) return; this.scanT = 1;
     const hc = this.hc; if (!hc || hc.social.menu) return;
     const g = this.g; const now = this.st.t; const givers = g.worldGivers || new Map();
     let near = null, nd = 3.6, guard = null, gd = 10;
@@ -296,19 +315,22 @@ export class Echoes {
       if (this.isGuard(a)) { if (d < gd) { gd = d; guard = a; } } else if (d < nd) { nd = d; near = a; }
     }
     const sus = this.suspicion();
-    if (guard && sus >= 1.25 && !((g.heat && g.heat.level) > 0)) {          // (while the watch hunts him, the heat module shouts)
+    if (guard && this.guardT <= 0 && sus >= 1.25 && !((g.heat && g.heat.level) > 0)) {          // (while the watch hunts him, the heat module shouts)
       const line = pickR(this.w('guard.' + (sus >= 1.6 ? 'cruel' : 'crooked')));
-      this.bubble(guard, line); this.barked.set(guard.id, now); this.barkT = 6;
+      this.bubble(guard, line); this.barked.set(guard.id, now); this.guardT = 6; this.barkT = Math.max(this.barkT, 3);
       if (guard.kind === 'mission') { guard.ref.faceTarget = g.heroF0(); guard.ref.lookUntil = performance.now() + 4000; }
-      this.lastBark = { who: guard.name(), text: line, kind: 'guard' };
+      this.noteBark({ who: guard.name(), text: line, kind: 'guard' });
       return;
     }
     const tone = this.repute().tone;
-    if (near && tone !== 'plain') {
+    if (near && this.barkT <= 0 && tone !== 'plain') {
       const line = pickR(this.w('pass.' + tone));
       this.bubble(near, line); this.barked.set(near.id, now); this.barkT = 8;
-      this.lastBark = { who: near.name(), text: line, kind: 'pass', tone };
+      this.noteBark({ who: near.name(), text: line, kind: 'pass', tone });
     }
+  }
+  // the last remark, and the last few (test_echoes.mjs: a guard's warning is not lost behind a whisper said after it)
+  noteBark(b) { this.lastBark = b; (this.barks = this.barks || []).push({ ...b, t: Math.round(this.st.t) }); if (this.barks.length > 8) this.barks.shift();
   }
 
   // ---------------------------------------------------------------- deeds that come back: a gift, a warning
@@ -564,7 +586,7 @@ export class Echoes {
     return {
       state: () => ({ t: Math.round(e.st.t), deeds: e.st.deeds.map((d) => ({ k: d.k, w: d.w, c: d.c || 1, told: d.told, v: d.v || null, m: d.m || null })), n: { ...e.st.n },
         repute: e.repute(), suspicion: Math.round(e.suspicion() * 100) / 100, people: { ...e.st.people }, pending: e.st.pending.slice(), rumour: e.st.rumour, rumours: { ...e.st.rumours },
-        ambush: e.st.ambush, ret: e.ret ? { phase: e.ret.phase, kind: e.ret.p.kind } : null, line: e.lastLine, bark: e.lastBark, heard: e.heard.length, cries: e.heard.filter((l) => l.kind === 'crier').length, lastCry: [...e.heard].reverse().find((l) => l.kind === 'crier') || null,
+        ambush: e.st.ambush, ret: e.ret ? { phase: e.ret.phase, kind: e.ret.p.kind } : null, line: e.lastLine, bark: e.lastBark, barks: (e.barks || []).slice(), heard: e.heard.length, cries: e.heard.filter((l) => l.kind === 'crier').length, lastCry: [...e.heard].reverse().find((l) => l.kind === 'crier') || null,
         sub: e.g.hud.render.sub ? { speaker: e.g.hud.render.sub.speaker, text: e.g.hud.render.sub.text } : null, ending: e.endingFor(), because: e.because(), deeds_ui: e.deedLines(6) }),
       add: (kind, o) => e.add(kind, o || {}),
       autoCry: (on) => { e.autoCry = !!on; return e.autoCry; },

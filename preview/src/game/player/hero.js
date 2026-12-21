@@ -30,6 +30,7 @@ import { MOVES, track, applyPose, addPoses, scalePose } from './body.js';
 import { W, ITEM } from './words.js';
 import { Controls } from '../../ui/controls.js';
 import { Patra } from '../../ui/patra.js';
+import { aimAssist } from '../../ui/access.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3();
@@ -208,6 +209,7 @@ export class HeroControl {
     if (g && (g.triggers.offered || g.droppedNear())) return 'mission';
     if (this.social.missionWants()) return 'mission';
     const trade = g && g.economy ? g.economy.contextAction() : null; if (trade) return trade;      // at a market stall (economy.js)
+    const cu = g && g.curio ? g.curio.contextAction() : null; if (cu) return cu;      // a star stone, a ladder, a find (curio.js)
     // a thing to pick up or a person to meet: the nearer one, the one he faces first (a stone at his side does not
     // take the button from the person he turned to)
     const thing = !this.carry.held ? this.carry.nearest() : null, person = this.social.nearest();
@@ -245,6 +247,7 @@ export class HeroControl {
       case 'talk': return this.social.interact(null);
       case 'yield': return g.heat.offerYield();
       case 'trade': return g.economy.contextPress();
+      case 'take_stone': case 'climb_up': case 'climb_down': case 'open_cache': case 'read_stone': return g.curio.contextPress();
       default: return this.acts.doContext(act);
     }
   }
@@ -307,6 +310,7 @@ export class HeroControl {
     }
     else if (this.acts.holds() && !seatNow) this.acts.hold(dt);       // sitting, praying, drinking, a gesture, a takedown
     else if (this.mount.riding || this.mount.driving) {
+      this.moves.regen(dt);            // the horse runs, not he: his breath comes back in the saddle and on the car
       const dir = Math.hypot(f, r) > 0.2 && (inp.stick.on || Math.abs(this.c.tune.pad.x) + Math.abs(this.c.tune.pad.y) > 0.2) ? this.moveDir(f, r) : null;
       const kbTurn = !dir ? (K('KeyD') || K('ArrowRight') ? 1 : 0) - (K('KeyA') || K('ArrowLeft') ? 1 : 0) : 0;
       this.mount.drive(dt, { faster: P('k:KeyW') || P('k:ArrowUp') || P('t:faster') || P('p:0') || P('k:ShiftLeft'), slower: P('k:KeyS') || P('k:ArrowDown') || P('t:slower') || P('p:1'),
@@ -403,6 +407,7 @@ export class HeroControl {
       if (chargeDone || mel.charge > 0.75) { mel.charge = 0; mel.heavy(); inp.mouse.drag = 99; }
       else if ((lmbClick && lmbUp < HOLD_S) || P('p:5') || T('t:attack')) { if (ctx !== 'foot' || wpn.drawn || this.melee.foes().length || inp.device !== 'kb' || lmbClick) mel.light(); }
       if (P('p:7') && ctx === 'melee') mel.heavy();
+      if (P('t:heavy')) { mel.log.push('heavy_tap'); mel.queued = false; if (mel.canAct()) mel.heavy(); else mel.queuedHeavy = true; }      // Tap, not hold: a double tap of Strike (controls.js)
       if (ctx === 'melee') {
         mel.setBlock(D('m:2') || D('p:4') || D('t:block'));
         if (P('k:Space') || P('p:1') || P('t:dodge') || this.ui.swipe) { const dir = Math.hypot(f, r) > 0.2 ? this.moveDir(f, r) : (this.ui.swipe ? this.ui.swipeDir() : V(-Math.sin(this.state.yaw), 0, -Math.cos(this.state.yaw))); mel.startDodge(dir); }
@@ -414,7 +419,7 @@ export class HeroControl {
     if (!bow.aiming) {
       if (P('k:KeyQ') || P('m:1') || P('p:11') || P('t:target')) mel.lockOn(true);
       if (inp.heldFor('k:KeyQ') > 0.6) mel.unlock();
-      if (inp.device === 'touch' && ctx === 'melee' && !mel.lock) { const best = mel.ranked(8)[0]; if (best) mel.lock = best.a; }
+      if (inp.device === 'touch' && ctx === 'melee' && !mel.lock && aimAssist()) { const best = mel.ranked(aimAssist().lock)[0]; if (best) mel.lock = best.a; }   // Aim assist Off: a tap on a foe or Target (src/ui/access.js)
     }
     // ---- the bow (outside the archery minigame): aim with RMB / LT / the draw button; draw with LMB / RT; dhyana E / R3
     if (!arch && (wpn.bowReady || bow.aiming) && (ctx === 'bow' || ctx === 'horse')) {
@@ -464,6 +469,8 @@ export class HeroControl {
     this.bow.update(dt, real);
     this.satchel.update(dt); this.carry.update(dt); this.social.update(dt); this.rides.update(dt);
     if (g && g.economy) g.economy.update(dt);
+    if (g && g.curio) g.curio.update(dt);
+    if (g && g.guide) g.guide.update(dt);           // the wind, the birds, the smoke, the clues (guide.js)
     this.acts.update(dt);
     this.melee.posePeople(); this.social.pose(); this.acts.posePeople();
     // the noise of the hero's feet (doc 08 C8.2): a watcher who hears a sprint or a run turns to look

@@ -208,7 +208,7 @@ None found.
 | side_act_chariot_race | activity | passed | results | v0 passed (outcome won) in 38 s, 4 stages — other plays: v1 passed |
 | side_act_prayaschitta | activity | passed | the_gift | v0 passed (outcome tirtha) in 70 s, 4 stages — other plays: v1 passed; cruel passed |
 | side_act_wrestling_bout | activity | passed | done | v0 passed (outcome champion) in 52 s, 7 stages — other plays: v1 passed |
-| side_courier_palace | job | passed | return | v0 passed (outcome honest) in 32 s, 6 stages — other plays: v1 passed |
+| side_courier_palace | job | passed | return | v0 passed (outcome honest) in 28 s, 6 stages — other plays: v1 passed |
 | side_job_gopa | job | passed | bring_in | v0 passed (outcome all_home) in 107 s, 4 stages |
 | side_job_gudhapurusha | job | passed | report | v0 passed (outcome plain) in 80 s, 4 stages — other plays: v1 passed; v2 passed |
 | side_job_navika | job | passed | paid | v0 passed (outcome kind) in 59 s, 4 stages — other plays: v1 passed |

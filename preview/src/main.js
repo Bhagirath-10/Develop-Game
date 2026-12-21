@@ -2,6 +2,7 @@
 // This is a viewer for the pipeline outputs, NOT the game (the game is made in Unity, docs/design/14-engine-plan.md).
 import { crownLimit } from './game/player/mountcollide.js';
 import * as THREE from 'three';
+import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
@@ -17,6 +18,8 @@ import { createUi } from './ui/ui.js';
 import { Radar } from './ui/radar.js';
 import { HeroControl } from './game/player/hero.js';
 import { attachEconomy } from './game/economy.js';
+import { attachCurio } from './game/curio.js';
+import { attachGuide } from './game/guide.js';
 import { TownLife } from './game/townlife.js';
 import { audio } from './audio/audio.js';
 import { registerOffline } from './ui/offline.js';       // the service worker: plays offline after the first load (doc 18 MO5)
@@ -205,6 +208,10 @@ function setTime(i) {
 // ---------------------------------------------------------------- loading
 const loadText = document.getElementById('loadtext'), loadBar = document.getElementById('loadbar');
 function progress(f, text) { loadBar.style.width = `${Math.round(f * 100)}%`; if (text) loadText.textContent = text; }
+// the loading line in the player's words (no tile ids, no file names)
+const LOAD_W = { en: { world: 'Loading the world…', people: 'Loading the people…', story: 'Loading the story…', prep: 'Almost ready…', ready: 'Ready' },
+  hi: { world: 'संसार आ रहा है…', people: 'लोग आ रहे हैं…', story: 'कथा आ रही है…', prep: 'बस थोड़ा और…', ready: 'तैयार' } };
+const loadW = (k) => { const L = (api.ui && api.ui.lang && api.ui.lang()) === 'hi' ? 'hi' : 'en'; return LOAD_W[L][k]; };
 
 const labels = new Labels(document.getElementById('labels'));
 const hud = document.getElementById('hud');
@@ -220,7 +227,7 @@ const state = {
 
 // ---------------------------------------------------------------- the menus round the world (src/ui): title, pause, map, saves ...
 // tune: what the settings and the gamepad change in the walker (invert look, camera shake, the left stick)
-const tune = { invertY: false, shake: 1, pad: { x: 0, y: 0 } };
+const tune = { invertY: false, shake: 1, motion: 1, pad: { x: 0, y: 0 } };      // motion 0: Settings > Less motion (src/ui/access.js)
 const ui = createUi({
   params: P, base: BASE, errors, state, camera, looks, tune, look: (dx, dy) => look(dx, dy),
   world: () => world, manifest: () => manifest, game: () => game, gameApi: () => api.game,
@@ -291,11 +298,11 @@ async function boot() {
   const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
   const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
   heroP.catch(() => null); if (othersP) othersP.catch(() => null);
-  progress(0.05, `Loading ${first.length} tile(s): ${first.join(', ')}`);
+  progress(0.05, loadW('world'));
   await world.load(first, { ...OPT, life: !STREAM }, (f) => progress(0.05 + 0.55 * f));
   mark('start_tiles');
 
-  progress(0.62, `Loading the hero (${heroC ? heroC.short : 'none'})${STREAM ? '' : ' and people'}…`);
+  progress(0.62, loadW('people'));
   const heroRig = await heroP;
   hero = { rig: heroRig, c: heroC, obj: new THREE.Group() };
   heroRig.isHero = true;                 // the phone tier: always drawn and animated, the one person with a sun shadow
@@ -317,8 +324,8 @@ async function boot() {
   // the shaders of what is there so far are made now, in slices, while the mission is set up
   const early = STREAM ? warmer.warm(scene, warmPause) : null;
   if (GAME) {
-    progress(0.95, 'Loading the mission…');
-    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES,
+    progress(0.95, loadW('story'));
+    game = await startGame({ world, scene, camera, renderer, state, manifest, hero, freeSpot, loadCharacter, base: BASE, params: P, canvas, setTime, TIMES, looks,
       wallAhead, treeAt, labels,      // the hero's own collision (tile colliders, tree trunks), reused for the mission's people
       // the one place that moves a mission person's body (people.js may change how characters are animated)
       animate: (rig, phase, amount, breath) => pose(rig, phase, amount, breath) });
@@ -334,20 +341,24 @@ async function boot() {
     api.hero = ctl.testApi();
   }
   if (game) api.econ = attachEconomy(game, ctl).testApi();          // the purse and the market (src/game/economy.js)
+  if (game && ctl) api.curio = attachCurio(game, ctl, { world, state }).testApi();     // star stones, animals that lead, high places (src/game/curio.js)
+  if (game && ctl) api.guide = attachGuide(game, ctl, { world, state, ground, phone: !!looks.T.phone }).testApi();     // the wind, birds, smoke, clues (src/game/guide.js)
   if (P.get('townlife') !== '0') {
     town = new TownLife({ world, state, camera, npcs: () => npcs, groups, game: () => game, hero: () => ctl, wallAhead, treeAt, timeName: () => TIMES[timeIdx].name });
     api.town = town.testApi();
+    if (game) game.town = town;          // a witness runs to the watch through the street's paths (player/heat_witness.js)
+    if (game) game.townlife = town;         // after the war fewer people are out (src/game/endcards.js)
   }
   // the work of the first frames done now, under the loading screen: the grass mask round the hero, the near trees,
   // props and animals, what is in view, and every shader the world needs (compiled side by side where the browser
   // can) and its textures, so play does not stutter while they are made (streaming: those of the start area)
-  progress(0.97, 'Preparing the world…');
+  progress(0.97, loadW('prep'));
   world.updateTrees(state.pos); world.cull(camera.position);
   if (ground && !STREAM) { ground.prepare(world, state.pos); ground.update(0, world, state.pos, camera); }
   await early;
   await precompile();
   mark('compiled');
-  progress(1, 'Ready');
+  progress(1, loadW('ready'));
   document.getElementById('loading').style.display = 'none';
   sliceT = performance.now(); api.live = true;
   await ui.booted();
@@ -692,6 +703,7 @@ function spring(x, v, to, omega, dt) {
 }
 const _cv = new THREE.Vector3(), _cr = new THREE.Vector3(), _cf = new THREE.Vector3(), _cp = new THREE.Vector3();
 function updateCamera(dt) {
+  setSight(camera, null);                 // the see-through of leaves and awnings only for the follow camera (render/sightcut.js)
   if (state.view === 'free') return;      // the camera is moved by someone else (mission cutscenes, tests)
   looks.overview = state.view === 'overview';
   if (state.view === 'overview') {
@@ -769,8 +781,9 @@ function updateCamera(dt) {
   _cf.copy(pivot).add(new THREE.Vector3(0, 0.12, 0)).addScaledVector(back, -2.5);
   camera.lookAt(_cf);
   camera.rotateZ(Math.sin(cam.bob) * 0.0035 * moving);
+  setSight(camera, camTarget);            // the leaves and awnings between the camera and his head are left out
   // a wider view when running and in fast travel
-  setFov(cam.baseFov + 7 * run + (state.fast ? 9 : 0), dt * 3);
+  setFov(cam.baseFov + (7 * run + (state.fast ? 9 : 0)) * tune.motion, dt * 3);
 }
 function setFov(f, k) {
   const nf = cam.fov + (f - cam.fov) * Math.min(1, k);
@@ -995,6 +1008,8 @@ Object.assign(api, {
   // deg = compass direction the hero looks (0 north, 90 east)
   face: (deg) => { state.camYaw = state.yaw = Math.PI - THREE.MathUtils.degToRad(deg); },
   heightAtKm: (x, y) => world.heightAt(world.toLocal(x, y), false),
+  // the see-through of leaves and awnings (render/sightcut.js): the head in view space, on; the camera's pivot (test_roamfix.mjs)
+  sight: () => ({ x: SIGHT.value.x, y: SIGHT.value.y, z: SIGHT.value.z, on: SIGHT.value.w > 0.5, pivot: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }),
   placeKm,
   teleportKm: (x, y) => { const p = world.toLocal(x, y); p.y = world.heightAt(p, false) ?? 0; state.pos.copy(freeSpot(p, 20)); camTarget.set(state.pos.x, state.pos.y + 1.55, state.pos.z); cam.vel.set(0, 0, 0); },
 });

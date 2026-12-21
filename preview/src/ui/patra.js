@@ -144,6 +144,8 @@ export class Patra {
   }
   check(force = false) {
     const g = this.g; if (!g) return null;
+    // a letter about an errand already done (the bows carried) is no longer "new": it waits read, with no badge
+    if (this.st.got.some((r) => !r.read)) { const s = this.storyNow(); for (const r of this.st.got) { if (r.read) continue; const L = LETTERS.find((x) => x.id === r.id); let d = false; try { d = !!(L && L.done && L.done(s)); } catch { d = false; } if (d) r.read = true; } }
     const list = this.due(); if (!list.length) return null;
     if (this.prime) { this.prime = false; for (const L of list) this.st.skipped.push(L.id); return null; }
     const now = performance.now() / 1000;

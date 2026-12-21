@@ -25,6 +25,11 @@ export const HW = {
     busted: 'Caught by the guards',
     busted_fine: 'Caught: fined {n} nishka',
     busted_free: 'Caught: beaten and warned',
+    // what the watch seeks (heat_eyes.js): the chip, the guards' lines, known again
+    seen: 'Seen', d_man: 'a man', d_woman: 'a woman', d_tall_man: 'a tall man', d_tall_woman: 'a tall woman',
+    d_w_sword: 'a copper sword', d_w_mace: 'a mace', d_w_spear: 'a spear', d_w_bow: 'a bow', d_horse: 'a horse', d_chariot: 'a chariot',
+    say_look: 'Look for {who}.', say_with: 'Look for {who} with {w}.', say_horse: 'Riding a horse.', say_chariot: 'On a chariot.',
+    say_hot: 'Watch here till dawn.', shout_known: "That's the one!",
   },
   hi: {
     title: 'राज-दण्ड',
@@ -47,6 +52,10 @@ export const HW = {
     busted: 'प्रहरियों ने पकड़ा',
     busted_fine: 'पकड़े गए: {n} निष्क दण्ड',
     busted_free: 'पकड़े गए: मार और चेतावनी',
+    seen: 'देखा', d_man: 'एक आदमी', d_woman: 'एक स्त्री', d_tall_man: 'एक लंबा आदमी', d_tall_woman: 'एक लंबी स्त्री',
+    d_w_sword: 'ताँबे की तलवार', d_w_mace: 'गदा', d_w_spear: 'भाला', d_w_bow: 'धनुष', d_horse: 'घोड़ा', d_chariot: 'रथ',
+    say_look: 'ढूँढो: {who}।', say_with: 'ढूँढो: {who}, हाथ में {w}।', say_horse: 'घोड़े पर है।', say_chariot: 'रथ पर है।',
+    say_hot: 'भोर तक यहाँ नज़र रखो।', shout_known: 'यही है वह!',
   },
 };
 export const hw = (lang, k, n) => {

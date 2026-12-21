@@ -6,6 +6,8 @@
 //   Commotion   { pos, radius, kind }              the people near it scream as they flee; the crowd goes quiet
 //   HeatChanged { level, seen }                     rising and seen -> "Halt!" from the nearest guard; kept for the score
 //   MoneyChanged { amount, reason, total }          gold earned -> a small chime (no coins in this age: gold by weight)
+//   WatchCall   { pos, text }                       a guard calls out what the watch seeks (heat_eyes.js): a lower shout
+//   Conch       { pos }                             a guard saw a crime: the conch (heat_witness.js)
 // and a crowd murmur bed near people in a town that thins at night and goes silent in a panic, and traders calling
 // from the stalls by day.  Everything is placed in the world (positional), and few sound at once (phone first).
 import * as THREE from 'three';
@@ -19,7 +21,7 @@ export class Voices {
     this.s = s; this.bound = null; this.heat = null; this.panic = 0; this.people = 0;
     this.crowd = null; this.crowdG = 0; this.t = { trader: 6, sense: 0 };
     this.last = { halt: -1e9, scream: -1e9, commotion: -1e9, gasp: -1e9 };
-    this.n = { halt: 0, scream: 0, trader: 0, gasp: 0, chime: 0, crime: 0, commotion: 0, heat: 0, money: 0 };
+    this.n = { halt: 0, scream: 0, trader: 0, gasp: 0, chime: 0, crime: 0, commotion: 0, heat: 0, money: 0, call: 0 };
   }
   now() { return performance.now() / 1000; }
   // the wanted level: the last HeatChanged (it is sent on every change), else the heat module's own numbers
@@ -42,6 +44,16 @@ export class Voices {
       this.heat = { level: Math.max(0, Math.min(5, Number(e.level) || 0)), seen: !!e.seen };
       if (this.heat.level > was && this.heat.seen) this.halt(gg, null);
       if (this.heat.level === 0) this.heat = null;            // cleared: back to whatever the heat module says
+    });
+    on('WatchCall', (e, gg) => {
+      const at = e.pos ? this.scenePos(e.pos, gg, _q).clone() : null; if (at) at.y += 1.6;
+      this.s.play('shout_halt', at ? { pos: at, gain: 0.6, ref: 8, roll: 0.8, prio: 2, rate: 0.82, as: 'watch_call' } : { bus: 'sfx', gain: 0.35, prio: 2, rate: 0.82, as: 'watch_call' });
+      this.n.call++;
+    });
+    on('Conch', (e, gg) => {                                 // a guard saw a crime and blows the conch (heat_witness.js)
+      const at = e.pos ? this.scenePos(e.pos, gg, _q).clone() : null; if (at) at.y += 1.6;
+      this.s.play('start', at ? { pos: at, gain: 0.9, ref: 16, prio: 3, as: 'conch' } : { bus: 'sfx', gain: 0.5, prio: 3, as: 'conch' });
+      this.n.conch = (this.n.conch || 0) + 1;
     });
     on('MoneyChanged', (e) => {
       this.n.money++; const a = Number(e.amount) || 0; if (!a) return;

@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
-import { mgw } from './minigame_words.js';
+import { mgw, reciteWord } from './minigame_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -421,6 +421,7 @@ export class MissionWorld {
         words = ['word', 'for', 'word', 'as', 'it', 'was', 'given'];
         this.gap('systems', 'recite:' + e.objectiveId, `recite ${e.objectiveId}: no words in the file (params.words / message_text / message_flag): placeholder words`);
       }
+      if (this.g.hud.lang === 'hi') { const w2 = words.filter((w) => reciteWord('hi', w) !== '—'); if (w2.length >= 3) words = w2; }     // (Hindi has no 'the')
       mg.kind = 'recite'; mg.words = words.slice(0, 12); mg.rounds = mg.words.length; mg.allowed = Number(p.max_mistakes) || 2;
     } else {
       mg.kind = 'timing';
@@ -487,8 +488,8 @@ export class MissionWorld {
     const lang = this.g.hud.lang, touch = document.body.classList.contains('hero-touch') || matchMedia('(pointer: coarse)').matches;
     const title = `${mgw(lang, mg.minigame)} <small style="color:#c9b896">${mgw(lang, 'round', { n: Math.min(mg.round + 1, mg.rounds), of: mg.rounds })}</small>`;
     if (mg.kind === 'recite') {
-      el.innerHTML = `<div>${title}</div><div style="margin:6px 0;color:#c9b896">${mg.words.slice(0, mg.round).map((w) => String(w).replace(/_/g, ' ')).join(' ')} …</div>` +
-        mg.options.map((w, i) => `<button type="button" data-w="${i}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${touch ? '' : `${i + 1}. `}${String(w).replace(/_/g, ' ')}</button>`).join('');
+      el.innerHTML = `<div>${title}</div><div style="margin:6px 0;color:#c9b896">${mg.words.slice(0, mg.round).map((w) => reciteWord(lang, w)).join(' ')} …</div>` +
+        mg.options.map((w, i) => `<button type="button" data-w="${i}" style="margin:3px;padding:5px 12px;font:15px system-ui;background:#2a1e12;color:#fff;border:1px solid #d9a441;border-radius:4px">${touch ? '' : `${i + 1}. `}${reciteWord(lang, w)}</button>`).join('');
       el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.answer(mg.options[Number(b.dataset.w)])));
     } else {
       el.innerHTML = `<div>${title} · ${mgw(lang, 'wins', { n: mg.wins, of: mg.need })}</div><div style="position:relative;height:16px;margin:8px 0;background:#3a2c1c;border-radius:3px">` +
@@ -581,6 +582,11 @@ export class MissionWorld {
     const d = flat(n.pos).distanceTo(flat(hero));
     if (d > 14) { this.moveThing(n, this.g.onGround(hero.clone().add(V(Math.sin(this.g.state.yaw + Math.PI) * gap, 0, Math.cos(this.g.state.yaw + Math.PI) * gap)))); return true; }
     if (d > gap) this.step(n, hero, dt, this.vehicle ? SPEED.chariot : Math.max(SPEED.walk, Math.min(SPEED.run, d - gap + 1)), gap);
+    else if (d < 1.2 && !this.vehicle) {
+      // one who walks with him never stands inside him (after a cutscene both stand on one spot): a step aside
+      const away = flat(n.pos).sub(flat(hero)); if (away.lengthSq() < 1e-4) away.set(-Math.sin(this.g.state.yaw), 0, -Math.cos(this.g.state.yaw));
+      this.moveThing(n, this.g.onGround(n.pos.clone().addScaledVector(away.normalize(), Math.min(1.2 - d, 1.5 * dt))));
+    }
     return true;
   }
   walkTo(n, goal, dt, speed, locationId) {

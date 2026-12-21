@@ -301,6 +301,38 @@ Test: `node test_economy.mjs` (`ECON_ONLY=desktop|phone`): the purse, the prices
 without the money, selling, haggling won and lost, weapons sold and bought, theft unseen and seen, a save and its load,
 and the panel on a phone by touch. Pictures: `out/economy/`.
 
+## Curiosities: star stones, animals that lead, high places (`src/game/curio.js`, doc 18 CU4, CU5, CU8)
+
+- **27 star stones** (one for each nakshatra, Ashvini to Revati), small carved stones with a gold star, at fair places of
+  the built towns: by the horses' trough and the shrine at Hastinapura's west gate, at the wells, shrines and tree
+  platforms of the market squares, under the arches of the west, east and south gates and of Varanavata's east gate, on
+  the wall walks and on the galleries of the corner towers, before the palace, at the roots of the old fig of the
+  cremation grove, at the river's edge below the steps, by the herders' tents and the ferry hamlet. They glint at dusk
+  (faint at night, none by day). The context button takes one (`F` / the button: "Take"; a toast "Rohini · 1/27").
+  Each nine gives a small gift (honey and salves; calm draughts; gold and meals) and all 27 draw a rough circle round
+  **the Moon's stone** on the bank of the Ganga: "Read" tells its lore (the stars are Daksha's daughters, the Moon's
+  wives; the Kurus are the Moon's children; Adi and Shalya Parva) and gives 10 nishka and Dharma.
+- **Animals that lead** (RDR2 / Ghost of Tsushima style): a stray dog by the school of arms, a white crow on the south wall,
+  a kingfisher on the river bank. Near one it shows itself ("A white crow watches you") and leads, point by point; it
+  waits when the hero falls behind, goes back to its place when he leaves it. At the end something is hidden ("Open"):
+  gold and a meal and a rumour of the town (the dog), old gold (the crow), a bronze bowl and the circles of the star
+  stones near the river (the kingfisher). The dog is the town's built dog (its walk and trot clips).
+- **High places**: a bamboo ladder up Hastinapura's west wall by the gate, up the north-east (river) and south-west
+  (herders') corner towers, and up Varanavata's east wall ("Climb", "Go down"; the wall walks go round the towns). At the
+  top the camera pans slowly over the land and up to three rough circles appear (star stones, animals not followed yet),
+  the town's nearest rumour (echoes.js), and the other high places on the map (a new kind of blip). No full reveal.
+  The period has no temple towers (`pipeline/city.py`), so the high places are the walls and towers.
+- Kept in the save as the flag `curio` (every save, the suspend save; a new game clears it). The Chronicle shows a
+  Secrets card (stones, animals followed, high places, the Moon's stone). Cheap: one instanced mesh for the stones and
+  a points cloud for the glint (only within 160 m), three small animals at most, a ladder mesh near the hero.
+
+Every spot is in `src/game/curio_spots.js` (km on the built tiles). Test: `node test_curio.mjs`
+(`CURIO_PARTS=audit,stone,climb,animals,all,save,phone`): every spot on its floor and not floating, not inside a wall,
+a prop or a tree, not under the river (raycasts), the ladders clear; a stone taken with `F` at dusk, a nine's gift; a
+high place climbed with `F`, the pan, the circles, down again; the three animals followed to their finds; all 27 and
+the Moon's stone, the Chronicle; the suspend save and a reload with Continue; a phone taking a stone and climbing by
+touch. Pictures: `out/curio/`.
+
 ## The first mission: ch01 "The School of Arms"
 
 The page also plays the first story mission, `game/missions/ch01_school_of_arms.json`, read as it is.

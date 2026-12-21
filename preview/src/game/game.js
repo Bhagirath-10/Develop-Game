@@ -11,6 +11,7 @@ import { ArrowFlight, aimDirection, strawTarget, woodenBird, arrowMesh } from '.
 import { MissionWorld, STAND_Y } from './systems.js';
 import { Autopilot } from './autopilot.js';
 import { Opening } from './opening.js';
+import { EndCards } from './endcards.js';
 import { Heat } from './player/heat.js';
 import { Campaign, CampaignTriggers, CHAIN, bandOf } from './campaign.js';
 import { Activities } from './activities.js';
@@ -24,6 +25,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest } from './mission_card.js';
 import { inTopBand } from '../ui/labelzone.js';
+import { clueHidesMarker } from '../ui/guidance.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -179,6 +181,7 @@ class Game {
     if (this.campaign) this.encounters = new Encounters(this);   // chance meetings found by sound (encounters.js)
     if (this.campaign) { this.tales = new Tales(this); this.jobpost = new JobPost(this); }   // the wandering suta's tales, the job post (tales.js, jobpost.js)
     if (this.campaign) this.opening = new Opening(this);         // the first freedom: the master's horse, the town opens (opening.js)
+    if (this.campaign) this.endcards = new EndCards(this);       // the title at the gate, the wheel at the first choice, after the war (endcards.js)
     this.setupInput();
     this.setHelp();
     this.onItems();
@@ -419,7 +422,7 @@ class Game {
         if (m) {
           // (left behind on the way: he comes up to the range, a few steps from the hero)
           const hero = this.heroF0(); if (flat(m.pos).distanceTo(flat(hero)) > 15) this.placeNpc(m, this.onGround(this.free(hero.clone().add(V(2.5, 0, 2.5)), 4, 0.5)));
-          m.task = null; m.home = m.pos.clone(); m.faceTarget = null;
+          m.task = null; if (!m.home0) m.home0 = m.home.clone(); m.home = m.pos.clone(); m.faceTarget = null;
         }
       }
     });
@@ -468,7 +471,9 @@ class Game {
     b.on('MissionEnded', (e) => {
       if (this.campaign) this.campaign.onEnded(e);
       this.stopArchery(); this.stealth = null; this.clearDropped(); this.endCine(true);   // a mission quit in a cutscene leaves no camera lock behind
-      const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; this.placeNpc(m, m.home); }
+      // a mission given up: its giver goes back where it is given (ch01's master had moved his home to the range: the
+      // mission taken again there found the bows at the range at once and skipped their walk)
+      const m = this.npcs.get(this.def.giver.npc); if (m && !e.passed) { m.task = null; if (m.home0) { m.home = m.home0; m.home0 = null; } this.placeNpc(m, m.home); }
       if (m && e.passed) this.sendHome(m);
     });
   }
@@ -532,6 +537,8 @@ class Game {
   text(t) { return textOf(t, this.hub.lookup); }
   relabel() {
     this.runner.tracker.hudText = '\u0000';               // the objective line is written again in the new language
+    if (this.runner.ctx && this.runner.tracker.updateHud) this.runner.tracker.updateHud();      // now (the pause menu shows it before the next step)
+    if (this.jobs) this.jobs.relabel();
     const s = this.hud.render.sub; const ctx = this.runner.ctx;
     if (s && s.info && s.info.textObj && ctx) this.hud.showSubtitle(s.speaker, ctx.text(s.info.textObj), 0, s.info);
     if (this.choice) this.showChoices();
@@ -1108,6 +1115,7 @@ class Game {
     if (this.encounters) this.encounters.tick(gdt);
     if (this.tales) { this.tales.tick(gdt); this.jobpost.tick(gdt); }
     if (this.opening) this.opening.tick(gdt);
+    if (this.endcards) this.endcards.tick(gdt);
     if (this.campaign) { this.campaign.tick(gdt); this.giverT = (this.giverT || 0) + gdt; if (this.giverT > 1) { this.giverT = 0; this.updateGivers(); } }
   }
   updatePickups() {
@@ -1331,6 +1339,7 @@ class Game {
       if (this.coldOpen || this.endingRunning) continue;            // no markers over the cold open or an ending
       // the campaign's markers in the world only near the player (side work within 150 m): a few draw calls each
       if (me && (b.kind === 'side' || b.kind === 'giver') && flatM(me, b.pos) > (b.kind === 'side' ? 150 : 900)) continue;
+      if (clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), this.blipPos(b) || b.pos))) continue;      // Clues mode: no beam till close (guidance.js)
       want.add(id);
       const mk = b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind;
       let m = this.markers.get(id);
@@ -1363,7 +1372,7 @@ class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown;
+    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);
@@ -1380,11 +1389,12 @@ class Game {
   // never sees a word of the build
   updateTags() {
     const box = document.getElementById('labels'); const cam = this.camera; const w = innerWidth, h = innerHeight;
+    const bub = this.c.heroControls && this.c.heroControls.social ? this.c.heroControls.social.bubbles : null;     // a person speaking in a bubble: the bubble, not his name under it
     for (const n of this.npcs.values()) {
       let el = this.tags.get(n.id);
       if (!el) { el = document.createElement('div'); el.className = 'label g-tag'; box.appendChild(el); this.tags.set(n.id, el); el.dataset.npc = n.npcId; }
       const p = this.headOf(n).add(V(0, 0.35, 0)); const dist = p.distanceTo(cam.position); p.project(cam);
-      const show = !this.cine && !this.failInfo && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h);
+      const show = !this.cine && !this.failInfo && !(bub && bub.has('mission:' + n.id)) && dist < 22 && p.z < 1 && p.z > -1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && !inTopBand((-p.y * 0.5 + 0.5) * h);
       el.style.display = show || n.meter > 0 ? 'block' : 'none';
       if (!show && !(n.meter > 0)) continue;
       const html = `${this.hud.name(n.npcId)}${n.standIn && document.body.classList.contains('debug') ? ' <small>· stand-in</small>' : ''}` + (n.meter > 0 ? `<i class="eye" style="--m:${n.meter.toFixed(2)}"></i>` : '');
@@ -1553,6 +1563,7 @@ class Game {
       tales: () => (g.tales ? g.tales.testApi() : null),
       jobpost: () => (g.jobpost ? g.jobpost.testApi() : null),
       opening: () => (g.opening ? g.opening.testApi() : null),
+      endcards: () => (g.endcards ? g.endcards.testApi() : null),
       autopilot: (opts) => { if (!g.autopilot) g.autopilot = new Autopilot(g, opts || {}); else if (opts) g.autopilot.configure(opts); return g.autopilot.api(); },
       debug: () => {
         const r = (v) => v && [Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10, Math.round(v.z * 10) / 10];

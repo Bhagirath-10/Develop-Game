@@ -52,6 +52,12 @@ export const TIMES = [
 ];
 
 const SKY_DIM = 0.4;
+// a time's grade under a mood (factors): duller, flatter, cooler for a sad world
+function moodGrade(g, m) {
+  const k = (v, f) => v * (f ?? 1);
+  return { sat: k(g.sat, m.sat), vib: k(g.vib || 0, m.sat), contrast: k(g.contrast, m.contrast), warm: g.warm.map((v) => k(v, m.warm)), cool: g.cool.slice(),
+    gain: g.gain.map((v, i) => k(v, m.gain && m.gain[i])) };
+}
 
 // the Sky shader's output scaled (the land keeps its exposure) and capped: its sun disc is tens of thousands bright,
 // more than a half-float buffer holds (it would turn to infinity and black out the bloom).  The sky of the
@@ -236,6 +242,7 @@ export class Look {
 
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.time = TIMES[0];
+    this.mood = null;          // a mood over the time of day (setMood: after the war, src/game/endcards.js)
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envScene = this.makeEnvScene();
     this.envRT = null;
@@ -435,6 +442,8 @@ export class Look {
   }
 
   // ------------------------------------------------------------ time of day
+  // a mood over every time of day: { sat, contrast, warm, exposure, gain: [r, g, b] } as factors (null: none)
+  setMood(m) { this.mood = m || null; if (this.time) this.setTime(this.time); }
   setTime(t) {
     this.time = t;
     const el = THREE.MathUtils.degToRad(t.el), az = THREE.MathUtils.degToRad(t.az);
@@ -468,8 +477,9 @@ export class Look {
     U.get('fogCol').value.setRGB(t.fog[0], t.fog[1], t.fog[2]).multiplyScalar(1.1 + 1.1 * Math.sin(el));
     U.get('sunCol').value.copy(sc).multiplyScalar(t.sunI * 0.45);
     U.get('sunDir').value.copy(this.sunDir);
-    U.get('sunGlow').value = t.glow; U.get('skyHaze').value = t.skyHaze; U.get('exposure').value = t.exposure;
-    const G = this.grade.uniforms, g = t.grade;
+    const M = this.mood, exposure = t.exposure * (M ? M.exposure ?? 1 : 1);
+    U.get('sunGlow').value = t.glow; U.get('skyHaze').value = t.skyHaze; U.get('exposure').value = exposure;
+    const G = this.grade.uniforms, g = M ? moodGrade(t.grade, M) : t.grade;
     G.get('saturation').value = g.sat; G.get('vibrance').value = g.vib || 0; G.get('contrast').value = g.contrast;
     G.get('warm').value.fromArray(g.warm); G.get('cool').value.fromArray(g.cool); G.get('gain').value.fromArray(g.gain);
     // the same values for the phone's haze and grade in the materials
@@ -481,7 +491,7 @@ export class Look {
     Object.assign(PH.grade1, { x: g.warm[0], y: g.warm[1], z: g.warm[2] });
     Object.assign(PH.grade2, { x: g.cool[0], y: g.cool[1], z: g.cool[2] });
     Object.assign(PH.grade3, { x: g.gain[0], y: g.gain[1], z: g.gain[2], w: g.vib || 0 });
-    if (this.T.phone) this.renderer.toneMappingExposure = t.exposure;
+    if (this.T.phone) this.renderer.toneMappingExposure = exposure;
     if (this.motes) { const mu = this.motes.material.uniforms; mu.sunDir.value.copy(this.sunDir); mu.sunCol.value.copy(sc); mu.amount.value = t.motes; }
     // clouds: lit by the sun's colour, grey-blue in their shade, dimmer with a low sun
     const CU = this.clouds.material.uniforms, lit = 0.45 + 0.55 * Math.sin(el);

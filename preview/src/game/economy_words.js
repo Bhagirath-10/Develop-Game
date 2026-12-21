@@ -9,7 +9,7 @@ import { S } from '../ui/strings.js';
 export const EW = {
   en: {
     nishka: 'nishka', krishnala: 'krishnala', purse: 'Purse',
-    trade: 'Trade', m_shop: 'Trade', steal: 'Hold: steal', stealing: 'Stealing…', looking_away: 'looking away', watching: 'watching you',
+    trade: 'Trade', m_shop: 'Trade', steal: 'Hold: steal', stealing: 'Stealing…', looking_away: 'looking away', watching: 'Seen',
     buy: 'Buy', sell: 'Sell', haggle: 'Haggle', close: 'Close', shop_help: 'W S: choose · Enter: buy/sell · H: haggle · Esc: close',
     shop_help_touch: 'Tap a row, then tap again', shop_help_pad: 'D-pad: choose · A: buy/sell · X: haggle · B: close',
     you_have: 'you have', owned: 'You have one', locked_ch: 'from chapter', nothing_to_sell: 'Nothing to sell', worth_nothing: 'not wanted',
@@ -33,7 +33,7 @@ export const EW = {
   },
   hi: {
     nishka: 'निष्क', krishnala: 'कृष्णल', purse: 'थैली',
-    trade: 'व्यापार', m_shop: 'व्यापार', steal: 'दबाएँ: चोरी', stealing: 'चुरा रहे हैं…', looking_away: 'उधर देख रहा है', watching: 'देख रहा है',
+    trade: 'व्यापार', m_shop: 'व्यापार', steal: 'दबाएँ: चोरी', stealing: 'चुरा रहे हैं…', looking_away: 'उधर देख रहा है', watching: 'दिख रहे हैं',
     buy: 'ख़रीदें', sell: 'बेचें', haggle: 'मोलभाव', close: 'बंद', shop_help: 'W S: चुनें · Enter: ख़रीदें/बेचें · H: मोलभाव · Esc: बंद',
     shop_help_touch: 'पंक्ति छुएँ, फिर दोबारा छुएँ', shop_help_pad: 'डी-पैड: चुनें · A: ख़रीदें/बेचें · X: मोलभाव · B: बंद',
     you_have: 'आपके पास', owned: 'आपके पास है', locked_ch: 'अध्याय से', nothing_to_sell: 'बेचने को कुछ नहीं', worth_nothing: 'नहीं चाहिए',

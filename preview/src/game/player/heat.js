@@ -3,7 +3,9 @@
 //   - Crimes come as `Crime` events on the bus (the contract of the GTA wave: { kind, pos (scene), victimId, witnessed }).
 //     melee.js strikeInnocent emits strike_person; blows on a watchman (NpcHurt / NpcDown) are strike_guard /
 //     down_guard / kill_guard here.  A crime on a person counts only if someone else saw it (a person within 30 m with
-//     a line of sight, a watchman within 45 m); one on the watch is always seen.
+//     a line of sight, a watchman within 45 m); one on the watch is always seen.  Who saw it decides when the watch
+//     knows (doc 18 CE4, heat_witness.js): a watchman at once, a guard blows the conch (at once), a townsman runs to the
+//     watch post first (he can be stopped); `witnessed: true` on the event is at once, `false` never.
 //   - The watch: men with staves (npc_x_watchman) come from out of the camera's view 35-50 m away, more with the level
 //     (at most 6), and are replaced every ~8 s while some are down or left behind.  They chase the hero only while they
 //     see him (45 m in their view, or 12 m; sneaking in cover hides him), else they search round where he was last seen.
@@ -11,13 +13,17 @@
 //     last-seen place) and the level drops to 0; the watch walks off and is gone out of sight.
 //   - Yield (the context button next to a watchman): pay the fine, a bribe at level 1-2, or run; no money: a night in
 //     the cells.  Busted: a watchman's blow that would drop the hero is "seized by the watch" (fine, released nearby).
-//   - HUD: five staff marks under the Dharma wheel (flashing while unseen), red dots and the search area on the minimap.
+//   - HUD: five war drums under the Dharma wheel (red: they see him; grey, dashed and flashing: they search), what the
+//     watch seeks under them, red dots and the search area on the minimap; drum beats that quicken with the level
+//     (music.js).  The description, the lines the guards call and the hot places are heat_eyes.js's (doc 18 HUD6).
 // Others only read `game.heat` ({ level, seen, lastSeen, searchRadius, guards() }) and listen to `HeatChanged`.
 // Nothing here is saved; a new game, a load and a mission's retry clear it.
 import * as THREE from 'three';
 import { hw } from './heat_words.js';
 import { actorsNear } from './actors.js';
 import { WATER_Y } from './moves.js';
+import { WatchEyes } from './heat_eyes.js';
+import { Witnesses } from './heat_witness.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
@@ -36,6 +42,7 @@ const RULES = {
   strike_person: (L) => Math.max(L, 1), down_person: (L) => Math.max(L, 2), kill_person: (L) => Math.max(L, 2),
   strike_guard: (L) => Math.max(L, 2), down_guard: (L) => Math.max(L + 1, 2), kill_guard: (L) => Math.max(L + 1, 2),
   theft: (L) => Math.max(L, 1), horse_theft: (L) => Math.max(L, 2), trespass: (L) => Math.max(L, 1),
+  recognised: (L) => Math.max(L, 1),           // known again in a hot place (heat_eyes.js), not a crime on the bus
 };
 // the watch's clothes over the soldier's body (madder-red upper cloth, a turmeric sash) and a bamboo staff
 const UNIFORM = { Uttariya: [0.3, 0.025, 0.012], Sash: [0.55, 0.36, 0.03], Dhoti: [0.5, 0.45, 0.36] };
@@ -49,6 +56,8 @@ export class Heat {
     this.spawnT = 0; this.burst = 0; this.shoutT = 0; this.t = 0; this.hudT = 0;
     this.blowBy = null; this.busting = false; this.parley = null; this.log = [];
     this.heroF0 = V(); this.ai = (n, hero, dt) => this.think(n, hero, dt);
+    this.eyes = new WatchEyes(this);
+    this.wit = new Witnesses(this, HEAT);           // who saw it: a runner to the watch post, a guard's conch (CE4)
     const b = g.bus;
     b.on('Crime', (e) => this.onCrime(e));
     b.on('NpcHurt', (e) => { const n = this.watchman(e.entityId); if (n) this.crimeOnWatch('strike_guard', n); });
@@ -73,6 +82,7 @@ export class Heat {
   }
   get searchRadius() { return HEAT.search(this.level); }
   guards() { return this.list.filter((n) => !n.gone); }
+  hotKm() { return this.eyes.hotKm(); }                 // the hot places for the radar (radar.js)
   lang() { return this.g.hud.lang || 'en'; }
   w(k, n) { return hw(this.lang(), k, n); }
   hero() { return this.g.c.heroControls || null; }
@@ -99,20 +109,41 @@ export class Heat {
     if (!rule) return;                                    // brandish and the like: panic, no heat
     if (this.quiet()) { this.log.push(`quiet ${kind}`); return; }
     const pos = e.pos || this.g.state.pos;
-    const seen = /_guard$/.test(kind) ? true : e.witnessed !== undefined ? !!e.witnessed : this.witnessed(pos, e.victimId);
-    this.log.push(`${kind} ${seen ? 'seen' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
+    // (who saw it: the witness module; a townsman's word comes later, through report(); nobody: the event says so to
+    // the others who hear it, echoes.js and the like)
+    let seen, v = null;
+    if (/_guard$/.test(kind)) seen = true;
+    else if (e.witnessed !== undefined) seen = !!e.witnessed;
+    else { v = this.wit.onCrime(kind, pos, e.victimId); seen = v === true; if (v === false) e.witnessed = false; }
+    this.log.push(`${kind} ${seen ? 'seen' : v === 'later' ? 'witness' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
     if (!seen) return;
+    this.raise(kind, V(pos.x, pos.y, pos.z).sub(this.g.root.position), true);
+  }
+  // the watch knows of a crime at crime (frame 0).  here: they know where the hero is (a watchman or a guard saw it, or
+  // the witness tells them he is still near the place); else they search the place.  look: what he looked like then.
+  raise(kind, crime, here, look) {
     if (this.parley) this.closeYield();
-    const L0 = this.level, L = Math.min(5, rule(L0));
+    const L0 = this.level, L = Math.min(5, RULES[kind](L0));
     this.heroF0.copy(this.g.state.pos).sub(this.g.root.position);
-    this.lastSeen = (this.lastSeen || V()).copy(this.heroF0);
-    const was = this.seen; this.seen = true; this.seenHold = 3; this.unseenT = 0;
+    if (here) this.lastSeen = (this.lastSeen || V()).copy(this.heroF0);
+    else if (!this.lastSeen || L > L0) this.lastSeen = (this.lastSeen || V()).copy(crime);
+    this.eyes.crime(crime, L > L0 ? (L0 === 0 ? 'new' : 'up') : null, look);
+    const was = this.seen;
+    if (here) { this.seen = true; this.seenHold = 3; }
+    this.unseenT = 0;
     if (L > L0) {
       this.level = L; this.burst = Math.max(0, HEAT.count[L] - this.standingCount()); this.spawnT = Math.min(this.spawnT, 0.3);
       for (const n of this.list) if (n.mode === 'leave' && !n.down && !n.gone) this.enlist(n);   // the ones walking off turn back
-      this.shout(L0 === 0 ? 'shout_halt' : 'shout_seize', true);
+      if (here) this.shout(L0 === 0 ? 'shout_halt' : 'shout_seize', true);
       this.emit();
-    } else if (!was) this.emit();
+    } else if (was !== this.seen) this.emit();
+  }
+  // a witness got to the watch post (heat_witness.js): the deed he saw counts now (not in a mission's own fight)
+  report(kind, crime, near, look) {
+    if (!RULES[kind]) return;
+    if (this.quiet()) { this.log.push(`quiet ${kind}`); return; }
+    this.log.push(`${kind} seen`); this.log.push('told'); if (this.log.length > 30) this.log.shift();
+    this.raise(kind, crime, near, look);
   }
   // did anyone else see it?  a watchman within 45 m, a person within 30 m with a clear line to it
   witnessed(pos, victimId) {
@@ -135,6 +166,8 @@ export class Heat {
     const g = this.g;
     this.t += dt;
     if (this.parley) this.updateYield();
+    this.eyes.update(dt);
+    this.wit.update(dt);
     if (!this.level && !this.list.length) { if (this.hudOn) this.drawHud(); return; }
     const hero = this.heroF0.copy(g.state.pos).sub(g.root.position);
     const frozen = g.inputLocked() || this.busting;
@@ -152,7 +185,7 @@ export class Heat {
       } else {
         if (this.seen && this.standingCount()) this.shout('shout_search');
         const out = fd(hero, this.lastSeen) > this.searchRadius;
-        this.unseenT += dt * (out ? 2 : 1);
+        this.unseenT += dt * (out ? 2 : 1) * this.eyes.loseK();
         if (this.unseenT >= HEAT.lose(this.level)) { this.clear(false); }
       }
       if (now !== this.seen && this.level > 0) { this.seen = now; this.emit(); }
@@ -282,10 +315,12 @@ export class Heat {
     // search: to where he was last seen, then about it
     n.mode = 'search'; n.faceTarget = null; n.hitT = Math.max(n.hitT ?? 0, 0.6);
     const ls = this.lastSeen || hero;
-    if (!n.goal) n.goal = ls.clone();
+    if (!n.goal) n.goal = this.eyes.firstLook(n, ls) || ls.clone();          // the hot places first (heat_eyes.js)
     if (fd(n.pos, n.goal) < 1.5 || (n.goalT = (n.goalT || 0) + dt) > 12) {
-      const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * Math.min(18, this.searchRadius * 0.3);
-      n.goal.set(ls.x + Math.sin(a) * r, ls.y, ls.z + Math.cos(a) * r); n.goalT = 0;
+      const hp = this.eyes.firstLook(n, ls);
+      if (hp) n.goal.copy(hp);
+      else { const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * Math.min(18, this.searchRadius * 0.3); n.goal.set(ls.x + Math.sin(a) * r, ls.y, ls.z + Math.cos(a) * r); }
+      n.goalT = 0;
     }
     g.sys.step(n, n.goal, dt, fd(n.pos, ls) > 15 ? run * 0.85 : 1.8, 0);
     return true;
@@ -310,7 +345,8 @@ export class Heat {
     const was = this.level;
     this.level = 0; this.seen = false; this.unseenT = 0; this.seenHold = 0; this.burst = 0;
     if (this.parley) this.closeYield();
-    for (const n of this.list) if (!n.down && !n.dead) { n.mode = 'leave'; n.task = null; n.faceTarget = null; n.goal = null; n.sees = false; }
+    if (quietly) { this.eyes.forgive(); this.wit.forgive(); }   // the fine, a bribe, the cells, seized, a new mission: forgiven
+    for (const n of this.list) if (!n.down && !n.dead) { n.mode = 'leave'; n.task = null; n.faceTarget = null; n.goal = null; n.sees = false; n.hotSeen = null; }
     if (was > 0) {
       if (!quietly) this.g.hud.toast(this.w('lost'), 3);
       this.lastSeen = null; this.log.push(quietly ? 'cleared' : 'lost'); this.emit();
@@ -318,11 +354,12 @@ export class Heat {
     this.drawHud();
   }
   // everything gone at once (a new game, a load, a retry, after the cells or being seized)
-  reset() {
+  // (keep: seized or a night in the cells: the places stay hot till dawn)
+  reset(keep) {
     const was = this.level;
     this.clear(true);
     for (const n of [...this.list]) this.park(n);
-    this.lastSeen = null;
+    this.lastSeen = null; if (keep) this.eyes.forgive(); else { this.eyes.reset(); this.wit.reset(); }
     if (was > 0) this.emit();
   }
   canPay(n) { const g = this.g; return g.purse ? g.purse.can(n) : g.money >= n - 1e-9; }
@@ -348,7 +385,7 @@ export class Heat {
       g.placeHero(q);
       g.sys.heroHp = 60;
       this.busting = false;
-      this.reset();
+      this.reset(true);
       g.hud.toast(fine > 0 ? this.w('busted_fine', fine) : this.w('busted_free'), 4);
       g.bus.emit('Busted', { fine, level: L });
     });
@@ -407,12 +444,12 @@ export class Heat {
       if (g.hour >= 6) g.sys.restDay();
       g.setHour(6);
       g.sys.heroHp = Math.max(g.sys.heroHp, 80);
-      this.busting = false; this.reset();
+      this.busting = false; this.reset(true);
       g.hud.toast(this.w('released'), 4);
     });
   }
 
-  // ------------------------------------------------------------ the HUD: five staves under the Dharma wheel
+  // ------------------------------------------------------------ the HUD: five war drums under the Dharma wheel (doc 18 HUD6)
   shout(k, force) {
     if (!force && this.t - this.shoutT < 6) return;
     this.shoutT = this.t; this.g.hud.toast(this.w(k), 2.2); this.lastShout = k;
@@ -422,18 +459,23 @@ export class Heat {
     if (!this.el) {
       if (!document.getElementById('g-heat-css')) {
         const st = document.createElement('style'); st.id = 'g-heat-css';
-        st.textContent = '.g-heat{position:fixed;right:12px;top:200px;display:none;gap:5px;padding:3px 6px;zoom:var(--hud);pointer-events:none;z-index:3}' +
-          '.g-heat.on{display:flex}.g-heat i{display:block;width:5px;height:22px;border-radius:3px 3px 2px 2px;transform:rotate(14deg);background:rgba(244,234,214,0.16);border:1px solid rgba(0,0,0,0.55);box-shadow:0 1px 2px rgba(0,0,0,0.6)}' +
-          '.g-heat i.f{background:linear-gradient(#f6dc93,#c58a2c 60%,#7a4a14);border-color:#2a1a08}' +
-          '.g-heat.unseen i.f{animation:g-heat-blink 0.7s steps(2,jump-none) infinite}' +
-          '@keyframes g-heat-blink{0%{opacity:1}100%{opacity:0.25}}' +
+        // a drum: a kettle body (round at the foot) with its pale skin on top; red while they see him, grey and
+        // dashed while they search (shape and colour, not colour alone: Settings > Colour-safe marks, access.js)
+        st.textContent = '.g-heat{position:fixed;right:12px;top:200px;display:none;flex-wrap:wrap;justify-content:flex-end;gap:7px 5px;padding:6px 6px 3px;zoom:var(--hud);pointer-events:none;z-index:3;max-width:190px}' +
+          '.g-heat.on{display:flex}.g-heat i{display:block;position:relative;width:15px;height:12px;margin-top:2px;border-radius:2px 2px 8px 8px/2px 2px 10px 10px;background:rgba(244,234,214,0.12);border:1px solid rgba(0,0,0,0.6);box-shadow:0 1px 2px rgba(0,0,0,0.6)}' +
+          '.g-heat i::before{content:"";position:absolute;left:-2px;right:-2px;top:-4px;height:4px;border-radius:50%;background:rgba(244,234,214,0.22);border:1px solid rgba(0,0,0,0.6)}' +
+          '.g-heat i.f{background:linear-gradient(#e0603e,#9c2a17 70%,#5e170b);border-color:#2a0d06}.g-heat i.f::before{background:#f1dfc0}' +
+          '.g-heat.unseen i.f{background:linear-gradient(#a7a199,#6a645c 70%,#45403a);border-style:dashed;border-color:#1b1814;animation:g-heat-blink 0.7s steps(2,jump-none) infinite}' +
+          '.g-heat.unseen i.f::before{background:#cfc8bb;border-style:dashed}' +
+          '.g-heat b{flex:1 0 100%;text-align:right;font:600 12px/1.25 system-ui,sans-serif;color:#f6eedd;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}.g-heat b:empty{display:none}' +
+          '@keyframes g-heat-blink{0%{opacity:1}100%{opacity:0.3}}' +
           'body:has(#game-ui.cine) .g-heat{opacity:0}';
         document.head.appendChild(st);
       }
       this.el = document.createElement('div'); this.el.className = 'g-heat';
-      this.el.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+      this.el.innerHTML = '<i></i><i></i><i></i><i></i><i></i><b></b>';
       (g.hud.root || document.body).appendChild(this.el);
-      this.marks = [...this.el.children];
+      this.marks = [...this.el.querySelectorAll('i')]; this.chipEl = this.el.querySelector('b');
     }
     const on = L > 0;
     if (on !== this.hudOn) { this.el.classList.toggle('on', on); this.hudOn = on; }
@@ -445,6 +487,7 @@ export class Heat {
       this.el.classList.toggle('unseen', !this.seen);
       this.el.title = `${this.w('title')}: ${this.w('level')[L] || L}`;
     }
+    const chip = this.eyes.chip(); if (this.chipEl.textContent !== chip) this.chipEl.textContent = chip;
     // under the Dharma wheel when it shows, else under the minimap
     if ((this.placeT = (this.placeT || 0) - 1) <= 0) {
       this.placeT = 5;
@@ -485,7 +528,7 @@ export class Heat {
           guards: H.list.map((n) => ({ id: n.id, mode: n.mode, sees: !!n.sees, task: n.task, down: !!n.down, hp: Math.round(n.hp ?? 100), loaded: !!n.loaded, dist: r1(fd(n.pos, hero)), inView: H.inView(n.pos) })),
           pool: H.pool.length, parley: H.parley ? H.parley.opts.map((o) => o.id) : null, canYield: H.canYield(), busting: H.busting, log: H.log.slice(-12),
           hud: H.el ? { on: H.el.classList.contains('on'), filled: H.el.querySelectorAll('i.f').length, unseen: H.el.classList.contains('unseen') } : null,
-          money: g.money, hp: Math.round(g.sys.heroHp), hour: g.hour, day: g.sys.day, shout: H.lastShout || null };
+          money: g.money, hp: Math.round(g.sys.heroHp), hour: g.hour, day: g.sys.day, shout: H.lastShout || null, eyes: H.eyes.state(), wit: H.wit.state() };
       },
       crime: (kind, witnessed) => { g.bus.emit('Crime', { kind, pos: g.state.pos.clone(), victimId: null, witnessed }); return H.level; },
       // a watchman (the nearest standing one) put next to the hero, facing him
@@ -501,9 +544,12 @@ export class Heat {
         g.state.yaw = g.state.camYaw = Math.atan2(n.pos.x - hero.x, n.pos.z - hero.z); return true;
       },
       setMoney: (n) => { g.money = n; },
+      // the next dawn (a night passes: the hot places end)
+      dawn: () => { g.sys.restDay(); g.setHour(6.5); H.eyes.senseT = 0; return H.eyes.hot.length; },
       setHp: (n) => { g.sys.heroHp = n; },
       reset: () => H.reset(),
       pick: (id) => H.pick(id),
+      wit: H.wit.testApi(),
       _h: H,
     };
   }

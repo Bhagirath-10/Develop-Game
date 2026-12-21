@@ -3,9 +3,17 @@
 // would be in the band is not shown (it read through the objective, "Next: The Dog and the Archer", on a phone).
 // One read of an inline style a frame: no layout is forced.
 const BAND = 56;            // the objective line and a little room under it (px)
-let at = -1, top = 0;
+// The column grows with a timer or a hint under the objective (a job's "Time 6:00" read through a person's name): its
+// real foot is read twice a second too, and a name (about 28 px tall over its foot) stays under it.
+const NAME_H = 30;
+let at = -1, top = 0, foot = 0, col = null;
 export function inTopBand(y) {
   const now = performance.now();
-  if (now - at > 500) { at = now; top = parseFloat(document.documentElement.style.getPropertyValue('--top-t')) || 0; }
-  return top > 0 && y < top + BAND;
+  if (now - at > 500) {
+    at = now; top = parseFloat(document.documentElement.style.getPropertyValue('--top-t')) || 0;
+    col = col && col.isConnected ? col : document.querySelector('#game-ui .g-top');
+    let b = 0; if (col) for (const e of col.children) { if (!e.offsetHeight) continue; const r = e.getBoundingClientRect(); if (r.height && r.bottom > b) b = r.bottom; }
+    foot = b ? b + NAME_H : 0;
+  }
+  return (top > 0 && y < top + BAND) || (foot > 0 && y < foot);
 }

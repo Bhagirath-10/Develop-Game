@@ -23,9 +23,12 @@ export function buildControlsPage(body, lang, device) {
   body.classList.add('cp-body');
   const lit = (i) => (i === col ? ' class="lit"' : '');
   let html = `<div class="cp" data-ui="controls_page"><p>${esc(t('c_note'))}</p>`;
+  // a phone shows its own column only (no key letters on a touch screen, a third of the words)
+  const cols = col === 3 ? [3] : [1, 2, 3];
+  const head = ['', 'c_keys', 'c_pad', 'c_touch'];
   for (const [ctx, rows] of CONTROLS) {
-    html += `<h4>${esc(t(ctx))}</h4><table><tr><th>${esc(t('c_action'))}</th><th${lit(1)}>${esc(t('c_keys'))}</th><th${lit(2)}>${esc(t('c_pad'))}</th><th${lit(3)}>${esc(t('c_touch'))}</th></tr>`;
-    for (const [act, kb, pad, touch] of rows) html += `<tr><td>${esc(t(act))}</td><td${lit(1)}>${esc(b(kb))}</td><td${lit(2)}>${esc(b(pad))}</td><td${lit(3)}>${esc(b(touch))}</td></tr>`;
+    html += `<h4>${esc(t(ctx))}</h4><table><tr><th>${esc(t('c_action'))}</th>${cols.map((i) => `<th${lit(i)}>${esc(t(head[i]))}</th>`).join('')}</tr>`;
+    for (const r of rows) html += `<tr><td>${esc(t(r[0]))}</td>${cols.map((i) => `<td${lit(i)}>${esc(b(r[i]))}</td>`).join('')}</tr>`;
     html += '</table>';
   }
   body.innerHTML = html + '</div>';

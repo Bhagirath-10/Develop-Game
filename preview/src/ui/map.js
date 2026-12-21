@@ -5,6 +5,7 @@
 // (shown on the mini-map too), a click on it takes it away.
 import { BLIP_KINDS, drawBlip, drawRumourArea } from './radar_kinds.js';
 import { gpsRoute, heatCircle, gpsPlanNow } from './radar.js';
+import { showsRoute, clueArea, drawClueArea } from './guidance.js';
 import { tileMaps } from './mappaint.js';
 const BIOME = {
   riverine_farmland: '#9c9a62', city: '#a98d6b', dry_deciduous_forest: '#6f7840', sal_forest: '#506a3a', dry_grassland: '#b4a46a',
@@ -268,14 +269,18 @@ export class PauseMap {
       ctx.fillStyle = on ? 'rgba(214,48,36,0.28)' : 'rgba(243,156,31,0.28)'; ctx.strokeStyle = on ? '#d63024' : '#f39c1f'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(x, y, Math.max(6, hc.r * s), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    const rt = gpsRoute();
+    const rt = showsRoute() ? gpsRoute() : null;          // (Settings > Guide: the gold line in Path mode only)
     if (rt && rt.length >= 2) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
       rt.forEach((p, i) => { const [x, y] = this.toScreen(p.x, p.y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
       ctx.strokeStyle = 'rgba(27,20,13,0.7)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 4; ctx.stroke();
     }
     // the mission's blips, the way mark, the player
+    const me0 = this.o.player();
     for (const b of this.o.blips()) {
+      // Clues mode (guidance.js): the objective and the story's givers as a rough circle, not a pin, until close
+      const ca = clueArea(b.kind, b, me0);
+      if (ca) { const [cx, cy] = this.toScreen(ca.x, ca.y); drawClueArea(ctx, cx, cy, Math.max(12, ca.r * s), 2.5); continue; }
       const [x, y] = this.toScreen(b.x, b.y);
       // a rumour: a rough circle of 150-250 m with its note, not a pin (doc 18 CU1); the place itself only once seen
       if (b.kind === 'rumour' && b.area > 0) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }

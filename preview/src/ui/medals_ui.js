@@ -13,6 +13,7 @@
 //    or slain, records), a panel opened from the Journey.
 // Data only: the missions, their medals and `replay` come from ui_data.json and the mission files; no mission list here.
 import { installMedals, Chronicle, tierOf } from '../game/medals.js';
+import { curioCard } from '../game/curio.js';
 import { mw, coinSvg, RUMOUR_SHORT } from './medals_words.js';
 import { estMinutes } from '../game/mission_card.js';
 import { CHAIN } from '../game/campaign.js';
@@ -168,7 +169,9 @@ export class MedalsUi {
     const u = this.u;
     return u.mode === 'play' && !!g && !g.runner.busy && !g.passShown && !g.passResult && !g.failInfo && !g.choice && !g.coldOpen && !(g.inputLocked && g.inputLocked()) &&
       !(g.autopilot && g.autopilot.on) && !g.runner.dialogue.current && !(g.opening && g.opening.step && g.opening.step !== 'done') && !(g.heat && g.heat.level > 0) &&
-      !(u.cold && u.cold.staged) && !this.rp;
+      !(u.cold && u.cold.staged) && !this.rp &&
+      // not over speech (a crier, the master's words) and not at a gallop: a card in the middle of the screen then hides the road
+      !g.hud.render.sub && !((g.c && g.c.heroControls && g.c.heroControls.state.speed) > 3);
   }
   heroKm(g) { return g.f0ToKm(g.heroF0()); }
   tick(dt) {
@@ -289,7 +292,8 @@ export class MedalsUi {
     const inGame = u.mode === 'pause' || u.mode === 'play';
     let src, numbers;
     if (inGame) { src = srcFromGame(u.game, { playTime: u.playTime }); numbers = this.chron.toJson(); }
-    else { const l = SV.latestSave(); src = l ? srcFromSave(l.save) : emptySrc(); numbers = (l && l.save.body.chronicle) || new Chronicle().toJson(); }
+let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null;
+    if (!inGame) { const l = SV.latestSave(); src = l ? srcFromSave(l.save) : emptySrc(); numbers = (l && l.save.body.chronicle) || new Chronicle().toJson(); curioFlag = l && l.save.body.world && l.save.body.world.flags ? l.save.body.world.flags.curio : null; }
     const J = journeyState(D, src);
     const tiers = { gold: 0, silver: 0, copper: 0 };
     for (const [id, rec] of src.passed) { const m = D.missions.find((x) => x.id === id); if (!m || rec.jump) continue; tiers[tierOf((rec.medals || []).length, m.medals || 0)]++; }
@@ -307,6 +311,8 @@ export class MedalsUi {
     card('cr-f', w('foes'), [[w('spared'), String(numbers.spared || 0), 'chron_spared'], [w('slain'), String(numbers.slain || 0), 'chron_slain'], [w('fled'), String(numbers.fled || 0)]]);
     const rec = J.records.map(([k, v]) => [u.t(k), esc(v.replace('{wins}', u.t('wins')))]);
     card('cr-b', w('records'), rec.length ? rec : [[w('none_yet'), '—']]);
+    const cc = curioCard(curioFlag, this.lang); card('cr-c', cc.title, cc.rows);          // star stones, animals, high places (curio.js)
+    if (u.kirti) u.kirti.chronicleCard(grid);                                               // Kirti, the compendium (kirti_ui.js)
     res.grid = true;
     this.lastChronicle = { story: J.story.done, medals: J.medals.got, tiers, numbers };
   }
@@ -401,7 +407,8 @@ function css() {
   .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
   /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
   @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(400px, 42vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
-    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 15px; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+    .nx-o small { display: none; }      /* a short screen: the dot's colour says story / side job / rumour; the whole name in up to two lines, the card clear of the subtitles */
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
   @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* the Chronicle */

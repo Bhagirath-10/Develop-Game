@@ -128,6 +128,7 @@ export function buildJourney(body, res, u, J, profile) {
     const cb = el('button', 'jy-chron', aside, `<span>${esc(mw(u.lang, 'chronicle'))}</span><i>›</i>`); cb.type = 'button'; cb.dataset.f = 'p'; cb.dataset.ui = 'journey_chronicle';
     cb.addEventListener('click', () => u.push('chronicle'));
   }
+  if (u.kirti) u.kirti.journeyButton(aside);          // Kirti, the compendium (kirti_ui.js)
   let sel = Math.max(0, J.chapters.findIndex((c) => c.state === 'now'));
   if (J.complete) sel = J.chapters.length - 1;
   const show = (i, focus) => {

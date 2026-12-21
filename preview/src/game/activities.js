@@ -44,10 +44,15 @@ const PEOPLE = {
 };
 // the courier's places (from the palace gate: 300 to 900 m)
 const COURIER_TO = ['loc_hastina_steps', 'loc_arena_gate', 'loc_school_kitchen', 'loc_great_banyan_kuru', 'loc_arena_road_stand'];
+// their names in the objective, short and in a sentence ("Take the letter to the great banyan", not "… to Great banyan at
+// the crossroads" or "… to Stand by the start line")
+const COURIER_NAME = { loc_hastina_steps: ['the river steps', 'गंगा घाट'], loc_arena_gate: ['the arena gate', 'रंगभूमि के द्वार'],
+  loc_school_kitchen: ['the school kitchen', 'विद्यालय की रसोई'], loc_great_banyan_kuru: ['the great banyan', 'बड़े बरगद'], loc_arena_road_stand: ['the race stand', 'दौड़ के मंच'] };
 const GATE = 'loc_hastinapura_palace_gate';
 const PRIZE = { malla: 2, archery: 2, race: 3 };          // nishka of the contest's own purse, won with or without a wager
 const WAGERS = [2, 5];
 const NEAR_M = 110, FAR_M = 160, START_M = 3.2;
+const CLEAR_M = 12;                                         // a job's spot at least this far from a mission's place (two rings)
 const DHARMA_A_DAY = 3;                                    // the jobs give at most this much Dharma a game day
 
 // the names over the people and in the standing feed (a bout won gives standing with the wrestler: melee.endSpar)
@@ -130,16 +135,43 @@ export class Activities {
   // ------------------------------------------------------------ places
   spotKm(kind) {
     const g = this.g;
-    if (kind === 'archery') { if (!g.rangeAt) return null; return g.f0ToKm(g.rangeAt.clone().addScaledVector(g.rangePerp, -1.2)); }
-    const off = SPOT_OFF[kind];
-    if (off) {
-      if (this.spotCache && this.spotCache[kind]) return this.spotCache[kind];
-      const base = g.locF0(SPOT[kind]); if (!base) return null;
-      const km = g.f0ToKm(g.free(base.add(V(off[0], 0, -off[1])), 25, 3));
-      if (g.world.tileAt(km.x, km.y)) (this.spotCache = this.spotCache || {})[kind] = km;      // kept once its tile is there
-      return km;
+    if (this.spotCache && this.spotCache[kind]) return this.spotCache[kind];
+    let base = null;
+    if (kind === 'archery') { if (!g.rangeAt) return null; base = g.rangeAt.clone().addScaledVector(g.rangePerp, -1.2); }
+    else {
+      const off = SPOT_OFF[kind];
+      base = g.locF0(SPOT[kind]); if (!base) return null;
+      if (off) base = g.free(base.add(V(off[0], 0, -off[1])), 25, 3);
     }
-    return g.location(SPOT[kind]);
+    const km0 = g.f0ToKm(base);
+    if (!g.world.tileAt(km0.x, km0.y)) return km0;                    // (the tile is not there yet: the plain spot for now)
+    const km = kind === 'bounty' ? km0 : g.f0ToKm(this.clearOf(kind, g.onGround(base)));
+    (this.spotCache = this.spotCache || {})[kind] = km;                // kept once its tile is there
+    return km;
+  }
+  // a job's spot kept clear of the story's and the side work's places, so no two rings lie on one spot (the palace
+  // courier and the chamberlain's side mission at the palace gate, the archery contest and the archery side mission at
+  // the range, the horse race and the chariot race at the start line): moved along the shooting line, back down the
+  // race road, else to the open ground round it
+  clearOf(kind, at) {
+    const g = this.g, cam = g.campaign; if (!cam || !cam.data) return at;
+    const near = []; const km0 = g.f0ToKm(at);
+    for (const m of cam.data.missions || []) {
+      if (!m.place || m.kind === 'random_event' || m.ask === false) continue;
+      const raw = g.rawLocation(m.place, 0); if (!raw || flatM(raw, km0) > 80) continue;          // (metres)
+      near.push(g.kmToF0(raw));
+    }
+    const ok = (p) => near.every((q) => flat(p).distanceTo(flat(q)) >= CLEAR_M);
+    if (ok(at)) return at;
+    let dirs = [V(1, 0, 0), V(0, 0, 1), V(-1, 0, 0), V(0, 0, -1), V(0.7, 0, 0.7), V(-0.7, 0, 0.7), V(0.7, 0, -0.7), V(-0.7, 0, -0.7)];
+    if (kind === 'archery') dirs = [g.rangePerp.clone().negate(), g.rangePerp.clone()];
+    if (kind === 'race') { const P = g.locF0('loc_arena_road_post'); if (P) { const back = flat(at).sub(flat(P)).normalize(); dirs = [back, ...dirs]; } }
+    for (const dist of [CLEAR_M + 2, CLEAR_M + 6, CLEAR_M + 10]) for (const d of dirs) {
+      const q = at.clone().addScaledVector(d, dist);
+      const p = kind === 'archery' ? q : g.free(q, 4, 2);
+      if (ok(p) && flat(p).distanceTo(flat(q)) < 4.5) return g.onGround(p);
+    }
+    return at;
   }
   spotF0(kind) { const k = this.spotKm(kind); return k ? this.g.onGround(this.g.kmToF0(k)) : null; }
   // may nothing start now?  (a mission, a scene, a choice, a random event taken up, the mission's own archery, a bout)
@@ -309,7 +341,7 @@ export class Activities {
       Object.assign(r, { to: to.id, toKm: to.km, dist: d, limit: Math.round(25 + d * 1.45 / 3.6), left: 0 });
       r.left = r.limit;
       hud.setBlip('job:target', { pos: to.km, kind: 'objective', location: to.id, radius: 6 });
-      this.objective(this.w('o_courier', { place: this.placeName(to.id) }));
+      this.objective(() => this.w('o_courier', { place: COURIER_NAME[to.id] ? COURIER_NAME[to.id][this.lang === 'hi' ? 1 : 0] : this.placeName(to.id) }));
       hud.showTimer('job', this.w('courier_short'), r.left);
     } else if (kind === 'malla') {
       const n = this.people.get('malla') || this.spawnPerson('malla', this.personSpot('malla'));
@@ -317,7 +349,7 @@ export class Activities {
       h.melee.startSpar(a);
       const sp = h.melee.spars.get(a.id); r.hp0 = sp.hp = 100 + 20 * Math.min(3, this.rec.malla.wins);
       r.centre = this.spotF0('malla');
-      this.objective(this.w('o_malla', { name: a.name() }));
+      this.objective(() => this.w('o_malla', { name: a.name() }));
     } else if (kind === 'archery') {
       const p = g.rangeAt.clone().addScaledVector(g.rangePerp, -1.2); g.onGround(p);
       const yaw = Math.atan2(g.rangeDir.x, g.rangeDir.z);
@@ -327,7 +359,7 @@ export class Activities {
       r.score = 0; r.line = p.clone();
       g.startArchery({ objectiveId: 'job_archery', minigame: 'job_archery', params: { arrows: 5 } });
       if (g.arch) { g.arch.need = 5; g.arch.total = g.arch.left = 5; }
-      this.objective(this.w('o_archery', { score: r.rival }));
+      this.objective(() => this.w('o_archery', { score: r.rival }));
     } else if (kind === 'race') {
       const A = this.spotF0('race'), P = g.locF0('loc_arena_road_post');
       r.route = [A.clone(), P.clone(), A.clone()]; r.marks = [P.clone(), A.clone()]; r.next = 0;
@@ -335,20 +367,22 @@ export class Activities {
       r.speed = 7.9 + 0.25 * Math.min(4, this.rec.race.wins);
       r.rd = 0; r.rv = 0; r.stage = 'mount'; r.count = 3;
       this.makeRival();
-      this.objective(this.w('o_race_mount'));
+      this.objective(() => this.w('o_race_mount'));
     } else if (kind === 'bounty') {
       const camp = this.spotF0('bounty');
       const n = this.spawnPerson('bounty', camp.clone().add(V(4, 0, 2)));
       n.hp = 60; n.task = 'fight_player'; r.npc = n.id; r.camp = camp; r.downed = null; r.stage = 'fight';
       this.makeCamp(camp);
       hud.setBlip('job:target', { pos: this.spotKm('bounty'), kind: 'objective', radius: 20 });
-      this.objective(this.w('o_bounty', { name: g.hud.name(n.npcId) }));
+      this.objective(() => this.w('o_bounty', { name: g.hud.name(n.npcId) }));
       hud.toast(this.w('bounty_seen'), 3);
     }
     g.bus.emit('ActivityStarted', { kind, wager });
     return true;
   }
-  objective(text) { this.objText = text; this.g.hud.setObjective(text, 'job'); }
+  // f: makes the line (again in the new language, relabel)
+  objective(f) { this.objFn = f; const text = f(); this.objText = text; this.g.hud.setObjective(text, 'job'); }
+  relabel() { if (this.run && this.objFn && this.objText && this.g.hud.render.objective === this.objText) this.objective(this.objFn); }
   status(text) {
     if (text === this.statText) return; this.statText = text;
     this.stat.textContent = text || ''; this.stat.classList.toggle('on', !!text);
@@ -404,7 +438,7 @@ export class Activities {
             n.down = false; n.hp = 100; n.task = 'follow_player'; if (n.obj) n.obj.rotation.z = 0;
             r.stage = 'bring'; g.hud.toast(this.w('bounty_bound'), 3);
             g.hud.setBlip('job:target', { pos: g.location(GATE), kind: 'objective', location: GATE, radius: 8 });
-            this.objective(this.w('o_bounty_bring', { name: g.hud.name(n.npcId) }));
+            this.objective(() => this.w('o_bounty_bring', { name: g.hud.name(n.npcId) }));
           } else if (flat(me).distanceTo(flat(r.camp)) > 150) this.abandon('left_area');
         } else if (r.stage === 'bring') {
           const gate = g.locF0(GATE);
@@ -432,7 +466,7 @@ export class Activities {
     if (r.stage === 'count') {
       r.count -= dt; this.placeRival(r, 0, dt, 0);
       if (r.count > 0) { this.status(this.w('s_countdown', { n: Math.ceil(r.count) })); return; }
-      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); this.objective(this.w('o_race'));
+      r.stage = 'go'; r.t = 0; g.hud.toast(this.w('go'), 1.2); this.objective(() => this.w('o_race'));
       g.hud.setBlip('job:target', { pos: g.f0ToKm(r.marks[0]), kind: 'objective', radius: 12 });
       return;
     }

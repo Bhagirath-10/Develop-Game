@@ -343,7 +343,7 @@ function injectCss() {
   @media (max-width: 700px) { .jy-main { grid-template-columns: 1fr; } }
   @media (max-height: 500px) { .jy-stat { padding: 6px 12px; } .jy-top { gap: 8px; } .p-body.jy { gap: 10px; } .jy-path { padding-bottom: 16px; } .pf-box { padding: 16px 20px; } .pf-box h2 { margin-bottom: 12px; } .pf-crests { margin: 12px 0 14px; } }
   /* the mission complete card (in the HUD's pass screen) */
-  body:has(.g-screen.on.pf-done) #hero-ui, body:has(.g-screen.on.pf-done) .ui-pausebtn, body:has(.g-screen.on.pf-done) #run, body:has(.g-screen.on.pf-done) :is(.g-dharma, .g-feed, #minimap) { visibility: hidden; }   /* the card alone: no touch buttons over it */
+  body:has(.g-screen.on.pf-done) #hero-ui, body:has(.g-screen.on.pf-done) .ui-pausebtn, body:has(.g-screen.on.pf-done) #run, body:has(.g-screen.on.pf-done) :is(.g-dharma, .g-feed, #minimap, .g-top, #labels) { visibility: hidden; }   /* the card alone: no touch buttons over it */
   .g-screen.pf-done { background: radial-gradient(ellipse at center, rgba(20, 14, 6, 0.35), rgba(6, 4, 2, 0.8)); }
   .pfc { width: min(440px, 92vw); max-height: 94vh; overflow: auto; padding: 20px 24px 18px; background: rgba(14, 10, 6, 0.86); border: 1px solid rgba(217, 164, 65, 0.5); border-radius: 10px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); text-align: center; color: var(--u-ink); font-family: var(--sans); animation: pfcin 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #game-ui.hi .pfc { font-family: var(--deva), var(--sans); }

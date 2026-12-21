@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { hmw } from './hudmode_words.js';
 import { gpsTarget } from './radar.js';
+import { clueArea } from './guidance.js';
 
 const SHOW_MS = 4000, PEEK_MS = 6000;
 const CSS = `
@@ -92,7 +93,7 @@ export class HudMode {
     if (mode !== 'classic') {
       bars = now - this.barsT < SHOW_MS || fight || heat > 0 || h.hp() < 40;
       status = now - this.statT < SHOW_MS || fight;
-      radar = mode === 'fade' && (riding || mission || heat > 0 || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
+      radar = mode === 'fade' && (riding || mission || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
       if (first) { radar = false; bars = bars && fight; status = false; }
     }
     // (the tests: the bars' age at the frame that hid them, and at the frame before; a slow computer's frames are seconds apart)
@@ -124,13 +125,13 @@ export class HudMode {
     const me = h.world && h.world.toWorldKm ? h.world.toWorldKm(h.state.pos) : null;
     const brg = (p) => THREE.MathUtils.radToDeg(Math.atan2(p.x - me.x, p.y - me.y));
     const tg = me && gpsTarget();
-    if (tg) put(this.goEl, brg(tg)); else this.goEl.style.display = 'none';
+    if (tg) put(this.goEl, brg(clueArea(tg.kind, tg, me) || tg)); else this.goEl.style.display = 'none';      // (Clues mode: the circle's middle)
     const pl = [];
     if (me && g && g.hud && g.blipPos) for (const b of g.hud.blips.values()) {
       const kind = b.kind === 'giver' ? 'giver' : b.kind === 'side' ? 'side' : b.kind === 'event' ? 'event' : null; if (!kind) continue;
       let p = null; try { p = g.blipPos(b); } catch { p = null; } if (!p) continue;
       const d = Math.hypot(p.x - me.x, p.y - me.y); if (d > 1.5 || d < 0.008) continue;
-      pl.push({ kind, deg: brg(p), d }); if (pl.length >= 8) break;
+      pl.push({ kind, deg: brg(clueArea(b.kind, p, me) || p), d }); if (pl.length >= 8) break;
     }
     pl.sort((a, b) => a.d - b.d); pl.length = Math.min(pl.length, 4);
     while (this.places.length < pl.length) { const e = document.createElement('i'); this.cmp.appendChild(e); this.places.push(e); }

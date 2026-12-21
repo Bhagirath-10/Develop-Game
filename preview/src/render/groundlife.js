@@ -101,11 +101,13 @@ function mergeSimple(geos) {
 
 // wind sway and growing out of the ground with distance, for an instanced material
 function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
-  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 } };
+  // (uGust, uGustO: the wind's gust of Settings > Guide > Wind, src/game/guide.js: a band of bent grass that runs out
+  // from uGustO along the direction uGust.xy; uGust.z its strength, 0 at rest; uGust.w how far the band has run, m)
+  mat.userData.uniforms = { uTime: { value: 0 }, uRadius: { value: 40 }, uGust: { value: new THREE.Vector4(1, 0, 0, 0) }, uGustO: { value: new THREE.Vector2() } };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uRadius;\nuniform vec4 uGust;\nuniform vec2 uGustO;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         {
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -118,6 +120,14 @@ function swaying(mat, key, { sway = 0.08, flat = false } = {}) {
           transformed.z += 0.5 * w * ${sway.toFixed(3)} * gust * hgt;`}
           transformed *= grow;
         }`);
+    if (!flat) sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
+        if (uGust.z > 0.0) {
+          vec2 rel = mvPosition.xz - uGustO; float al = dot(rel, uGust.xy); float lat = abs(rel.x * uGust.y - rel.y * uGust.x);
+          float wv = exp(-pow((al - uGust.w) / 7.0, 2.0)) * (1.0 - smoothstep(10.0, 26.0, lat)) * step(-6.0, al);
+          float hh = max(mvPosition.y - instanceMatrix[3][1], 0.0);
+          mvPosition.xz += uGust.xy * (uGust.z * wv * hh * 1.7); mvPosition.y -= uGust.z * wv * hh * 0.3;
+        }
+        mvPosition = modelViewMatrix * mvPosition;`));
   };
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
@@ -439,6 +449,15 @@ export class GroundLife {
       pa.setXYZ(i, pf.p.x, pf.p.y, pf.p.z); la.setXY(i, pf.age, pf.age < 1 ? pf.size : 0);
     });
     pa.needsUpdate = la.needsUpdate = true;
+  }
+  // the wind's gust (src/game/guide.js): o, dir scene x/z (dir a unit vector), front m, strength 0..1 (0: at rest)
+  gust(ox, oz, dx, dz, front, k) {
+    for (const key of ['grass', 'flower']) { const u = this.mats[key].userData.uniforms; u.uGust.value.set(dx, dz, k, front); u.uGustO.value.set(ox, oz); }
+  }
+  // a puff of dust blown by the gust: pos and velocity in scene metres
+  blow(pos, vel, size = 1, life = 1.6) {
+    const pf = this.puffs[this.next]; this.next = (this.next + 1) % this.puffs.length;
+    pf.p.copy(pos); pf.v.copy(vel); pf.age = 0; pf.size = size; pf.life = life;
   }
   setDustColour(c) { this.puffMat.uniforms.col.value.copy(c); }
   shift(d) { for (const pf of this.puffs) pf.p.add(d); this.at = null; }
