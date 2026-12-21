@@ -11,7 +11,8 @@ import { scalePose } from '../game/player/body.js';
 const arm = (u, f, w = 1) => [...u, ...f, w];
 // both hands before the chest, the leaf between them; the head and shoulders bent a little over it
 export const READ_POSE = { armR: arm([0.22, -0.82, 0.5], [-0.32, 0.42, 0.85]), armL: arm([-0.22, -0.82, 0.5], [0.32, 0.42, 0.85]), spine: [0, 0.16, 0] };
-const LEAF_AT = [0.0, 1.13, 0.36];          // in the hero's own frame (+z forward), between the hands
+const LEAF_AT = [0.0, 1.16, 0.38];          // in the hero's own frame (+z forward), between the hands (its ends show past his
+                                             // shoulders from the camera behind him)
 const LEAF_TILT = -1.05;                     // its face turned up toward his eyes
 
 function leafTexture() {
@@ -28,9 +29,9 @@ function leafTexture() {
   return t;
 }
 function leafMesh() {
-  const geo = new THREE.PlaneGeometry(0.42, 0.08, 6, 1);
+  const geo = new THREE.PlaneGeometry(0.54, 0.085, 6, 1);
   const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.21; p.setZ(i, -0.025 * u * u); }      // the leaf curls at its ends
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.27; p.setZ(i, -0.025 * u * u); }      // the leaf curls at its ends
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: leafTexture(), side: THREE.DoubleSide }));
   m.name = 'patra_leaf'; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false;
