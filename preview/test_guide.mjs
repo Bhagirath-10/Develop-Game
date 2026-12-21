@@ -320,9 +320,14 @@ async function run(name, opts) {
     const at = { x: Math.round(W * 0.6), y: Math.round(H * 0.62) };
     const onCanvas = await E((p) => { const e = document.elementFromPoint(p.x, p.y); return e && e.tagName === 'CANVAS'; }, at);
     check('the swipe starts on the 3D view (no button under it)', onCanvas, at);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x, y: at.y, id: 3 }] });
-    for (let i = 1; i <= 3; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + i, y: at.y - i * 45, id: 3 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // (a flick of 0.2 s by the touches' own times: on a slow software-drawn page each event waits a frame to be handled)
+    const flick = async (x, y, id) => {
+      const t = Date.now() / 1000;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id }], timestamp: t });
+      for (let i = 1; i <= 3; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i, y: y - i * 45, id }], timestamp: t + i * 0.05 });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t + 0.2 });
+    };
+    await flick(at.x, at.y, 3);
     await frames(3);
     const sg = await GD('lastGust');
     check('Wind on a phone: a swipe up on the right half sends the gust', !!sg && sg.ok && sg.src === 'swipe', { sg, look: await E(() => window.__preview.hero._h.ui.lastLook || null) });
@@ -331,9 +336,7 @@ async function run(name, opts) {
     // a swipe on the left half (the stick) does not
     await sleep(1500);
     const before = await GD('lastGust');
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 160, y: 250, id: 4 }] });
-    for (let i = 1; i <= 3; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 160, y: 250 - i * 45, id: 4 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await flick(160, 250, 4);
     await frames(3);
     const after = await GD('lastGust');
     check('a swipe up on the left half (the stick) sends no gust', JSON.stringify(after) === JSON.stringify(before), { before, after });
