@@ -3,7 +3,9 @@
 //   - Crimes come as `Crime` events on the bus (the contract of the GTA wave: { kind, pos (scene), victimId, witnessed }).
 //     melee.js strikeInnocent emits strike_person; blows on a watchman (NpcHurt / NpcDown) are strike_guard /
 //     down_guard / kill_guard here.  A crime on a person counts only if someone else saw it (a person within 30 m with
-//     a line of sight, a watchman within 45 m); one on the watch is always seen.
+//     a line of sight, a watchman within 45 m); one on the watch is always seen.  Who saw it decides when the watch
+//     knows (doc 18 CE4, heat_witness.js): a watchman at once, a guard blows the conch (at once), a townsman runs to the
+//     watch post first (he can be stopped); `witnessed: true` on the event is at once, `false` never.
 //   - The watch: men with staves (npc_x_watchman) come from out of the camera's view 35-50 m away, more with the level
 //     (at most 6), and are replaced every ~8 s while some are down or left behind.  They chase the hero only while they
 //     see him (45 m in their view, or 12 m; sneaking in cover hides him), else they search round where he was last seen.
@@ -21,6 +23,7 @@ import { hw } from './heat_words.js';
 import { actorsNear } from './actors.js';
 import { WATER_Y } from './moves.js';
 import { WatchEyes } from './heat_eyes.js';
+import { Witnesses } from './heat_witness.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
@@ -54,6 +57,7 @@ export class Heat {
     this.blowBy = null; this.busting = false; this.parley = null; this.log = [];
     this.heroF0 = V(); this.ai = (n, hero, dt) => this.think(n, hero, dt);
     this.eyes = new WatchEyes(this);
+    this.wit = new Witnesses(this, HEAT);           // who saw it: a runner to the watch post, a guard's conch (CE4)
     const b = g.bus;
     b.on('Crime', (e) => this.onCrime(e));
     b.on('NpcHurt', (e) => { const n = this.watchman(e.entityId); if (n) this.crimeOnWatch('strike_guard', n); });
@@ -105,21 +109,41 @@ export class Heat {
     if (!rule) return;                                    // brandish and the like: panic, no heat
     if (this.quiet()) { this.log.push(`quiet ${kind}`); return; }
     const pos = e.pos || this.g.state.pos;
-    const seen = /_guard$/.test(kind) ? true : e.witnessed !== undefined ? !!e.witnessed : this.witnessed(pos, e.victimId);
-    this.log.push(`${kind} ${seen ? 'seen' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
+    // (who saw it: the witness module; a townsman's word comes later, through report(); nobody: the event says so to
+    // the others who hear it, echoes.js and the like)
+    let seen, v = null;
+    if (/_guard$/.test(kind)) seen = true;
+    else if (e.witnessed !== undefined) seen = !!e.witnessed;
+    else { v = this.wit.onCrime(kind, pos, e.victimId); seen = v === true; if (v === false) e.witnessed = false; }
+    this.log.push(`${kind} ${seen ? 'seen' : v === 'later' ? 'witness' : 'unseen'}`); if (this.log.length > 30) this.log.shift();
     if (!seen) return;
+    this.raise(kind, V(pos.x, pos.y, pos.z).sub(this.g.root.position), true);
+  }
+  // the watch knows of a crime at crime (frame 0).  here: they know where the hero is (a watchman or a guard saw it, or
+  // the witness tells them he is still near the place); else they search the place.  look: what he looked like then.
+  raise(kind, crime, here, look) {
     if (this.parley) this.closeYield();
-    const L0 = this.level, L = Math.min(5, rule(L0));
+    const L0 = this.level, L = Math.min(5, RULES[kind](L0));
     this.heroF0.copy(this.g.state.pos).sub(this.g.root.position);
-    this.lastSeen = (this.lastSeen || V()).copy(this.heroF0);
-    this.eyes.crime(V(pos.x, pos.y, pos.z).sub(this.g.root.position), L > L0 ? (L0 === 0 ? 'new' : 'up') : null);
-    const was = this.seen; this.seen = true; this.seenHold = 3; this.unseenT = 0;
+    if (here) this.lastSeen = (this.lastSeen || V()).copy(this.heroF0);
+    else if (!this.lastSeen || L > L0) this.lastSeen = (this.lastSeen || V()).copy(crime);
+    this.eyes.crime(crime, L > L0 ? (L0 === 0 ? 'new' : 'up') : null, look);
+    const was = this.seen;
+    if (here) { this.seen = true; this.seenHold = 3; }
+    this.unseenT = 0;
     if (L > L0) {
       this.level = L; this.burst = Math.max(0, HEAT.count[L] - this.standingCount()); this.spawnT = Math.min(this.spawnT, 0.3);
       for (const n of this.list) if (n.mode === 'leave' && !n.down && !n.gone) this.enlist(n);   // the ones walking off turn back
-      this.shout(L0 === 0 ? 'shout_halt' : 'shout_seize', true);
+      if (here) this.shout(L0 === 0 ? 'shout_halt' : 'shout_seize', true);
       this.emit();
-    } else if (!was) this.emit();
+    } else if (was !== this.seen) this.emit();
+  }
+  // a witness got to the watch post (heat_witness.js): the deed he saw counts now (not in a mission's own fight)
+  report(kind, crime, near, look) {
+    if (!RULES[kind]) return;
+    if (this.quiet()) { this.log.push(`quiet ${kind}`); return; }
+    this.log.push(`${kind} seen`); this.log.push('told'); if (this.log.length > 30) this.log.shift();
+    this.raise(kind, crime, near, look);
   }
   // did anyone else see it?  a watchman within 45 m, a person within 30 m with a clear line to it
   witnessed(pos, victimId) {
@@ -143,6 +167,7 @@ export class Heat {
     this.t += dt;
     if (this.parley) this.updateYield();
     this.eyes.update(dt);
+    this.wit.update(dt);
     if (!this.level && !this.list.length) { if (this.hudOn) this.drawHud(); return; }
     const hero = this.heroF0.copy(g.state.pos).sub(g.root.position);
     const frozen = g.inputLocked() || this.busting;
@@ -320,7 +345,7 @@ export class Heat {
     const was = this.level;
     this.level = 0; this.seen = false; this.unseenT = 0; this.seenHold = 0; this.burst = 0;
     if (this.parley) this.closeYield();
-    if (quietly) this.eyes.forgive();                    // the fine, a bribe, the cells, seized, a new mission: forgiven
+    if (quietly) { this.eyes.forgive(); this.wit.forgive(); }   // the fine, a bribe, the cells, seized, a new mission: forgiven
     for (const n of this.list) if (!n.down && !n.dead) { n.mode = 'leave'; n.task = null; n.faceTarget = null; n.goal = null; n.sees = false; n.hotSeen = null; }
     if (was > 0) {
       if (!quietly) this.g.hud.toast(this.w('lost'), 3);
@@ -334,7 +359,7 @@ export class Heat {
     const was = this.level;
     this.clear(true);
     for (const n of [...this.list]) this.park(n);
-    this.lastSeen = null; if (keep) this.eyes.forgive(); else this.eyes.reset();
+    this.lastSeen = null; if (keep) this.eyes.forgive(); else { this.eyes.reset(); this.wit.reset(); }
     if (was > 0) this.emit();
   }
   canPay(n) { const g = this.g; return g.purse ? g.purse.can(n) : g.money >= n - 1e-9; }
@@ -503,7 +528,7 @@ export class Heat {
           guards: H.list.map((n) => ({ id: n.id, mode: n.mode, sees: !!n.sees, task: n.task, down: !!n.down, hp: Math.round(n.hp ?? 100), loaded: !!n.loaded, dist: r1(fd(n.pos, hero)), inView: H.inView(n.pos) })),
           pool: H.pool.length, parley: H.parley ? H.parley.opts.map((o) => o.id) : null, canYield: H.canYield(), busting: H.busting, log: H.log.slice(-12),
           hud: H.el ? { on: H.el.classList.contains('on'), filled: H.el.querySelectorAll('i.f').length, unseen: H.el.classList.contains('unseen') } : null,
-          money: g.money, hp: Math.round(g.sys.heroHp), hour: g.hour, day: g.sys.day, shout: H.lastShout || null, eyes: H.eyes.state() };
+          money: g.money, hp: Math.round(g.sys.heroHp), hour: g.hour, day: g.sys.day, shout: H.lastShout || null, eyes: H.eyes.state(), wit: H.wit.state() };
       },
       crime: (kind, witnessed) => { g.bus.emit('Crime', { kind, pos: g.state.pos.clone(), victimId: null, witnessed }); return H.level; },
       // a watchman (the nearest standing one) put next to the hero, facing him
@@ -524,6 +549,7 @@ export class Heat {
       setHp: (n) => { g.sys.heroHp = n; },
       reset: () => H.reset(),
       pick: (id) => H.pick(id),
+      wit: H.wit.testApi(),
       _h: H,
     };
   }
