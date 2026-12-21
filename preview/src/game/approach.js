@@ -53,7 +53,7 @@ export class PlanCard {
     const need = locked.flatMap((w) => w.preps.filter((p) => !p.done));
     wrap.innerHTML = `<div class="pc" role="dialog"><small class="pc-k">${esc(aw(lang, 'head'))}</small><h2>${esc(c ? g.text(c.def.title) : '')}</h2>` +
       `<div class="pc-row n${this.list.length}">${this.list.map((w, i) => this.wayHtml(w, i, touch)).join('')}</div>` +
-      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span><b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}. ${esc(aw(lang, 'find'))}</span>` +
+      (need.length ? `<div class="pc-foot" data-ui="plan_foot"><span><b>${esc(aw(lang, 'do_first'))}</b> ${esc(need[0].title)}${lang === 'hi' ? '।' : '.'} ${esc(aw(lang, 'find'))}</span>` +
         `<button type="button" class="pc-prep-btn" data-ui="plan_prep">${esc(aw(lang, 'prep_first'))}</button></div>` : '') +
       `</div>`;
     for (const b of wrap.querySelectorAll('.pc-way')) b.addEventListener('click', (e) => { e.stopPropagation(); this.pick(b.dataset.way); });
