@@ -56,7 +56,7 @@
         {"id": "choose_way", "type": "choose", "hud": {"key": "m.ch08_the_western_march.o.choose_way", "en": "Choose your way in.", "hi": "भीतर जाने का रास्ता चुनो।"}, "params": {"from": "approaches"}}
       ],
       "on_exit": [ {"do": "despawn", "id": "nakula_camp"} ],
-      "next": [{"if": {"type": "approach_is", "approach": "storm_gate"}, "goto": "storm_gate"}, {"if": {"type": "approach_is", "approach": "talk_terms"}, "goto": "parley_walk"}, {"goto": "the_hill_fort"}]
+      "next": [{"if": {"type": "approach_is", "approach": "storm_gate"}, "goto": "storm_ride"}, {"if": {"type": "approach_is", "approach": "talk_terms"}, "goto": "parley_ride"}, {"goto": "the_hill_fort"}]
     },
     {
       "id": "the_hill_fort",
@@ -171,7 +171,7 @@
       "next": "horses_home"
     },
     {
-      "id": "storm_gate",
+      "id": "storm_ride",
       "checkpoint": true,
       "on_enter": [
         {"do": "despawn", "id": "elder"},
@@ -180,7 +180,17 @@
         {"do": "fade_in"},
         {"do": "spawn_npc", "id": "nakula_dawn", "npc": "npc_nakula", "model": "warrior_prince", "location": "loc_prasthala"},
         {"do": "spawn_npc", "id": "kshema_dawn", "npc": "npc_o_kshema", "model": "soldier", "location": "loc_prasthala"},
-        {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"},
+        {"do": "spawn_npc", "id": "nakula_riders", "npc": "npc_s_cavalry", "model": "horseman_group", "location": "loc_prasthala"}
+      ],
+      "objectives": [
+        {"id": "ride_to_gate", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_gate", "en": "Ride to the front gate with Nakula.", "hi": "नकुल के साथ सामने के द्वार तक चलो।"}, "location": "loc_prasthala", "radius_m": 60}
+      ],
+      "next": "storm_gate"
+    },
+    {
+      "id": "storm_gate",
+      "checkpoint": true,
+      "on_enter": [
         {"do": "spawn_npc", "id": "gate_men", "npc": "npc_x_trigarta_guard", "model": "hill_warrior_group", "location": "loc_prasthala"},
         {"do": "set_npc_task", "id": "gate_men", "task": "fight_player"},
         {"do": "play_dialogue", "conversation": "c_storm"}
@@ -225,15 +235,30 @@
       "next": "horses_home"
     },
     {
-      "id": "parley_walk",
+      "id": "parley_ride",
       "checkpoint": true,
       "on_enter": [
+        {"do": "despawn", "id": "elder"},
         {"do": "fade_out"},
         {"do": "set_time", "hour": 9},
         {"do": "fade_in"},
-        {"do": "set_npc_task", "id": "elder", "task": "follow_player"},
+        {"do": "spawn_npc", "id": "elder_hill", "npc": "npc_x_abhira_elder", "model": "abhira_elder", "location": "loc_prasthala_goat_path"},
         {"do": "spawn_npc", "id": "gate_watch", "npc": "npc_x_trigarta_guard", "model": "hill_warrior", "location": "loc_prasthala"},
-        {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"},
+        {"do": "set_npc_task", "id": "gate_watch", "task": "stand_guard"}
+      ],
+      "objectives": [
+        {"id": "ride_to_elder", "type": "go_to", "hud": {"key": "m.ch08_the_western_march.o.ride_to_elder", "en": "Meet the elder at the foot of the hill.", "hi": "पहाड़ी के नीचे बुज़ुर्ग से मिलो।"}, "location": "loc_prasthala_goat_path", "radius_m": 25}
+      ],
+      "fail": [
+        {"id": "broke_truce", "when": {"type": "any", "of": [{"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_guard"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_lord"}, {"type": "npc_hurt_by_player", "npc": "npc_x_trigarta_youth"}, {"type": "npc_hurt_by_player", "npc": "npc_x_abhira_elder"}]}, "reason": {"key": "m.ch08_the_western_march.f.truce", "en": "You struck a hill man. The talks are over.", "hi": "तुमने एक पहाड़ी आदमी पर वार किया। बात ख़त्म।"}}
+      ],
+      "next": "parley_walk"
+    },
+    {
+      "id": "parley_walk",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_npc_task", "id": "elder_hill", "task": "follow_player"},
         {"do": "play_dialogue", "conversation": "c_parley_walk"}
       ],
       "objectives": [
