@@ -609,6 +609,8 @@ async function playLater(P, n, id, look) {
   res.seconds = Math.round((Date.now() - t0) / 1000);
   res.status = ap.status; res.why = ap.why; res.fails = ap.fails; res.stages = seen; res.choices = choices; res.simSeconds = ap.simSeconds; res.notes = ap.notes;
   check(`later ${tag}: ${id} is played to its end`, ap.status === 'passed' || (s.mission !== 'stage' && s.lastResult && s.lastResult.passed), { status: ap.status, why: ap.why, stage: ap.stage, seen, fails: ap.fails });
+  check(`later ${tag}: the Start at the story marker starts the story mission (not a side job on the same spot)`, (s.lastResult && s.lastResult.missionId ? s.lastResult.missionId === id : true) && ap.def === id, { def: ap.def, last: s.lastResult && s.lastResult.missionId });
+  if (look.big) check(`later ${tag}: the great choice is staged ("This choice is remembered")`, choices.some((c) => c.big && /remembered/i.test(c.title || '')), choices.map((c) => ({ big: c.big, title: c.title, rows: c.rows })));
   for (const c of choices) check(`later ${tag}: an answer list fits (no cut, no overlap, short lines)`, c.audit.cut.length === 0 && c.audit.overlap.length === 0 && c.audit.off.length === 0, c);
   await E(() => window.__preview.game.autopilot().configure({ on: false }));
   await page.waitForSelector('[data-ui="mission_card"], .g-screen.pass', { timeout: 60000 * SLOW }).catch(() => {});
