@@ -100,6 +100,7 @@
         "en": "Let the Trigartas drive the herds out onto the plain, where the cattle slow them down, and meet them with the mended chariots.",
         "hi": "त्रिगर्तों को झुंड खुले मैदान में हाँकने दो, जहाँ पशु उन्हें धीमा करें, और मरम्मत किए रथों से उनसे मिलो।"
       },
+      "change": {"key": "m.ch12_deed_herds_of_matsya.a.pursuit.change", "en": "Chase them on the plain with mended chariots.", "hi": "मरम्मत किए रथों से मैदान में पीछा।"},
       "prep_missions": [
         "ch12_prep_chariot_wheels",
         "ch12_prep_the_stable_gate"
@@ -132,6 +133,7 @@
         "en": "Wait with the cowherds at the three bends. When the Trigartas drive the stolen herd into the pass, drums and torches turn it back on them.",
         "hi": "तीन मोड़ों पर ग्वालों के साथ प्रतीक्षा करो। जब त्रिगर्त चुराया झुंड दर्रे में हाँकें, ढोल और मशालें उसे उन्हीं पर लौटा दें।"
       },
+      "change": {"key": "m.ch12_deed_herds_of_matsya.a.stampede.change", "en": "Wait in the pass. Drums turn the herd back.", "hi": "दर्रे में रुको। ढोल झुंड को लौटा देंगे।"},
       "prep_missions": [
         "ch12_prep_drums_and_torches",
         "ch12_prep_the_stable_gate"
@@ -316,6 +318,18 @@
           "show_blip": false,
           "params": {
             "conversation": "c_muster"
+          }
+        },
+        {
+          "id": "plan",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.plan",
+            "en": "Choose the plan.",
+            "hi": "योजना चुनो।"
+          },
+          "params": {
+            "from": "approaches"
           }
         }
       ],

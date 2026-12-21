@@ -246,6 +246,18 @@ namespace Rathayuga.Missions
     {
         private string Mode => Def.P("from") ?? (Def.Target == "approaches" || Def.Target == "crew" ? Def.Target : null);
 
+        /// <summary>The "dharma" of the approach with this id in the mission file (0 when it has none).</summary>
+        private int ApproachDharma(string id)
+        {
+            if (!(Ctx.Def.Raw?["approaches"] is JArray aps)) return 0;
+            foreach (JToken t in aps)
+            {
+                if (t is JObject o && (string)o["id"] == id && o["dharma"] != null && (o["dharma"].Type == JTokenType.Integer || o["dharma"].Type == JTokenType.Float))
+                    return (int)o["dharma"];
+            }
+            return 0;
+        }
+
         protected override void OnStart()
         {
             if (Mode == "approaches")
@@ -255,6 +267,9 @@ namespace Rathayuga.Missions
                     if (Ctx.Def.Approaches.Count > 0 && !Ctx.Def.Approaches.Contains(a.ApproachId)) return;
                     Ctx.Approach = a.ApproachId;
                     Ctx.SetFlag("approach", a.ApproachId);
+                    // the approach's Dharma lean (schema: approaches[].dharma), journaled so Retry puts it back
+                    int dharma = ApproachDharma(a.ApproachId);
+                    if (dharma != 0) Ctx.AddDharma(dharma);
                     RuleMet();
                 });
                 if (Ctx.Approach != null) RuleMet();
