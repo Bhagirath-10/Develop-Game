@@ -93,7 +93,7 @@ export class HudMode {
     if (mode !== 'classic') {
       bars = now - this.barsT < SHOW_MS || fight || heat > 0 || h.hp() < 40;
       status = now - this.statT < SHOW_MS || fight;
-      radar = mode === 'fade' && (riding || mission || heat > 0 || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
+      radar = mode === 'fade' && (riding || mission || heat > 0 || !!(g && g.heat && g.heat.wit && g.heat.wit.running()) || !!(h.c.ui && h.c.ui.waypoint) || now - this.peekT < PEEK_MS);
       if (first) { radar = false; bars = bars && fight; status = false; }
     }
     // (the tests: the bars' age at the frame that hid them, and at the frame before; a slow computer's frames are seconds apart)
