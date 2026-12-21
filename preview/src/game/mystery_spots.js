@@ -10,7 +10,7 @@
 // Each is found once per save (the flag 'mystery').  None gives anything: no money, no item, no Kirti percent.
 export const MYSTERIES = [
   // a clay lamp burning on the Ganga at night, drifting south below the river steps, no boat and no one on the bank
-  { id: 'lamp', kind: 'lamp', hours: [20, 4.5], at: [9.7290, 9.3140], to: [9.7310, 9.2860], see: 95, show: 260 },
+  { id: 'lamp', kind: 'lamp', hours: [20, 4.5], at: [9.7540, 9.3150], to: [9.7560, 9.2850], see: 95, show: 260 },
   // bare footprints in the dust of the street inside the west rampart at morning: they turn and end at the wall
   { id: 'prints', kind: 'prints', hours: [5, 10], at: [8.5195, 9.4460], turn: [8.5195, 9.4290], near: 2.6, show: 90 },
   // the south well at dawn: a voice recites down in it; at the rim there is no one, and the voice stops
@@ -19,8 +19,9 @@ export const MYSTERIES = [
   { id: 'deer', kind: 'deer', hours: [5, 8], at: [8.1500, 9.8800], see: 110, flee: 26, show: 220, mist: true },
   // an old spoked chariot wheel half in the earth by the west road: on windy afternoons it hums
   { id: 'wheel', kind: 'wheel', hours: [12.5, 18], at: [8.3500, 9.5100], hear: 26, near: 4, show: 150 },
-  // at dusk someone stands on the west wall walk, south of the ladder; climb up or come near and no one is there
-  { id: 'figure', kind: 'figure', hours: [17, 20.5], at: [8.50760, 9.31800], see: 95, gone: 11, show: 200 },
+  // at dusk someone stands at the inner edge of the west wall walk (seen from the street below), south of the ladder;
+  // climb up or come near and no one is there
+  { id: 'figure', kind: 'figure', hours: [17, 20.5], at: [8.50970, 9.30000], see: 95, gone: 11, show: 200 },
   // at night a war drum beats out on the empty fields west of the herders' tower; at the spot it stops
   { id: 'drum', kind: 'drum', hours: [19, 23.5], at: [8.3970, 8.9030], hear: 150, near: 9, show: 160 },
   // two chariot wheel ruts leave the south road and end in the middle of a field; by day

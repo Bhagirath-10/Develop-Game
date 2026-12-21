@@ -81,6 +81,13 @@ export class Mystery {
     const hit = this.ray.intersectObjects(this.solids(e), false)[0];
     return hit ? hit.point.y : this.ground(p);
   }
+  // the floor the feet stand on at p (a street's packed earth over the terrain): the first surface down from 1.2 m up
+  floor(e, p) {
+    const g = this.ground(p); if (g === null) return 0;
+    this.ray.set(_a.set(p.x, g + 1.2, p.z), DOWN); this.ray.far = 3;
+    const hit = this.ray.intersectObjects(this.solids(e), false)[0];
+    return hit ? hit.point.y : g;
+  }
   // the first solid from p along dir (m), or null
   wallAlong(e, p, dir, far) {
     if (!e.collider) return null;
@@ -185,6 +192,8 @@ export class Mystery {
       spots: () => MYSTERIES.map((d) => ({ ...d })),
       audit: () => m.audit(),
       on: (v = true) => { m.on = !!v; return m.on; },
+      hold: (v = true) => { m.hold = !!v; return m.hold; },          // (a picture before it is seen)
+      inView: (id) => { const L = m.live.get(id); return L ? m.inView(L.target().clone(), 500) : null; },
       reset: () => { m.g.flags.delete(FLAG); m.str = undefined; m.dropAll(); m.rest.clear(); m.sync(); return true; },
       setHour: (hr) => { m.g.setHour(hr); return m.hour(); },
       setDay: (d) => { if (m.g.sys) m.g.sys.day = d; return m.day(); },
@@ -197,6 +206,8 @@ export class Mystery {
         m.state.pos.copy(p); m.state.vy = 0; if (m.h.moves) { m.h.moves.air = false; m.h.moves.vy = 0; }
         m.acc = 1; return sc(p);
       },
+      // stand by a thing built now: dx, dz metres from its point (scene), on the ground
+      standBy: (id, dx = 1, dz = 0) => { const L = m.live.get(id); if (!L) return null; const p = L.target().clone(); p.x += dx; p.z += dz; p.y = m.ground(p); m.state.pos.copy(p); m.state.vy = 0; if (m.h.moves) { m.h.moves.air = false; m.h.moves.vy = 0; } m.acc = 1; return sc(p); },
       lookAt: (id, pitch) => {
         const L = m.live.get(id); const def = MYSTERIES.find((d) => d.id === id); if (!def) return false;
         const p = L ? L.target() : m.local(def.at, m.ground(m.local(def.at)) ?? 0);
@@ -222,7 +233,8 @@ class Thing {
   step() {}
   target() { return this.obj ? this.obj.position : this.m.local(this.def.at); }
   info() { return { seenT: +this.seenT.toFixed(2), leaving: this.leaving }; }
-  add(o) { this.obj = o; this.m.group.add(o); return o; }
+  // (drawn after the see-through ground layers and the river: they would cover a print, a rut, a light on the water)
+  add(o) { this.obj = o; o.traverse((x) => { if (x.material && x.material.transparent) x.renderOrder = 4; }); this.m.group.add(o); return o; }
   dispose() {
     if (!this.obj) return; this.m.group.remove(this.obj);
     this.obj.traverse((o) => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((x) => { if (x.map && !x.map.userData.shared) x.map.dispose(); x.dispose(); }); });
@@ -230,7 +242,7 @@ class Thing {
   }
   heroD(p) { const me = this.m.state.pos; return Math.hypot(p.x - me.x, p.z - me.z); }
   // seen: in view for SEE_S
-  look(p, d, s) { if (this.m.inView(p, d)) this.seenT += s; else this.seenT = Math.max(0, this.seenT - s * 0.5); return this.seenT >= SEE_S; }
+  look(p, d, s) { if (this.m.hold) return false; if (this.m.inView(p, d)) this.seenT += s; else this.seenT = Math.max(0, this.seenT - s * 0.5); return this.seenT >= SEE_S; }
 }
 
 // ---- the lamp on the river: a clay diya with a flame and a soft halo, drifting with the water (130 s from at to to)
@@ -243,9 +255,12 @@ class Lamp extends Thing {
     const leaf = new THREE.Mesh(new THREE.CircleGeometry(0.26, 8).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3e5a24, roughness: 0.8, side: THREE.DoubleSide }));
     leaf.scale.set(1, 1, 0.7); g.add(leaf);                     // it rides on a leaf plate, as river lamps do
     const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    flame.scale.set(0.45, 0.6, 1); flame.position.y = 0.2; g.add(flame);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff9a40, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    halo.scale.set(3.2, 3.2, 1); halo.position.y = 0.25; g.add(halo);
+    flame.scale.set(0.9, 1.2, 1); flame.position.y = 0.22; g.add(flame);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff9a40, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    halo.scale.set(7, 7, 1); halo.position.y = 0.3; g.add(halo);
+    // its light on the water: a long soft streak toward the eye
+    const streak = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 7).rotateX(-Math.PI / 2).translate(0, 0.01, 3.2), new THREE.MeshBasicMaterial({ map: glowTex(), color: 0xff9030, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    g.add(streak); this.streak = streak;
     this.flame = flame; this.halo = halo; this.k = 0; this.fade = 1;
     this.a = m.local(def.at, WATER_Y); this.b = m.local(def.to, WATER_Y);
     this.add(g); this.place(0);
@@ -258,8 +273,10 @@ class Lamp extends Thing {
   frame(dt) {
     this.place(dt);
     const fl = 0.85 + 0.15 * Math.sin(this.m.t * 17) * Math.sin(this.m.t * 7.3);
-    this.flame.scale.set(0.45 * fl, 0.6 * fl, 1); this.flame.material.opacity = this.fade;
-    this.halo.material.opacity = 0.45 * fl * this.fade;
+    this.flame.scale.set(0.9 * fl, 1.2 * fl, 1); this.flame.material.opacity = this.fade;
+    this.halo.material.opacity = 0.85 * fl * this.fade; this.streak.material.opacity = 0.5 * fl * this.fade;
+    // the streak lies toward the camera
+    const cam = this.m.camera; if (cam) this.streak.rotation.y = Math.atan2(cam.position.x - this.obj.position.x, cam.position.z - this.obj.position.z) - this.obj.rotation.y;
     if (this.leaving) { this.fade = Math.max(0, this.fade - dt / 2.5); }
   }
   step(s) {
@@ -284,17 +301,17 @@ class Prints extends Thing {
     const pts = [];
     const walk = (p0, p1, startFoot) => {
       const d = p1.clone().sub(p0).setY(0); const L = d.length(); d.normalize(); const side = V(-d.z, 0, d.x);
-      const n = Math.max(1, Math.floor(L / 0.72));
+      const n = Math.max(1, Math.floor(L / 0.8));
       for (let i = 0; i <= n; i++) { const f = (i + startFoot) % 2 ? 1 : -1; const p = p0.clone().addScaledVector(d, (L * i) / n).addScaledVector(side, f * 0.12); pts.push({ p, yaw: Math.atan2(d.x, d.z), f }); }
       return n + 1;
     };
-    const n1 = walk(a, t, 0); walk(t.clone().addScaledVector(dir, 0.72), end, n1);
+    const n1 = walk(a, t, 0); walk(t.clone().addScaledVector(dir, 0.8), end, n1);
     const geo = footGeometry();
-    const mat = new THREE.MeshBasicMaterial({ color: 0x3b2a1a, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const mat = new THREE.MeshBasicMaterial({ color: 0x140c05, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     const inst = new THREE.InstancedMesh(geo, mat, pts.length); inst.name = 'mystery_prints'; inst.frustumCulled = false;
     pts.forEach((x, i) => {
-      x.p.y = (m.ground(x.p) ?? 0) + 0.02;
-      _q.setFromEuler(_e.set(0, x.yaw, 0)); _s.set(x.f, 1, 1);          // the left foot mirrored
+      x.p.y = m.floor(e, x.p) + 0.03;
+      _q.setFromEuler(_e.set(0, x.yaw, 0)); _s.set(x.f * 1.5, 1, 1.5);          // the left foot mirrored
       inst.setMatrixAt(i, _m.compose(x.p, _q, _s));
     });
     this.end = pts[pts.length - 1].p.clone(); this.n = pts.length;
@@ -335,7 +352,7 @@ class Deer extends Thing {
     for (let i = 0; i < (RQ.phone ? 5 : 8); i++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), color: 0xe8ecef, transparent: true, opacity: 0.0, depthWrite: false, fog: false }));
       const a = (i / 8) * Math.PI * 2, r = 3 + (i % 3) * 3;
-      sp.position.set(Math.cos(a) * r, 1.0 + (i % 2) * 0.6, Math.sin(a) * r); const k = 9 + (i % 3) * 4; sp.scale.set(k, k * 0.45, 1); sp.userData.ph = i * 1.7;
+      sp.position.set(Math.cos(a) * r, 1.0 + (i % 2) * 0.6, Math.sin(a) * r); const k = 9 + (i % 3) * 4; sp.scale.set(k, k * 0.6, 1); sp.userData.ph = i * 1.7;
       g.add(sp); this.mist.push(sp);
     }
     this.alpha = 1; this.head = 0;
@@ -344,7 +361,7 @@ class Deer extends Thing {
   target() { return _b.copy(this.obj.position).setY(this.obj.position.y + 1.1); }
   frame(dt) {
     const t = this.m.t;
-    for (const sp of this.mist) { sp.material.opacity = 0.42 * Math.min(1, t * 0.5) * (0.8 + 0.2 * Math.sin(t * 0.3 + sp.userData.ph)); sp.position.x += Math.sin(t * 0.1 + sp.userData.ph) * dt * 0.15; }
+    for (const sp of this.mist) { sp.material.opacity = 0.5 * Math.min(1, t * 0.5) * (0.8 + 0.2 * Math.sin(t * 0.3 + sp.userData.ph)); sp.position.x += Math.sin(t * 0.1 + sp.userData.ph) * dt * 0.15; }
     // grazing: the neck dips and rises; alarmed: up
     const want = this.leaving ? 0 : 0.55 + 0.25 * Math.sin(t * 0.7);
     this.head += (want - this.head) * Math.min(1, dt * 3); this.body.userData.neck.rotation.x = this.head;
@@ -368,7 +385,7 @@ class Wheel extends Thing {
   constructor(m, def) {
     super(m, def);
     const p = m.local(def.at); p.y = m.ground(p) ?? 0;
-    const w = wheelMesh(); w.position.copy(p).setY(p.y - 0.28); w.rotation.set(0.32, 0.9, 0.18);
+    const w = wheelMesh(); w.scale.setScalar(1.25); w.position.copy(p).setY(p.y - 0.3); w.rotation.set(1.05, 0.9, 0.25);      // leaning far over, a third under the earth
     this.add(w); this.next = 0; this.hums = 0;
   }
   target() { return _b.copy(this.obj.position).setY(this.obj.position.y + 0.4); }
