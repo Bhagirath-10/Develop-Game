@@ -65,7 +65,7 @@ async function openPage(name, opts, query = '?q=low') {
   };
   await go();
   const E = (fn, a) => page.evaluate(fn, a);
-  const le = await E(() => window.__preview.errors.slice());
+  const le = await E(() => { const P = window.__preview; try { const st = P.state(); window.__start = { x: st.x_km, y: st.y_km }; } catch { /* */ } return P.errors.slice(); });
   check(`${name}: page loaded`, le.length === 0, le);
   const frames = async (k) => { const f0 = await E(() => window.__preview.frames); await page.waitForFunction((f) => window.__preview.frames >= f, f0 + k, { timeout: 240000 }); };
   const shot = async (file, note) => { if ((await E(() => window.__preview.ui.mode())) === 'play') await frames(2); else await sleep(700); const f = path.join(OUT, `${name}_${file}.png`); await page.screenshot({ path: f, timeout: 300000 }); report.shots.push({ file: path.relative(HERE, f), note }); };
@@ -217,7 +217,7 @@ async function partCamera(P, tag) {
   // 1. a low tree crown, the rider's head in it: trees whose crown hangs low (over the ground at the trunk), the hero
   // on his horse under the crown facing out, the camera behind him in the leaves; the first set-up where the line
   // from the camera to his head meets leaves is checked
-  const trees = await E(() => {
+  const findTrees = () => E(() => {
     const P = window.__preview, h = P.hero._h, world = h.world; const M = [[13.8, 7.7], [12.5, 7.2], [10.4, 5.0], [9.9, 4.8], [12.5, 6.3], [10.8, 5.3], [7.3, 3.7]];
     const me = h.state.pos; const out = [];
     for (const e of world.tiles.values()) for (const t of e.place.trees || []) {
@@ -235,6 +235,14 @@ async function partCamera(P, tag) {
     for (const o of out) o.drawn = drawn.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 0.8);
     return out.sort((a, b) => (b.drawn - a.drawn) || (a.d - b.d)).slice(0, 4);
   });
+  let trees = await findTrees();
+  // none drawn with its real model near him (the parts before took him far off): back to where he began, where the
+  // near trees are drawn, and looked for again
+  if (!trees.some((t) => t.drawn)) {
+    await E(() => { const P = window.__preview, h = P.hero._h; if (h.mount.riding) h.mount.dismount(true); if (window.__start) P.teleportKm(window.__start.x, window.__start.y); });
+    await P.waitFor(() => { const n = window.__preview.hero._h.c.scene.getObjectByName('near_trees'); return n && n.children.some((m) => m.count > 0); }, null, 60000);
+    await frames(20); trees = await findTrees();
+  }
   let tree = null, t1 = null;
   for (const tr of trees) {
     for (const [k, pitch] of [[0.35, -0.35], [0.6, -0.5], [0.35, -0.6]]) {
