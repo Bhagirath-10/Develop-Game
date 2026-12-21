@@ -61,7 +61,7 @@ export const PW = {
 
 // the letters, in the order they are offered (the first that may come, comes)
 export const LETTERS = [
-  { id: 'shanku_dawn', from: 'shanku', until: 1, place: 'loc_school_armoury', when: (s) => s.ch === 1 && !s.passed('ch01_school_of_arms') && s.free >= 20,
+  { id: 'shanku_dawn', from: 'shanku', until: 1, place: 'loc_school_armoury', when: (s) => s.ch === 1 && !s.passed('ch01_school_of_arms') && s.free >= 20, done: (s) => s.passed('ch01_school_of_arms'),
     subject: { en: 'Before the princes wake', hi: 'राजकुमारों के जागने से पहले' },
     body: { en: 'Boy. The bows are by the armoury door. Take them to the range before the princes come. — Shanku',
       hi: 'लड़के! धनुष शस्त्रागार के द्वार पर हैं। राजकुमारों के आने से पहले उन्हें मैदान ले जाओ। — शंकु' } },
