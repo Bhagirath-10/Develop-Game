@@ -317,6 +317,18 @@
           "params": {
             "conversation": "c_muster"
           }
+        },
+        {
+          "id": "plan",
+          "type": "choose",
+          "hud": {
+            "key": "m.ch12_deed_herds_of_matsya.o.plan",
+            "en": "Choose the plan.",
+            "hi": "योजना चुनो।"
+          },
+          "params": {
+            "from": "approaches"
+          }
         }
       ],
       "next": [

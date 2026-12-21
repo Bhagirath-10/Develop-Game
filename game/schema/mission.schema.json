@@ -84,7 +84,7 @@
     },
 
     "approaches": {
-      "description": "Choices of how to do the mission (like the smart or loud approach of a GTA V heist). The chosen id is stored in the flag 'approach'.",
+      "description": "Choices of how to do the mission (like the smart or loud approach of a GTA V heist; doc 18 MS9). A choose objective with params.from 'approaches' shows them on the plan card; the chosen id is stored in the flag 'approach' and stage branches test it with approach_is.",
       "type": "array",
       "items": {
         "type": "object",
@@ -94,9 +94,10 @@
           "id": { "$ref": "#/$defs/local_id" },
           "title": { "$ref": "#/$defs/text" },
           "description": { "$ref": "#/$defs/text" },
-          "prep_missions": { "type": "array", "items": { "$ref": "#/$defs/mission_id" } },
-          "requires": { "type": "array", "items": { "$ref": "#/$defs/condition" } },
-          "dharma": { "type": "integer", "minimum": -100, "maximum": 100, "description": "Dharma change when this approach is chosen." }
+          "change": { "$ref": "#/$defs/text", "description": "One short line for the plan card (doc 18 MS9): what this way changes in the mission, about 8 words." },
+          "prep_missions": { "type": "array", "items": { "$ref": "#/$defs/mission_id" }, "description": "Prep missions (kind prep) the player does in free roam first; the plan card shows them as 'Do first' while not passed." },
+          "requires": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "description": "What must hold for this way to be open on the plan card (usually its prep missions passed)." },
+          "dharma": { "type": "integer", "minimum": -100, "maximum": 100, "description": "Dharma change when this approach is chosen (the runner adds it; the plan card shows its lean)." }
         }
       }
     },
