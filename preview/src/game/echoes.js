@@ -145,7 +145,16 @@ export class Echoes {
     else this.add('win', { title, m: e.missionId });
   }
   // the people the hero met: grateful or wronged (keys: the actor's id, its roster id, a victim id of a Crime)
-  keysOf(a) { return typeof a === 'string' ? [a] : [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String); }
+  // one of the epic's people (Bhishma) is the same man as a walker of the review cast ('bhishma') and as a mission's person
+  // or a world giver ('npc_bhishma'): one key for both, so the man he struck still will not talk to him in either body
+  // (not for the roles, npc_a_townsman ...: one townsman struck is not every townsman)
+  keysOf(a) {
+    if (typeof a === 'string') { const w = /^walker:([a-z]+)$/.exec(a) || /^npc_([a-z]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
+    const ks = [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String);
+    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+)$/.exec(r) : /^npc_([a-z]+)$/.exec(r);
+    if (m) ks.push('person:' + m[1]);
+    return ks;
+  }
   mark(a, mood, o = {}) {
     const p = this.st.people; for (const k of this.keysOf(a)) { delete p[k]; p[k] = { mood, t: Math.round(this.st.t), ...o }; }
     const ks = Object.keys(p); for (let i = 0; i < ks.length - 40; i++) delete p[ks[i]];

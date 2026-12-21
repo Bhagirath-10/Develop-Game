@@ -5,11 +5,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PEOPLE } from './kirti_words.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../../..');
 const OUT = path.resolve(HERE, '../../site/assets/game/ui_data.json');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(REPO, f), 'utf8'));
+// the people of the story a mission brings the hero to (Kirti's "People met", kirti_words.js PEOPLE): any of them named
+// in the mission file as an id (`drona` or `npc_drona`: a giver, a speaker, a spawn)
+const CAST = new Map(PEOPLE.flatMap(([id]) => [[id, id], ['npc_' + id, id]]));
+const castOf = (m) => { const out = new Set(); JSON.stringify(m).replace(/"([a-z0-9_]+)"/g, (x, k) => { if (CAST.has(k)) out.add(CAST.get(k)); return x; }); return [...out]; };
 
 // Chapter names, parvas and what happens in the epic: design/gen_boards.py (CH) and doc 02 B2.  The Hindi is a
 // PREVIEW TRANSLATION made for the review page, not yet checked by a translator.
@@ -58,7 +63,7 @@ for (const f of fs.readdirSync(path.join(REPO, 'game/missions')).sort()) {
     letter: m.giver?.blip?.letter ?? null, side: (m.tags || []).find((x) => x === 'pandava_side' || x === 'kaurava_side') || (/_p$/.test(m.id) ? 'pandava_side' : /_k$/.test(m.id) ? 'kaurava_side' : null),
     place: tr.location ?? m.giver?.location ?? null, trigger: tr.type || null, radius: tr.radius_m ?? null, chance: tr.spawn_chance ?? null, ask: tr.ask_to_start !== false,
     colour: m.giver?.blip?.color ?? null, giver: m.giver?.npc ?? null, availability: { requires: av.requires || [], hours: av.hours || null, repeatable: !!av.repeatable, max_kings_men: av.max_kings_men ?? null },
-    replay: !!(m.replay && m.replay.allowed), medals: (m.medals || []).length, great: (m.tags || []).some((x) => x === 'dharma_choice' || x === 'great_dharma_choice') });
+    replay: !!(m.replay && m.replay.allowed), medals: (m.medals || []).length, great: (m.tags || []).some((x) => x === 'dharma_choice' || x === 'great_dharma_choice'), ...(castOf(m).length ? { cast: castOf(m) } : {}) });
 }
 // in story order: a mission comes after the missions its availability waits for (their `<id>.done` flag or pass)
 {

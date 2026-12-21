@@ -294,8 +294,11 @@ export class Mount {
     }
     const to = V(goal.x - x.pos.x, 0, goal.z - x.pos.z); const d = to.length();
     x.comeT = (x.comeT || 0) + dt;
-    if (d < 0.3 || (x.comeT > 40 && d < 6)) {                 // there (or long stuck close by): he waits, turned the way the hero faces
-      if (d >= 0.3) x.pos.copy(h.freeSpot(goal, 2, 0.5));
+    // there; or long on the way close by (a wall, a crowd, the hero walking on): it stands where it is if within reach to
+    // mount, else on free ground by its spot; it always arrives
+    const reach = x.pos.distanceTo(s.pos) < 2.9;
+    if (d < 0.3 || (x.comeT > 12 && (reach || d < 8)) || (reach && s.speed > 0.5 && x.comeT > 3)) {
+      if (d >= 0.3 && !reach) x.pos.copy(h.freeSpot(goal, 2, 0.5));
       x.state = 'waiting'; x.speed = 0; x.yaw = s.yaw; x.comeT = 0; x.side = 0;
     } else if (d < 4.5) {
       // the last metres: straight in at a walk, turning to the hero's way as he stands
