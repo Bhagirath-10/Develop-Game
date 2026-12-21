@@ -190,7 +190,7 @@ function css() {
   .kt-ic svg { width: 22px; height: 22px; } .kt-ic .md-coin { width: 24px; height: 24px; }
   .kt-t { min-width: 0; }
   .kt-t b { display: block; font-size: 15px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kt-t small { display: block; margin-top: 2px; font-size: 12px; color: var(--u-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kt-t small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 2px; font-size: 12px; line-height: 1.25; color: var(--u-dim); overflow: hidden; }   /* the whole line: two rows on a narrow card */
   .kt-g em { font: 600 13px/1 var(--sans); font-style: normal; color: var(--u-gold2); white-space: nowrap; }
   .kt-go { font-style: normal; color: var(--u-dim); font-size: 18px; line-height: 1; }
   .kt-bar { position: absolute; left: 50px; right: 12px; bottom: 6px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
