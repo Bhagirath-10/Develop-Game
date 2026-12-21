@@ -6,7 +6,8 @@
 //   chase    wanted and seen, or riding hard with foes about: the dhol drives fast, the flute in quick runs
 //   combat   foes at hand (the hero's melee.foes()): the mridanga and the dundubhi in a fighting pattern, the dhol under it
 // and stings over them: victory (the dundubhi, a dhol roll, the conch, bells), defeat (falling vina notes, two slow
-// drum strokes, then quiet), the conch for big moments (the watch in force, a fight against many).
+// drum strokes, then quiet), the conch for big moments (the watch in force, a fight against many), the swell under the
+// title at the first ride out of the city.
 // Each layer is a gain node; a mood sets the layer gains with a time constant (fast into a fight, slow back to calm),
 // and a mood holds a few seconds after its reason ends, so the music does not flicker.  The drums play from one step
 // clock on a timer a little ahead of the audio clock (slow frames do not break the rhythm); a light hit is left out
@@ -253,6 +254,12 @@ export class Music {
       duck(0.05, 6);
       o('dundubhi', t0, 0.8); o('dundubhi', t0 + 1.5, 0.55, 0.92);
       [0, -2, -4, -5, -9].forEach((st, i) => o('vina', t0 + 0.3 + i * 0.42, 0.7 - i * 0.07, 2 ** ((st - 12) / 12)));
+    } else if (kind === 'swell') {
+      // the title at the first ride out of the city (src/game/endcards.js): the music rises, bells climb, a flute phrase
+      const b = this.bed.gain; b.cancelScheduledValues(t0); b.setTargetAtTime(1.7, t0, 0.6); b.setTargetAtTime(1, t0 + 4.5, 1.5);
+      o('dundubhi', t0, 0.45); o('ui_start', t0 + 0.4, 0.5, 0.94);
+      [1, 1.122, 1.335, 1.5, 2].forEach((r, i) => o('ghanta', t0 + 0.8 + i * 0.42, 0.32 + i * 0.05, r));
+      if (this.L && this.L.flute) this.phrase(t0 + 1.2);
     } else if (kind === 'conch') {
       duck(0.4, 2.5); this.lastConch = performance.now() / 1000;
       o('ui_start', t0, 0.7, 0.94); o('dundubhi', t0, 0.7);

@@ -11,6 +11,8 @@ import { dharmaWheelSvg } from '../game/hud.js';
 import { ORGS } from '../game/text.js';
 import { ColdFight } from './coldfight.js';
 import { variantCards, bondRow } from '../game/endings.js';
+import { hasEve } from './eve.js';                                // the eve of the last day (doc 18 CE5)
+import { ew } from '../game/endcards_words.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -274,8 +276,10 @@ export function renderEnding(layer, ui) {
     `<p>${esc(t('p_dharma'))}: <b>${esc(g ? g.hud.t('band_' + band.id) : band.id)}</b> (${p.dharma > 0 ? '+' : ''}${Math.round(p.dharma)}) · ${esc(t('p_choices'))}: ${cam ? cam.st.choices.length : 0}</p></div>` +
     becauseHtml(g, id) +
     roll + `<div class="en-btns"><button type="button" class="ui-btn gold" data-ui="ending_keep" data-f="main">${esc(t('keep_playing'))}</button>` +
+    (hasEve() ? `<button type="button" class="ui-btn eve" data-ui="ending_eve" data-f="main">${esc(ew(L, 'eve'))}<small>${esc(ew(L, 'eve_sub'))}</small></button>` : '') +
     `<button type="button" class="ui-btn" data-ui="ending_title" data-f="main">${esc(t('to_title'))}</button></div></div></div>`;
   v.querySelector('[data-ui="ending_keep"]').addEventListener('click', () => ui.endingDone(true));
+  v.querySelector('[data-ui="ending_eve"]')?.addEventListener('click', () => ui.endingDone('eve'));
   v.querySelector('[data-ui="ending_title"]').addEventListener('click', () => ui.endingDone(false));
   return { el: v, group: 'main' };
 }
