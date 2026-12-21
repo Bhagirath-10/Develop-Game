@@ -10,6 +10,7 @@
 import { kirtiOf, srcOfGame, srcOfSave, KirtiTrack, GROUPS } from '../game/kirti.js';
 import { KW, kw, PEOPLE, STAR_LORE, WILD, MOUNTS, ARMS, TALE_LORE, RUMOUR_LORE } from './kirti_words.js';
 import { nakName } from '../game/curio_words.js';
+import { mwOf } from '../game/mystery_words.js';
 import { RUMOUR_SHORT, coinSvg } from './medals_words.js';
 import { srcFromSave, emptySrc } from './journey.js';
 import { PW } from './profile_words.js';
@@ -18,7 +19,7 @@ import * as SV from './saves.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const CHECK_S = 2;                     // Kirti is worked out again this often in play (for the toast)
-const LISTS = new Set(['tales', 'stones', 'wild', 'horses', 'weapons', 'people', 'rumours']);
+const LISTS = new Set(['tales', 'stones', 'wild', 'horses', 'weapons', 'people', 'rumours', 'strange']);
 // the panel's title word (ui.js renderPanel looks a panel's id up in the words of the menus)
 for (const l of ['en', 'hi']) if (PW[l] && !PW[l].kirti) PW[l].kirti = KW[l].kirti;
 
@@ -110,6 +111,8 @@ export class KirtiUi {
       case 'weapons': return g.entries.map((e) => { const r = ARMS.find((x) => x[0] === e.id); return { id: e.id, name: pick(r, 1), lore: e.got ? pick(r, 3) : this.w('not_yet'), got: e.got }; });
       case 'people': return g.entries.map((e) => { const r = PEOPLE.find((x) => x[0] === e.id); return { id: e.id, name: e.got ? pick(r, 1) : '· · ·', lore: e.got ? pick(r, 3) : this.w('not_met'), got: e.got }; });
       case 'rumours': return g.entries.map((e) => { const s = RUMOUR_SHORT[e.id]; const r = RUMOUR_LORE[e.id]; return { id: e.id, name: s ? s[this.lang] || s.en : e.id, lore: e.got && r ? r[L] : this.w('not_done'), got: e.got, part: !e.got && e.told }; });
+      // strange things: not one is named before it is seen (mystery.js)
+      case 'strange': return g.entries.map((e) => ({ id: e.id, name: e.got ? mwOf(this.lang, 'name', e.id) : '· · ·', lore: e.got ? mwOf(this.lang, 'lore', e.id) : this.w('not_yet'), got: e.got }));
       default: return [];
     }
   }
@@ -156,6 +159,7 @@ function icon(id) {
     weapons: '<path d="M5 3c6 2 9 6 9 14"/><path d="M5 3l9 14"/><path d="M3 15L15 4M13 4h2v2"/>',
     people: '<circle cx="10" cy="6.5" r="3"/><path d="M4 17c0-4 3-6 6-6s6 2 6 6"/>',
     rumours: '<path d="M3 5h14v8H9l-4 3v-3H3z"/>',
+    strange: '<path d="M2 10c2-4 5-6 8-6s6 2 8 6c-2 4-5 6-8 6s-6-2-8-6z"/><circle cx="10" cy="10" r="2.4"/>',
   };
   if (id === 'gold') return `<span class="kt-ic">${coinSvg('gold')}</span>`;
   return `<span class="kt-ic"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[id] || ''}</svg></span>`;

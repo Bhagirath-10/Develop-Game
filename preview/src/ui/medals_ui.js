@@ -14,6 +14,7 @@
 // Data only: the missions, their medals and `replay` come from ui_data.json and the mission files; no mission list here.
 import { installMedals, Chronicle, tierOf } from '../game/medals.js';
 import { curioCard } from '../game/curio.js';
+import { mysteryRow } from '../game/mystery.js';
 import { mw, coinSvg, RUMOUR_SHORT } from './medals_words.js';
 import { estMinutes } from '../game/mission_card.js';
 import { CHAIN } from '../game/campaign.js';
@@ -292,8 +293,8 @@ export class MedalsUi {
     const inGame = u.mode === 'pause' || u.mode === 'play';
     let src, numbers;
     if (inGame) { src = srcFromGame(u.game, { playTime: u.playTime }); numbers = this.chron.toJson(); }
-let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null;
-    if (!inGame) { const l = SV.latestSave(); src = l ? srcFromSave(l.save) : emptySrc(); numbers = (l && l.save.body.chronicle) || new Chronicle().toJson(); curioFlag = l && l.save.body.world && l.save.body.world.flags ? l.save.body.world.flags.curio : null; }
+let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null, mysteryFlag = inGame && u.game ? u.game.flags.get('mystery') : null;
+    if (!inGame) { const l = SV.latestSave(); src = l ? srcFromSave(l.save) : emptySrc(); numbers = (l && l.save.body.chronicle) || new Chronicle().toJson(); curioFlag = l && l.save.body.world && l.save.body.world.flags ? l.save.body.world.flags.curio : null; mysteryFlag = l && l.save.body.world && l.save.body.world.flags ? l.save.body.world.flags.mystery : null; }
     const J = journeyState(D, src);
     const tiers = { gold: 0, silver: 0, copper: 0 };
     for (const [id, rec] of src.passed) { const m = D.missions.find((x) => x.id === id); if (!m || rec.jump) continue; tiers[tierOf((rec.medals || []).length, m.medals || 0)]++; }
@@ -311,7 +312,7 @@ let curioFlag = inGame && u.game ? u.game.flags.get('curio') : null;
     card('cr-f', w('foes'), [[w('spared'), String(numbers.spared || 0), 'chron_spared'], [w('slain'), String(numbers.slain || 0), 'chron_slain'], [w('fled'), String(numbers.fled || 0)]]);
     const rec = J.records.map(([k, v]) => [u.t(k), esc(v.replace('{wins}', u.t('wins')))]);
     card('cr-b', w('records'), rec.length ? rec : [[w('none_yet'), '—']]);
-    const cc = curioCard(curioFlag, this.lang); card('cr-c', cc.title, cc.rows);          // star stones, animals, high places (curio.js)
+    const cc = curioCard(curioFlag, this.lang); cc.rows.push(mysteryRow(mysteryFlag, this.lang)); card('cr-c', cc.title, cc.rows);          // star stones, animals, high places (curio.js)
     if (u.kirti) u.kirti.chronicleCard(grid);                                               // Kirti, the compendium (kirti_ui.js)
     res.grid = true;
     this.lastChronicle = { story: J.story.done, medals: J.medals.got, tiers, numbers };
