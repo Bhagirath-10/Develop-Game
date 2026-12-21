@@ -22,9 +22,9 @@ export const ECHO_NAMES = {
 export const EW = {
   en: {
     crier: {
-      choice_good: ['At “{title}” the Sainik chose: “{what}”. Well done.', '“{what}”, the Sainik said at “{title}”. A good answer.'],
-      choice_bad: ['At “{title}” the Sainik chose: “{what}”. Not all approve.', '“{what}”, the Sainik said at “{title}”. The old ones frown.'],
-      choice: ['At “{title}” the Sainik said: “{what}”.'],
+      choice_good: ['The Sainik said: “{what}”. Well done.', 'The Sainik chose: “{what}”. A good answer.'],
+      choice_bad: ['The Sainik said: “{what}”. Not all approve.', 'The Sainik chose: “{what}”. The old ones frown.'],
+      choice: ['The Sainik said: “{what}”.'],
       side_pandava: ['The Sainik went with the sons of Pandu. The Kuru court will not forget.'],
       side_kaurava: ['The Sainik stays with the Kuru court. Some call it loyalty.'],
       night_mercy: ['In the night of fire, the Sainik saved a sleeping man.'],

@@ -210,8 +210,11 @@ async function partFirst() {
     await E(() => window.__preview.ui.holdIntro(false));
     await page.waitForFunction(() => !!document.querySelector('.in-years') || window.__preview.ui.mode() === 'play', null, { timeout: 240000 * SLOW, polling: 100 });
     await sleep(1500); await shot('years', 'the years card of the opening');
-    await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerdown', { pointerType: 'touch', isPrimary: true }).catch(() => {}); await sleep(2000);
-    await page.dispatchEvent('.ui-layer > .ui-intro', 'pointerup', { pointerType: 'touch', isPrimary: true }).catch(() => {});
+    // hold to skip: a finger held on the screen (the opening's own pointer handlers)
+    const held = await E(() => { const v = document.querySelector('.ui-intro'); if (!v) return false; v.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', isPrimary: true })); return true; });
+    await sleep(2500);
+    await E(() => { const v = document.querySelector('.ui-intro'); if (v) v.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true })); });
+    step(`hold to skip: ${held ? 'held' : 'no opening screen to hold'}`);
   }
   const tSkip = Date.now();
   await page.waitForFunction(() => window.__preview.ui.mode() !== 'intro', null, { timeout: 240000 * SLOW });
@@ -369,8 +372,7 @@ async function roam(P, name) {
   if (ps && ps.got && ps.got.length) { await E((id) => window.__preview.hero._h.patra.testApi().read(id), ps.got[0].id); await frames(2); a = await shot('patra_letter', 'a letter read'); check(`${name}: a letter fits the phone (nothing cut or off the screen)`, a.cut.length === 0 && a.off.length === 0, { cut: a.cut, off: a.off, long: a.long }); }
   await E(() => window.__preview.hero._h.patra.testApi().show(false)); await frames(2);
   // ---- the pause menu: map, Journey, Chronicle, settings
-  const pauseAt = await P.centre('.ui-pausebtn');
-  if (pauseAt) await tapAt(pauseAt);
+  await page.tap('.ui-pausebtn').catch(() => {});        // (behind the pause menu no frames are drawn: no frame wait here)
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
   a = await shot('pause', 'the pause menu', { still: true });
   check(`${name}: the pause button opens the pause menu, all of it on the screen`, (await E(() => window.__preview.ui.mode())) === 'pause' && a.off.length === 0 && a.cut.length === 0, { off: a.off, cut: a.cut });

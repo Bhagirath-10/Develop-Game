@@ -772,7 +772,8 @@
   .hc-status .g-carry b { font-size: 11px; color: var(--hud-dim); }
   body.hero-touch .hc-status .g-carry { width: 32px; padding: 0; justify-content: center; }
   body.hero-touch .hc-status .g-carry b { display: none; }
-  body.hero-touch .hc-status .g-carry span { max-width: 120px; font-size: 10.5px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }      /* what he carries, in words (a gold box alone said nothing) */
+  body.hero-touch .hc-status .g-carry { flex: none; }
+  body.hero-touch .hc-status .g-carry span { flex: none; width: max-content; max-width: 120px; font-size: 11px; line-height: 1.15; white-space: normal; overflow: visible; }      /* what he carries, in words (a gold box alone said nothing) */
   .hc-status .g-dharma { position: static; display: none; gap: 6px; flex-direction: row; opacity: 0.92; }
   .hc-status .g-dharma.on { display: flex; }
   #hero-ui .hc-status .g-dharma .wh { width: 34px; height: 34px; flex: none; }
