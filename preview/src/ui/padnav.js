@@ -50,6 +50,11 @@ export class PadNav {
     this.showHint(lang, !!back);
     return true;
   }
+  // a scene's conversation (the world held still): A shows the next line, as a tap on the subtitles does
+  talkLine(inp, g, locked) {
+    const d = locked && g && g.runner && g.runner.dialogue;
+    if (d && d.current && inp.pressedNow.has('p:0')) { d.nextLine(); inp.eat('p:0'); this.log.push('next line'); }
+  }
   ring(b) { if (this.el === b) return; if (this.el) this.el.classList.remove('pn-focus'); this.el = b; b.classList.add('pn-focus'); }
   showHint(lang, back) {
     if (!this.hint) { this.hint = document.createElement('div'); this.hint.className = 'pn-hint'; document.body.appendChild(this.hint); }

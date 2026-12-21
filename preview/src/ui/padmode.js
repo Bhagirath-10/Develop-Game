@@ -1,12 +1,13 @@
 // The device the player uses now (doc 18 MO7): touch, keys and mouse, or a controller.  A Bluetooth pad on a phone
 // works the same in the browser and in the Android app (its WebView gives the standard Gamepad API, android/
-// MainActivity.java keeps the pad's events going to the page).  A pad in use hides the touch buttons and the stick
-// (the body loses .hero-touch and gains .pad-on), the hints show the pad's buttons as round glyphs, and a gold ring
-// marks the focused row everywhere; the next touch brings the touch buttons back, a key or the mouse the key hints.
+// MainActivity.java keeps the pad's events going to the page).  A pad in use hides the touch buttons, the stick and the
+// pause button (the body gains .pad-on; a phone keeps its own layout, .hero-touch), the prompts and hints show the pad's
+// buttons as round glyphs, and a gold ring marks the focused row everywhere; the next touch brings the touch buttons
+// back, a key or the mouse the key hints.
 // One place for it, read by the HUD, the menus and the hero's controls; nothing here runs per frame.
 import { padw } from './pad_words.js';
 
-const S = { mode: null, touchHome: false, toastT: 0, toastAt: -1e9, lang: 'en', installed: false };
+const S = { mode: null, toastT: 0, toastAt: -1e9, lang: 'en', installed: false };
 const touchy = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -16,10 +17,8 @@ export function setPadLang(l) { S.lang = l === 'hi' ? 'hi' : 'en'; }
 
 export function setInputMode(m) {
   const was = inputMode(); if (m === was) return;
-  S.mode = m; const b = document.body;
-  if (m === 'pad') { S.touchHome = b.classList.contains('hero-touch'); b.classList.remove('hero-touch'); }
-  else if (m === 'touch' || (was === 'pad' && S.touchHome)) b.classList.add('hero-touch');
-  b.classList.toggle('pad-on', m === 'pad');
+  S.mode = m;
+  document.body.classList.toggle('pad-on', m === 'pad');
   if (m === 'pad') toast();
   dispatchEvent(new CustomEvent('inputmode', { detail: { mode: m, was } }));
 }
@@ -45,6 +44,10 @@ kbd.pg { display: inline-block; box-sizing: border-box; min-width: 20px; height:
   border: 1px solid rgba(255,255,255,0.45) !important; background: #4a4038 !important; color: #fff !important; font: 700 12px/18px system-ui, sans-serif !important; text-align: center; }
 kbd.pg-a { background: #3f8f3f !important; } kbd.pg-b { background: #b8432f !important; } kbd.pg-x { background: #3567b0 !important; }
 kbd.pg-y { background: #d0a021 !important; color: #1b140d !important; } kbd.pg-w { border-radius: 5px !important; font-size: 11px !important; }
+body.pad-on #hero-ui .hc-touch, body.pad-on .hc-stick, body.pad-on #run, body.pad-on #game-ui .g-touch, body.pad-on .ui-pausebtn { display: none !important; }
+body.hero-touch.pad-on #hero-ui .hc-prompt.on, body.hero-touch.pad-on #game-ui .g-prompt.on { display: block !important; }
+body.hero-touch.pad-on #hero-ui kbd.pg, body.hero-touch.pad-on #game-ui kbd.pg { display: inline-block !important; }
+body.hero-touch.pad-on .pt-chip { display: flex; }
 body.pad-on #ui [data-f].focus, body.pad-on .pn-focus { outline: 2px solid #f3d08a !important; outline-offset: 2px; }
 body.pad-on #ui .jy-node.focus { outline: none !important; }        /* the Journey's chapter node has its own round ring */
 #pm-toast { position: fixed; left: 50%; top: 12%; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 18px;

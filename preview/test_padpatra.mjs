@@ -63,8 +63,11 @@ async function run(name, opts, url) {
   // pad a few times, as a real thumb's 100 ms press does on a phone)
   const polls = async (n) => { const r0 = await E(() => window.__preview.ui.padPolls()); await page.waitForFunction((r) => window.__preview.ui.padPolls() >= r, r0 + n, { timeout: 60000 * SLOW, polling: 10 }); };
   const mtap = async (b) => { await set(BTN[b], true); await polls(1); await set(BTN[b], false); await polls(1); await sleep(40); };
-  const ptap = async (b) => { await set(BTN[b], true); await frames(2); await set(BTN[b], false); await frames(2); };
-  const phold = async (b) => { await set(BTN[b], true); await frames(3); await sleep(450); await frames(2); await set(BTN[b], false); await frames(2); };
+  // play: held till the hero's input has it down, let go at once (a tap: a press of at most two frames), or held 0.45 s
+  // and three frames more (a hold)
+  const heroDown = (b, on) => page.waitForFunction(([n, o]) => window.__preview.hero._h.input.down0.has(n) === o, ['p:' + BTN[b], on], { timeout: 120000 * SLOW, polling: 5 });
+  const ptap = async (b) => { await set(BTN[b], true); await heroDown(b, true); await set(BTN[b], false); await heroDown(b, false); await frames(2); };
+  const phold = async (b) => { await set(BTN[b], true); await heroDown(b, true); await frames(3); await sleep(450); await frames(2); await set(BTN[b], false); await heroDown(b, false); await frames(2); };
   const U = () => E(() => ({ mode: window.__preview.ui.mode(), screen: window.__preview.ui.screen(), focus: window.__preview.ui.focused() }));
   const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > end) { check(what, false); return null; } await sleep(150); } };
   // the d-pad pressed until the focus is on id (at most n presses)
@@ -149,19 +152,20 @@ async function run(name, opts, url) {
     }
     // ---- the pad takes over
     await ptap('LB');
-    const m1 = await E(() => ({ pad: document.body.classList.contains('pad-on'), touchCls: document.body.classList.contains('hero-touch'), dev: window.__preview.hero.state().device, toast: !!document.querySelector('#pm-toast.on') }));
-    check('a pad button: the pad mode (pad-on, the hero\'s device is the pad)', m1.pad && !m1.touchCls && m1.dev === 'pad', m1);
-    check('a small "Controller on" note', m1.toast, m1);
+    const m1 = await E(() => ({ pad: document.body.classList.contains('pad-on'), touchCls: document.body.classList.contains('hero-touch'), dev: window.__preview.hero.state().device, toast: document.getElementById('pm-toast')?.textContent || null }));
+    check('a pad button: the pad mode (pad-on, the hero\'s device is the pad; a phone keeps its layout)', m1.pad && m1.dev === 'pad' && m1.touchCls === touch, m1);
+    check('a small "Controller on" note', m1.toast === 'Controller on', m1);
     if (touch) {
-      const hid = await E(() => { const t = document.querySelector('#hero-ui .hc-touch'); const st = document.querySelector('#hero-ui .hc-stick'); return { touch: t ? getComputedStyle(t).display : null, stick: st ? st.getBoundingClientRect().width : 0 }; });
-      check('phone: with the pad the touch buttons and the stick hide', hid.touch === 'none', hid);
+      const hid = await E(() => { const t = document.querySelector('#hero-ui .hc-touch'); const st = document.querySelector('.hc-stick'); const pb = document.querySelector('.ui-pausebtn');
+        return { touch: t ? getComputedStyle(t).display : null, stick: st ? getComputedStyle(st).display : null, pause: pb ? getComputedStyle(pb).display : null }; });
+      check('phone: with the pad the touch buttons, the stick and the pause button hide', hid.touch === 'none' && hid.stick === 'none' && hid.pause === 'none', hid);
       await shot('pad_hud', 'phone with a pad: no touch buttons');
     }
     // ---- the prompt and the talk rows
     await E(() => window.__preview.hero.goToWalker(1)); await frames(4);
     await until('by a person: the context is talk', async () => (await H()).context === 'talk', 60000);
     await frames(2);
-    const pr = await E(() => { const p = document.querySelector('#hero-ui .hc-prompt'); return p ? { on: p.classList.contains('on'), html: p.innerHTML } : null; });
+    const pr = await E(() => { const p = document.querySelector('.hc-prompt'); return p ? { on: p.classList.contains('on'), html: p.innerHTML } : null; });
     check('the prompt shows the pad\'s Y glyph (not a key)', !!pr && pr.on && /pg-y/.test(pr.html) && !/<kbd>F<\/kbd>/.test(pr.html), pr);
     await ptap('Y');
     let tk = await until('Y opens the talk rows', async () => { const s = await H(); return s.menu ? s : null; }, 30000);
@@ -251,6 +255,8 @@ async function run(name, opts, url) {
       await frames(2);
       check('the hint goes with the choices', !(await E(() => window.__preview.hero.padNav())).hint);
       // ---- the What-next card
+      // (the first mission is running in this test: the card would go at once; its clock is held for the check)
+      await E(() => { const mu = window.__preview.game._game.c.heroControls.c.ui.medals; mu.__tick = mu.tick; mu.tick = () => {}; });
       await E(() => window.__preview.ui.medals.showNext('test'));
       let nx = null;
       for (let i = 0; i < 60 && !nx; i++) { nx = await E(() => { const n = window.__preview.ui.medals.next(); return n && n.shown ? n : null; }); if (!nx) await sleep(250); }
@@ -262,6 +268,7 @@ async function run(name, opts, url) {
         const after = await E(() => ({ next: window.__preview.ui.medals.next(), wp: window.__preview.ui.waypoint() }));
         check('What next: A takes the first offer (a way mark), the card goes', !after.next && !!after.wp, after);
       }
+      await E(() => { const mu = window.__preview.game._game.c.heroControls.c.ui.medals; mu.tick = mu.__tick; });
       // ---- the pause menu: Start, tabs by LB / RB, the map's cross and X
       await set(BTN.START, true); await polls(1); await set(BTN.START, false); await polls(1);
       let u = await until('Start pauses', async () => { const x = await U(); return x.mode === 'pause' ? x : null; }, 30000);

@@ -3,7 +3,7 @@
 // hostile row (Threaten) fills while the finger holds it and acts only when full, a tap only says "Hold".  Keyboard:
 // the rows carry their digits 1-4.
 
-import { keyCap } from './padmode.js';
+import { keyCap, inputMode } from './padmode.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CSS = `
 #hero-ui .tk { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 92px; width: 220px; pointer-events: auto; display: none; z-index: 2; }
@@ -41,7 +41,7 @@ export class TalkUI {
   show(menu) {
     const box = this.box;
     if (!menu) { box.classList.remove('on'); box.innerHTML = ''; this.key = ''; return; }
-    const touch = this.ui.isTouch;
+    const touch = inputMode() === 'touch';          // a controller on a phone: the lit row and its A glyph (padmode.js)
     const key = [menu.a.id, menu.list.join(','), menu.sel, touch, this.h.lang()].join('|');
     if (key === this.key && box.classList.contains('on')) return; this.key = key;
     // a new page under the finger: the browser's click of the same tap (sometimes a second one) must not pick a row
