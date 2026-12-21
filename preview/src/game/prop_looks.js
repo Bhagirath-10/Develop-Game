@@ -28,3 +28,18 @@ export function hideDriven(game) {
     for (const p of game.props.values()) if (p.look) p.obj.visible = !(e.vehicle && p.localId === e.vehicle);
   });
 }
+
+// A race's rivals drive chariots (systems.js updateRace moves their bodies along the route): a player saw men run
+// along the arena road at a chariot's speed.  The body stands on the car's floor and looks down the road.
+export function rideRival(x, ahead, hc) {
+  if (!x || !x.obj) return;
+  if (!x.raceCar) { x.raceCar = propLook('chariot_race', hc); if (x.raceCar) x.obj.add(x.raceCar); }
+  if (x.rig && !x.raceLift) { x.rig.root.position.y += CHARIOT.deck; x.raceLift = true; }
+  if (ahead) x.faceTarget = ahead;
+}
+export function unrideRival(x) {
+  if (!x) return;
+  if (x.raceCar) { x.obj.remove(x.raceCar); x.raceCar = null; }
+  if (x.raceLift && x.rig) { x.rig.root.position.y -= CHARIOT.deck; x.raceLift = false; }
+  x.faceTarget = null;
+}

@@ -16,6 +16,7 @@ import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, reciteWord } from './minigame_words.js';
 import { audio } from '../audio/audio.js';
+import { rideRival, unrideRival } from './prop_looks.js';       // a race's rivals on chariots
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -333,7 +334,8 @@ export class MissionWorld {
     for (const rv of r.rivals) {
       const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);
       if (!ents.length) continue;
-      const p = this.along(r, f * r.len); if (p) for (const x of ents) this.moveThing(x, this.g.onGround(this.g.kmToF0(p)));
+      const p = this.along(r, f * r.len); const q = p && this.along(r, Math.min(r.len, f * r.len + 25));
+      if (p) for (const x of ents) { const to = this.g.onGround(this.g.kmToF0(p)); if (!this.isProp(x) && !r.onFoot) rideRival(x, q && this.g.onGround(this.g.kmToF0(q)), this.g.c.heroControls); this.moveThing(x, to); }
     }
     if (r.next >= r.route.length) {
       r.done = true;
@@ -349,7 +351,7 @@ export class MissionWorld {
     for (const k of r.route) { const d = flatM(prev, k.km); if (m <= d) { const f = d > 0 ? m / d : 1; return { x: prev.x + (k.km.x - prev.x) * f, y: prev.y + (k.km.y - prev.y) * f }; } m -= d; prev = k.km; }
     return prev;
   }
-  endRace() { this.race = null; }
+  endRace() { if (this.race) for (const rv of this.race.rivals) for (const x of this.entities(rv.id)) unrideRival(x); this.race = null; }
 
   // ---- archery for hit_targets: the school range when close by, else three straw butts in front of the player
   setupTargets(d) {

@@ -4,7 +4,7 @@
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { nameHi } from './names_hi.js';
-import { subtitlePages } from './subpages.js';      // a long hint in pages
+import { subtitlePages, shortObjective } from './subpages.js';      // a long hint in pages, a long objective's last sentence
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -65,7 +65,7 @@ export class Hud {
   // ---- runner services (IHud)
   setObjective(text, id) {
     this.render.objective = text;
-    this.objBox.innerHTML = text ? `<span class="t">${esc(text)}</span><span class="d"></span>` : '';
+    this.objBox.innerHTML = text ? `<span class="t">${esc(shortObjective(text))}</span><span class="d"></span>` : '';     // (a long one: what to do, subpages.js)
     this.objBox.classList.toggle('on', !!text);
     if (text) { this.objBox.classList.remove('new'); void this.objBox.offsetWidth; this.objBox.classList.add('new'); }
   }
