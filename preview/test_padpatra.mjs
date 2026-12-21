@@ -230,10 +230,10 @@ async function run(name, opts, url) {
     await E(() => { document.querySelector('.pt-panel').style.opacity = '0.12'; });
     await shot('leaf_hands', 'the hero holds the leaf (panel faded)');
     // and from the front (the camera turned round for the picture)
-    await E(() => { const h = window.__preview.hero._h; window.__camYaw = h.state.camYaw; h.state.camYaw = h.state.yaw + Math.PI; });
+    await E(() => { const h = window.__preview.hero._h; window.__cam = [h.state.camYaw, h.state.camDist]; h.state.camYaw = h.state.yaw + Math.PI; h.state.camDist = 2.2; });
     await frames(4);
     await shot('leaf_front', 'the leaf in his hands, from the front');
-    await E(() => { window.__preview.hero._h.state.camYaw = window.__camYaw; document.querySelector('.pt-panel').style.opacity = ''; });
+    await E(() => { const st = window.__preview.hero._h.state; [st.camYaw, st.camDist] = window.__cam; document.querySelector('.pt-panel').style.opacity = ''; });
     await ptap('B');
     s = await P();
     check('B goes back to the list (still open)', s.open && !s.reading, { open: s.open, reading: s.reading });

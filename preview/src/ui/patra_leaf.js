@@ -10,8 +10,8 @@ import { scalePose } from '../game/player/body.js';
 
 const arm = (u, f, w = 1) => [...u, ...f, w];
 // both hands before the chest, the leaf between them; the head and shoulders bent a little over it
-export const READ_POSE = { armR: arm([0.22, -0.82, 0.5], [-0.32, 0.42, 0.85]), armL: arm([-0.22, -0.82, 0.5], [0.32, 0.42, 0.85]), spine: [0, 0.16, 0] };
-const LEAF_AT = [0.0, 1.16, 0.38];          // in the hero's own frame (+z forward), between the hands (its ends show past his
+export const READ_POSE = { armR: arm([0.2, -0.85, 0.45], [-0.3, 0.62, 0.72]), armL: arm([-0.2, -0.85, 0.45], [0.3, 0.62, 0.72]), spine: [0, 0.14, 0] };
+const LEAF_AT = [0.0, 1.3, 0.34];          // in the hero's own frame (+z forward), between the hands (its ends show past his
                                              // shoulders from the camera behind him)
 const LEAF_TILT = -1.05;                     // its face turned up toward his eyes
 
