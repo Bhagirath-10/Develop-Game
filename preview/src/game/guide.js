@@ -182,7 +182,7 @@ export class Guide {
       lf.p.copy(hero).addScaledVector(d, a).addScaledVector(side, s);
       const gy = g.ground(lf.p); lf.base = (gy ?? hero.y) + 0.04; lf.p.y = lf.base + rnd(0, 0.25); lf.p0.copy(lf.p);
       lf.delay = Math.max(0, (a + 4) / FRONT_MPS) + rnd(0, 0.15); lf.age = 0; lf.life = rnd(2, 2.8);
-      lf.v.set(0, 0, 0); lf.size = rnd(0.28, 0.46); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
+      lf.v.set(0, 0, 0); lf.size = rnd(0.28, 0.46); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(5, 8);
       along.push(a); n++;
     }
     const M = this.leaves.pts, cc = new THREE.Color();
@@ -219,7 +219,14 @@ export class Guide {
         lf.p.addScaledVector(lf.v, dt).addScaledVector(G.side, Math.sin(lf.fl) * dt * 1.4);
         if (lf.p.y < lf.base) { lf.p.y = lf.base; lf.v.y = 0; }
         lf.rot += lf.spin * dt; lf.tx += lf.spin * 0.7 * dt; lf.tz += lf.spin * 0.4 * dt;      // tumbling in the air
-        if (lf.age > lf.life) lf.age = -1;
+        if (lf.age > lf.life) {
+          // spent: while the gust still blows, a new leaf off the ground near the hero (the stream stays in view)
+          if (G.t < GUST_S - 0.9) {
+            const hero = g.heroF0(); lf.p.copy(hero).addScaledVector(G.d, rnd(-3, 3)).addScaledVector(G.side, rnd(-5, 5));
+            lf.base = (g.ground(lf.p) ?? hero.y) + 0.04; lf.p.y = lf.base; lf.p0.copy(lf.p); lf.v.set(0, 0, 0);
+            lf.age = 0; lf.delay = G.t + rnd(0, 0.25); lf.life = rnd(1.6, 2.2);
+          } else lf.age = -1;
+        }
       }
       const a = lf.age < 0 ? 0 : G.t <= lf.delay ? 1 : 1 - smooth(lf.life - 0.6, lf.life, lf.age);
       const flying = lf.age > 0;
