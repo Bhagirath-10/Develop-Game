@@ -193,7 +193,15 @@ export class MissionWorld {
     if (t === 'hit_targets' || (t === 'minigame' && d.minigame === 'archery')) this.setupTargets(d);
     if (t === 'choose' && (P(d, 'from') ?? (d.target === 'approaches' || d.target === 'crew' ? d.target : null))) this.showBoard(d);
     if (t === 'wait' && P(d, 'switch_to')) this.boards.push({ kind: 'switch', objectiveId: d.id, hero: P(d, 'switch_to') });
-    if (t === 'defeat') for (const x of this.defeatEntities(d)) { if (x.hp == null) x.hp = 100; x.hostileFor = d.id; }
+    if (t === 'defeat') for (const x of this.defeatEntities(d)) {
+      if (x.hp == null) x.hp = 100; x.hostileFor = d.id;
+      // PREVIEW: foes spawned at a far place of the stand-in field (ch14: "the foot soldiers in front of your prong" stood
+      // 1.2 km off, the marker at the hero) come to 20 m in front of him, so a player can find the fight
+      if (!this.isProp(x) && !x.down && !x.gone) {
+        const h = this.g.heroF0(); const to = flat(x.pos).sub(flat(h)); const dist = to.length();
+        if (dist > 150) { to.normalize(); this.moveThing(x, this.g.onGround(this.g.free(h.clone().addScaledVector(to, 20), 6, 0.8))); this.gap('places', 'foe:' + d.id, `defeat ${d.id}: its foes stood ${Math.round(dist)} m away; brought to 20 m from the player`); }
+      }
+    }
   }
   stageFailTimer() {
     const c = this.ctx; const f = (c.stage.fail || []).find((x) => x.when && x.when.type === 'timer_expired');

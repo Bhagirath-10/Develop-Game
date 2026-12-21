@@ -535,6 +535,7 @@ async function playLater(P, n, id, look) {
     chapter: document.querySelector('.g-chapter')?.textContent?.trim() || null }));
   // the Travel button (the context button, far from the next mission)
   let w = await ctxWord(P); const tW = Date.now();
+  if (/Talk/i.test(w || '')) { await P.stick(0, -1, 12); w = await ctxWord(P); }      // (someone to talk to beside him: a few steps on)
   res.loadedOn = w;
   check(`later ${tag}: a chapter loads with the hero on foot (not on the chariot of the last mission)`, !/Get off/i.test(w || ''), w);
   if (/Get off/i.test(w || '')) { await tapBtn('context', 0, 5000); await frames(4); w = await ctxWord(P); }
