@@ -60,6 +60,7 @@ export class PlanCard {
     const pb = wrap.querySelector('.pc-prep-btn'); if (pb) pb.addEventListener('click', (e) => { e.stopPropagation(); this.prepFirst(); });
     wrap.addEventListener('pointerdown', (e) => e.stopPropagation());
     g.hud.root.appendChild(wrap); this.el = wrap;
+    if (g.hud.card) { g.hud.card.classList.remove('on'); g.hud.cardLeft = 0; }      // the start card gives way to the plan
   }
   wayHtml(w, i, touch) {
     const lang = this.lang;

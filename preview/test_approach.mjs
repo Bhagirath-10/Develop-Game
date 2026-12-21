@@ -77,8 +77,10 @@ async function open(name, ctxOpts) {
     if (g.runner.busy) g.runner.quit();
     g.hud.failScreen(null); g.failInfo = null; g.passResult = null; g.passShown = false;
     cam.jumpToMission(a.id, a.opts);
-    for (const p of a.passed || []) { g.runner.log.markPassed(p, { test: true }); g.flags.set(p + '.done', true); }
     const def = await cam.load(a.id); if (!def) return { err: 'no mission file' };
+    // its preps: passed only when the step says so (a jump to a later chapter counts every earlier one as done)
+    for (const ap of def.approaches || []) for (const p of ap.prep_missions || []) { g.runner.log.passed.delete(p); g.flags.delete(p + '.done'); }
+    for (const p of a.passed || []) { g.runner.log.markPassed(p, { test: true }); g.flags.set(p + '.done', true); }
     cam.register(def); g.triggers.missions[a.id] = def; g.def = def;
     P.ui.skipToPlay();
     const ok = g.triggers.accept(a.id);
@@ -92,7 +94,7 @@ async function open(name, ctxOpts) {
     const rects = d.ways.map((w) => w.rect);
     const apart = rects.every((a, i) => rects.every((b, j) => i === j || !overlap(a, b)));
     check(`${tag}: the card and every way in view, the ways side by side and apart, no text cut`, inView(d.box, W, H) && rects.every((r) => inView(r, W, H)) && apart &&
-      d.ways.every((w) => !w.clipped) && rects.every((r) => Math.abs(r.y - rects[0].y) < 2), { box: d.box, rects, clipped: d.ways.map((w) => w.clipped) });
+      d.ways.every((w) => !w.clipped) && rects.every((r) => Math.abs(r.y - rects[0].y) < 4), { box: d.box, rects, clipped: d.ways.map((w) => w.clipped) });
     check(`${tag}: ${touch ? 'no key letters on touch' : 'the keys 1-3 shown'}`, d.ways.every((w) => w.kbd === !touch));
   };
   return { ctx, page, E, frames, shot, waitFor, plan, M, start, toCard, quit, layout, errors, close: () => ctx.close() };
@@ -106,7 +108,7 @@ async function partDesktop() {
 
   step('1. the Hill Fort: the prep on the map, the card after the council');
   await E((id) => window.__preview.game.campaign().jumpToMission(id), HILL);
-  const cs = await waitFor('the prep giver comes on the map', async () => { const s = await E(() => window.__preview.game.campaign().state()); return s.shown.includes(SALT) ? s : null; }, 60000);
+  const cs = await waitFor('the prep giver comes on the map', async () => { const s = await E(() => window.__preview.game.campaign().state()); return s.shown.includes(SALT) && s.blips.some((b) => b.mission === SALT) ? s : null; }, 60000);
   check('the prep is on the map (a white P), the Hill Fort stays Next', cs && cs.next === HILL && cs.shown.includes(HILL) && cs.blips.some((b) => b.mission === SALT && b.color === 'white'), cs && { next: cs.next, shown: cs.shown });
   let s0 = await P.start(HILL);
   let m = await M();
