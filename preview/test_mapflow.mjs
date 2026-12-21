@@ -101,7 +101,8 @@ async function run(name, opts, query, plan) {
       // calls the chariot instead)
       for (let tries = 0; tries < 3 && !(await H()).mount.riding; tries++) {
         if ((await H()).mount.driving) await E(() => window.__preview.hero._h.mount.leaveChariot());
-        if (!(await H()).mount.horse || (await H()).mount.horse.dist > 30) { await page.keyboard.press('KeyH'); await frames(1); }
+        // (the horse left at the drop point by the ride before is called over: a step to it there would deliver the bows)
+        if (!(await H()).mount.horse || (await H()).mount.horse.dist > 6) { await page.keyboard.press('KeyH'); await frames(1); }
         for (let i = 0; i < 200; i++) { const m = (await H()).mount; if (m.horse && m.horse.state === 'waiting') break; await frames(2); }
         await E(() => window.__preview.hero.nextTo('horse')); await frames(2);
         await page.keyboard.press('KeyE'); await frames(3);
