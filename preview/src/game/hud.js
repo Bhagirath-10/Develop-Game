@@ -103,8 +103,14 @@ export class Hud {
     this.lastWarning = text || null;
   }
   // one toast at a time, short: a new one takes the old one's place (they never stack)
+  holdFeed(item) {
+    (this._held = this._held || []).push(item);
+    if (this._heldT) return;
+    this._heldT = setInterval(() => { if (document.getElementById('title2')) return; clearInterval(this._heldT); this._heldT = null; const l = this._held; this._held = []; for (const x of l) this.consequence(...x); }, 400);
+  }
   toast(text, secs = 2) {
     if (!text) return;
+    if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([esc(text), 'info', Math.max(2, secs), null]); return; }      // (a toast too, as a feed line after the card)
     clearTimeout(this._toastT);
     this.toastBox.textContent = '';
     const d = el('div', 'g-toastline', this.toastBox); d.textContent = text;
@@ -208,6 +214,9 @@ export class Hud {
   // one line of the feed: "+5 Dharma — you spared him" (kind: good, bad, event_blue, event_red, info)
   // key: a line of the same key still on screen is rewritten in place (no stack of "+2 Dharma" lines)
   consequence(html, kind = 'info', secs = 6, key) {
+    // the title card at the first ride out ("Hastinapura · Dawn", endcards.js OB2): a feed line ("Kirti 7%") waits
+    // until it has gone, then shows (it lay over the card)
+    if (typeof document !== 'undefined' && document.getElementById('title2')) { this.holdFeed([html, kind, secs, key]); return; }
     const old = key && [...this.feed.children].find((x) => x.dataset.key === key && !x.classList.contains('out'));
     if (old) { old.className = 'g-feedline ' + kind; old.innerHTML = html; this.feedLife(old, secs); this.lastConsequence = old.textContent; return; }
     const d = el('div', 'g-feedline ' + kind, null, html); if (key) d.dataset.key = key;
