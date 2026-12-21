@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "id": "ch06_prep_dugouts_for_the_nagas",
+  "kind": "prep",
+  "title": {"key": "m.ch06_prep_dugouts_for_the_nagas.title", "en": "Warn the Naga Village: Dugouts", "hi": "नाग गाँव को चेताओ: डोंगियाँ"},
+  "summary": {"key": "m.ch06_prep_dugouts_for_the_nagas.summary", "en": "Borrow three dugouts at the Yamuna ferry and hide them at the reed ford.", "hi": "यमुना की नाव पर तीन डोंगियाँ उधार लो और उन्हें सरकंडा घाट पर छिपा दो।"},
+  "chapter": 6,
+  "kingdom": "pandava",
+  "tags": ["prep", "boat", "river", "yamuna", "khandava"],
+
+  "giver": { "npc": "npc_s_navika", "location": "loc_ip_ferry", "blip": { "icon": "deed", "letter": "P", "color": "white" } },
+
+  "availability": {
+    "requires": [
+      { "type": "flag", "flag": "ch06_race_of_the_new_city.done", "equals": true },
+      { "type": "not", "of": [ { "type": "mission_passed", "mission": "ch06_warn_the_naga_village" } ] }
+    ],
+    "repeatable": false,
+    "max_kings_men": 1
+  },
+
+  "trigger": { "type": "enter_blip", "location": "loc_ip_ferry", "radius_m": 6, "ask_to_start": true },
+
+  "player": { "start_as": "p_sainik", "outfit": "forest", "loadout": [], "keep_loadout_after": true },
+
+  "kings_men": { "allowed": true, "max_level": 1, "clear_on_start": true },
+  "retry": { "from": "checkpoint", "skip_after_fails": 2, "on_death": "fail_mission" },
+
+  "replay": { "allowed": true },
+  "start_stage": "the_ferry",
+
+  "stages": [
+    {
+      "id": "the_ferry",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "set_time", "hour": 9},
+        {"do": "spawn_npc", "id": "ferryman", "npc": "npc_s_navika", "model": "boatman", "location": "loc_ip_ferry"},
+        {"do": "spawn_prop", "id": "obj_fish_nets", "model": "fish_net_x3", "location": "loc_ip_ferry"},
+        {"do": "play_cutscene", "conversation": "c_ferryman"}
+      ],
+      "objectives": [
+        {"id": "watch_ferryman", "type": "watch_cutscene", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.ferryman", "en": "The Yamuna ferryman.", "hi": "यमुना का मल्लाह।"}, "show_blip": false, "params": {"conversation": "c_ferryman"}},
+        {"id": "haul_nets", "type": "collect", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.nets", "en": "Haul in the ferryman's nets (3).", "hi": "मल्लाह के जाल खींचो (3)।"}, "target": "obj_fish_nets", "location": "loc_ip_ferry", "count": 3}
+      ],
+      "next": "the_ford"
+    },
+    {
+      "id": "the_ford",
+      "checkpoint": true,
+      "on_enter": [
+        {"do": "spawn_prop", "id": "obj_dugouts", "model": "dugout_boats_3", "location": "loc_ip_ferry"},
+        {"do": "play_dialogue", "conversation": "c_boats"}
+      ],
+      "objectives": [
+        {"id": "take_dugouts", "type": "escort", "hud": {"key": "m.ch06_prep_dugouts_for_the_nagas.o.dugouts", "en": "Take the dugouts up to the reed ford.", "hi": "डोंगियाँ सरकंडा घाट तक ले जाओ।"}, "target": "obj_dugouts", "location": "loc_khandava_reed_ford", "radius_m": 12, "params": {"max_gap_m": 30}}
+      ],
+      "next": "pass"
+    }
+  ],
+
+  "global_fail": [
+    { "id": "died", "when": { "type": "player_dead" }, "reason": { "key": "m.f.dead", "en": "You died.", "hi": "तुम्हारी मृत्यु हो गई।" } }
+  ],
+
+  "dialogue": [
+    {
+      "id": "c_ferryman",
+      "kind": "cutscene",
+      "lines": [
+        {"speaker": "npc_s_navika", "mood": "neutral", "text": {"key": "d.ch06_prep_dugouts_for_the_nagas.c_ferryman.1", "en": "Three dugouts? What for, soldier?", "hi": "तीन डोंगियाँ? किसलिए, सैनिक?"}},
+        {"speaker": "p_sainik", "mood": "calm", "text": {"key": "d.ch06_prep_dugouts_for_the_nagas.c_ferryman.2", "en": "For the forest. Some day soon, it may burn.", "hi": "वन के लिए। जल्द किसी दिन वह जल सकता है।"}},
+        {"speaker": "npc_s_navika", "mood": "amused", "text": {"key": "d.ch06_prep_dugouts_for_the_nagas.c_ferryman.3", "en": "Pull in my nets first. Then they are yours.", "hi": "पहले मेरे जाल खींचो। फिर डोंगियाँ तुम्हारी।"}}
+      ]
+    },
+    {
+      "id": "c_boats",
+      "kind": "scripted",
+      "lines": [
+        {"speaker": "npc_s_navika", "mood": "calm", "text": {"key": "d.ch06_prep_dugouts_for_the_nagas.c_boats.1", "en": "Hide them in the reeds. Bring them back whole.", "hi": "इन्हें सरकंडों में छिपा दो। साबुत लौटाना।"}}
+      ]
+    }
+  ],
+
+  "rewards": { "xp": 40 },
+
+  "outcomes": [ { "id": "done", "actions": [ { "do": "set_flag", "flag": "ch06_prep_dugouts_for_the_nagas.done", "value": true } ] } ],
+
+  "cleanup": { "despawn_mission_entities": true, "keep": [] },
+
+  "sources": [
+    { "kind": "design", "note": "Prep for the river way of ch06_warn_the_naga_village (doc 18 MS9). Our invention." }
+  ]
+}

@@ -760,7 +760,14 @@ class Choose extends ConversationObjective {
     const c = this.ctx;
     if (this.mode === 'approaches') {
       const ids = (c.def.approaches || []).map((a) => a.id);
-      this.listen('ApproachChosen', (a) => { if (ids.length && !ids.includes(a.approachId)) return; c.approach = a.approachId; c.setFlag('approach', a.approachId); this.met(); });
+      this.listen('ApproachChosen', (a) => {
+        if (ids.length && !ids.includes(a.approachId)) return;
+        c.approach = a.approachId; c.setFlag('approach', a.approachId);
+        // the approach's Dharma lean (schema: approaches[].dharma), journaled so Retry puts it back
+        const ap = (c.def.approaches || []).find((x) => x.id === a.approachId);
+        if (ap && typeof ap.dharma === 'number' && ap.dharma) c.addNumber('dharma', null, ap.dharma);
+        this.met();
+      });
       if (c.approach != null) this.met();
       return;
     }
