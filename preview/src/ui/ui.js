@@ -1097,6 +1097,7 @@ class Ui {
     if (this.editor) return;
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     const p = pads[0]; if (!p) { this.c.tune.pad.x = this.c.tune.pad.y = 0; return; }
+    this.pad.n = (this.pad.n || 0) + 1;
     const B = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
     const prev = this.pad.prev; const now = performance.now();
     const pressed = (i) => B(i) && !prev[i];
@@ -1104,8 +1105,9 @@ class Ui {
     const any = p.buttons.some((b) => b && b.pressed) || p.axes.some((a) => Math.abs(a) > 0.5);
     if (any) notePad();
     if (any && this.device !== 'pad') { this.device = 'pad'; if (this.mode !== 'play' && this.mode !== 'intro') this.renderHintsOnly(); }
-    // a held direction repeats (first after 0.35 s, then every 0.12 s)
-    const dir = (name, on) => { const r = this.pad.rep[name]; if (!on) { delete this.pad.rep[name]; return false; } if (!r) { this.pad.rep[name] = now + 350; return true; } if (now >= r) { this.pad.rep[name] = now + 120; return true; } return false; };
+    // a held direction repeats (first after 0.35 s, then every 0.12 s; and only once it was seen held three times: a
+    // short press across one slow frame of a phone is one step, not two)
+    const dir = (name, on) => { const r = this.pad.rep[name]; if (!on) { delete this.pad.rep[name]; return false; } if (!r) { this.pad.rep[name] = { at: now + 350, n: 1 }; return true; } r.n++; if (now >= r.at && r.n >= 3) { r.at = now + 120; return true; } return false; };
     const m = this.mode;
     if (m === 'play') {
       this.c.tune.pad.x = ax(0); this.c.tune.pad.y = ax(1);
@@ -1143,7 +1145,7 @@ class Ui {
       // the touch layout editor (test_hudmode.mjs): its state, the stored layout of the player
       touchEditor: () => { const e = touchEditor(); return e ? e.state() : null; }, touchEditorSet: (st) => { const e = touchEditor(); if (e) e.setSet(st); return !!e; }, touchLayout: () => JSON.parse(JSON.stringify(loadLayout())),
       screen: () => u.screenId(), mode: () => u.mode, lang: () => u.lang, settings: () => ({ ...u.settings }), direct: u.direct,
-      focused: () => u.focusedKey(), lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
+      focused: () => u.focusedKey(), padPolls: () => u.pad.n || 0, lastSave: () => u.lastSave || null, lastLoad: () => u.lastLoad || null,
       // the suspend save (resume.js) and the latest save Continue would load (test_session.mjs)
       lastSuspend: () => u.lastSuspend || null, latestSave: () => { const l = SV.latestSave(); return l ? { slot: l.slot, kind: l.kind, saved_at: l.save.header.saved_at, mission: l.save.header.mission } : null; },
       saves: () => SV.listSaves().filter((s) => s.save).map((s) => ({ slot: s.slot, kind: s.kind, header: { ...s.save.header, thumbnail: s.save.header.thumbnail ? s.save.header.thumbnail.length : 0 }, position: s.save.body.heroes.p_sainik.position, mission: s.save.body.missions.active, time: s.save.body.world.time })),

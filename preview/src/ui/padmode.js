@@ -46,6 +46,7 @@ kbd.pg { display: inline-block; box-sizing: border-box; min-width: 20px; height:
 kbd.pg-a { background: #3f8f3f !important; } kbd.pg-b { background: #b8432f !important; } kbd.pg-x { background: #3567b0 !important; }
 kbd.pg-y { background: #d0a021 !important; color: #1b140d !important; } kbd.pg-w { border-radius: 5px !important; font-size: 11px !important; }
 body.pad-on #ui [data-f].focus, body.pad-on .pn-focus { outline: 2px solid #f3d08a !important; outline-offset: 2px; }
+body.pad-on #ui .jy-node.focus { outline: none !important; }        /* the Journey's chapter node has its own round ring */
 #pm-toast { position: fixed; left: 50%; top: 12%; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 18px;
   background: rgba(16,11,6,0.9); border: 1px solid rgba(217,164,65,0.7); color: #f4ead6; font: 600 14px/1.2 system-ui, sans-serif; pointer-events: none; }
 #pm-toast.on { display: flex; animation: gfade 0.2s; }

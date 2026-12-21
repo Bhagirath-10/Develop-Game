@@ -9,6 +9,7 @@
 // Esc (ui.js -> hero.back), B or the gamepad's B close it.  The hero stands still while it is open; time goes on.
 // What came and what was read is kept in the saves (ui/session.js: toJson / fromJson).  Nothing here runs per frame
 // but a check of a few numbers: letters are looked for once a second, the panel is drawn only when it changes.
+import * as THREE from 'three';
 import { audio } from '../audio/audio.js';
 import { PW, LETTERS } from './patra_words.js';
 import { LEAF_CSS, leafHtml, PatraLeaf } from './patra_leaf.js';
@@ -18,6 +19,7 @@ const el = (tag, cls, parent, html) => { const e = document.createElement(tag); 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ''));
 const BY_ID = new Map(LETTERS.map((l) => [l.id, l]));
+const _p = new THREE.Vector3();
 const TABS = ['msgs', 'contacts', 'tasks'];
 const MEET_H = 0.8;              // a muhurta (48 minutes) of game time: 72 s of free play (campaign.js: an hour is 90 s)
 const MEET_WAIT_H = 3;           // the friend waits this long at the place, then goes home
@@ -140,7 +142,11 @@ export class Patra {
     return !!g && (!ui || ui.mode === 'play') && !g.cine && !g.choice && !g.endingRunning && !g.passShown && !g.failInfo && !g.bigChoice && !this.fighting();
   }
   // a fight or a chase: no runner comes with a letter then (doc 18 HUD7: no pop-ups in fights; it waits)
-  fighting() { const h = this.h; return h.ctxNow === 'melee' || !!(h.melee && h.melee.lock) || !!(h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2; }
+  fighting() {
+    const h = this.h; if (!h.melee) return false;
+    if (h.melee.lock || (h.bow && (h.bow.aiming || h.bow.focus)) || (this.g?.heat?.level || 0) >= 2) return true;
+    const me = h.state.pos; return h.melee.foes().some((a) => a.pos(_p).distanceTo(me) < 15);
+  }
   check(force = false) {
     const g = this.g; if (!g) return null;
     // a letter about an errand already done (the bows carried) is no longer "new": it waits read, with no badge
