@@ -278,6 +278,11 @@ export class HeroControl {
     if (this.patra.open) { f = 0; r = 0; }
     const P = (n) => !locked && inp.pressed(n), D = (n) => !locked && inp.down(n), T = (n) => !locked && inp.tapped(n), Rl = (n) => !locked && inp.released(n);
     const ctx = this.context();
+    // a mission fight with bare fists (4 a blow; a robber stands 100, and a player on a phone died tapping Strike):
+    // once, how to draw the sword (hud.hintOnce keeps it to one time for the player)
+    if (g && !this.drawHinted && !locked && !this.weapons.drawn && g.sys && g.sys.activeDefeat().length && this.melee.foes().length) {
+      this.drawHinted = true; g.hud.showHint(this.w(this.input.device === 'touch' ? 'draw_hint_touch' : this.input.device === 'pad' ? 'draw_hint_pad' : 'draw_hint_kb'), 5, 'hint.draw_sword');
+    }
     this.ctxNow = ctx;
     const shopWas = this.shopOpen; if (shopWas && !locked) g.economy.keys(P);      // the market's panel has the keys (economy.js)
     if (locked && this.acts.wheel.open) this.acts.wheel.show(false);
