@@ -263,8 +263,7 @@ async function partFirst() {
   check('first: the stick walks the hero toward the range (the distance goes down)', w.d0 !== null && w.d < w.d0 - 2, w);
   await shot('ch01_walk', 'walking with the bows (the stick)');
   // the rest of ch01 by the test autopilot, a picture at each new stage
-  const leave = [...(look.fight ? ['defeat'] : []), ...(look.drive ? ['drive_chariot', 'race'] : [])];
-  await E((L) => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true }); });
+  await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true }); });
   let lastStage = (await G()).stage; const seen = [lastStage]; const aEnd = Date.now() + 1500000 * SLOW; let ap;
   for (;;) {
     await sleep(1500);
@@ -575,7 +574,8 @@ async function playLater(P, n, id, look) {
   }
   res.talkTaps = taps;
   // the rest: the autopilot, a picture at each stage; it stops at each answer (tapped here), and a fight is fought here
-  await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true, campaign: false, pauseAt: '*', choice: 0, leave: L }); const g = window.__preview.game._game; const ap = g.autopilot; ap.status = 'running'; ap.started = true; ap.oldResult = g.runner.lastResult; ap.fails = []; ap.shotsTaken = new Set(); ap.paused = false; }, leave);
+  const leave = [...(look.fight ? ['defeat'] : []), ...(look.drive ? ['drive_chariot', 'race'] : [])];      // (the test plays these by touch)
+  await E((L) => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true, campaign: false, pauseAt: '*', choice: 0, leave: L }); const g = window.__preview.game._game; const ap = g.autopilot; ap.status = 'running'; ap.started = true; ap.oldResult = g.runner.lastResult; ap.fails = []; ap.shotsTaken = new Set(); ap.paused = false; }, leave);
   let last = (await G_(P)).stage; const seen = [last]; let ap; let fought = 0, drove = 0, choices = [];
   const t0 = Date.now();
   for (const end = Date.now() + 900000 * SLOW; ;) {
