@@ -283,8 +283,12 @@ async function run(name, opts) {
       await E(() => { const h = window.__preview.hero._h; h.state.camYaw = h.mount.horse.yaw + 1.6; });
       await frames(2);
       const off0 = await E(() => { const h = window.__preview.hero._h; let d = h.state.camYaw - h.mount.horse.yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
+      // it swings back after 1.6 s of play with no look, in about a second more: waited for in frames (a slow runner's
+      // frame is a quarter second of play, whatever its length), at least 3.5 s
+      const offNow = () => E(() => { const h = window.__preview.hero._h; let d = h.state.camYaw - h.mount.horse.yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
       await sleep(3500); await frames(8);
-      const off1 = await E(() => { const h = window.__preview.hero._h; let d = h.state.camYaw - h.mount.horse.yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
+      let off1 = await offNow();
+      for (let i = 0; i < 60 && off1 >= 0.6; i++) { await frames(1); off1 = await offNow(); }
       check('riding: the look is free, and the camera swings back behind the horse by itself', off0 > 1.2 && off1 < 0.6, { off0, off1 });
       await shot('horse', 'riding: the camera back behind the horse');
       await key('KeyS'); await key('KeyS'); await key('KeyS');
@@ -296,10 +300,13 @@ async function run(name, opts) {
     step('controls page');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 30000 });
-    await page.click('[data-ui="controls"]'); await sleep(500);
-    const txt = await E(() => document.querySelector('.cp')?.textContent || '');
-    const want = ['Deeds on foot', 'Gesture', 'Shove', 'Choke out', 'Silent kill', 'Sit', 'Pray', 'Drink', 'View', 'Look about'];
-    check('the Controls page has a row for every new action', want.every((w) => txt.includes(w)), want.filter((w) => !txt.includes(w)));
+    await page.click('[data-ui="controls"]');
+    await page.waitForSelector('.cp td', { timeout: 30000 }).catch(() => {});
+    // the section headings and the first cell of each row (the words of the deeds were made short in the second wave:
+    // "On foot: more", "Choke", "Look")
+    const cells = await E(() => [...document.querySelectorAll('.cp h4, .cp td:first-child')].map((x) => x.textContent.trim()));
+    const want = ['On foot: more', 'Gesture', 'Shove', 'Choke', 'Silent kill', 'Sit', 'Pray', 'Drink', 'View', 'Look'];
+    check('the Controls page has a row for every new action', want.every((w) => cells.includes(w)), want.filter((w) => !cells.includes(w)));
     await shot('controls', 'the Controls page with the deeds on foot');
     await page.keyboard.press('Escape'); await sleep(300);
   }

@@ -59,7 +59,10 @@ async function run(name, opts) {
   const s1 = await until('the story event brings Drona\'s letter', (s) => s.got.some((x) => x.id === 'drona_range'));
   check('a runner\'s toast names the sender', !!(s1 && /Drona/.test(s1.toast || '')), s1 && s1.toast);
   check('the unread badge shows', !!(s1 && s1.unread >= 1 && Number(touch ? s1.badge.phone : s1.badge.chip) >= 1), s1 && s1.badge);
-  const badgeVisible = await E((t) => { const b = document.querySelector(t ? '.pt-tbtn .pt-badge' : '.pt-chip .pt-badge'); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).display !== 'none'; }, touch);
+  // (the touch layout puts the leaf on the rail at its next update: a slow runner's frame comes seconds later)
+  const badgeSeen = () => E((t) => { const b = document.querySelector(t ? '.pt-tbtn .pt-badge' : '.pt-chip .pt-badge'); if (!b) return false; const r = b.getBoundingClientRect(); return r.width > 0 && getComputedStyle(b).display !== 'none'; }, touch);
+  let badgeVisible = await badgeSeen();
+  for (const e1 = Date.now() + 30000 * (process.env.CI ? 3 : 1); !badgeVisible && Date.now() < e1;) { await frames(1); badgeVisible = await badgeSeen(); }
   check(touch ? 'the leaf button of the top bar carries the badge' : 'the leaf chip of the HUD carries the badge', badgeVisible);
   await shot('badge', 'a letter came: the toast and the unread badge');
 

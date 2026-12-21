@@ -447,6 +447,7 @@ export class Guide {
       mode: () => guidance(),
       gust: (src) => G.gust(src || 'test'),
       lastGust: () => (G.lastGust ? JSON.parse(JSON.stringify(G.lastGust)) : null),
+      cool: () => Math.max(0, GUST_COOL_S - (G.t - G.gustT)),        // the game seconds till the next gust may blow
       gusting: () => (G.gustS ? { t: r1(G.gustS.t), drift: G.leafDrift(), visible: G.leaves.pts.visible } : null),
       wind: () => G.windDir(),
       grass: () => { if (!G.ground) return null; const u = G.ground.mats.grass.userData.uniforms.uGust.value; return { x: +u.x.toFixed(3), z: +u.y.toFixed(3), k: +u.z.toFixed(3), front: r1(u.w) }; },

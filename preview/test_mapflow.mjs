@@ -63,7 +63,8 @@ async function run(name, opts, query, plan) {
   const drop = await E(() => { const g = window.__preview.game._game; const b = g.hud.blips.get('obj:deliver_bows'); const m = g.markers.get('obj:deliver_bows'); const km = g.location('loc_school_range');
     return { radius: b && b.radius, km, ring: m && m.userData.area ? Math.round(m.userData.area.children[1].scale.x * 10) / 10 : null, beam: !!(m && m.userData.beam && m.userData.beam.visible) }; });
   check('the drop point has a ground ring the size of the place and a light beam', drop.ring >= 6 && drop.ring === Math.max(1.6, drop.radius) && drop.beam, drop);
-  const rs = await (async () => { for (let i = 0; i < 80; i++) { const r = await E(() => window.__preview.radar.state()); if (r.route && !r.planning && r.target && r.target.kind === 'objective') return r; await frames(1); } return E(() => window.__preview.radar.state()); })();
+  // (80 frames at least, and up to a minute: on a slow runner the first route is planned after the nav grid is built)
+  const rs = await (async () => { for (let i = 0, e1 = Date.now() + 60000 * SLOW; i < 80 || Date.now() < e1; i++) { const r = await E(() => window.__preview.radar.state()); if (r.route && !r.planning && r.target && r.target.kind === 'objective') return r; await frames(1); } return E(() => window.__preview.radar.state()); })();
   const end = rs.route ? rs.route[rs.route.length - 1] : null;
   check('the radar GPS line ends at the drop point', !!end && Math.hypot(end.x - drop.km.x, end.y - drop.km.y) * 1000 < 4, { end, drop: drop.km, routeM: Math.round(rs.routeM) });
   await shot('carry_start', 'ch01: the bows, the beam and the GPS line to the range');
