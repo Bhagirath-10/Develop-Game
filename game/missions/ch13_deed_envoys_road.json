@@ -98,6 +98,7 @@
         "en": "Open and guarded. Ride ahead with the chosen riders, hold the Indraprastha ferry in daylight and drive Kanaka's men off the ropes without a massacre.",
         "hi": "खुला और रक्षित। चुने हुए घुड़सवारों के साथ आगे जाओ, दिन के उजाले में इंद्रप्रस्थ घाट थामो और बिना नरसंहार के कनक के आदमियों को रस्सियों से भगाओ।"
       },
+      "change": {"key": "m.ch13_deed_envoys_road.a.kings_road.change", "en": "Ride by day. Hold the ferry against Kanaka.", "hi": "दिन में चलो। कनक से घाट थामो।"},
       "prep_missions": [
         "ch13_prep_escort_riders",
         "ch13_prep_fresh_horses"
@@ -130,6 +131,7 @@
         "en": "Through the forest. Cross the marked reed ford at night with shuttered lamps, leave Kanaka's men waiting at an empty ferry, and come out of the young Khandava forest at the Hindon.",
         "hi": "वन से होकर। रात में ढके दीयों के साथ चिह्नित सरकंडा घाट पार करो, कनक के आदमियों को खाली घाट पर प्रतीक्षा करते छोड़ दो, और खांडव के नए वन से हिंडन पर निकलो।"
       },
+      "change": {"key": "m.ch13_deed_envoys_road.a.hidden_road.change", "en": "Cross the reed ford at night. Shutter the lamps.", "hi": "रात में सरकंडा घाट पार करो। दीये ढको।"},
       "prep_missions": [
         "ch13_prep_check_fords",
         "ch13_prep_fresh_horses"

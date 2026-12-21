@@ -111,10 +111,18 @@ if (part('heat')) {
   const sim = (v) => E((x) => { window.__preview.thermal.sim(x); return performance.now() / 1000; }, v);
   // seconds of the page's own clock (the one thermal.js counts in) from `since` to the first log line matching re
   const logAfter = async (re, since) => { const l = (await T()).log.find((x) => x.t >= since - 0.05 && re.test(x.what)); return l ? +(l.t - since).toFixed(1) : null; };
-  // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null
+  // the longest gap between two drawn frames since gapStart() (seconds): thermal.js looks at its clock once a frame, so
+  // on a slow runner (a frame every few seconds) a change comes up to a frame or two after its time
+  const gapStart = () => E(() => { const P = window.__preview; const R = window.__gaps = { d: P.drawn, t: performance.now(), max: 0 };
+    const f = () => { if (window.__gaps !== R) return; if (P.drawn !== R.d) { const n = performance.now(); R.max = Math.max(R.max, n - R.t); R.t = n; R.d = P.drawn; } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const gapMax = () => E(() => (window.__gaps ? +(window.__gaps.max / 1000).toFixed(1) : 0));
+  // wait (wall clock) until fn(quality) holds; returns { q, s: seconds waited } or null.  It gives up after maxS seconds
+  // and at least 4 drawn frames (the reading is taken on one frame, the change made on a later one)
   const until = async (what, fn, maxS) => {
-    const a = Date.now();
-    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) }; if (Date.now() - a > maxS * 1000) { check(what, false, { waited_s: maxS, q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; } await sleep(250); }
+    const a = Date.now(); const d0 = await E(() => window.__preview.drawn);
+    for (;;) { const q = await Q(); let ok = false; try { ok = fn(q); } catch { ok = false; } if (ok) return { q, s: +((Date.now() - a) / 1000).toFixed(1) };
+      if (Date.now() - a > maxS * 1000 && (await E(() => window.__preview.drawn)) - d0 >= 4) { check(what, false, { waited_s: +((Date.now() - a) / 1000).toFixed(1), q: { step: q.step, cap: q.cap, battery: q.battery, thermal: { ...q.thermal, log: q.thermal.log.slice(-6) } } }); return null; }
+      await sleep(250); }
   };
   // a level change log (wall seconds) while the reading changes
   const steps = []; let lastStep = null;
@@ -155,9 +163,9 @@ if (part('heat')) {
 
   step('cooling to 0.6: step 2 -> 1 after about 20 s, then it stays at 1 (0.6 is above the 0.55 to leave step 1)');
   const c0 = Date.now();
-  let at = await sim({ heat: 0.6 });
+  await gapStart(); let at = await sim({ heat: 0.6 });
   r = await until('cooled to 0.6: step 1 after ~20 s', (x) => x.step === 1, 40 * SLOW);
-  if (r) { const s = await logAfter(/^cooled 0\.60: step 1/, at); check('cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)', s !== null && s >= 15 && s <= 35, { seconds: s, wall: r.s }); }
+  if (r) { const s = await logAfter(/^cooled 0\.60: step 1/, at); const gap = await gapMax(); check('cooled to 0.6: back up to step 1 after it stayed cool (about 20 s, not at once)', s !== null && s >= 15 && s <= 35 + 2 * gap, { seconds: s, wall: r.s, frameGap: gap }); }
   r = await until('cooled to 0.6: the 24 fps cap off after ~20 s', (x) => x.cap === 30, 30 * SLOW);
   if (r) check('the warm cap comes off after 20 s under 0.8 (30 fps again)', r.q.cap === 30, { seconds_since_cool: +((Date.now() - c0) / 1000).toFixed(1) });
   lastStep = 1; const s0 = steps.length;
@@ -166,9 +174,9 @@ if (part('heat')) {
   check('at 0.6 it stays at step 1 (between the thresholds: no step back to 0)', q.step === 1 && steps.length === s0, { step: q.step, changes: steps.slice(s0) });
 
   step('cooling to 0.45: step 1 -> 0 after about 20 s');
-  at = await sim({ heat: 0.45 });
+  await gapStart(); at = await sim({ heat: 0.45 });
   r = await until('cooled to 0.45: step 0 after ~20 s', (x) => x.step === 0, 40 * SLOW);
-  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); check('cooled to 0.45: back up to step 0 after about 20 s', s !== null && s >= 15 && s <= 35, { seconds: s, wall: r.s }); }
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check('cooled to 0.45: back up to step 0 after about 20 s', s !== null && s >= 15 && s <= 35 + 2 * gap, { seconds: s, wall: r.s, frameGap: gap }); }
 
   // at once (within a minute of that step back up): the reading goes round the warm threshold
   step('a noisy reading round the warm threshold for 30 s');
@@ -182,9 +190,9 @@ if (part('heat')) {
 
   // cool again: back to step 0 after the doubled wait, then it draws as before the heat
   step('cooling to 0.45 again: step 1 -> 0 after the doubled wait (about 40 s)');
-  at = await sim({ heat: 0.45 });
+  await gapStart(); at = await sim({ heat: 0.45 });
   r = await until('cooled to 0.45 again: step 0 after ~40 s', (x) => x.step === 0, 70 * SLOW);
-  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); check('after the relapse the step back up waits about 40 s', s !== null && s >= 35 && s <= 55, { seconds: s, wall: r.s }); }
+  if (r) { const s = await logAfter(/^cooled 0\.45: step 0/, at); const gap = await gapMax(); check('after the relapse the step back up waits about 40 s', s !== null && s >= 35 && s <= 55 + 2 * gap, { seconds: s, wall: r.s, frameGap: gap }); }
   const back = await sample(o, 4);
   check('back at step 0 it draws as before the heat (draws within 15 %)', Math.abs(back.draws - before.draws) <= before.draws * 0.15 + 3, { before: before.draws, after: back.draws });
   await page.screenshot({ path: path.join(OUT, 'heat_3_cooled.png') }); report.shots.push('out/thermal/heat_3_cooled.png');

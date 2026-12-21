@@ -29,6 +29,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 const round2 = (n) => Math.round(n * 100) / 100;
 const DAY_S = 24 * 60;                          // a game day of the preview's daily limits (real seconds, as social.js)
+const BAN_MIN_S = 10 * 60;                      // a seen theft: no trade with that keeper for at least ten minutes
 const CTX = ['k:KeyF', 't:context', 'p:3'];      // the context button: F, the touch button, Y
 const TAP_S = 0.34, STEAL_S = 1.0;               // shorter than TAP_S: trade; held STEAL_S: steal
 const NEAR_M = 2.9;                              // the hero is at a stall (from its middle)
@@ -107,7 +108,7 @@ export function attachEconomy(g, h) {
 export class Economy {
   constructor(g, h) {
     this.g = g; this.h = h || null;
-    this.stalls = STALLS.map((s) => ({ ...s, pos: null, yaw: 0, mesh: null, npc_: null, away: false, lookT: 4, forced: null, deal: 1, haggleDay: -1, dealDay: -1, bannedDay: -1, noticeT: 0, lastLine: '' }));
+    this.stalls = STALLS.map((s) => ({ ...s, pos: null, yaw: 0, mesh: null, npc_: null, away: false, lookT: 4, forced: null, deal: 1, haggleDay: -1, dealDay: -1, bannedDay: -1, bannedTill: -1, noticeT: 0, lastLine: '' }));
     this.built = false; this.centreKm = null; this.near = null; this.pending = null; this.tick = 0;
     this.shop = null; this.tab = 'buy'; this.sel = 0; this.log = []; this.crimes = []; this.rand = Math.random;
     this.kit = null; this.kitStr = null;
@@ -124,6 +125,9 @@ export class Economy {
   line(k) { const v = this.t(k); return Array.isArray(v) ? v[Math.floor(this.rand() * v.length) % v.length] : v; }
   money(n) { return fmtMoney(n, this.lang()); }
   day() { return Math.floor(performance.now() / 1000 / DAY_S); }
+  // a keeper who saw a theft will not trade for the rest of the day, and never for less than BAN_MIN_S (a theft just
+  // before the day turned was forgiven at once: on a slow computer even before the keeper's shout had faded)
+  banned(s) { return s.bannedDay === this.day() || performance.now() / 1000 < s.bannedTill; }
 
   // ------------------------------------------------------------------ the purse (the contract of the GTA wave)
   makePurse() {
@@ -272,7 +276,7 @@ export class Economy {
   watch(s, dt) {
     const n = this.keeper(s); if (!n || n.down || n.dead || n.task) return;        // a keeper in a fight (struck) has other things to do
     if (s.noticeT > 0) { s.noticeT -= dt; if (s.noticeT <= 0 && this.keeperUp(s)) this.say(s, this.t('l_who_took')); }
-    const angry = s.bannedDay === this.day();
+    const angry = this.banned(s);
     s.lookT -= dt;
     if (s.lookT <= 0) { s.away = !s.away; s.lookT = s.away ? 2.5 + this.rand() * 2 : 4 + this.rand() * 4; }
     const away = s.forced != null ? s.forced : (s.away && this.shop !== s && !angry) || !this.open(s);
@@ -336,7 +340,7 @@ export class Economy {
     if (!n) { h.toast(this.t('no_trader'), 1.8); return false; }
     if (!this.open(s)) { this.say(s, this.t('l_closed')); return false; }
     if ((g.heat?.level || 0) >= 2) { this.say(s, this.t('l_wanted')); return false; }
-    if (s.bannedDay === this.day()) { this.say(s, this.t('l_banned')); return false; }
+    if (this.banned(s)) { this.say(s, this.t('l_banned')); return false; }
     if (g.echoes && g.echoes.refuses(h.actorFor('mission', n))) { this.say(s, g.echoes.refusal(h.actorFor('mission', n))); this.log.push('refused ' + s.id); return false; }      // wronged (echoes.js)
     if (h.social.menu) h.social.close();
     this.shop = s; this.tab = 'buy'; this.sel = 0; h.shopOpen = true;
@@ -474,7 +478,7 @@ export class Economy {
     h.addDharma(-5, 'theft');
     if (n) h.addStanding(h.actorFor('mission', n), -3);
     if (seen) {
-      s.bannedDay = this.day();
+      s.bannedDay = this.day(); s.bannedTill = performance.now() / 1000 + BAN_MIN_S;
       this.say(s, this.line('l_thief'));
       g.bus.emit('Commotion', { pos: pos.clone(), radius: 18, kind: 'shout' });
     } else s.noticeT = 3;
@@ -488,7 +492,7 @@ export class Economy {
     return {
       state: () => ({ money: g.money, built: e.built, near: e.near ? e.near.id : null, shop: e.shop ? e.shop.id : null, tab: e.tab, sel: e.sel, rows: e.shop ? e.rows().map((r) => ({ id: r.id, price: r.price, off: r.off })) : null,
         kit: e.kit ? JSON.parse(JSON.stringify(e.kit)) : null, flag: g.flags.get('econ.kit') ?? null, arrows: e.h ? e.h.weapons.arrows : null, waist: e.h ? e.h.weapons.waist : null, horseCarries: e.h ? e.h.weapons.horseCarries.slice() : null, hasShield: e.h ? e.h.weapons.hasShield : null, swordDmg: WEAPONS.sword.dmg.slice(),
-        keepers: e.stalls.map((s) => { const n = e.keeper(s); return { id: s.id, keeper: !!n, loaded: !!(n && n.loaded), looking: !!s.looking, sees: e.h ? e.sees(s) : false, banned: s.bannedDay === e.day(), deal: s.dealDay === e.day() ? s.deal : 1 }; }),
+        keepers: e.stalls.map((s) => { const n = e.keeper(s); return { id: s.id, keeper: !!n, loaded: !!(n && n.loaded), looking: !!s.looking, sees: e.h ? e.sees(s) : false, banned: e.banned(s), deal: s.dealDay === e.day() ? s.deal : 1 }; }),
         crimes: e.crimes.slice(), log: e.log.slice(-20), blip: g.hud.blips.get('econ:market') || null, shopOpen: !!(e.h && e.h.shopOpen), line: e.shop ? e.shop.lastLine : null, prompt: g.hud.lastPrompt || null,
         dharma: g.progress.dharma }),
       earn: (n, why = 'test') => g.purse.earn(n, why), spend: (n, why = 'test') => g.purse.spend(n, why), can: (n) => g.purse.can(n),

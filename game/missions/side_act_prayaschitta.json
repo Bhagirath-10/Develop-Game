@@ -26,7 +26,8 @@
         "key": "m.side_act_prayaschitta.ap.tirtha.d",
         "en": "Bathe in the river and give a gift on the steps. Short, but it costs nishka.",
         "hi": "नदी में स्नान करो और सीढ़ियों पर दान दो। छोटा, पर निष्क लगते हैं।"
-      }
+      },
+      "change": {"key": "m.side_act_prayaschitta.a.tirtha.change", "en": "Bathe and give a gift. Short, but costs nishka.", "hi": "स्नान करो और भेंट दो। छोटा, पर निष्क लगेंगे।"}
     },
     {
       "id": "seva",
@@ -35,7 +36,8 @@
         "key": "m.side_act_prayaschitta.ap.seva.d",
         "en": "Give a day of work to the brahmins' cows. Costs nothing but the day.",
         "hi": "ब्राह्मणों की गायों को एक दिन का श्रम दो। दिन के सिवा कुछ नहीं लगता।"
-      }
+      },
+      "change": {"key": "m.side_act_prayaschitta.a.seva.change", "en": "A day of work at the cow pen. Free.", "hi": "गोशाला में एक दिन का काम। मुफ़्त।"}
     }
   ],
 

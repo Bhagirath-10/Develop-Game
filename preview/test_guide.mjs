@@ -162,7 +162,9 @@ async function run(name, opts) {
     await noObjective(); await frames(2);
     await E(() => { const g = window.__preview.game._game; g._nextSave = g.campaign; g.campaign = null; });       // (no story "Next" either)
     await E(() => { window.__toasts = []; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('g-toastline')) window.__toasts.push(n.textContent); }).observe(document.body, { childList: true, subtree: true }); });
-    await sleep(1400); await page.keyboard.press('KeyY'); await frames(3);
+    // the gust's pause is in game seconds (a slow runner's frame is a quarter second of play, whatever its length)
+    for (let i = 0; i < 100 && (await GD('cool')) > 0; i++) await frames(1);
+    await page.keyboard.press('KeyY'); await frames(3);
     const still = await GD('lastGust'); const toasts = await E(() => window.__toasts.slice());
     check('Wind: with nowhere to go, "The wind is still"', !!still && !still.ok && still.why === 'none' && toasts.includes('The wind is still'), { still, toasts });
     await E(() => { const g = window.__preview.game._game; g.campaign = g._nextSave; });
@@ -190,7 +192,9 @@ async function run(name, opts) {
       await shot('birds_lift', 'Birds: a flock lifts off toward a hidden star stone');
       const f2 = await until('Birds: the flock reaches the hidden thing and circles it', async () => { const f = await GD('flock'); const l = await GD('lastFlock'); return (f && f.phase === 'circle') || (!f && l && l.closest !== undefined) ? (f || l) : null; }, 90000);
       if (f2) check('Birds: they fly to it (within 9 m of it)', (f2.closest ?? 99) < 9, f2);
-      await until('Birds: the flock goes', async () => !(await GD('flock')), 60000);
+      // (it circles 5.5 s and flies off 3 s of play: counted in frames, a slow runner's frame is 0.25 s of play)
+      let fl = await GD('flock'); for (let i = 0; i < 250 && fl; i++) { await frames(1); fl = await GD('flock'); }
+      check('Birds: the flock goes', !fl, fl);
       const again = await GD('look'); await GD('endFlock');
       check('Birds: not the same thing again at once', again !== key, { again, key });
     }

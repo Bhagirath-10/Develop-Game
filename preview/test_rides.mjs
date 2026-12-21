@@ -98,7 +98,11 @@ try {
 
   // ---------------------------------------------------------------- 5. his own horse still comes to the whistle
   step('whistle the own horse');
-  await E(() => { const h = window.__preview.hero._h; h.state.yaw = h.state.camYaw = h.state.yaw + Math.PI; }); await frames(2);
+  // (away from the left pack horse first: on a slow runner its keeper has not led it off yet, and by two horses the
+  // nearer one is offered: his own horse came to wait 1.8 m off, the pack horse stood 1.1 m off)
+  await E((id) => { const P = window.__preview, h = P.hero._h; const R = h.rides.list.find((q) => q.id === id);
+    const p = h.state.pos.clone(); if (R && R.x) { const a = p.clone().sub(R.x.pos).setY(0); if (a.lengthSq() < 1e-4) a.set(1, 0, 0); p.copy(R.x.pos).addScaledVector(a.normalize(), 14); }
+    h.state.pos.copy(h.freeSpot(p, 6, 0.5)); h.state.yaw = h.state.camYaw = h.state.yaw + Math.PI; }, horse.id); await frames(2);
   await key('KeyH');
   s = await until('his own horse comes and waits', (x) => x.mount.horse && x.mount.horse.state === 'waiting' && x.rides.ownHorse, 400000);
   check('his own horse still comes to the whistle', !!s.mount.horse && s.mount.horse.state === 'waiting' && s.rides.ownHorse, s.mount);

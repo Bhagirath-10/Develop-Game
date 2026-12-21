@@ -43,6 +43,7 @@
       "id": "snataka",
       "title": { "key": "m.ch07_deed_captive_kings.a.snataka", "en": "As snatakas", "hi": "स्नातक बनकर" },
       "description": { "key": "m.ch07_deed_captive_kings.a.snataka.d", "en": "Enter by the gate in white cloth and garlands among the guests who come to see the king, and slip through the stable yard the gate servant leaves open.", "hi": "राजा से मिलने आने वाले अतिथियों के बीच श्वेत वस्त्र और मालाएँ पहनकर द्वार से भीतर जाओ, और द्वार-सेवक के खुले छोड़े अस्तबल से निकल जाओ।" },
+      "change": {"key": "m.ch07_deed_captive_kings.a.snataka.change", "en": "In white cloth through the gate, among the guests.", "hi": "श्वेत वस्त्र में, अतिथियों के साथ द्वार से।"},
       "prep_missions": [ "ch07_prep_snataka_garb", "ch07_prep_gate_servant" ],
       "requires": [
         { "type": "flag", "flag": "ch07.kings_plan", "equals": "snataka" },
@@ -54,6 +55,7 @@
       "id": "hills",
       "title": { "key": "m.ch07_deed_captive_kings.a.hills", "en": "Over the hills", "hi": "पहाड़ियों के ऊपर से" },
       "description": { "key": "m.ch07_deed_captive_kings.a.hills.d", "en": "Climb in over Chaityaka at night along Nila's cairns and come down the goat path behind the pit.", "hi": "रात में नील के पत्थर-ढेरों के सहारे चैत्यक पार करो और अखाड़े के पीछे बकरी की पगडंडी से उतरो।" },
+      "change": {"key": "m.ch07_deed_captive_kings.a.hills.change", "en": "Over the hill at night, down the goat path.", "hi": "रात में पहाड़ी पार, बकरी-पगडंडी से नीचे।"},
       "prep_missions": [ "ch07_prep_hill_paths", "ch07_prep_gate_servant" ],
       "requires": [
         { "type": "flag", "flag": "ch07.kings_plan", "equals": "hills" },

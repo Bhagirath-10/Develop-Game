@@ -73,6 +73,8 @@ namespace Rathayuga.Tests.Robot
         /// <summary>The hero's Dharma when the mission started, and when the play ended.</summary>
         public int DharmaAtStart;
         public int DharmaAtEnd;
+        /// <summary>The approach the play took (the flag "approach" at the end: the plan card or a reply that sets it), or null.</summary>
+        public string Approach;
         /// <summary>What low Dharma opened in this play: "availability ...", "reply conv=choice", "outcome id".</summary>
         public readonly List<string> LowDharmaReached = new List<string>();
         /// <summary>Step-by-step trace (only when MissionRobot.Trace is on; for debugging one mission).</summary>
