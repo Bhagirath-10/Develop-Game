@@ -209,7 +209,8 @@ async function run(name, opts) {
   // player steers at a person he means to walk into
   const aim = () => E((name) => { const h = window.__preview.hero._h, s = h.state; const n = h.walkers().find((w) => h.actorFor('walker', w).name() === name); if (!n) return;
     const p = h.actorFor('walker', n).pos(s.pos.clone()); s.camYaw = Math.atan2(p.x - s.pos.x, p.z - s.pos.z); }, who2);
-  { const endW = Date.now() + 30000 * (process.env.CI ? 3 : 1); while (Date.now() < endW && !((await S()).acts.shove > sh0)) { await aim(); await frames(1); } }
+  // (30 s, and 40 frames at least: a slow runner's frame is seconds long)
+  { const endW = Date.now() + 30000 * (process.env.CI ? 3 : 1); for (let i = 0; (Date.now() < endW || i < 40) && !((await S()).acts.shove > sh0); i++) { await aim(); await frames(1); } }
   s = await until('shoved by walking into him', (x) => x.acts.shove > sh0, 5000);
   if (touch) await stick(0, false); else await page.keyboard.up('KeyW');
   check(`walking into ${who2} shoves him out of the way`, s.acts.shove > sh0, { log: s.actLog });
