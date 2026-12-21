@@ -178,8 +178,9 @@ export class Acts {
   // true: this frame's buttons are taken here (a wheel open, a deed under way)
   actions(ctx, f, r, P, D, T, Rl) {
     const h = this.h, inp = h.input;
-    // the camera: V / View / the view button (top bar)
-    if (P('k:KeyV') || P('p:8') || P('t:view')) h.view.toggle();
+    // the camera: V / the view button (top bar) / holding the pad's View button (its tap opens the Patra, patra.js)
+    if (P('k:KeyV') || inp.holdStart('p:8') || P('t:view')) h.view.toggle();
+    if (!D('p:8')) inp.holdDone('p:8');
     // the gesture wheel: hold B / d-pad down (let go on one); a tap is the namaskara
     if (ctx === 'foot' || ctx === 'melee') {
       if (inp.holdStart('k:KeyB') || inp.holdStart('p:13')) this.wheel.show(true, false);

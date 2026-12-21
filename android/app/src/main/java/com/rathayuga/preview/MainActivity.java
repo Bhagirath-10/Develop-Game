@@ -12,6 +12,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.view.Display;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
@@ -105,6 +108,11 @@ public class MainActivity extends Activity {
         // how far the rest of the files are (window.RathayugaContent.state(), preview/src/ui/content.js)
         web.addJavascriptInterface(new ContentBridge(packs), "RathayugaContent");
         setContentView(web);
+        // A controller (doc 18 MO7): the WebView hands a pad's buttons and sticks to the page's Gamepad API, but only
+        // the events of the view that has the focus. It takes the focus at once, so a pad works before the first touch.
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
         hideBars();
         // a saved page comes back after Android closed the app in the background; with nothing to bring back, start the game
         if (state == null || web.restoreState(state) == null || web.getUrl() == null) {
@@ -223,10 +231,45 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
     }
 
+    // a pad's event while something else has the focus (after a dialog of the system, say): the WebView takes it back
+    private static boolean fromPad(int source) {
+        return (source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+                || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+                || (source & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (web != null && fromPad(e.getSource()) && !web.hasFocus()) web.requestFocus();
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (web != null && fromPad(e.getSource()) && !web.hasFocus()) {
+            web.requestFocus();
+            if (web.dispatchGenericMotionEvent(e)) return true;
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    // Back (the phone's gesture or key, or a pad's B that the page has not taken yet: Android turns an unused B into
+    // Back) is the game's own back: it closes a panel or pauses play (preview/src/ui/ui.js osBack). Only where the page
+    // has nothing to go back to (the title, the first screen) is the app put away, as Android does; never a quit in the
+    // middle of play.
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("!!(window.__rathayugaBack && window.__rathayugaBack())", v -> {
+            if (!"true".equals(v)) moveTaskToBack(true);
+        });
+    }
+
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (focus) hideBars();
+        if (focus) { hideBars(); if (web != null && !web.hasFocus()) web.requestFocus(); }
     }
 
     @Override

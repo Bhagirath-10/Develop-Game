@@ -13,6 +13,7 @@ import { TalkUI } from './talk_ui.js';
 import { HudMode } from './hudmode.js';
 import { SET_ORDER, SETS, setOf, placeSet, layoutKey, geometry, STICK_R } from './touch_layout.js';
 import { access } from './access.js';
+import { keyCap } from './padmode.js';
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -216,6 +217,8 @@ export class Controls {
     addEventListener('mousemove', (e) => { if (this.h.wheelOpen) this.wheelPoint(e.clientX, e.clientY); });
     this.isTouch = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
     document.body.classList.toggle('hero-touch', this.isTouch);
+    // a controller in use hides the touch buttons and the stick (padmode.js takes .hero-touch off); a touch brings them back
+    addEventListener('inputmode', () => { const t = document.body.classList.contains('hero-touch'); this.lastKey = ''; if (t !== this.isTouch) { this.isTouch = t; this.placeKey = ''; this.place(); } });
     addEventListener('resize', () => { this.placeKey = ''; this.place(); });
     this.tick = 0; this.lastKey = '';
     this.place();
@@ -446,7 +449,7 @@ export class Controls {
     if (!items.length) grid.textContent = this.t('empty_bag');
     items.forEach((it, i) => {
       const q = h.satchel.quick.indexOf(it.id);
-      const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `${this.isTouch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
+      const b = el('button', 'hc-row' + (i === (h.satchelSel || 0) % Math.max(1, items.length) && h.input.device === 'pad' ? ' sel' : ''), grid, `${keyCap(String(i + 1), i === (h.satchelSel || 0) % Math.max(1, items.length) ? 'A' : null)}<span>${esc(h.itemName(it.id))}</span><small>×${it.n}${q >= 0 ? ' · ' + esc(this.t('quick')) + ' ' + (q + 1) : ''}</small>`);
       b.type = 'button'; b.dataset.hc = it.id;
       b.addEventListener('click', (e) => { if (e.isTrusted && this.fresh()) return; h.satchel.use(it.id); h.toggleSatchel(false); });
     });
@@ -533,8 +536,8 @@ export class Controls {
     const ctxAct = h.contextAction(); const g = h.game;
     const ob = !h.moves.air && !h.mount.riding && !h.mount.driving ? h.moves.obstacle(new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw))) : null;
     let ptxt = '';
-    if (ob) ptxt = `<kbd>Space</kbd>${esc(this.t(ob.kind))}`;
-    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `<kbd>F</kbd>${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
+    if (ob) ptxt = `${keyCap('Space', 'X')}${esc(this.t(ob.kind))}`;
+    else if (ctxAct && ctxAct !== 'mission' && !(g && g.hud.lastPrompt) && !h.shopOpen && !h.social.menu) ptxt = `${keyCap('F', 'Y')}${esc(this.t(ctxAct))}${ctxAct === 'talk' && h.social.nearest() ? ': ' + esc(h.social.nearest().name()) : ctxAct === 'pick_up' ? ': ' + esc(this.t(h.carry.nearest().kind)) : ''}`;
     if (this.prompt.innerHTML !== ptxt) this.prompt.innerHTML = ptxt;
     this.prompt.classList.toggle('on', !!ptxt);
     this.obstacleNow = ob;

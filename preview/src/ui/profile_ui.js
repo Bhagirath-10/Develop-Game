@@ -56,7 +56,8 @@ export class ProfileUi {
       if (this.whoFrom) { this.whoFrom = null; this.u.stack = ['main']; this.u.setMode('menu'); } else this.u.setMode('title');
     });
     this.whoInput = inp; this.whoGo = go;
-    return { el: v, group: 'who', innerBack: () => { this.whoBack(); return true; } };
+    // the crests are a row: left and right (keys, the d-pad) go along it as up and down do
+    return { el: v, group: 'who', innerBack: () => { this.whoBack(); return true; }, left: () => { u.move(-1); return true; }, right: () => { u.move(1); return true; } };
   }
   whoBack() { if (!this.whoFrom) return; this.whoFrom = null; this.u.stack = ['main', 'players']; this.u.setMode('menu'); }
   // keys typed into a name box: the box keeps them (Enter plays or saves, Esc leaves the box)
