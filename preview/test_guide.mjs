@@ -325,7 +325,7 @@ async function run(name, opts) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await frames(3);
     const sg = await GD('lastGust');
-    check('Wind on a phone: a swipe up on the right half sends the gust', !!sg && sg.ok && sg.src === 'swipe', sg);
+    check('Wind on a phone: a swipe up on the right half sends the gust', !!sg && sg.ok && sg.src === 'swipe', { sg, look: await E(() => window.__preview.hero._h.ui.lastLook || null) });
     await frames(6);
     await shot('wind_swipe', 'Wind on a phone: a swipe up sends the gust');
     // a swipe on the left half (the stick) does not
