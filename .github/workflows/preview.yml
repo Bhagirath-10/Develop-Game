@@ -348,7 +348,7 @@ jobs:
       - name: Controls test (test_controls.mjs plays every hero action with real keys, mouse and touch; desktop and phone)
         id: controls
         working-directory: preview
-        timeout-minutes: 100
+        timeout-minutes: 150  # 100 was hit on a slow runner (Dec 21): desktop reached its last parts at 94 min
         run: |
           set +e
           node test_controls.mjs
