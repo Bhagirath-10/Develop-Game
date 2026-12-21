@@ -13,7 +13,7 @@
 //  - Clues: a short spoken line under the objective (or under the "Next" line in free roam): "North of the ford, past
 //    the banyan", made from the named places of game/world/locations.json and the big fig trees of the built tiles; no
 //    metres; the radar and the map show a rough circle (radar.js, map.js), the world's beam only when close (game.js).
-// Phone-cheap: the leaves are one points draw (only during a gust), the grass bends in its own shader (groundlife.js
+// Phone-cheap: the leaves are one instanced draw (only during a gust), the grass bends in its own shader (groundlife.js
 // uGust, nothing at rest), a flock is one instanced mesh of at most 7 birds, the smoke 9 sprites; the looks for hidden
 // things and the clue run twice a second.  Test hooks: testApi() (window.__preview.guide, test_guide.mjs).
 import * as THREE from 'three';
@@ -43,28 +43,18 @@ body[data-guidance="clues"] .g-objective .d, body[data-guidance="clues"] .g-next
 @media (max-height: 430px) { .g-clue { font-size: 13px; max-width: min(56vw, 440px); } }
 `;
 
-// ---------------------------------------------------------------- the leaves of a gust: one points cloud, leaf shaped
+// ---------------------------------------------------------------- the leaves of a gust: small leaf shapes tumbling, one
+// instanced mesh (lit by nothing: flat colours that read on any ground)
+function leafGeometry() {
+  const p = [0, 0, -0.5, 0.22, 0, -0.1, 0, 0, 0.5, 0, 0, -0.5, 0, 0, 0.5, -0.22, 0, -0.1, 0.22, 0, -0.1, 0.16, 0, 0.25, 0, 0, 0.5, -0.22, 0, -0.1, 0, 0, 0.5, -0.16, 0, 0.25];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
 function makeLeaves(n) {
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  geo.setAttribute('life', new THREE.BufferAttribute(new Float32Array(n * 3), 3));       // alpha, size m, turn
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, vertexColors: true, uniforms: { px: { value: 1 } },
-    vertexShader: /* glsl */ `attribute vec3 life; varying float vA; varying float vR; varying vec3 vC; uniform float px;
-      void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; vA = life.x; vR = life.z; vC = color;
-        gl_PointSize = life.x > 0.0 ? px * 700.0 * life.y / max(-mv.z, 0.3) : 0.0; }`,
-    fragmentShader: /* glsl */ `varying float vA; varying float vR; varying vec3 vC;
-      void main() { vec2 c = gl_PointCoord - 0.5; float s = sin(vR), k = cos(vR); c = vec2(k * c.x - s * c.y, s * c.x + k * c.y);
-        vec2 e = c / vec2(0.48, 0.2); if (dot(e, e) > 1.0 || vA < 0.01) discard;
-        gl_FragColor = vec4(vC * (0.8 + 0.4 * step(abs(c.y), 0.02)), vA);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.visible = false; pts.name = 'guide_leaves'; pts.renderOrder = 5;
-  const list = []; for (let i = 0; i < n; i++) list.push({ p: V(), v: V(), p0: V(), base: 0, delay: 0, age: -1, life: 2.4, size: 0.15, rot: 0, spin: 0, fl: 0 });
-  return { pts, mat, list };
+  const mesh = new THREE.InstancedMesh(leafGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), n);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.setColorAt(0, new THREE.Color());
+  mesh.frustumCulled = false; mesh.visible = false; mesh.name = 'guide_leaves';
+  const list = []; for (let i = 0; i < n; i++) list.push({ p: V(), v: V(), p0: V(), base: 0, delay: 0, age: -1, life: 2.4, size: 0.15, rot: 0, spin: 0, fl: 0, tx: 0, tz: 0 });
+  return { pts: mesh, list };
 }
 // ---------------------------------------------------------------- a myna: two wings in a V and a body, flat and dark
 function birdGeometry() {
@@ -195,9 +185,9 @@ export class Guide {
       lf.v.set(0, 0, 0); lf.size = rnd(0.28, 0.46); lf.rot = rnd(0, 6.28); lf.spin = rnd(-7, 7); lf.fl = rnd(0, 6.28); lf.sp = rnd(6.5, 10);
       along.push(a); n++;
     }
-    const col = this.leaves.pts.geometry.attributes.color;
-    for (let i = 0; i < L.length; i++) { const r = Math.random(); if (r < 0.4) col.setXYZ(i, rnd(0.85, 0.95), rnd(0.66, 0.76), 0.28); else if (r < 0.7) col.setXYZ(i, rnd(0.55, 0.68), rnd(0.32, 0.4), 0.1); else col.setXYZ(i, rnd(0.36, 0.44), rnd(0.52, 0.6), 0.14); }      // dry straw, brown, green
-    col.needsUpdate = true;
+    const M = this.leaves.pts, cc = new THREE.Color();
+    for (let i = 0; i < L.length; i++) { const r = Math.random(); if (r < 0.4) cc.setRGB(rnd(0.85, 0.95), rnd(0.66, 0.76), 0.28); else if (r < 0.7) cc.setRGB(rnd(0.55, 0.68), rnd(0.32, 0.4), 0.1); else cc.setRGB(rnd(0.36, 0.44), rnd(0.52, 0.6), 0.14); M.setColorAt(i, cc); L[i].tx = rnd(0, 6.28); L[i].tz = rnd(0, 6.28); }      // dry straw, brown, green
+    M.instanceColor.needsUpdate = true;
     this.leaves.pts.visible = true;
     // dust off the ground (the feet's dust of groundlife.js), blown the same way
     if (this.ground) for (let i = 0; i < (this.phone ? 8 : 14); i++) {
@@ -216,7 +206,7 @@ export class Guide {
     const k = smooth(0, 0.25, G.t) * (1 - smooth(GUST_S - 1, GUST_S, G.t));
     const front = -4 + G.t * FRONT_MPS;
     if (this.ground) { const o = g.sceneOf(G.o); this.ground.gust(o.x, o.z, G.d.x, G.d.z, front, G.t < GUST_S ? 0.9 * k : 0); }
-    const L = this.leaves.list, pa = this.leaves.pts.geometry.attributes.position, la = this.leaves.pts.geometry.attributes.life;
+    const L = this.leaves.list, M = this.leaves.pts;
     for (let i = 0; i < L.length; i++) {
       const lf = L[i];
       if (lf.age >= 0 && G.t > lf.delay) {
@@ -228,14 +218,15 @@ export class Guide {
         lf.fl += dt * 6;
         lf.p.addScaledVector(lf.v, dt).addScaledVector(G.side, Math.sin(lf.fl) * dt * 1.4);
         if (lf.p.y < lf.base) { lf.p.y = lf.base; lf.v.y = 0; }
-        lf.rot += lf.spin * dt;
+        lf.rot += lf.spin * dt; lf.tx += lf.spin * 0.7 * dt; lf.tz += lf.spin * 0.4 * dt;      // tumbling in the air
         if (lf.age > lf.life) lf.age = -1;
       }
       const a = lf.age < 0 ? 0 : G.t <= lf.delay ? 1 : 1 - smooth(lf.life - 0.6, lf.life, lf.age);
-      pa.setXYZ(i, lf.p.x, lf.p.y, lf.p.z); la.setXYZ(i, a, lf.size, lf.rot);
+      const flying = lf.age > 0;
+      _e.set(flying ? lf.tx : 0, lf.rot, flying ? lf.tz : 0); _q.setFromEuler(_e); const k = lf.size * a; _s.set(k, k, k);
+      M.setMatrixAt(i, _m.compose(lf.p, _q, _s));
     }
-    pa.needsUpdate = la.needsUpdate = true;
-    this.leaves.mat.uniforms.px.value = (g.camera && g.camera.userData.pxScale) || 1;
+    M.instanceMatrix.needsUpdate = true;
     if (G.t > GUST_S + 0.2) {
       this.gustS = null; this.leaves.pts.visible = false;
       if (this.ground) this.ground.gust(0, 0, 1, 0, 0, 0);
