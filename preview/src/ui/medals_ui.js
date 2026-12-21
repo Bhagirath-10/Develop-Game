@@ -169,7 +169,9 @@ export class MedalsUi {
     const u = this.u;
     return u.mode === 'play' && !!g && !g.runner.busy && !g.passShown && !g.passResult && !g.failInfo && !g.choice && !g.coldOpen && !(g.inputLocked && g.inputLocked()) &&
       !(g.autopilot && g.autopilot.on) && !g.runner.dialogue.current && !(g.opening && g.opening.step && g.opening.step !== 'done') && !(g.heat && g.heat.level > 0) &&
-      !(u.cold && u.cold.staged) && !this.rp;
+      !(u.cold && u.cold.staged) && !this.rp &&
+      // not over speech (a crier, the master's words) and not at a gallop: a card in the middle of the screen then hides the road
+      !g.hud.render.sub && !((g.c && g.c.heroControls && g.c.heroControls.state.speed) > 3);
   }
   heroKm(g) { return g.f0ToKm(g.heroF0()); }
   tick(dt) {
@@ -405,7 +407,8 @@ function css() {
   .nx-x:hover, .nx-x:active { color: #fff; border-color: var(--u-gold2, #f3d08a); }
   /* a phone held sideways: under the top line, between the stick and the buttons (none of them covered) */
   @media (max-height: 500px) { .nx { top: 92px; transform: translate(-50%, 0); width: min(400px, 42vw); padding: 7px 9px 8px; animation: nxin2 0.4s; }
-    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 15px; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+    .nx.out { transform: translate(-50%, -6%); } .nx-list { gap: 5px; } .nx-o { min-height: 46px; padding: 4px 10px; gap: 10px; } .nx-o b { font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .nx-o em { font-size: 11px; padding: 2px 7px; }
+    .nx-o small { display: none; }      /* a short screen: the dot's colour says story / side job / rumour; the whole name in up to two lines, the card clear of the subtitles */
     .nx header { padding-bottom: 4px; } .nx-x { min-height: 36px; } }
   @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* the Chronicle */

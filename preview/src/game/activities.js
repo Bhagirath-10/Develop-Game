@@ -44,6 +44,10 @@ const PEOPLE = {
 };
 // the courier's places (from the palace gate: 300 to 900 m)
 const COURIER_TO = ['loc_hastina_steps', 'loc_arena_gate', 'loc_school_kitchen', 'loc_great_banyan_kuru', 'loc_arena_road_stand'];
+// their names in the objective, short and in a sentence ("Take the letter to the great banyan", not "… to Great banyan at
+// the crossroads" or "… to Stand by the start line")
+const COURIER_NAME = { loc_hastina_steps: ['the river steps', 'गंगा घाट'], loc_arena_gate: ['the arena gate', 'रंगभूमि के द्वार'],
+  loc_school_kitchen: ['the school kitchen', 'विद्यालय की रसोई'], loc_great_banyan_kuru: ['the great banyan', 'बड़े बरगद'], loc_arena_road_stand: ['the race stand', 'दौड़ के मंच'] };
 const GATE = 'loc_hastinapura_palace_gate';
 const PRIZE = { malla: 2, archery: 2, race: 3 };          // nishka of the contest's own purse, won with or without a wager
 const WAGERS = [2, 5];
@@ -337,7 +341,7 @@ export class Activities {
       Object.assign(r, { to: to.id, toKm: to.km, dist: d, limit: Math.round(25 + d * 1.45 / 3.6), left: 0 });
       r.left = r.limit;
       hud.setBlip('job:target', { pos: to.km, kind: 'objective', location: to.id, radius: 6 });
-      this.objective(() => this.w('o_courier', { place: this.placeName(to.id) }));
+      this.objective(() => this.w('o_courier', { place: COURIER_NAME[to.id] ? COURIER_NAME[to.id][this.lang === 'hi' ? 1 : 0] : this.placeName(to.id) }));
       hud.showTimer('job', this.w('courier_short'), r.left);
     } else if (kind === 'malla') {
       const n = this.people.get('malla') || this.spawnPerson('malla', this.personSpot('malla'));
