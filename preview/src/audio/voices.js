@@ -7,6 +7,7 @@
 //   HeatChanged { level, seen }                     rising and seen -> "Halt!" from the nearest guard; kept for the score
 //   MoneyChanged { amount, reason, total }          gold earned -> a small chime (no coins in this age: gold by weight)
 //   WatchCall   { pos, text }                       a guard calls out what the watch seeks (heat_eyes.js): a lower shout
+//   Conch       { pos }                             a guard saw a crime: the conch (heat_witness.js)
 // and a crowd murmur bed near people in a town that thins at night and goes silent in a panic, and traders calling
 // from the stalls by day.  Everything is placed in the world (positional), and few sound at once (phone first).
 import * as THREE from 'three';
@@ -48,6 +49,11 @@ export class Voices {
       const at = e.pos ? this.scenePos(e.pos, gg, _q).clone() : null; if (at) at.y += 1.6;
       this.s.play('shout_halt', at ? { pos: at, gain: 0.6, ref: 8, roll: 0.8, prio: 2, rate: 0.82, as: 'watch_call' } : { bus: 'sfx', gain: 0.35, prio: 2, rate: 0.82, as: 'watch_call' });
       this.n.call++;
+    });
+    on('Conch', (e, gg) => {                                 // a guard saw a crime and blows the conch (heat_witness.js)
+      const at = e.pos ? this.scenePos(e.pos, gg, _q).clone() : null; if (at) at.y += 1.6;
+      this.s.play('start', at ? { pos: at, gain: 0.9, ref: 16, prio: 3, as: 'conch' } : { bus: 'sfx', gain: 0.5, prio: 3, as: 'conch' });
+      this.n.conch = (this.n.conch || 0) + 1;
     });
     on('MoneyChanged', (e) => {
       this.n.money++; const a = Number(e.amount) || 0; if (!a) return;

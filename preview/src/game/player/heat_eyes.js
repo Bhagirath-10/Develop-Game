@@ -44,9 +44,10 @@ export class WatchEyes {
   loseK() { return this.desc && this.desc.parts.length && !this.matching().length ? 1.6 : 1; }
 
   // ---- a crime seen (heat.onCrime): the place is hot, the look noted, the lines called out
-  crime(posF0, rising) {
+  // (look: what he looked like at the deed, when a witness tells it later, heat_witness.js)
+  crime(posF0, rising, look) {
     this.addHot(posF0);
-    const now = this.look();
+    const now = look || this.look();
     if (!this.desc || rising === 'new') this.desc = { who: now.who, parts: now.parts.slice() };
     else for (const p of now.parts) if (!this.desc.parts.includes(p)) this.desc.parts.push(p);
     if (rising) this.callOut(rising === 'new');
