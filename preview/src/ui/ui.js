@@ -30,6 +30,9 @@ import { titleContinue, titleKey } from './session_ui.js';   // Continue first o
 import { installSuspend, restoreHeat } from './resume.js';     // the suspend save when the app is put away (doc 18 MO1)
 import { ow } from './opening_words.js';                  // the first minutes: the fight at the gate, the title card
 import { FIGHT, openingCss } from './coldfight.js';
+import { makeEve, eveCard, EVE } from './eve.js';                // "The eve of the last day" after an ending (doc 18 CE5)
+import { OB6 } from '../game/endcards.js';                        // "Your deeds will decide how this story ends." (doc 18 OB6)
+import { ew } from '../game/endcards_words.js';
 const TITLE_S = 3.4;                                       // the RATHAYUGA card after the cold open's question (doc 18 OB1)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -491,6 +494,7 @@ class Ui {
         }
       });
     }
+    if (kind === 'load' && eveCard(this, grid)) any = true;
     if (kind === 'load' && !any) el('p', 'sv-note', body, esc(this.t('no_saves')));
     res.grid = true;
   }
@@ -719,7 +723,8 @@ class Ui {
     if (staged && !skipped && this.introToken === token) {
       place.classList.remove('on'); sub.parentNode.classList.remove('on');
       openingCss();
-      const tc = el('div', 'in-title', this.layer, `<b>${esc(ow(this.lang, 'title'))}</b><small>${esc(ow(this.lang, 'subtitle'))}</small>`);
+      const tc = el('div', 'in-title', this.layer, `<b>${esc(ow(this.lang, 'title'))}</b><small>${esc(ow(this.lang, 'subtitle'))}</small><em class="in-deeds">${esc(ew(this.lang, 'deeds'))}</em>`);
+      OB6.lineSeen = true;
       this.introIndex = beat++;
       audio.ui('start');
       if (await this.waitIntro(TITLE_S * 1000, token)) skipped = true;
@@ -827,6 +832,7 @@ class Ui {
     const c = this.c;
     this.endingCam = new EndingCam({ get world() { return c.world(); }, camera: c.camera, looks: c.looks }, E.at);
     this.ending = { id: end.id, found: end.found, step: 0, cards: endingCards(end.id, g.flags, g), t: 0 };
+    makeEve();                          // the eve of the last day: other choices, other endings (eve.js)
     this.stack = []; this.setMode('ending'); this.fadeIn();
     audio.ui('passed');
   }
@@ -842,6 +848,7 @@ class Ui {
   async endingDone(keep) {
     const g = this.game; this.ending = null; this.endingCam = null;
     if (g) { g.endingRunning = false; g.passShown = false; g.passResult = null; g.hud.failScreen(null); }
+    if (keep === 'eve') { await this.loadSlot(EVE); return; }
     if (keep) { await this.fadeOut(); this.stack = []; this.setMode('play'); this.fadeIn(); this.autosave(); }
     else await this.quitToTitle();
   }
