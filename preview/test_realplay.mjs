@@ -59,7 +59,14 @@ function auditPage() {
     if (!t && !isBtn) continue;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     if (!seen(e)) continue;
-    boxes.push({ e, t: t || (e.textContent || '').replace(/\s+/g, ' ').trim(), r, isBtn, root: root.id || root.className });
+    // what of it can be seen: the box clipped by the scrolling or clipping boxes round it (a list's row scrolled away)
+    let v = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+      const cs = getComputedStyle(x); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const q = x.getBoundingClientRect(); v = { left: Math.max(v.left, q.left), top: Math.max(v.top, q.top), right: Math.min(v.right, q.right), bottom: Math.min(v.bottom, q.bottom) };
+    }
+    const vis = { ...v, width: Math.max(0, v.right - v.left), height: Math.max(0, v.bottom - v.top) };
+    boxes.push({ e, t: t || (e.textContent || '').replace(/\s+/g, ' ').trim(), r, vis, isBtn, root: root.id || root.className });
   }
   const out = { cut: [], off: [], overlap: [], keys: [], long: [], n: boxes.length };
   const name = (b) => `${b.e.tagName.toLowerCase()}${b.e.className && typeof b.e.className === 'string' ? '.' + b.e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''} "${b.t.slice(0, 40)}"`;
@@ -80,9 +87,12 @@ function auditPage() {
   const leaves = boxes.filter((b) => b.t && !boxes.some((c) => c !== b && b.e.contains(c.e) && c.t));
   for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
     const a = leaves[i], b = leaves[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
-    const ix = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), iy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    // words of one line that wraps (a speaker's name and his words): not two texts over each other
+    if (a.e.parentElement === b.e.parentElement && (getComputedStyle(a.e).display === 'inline' || getComputedStyle(b.e).display === 'inline')) continue;
+    const A = a.vis, B = b.vis; if (A.width < 2 || A.height < 2 || B.width < 2 || B.height < 2) continue;
+    const ix = Math.min(A.right, B.right) - Math.max(A.left, B.left), iy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
     if (ix <= 3 || iy <= 3) continue;
-    const small = Math.min(a.r.width * a.r.height, b.r.width * b.r.height);
+    const small = Math.min(A.width * A.height, B.width * B.height);
     if (ix * iy > 0.2 * small) {
       // the one drawn on top hides the other: count it only if neither is fully covered by an opaque panel between
       out.overlap.push(`${name(a)} x ${name(b)}`);
@@ -381,6 +391,7 @@ async function roam(P, name) {
     await sleep(1500);
     a = await shot('pause_' + id, note, { still: true });
     check(`${name}: ${note} opens and fits (nothing cut or off the screen)`, ok && a.cut.length === 0 && a.off.length === 0, { ok, cut: a.cut, off: a.off, overlap: a.overlap.slice(0, 4) });
+    if (id === 'controls') check(`${name}: the controls page on a phone shows the touch buttons, no key letters`, a.keys.length === 0, a.keys);
     if (id === 'journey') {
       const ch = await tapSel('[data-ui="journey_chronicle"]', 5000);
       if (ch) { await sleep(1200); a = await shot('chronicle', 'the Chronicle', { still: true }); check(`${name}: the Chronicle opens and fits`, a.cut.length === 0 && a.off.length === 0, { cut: a.cut, off: a.off }); await tapSel('[data-ui="back"]', 5000); }
@@ -409,7 +420,7 @@ async function partSmall() {
   const { page, E } = P;
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 400000 * SLOW });
   // ch01 passed and the town open (as after the first mission), the hero by the school
-  await E(() => { const g = window.__preview.game._game; g.flags.set('ch01.horse_lent', true); g.flags.set('ch01.horse_taken', true); g.flags.set('opening.town', true); });
+  await E(() => { const g = window.__preview.game._game; g.flags.set('ch01.horse_lent', true); g.flags.set('ch01.horse_taken', true); g.flags.set('opening.town', true); g.money = Math.max(g.money, 1); });
   await P.frames(4);
   let a = await P.shot('play', 'free roam on a 640 x 360 phone: the HUD and the buttons');
   check('small: the play HUD on a 640 x 360 phone has no text over other text or cut', a.overlap.length === 0 && a.cut.length === 0 && a.off.length === 0, a);
