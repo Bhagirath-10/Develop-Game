@@ -33,7 +33,7 @@ const PARTS = (process.env.MAPFLOW_PARTS || 'bows,maps,tree').split(',');      /
 async function run(name, opts, query, plan) {
   const R = { checks: [], errors: [], console: [], shots: [], rides: [] };
   report.runs[name] = R;
-  const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} [${name}] ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 320) : ''}`); };
+  const check = (what, ok, detail) => { R.checks.push({ name: what, ok: !!ok, detail }); if (!ok) failed = true; else passes++; console.log(`${ok ? 'PASS' : 'FAIL'} [${name}] ${what}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 1500) : ''}`); };
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   page.setDefaultTimeout(240000);
