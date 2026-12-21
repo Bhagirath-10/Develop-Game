@@ -9,7 +9,7 @@ const KEY = () => scopeKey(KEY0);               // the active player profile's s
 export const BASE = {
   language: 'en', subtitles: 'on', subtitle_size: 'M', subtitle_bg_opacity: 60, speaker_names: true,
   quality: 'auto', hud_scale: 100, camera_shake: 100, invert_look: false,
-  touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade',
+  touch_button_opacity: 60, touch_button_scale: 100, hud_mode: 'fade', guidance: 'path',
   master_volume: 80, music: true, music_volume: 70, sfx_volume: 80, ambience_volume: 80, difficulty: 'yoddha',
   show_perf: false,
   // accessibility and the aim assist (doc 18 HUD8, MO8; access.js)
@@ -59,5 +59,6 @@ export function applyCss(s) {
   b.classList.toggle('subs-story', s.subtitles === 'story');
   b.classList.toggle('no-speaker', !s.speaker_names);
   b.dataset.hudMode = ['classic', 'fade', 'compass'].includes(s.hud_mode) ? s.hud_mode : 'fade';      // src/ui/hudmode.js
+  b.dataset.guidance = ['path', 'wind', 'clues'].includes(s.guidance) ? s.guidance : 'path';           // src/ui/guidance.js
   applyAccess(s);                                                                                      // src/ui/access.js
 }

@@ -25,6 +25,7 @@ import { audio } from '../audio/audio.js';
 import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest } from './mission_card.js';
 import { inTopBand } from '../ui/labelzone.js';
+import { clueHidesMarker } from '../ui/guidance.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -1338,6 +1339,7 @@ class Game {
       if (this.coldOpen || this.endingRunning) continue;            // no markers over the cold open or an ending
       // the campaign's markers in the world only near the player (side work within 150 m): a few draw calls each
       if (me && (b.kind === 'side' || b.kind === 'giver') && flatM(me, b.pos) > (b.kind === 'side' ? 150 : 900)) continue;
+      if (clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), this.blipPos(b) || b.pos))) continue;      // Clues mode: no beam till close (guidance.js)
       want.add(id);
       const mk = b.kind === 'event' ? (b.color === 'red' ? 'event_red' : 'event') : b.kind;
       let m = this.markers.get(id);
@@ -1370,7 +1372,7 @@ class Game {
     if (!el) { el = this.placeLabel = document.createElement('div'); el.className = 'label poi g-place'; document.getElementById('labels').appendChild(el); }
     const p = l && this.blipPos(b);
     const name = p ? (l.name ? (this.hud.lang === 'hi' ? l.name.hi || l.name.en : l.name.en) : locId) : null;
-    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown;
+    let show = !!p && this.c.labels?.visible !== false && !this.cine && !this.failInfo && !this.passShown && !clueHidesMarker(b.kind, flatM(this.hub.world.playerPosition(), p));
     if (show) {
       const v = this.sceneOf(this.onGround(this.kmToF0(p))).add(V(0, 4.6, 0));
       const dist = flat(v).distanceTo(flat(this.state.pos)); v.project(this.camera);

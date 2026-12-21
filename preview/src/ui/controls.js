@@ -334,7 +334,7 @@ export class Controls {
       if (!this.isTouch) { this.isTouch = true; document.body.classList.add('hero-touch'); }
       for (const t of e.changedTouches) {
         const stick = t.clientX < innerWidth * 0.45 && ![...this.touches.values()].some((s) => s.stick);
-        this.touches.set(t.identifier, { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), stick });
+        this.touches.set(t.identifier, { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), ts0: e.timeStamp, stick, pitch0: this.h.state.camPitch });
         if (stick) { this.stickEl.style.left = t.clientX + 'px'; this.stickEl.style.top = t.clientY + 'px'; this.h.input.stick.on = true; }
       }
       e.preventDefault();
@@ -369,8 +369,13 @@ export class Controls {
           continue;
         }
         const dt = performance.now() - s.t0, dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+        this.lastLook = { ms: Math.round(e.timeStamp - s.ts0), dx: Math.round(s.x - s.x0), dy: Math.round(s.y - s.y0), x0: Math.round(s.x0) };      // (the tests)
         // a quick swipe on the right side in a fight: the dodge, in that direction (doc 08 C5.1)
         if (dt < 350 && Math.hypot(dx, dy) > 60 && this.h.ctxNow === 'melee') this.swipe = { dx, dy };
+        // a quick swipe up on the right half out of a fight: the wind's gust (Settings > Guide > Wind, src/game/guide.js)
+        // (the time of the touches themselves: a busy frame between them does not make the flick slow)
+        // (and its way by the last move seen: a lift reports no new place on some devices)
+        else if (e.timeStamp - s.ts0 < 400 && s.y - s.y0 < -70 && Math.abs(s.x - s.x0) < (s.y0 - s.y) * 0.6 && s.x0 > innerWidth * 0.5) { this.h.input.tap('t:gust'); if (document.body.dataset.guidance === 'wind' && s.pitch0 !== undefined) this.h.state.camPitch = s.pitch0; }     // (the camera's tilt of the flick undone)
         // a tap while in dhyana: mark the target under it (doc 08 C4.4)
         else if (dt < 450 && Math.hypot(dx, dy) < 14 && this.h.bow.focus) this.h.bow.markAtScreen(t.clientX, t.clientY);
         // a tap on a foe in a fight: lock onto him (doc 18 MO8)
