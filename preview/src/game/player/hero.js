@@ -42,7 +42,11 @@ export class HeroControl {
   //      bumpInto, treeAt, freeSpot, solidsNear, ray }
   constructor(c) {
     Object.assign(this, { c, state: c.state, hero: c.hero, world: c.world, scene: c.scene, camera: c.camera, manifest: c.manifest, base: c.base });
-    this.floorAt = c.floorAt; this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
+    // off the built tiles a story mission plays on the flat stand-in ground (game.standInGround, as the plain walker in
+    // main.js): a player sent there by "Go there" (the Hall of Maya, Kurukshetra) stood still on it and could not reach
+    // the mission's start
+    this.floorAt = (p, y) => { const f = c.floorAt(p, y); if (f !== null) return f; const g = this.game; return g && g.standInGround ? g.standInGround(p) : null; };
+    this.wallAhead = c.wallAhead; this.bumpInto = c.bumpInto; this.treeAt = c.treeAt; this.freeSpot = c.freeSpot; this.solidsNear = c.solidsNear; this.ray = c.ray;
     this.input = new Input();
     this.moves = new Moves(this); this.melee = new Melee(this); this.weapons = new Weapons(this); this.bow = new Bow(this);
     this.mount = new Mount(this); this.satchel = new Satchel(this); this.carry = new Carry(this); this.social = new Social(this);

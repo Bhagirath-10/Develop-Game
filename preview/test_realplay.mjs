@@ -10,7 +10,12 @@
 //          button a player sees: the market (buy a meal), side work (the job post), the horse, a talk, the wanted
 //          level and getting away from it, a Patra letter, the map, the Journey and the Chronicle, the settings.
 //   small  640 x 360: free roam (ch01 passed) with the same screens, on the smallest phone.
-// Env: REALPLAY_PARTS=first,small (default both).  Pictures: preview/out/realplay/*.png, report.json there.
+//   later (wave 7, test_realplay3.mjs): the story further on, from the Chapters screen (a chapter's save): chapters 2,
+//          7, 14 at 800 x 360 and 4, 10, 17 at 640 x 360: Travel, the marker, the start card, the talk tapped through,
+//          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot on the stick;
+//          Kirti from the Journey, a witness who runs for the watch, the Guide's three modes, an ending and after it.
+// Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
+// LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
 //   node preview/test_realplay.mjs            (after: npm run build)
 // Exits 1 on a failed check or a page error.
 import fs from 'node:fs';
@@ -483,6 +488,8 @@ async function toTitle(P) {
   await page.tap('.ui-pausebtn').catch(() => {});
   await page.waitForFunction(() => window.__preview.ui.mode() === 'pause', null, { timeout: 60000 * SLOW }).catch(() => {});
   await tapSel('[data-ui="quit_title"]', 10000); await tapSel('[data-ui="modal_yes"]', 10000);
+  const ok = await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 30000 * SLOW }).then(() => true).catch(() => false);
+  if (!ok) { step(`the pause menu's Quit did not reach the title (mode ${await E(() => window.__preview.ui.mode())}): quit by the test`); await E(() => window.__preview.ui._quit && window.__preview.ui._quit()); }
   await page.waitForFunction(() => window.__preview.ui.mode() === 'title', null, { timeout: 60000 * SLOW });
 }
 
@@ -576,7 +583,9 @@ async function playLater(P, n, id, look) {
     if (ap.paused && ap.shot === 'choice') {
       await E(() => window.__preview.game.autopilot().configure({ on: false }));
       await frames(3);
-      const ch = await E(() => ({ title: document.querySelector('.g-bigtitle')?.textContent || null, big: !!document.querySelector('#game-ui .g-choices.big'), rows: [...document.querySelectorAll('#game-ui .g-choice')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
+      const ch = await E(() => ({ cam: (() => { const g = window.__preview.game._game; const r = (v) => v && [v.x, v.y, v.z].map((k) => Math.round(k * 100) / 100); const h = g.heroHead();
+          return { ang: g.bigChoice ? g.bigChoice.ang : 'none', cine: !!g.cine, cam: r(g.camera.position), head: r(h), dist: Math.round(g.camera.position.distanceTo(h) * 100) / 100, los: g.lineOfSight(h, g.camera.position.clone()) }; })(),
+        title: document.querySelector('.g-bigtitle')?.textContent || null, big: !!document.querySelector('#game-ui .g-choices.big'), rows: [...document.querySelectorAll('#game-ui .g-choice')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
       a = await shot(`${tag}_choice${choices.length + 1}`, `an answer to pick: ${ch.rows.join(' | ').slice(0, 120)}`);
       choices.push({ ...ch, audit: { cut: a.cut, overlap: a.overlap, long: a.long, off: a.off } });
       // a tap on the answer: the first (the second at the great choice, the other side)
@@ -683,6 +692,14 @@ async function handDrive(P, tag) {
 }
 
 async function partLater() {
+  // the later chapters' long lines: shown in pages of 13 words at most, every word kept, in order (subpages.js)
+  const { subtitlePages } = await import('./src/game/subpages.js');
+  const longLines = ['Eat. Then eat again. Nobody fights well on an empty belly, and nobody knows when the next meal is.',
+    "Standing guard at the door of the hall, the Sainik hears Krishna's counsel: before any rajasuya, Jarasandha of Magadha and his eighty-six captive kings must be dealt with.",
+    'आज रात अपने स्वामी के रथ के पास सोना। कोई पट्टा काट सकता है और फिर हम सब हार जाएँगे इस दौड़ में कल सुबह।'];
+  const paged = longLines.map((t) => subtitlePages(t));
+  check('later: a long line of speech is shown in pages of 13 words or less, every word kept', paged.every((ps, i) => ps.length > 1 && ps.every((x) => x.split(/\s+/).length <= 13) && ps.join(' ') === longLines[i]) &&
+    subtitlePages('Six chariots, three laps. Three nishka for the winner!').length === 1, paged);
   for (const kind of ['wide', 'narrow']) {
     const list = LATER.filter((x) => x[0] === kind && (!ONLY_CH.length || ONLY_CH.includes(x[1])));
     const extras = !ONLY_CH.length || process.env.LATER_EXTRAS === '1';
