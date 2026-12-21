@@ -142,6 +142,8 @@ export class Autopilot {
       this.note('alt:' + o.def.id, `${o.def.id} waits for done_when (nothing the bot does sets it); went on with ${alt.def.id}`);
       o = alt;
     }
+    // opts.leave: objective types the test plays itself by touch (test_realplay.mjs: a fight, a drive)
+    if (this.opts.leave && this.opts.leave.includes(o.def.type)) { this.why = `${o.def.id}: left to the test (${o.def.type})`; return; }
     const fn = this['do_' + o.def.type];
     if (!fn) { this.why = `no autopilot for objective type ${o.def.type}`; this.note('unsupported:' + o.def.type, this.why); return; }
     fn.call(this, o, dt);

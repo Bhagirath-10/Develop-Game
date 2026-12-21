@@ -12,7 +12,7 @@
 //   small  640 x 360: free roam (ch01 passed) with the same screens, on the smallest phone.
 //   later (wave 7, test_realplay3.mjs): the story further on, from the Chapters screen (a chapter's save): chapters 2,
 //          7, 14 at 800 x 360 and 4, 10, 17 at 640 x 360: Travel, the marker, the start card, the talk tapped through,
-//          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot on the stick;
+//          the answers tapped (the great choice of chapter 10), a fight by taps on Strike, a chariot race on the stick;
 //          Kirti from the Journey, a witness who runs for the watch, the Guide's three modes, an ending and after it.
 // Env: REALPLAY_PARTS=first,small (default both; later on its own), REALPLAY_OUT (the pictures' folder under out/),
 // LATER_CH=2,10 (some chapters of "later" only).  Pictures: preview/out/realplay/*.png, report.json there.
@@ -56,7 +56,7 @@ function auditPage() {
     return true;
   };
   const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
-  const roots = [...document.querySelectorAll('#game-ui, #hero-ui, .ui-layer, #labels, #loading, .pf-who')];
+  const roots = [...document.querySelectorAll('#game-ui, #hero-ui, .ui-layer, #labels, #loading, .pf-who, #ob6')];
   const boxes = [];
   for (const root of roots) for (const e of root.querySelectorAll('*')) {
     if (/^(SCRIPT|STYLE|svg|path|circle|line|g|rect|polyline|polygon|CANVAS)$/i.test(e.tagName)) continue;
@@ -263,7 +263,8 @@ async function partFirst() {
   check('first: the stick walks the hero toward the range (the distance goes down)', w.d0 !== null && w.d < w.d0 - 2, w);
   await shot('ch01_walk', 'walking with the bows (the stick)');
   // the rest of ch01 by the test autopilot, a picture at each new stage
-  await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true }); });
+  const leave = [...(look.fight ? ['defeat'] : []), ...(look.drive ? ['drive_chariot', 'race'] : [])];
+  await E((L) => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true }); });
   let lastStage = (await G()).stage; const seen = [lastStage]; const aEnd = Date.now() + 1500000 * SLOW; let ap;
   for (;;) {
     await sleep(1500);
@@ -470,7 +471,7 @@ const LATER = [
   ['wide', 14, 'ch14_the_first_morning_p', { side: 'pandava' }, { fight: true }],
   ['narrow', 4, 'ch04_the_buyers_of_lac', {}, {}],
   ['narrow', 10, 'ch10_the_road_to_exile', {}, { big: true }],
-  ['narrow', 17, 'ch17_the_guest_by_night', { side: 'pandava' }, { drive: true }],
+  ['narrow', 17, 'ch17_the_guest_by_night', { side: 'pandava' }, {}],      // (its race is on foot: the autopilot runs it)
 ];
 const ONLY_CH = (process.env.LATER_CH || '').split(',').filter(Boolean).map(Number);
 
@@ -538,9 +539,10 @@ async function playLater(P, n, id, look) {
   res.loadedOn = w;
   check(`later ${tag}: a chapter loads with the hero on foot (not on the chariot of the last mission)`, !/Get off/i.test(w || ''), w);
   if (/Get off/i.test(w || '')) { await tapBtn('context', 0, 5000); await frames(4); w = await ctxWord(P); }
-  while (!/Travel|Go there/i.test(w || '') && Date.now() - tW < 20000 * SLOW) { await frames(2); w = await ctxWord(P); }
+  while (!/Travel|Go there/i.test(w || '') && Date.now() - tW < 20000 * SLOW && !(Date.now() - tW > 3000 && await E(() => !window.__preview.game.campaign().state().travel))) { await frames(2); w = await ctxWord(P); }
   res.travelWord = w; res.travelWaitS = Math.round((Date.now() - tW) / 100) / 10;
-  check(`later ${tag}: back in the chapter, far from the mission, the context button offers Travel`, /Travel|Go there/i.test(w || ''), { word: w, waited_s: res.travelWaitS, hud: res.hud });
+  const near = await E(() => !window.__preview.game.campaign().state().travel);      // (no Travel when the mission is a walk away)
+  check(`later ${tag}: back in the chapter, far from the mission, the context button offers Travel (none when it is near)`, /Travel|Go there/i.test(w || '') || near, { word: w, near, waited_s: res.travelWaitS, hud: res.hud });
   if (/Travel|Go there/i.test(w || '')) {
     await tapBtn('context', 0, 5000);
     await page.waitForFunction(() => !window.__preview.game._game.campaign.travelling, null, { timeout: 60000 * SLOW, polling: 300 }).catch(() => {});
@@ -573,7 +575,7 @@ async function playLater(P, n, id, look) {
   }
   res.talkTaps = taps;
   // the rest: the autopilot, a picture at each stage; it stops at each answer (tapped here), and a fight is fought here
-  await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true, campaign: false, pauseAt: '*', choice: 0 }); const g = window.__preview.game._game; const ap = g.autopilot; ap.status = 'running'; ap.started = true; ap.oldResult = g.runner.lastResult; ap.fails = []; ap.shotsTaken = new Set(); ap.paused = false; });
+  await E(() => { const a = window.__preview.game.autopilot({ simPerFrame: 1.5 }); a.configure({ on: true, campaign: false, pauseAt: '*', choice: 0, leave: L }); const g = window.__preview.game._game; const ap = g.autopilot; ap.status = 'running'; ap.started = true; ap.oldResult = g.runner.lastResult; ap.fails = []; ap.shotsTaken = new Set(); ap.paused = false; }, leave);
   let last = (await G_(P)).stage; const seen = [last]; let ap; let fought = 0, drove = 0, choices = [];
   const t0 = Date.now();
   for (const end = Date.now() + 900000 * SLOW; ;) {
@@ -584,7 +586,8 @@ async function playLater(P, n, id, look) {
       await E(() => window.__preview.game.autopilot().configure({ on: false }));
       await frames(3);
       const ch = await E(() => ({ cam: (() => { const g = window.__preview.game._game; const r = (v) => v && [v.x, v.y, v.z].map((k) => Math.round(k * 100) / 100); const h = g.heroHead();
-          return { ang: g.bigChoice ? g.bigChoice.ang : 'none', cine: !!g.cine, cam: r(g.camera.position), head: r(h), dist: Math.round(g.camera.position.distanceTo(h) * 100) / 100, los: g.lineOfSight(h, g.camera.position.clone()) }; })(),
+          return { ang: g.bigChoice ? g.bigChoice.ang : 'none', cine: !!g.cine, cam: r(g.camera.position), head: r(h), dist: Math.round(g.camera.position.distanceTo(h) * 100) / 100, los: g.lineOfSight(h, g.camera.position.clone()),
+            roof: Math.round(((g.world.heightAt(g.state.pos, true) ?? 0) - (g.world.heightAt(g.state.pos, false) ?? 0)) * 100) / 100, loc: g.runner.ctx && g.runner.ctx.stageId, moved: Object.keys(Object.fromEntries(g.moved)).slice(0, 8) }; })(),
         title: document.querySelector('.g-bigtitle')?.textContent || null, big: !!document.querySelector('#game-ui .g-choices.big'), rows: [...document.querySelectorAll('#game-ui .g-choice')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
       a = await shot(`${tag}_choice${choices.length + 1}`, `an answer to pick: ${ch.rows.join(' | ').slice(0, 120)}`);
       choices.push({ ...ch, audit: { cut: a.cut, overlap: a.overlap, long: a.long, off: a.off } });
@@ -599,7 +602,7 @@ async function playLater(P, n, id, look) {
       continue;
     }
     // a fight: the autopilot steps aside, the test taps Strike by the nearest foe
-    const fightOn = look.fight && fought < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['defeat', 'defend', 'survive'].includes(o.type) && !o.optional);
+    const fightOn = look.fight && fought < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['defeat'].includes(o.type) && !o.optional);
     if (fightOn) { fought++; res.fight = await handFight(P, tag); continue; }
     const driveOn = look.drive && drove < 1 && (ap.objectives || []).some((o) => o.state === 'active' && ['drive_chariot', 'race'].includes(o.type));
     if (driveOn) { drove++; res.drive = await handDrive(P, tag); continue; }
@@ -634,7 +637,9 @@ async function handFight(P, tag) {
   const foes = () => E(() => { const g = window.__preview.game._game; const me = g.heroF0(); return g.sys.foes().map((f) => ({ id: f.id, hp: Math.round(f.hp ?? 100), d: Math.round(Math.hypot(f.pos.x - me.x, f.pos.z - me.z) * 10) / 10 })).sort((x, y) => x.d - y.d); });
   let f0 = await foes();
   for (const end = Date.now() + 20000 * SLOW; !f0.length && Date.now() < end;) { await frames(3); f0 = await foes(); }
-  const out = { foes0: f0.length, nearest0: f0[0] || null, taps: 0, hits: 0, downs: 0, heroHp0: (await E(() => window.__preview.game._game.sys.heroHp)) };
+  const dbg = await E(() => { const g = window.__preview.game._game; return { ad: g.sys.activeDefeat().map((o) => ({ id: o.def.id, target: o.def.target, ents: g.sys.defeatEntities(o.def).map((x) => ({ id: x.id, local: x.localId, down: !!x.down, gone: !!x.gone, dead: !!x.dead, task: x.task, hp: x.hp })) })),
+    npcs: [...g.npcs.values()].map((n) => `${n.localId || n.id}${n.down ? ' down' : ''}${n.gone ? ' gone' : ''}`).slice(0, 20) }; });
+  const out = { dbg, foes0: f0.length, nearest0: f0[0] || null, taps: 0, hits: 0, downs: 0, heroHp0: (await E(() => window.__preview.game._game.sys.heroHp)) };
   await shot(`${tag}_fight`, `a fight: ${f0.length} foes, the nearest ${f0[0] ? f0[0].d + ' m' : '-'}`);
   const target = () => { const g = window.__preview.game._game; const me = g.heroF0(); const f = g.sys.foes().sort((x, y) => Math.hypot(x.pos.x - me.x, x.pos.z - me.z) - Math.hypot(y.pos.x - me.x, y.pos.z - me.z))[0]; if (!f) return null;
     return { d: Math.hypot(f.pos.x - me.x, f.pos.z - me.z), bearing: Math.atan2(f.pos.x - me.x, f.pos.z - me.z), camYaw: g.state.camYaw }; };
@@ -654,7 +659,7 @@ async function handFight(P, tag) {
   out.hero = await E(() => { const s = window.__preview.hero.state(); return { weapon: s.weapon, drawn: s.drawn, melee: s.melee.slice(-6), lock: s.lock }; });
   await shot(`${tag}_fight_end`, `after the fight: ${out.downs} down`);
   check(`later ${tag}: taps on Strike land in a mission fight`, out.taps > 0 && out.hits > 0, out);
-  await E(() => window.__preview.game.autopilot().configure({ on: true }));
+  await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
   return out;
 }
 
@@ -689,7 +694,7 @@ async function handDrive(P, tag) {
   out.path = path.filter((_, i) => i % 5 === 0).slice(0, 40); out.race = await E(() => window.__preview.game._game.sys.state().race);
   out.mount = (await H()).mount;
   check(`later ${tag}: the chariot moves on the stick and Faster (the mark comes nearer)`, path.length > 3 && Math.min(...path.map((x) => x.d)) < path[0].d - 20, { first: path[0], min: Math.min(...path.map((x) => x.d)), driving: out.driving, putOn: out.putOn });
-  await E(() => window.__preview.game.autopilot().configure({ on: true }));
+  await E(() => window.__preview.game.autopilot().configure({ on: true, leave: [] }));
   return out;
 }
 

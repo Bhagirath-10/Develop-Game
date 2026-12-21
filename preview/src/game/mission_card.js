@@ -177,10 +177,12 @@ function css() {
   .g-card.mc em i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 2px; height: 5px; background: var(--u-gold2); }
   @media (max-height: 500px) { .g-card.mc, .g-card.mc.on { top: 10px; transform: translate(-50%, 0); padding: 9px 18px; } .g-card.mc small { font-size: 10px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; }
     /* a phone: while the card is up, the top row's buttons and the objective line wait (they showed through it) */
-    body:has(#game-ui .g-card.mc.on) :is(#hero-ui .hc-btn.ico, #hero-ui .pt-tbtn, #game-ui .g-top) { opacity: 0 !important; pointer-events: none; } }
-  /* a great choice owns the screen: a hint or a toast of the ride before it ("Trot on the long straights.") lay over
-     the Dharma wheel's line */
-  body:has(#game-ui .g-choices.big.on) #game-ui :is(.g-hint, .g-toast) { opacity: 0 !important; }
+    body:has(#game-ui .g-card.mc.on) :is(#hero-ui .hc-btn.ico, #hero-ui .pt-tbtn, #game-ui .g-top, #labels) { opacity: 0 !important; pointer-events: none; } }
+  /* a great choice (or the Dharma wheel over answers) owns the screen: a hint or a toast of the ride before it ("Trot on
+     the long straights.", "Walk openly; only hide when...") lay over the Dharma wheel and its line */
+  body:has(#game-ui .g-choices.big.on) #game-ui :is(.g-hint, .g-toast), body:has(#ob6:not(.out)) #game-ui :is(.g-hint, .g-toast) { opacity: 0 !important; }
+  /* answers on the screen: the names over people's heads wait ("Daruka" lay over an answer on a phone) */
+  body:has(#game-ui .g-choices.on) #labels .g-tag { visibility: hidden; }
   /* the fail card */
   body:has(.g-screen.on.sf) #hero-ui, body:has(.g-screen.on.sf) .ui-pausebtn, body:has(.g-screen.on.sf) #run, body:has(.g-screen.on.sf) :is(.g-dharma, .g-feed, #minimap, .g-prompt, .g-top, #labels) { visibility: hidden; }
   .g-screen.sf { background: radial-gradient(ellipse at center, rgba(40, 8, 4, 0.42), rgba(8, 3, 1, 0.84)); }
