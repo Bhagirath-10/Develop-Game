@@ -263,8 +263,14 @@ async function run(name, opts) {
     if (!d) { check('dhyana button shown while aiming', false, await S()); throw new Error('no Dhyana button while aiming'); }
     await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }, { x: d.x, y: d.y, id: 7 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: d.x, y: d.y, id: 7 }] })]); await frames(2);
     s = await until('dhyana on', (x) => x.focus, 30000);
-    const foeAt = await E(() => window.__preview.hero.screenOf('lockChest'));
-    if (foeAt) { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }, { x: foeAt.x, y: foeAt.y, id: 8 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: foeAt.x, y: foeAt.y, id: 8 }] })]); await frames(2); }
+    // tap the foe until he is marked (a slow runner: the foe may be off screen for a moment, or the tap may land between frames)
+    for (let tries = 0, end = Date.now() + 90000 * (process.env.CI ? 3 : 1); tries < 6 && Date.now() < end; tries++) {
+      const foeAt = await E(() => window.__preview.hero.screenOf('lockChest'));
+      if (!foeAt) { await frames(2); continue; }
+      { await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }, { x: foeAt.x, y: foeAt.y, id: 8 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: foeAt.x, y: foeAt.y, id: 8 }] })]); await frames(2); }
+      let mk = 0; for (let k = 0; k < 8 && !mk; k++) { await frames(1); mk = (await S()).marks || 0; }
+      if (mk >= 1) break;
+    }
     const sm = await S();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     s = await until('the marked arrows fly', (x) => x.shots > shots0, 30000);
