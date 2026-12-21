@@ -7,10 +7,10 @@
 import { glyph, padOn } from './padmode.js';
 import { padw } from './pad_words.js';
 
-// the top one wins: [root, its buttons, its close button]
+// the top one wins: its root, its buttons, its close button, the button ringed first (Continue, not Replay)
 const LAYERS = [
   { root: '#title2', items: 'button', back: 'button' },
-  { root: '.g-screen.on', items: 'button' },
+  { root: '.g-screen.on', items: 'button', first: '[data-action="continue"], [data-action="retry"]' },
   { root: '.nx:not(.out)', items: '.nx-o, .nx-x', back: '.nx-x' },
   { root: '.jp', items: 'button', back: '[data-ui="post_close"]' },
   { root: '.g-minigame', items: 'button', self: true },
@@ -35,7 +35,8 @@ export class PadNav {
     if (!play || !padOn()) { this.clear(); return false; }
     const f = this.find(); if (!f) { this.clear(); return false; }
     const { L, items } = f;
-    let i = items.indexOf(this.el); if (i < 0) i = 0;
+    let i = items.indexOf(this.el);
+    if (i < 0) { const pf = L.first && f.r.querySelector(L.first); i = pf ? Math.max(0, items.indexOf(pf)) : 0; }
     const P = (n) => inp.pressedNow.has(n);
     // the left stick moves too, once per push
     const ay = inp.pad.axes[1] || 0, ax = inp.pad.axes[0] || 0; const s = Math.abs(ay) > 0.6 ? Math.sign(ay) : Math.abs(ax) > 0.6 ? Math.sign(ax) : 0;

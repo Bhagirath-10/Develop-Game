@@ -66,7 +66,15 @@ async function run(name, opts, url) {
   // play: held till the hero's input has it down, let go at once (a tap: a press of at most two frames), or held 0.45 s
   // and three frames more (a hold)
   const heroDown = (b, on) => page.waitForFunction(([n, o]) => window.__preview.hero._h.input.down0.has(n) === o, ['p:' + BTN[b], on], { timeout: 120000 * SLOW, polling: 5 });
-  const ptap = async (b) => { await set(BTN[b], true); await heroDown(b, true); await set(BTN[b], false); await heroDown(b, false); await frames(2); };
+  // (a quick thumb: the button is let go right after the frame that saw it go down, as a 100 ms tap is on a phone at
+  // 30 frames a second; a software-drawn test page could otherwise run three slow frames before the release lands)
+  const ptap = async (b) => {
+    await E((i) => { const inp = window.__preview.hero._h.input; const T = window.__testPad; const n = 'p:' + i; const own = inp.pollPad;
+      inp.pollPad = function () { own.call(this); if (this.down0.has(n)) { T.pad.buttons[i].pressed = false; T.pad.buttons[i].value = 0; delete this.pollPad; } };
+      T.on = true; T.pad.buttons[i].pressed = true; T.pad.buttons[i].value = 1; T.pad.timestamp++; }, BTN[b]);
+    await page.waitForFunction(() => !Object.prototype.hasOwnProperty.call(window.__preview.hero._h.input, 'pollPad'), null, { timeout: 120000 * SLOW, polling: 5 });
+    await heroDown(b, false); await frames(2);
+  };
   const phold = async (b) => { await set(BTN[b], true); await heroDown(b, true); await frames(3); await sleep(450); await frames(2); await set(BTN[b], false); await heroDown(b, false); await frames(2); };
   const U = () => E(() => ({ mode: window.__preview.ui.mode(), screen: window.__preview.ui.screen(), focus: window.__preview.ui.focused() }));
   const until = async (what, fn, ms = 60000) => { const end = Date.now() + ms * SLOW; for (;;) { let v = null; try { v = await fn(); } catch { v = null; } if (v) return v; if (Date.now() > end) { check(what, false); return null; } await sleep(150); } };
@@ -165,8 +173,9 @@ async function run(name, opts, url) {
     await E(() => window.__preview.hero.goToWalker(1)); await frames(4);
     await until('by a person: the context is talk', async () => (await H()).context === 'talk', 60000);
     await frames(2);
-    const pr = await E(() => { const p = document.querySelector('.hc-prompt'); return p ? { on: p.classList.contains('on'), html: p.innerHTML } : null; });
-    check('the prompt shows the pad\'s Y glyph (not a key)', !!pr && pr.on && /pg-y/.test(pr.html) && !/<kbd>F<\/kbd>/.test(pr.html), pr);
+    // the hero's prompt (talk) or the mission's own (a giver near): either carries the pad's Y, no key letter
+    const pr = await E(() => [...document.querySelectorAll('.hc-prompt.on, #game-ui .g-prompt.on')].filter((p) => p.getBoundingClientRect().width > 0).map((p) => p.innerHTML));
+    check('the prompt shows the pad\'s Y glyph (not a key)', pr.length > 0 && pr.every((h) => /pg-y/.test(h) && !/<kbd>[A-Z]<\/kbd>/.test(h)), pr);
     await ptap('Y');
     let tk = await until('Y opens the talk rows', async () => { const s = await H(); return s.menu ? s : null; }, 30000);
     const sel0 = await E(() => window.__preview.hero._h.social.menu?.sel ?? null);
@@ -182,10 +191,21 @@ async function run(name, opts, url) {
     // ---- the Patra: a letter, View opens it, A reads it
     await E((m) => { const g = window.__preview.game._game; g.runner.log.markPassed(m, {}); g.flags.set(m + '.done', true); g.bus.emit('MissionEnded', { missionId: m, passed: true }); }, 'ch01_school_of_arms');
     await until('Drona\'s letter comes', async () => (await P()).got.some((x) => x.id === 'drona_range'), 120000);
+    // the mission's pass card (a card of play: the pad's ring, A continues)
+    const card = await until('the pass card or free play', () => E(() => (document.querySelector('.g-screen.on') ? 'card' : !window.__preview.game._game.inputLocked() ? 'free' : null)), 60000);
+    if (card === 'card') {
+      await frames(2);
+      const ring = await E(() => window.__preview.hero.padNav());
+      check('the pass card: the ring is on its button, the A hint shows', !!ring.focus && ring.hint, ring);
+      if (!touch) await shot('pass_card', 'the pass card with the pad');
+      await ptap('A');
+      await until('A on the pass card goes on to play', () => E(() => !document.querySelector('.g-screen.on') && !window.__preview.game._game.inputLocked()), 60000);
+    }
     const first0 = await E(() => window.__preview.hero._h.view.first);
     await ptap('VIEW');
     let s = await P();
-    check('a tap of View opens the Patra (not the first-person view)', s.open && (await E(() => window.__preview.hero._h.view.first)) === first0, { open: s.open });
+    check('a tap of View opens the Patra (not the first-person view)', s.open && (await E(() => window.__preview.hero._h.view.first)) === first0,
+      { open: s.open, why: await E(() => { const h = window.__preview.hero._h; return { canOpen: h.patra.canOpen(), locked: window.__preview.game._game.inputLocked(), mode: window.__preview.ui.mode(), screen: document.querySelector('.g-screen')?.className, nav: h.padNav.state(), first: h.view.first }; }) });
     const helpPad = await E(() => document.querySelector('.pt-help')?.textContent || '');
     check('the Patra\'s help speaks of the pad\'s buttons', /LB|A:/.test(helpPad), helpPad);
     await E(() => window.__preview.hero.patra.tab('msgs'));
@@ -254,20 +274,23 @@ async function run(name, opts, url) {
       check('choices: the A press did nothing else (no sprint, no jump)', JSON.stringify((await H()).counts) === JSON.stringify(dodge0), (await H()).counts);
       await frames(2);
       check('the hint goes with the choices', !(await E(() => window.__preview.hero.padNav())).hint);
-      // ---- the What-next card
-      // (the first mission is running in this test: the card would go at once; its clock is held for the check)
+      // ---- the What-next card (the first mission is running in this test: its own clock would take the card away,
+      // and a mission that starts takes it too; it is held still for the check, and asked again if it went)
       await E(() => { const mu = window.__preview.game._game.c.heroControls.c.ui.medals; mu.__tick = mu.tick; mu.tick = () => {}; });
-      await E(() => window.__preview.ui.medals.showNext('test'));
-      let nx = null;
-      for (let i = 0; i < 60 && !nx; i++) { nx = await E(() => { const n = window.__preview.ui.medals.next(); return n && n.shown ? n : null; }); if (!nx) await sleep(250); }
-      if (!nx) step('no What-next card here (nothing to offer now)');
-      else {
-        await frames(2);
-        await ptap('A');
-        await frames(2);
-        const after = await E(() => ({ next: window.__preview.ui.medals.next(), wp: window.__preview.ui.waypoint() }));
-        check('What next: A takes the first offer (a way mark), the card goes', !after.next && !!after.wp, after);
+      let nxDone = null;
+      for (let k = 0; k < 3 && !nxDone; k++) {
+        await E(() => window.__preview.ui.medals.showNext('test'));
+        let nx = null;
+        for (let i = 0; i < 60 && !nx; i++) { nx = await E(() => { const n = window.__preview.ui.medals.next(); return n && n.shown ? n : null; }); if (!nx) await sleep(250); }
+        if (!nx) { step('no What-next card here (nothing to offer now)'); break; }
+        await frames(1);
+        const ring = await E(() => window.__preview.hero.padNav());
+        if (!/^next_/.test(ring.focus || '')) { step('the card went before the press: ' + JSON.stringify(ring)); continue; }
+        const kind = ring.focus;
+        await ptap('A'); await frames(2);
+        nxDone = { kind, ...(await E(() => ({ next: window.__preview.ui.medals.next(), wp: window.__preview.ui.waypoint(), nav: window.__preview.hero.padNav() }))) };
       }
+      if (nxDone) check('What next: the ring is on the first offer, A takes it (a way mark), the card goes', !nxDone.next && !!nxDone.wp, nxDone);
       await E(() => { const mu = window.__preview.game._game.c.heroControls.c.ui.medals; mu.tick = mu.__tick; });
       // ---- the pause menu: Start, tabs by LB / RB, the map's cross and X
       await set(BTN.START, true); await polls(1); await set(BTN.START, false); await polls(1);

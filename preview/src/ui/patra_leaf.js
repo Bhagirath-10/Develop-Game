@@ -71,7 +71,7 @@ const ease = (x) => x * x * (3 - 2 * x);
 const MARKS = 'M3 2v8M0 6h6 M10 10h6M13 2v8 M20 2v5a3 3 0 0 0 6 0V2 M30 2h4a4 4 0 0 1 0 8h-4 M42 6m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0 M50 10l3-8 3 8 M60 2v8h5';
 const BORDER = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='70' height='12' viewBox='0 0 70 12'><path d='${MARKS}' fill='none' stroke='#7a4f1c' stroke-width='1.3' stroke-linecap='round'/></svg>`)}")`;
 export const LEAF_CSS = `
-.pt-leaf { position: relative; margin: 4px 0 8px; padding: 18px 40px 18px 40px; border-radius: 22px / 50%; color: #2b1a08; overflow: hidden;
+.pt-leaf { position: relative; margin: 4px 0 8px; padding: 22px 40px 21px 40px; border-radius: 22px / 50%; color: #2b1a08; overflow: hidden;
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   background: repeating-linear-gradient(180deg, rgba(120,85,30,0) 0 3px, rgba(120,85,30,0.13) 3px 4px), linear-gradient(180deg, #ead59a 0%, #dcc07d 46%, #cfb06a 54%, #e0c988 100%);
   box-shadow: inset 0 0 0 1px rgba(90,60,20,0.55), inset 0 0 22px rgba(120,80,20,0.35), 0 4px 14px rgba(0,0,0,0.45); transform-origin: 50% 100%; }
@@ -87,7 +87,7 @@ export const LEAF_CSS = `
 .pt-leaf h3 { margin: 0 0 4px; font: 700 16px/1.3 system-ui, sans-serif; color: #241405; }
 .pt-leaf p { margin: 0; }
 #hero-ui.hi .pt-leaf, #hero-ui.hi .pt-leaf h3 { font-family: "Noto Sans Devanagari", "Mangal", system-ui, sans-serif; }
-@media (max-height: 420px) { .pt-leaf { padding: 14px 34px 14px 34px; font-size: 14px; } .pt-leaf h3 { font-size: 15px; } .pt-leaf .lf-h.l { left: 12px; } .pt-leaf .lf-h.r { right: 12px; } }
+@media (max-height: 420px) { .pt-leaf { padding: 19px 34px 18px 34px; font-size: 14px; } .pt-leaf h3 { font-size: 15px; } .pt-leaf .lf-h.l { left: 12px; } .pt-leaf .lf-h.r { right: 12px; } }
 `;
 export function leafHtml({ from, subject, body, lift }) {
   return `<div class="pt-leaf${lift ? ' lift' : ''}" data-pt="leaf"><i class="lf-b t"></i><i class="lf-s"></i><i class="lf-h l"></i><i class="lf-h r"></i>` +

@@ -45,7 +45,7 @@ kbd.pg { display: inline-block; box-sizing: border-box; min-width: 20px; height:
 kbd.pg-a { background: #3f8f3f !important; } kbd.pg-b { background: #b8432f !important; } kbd.pg-x { background: #3567b0 !important; }
 kbd.pg-y { background: #d0a021 !important; color: #1b140d !important; } kbd.pg-w { border-radius: 5px !important; font-size: 11px !important; }
 body.pad-on #hero-ui .hc-touch, body.pad-on .hc-stick, body.pad-on #run, body.pad-on #game-ui .g-touch, body.pad-on .ui-pausebtn { display: none !important; }
-body.hero-touch.pad-on #hero-ui .hc-prompt.on, body.hero-touch.pad-on #game-ui .g-prompt.on { display: block !important; }
+body.hero-touch.pad-on .hc-prompt.on, body.hero-touch.pad-on #game-ui .g-prompt.on { display: block !important; }
 body.hero-touch.pad-on #hero-ui kbd.pg, body.hero-touch.pad-on #game-ui kbd.pg { display: inline-block !important; }
 body.hero-touch.pad-on .pt-chip { display: flex; }
 body.pad-on #ui [data-f].focus, body.pad-on .pn-focus { outline: 2px solid #f3d08a !important; outline-offset: 2px; }
