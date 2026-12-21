@@ -5,11 +5,13 @@ export const MG_WORDS = {
     recite_message: 'Say it back', wheel_fitting: 'Fit the wheel', tracking: 'Read the tracks', wrestling: 'Wrestle', archery: 'Shoot',
     dice: 'Throw the dice', chariot_race: 'Drive', forge: 'Strike the iron', other: 'Get it right',
     round: 'Round {n} / {of}', wins: 'Hits {n} / {of}', help_kb: 'E or click: stop in the green', help_touch: 'Tap: stop in the green',
+    race_go: 'Go! Follow the marks', race_go_laps: 'Go! {n} laps', race_lap: 'Lap {n} / {of}',
   },
   hi: {
     recite_message: 'दोहराएँ', wheel_fitting: 'पहिया बिठाएँ', tracking: 'पदचिह्न पढ़ें', wrestling: 'कुश्ती', archery: 'निशाना लगाएँ',
     dice: 'पासा फेंकें', chariot_race: 'रथ हाँकें', forge: 'लोहा पीटें', other: 'ठीक से करें',
     round: 'दौर {n} / {of}', wins: 'सफल {n} / {of}', help_kb: 'E या क्लिक: हरे में रोकें', help_touch: 'छुएँ: हरे में रोकें',
+    race_go: 'चलो! निशानों के पीछे', race_go_laps: 'चलो! {n} चक्कर', race_lap: 'चक्कर {n} / {of}',
   },
 };
 export function mgw(lang, k, o) {

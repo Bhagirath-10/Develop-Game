@@ -216,6 +216,7 @@ export class HeroControl {
     if (thing && person) return this.faceScore(person.pos(_a)) < this.faceScore(thing.pos) + 0.3 ? 'talk' : 'pick_up';
     if (thing) return 'pick_up';
     if (person) return 'talk';
+    if (g && g.travelNow()) return 'mission';          // far from the next story mission: Travel (game.js interact), before the gestures
     return this.acts.contextLast();          // sit, pray, drink (a seat, a shrine, a well, the river); touch: the gestures
   }
   // how near a place is, counting the turn to it: its distance plus up to 1.6 m for one behind him

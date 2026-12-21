@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { flatM, isChase, routeEnd } from './mission.js';
 import { strawTarget } from './archery.js';
 import { mgw, reciteWord } from './minigame_words.js';
+import { audio } from '../audio/audio.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const flat = (v) => V(v.x, 0, v.z);
@@ -311,16 +312,23 @@ export class MissionWorld {
       const v = typeof P(d, 'vehicle') === 'string' ? P(d, 'vehicle') : d.target && /^obj_/.test(d.target) && !rivalIds.includes(d.target) ? d.target : 'chariot';
       this.vehicle = v; this.g.bus.emit('PlayerVehicleChanged', { vehicle: v });
     }
-    this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot') };
+    this.race = { objectiveId: d.id, route, next: 0, t: 0, len, rivals, start, onFoot: !!P(d, 'on_foot'), laps, perLap: Math.max(1, Math.round(route.length / laps)) };
     this.gap('systems', 'race', 'race: the rivals are timed (route length / their speed), the player wins by reaching each mark of the route first');
-    g.hud.toast(`Race: ${route.length} marks, ${Math.round(len)} m`, 3);
+    g.hud.toast(mgw(g.hud.lang, laps > 1 ? 'race_go_laps' : 'race_go', { n: laps }), 3);
+    this.raceMark(this.race);
+  }
+  // the race's next mark is the objective's marker (radar, map, the ring and the distance); "Lap 2 / 3" as one ends
+  raceMark(r) {
+    const g = this.g; const nx = r.route[r.next];
+    if (nx) g.hud.setBlip('obj:' + r.objectiveId, { pos: nx.km, kind: 'objective', radius: 12, location: /^loc_/.test(nx.id || '') ? nx.id : null });
+    if (r.laps > 1 && r.next > 0 && r.next < r.route.length && r.next % r.perLap === 0) { g.hud.toast(mgw(g.hud.lang, 'race_lap', { n: r.next / r.perLap + 1, of: r.laps }), 2.5); audio.ui('objective'); }
   }
   updateRace(dt) {
     const r = this.race; if (!r || r.done) return;
     r.t += dt;
     const me = this.ctx.playerPosition();
     const mark = r.route[r.next];
-    if (mark && flatM(me, mark.km) <= 12) r.next++;
+    if (mark && flatM(me, mark.km) <= 12) { r.next++; this.raceMark(r); }
     // the rivals' bodies move along the route at their pace
     for (const rv of r.rivals) {
       const f = Math.min(1, r.t / rv.time); const ents = this.entities(rv.id);

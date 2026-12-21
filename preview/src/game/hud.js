@@ -4,6 +4,7 @@
 import { UI, NAMES, ITEMS, SKILLS, ORGS } from './text.js';
 import { startCard, renderFail } from './mission_card.js';     // the start card with minutes, the fail card that teaches
 import { nameHi } from './names_hi.js';
+import { subtitlePages } from './subpages.js';      // a long hint in pages
 
 const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -51,7 +52,7 @@ export class Hud {
   t(k) { return (UI[this.lang] && UI[this.lang][k]) || UI.en[k] || k; }
   // (the roster id without its one-letter group, s_ servants, a_ ambient, o_ office, x_ extras: npc_s_old_chamberlain is
   // "Old chamberlain", not "S old chamberlain")
-  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^npc_(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
+  name(id) { const n = NAMES[id]; return n ? (n[this.lang] ?? n.en) : (this.lang === 'hi' && nameHi(id)) || (id || '').replace(/^(?:npc_|p_)(?:[a-z]_)*/, '').replace(/_(?:k|p|ip)$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()); }   // (no name of his own: from the id, in Hindi word by word, names_hi.js)
   item(id) { const n = ITEMS[id]; return n ? (n[this.lang] ?? n.en) : id; }
   setLang(l) {
     this.lang = l; document.documentElement.lang = l; this.root.classList.toggle('hi', l === 'hi');
@@ -85,8 +86,15 @@ export class Hud {
   showHint(text, secs = 5, key) {
     if (text && key && this.hintOnce && !this.hintOnce(key)) return;
     clearTimeout(this._hintT);
-    this.hintBox.textContent = text || ''; this.hintBox.classList.toggle('on', !!text);
-    if (text) this._hintT = setTimeout(() => this.hintBox.classList.remove('on'), secs * 1000 / (this.timeScale || 1));
+    // a long hint (the later chapters have hints of 30 words) in pages of a dozen words, one after the other (subpages.js)
+    const pages = text ? subtitlePages(text) : [''];
+    const show = (i) => {
+      this.hintBox.textContent = pages[i] || ''; this.hintBox.classList.toggle('on', !!text);
+      if (!text) return;
+      const s = pages.length > 1 ? Math.max(3, 1.2 + 0.32 * pages[i].split(/\s+/).length) : secs;
+      this._hintT = setTimeout(() => { if (i + 1 < pages.length) show(i + 1); else this.hintBox.classList.remove('on'); }, s * 1000 / (this.timeScale || 1));
+    };
+    show(0);
     this.lastHint = text;
   }
   showWarning(text, left) {
