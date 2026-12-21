@@ -236,6 +236,29 @@ export class PauseMap {
         const nm = r.name[lang] || r.name.en; ctx.strokeText(nm, cx + 14, cy); ctx.fillText(nm, cx + 14, cy);
       }
     }
+    // the marks first placed, then drawn: two marks never sit on each other (one is moved a step aside, a thin line to
+    // its true spot) and a town's name goes where no mark is (on a 640 px phone "HASTINAPURA" was cut by a "!")
+    const marks = [];             // { x, y, r } on the screen, taken
+    const OFFS = [[0, 0], [20, 0], [-20, 0], [0, -20], [0, 20], [15, 15], [-15, 15], [15, -15], [-15, -15], [36, 0], [-36, 0], [0, -36], [0, 36]];
+    const take = (x, y, r, fixed) => {
+      if (!fixed) for (const [dx, dy] of OFFS) { const X = x + dx, Y = y + dy; if (marks.every((o) => Math.hypot(o.x - X, o.y - Y) >= o.r + r)) { marks.push({ x: X, y: Y, r }); return [X, Y]; } }
+      marks.push({ x, y, r }); return [x, y];
+    };
+    const me = this.o.player(); const wp = this.o.waypoint();
+    const meAt = me ? take(...this.toScreen(me.x, me.y), 13, true) : null;
+    const wpAt = wp ? take(this.toScreen(wp.x, wp.y)[0], this.toScreen(wp.x, wp.y)[1] - 8, 12) : null;
+    const blipsAt = [];
+    for (const b of this.o.blips()) {
+      const [x, y] = this.toScreen(b.x, b.y);
+      if (b.kind === 'rumour' && b.area > 0) { blipsAt.push({ b, x, y, at: null }); continue; }
+      blipsAt.push({ b, x, y, at: x < -20 || y < -20 || x > w + 20 || y > h + 20 ? [x, y] : take(x, y, 12) });
+    }
+    const placesAt = [];
+    for (const p of this.o.places()) {
+      const [x, y] = this.toScreen(p.x, p.y); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      placesAt.push({ p, x, y, at: take(x, y, 11) });
+    }
+    const leader = (x, y, at) => { if (Math.hypot(at[0] - x, at[1] - y) < 2) return; ctx.strokeStyle = 'rgba(20,14,8,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(at[0], at[1]); ctx.stroke(); ctx.fillStyle = 'rgba(20,14,8,0.85)'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); };
     // the names of the towns and places of the built tiles (src/ui/mappaint.js), bold over the land
     if (this.labels && tm && s >= 150) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -245,21 +268,26 @@ export class PauseMap {
         if (p.kind === 'poi' || (!big && s < 700)) continue;      // (the places' own icons carry their names)
         const [x, y] = this.toScreen(p.x, p.y); if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
         if (shown.some(([a, b]) => Math.abs(a - x) < 110 && Math.abs(b - y) < 26)) continue;
-        shown.push([x, y]);
         const size = big ? Math.round(Math.min(24, Math.max(14, s * 0.02))) : 13;
         ctx.font = `${big ? '700' : '600'} ${size}px Georgia, "Noto Serif", serif`;
-        ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
         const nm = big ? p.name.toUpperCase() : p.name;
-        ctx.strokeText(nm, x, y - (big ? 0 : 16)); ctx.fillText(nm, x, y - (big ? 0 : 16));
+        const hw = ctx.measureText(nm).width / 2 + 4, hh = size / 2 + 3;
+        const y0 = y - (big ? 0 : 16);
+        const hits = (Y) => marks.filter((o) => o.x + o.r > x - hw && o.x - o.r < x + hw && o.y + o.r > Y - hh && o.y - o.r < Y + hh).length;
+        let best = y0, bn = hits(y0);
+        for (const dy of [-26, 26, -48, 48]) { if (!bn) break; const n = hits(y0 + dy); if (n < bn) { bn = n; best = y0 + dy; } }
+        shown.push([x, best]);
+        ctx.lineWidth = big ? 4 : 3; ctx.strokeStyle = 'rgba(20,14,8,0.8)'; ctx.fillStyle = big ? '#fff3d6' : '#f4ead6';
+        ctx.strokeText(nm, x, best); ctx.fillText(nm, x, best);
       }
     }
     // places of the built tiles
-    for (const p of this.o.places()) {
-      const [x, y] = this.toScreen(p.x, p.y); if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
-      ctx.save(); ctx.translate(x, y); drawIcon(ctx, p.kind, 1); ctx.restore();
+    for (const { p, x, y, at } of placesAt) {
+      leader(x, y, at);
+      ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, p.kind, 1); ctx.restore();
       if (this.labels && s > 600) {
         ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#f4ead6';
-        ctx.strokeText(p.label, x + 14, y); ctx.fillText(p.label, x + 14, y);
+        ctx.strokeText(p.label, at[0] + 14, at[1]); ctx.fillText(p.label, at[0] + 14, at[1]);
       }
     }
     // the watch's search area and the GPS line (src/ui/radar.js)
@@ -277,19 +305,18 @@ export class PauseMap {
     }
     // the mission's blips, the way mark, the player
     const me0 = this.o.player();
-    for (const b of this.o.blips()) {
+    for (const { b, x, y, at } of blipsAt) {
       // Clues mode (guidance.js): the objective and the story's givers as a rough circle, not a pin, until close
       const ca = clueArea(b.kind, b, me0);
       if (ca) { const [cx, cy] = this.toScreen(ca.x, ca.y); drawClueArea(ctx, cx, cy, Math.max(12, ca.r * s), 2.5); continue; }
-      const [x, y] = this.toScreen(b.x, b.y);
       // a rumour: a rough circle of 150-250 m with its note, not a pin (doc 18 CU1); the place itself only once seen
-      if (b.kind === 'rumour' && b.area > 0) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
-      ctx.save(); ctx.translate(x, y); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
-      if (b.label && this.labels && s > 600) { ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#cfe2ff'; ctx.strokeText(b.label, x + 16, y); ctx.fillText(b.label, x + 16, y); }
+      if (!at) { drawRumourArea(ctx, x, y, Math.max(14, (b.area / 1000) * s), b.note, (b.x * 1000) % 7, 13); continue; }
+      leader(x, y, at);
+      ctx.save(); ctx.translate(at[0], at[1]); drawIcon(ctx, b.kind, 1.15, b); ctx.restore();
+      if (b.label && this.labels && s > 600) { ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,8,0.85)'; ctx.fillStyle = '#cfe2ff'; ctx.strokeText(b.label, at[0] + 16, at[1]); ctx.fillText(b.label, at[0] + 16, at[1]); }
     }
-    const wp = this.o.waypoint(); if (wp) { const [x, y] = this.toScreen(wp.x, wp.y); ctx.save(); ctx.translate(x, y - 8); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
-    const me = this.o.player();
-    if (me) { const [x, y] = this.toScreen(me.x, me.y); ctx.save(); ctx.translate(x, y); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }
+    if (wpAt) { ctx.save(); ctx.translate(wpAt[0], wpAt[1]); drawIcon(ctx, 'waypoint', 1.3); ctx.restore(); }
+    if (me) { ctx.save(); ctx.translate(meAt[0], meAt[1]); drawIcon(ctx, 'you', 1.35, { rot: Math.PI - me.yaw }); ctx.restore(); }
     // scale bar
     const m = s > 2000 ? 50 : s > 800 ? 100 : s > 300 ? 500 : s > 120 ? 1000 : 2000; const len = (m / 1000) * s;
     ctx.fillStyle = 'rgba(20,14,8,0.7)'; ctx.fillRect(12, h - 30, len + 16, 20);

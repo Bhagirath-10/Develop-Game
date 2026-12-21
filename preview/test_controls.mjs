@@ -257,7 +257,10 @@ async function run(name, opts) {
     const p = await btn('attack');          // DRAW: hold = aim and draw
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }] });
     await until('aiming', (x) => x.aiming, 30000);
-    const d = await btn('third');
+    // the Dhyana button comes with the aim; on a slow runner its frame may come after the aim is seen: wait for it
+    let d = await btn('third');
+    for (const end = Date.now() + 60000 * (process.env.CI ? 3 : 1); !d && Date.now() < end;) { await frames(1); d = await btn('third'); }
+    if (!d) { check('dhyana button shown while aiming', false, await S()); throw new Error('no Dhyana button while aiming'); }
     await Promise.all([cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 5 }, { x: d.x, y: d.y, id: 7 }] }), cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ x: d.x, y: d.y, id: 7 }] })]); await frames(2);
     s = await until('dhyana on', (x) => x.focus, 30000);
     const foeAt = await E(() => window.__preview.hero.screenOf('lockChest'));

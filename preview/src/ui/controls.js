@@ -251,23 +251,32 @@ export class Controls {
     set('--cmp-t', (MT + rowH + 6) + 'px'); set('--cmp-w', Math.round(Math.max(200, Math.min(380, W - 2 * side))) + 'px');
     set('--feed-t', (MT + rowH + 8) + 'px'); set('--feed-w', feedW + 'px');
     this.G = G;
-    // the subtitles between the stick and the cluster: clear of every set's buttons at the bottom (the player's places too)
-    let zl = Math.round(stick.x + STICK_R + 10), zr = MR + 10;
-    if (touch) for (const sn of SET_ORDER) {
-      const P = placeSet(this.G, sn, SETS[sn].map((b) => b[0]));
-      for (const p of Object.values(P)) {
-        if (p.y + p.s / 2 < H - 150) continue;
-        if (p.x > W / 2) zr = Math.max(zr, Math.round(W - (p.x - p.s / 2) + 10)); else zl = Math.max(zl, Math.round(p.x + p.s / 2 + 10));
-      }
-    }
-    if (W - zl - zr < 180) { zl = Math.round(stick.x + STICK_R + 10); zr = Math.max(MR + 10, W - zl - 180); }
-    set('--zone-l', zl + 'px'); set('--zone-r', zr + 'px');
-    set('--talk-w', Math.round(Math.min(W * 0.5, Math.max(260, zr - 20))) + 'px');
+    this.touchOn = touch; this.subZone(true);
     // the status: from the weapon button to the rail (touch) or a third of the screen (desktop)
     set('--st-w', Math.max(120, (touch ? railR - 4 * (bt + 6) - 8 : W * 0.45) - stL) + 'px');
     this.stW = null;
     this.lastKey = '';
     this.stickHome();
+  }
+  // the subtitles between the stick and the cluster: clear of the buttons of the set shown now at the bottom (the
+  // player's places too).  (Every set's buttons were kept clear before: on a 640 px phone the Roll button of a fight left a
+  // strip 200 px wide, and a 12-word line wrapped to four lines.)  Again when the set changes.
+  subZone(force) {
+    const G = this.G; if (!G) return;
+    const key = (this.set || '') + '|' + (this.placeKey || ''); if (!force && key === this.zoneKey) return; this.zoneKey = key;
+    const { W, MR, stick } = G; const touch = !!this.touchOn;
+    let zl = Math.round(stick.x + STICK_R + 10), zr = MR + 10;
+    if (touch) for (const sn of (this.set && SETS[this.set] ? [this.set] : SET_ORDER)) {
+      const P = placeSet(this.G, sn, SETS[sn].map((b) => b[0]));
+      for (const p of Object.values(P)) {
+        if (p.y + p.s / 2 < G.H - 150) continue;
+        if (p.x > W / 2) zr = Math.max(zr, Math.round(W - (p.x - p.s / 2) + 10)); else zl = Math.max(zl, Math.round(p.x + p.s / 2 + 10));
+      }
+    }
+    if (W - zl - zr < 180) { zl = Math.round(stick.x + STICK_R + 10); zr = Math.max(MR + 10, W - zl - 180); }
+    const de = document.documentElement.style;
+    de.setProperty('--zone-l', zl + 'px'); de.setProperty('--zone-r', zr + 'px');
+    de.setProperty('--talk-w', Math.round(Math.min(W * 0.5, Math.max(260, zr - 20))) + 'px');
   }
   // a button's place: a slot of the cluster, the weapon button by the pause button, the rail and its tray
   placeButtons(L) {
@@ -550,7 +559,7 @@ export class Controls {
     const riding = h.mount.riding || h.mount.driving;
     // the set of buttons for this state (touch_layout.js); a new set comes in with a short fade
     const setNow = setOf(c, h.moves.crouch);
-    if (setNow !== this.set) { this.set = setNow; this.touch.classList.remove('swap'); void this.touch.offsetWidth; this.touch.classList.add('swap'); clearTimeout(this.swapT); this.swapT = setTimeout(() => this.touch.classList.remove('swap'), 200); }
+    if (setNow !== this.set) { this.set = setNow; this.subZone(); this.touch.classList.remove('swap'); void this.touch.offsetWidth; this.touch.classList.add('swap'); clearTimeout(this.swapT); this.swapT = setTimeout(() => this.touch.classList.remove('swap'), 200); }
     // [button] -> [action, icon, word] or null (hidden)
     const L = { weapon: ['weapon', w.current === 'fists' ? 'fists' : w.current, this.t('weapon')], satchel: ['satchel', 'satchel', this.t('satchel')], quick: ['quick', null, ''],
       more: ['more', 'more', ''] };

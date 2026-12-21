@@ -247,6 +247,9 @@ async function partFirst() {
   check('first: ch01\'s first talk moves on with taps on the screen', s.stage !== 'intro', { stage: s.stage, taps: tapsCut, conversation: s.conversation });
   // the bows: the HUD with the objective and the radar, then a walk with the stick toward the range
   for (let i = 0; i < 30 && ((s = await G()).cine || s.conversation === 'c_intro'); i++) { await tapAt({ x: vp.width * 0.5, y: vp.height * 0.45 }); }
+  await P.frames(6);
+  const apart = await E(() => { const g = window.__preview.game._game; const m = g.npcByMission('npc_o_armoury_master'); const me = g.heroF0(); return m ? Math.round(Math.hypot(m.pos.x - me.x, m.pos.z - me.z) * 100) / 100 : null; });
+  check('first: after the master\'s first words he does not stand inside the hero (0.6 m or more)', apart === null || apart >= 0.6, { metres: apart });
   a = await shot('ch01_bows', 'Take the bows to the range: objective, radar route, the buttons');
   check('first: the play HUD on an 800 x 360 phone has no text over other text', a.overlap.length === 0 && a.cut.length === 0, { overlap: a.overlap, cut: a.cut });
   const toRange = () => { const g = window.__preview.game._game; const R = g.locF0('loc_school_range'); const me = g.heroF0(); const st = g.state;
@@ -392,6 +395,19 @@ async function roam(P, name) {
     a = await shot('pause_' + id, note, { still: true });
     check(`${name}: ${note} opens and fits (nothing cut or off the screen)`, ok && a.cut.length === 0 && a.off.length === 0, { ok, cut: a.cut, off: a.off, overlap: a.overlap.slice(0, 4) });
     if (id === 'controls') check(`${name}: the controls page on a phone shows the touch buttons, no key letters`, a.keys.length === 0, a.keys);
+    if (id === 'map') {
+      const words = await E(() => [...document.querySelectorAll('.mp-tool.word')].map((b) => b.textContent.trim()));
+      check(`${name}: the map's buttons say what they do (Names, Legend), not "Aa"`, words.length >= 1 && !words.includes('Aa') && words.every((x) => /\p{L}{3,}/u.test(x)), words);
+      const narrow = vp.width <= 640;
+      if (narrow) {
+        const t = await tapSel('[data-ui="map_legend"]', 5000); await sleep(600);
+        const leg = await E(() => { const e = document.querySelector('.mp-side'); const r = e && e.getBoundingClientRect(); return e && getComputedStyle(e).display !== 'none' ? { w: Math.round(r.width), h: Math.round(r.height), items: e.querySelectorAll('.mp-item').length } : null; });
+        a = await shot('pause_map_legend', 'the small phone\'s map legend, shown by its button', { still: true });
+        check(`${name}: on a 640 px phone the map's Legend button shows the legend over the map, all of it on the screen`, t && leg && leg.items >= 3 && a.off.length === 0 && a.cut.length === 0, { leg, off: a.off, cut: a.cut });
+        await tapSel('[data-ui="map_legend"]', 5000); await sleep(400);
+        check(`${name}: a second tap hides the legend`, await E(() => getComputedStyle(document.querySelector('.mp-side')).display === 'none'));
+      }
+    }
     if (id === 'journey') {
       const ch = await tapSel('[data-ui="journey_chronicle"]', 5000);
       if (ch) { await sleep(1200); a = await shot('chronicle', 'the Chronicle', { still: true }); check(`${name}: the Chronicle opens and fits`, a.cut.length === 0 && a.off.length === 0, { cut: a.cut, off: a.off }); await tapSel('[data-ui="back"]', 5000); }
@@ -424,6 +440,13 @@ async function partSmall() {
   await P.frames(4);
   let a = await P.shot('play', 'free roam on a 640 x 360 phone: the HUD and the buttons');
   check('small: the play HUD on a 640 x 360 phone has no text over other text or cut', a.overlap.length === 0 && a.cut.length === 0 && a.off.length === 0, a);
+  // a 12-word line of speech on the smallest phone: three lines at most (it was four, in a strip kept clear of a fight's Roll button)
+  await E(() => window.__preview.game._game.hud.showSubtitle('echo_crier', 'A warrior struck a townsman today. Keep the children in.', 0, { kind: 'echo' }));
+  await P.frames(3);
+  const sub = await E(() => { const e = document.querySelector('#game-ui .g-sub.on'); if (!e) return null; const r = e.getBoundingClientRect(); const lh = parseFloat(getComputedStyle(e).lineHeight) || 20; return { w: Math.round(r.width), h: Math.round(r.height), lines: Math.round((r.height - 6) / lh) }; });
+  a = await P.shot('subtitle', 'a 12-word subtitle on a 640 x 360 phone');
+  check('small: a 12-word subtitle takes three lines at most and sits clear of the buttons', sub && sub.lines <= 3 && a.overlap.length === 0, { sub, overlap: a.overlap });
+  await E(() => window.__preview.game._game.hud.showSubtitle(null, null));
   await roam(P, 'small');
   check('small: no page errors', P.errors.length === 0, P.errors.slice(0, 6));
   await P.ctx.close();

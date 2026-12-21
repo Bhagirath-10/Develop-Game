@@ -656,7 +656,10 @@ class Ui {
     const tools = el('div', 'mp-tools', host);
     const tool = (id, label, fn, cls = '') => { const b = el('button', 'mp-tool ' + cls, tools, label); b.type = 'button'; b.title = this.t(id); b.dataset.ui = 'map_' + id; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); };
     tool('zoom_in', '+', () => this.map.zoom(1.5)); tool('zoom_out', '−', () => this.map.zoom(1 / 1.5));
-    tool('centre', '◎', () => this.map.centreOnPlayer()); tool('labels', 'Aa', () => { this.map.labels = !this.map.labels; this.map.redraw(); }, 'small');
+    tool('centre', '◎', () => this.map.centreOnPlayer());
+    // names on and off, in a word (it said "Aa"); a small phone's legend is a tap away (shown over the map, tap again to hide)
+    tool('labels', esc(this.t('labels')), () => { this.map.labels = !this.map.labels; this.map.redraw(); }, 'small word');
+    tool('legend', esc(this.t('legend')), () => { body.classList.toggle('leg-on'); }, 'small word leg');
     el('div', 'mp-help', host, esc(this.t(this.device === 'touch' ? 'map_help_touch' : 'map_help')));
     res.mapKeys = true;
   }
