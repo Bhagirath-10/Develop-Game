@@ -21,7 +21,8 @@ export function subtitlePages(text) {
   const pages = [];
   for (const s of sentences) {
     const last = pages[pages.length - 1];
-    if (last && n(last) + n(s) <= 12) pages[pages.length - 1] = `${last} ${s}`; else pages.push(s);
+    // (a short sentence goes with the next: "Five arrows." is not a page of its own)
+    if (last && (n(last) + n(s) <= MAX || (Math.min(n(last), n(s)) <= 3 && n(last) + n(s) <= 15))) pages[pages.length - 1] = `${last} ${s}`; else pages.push(s);
   }
   // a last page of one or two words goes back on the one before
   if (pages.length > 1 && n(pages[pages.length - 1]) <= 2) { const x = pages.pop(); pages[pages.length - 1] += ' ' + x; }

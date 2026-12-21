@@ -17,3 +17,16 @@ export function inTopBand(y) {
   }
   return (top > 0 && y < top + BAND) || (foot > 0 && y < foot);
 }
+
+// The consequence feed at the top left ("Respect -1: Kuru court", "-15 Dharma"): a name tag under it read through it
+// on a 640 px phone.  Its box (while it has lines) is read twice a second too; a tag about a name wide stays out of it.
+let fAt = -1, fBox = null, feedEl = null;
+export function inFeed(x, y) {
+  const now = performance.now();
+  if (now - fAt > 500) {
+    fAt = now; feedEl = feedEl && feedEl.isConnected ? feedEl : document.querySelector('#game-ui .g-feed');
+    const r = feedEl && feedEl.children.length ? feedEl.getBoundingClientRect() : null;
+    fBox = r && r.height > 4 ? r : null;
+  }
+  return !!fBox && x > fBox.left - 60 && x < fBox.right + 60 && y > fBox.top - 6 && y < fBox.bottom + NAME_H;
+}
