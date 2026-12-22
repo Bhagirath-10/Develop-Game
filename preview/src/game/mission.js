@@ -271,6 +271,13 @@ export const ACTIONS = {
     for (const e of list) { c.hub.npcs.setTask(e.entityId, a.task, args); e.lastTaskAction = a; }
     return DONE;
   },
+  perform: (a, c) => {
+    // scene direction (acting.js): a person does an act (a gesture, kneeling, the bow drawn, weeping ...), at a target
+    const list = c.entitiesFor(a.id); const args = { target: a.target ?? null, loop: a.loop, seconds: a.seconds };
+    if (!list.length) { if (c.hub.npcs.perform) c.hub.npcs.perform(a.id, a.act, args); return DONE; }
+    for (const e of list) if (e.kind === 'npc' && c.hub.npcs.perform) c.hub.npcs.perform(e.entityId, a.act, args);
+    return DONE;
+  },
   set_flag: (a, c) => { c.setFlag(a.flag, a.value ?? true); return DONE; },
   add_counter: (a, c) => { c.addCounter(a.counter, a.amount ?? 1); return DONE; },
   start_timer: (a, c) => { c.startTimer(a.timer, a.seconds ?? 0); return DONE; },

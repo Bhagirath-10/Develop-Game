@@ -1,0 +1,401 @@
+// Every mission person does what the scene says (the owner, Dec 22: "all characters need to perform those actions
+// accordingly, properly and perfectly").  After game.updateNpcs has moved and animated the mission's people, each one
+// is given his act for this moment, in this order:
+//   1. a "perform" of the mission file (both runtimes: { do: perform, id, act, target, loop, seconds }), or a line's
+//      own "anim";
+//   2. his task: fight_player (a weapon in his hand, the guard, the blow when it lands), flee (arms over his head),
+//      sit, sleep (lying), pray_at_fire (sitting at a small fire), work (his trade), stand_guard (spear upright),
+//      train_archery (the bow drawn, held and loosed);
+//   3. the talk: the speaker gestures by his line (acting_rules.lineAct: a stage direction, "Look!", "Take it",
+//      "Come", else his mood), the listeners and those near by turn to the speaker and nod; a scripted line's speaker
+//      looks at the player (lookUntil);
+//   4. his part (acting_rules.roleOf, from the spawn's model): an animal's own model in place of a body (a horse, a
+//      cow, a bullock, a dog ...), a horse under a rider, a chariot under a warrior or a driver, a child's size, and
+//      his act when nothing else is asked of him: a mourner weeps, a guard holds his spear, a drummer drums, a smith
+//      hammers, an archer holds his bow, a captive kneels bound, a wounded man clutches his side, the dead lie.
+// The acts themselves are acting_acts.js (clip + pose + ground + props), the props acting_props.js.  Phone first: a
+// person not posed this frame (src/render/crowd.js) is left alone; horses and chariots under people are capped.
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { setClip, turnHead } from '../people.js';
+import { applyPose, track, skipped, MOVES } from './player/body.js';
+import { ACTS, DROP } from './acting_acts.js';
+import { roleOf, taskAct, lineAct, listenAct, ACT_IDS } from './acting_rules.js';
+import { makeProp } from './acting_props.js';
+import { loadHorse, makeHorse, animateHorse, CHARIOT } from './player/mount.js';
+import { propLook } from './prop_looks.js';
+import { gltfLoader } from '../gltf.js';
+import { RQ } from '../render/quality.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const _a = V(), _b = V(), _c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _oq = new THREE.Quaternion();
+const AX = { r: V(), u: V(), f: V() };
+const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+const CHILD = 0.72;                          // a child's size against the grown body he is played by
+const WALK_CLIPS = new Set(['carry']);       // clips that also walk (the others stop while he walks)
+const LISTEN_R = 9;
+const UPRIGHT = [[0, 1, 0], [0, 0, 1]];                          // those this near the speaker turn to him
+const loadGlb = (url) => new Promise((ok, fail) => gltfLoader().load(url, ok, undefined, fail));
+const animalSrc = new Map();
+
+export class Acting {
+  constructor(g) {
+    this.g = g;
+    this.performs = new Map();               // entity id -> { act, target, until, loop, from }
+    this.line = null;                        // { n | 'hero', act, until, conv, kind, speakerId, line }
+    this.caps = { horse: RQ.phone ? 2 : 6, chariot: RQ.phone ? 1 : 3 };
+    this.mounted = { horse: new Set(), chariot: new Set() };
+    this.counts = { performs: 0, lines: 0, gestures: {}, acts: {}, animals: 0, horses: 0, chariots: 0, props: 0 };
+    this.log = [];
+    const b = g.bus;
+    b.on('DialogueLine', (e) => this.onLine(e));
+    b.on('DialogueFinished', () => this.endLine());
+    b.on('MissionEnded', () => { this.performs.clear(); this.endLine(); });
+    b.on('MissionRetry', () => { this.performs.clear(); this.endLine(); });
+  }
+
+  // ---------------------------------------------------------------- the mission file's "perform"
+  // id: an entity id; act: an act of acting_rules ACT_IDS; args: { target, loop, seconds }
+  perform(id, act, args = {}) {
+    if (!ACT_IDS.includes(act)) { this.g.hub.log(`perform: no act '${act}'`); return false; }
+    const loop = args.loop !== undefined ? !!args.loop : !args.seconds;
+    this.performs.set(id, { act, target: args.target || null, loop, until: loop ? Infinity : performance.now() + (args.seconds || 3) * 1000, t: 0 });
+    this.counts.performs++; this.log.push(`perform ${id} ${act}`); if (this.log.length > 60) this.log.shift();
+    const n = this.g.npcs.get(id); if (n && n.act) n.act.t = 0;
+    return true;
+  }
+  stop(id) { this.performs.delete(id); }
+
+  // ---------------------------------------------------------------- the talk
+  conv(id) { return (this.g.def.dialogue || []).find((d) => d.id === id); }
+  onLine(e) {
+    const g = this.g; const conv = this.conv(e.conversation); const line = conv && conv.lines[e.index];
+    if (!line) return;
+    const act = lineAct(line);
+    const hero = e.speaker === 'hero' || e.speaker === g.hub.world.heroId || e.speaker === (g.c.hero && g.c.hero.c && g.c.hero.c.id);
+    const n = hero || e.speaker === 'narrator' ? null : g.npcByMission(e.speaker);
+    const words = (line.text && line.text.en ? line.text.en : '').split(/\s+/).length;
+    const secs = Math.max(2, Math.min(8, 1.5 + 0.3 * words));
+    this.line = { n, hero, act, until: performance.now() + secs * 1000 + 400, conv: conv.id, kind: conv.kind, line, listen: listenAct(line), speakers: new Set(conv.lines.map((l) => l.speaker)) };
+    this.counts.lines++; this.counts.gestures[act] = (this.counts.gestures[act] || 0) + 1;
+    // the hero's own gesture (a held pose for the line)
+    const hc = g.c.heroControls;
+    if (hero && hc && hc.heroGesture && MOVES['act_' + act] && act !== 'idle') hc.heroGesture('act_' + act, Math.min(3, secs));
+    // a scripted line spoken to the player: the speaker looks at him
+    if (n && conv.kind !== 'cutscene') n.lookUntil = performance.now() + secs * 1000;
+  }
+  endLine() { this.line = null; }
+  // where the speaker is (F0), or null
+  speakerPos() {
+    const L = this.line; if (!L || performance.now() > L.until) return null;
+    if (L.hero) return this.g.heroF0();
+    return L.n && !L.n.gone ? L.n.pos : null;
+  }
+
+  // ---------------------------------------------------------------- every logic step, after updateNpcs
+  update(dt) {
+    const g = this.g; const now = performance.now();
+    if (this.line && now > this.line.until) this.line = null;
+    const sp = this.speakerPos(); const hero = g.heroF0();
+    for (const n of g.npcs.values()) {
+      if (n.gone || !n.loaded || !n.rig) continue;
+      const role = n.role || (n.role = roleOf(n.model, n.localId, n.npcId));
+      if (!n.act) this.setup(n, role);
+      if (n.animalObj) { this.animal(n, dt); continue; }
+      if (n.down || n.dead || n.ai || n.heldDown || n.raceCar) { this.release(n); continue; }
+      const a = n.act; a.t += dt;
+      // what he does now
+      const pf = this.performs.get(n.id) || (n.localId && this.performs.get(n.localId)) || (n.npcId && this.performs.get(n.npcId));
+      if (pf && !pf.loop && now > pf.until) this.performs.delete(n.id);
+      const moving = n.speed > 0.05;
+      let want = null, why = '';
+      const L = this.line;
+      if (pf && (pf.loop || now <= pf.until)) { want = pf.act; why = 'perform'; }
+      else if (n.task === 'fight_player' || n.task === 'flee') { want = taskAct(n.task, role); why = 'task'; }
+      else if (L && L.n === n) { want = role.mount && !['point', 'beckon', 'stop', 'talk', 'angry', 'stern', 'urgent', 'proud', 'vow'].includes(L.act) ? 'talk' : L.act; why = 'line'; }
+      else if (n.task && taskAct(n.task, role)) { want = taskAct(n.task, role); why = 'task'; }
+      else { want = role.act; why = 'role'; }
+      if (role.mount && n.mountObj && !['fight', 'hold_bow', 'shoot_bow', 'talk', 'point', 'beckon', 'stop', 'angry', 'stern', 'urgent', 'proud', 'vow', 'drive'].includes(want)) want = role.mount === 'horse' ? 'ride' : 'drive';
+      // under way: his trade and his ground acts wait (a line's gesture and a perform go on, without their clip)
+      if (moving && !n.mountObj) {
+        const d = ACTS[want];
+        if (why === 'role' || why === 'task') { if (!(d && d.walk)) want = ACTS[role.act] && ACTS[role.act].walk ? role.act : 'idle'; }
+        else if (d && d.ground) want = 'idle';
+      }
+      if (want !== a.id) this.begin(n, want, why);
+      // the people of a talk turn to the speaker (the speaker to the one he talks to)
+      this.look(n, L, sp, hero, dt);
+      this.pose(n, dt);
+    }
+  }
+
+  // ---------------------------------------------------------------- his part, once
+  setup(n, role) {
+    const rig = n.rig;
+    n.act = { id: null, t: 0, clip: null, props: {}, ground: null, cycle: -1, base: rig.root.position.y, baseH: n.height || rig.height || 1.75, lastHit: n.hitT ?? 9, strikeT: -1, head: 0, pitch: 0, why: '' };
+    // a child: the grown body made small
+    if (role.child) { rig.root.scale.setScalar(CHILD); rig.root.position.y *= CHILD; n.act.base = rig.root.position.y; n.height = n.act.baseH = n.act.baseH * CHILD; }
+    if (role.animal) { this.becomeAnimal(n, role); return; }
+    if (role.mount === 'horse' && this.mounted.horse.size < this.caps.horse) this.mountHorse(n);
+    else if (role.mount === 'chariot' && this.mounted.chariot.size < this.caps.chariot) this.mountChariot(n);
+  }
+  // the animal's own model in place of the body (encounters.js loads them the same way)
+  becomeAnimal(n, role) {
+    const g = this.g; const id = role.animal;
+    n.rig.root.visible = false; n.animalObj = new THREE.Group(); n.obj.add(n.animalObj); n.animalId = id;
+    this.counts.animals++;
+    if (id === 'snake') { n.animalObj.add(makeSnake()); n.height = 0.5; return; }
+    if (id === 'chariot') {
+      const c = propLook('chariot', g.c.heroControls); if (c) n.animalObj.add(c); n.height = 1.6; return;
+    }
+    let src = animalSrc.get(id);
+    if (!src) {
+      const have = g.world.animals && g.world.animals.src && g.world.animals.src.get(id);
+      src = have ? Promise.resolve(have.g) : loadGlb(g.c.base + 'animals/' + id + '.glb');
+      animalSrc.set(id, src);
+    }
+    src.then((s) => {
+      if (n.gone) return;
+      const o = cloneSkinned(s.scene);
+      o.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = !RQ.phone; if (c.name.endsWith('_LOD1')) c.visible = false; } });
+      const mixer = new THREE.AnimationMixer(o); const acts = {};
+      for (const k of ['idle', 'walk', 'trot', 'graze']) { const c = THREE.AnimationClip.findByName(s.animations, k); if (c) { acts[k] = mixer.clipAction(c); acts[k].play(); acts[k].setEffectiveWeight(k === 'idle' ? 1 : 0); } }
+      if (role.stand === 'wolf' || role.stand === 'wild beast') o.traverse((c) => { if (c.isMesh && c.material && c.material.color) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.55); } });
+      n.animalObj.add(o);
+      const size = new THREE.Box3().setFromObject(o).getSize(V());
+      n.animal = { o, mixer, acts, w: { idle: 1, walk: 0, trot: 0, graze: 0 }, height: size.y };
+      n.height = Math.max(0.5, size.y);
+    }).catch(() => { n.rig.root.visible = true; });
+  }
+  animal(n, dt) {
+    const A = n.animal; if (!A) return;
+    const want = { idle: 0, walk: 0, trot: 0, graze: 0 };
+    if (n.speed < 0.15) want[A.acts.graze && /cow|goat|calf|bullock/.test(n.animalId) && !n.task ? 'graze' : 'idle'] = 1; else if (n.speed < 2.6) want.walk = 1; else want.trot = 1;
+    for (const k of Object.keys(want)) { if (!A.acts[k]) continue; A.w[k] += (want[k] - A.w[k]) * Math.min(1, dt * 6); A.acts[k].setEffectiveWeight(A.w[k]); }
+    if (A.acts.walk) A.acts.walk.timeScale = THREE.MathUtils.clamp(n.speed / 1.6, 0.4, 1.6);
+    if (A.acts.trot) A.acts.trot.timeScale = THREE.MathUtils.clamp(n.speed / 3.6, 0.7, 2.2);
+    A.mixer.update(dt);
+  }
+  // a horse under the rider: his body in the saddle (mount.js seat()), the ride pose
+  mountHorse(n) {
+    const g = this.g; this.mounted.horse.add(n.id); this.counts.horses++;
+    n.mountObj = new THREE.Group(); n.obj.add(n.mountObj);
+    loadHorse(g.c.base, g.world).then((src) => {
+      if (n.gone) return;
+      const H = makeHorse(src); H.o.position.z = 0.12; n.mountObj.add(H.o); n.horse = H;
+      n.act.lift = H.height * 0.6 - (n.rig.height || 1.75) * 0.53;
+      n.height = n.act.baseH + n.act.lift;
+    }).catch(() => { this.mounted.horse.delete(n.id); });
+  }
+  // a chariot under the warrior or the driver (prop_looks.js: the hero's chariot with its two horses)
+  mountChariot(n) {
+    const c = propLook('chariot', this.g.c.heroControls); if (!c) return;
+    this.mounted.chariot.add(n.id); this.counts.chariots++;
+    n.mountObj = c; c.position.z = -0.05; n.obj.add(c);
+    n.act.lift = CHARIOT.deck + 0.04; n.height = n.act.baseH + n.act.lift;
+  }
+
+  // ---------------------------------------------------------------- an act begins
+  begin(n, id, why) {
+    const a = n.act; const def = ACTS[id] || ACTS.idle; const role = n.role;
+    a.id = id; a.t = 0; a.why = why; a.cycle = -1; a.def = def;
+    this.counts.acts[id] = (this.counts.acts[id] || 0) + 1;
+    if (n.rig.anim) n.rig.anim.mixer.timeScale = def.still ? 0 : 1;
+    // the props: the act's own, else his part's (a guard keeps his spear while he talks)
+    const want = { ...(['idle', 'talk', 'listen', 'nod', 'point', 'stop', 'stern', 'angry', 'proud', 'urgent', 'beckon', 'sad', 'afraid', 'ride', 'drive'].includes(id) ? role.props : {}), ...(def.props || {}) };
+    if (id === 'fight') want.R = ['sword', 'spear', 'mace'].includes(role.props.R) ? role.props.R : 'sword';
+    if (id === 'hold_weapon' && role.props.R) want.R = role.props.R;
+    if (id === 'spear_guard' && role.props.R === 'torch') want.R = 'torch';
+    if (role.props.L === 'shield') want.L = 'shield';
+    this.props(n, want);
+    // his own bow on his back hides while a bow is in his hand
+    if (!n.ownBow) { n.ownBow = []; n.rig.root.traverse((o) => { if (o.isMesh && /^bow$/.test(o.name)) n.ownBow.push(o); }); }
+    for (const m of n.ownBow) m.visible = !a.props.L || a.props.L.id !== 'bow';
+  }
+  clip(n, name) {
+    const A = n.rig.anim; if (!A) return;
+    const has = name && A.by[name];
+    if ((has ? name : null) === n.act.clip) return;
+    n.act.clip = has ? name : null; setClip(n.rig, n.act.clip);
+  }
+  // the meshes in his hands, on his head and before him
+  props(n, want) {
+    const a = n.act; const B = n.rig.bones;
+    const slot = { R: B.socket_hand_R || B['DEF-hand.R'], L: B.socket_hand_L || B['DEF-hand.L'], head: B['DEF-spine.006'], front: n.obj };
+    for (const k of ['R', 'L', 'head', 'front']) {
+      const cur = a.props[k]; const id = want[k] || null;
+      if (cur && cur.id === id) continue;
+      if (cur && cur.mesh.parent) cur.mesh.parent.remove(cur.mesh);
+      a.props[k] = null;
+      if (!id || !slot[k]) continue;
+      const m = makeProp(id); if (!m) continue;
+      slot[k].add(m); this.counts.props++;
+      if (k === 'front') {
+        // on the ground before him (a drum hangs at his waist)
+        if (id === 'drum') m.position.set(0, 0.95, 0.36); else m.position.set(0, 0, id === 'hearth' ? 0.75 : 0.55);
+        if (id === 'basket' || id === 'pots') m.position.x = 0.1;
+      } else {
+        slot[k].updateWorldMatrix(true, false); const s = V(); slot[k].getWorldScale(s); m.scale.setScalar(1 / Math.max(1e-3, s.x));
+        if (k === 'head') m.position.set(0, 0.24 / Math.max(1e-3, s.x), 0);
+        else m.rotation.set(0, 0, -Math.PI / 2);            // up from the fist (weapons.js HAND)
+      }
+      a.props[k] = { id, mesh: m };
+    }
+  }
+  // let him go (down, taken by another system): back to his own clip, no props
+  release(n) {
+    const a = n.act; if (!a || a.id === null) return;
+    if (a.clip) { setClip(n.rig, null); a.clip = null; }
+    this.props(n, {});
+    n.rig.root.rotation.x = 0; n.rig.root.position.set(0, a.base, 0);
+    if (n.actFace) { n.faceTarget = null; n.actFace = false; }
+    a.id = null;
+  }
+
+  // ---------------------------------------------------------------- where he looks
+  look(n, L, sp, hero, dt) {
+    const a = n.act; const now = performance.now();
+    let at = null;
+    const pf = this.performs.get(n.id);
+    if (pf && pf.target) { const t = pf.target === 'hero' || pf.target === 'player' ? hero : (this.g.npcByMission(pf.target) || {}).pos; if (t) at = t; }
+    if (!at && L && sp) {
+      if (L.n === n) {
+        // the speaker: at the one he speaks to (the next other speaker of the talk near him, else the player)
+        let best = null, bd = 12;
+        for (const m of this.g.npcs.values()) {
+          if (m === n || m.gone || !L.speakers.has(m.npcId)) continue;
+          const d = Math.hypot(m.pos.x - n.pos.x, m.pos.z - n.pos.z); if (d < bd) { bd = d; best = m; }
+        }
+        at = best ? best.pos : hero;
+      } else if (Math.hypot(sp.x - n.pos.x, sp.z - n.pos.z) < LISTEN_R) at = sp;
+    }
+    if (!at && n.lookUntil && now < n.lookUntil) at = hero;
+    // the body turns (unless he walks, sits, lies or rides); the head turns the rest of the way
+    const ground = a.def && a.def.ground;
+    if (at && !(n.speed > 0.05) && !ground && n.task !== 'fight_player' && n.task !== 'flee' && !n.mountObj && !a.props.front) {
+      if (!n.faceTarget || n.actFace) { n.faceTarget = (n.actFaceAt || (n.actFaceAt = V())).copy(at); n.actFace = true; }
+    } else if (n.actFace) { n.faceTarget = null; n.actFace = false; }
+    let want = 0, pitch = (a.def && a.def.head) || 0;
+    if (at) want = THREE.MathUtils.clamp(wrap(yawTo(n.pos, at) - n.yaw), -1.1, 1.1);
+    if (at && L && L.n !== n && Math.hypot(at.x - n.pos.x, at.z - n.pos.z) < LISTEN_R) {
+      // a listener nods now and then
+      if (L.listen === 'nod' || (a.def && a.def.nod)) pitch += Math.max(0, Math.sin(now / 260)) * 0.12;
+      else pitch += Math.max(0, Math.sin(now / 900)) * 0.06;
+    }
+    a.head += (want - a.head) * Math.min(1, dt * 3); a.pitch += (pitch - a.pitch) * Math.min(1, dt * 3);
+  }
+
+  // ---------------------------------------------------------------- the body, after the clip
+  pose(n, dt) {
+    const a = n.act, def = a.def || ACTS.idle, rig = n.rig;
+    // the clip: the act's own, or a step of a bow cycle (draw, hold, loose, rest); none while he walks (the walk's
+    // own clips), the idle one on a horse or a chariot
+    let want = def.clip || null;
+    if (def.cycle) {
+      let t = a.t, i = 0; const total = def.cycle.reduce((s, c) => s + c[1], 0); t %= total;
+      while (i < def.cycle.length - 1 && t > def.cycle[i][1]) { t -= def.cycle[i][1]; i++; }
+      if (i !== a.cycle) { a.cycle = i; if (n.rig.anim && def.cycle[i][0] && n.rig.anim.by[def.cycle[i][0]]) { a.clip = null; } }
+      want = def.cycle[i][0];
+    }
+    const moving = n.speed > 0.05;
+    if (n.mountObj) want = want && !moving ? want : 'idle';
+    else if (moving && !WALK_CLIPS.has(want)) want = null;
+    this.clip(n, want);
+    // on the ground: kneeling, on his heels, lying; on a horse or a chariot
+    const scale = (n.height || 1.75) / 1.75;
+    let y = a.base + (n.mountObj && a.lift ? a.lift : 0);
+    if (def.ground === 'kneel' || def.ground === 'heels') y -= DROP[def.ground] * (a.baseH / 1.75);
+    if (def.ground === 'lie') {
+      rig.root.rotation.x = -Math.PI / 2; rig.root.position.set(0, 0.13 * scale, -a.base + (a.baseH * 0.5));
+    } else {
+      if (rig.root.rotation.x === -Math.PI / 2) rig.root.rotation.x = 0;
+      rig.root.position.set(0, y, n.horse ? -0.12 : 0);
+    }
+    if (def.hop) rig.root.position.y += Math.max(0, Math.sin(a.t * 6)) * 0.08;
+    if (n.horse) animateHorse(n.horse, n.speed || 0, dt);
+    if (!rig.anim || skipped(rig)) return;
+    // the pose (held or keyframes), the blade in a fighter's hand
+    let p = null;
+    if (def.pose) p = def.pose.keys ? track(def.pose.keys, (a.t / def.pose.period) % 1) : def.pose;
+    if (a.id === 'fight') p = this.fightPose(n, dt);
+    if (n.horse) p = p ? (p.legs ? p : { ...p, legs: MOVES.ride.legs }) : MOVES.ride;     // astride the horse whatever he does
+    const blade = def.blade && a.props.R ? a.props.R.mesh : null;
+    if (p) applyPose(rig, n.obj, p, { blade });
+    // things held upright: their up and forward in his frame
+    if (def.orient) for (const k of ['R', 'L']) if (def.orient[k] && a.props[k]) this.orient(a.props[k].mesh, n.obj, def.orient[k], def.sway ? Math.sin((a.t / def.pose.period) * Math.PI * 2) * def.sway : 0);
+    if (a.props.head) this.orient(a.props.head.mesh, n.obj, UPRIGHT, 0);
+    // flames flicker
+    for (const k of ['R', 'front']) { const f = a.props[k] && a.props[k].mesh.userData.flame; if (f) f.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(a.t * 9 + n.id.length)), 1); }
+    // the head: at the speaker, a little down when he grieves, prays or listens
+    if (Math.abs(a.head) > 0.01 || Math.abs(a.pitch) > 0.01) turnHead(rig, a.head, a.pitch);
+  }
+  // a fighter: his guard, the blow when it lands (systems.js: hitT jumps back up when he hurts the hero)
+  fightPose(n, dt) {
+    const a = n.act; const hit = n.hitT ?? 9;
+    if (hit > a.lastHit + 0.5) a.strikeT = 0;
+    a.lastHit = hit;
+    const w = a.props.R ? a.props.R.id : 'sword';
+    if (a.strikeT >= 0) {
+      a.strikeT += dt;
+      const k = Math.min(1, a.strikeT / 0.5); if (k >= 1) a.strikeT = -1;
+      return track(w === 'spear' ? MOVES.thrust : w === 'mace' ? MOVES.chop : MOVES.cut, k);
+    }
+    return w === 'sword' ? MOVES.readyBlade : MOVES.readyStaff;
+  }
+  orient(mesh, obj, [up, fwd], twist) {
+    obj.getWorldQuaternion(_oq);
+    AX.f.set(0, 0, 1).applyQuaternion(_oq); AX.u.set(0, 1, 0).applyQuaternion(_oq); AX.r.set(-1, 0, 0).applyQuaternion(_oq);
+    const u = _a.set(0, 0, 0).addScaledVector(AX.r, up[0]).addScaledVector(AX.u, up[1]).addScaledVector(AX.f, up[2]).normalize();
+    const f = _b.set(0, 0, 0).addScaledVector(AX.r, fwd[0]).addScaledVector(AX.u, fwd[1]).addScaledVector(AX.f, fwd[2]);
+    if (twist) { u.applyAxisAngle(AX.u, twist); f.applyAxisAngle(AX.u, twist); }
+    f.addScaledVector(u, -f.dot(u)).normalize();
+    const x = _c.crossVectors(u, f.clone().negate()).normalize();       // the prop's -z is his forward (a bow's belly)
+    _m.makeBasis(x, u, f.clone().negate());
+    _q.setFromRotationMatrix(_m);
+    mesh.parent.getWorldQuaternion(_pq);
+    mesh.quaternion.copy(_pq.invert().multiply(_q));
+  }
+
+  // ---------------------------------------------------------------- hooks for the automatic test (test_acting.mjs)
+  testApi() {
+    const A = this, g = this.g;
+    const info = (n) => ({ id: n.id, npcId: n.npcId || null, model: n.model || null, act: n.act ? n.act.id : null, why: n.act ? n.act.why : null, clip: n.act ? n.act.clip : null,
+      props: n.act ? Object.fromEntries(Object.entries(n.act.props).filter(([, v]) => v).map(([k, v]) => [k, v.id])) : {}, role: n.role ? n.role.act : null,
+      mount: n.mountObj ? n.role.mount : null, horse: !!n.horse, animal: n.animalId || null, animalLoaded: !!n.animal, child: !!(n.role && n.role.child),
+      head: n.act ? +n.act.head.toFixed(2) : 0, lift: n.act && n.act.lift ? +n.act.lift.toFixed(2) : 0, rootY: n.rig ? +n.rig.root.position.y.toFixed(2) : null, lying: !!(n.rig && n.rig.root.rotation.x < -1.5),
+      faceTarget: !!n.faceTarget, yaw: +n.yaw.toFixed(2), task: n.task || null, height: +(n.height || 0).toFixed(2) });
+    return {
+      people: () => [...g.npcs.values()].filter((n) => !n.gone).map(info),
+      person: (id) => { const n = g.npcs.get(id) || g.npcByMission(id); return n ? info(n) : null; },
+      perform: (id, act, args) => A.perform(id, act, args || {}),
+      line: () => (A.line ? { act: A.line.act, conv: A.line.conv, hero: !!A.line.hero, speaker: A.line.n ? A.line.n.id : null } : null),
+      counts: () => JSON.parse(JSON.stringify(A.counts)),
+      log: () => A.log.slice(-20),
+      // a person of the given model and ids, spawned near the hero (dx, dz m), with an optional task
+      spawn: (model, opts = {}) => {
+        const id = g.spawnNpc({ npcId: opts.npcId || null, model, localId: opts.localId || 'act_' + model, entityId: opts.id || 'act_' + model + '_' + g.nextId, location: null });
+        const n = g.npcs.get(id); const h = g.heroF0();
+        const p = g.onGround(h.clone().add(V(opts.dx ?? 2, 0, opts.dz ?? 3))); g.placeNpc(n, p); n.home = p.clone();
+        if (opts.task) { n.task = opts.task; n.taskArgs = {}; }
+        if (opts.yaw !== undefined) { n.yaw = opts.yaw; n.obj.rotation.y = opts.yaw; }
+        return id;
+      },
+      ready: (id) => { const n = g.npcs.get(id); return !!(n && n.loaded && n.act && (!n.animalObj || n.animal || n.animalId === 'snake' || n.animalId === 'chariot') && (!n.mountObj || n.role.mount !== 'horse' || n.horse)); },
+      // a talk line as the mission's dialogue player says it (DialogueLine) with this text and mood
+      say: (speakerId, en, mood = 'calm', anim = null) => {
+        const conv = { id: 'act_test_' + (++A.seq || (A.seq = 1)), kind: 'scripted', lines: [{ speaker: speakerId, mood, text: { en }, ...(anim ? { anim } : {}) }] };
+        (g.def.dialogue = g.def.dialogue || []).push(conv);
+        g.bus.emit('DialogueLine', { conversation: conv.id, index: 0, speaker: speakerId, key: null });
+        return A.line ? A.line.act : null;
+      },
+    };
+  }
+}
+
+// a cobra (a tube along a spiral; encounters.js has the same on a well's rim)
+function makeSnake() {
+  const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; const ang = t * Math.PI * 3.2; const r = 0.28 - t * 0.12; pts.push(V(Math.cos(ang) * r, t < 0.8 ? 0.05 : (t - 0.8) * 2.2, Math.sin(ang) * r)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 6, false), new THREE.MeshStandardMaterial({ color: 0x2a2418, roughness: 0.55 }));
+  m.castShadow = true; return m;
+}

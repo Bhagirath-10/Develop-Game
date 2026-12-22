@@ -27,6 +27,7 @@ import { drawShopBlip } from './economy.js';
 import { failCard, wireMissionCard, missionCardTest, oneLine } from './mission_card.js';
 import { inTopBand, inFeed } from '../ui/labelzone.js';
 import { clueHidesMarker } from '../ui/guidance.js';
+import { Acting } from './acting.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -143,6 +144,7 @@ class Game {
         wasHurtByPlayer: (id) => !!(this.npcs.get(id) || {}).hurt,
         exists: (id) => { const n = this.npcs.get(id); return !!n && !n.gone; },
         despawn: (id) => this.despawnNpc(id),
+        perform: (id, act, args) => this.acting.perform(id, act, args),     // the "perform" action (acting.js)
       },
     };
     const game = this;
@@ -150,6 +152,7 @@ class Game {
     this.sys = new MissionWorld(this); this.simT = 0; hideDriven(this);
     await this.sys.init();
     this.heat = new Heat(this);          // the wanted level and the town watch (player/heat.js)
+    this.acting = new Acting(this);      // every person does what the scene says (acting.js)
     this.runner = new MissionRunner(hub, { [mission.id]: mission });
     // the page follows the mission that is started (its people, places and screens); this.def is that mission's file
     const start0 = this.runner.start.bind(this.runner);
@@ -1112,6 +1115,7 @@ class Game {
     this.triggers.tick(gdt);
     this.runner.tick(gdt);
     this.updateNpcs(gdt);
+    this.acting.update(gdt);
     this.updateStealth(gdt);
     this.flight.update(gdt);
     this.updateFalling(gdt);
@@ -1418,6 +1422,7 @@ class Game {
     const g = this;
     return {
       heat: g.heat.testApi(),
+      acting: g.acting.testApi(),
       card: missionCardTest(g),           // the start and fail cards (mission_card.js)
       state: () => {
         const r = g.runner, ctx = r.ctx;
