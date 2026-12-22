@@ -416,7 +416,7 @@ function css() {
   @keyframes nxin2 { from { opacity: 0; transform: translate(-50%, -8%); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* the Chronicle */
   .p-body.cr { overflow: auto; }
-  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 960px; align-items: start; }
+  .cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; width: 100%; max-width: 960px; align-items: start; }      /* (width: without it the row of cards was wider than a small phone and cut off at both sides) */
   .cr-card { padding: 12px 16px; border: 1px solid var(--u-line); border-radius: 8px; background: rgba(14, 10, 6, 0.72); }
   .cr-card h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--u-gold); }
   .ui-layer.hi .cr-card h4 { letter-spacing: 0.04em; font-size: 13px; }

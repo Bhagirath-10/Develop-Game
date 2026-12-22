@@ -6,6 +6,7 @@
 //    · Skip (after `retry.skip_after_fails` fails at the same checkpoint, 2 in the data, as in GTA) · Quit.
 // The look is the one of the profile and Journey screens (src/ui/profile_ui.js): lamp-black card, gold line.
 import { sw } from '../ui/session_words.js';
+import { lastChapter, closingWord } from './closing.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -60,7 +61,7 @@ const words = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 export function oneLine(def, text, summary) {
   const s = summary != null ? summary : def && def.summary ? text(def.summary) : '';
   if (s && words(s) <= 14) return s;
-  const f = firstSentence(s); if (f && words(f) <= 14) return f;
+  const f = firstSentence(s); if (f && words(f) >= 3 && words(f) <= 14) return f;      // ("Deed scouting." says nothing to a player)
   const st = def && (def.stages || []).find((x) => x.id === def.start_stage);
   const o = st && (st.objectives || []).find((x) => !x.optional && x.hud);
   return o ? text(o.hud) : '';
@@ -82,6 +83,8 @@ export function startCard(card, def, text, lang, head) {
   card.className = 'g-card mc';
   card.innerHTML = `<small>${esc(head)}</small><h1>${esc(text(def.title))}</h1>` + (line ? `<p>${esc(line)}</p>` : '') +
     `<em data-ui="card_minutes" data-min="${n}"><i></i>${esc(sw(lang, 'about_min', n))}</em>`;
+  // side work that closes at a chapter says so (closing.js, doc 21 D16)
+  const last = lastChapter(def); if (last != null && def.chapter == null) card.insertAdjacentHTML('beforeend', `<em data-ui="card_until" data-ch="${last}">${esc(closingWord(lang, 'until', { n: last }))}</em>`);
   card.classList.add('on');
 }
 
@@ -178,6 +181,8 @@ function css() {
   @media (max-height: 500px) { .g-card.mc, .g-card.mc.on { top: 10px; transform: translate(-50%, 0); padding: 9px 18px; } .g-card.mc small { font-size: 10px; } .g-card.mc h1 { font-size: 24px; } .g-card.mc p { font-size: 13px; } .g-card.mc em { margin-top: 7px; }
     /* a phone: while the card is up, the top row's buttons and the objective line wait (they showed through it) */
     body:has(#game-ui .g-card.mc.on) :is(#hero-ui .hc-btn.ico, #hero-ui .pt-tbtn, #game-ui .g-top, #labels) { opacity: 0 !important; pointer-events: none; } }
+  /* on a desktop too: the objective line, its hint and the names behind the card wait for it (they showed through) */
+  body:has(#game-ui .g-card.mc.on) :is(#game-ui .g-top, #labels) { opacity: 0 !important; }
   /* a great choice (or the Dharma wheel over answers) owns the screen: a hint or a toast of the ride before it ("Trot on
      the long straights.", "Walk openly; only hide when...") lay over the Dharma wheel and its line */
   body:has(#game-ui .g-choices.big.on) #game-ui :is(.g-hint, .g-toast), body:has(#ob6:not(.out)) #game-ui :is(.g-hint, .g-toast) { opacity: 0 !important; }

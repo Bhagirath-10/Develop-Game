@@ -1,0 +1,52 @@
+{
+ "preview_run": "50937060077",
+ "tests": [
+  {
+   "name": "mission",
+   "file": "test_mission.mjs",
+   "env": {}
+  },
+  {
+   "name": "campaign",
+   "file": "test_campaign.mjs",
+   "env": {}
+  },
+  {
+   "name": "patra",
+   "file": "test_patra.mjs",
+   "env": {}
+  },
+  {
+   "name": "talk",
+   "file": "test_talk.mjs",
+   "env": {}
+  },
+  {
+   "name": "pose",
+   "file": "test_pose.mjs",
+   "env": {}
+  },
+  {
+   "name": "economy",
+   "file": "test_economy.mjs",
+   "env": {}
+  },
+  {
+   "name": "heat",
+   "file": "test_heat.mjs",
+   "env": {}
+  },
+  {
+   "name": "rides",
+   "file": "test_rides.mjs",
+   "env": {}
+  },
+  {
+   "name": "all_missions-ch01_school_of_arms-ch0",
+   "file": "test_all_missions.mjs",
+   "env": {
+    "MISSIONS": "ch01_school_of_arms,ch01_ekalavya,side_w_gambler"
+   }
+  }
+ ]
+}

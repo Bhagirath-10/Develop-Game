@@ -6,6 +6,7 @@ import { setSight, SIGHT } from './render/sightcut.js';
 import { World } from './world.js';
 import { loadCharacter as loadBody, pose, Labels, setClip, turnHead } from './people.js';
 import { startGame, MISSION_CHARS } from './game/game.js';
+import { townCast, dress, setTownLang, work as townWork, townInfo } from './game/townsfolk.js';
 import { Look, TIMES } from './render/look.js';
 import { TIERS, RQ, pickTier, FpsGovernor, DynamicRes, StepWatch, isPhoneAgent, isSoftwareGl, probeGpu, gpuStep, phoneTier, MAX_STEP, BATTERY } from './render/quality.js';
 import { Thermal, WARM_NOTE } from './render/thermal.js';
@@ -36,6 +37,7 @@ const BASE = 'assets/';
 const errors = [];
 // live: the world is drawn and the menus or play run (the start area is loaded); ready: everything is loaded
 const api = (window.__preview = { live: false, ready: false, errors, frames: 0, drawn: 0, perf });
+api.townsfolk = () => npcs.map(townInfo);          // the town's people at their work (townsfolk.js, test_acting.mjs)
 mark('script');
 registerOffline(P, api);
 // (and what of the world is in: tiles, prop and animal models, the near trees)
@@ -294,8 +296,10 @@ async function boot() {
   const heroId = P.get('hero') || manifest.hero;
   const heroC = manifest.characters.find((c) => c.id === heroId) || manifest.characters[0];
   const GAME = P.get('mission') !== '0';
-  // with the mission on, the people it brings (Arjuna, Drona, the armoury master ...) are not also standing at the start
-  const others = manifest.characters.filter((c) => c !== heroC && !(GAME && MISSION_CHARS.includes(c.id))).slice(0, 6);
+  // the town's own people (a seller, a water carrier, a smith ...: src/game/townsfolk.js), played by bodies the mission
+  // does not bring where it can be (the epic's people appear only in their story scenes)
+  setTownLang(() => (game && game.hud && game.hud.lang) || (api.ui && api.ui.lang && api.ui.lang()) || 'en');
+  const others = townCast(manifest, heroC, GAME ? MISSION_CHARS : []);
   const heroP = loadCharacter(BASE + heroC.glb, heroC.colours);
   const othersP = STREAM ? null : Promise.all(others.map((c) => loadCharacter(BASE + c.glb, c.colours)));
   heroP.catch(() => null); if (othersP) othersP.catch(() => null);
@@ -381,9 +385,14 @@ async function boot() {
 // the last one on his own (sitting in the shade when there is a clip for it); they take turns talking, shift their
 // weight, look at whoever speaks and now and then at the player.
 function placePeople(npcRigs, others, startPos, startYaw) {
-  const list = npcRigs.map((rig, i) => ({ rig, c: others[i] })).filter((x) => x.rig);
-  const sizes = list.length >= 6 ? [3, 2, 1] : list.length >= 4 ? [2, 2, list.length - 4] : [list.length];
-  const spots = [[7.5, -2.8], [9.5, 3.6], [14, 0.4]];        // metres ahead, metres to the right
+  let list = npcRigs.map((rig, i) => ({ rig, c: others[i] })).filter((x) => x.rig);
+  for (const x of list) dress(x.rig, x.c);                  // plain clothes, a boy's size (townsfolk.js)
+  // the townsfolk stand in their own groups (the market, the smithy, the fire, a doorway)
+  const byGroup = []; for (const x of list) { const k = x.c.town ? x.c.town.group : 0; (byGroup[k] = byGroup[k] || []).push(x); }
+  const folk = list.length && list.every((x) => x.c.town);
+  if (folk) list = byGroup.flat().filter(Boolean);
+  const sizes = folk ? byGroup.filter(Boolean).map((g) => g.length) : list.length >= 6 ? [3, 2, 1] : list.length >= 4 ? [2, 2, list.length - 4] : [list.length];
+  const spots = [[7.5, -2.8], [9.5, 3.6], [14, 0.4], [11.5, -7]];        // metres ahead, metres to the right
   const fwd0 = new THREE.Vector3(Math.sin(startYaw), 0, Math.cos(startYaw)), right0 = new THREE.Vector3(-fwd0.z, 0, fwd0.x);
   let k = 0;
   sizes.forEach((size, gi) => {
@@ -407,7 +416,7 @@ function placePeople(npcRigs, others, startPos, startYaw) {
       if (rig.anim) {
         rig.anim.mixer.timeScale = 0.85 + 0.3 * ((k * 0.618) % 1);        // each a little faster or slower
         if (rig.anim.act.idle) rig.anim.act.idle.time = (k * 2.3) % rig.anim.by.idle.duration;
-        if (size === 1 && rig.anim.by.sit_cross) { setClip(rig, 'sit_cross'); npc.sitting = true; }
+        if (size === 1 && rig.anim.by.sit_cross && (!c.town || c.town.work === 'pray_fire')) { setClip(rig, 'sit_cross'); npc.sitting = true; }
       }
       group.members.push(npc);
       npcs.push(npc);
@@ -900,6 +909,7 @@ function frame(now) {
     if (town) town.update(dt);
     updatePeople(dt);
     if (town) town.pose();
+    for (const n of npcs) townWork(n, dt, !!(n.group && n.group.members[n.group.speaker] === n));     // their work (townsfolk.js)
     if (ctl) ctl.update(dt, realDt);
   }
   if (!ui.update(dt) && !(game && game.cameraUpdate(dt))) updateCamera(dt);

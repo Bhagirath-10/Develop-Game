@@ -149,9 +149,10 @@ export class Echoes {
   // or a world giver ('npc_bhishma'): one key for both, so the man he struck still will not talk to him in either body
   // (not for the roles, npc_a_townsman ...: one townsman struck is not every townsman)
   keysOf(a) {
-    if (typeof a === 'string') { const w = /^walker:([a-z]+)$/.exec(a) || /^npc_([a-z]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
+    // (a townsman of townsfolk.js, town_<work>_<name>, is one man as a walker and as a mission's npc_town_...)
+    if (typeof a === 'string') { const w = /^walker:([a-z]+|town_[a-z_]+)$/.exec(a) || /^npc_([a-z]+|town_[a-z_]+)$/.exec(a); return w ? [a, 'person:' + w[1]] : [a]; }
     const ks = [a.id, a.rosterId, a.ref && a.ref.id].filter((x) => x != null).map(String);
-    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+)$/.exec(r) : /^npc_([a-z]+)$/.exec(r);
+    const r = String(a.rosterId || ''); const m = a.kind === 'walker' ? /^([a-z]+|town_[a-z_]+)$/.exec(r) : /^npc_([a-z]+|town_[a-z_]+)$/.exec(r);
     if (m) ks.push('person:' + m[1]);
     return ks;
   }
@@ -338,7 +339,9 @@ export class Echoes {
     if (this.ret) { this.stepReturn(s); return; }
     const st = this.st; const p = st.pending[0];
     if (!p || (!p.force && (st.t < p.due || st.t - st.retAt < RETURN_GAP))) return;
+    if (!p.force && this.g.offers && !this.g.offers.may('return')) return;             // one clock for the world's offers (comings.js)
     this.spawnReturner(p);
+    if (this.g.offers) this.g.offers.took('return');
   }
   spawnReturner(p) {
     const g = this.g; const hero = g.heroF0(); const yaw = g.state.camYaw ?? g.state.yaw;
