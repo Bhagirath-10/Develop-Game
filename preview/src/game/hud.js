@@ -256,13 +256,14 @@ export class Hud {
     this.teaserBox.innerHTML = `<small>${esc(info.head)}</small><b>${esc(info.title)}</b><p>${esc(info.line)}</p><em><i>${esc(info.letter || '!')}</i>${esc(info.where)}</em>`;
     this.teaserBox.classList.remove('on'); void this.teaserBox.offsetWidth; this.teaserBox.classList.add('on');
     this._teaserT = setTimeout(() => this.teaserBox.classList.remove('on'), (info.secs || 9) * 1000);
-    this.lastTeaser = info.title;
+    this.lastTeaser = info.title; this._teaserInfo = info;
   }
   // a new chapter: its number, name, book of the epic and what happens in it
   chapterCard(info) {
     clearTimeout(this._chapT);
     this.chapterBox.innerHTML = `<small>${esc(this.t('chapter'))} ${info.n}</small><h1>${esc(info.title)}</h1><p>${esc(info.parva)}</p><em>${esc(info.event)}</em>`;
     this.chapterBox.classList.remove('on'); void this.chapterBox.offsetWidth; this.chapterBox.classList.add('on');
+    if (this.teaserBox.classList.contains('on')) { this.teaserBox.classList.remove('on'); this.teaser(this._teaserInfo); }       // one up already: again after the title
     this._chapT = setTimeout(() => this.chapterBox.classList.remove('on'), (info.secs || 7) * 1000);
   }
 }

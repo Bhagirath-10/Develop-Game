@@ -586,6 +586,9 @@
   #game-ui.cine .g-teaser { opacity: 0; }
   .g-chapter { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; width: min(720px, 90vw); }
   .g-chapter.on { animation: gchap 7s forwards; }
+  /* a soft dark ground behind it (gold on bright sand could not be read), and the Next line under the top row waits */
+  .g-chapter::before { content: ""; position: absolute; inset: -34px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(10, 6, 3, 0.62), rgba(10, 6, 3, 0.4) 55%, rgba(10, 6, 3, 0)); }
+  body:has(#game-ui .g-chapter.on) #game-ui .g-next { visibility: hidden; }
   .g-chapter small { font-size: 14px; letter-spacing: 0.4em; text-transform: uppercase; color: #e3a72f; text-shadow: 0 1px 6px #000; }
   .g-chapter h1 { margin: 8px 0 0; font: 600 52px/1.05 var(--serif); color: #fff; text-shadow: 0 3px 18px #000; }
   .g-chapter h2 { margin: 4px 0 0; font: 400 24px/1.2 "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif; color: #f1d9a0; text-shadow: 0 2px 8px #000; }
