@@ -1,0 +1,300 @@
+12-22 03:42:55.278  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:55.494  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:55.625  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:55.828  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:56.058  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:56.241  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:56.241  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:56.241  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:56.378  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:56.594  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:56.606  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:56.799  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:56.827  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.023  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:57.096  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.295  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.299  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:57.301  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:57.449  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.620  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:57.624  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.822  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:57.823  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.016  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.230  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:58.342  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:58.496  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.496  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.533  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:58.711  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:58.821  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.825  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:58.958  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:59.125  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:59.127  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:59.315  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:59.316  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:59.502  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:59.504  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:59.506  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:59.693  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:42:59.872  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:42:59.882  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:00.073  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:00.170  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:00.351  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:00.366  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:00.496  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:00.632  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:00.806  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:00.807  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:00.807  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:00.934  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:01.121  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:01.282  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:01.418  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:01.418  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:01.423  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:01.470  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:01.628  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:01.671  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:01.814  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:01.844  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.026  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:02.039  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.211  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:02.300  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.502  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.508  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:02.514  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:02.653  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.853  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:02.855  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:02.859  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:03.062  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:03.224  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:03.364  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:03.497  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:03.640  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:03.642  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:03.642  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:03.818  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:03.822  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:04.026  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:04.027  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:04.044  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:04.480  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:04.602  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:12.872  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:13.307  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:13.472  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:13.546  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:13.669  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:13.669  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:13.672  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:13.843  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:13.894  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:14.096  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:14.388  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:14.388  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:14.578  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:14.668  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:14.787  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:14.788  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:14.860  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:14.993  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:15.092  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:15.197  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:15.427  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:15.427  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:15.463  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:15.622  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:15.670  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:15.844  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:15.848  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:16.052  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:16.146  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:16.375  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:16.495  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:16.495  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:16.495  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:16.495  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:16.892  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:17.046  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:17.292  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:17.293  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:17.332  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:17.531  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:17.632  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:17.632  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:17.661  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:17.950  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:18.093  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:18.093  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:18.101  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:18.106  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:18.243  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:18.325  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:18.568  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:18.583  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:18.958  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.038  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.038  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.038  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.046  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.169  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.273  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.273  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.315  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.550  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.699  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.699  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:19.812  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:19.944  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:20.144  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:20.307  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:20.307  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:20.307  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:20.364  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:20.382  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:20.603  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:20.643  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:20.755  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:20.862  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.055  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.055  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.108  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.210  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.366  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.389  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.389  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.389  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.570  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.812  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.819  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:21.844  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:21.991  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:22.111  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:22.220  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:22.496  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:22.497  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:22.498  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:22.531  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:22.658  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:22.754  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:22.985  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:23.235  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:23.396  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:23.396  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:23.396  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:23.500  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:23.816  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:24.078  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:24.078  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:24.084  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:24.254  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:24.265  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:24.443  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:24.559  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:24.559  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:24.618  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:24.845  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:25.102  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:25.111  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.111  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.111  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.327  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:25.452  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:25.605  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:25.832  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.832  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.832  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:25.844  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.049  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.172  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.291  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.297  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.558  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.558  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.558  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.603  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.740  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.846  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.847  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:26.916  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:26.992  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:27.251  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:27.353  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.354  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.355  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.423  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:27.558  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:27.743  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.743  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.816  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:27.941  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:27.953  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.142  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:28.147  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.302  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.454  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.591  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:28.591  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.591  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:28.591  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:28.742  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:28.829  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:28.879  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:29.203  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:29.305  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.305  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.305  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.363  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:29.581  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:29.711  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.711  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.787  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:29.903  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:29.945  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:30.066  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:30.382  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:30.382  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:30.392  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:30.483  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:30.561  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:30.679  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:30.806  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:31.139  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.139  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.140  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.209  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:31.323  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:31.390  5632  5632 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 03:43:31.398  5632  5632 I AndroidRuntime: Using default boot image
+12-22 03:43:31.398  5632  5632 I AndroidRuntime: Leaving lock profiling enabled
+12-22 03:43:31.482  5632  5632 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 03:43:31.485  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:31.527  5632  5632 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-22 03:43:31.539  5632  5632 D AndroidRuntime: Shutting down VM
+12-22 03:43:31.553  5632  5645 I AndroidRuntime: NOTE: attach of thread 'binder:5632_1' failed
+12-22 03:43:31.574  3754  3963 E chromium: [ERROR:gles2_cmd_decoder.cc(11200)] [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0.
+12-22 03:43:31.875  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.878  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.878  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.878  3754  3754 I RathayugaWeb: WARNING [.WebGL-0x31805928700]RENDER WARNING: Render count or primcount is 0. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.878  3754  3754 I RathayugaWeb: WARNING WebGL: too many errors, no more errors will be reported to the console for this context. [https://appassets.androidplatform.net/index.html:0]
+12-22 03:43:31.880  3754  3963 E chromium: [ERROR:logger.cc(46)] Too many GL errors, not reporting any more for this context. use --disable-gl-error-limit to see all errors.
+12-22 03:43:50.154  5722  5722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 03:43:50.158  5722  5722 I AndroidRuntime: Using default boot image
+12-22 03:43:50.158  5722  5722 I AndroidRuntime: Leaving lock profiling enabled
+12-22 03:43:50.234  5722  5722 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 03:43:50.291  5722  5722 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-22 03:43:50.293  5722  5722 D AndroidRuntime: Shutting down VM
+12-22 03:43:57.172  5778  5778 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 03:43:57.176  5778  5778 I AndroidRuntime: Using default boot image
+12-22 03:43:57.176  5778  5778 I AndroidRuntime: Leaving lock profiling enabled
+12-22 03:43:57.275  5778  5778 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 03:43:57.335  5778  5778 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-22 03:43:57.340  5778  5778 D AndroidRuntime: Shutting down VM
+12-22 03:43:57.368  5778  5791 I AndroidRuntime: NOTE: attach of thread 'binder:5778_1' failed
