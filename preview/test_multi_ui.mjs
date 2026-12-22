@@ -27,8 +27,29 @@ const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshad
 const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
 const page = await ctx.newPage(); page.setDefaultTimeout(300000);
 page.on('pageerror', (e) => { report.errors.push(String(e)); console.log('PAGE ERROR ' + e); });
-await page.goto(`http://127.0.0.1:${server.port}/?q=phone&draw=demand`, { waitUntil: 'load' });
-await page.waitForFunction(() => window.__preview && window.__preview.ready && window.__preview.ui.mode() === 'play', null, { timeout: 600000 });
+// the phone app's first start: the ground under the Sabha is still to download (src/ui/content.js); then the whole world
+let part = true;
+await page.route('**/assets/manifest.json*', async (r) => { const a = await r.fetch(), m = await a.json(); if (part) m.content = 'content.json'; else delete m.content; await r.fulfill({ response: a, json: m }); });
+await page.route('**/assets/content.json*', (r) => r.fulfill({ json: { version: 1, packs: [{ id: 'world', bytes: 1, files: 1 }], rest: { 'assets/tiles/t_09_09/t_09_09_terrain.glb': 'world' } } }));
+const load = async () => {
+  await page.goto(`http://127.0.0.1:${server.port}/?q=phone&draw=demand`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__preview && window.__preview.ready && window.__preview.ui.mode() === 'play', null, { timeout: 600000 });
+};
+await load();
+{
+  const r = await page.evaluate(() => window.__preview.sabha.enter('make', { name: 'Bala', kingdom: 'kuru', server: '' }));
+  check('no room while the ground of the Sabha is still to download', !r.ok && r.why === 'world' && !(await page.evaluate(() => window.__preview.sabha.state().on)), r);
+  for (const l of ['en', 'hi']) {
+    await page.evaluate((x) => window.__preview.game.lang(x), l);
+    await page.tap('.ui-pausebtn'); await page.waitForFunction(() => window.__preview.ui.mode() === 'pause'); await page.tap('[data-ui="together"]'); await page.waitForSelector('.sb-p');
+    await page.tap('[data-ui="sabha_make"]'); await sleep(400);
+    const t = await page.evaluate(() => { const e = [...document.querySelectorAll('.sb-p *')].find((x) => !x.children.length && /still downloading|डाउनलोड हो रही/.test(x.textContent)); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { text: e.textContent, in: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth }; });
+    await page.screenshot({ path: path.join(OUT, `wait_640_${l}.png`) }); check(`he reads why (${l})`, t && t.in, t);
+    for (let i = 0; i < 8 && await page.evaluate(() => window.__preview.ui.mode()) !== 'play'; i++) { await page.keyboard.press('Escape'); await sleep(300); }
+  }
+  await page.evaluate(() => window.__preview.game.lang('en'));
+}
+part = false; await load();
 await page.evaluate(() => { const g = window.__preview.game._game; try { g.runner.dialogue.stopAll(); if (g.runner.state === 'stage') g.runner.quit(); } catch { /* none */ } g.hud.failScreen(null); g.failInfo = null; });
 console.log(`page ready in ${Math.round((Date.now() - t0) / 1000)} s`);
 const E = (fn, a) => page.evaluate(fn, a);

@@ -52,6 +52,8 @@ async function open(name, opts, q) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(300000);
   page.on('pageerror', (e) => { report.errors.push(`${name}: ${e}`); console.log(`PAGE ERROR [${name}] ${e}`); });
+  // the whole world, also from a phone pack that lists a part of it as still to download (src/ui/content.js)
+  await page.route('**/assets/manifest.json*', async (r) => { const a = await r.fetch(), m = await a.json(); delete m.content; await r.fulfill({ response: a, json: m }); });
   await page.goto(`${base}?${q}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__preview && (window.__preview.ready || window.__preview.errors.length), null, { timeout: 500000 * SLOW });
   const err = await page.evaluate(() => window.__preview.errors.slice());
